@@ -133,4 +133,11 @@ describe("Heatmap", () => {
     render(<Heatmap rows={[]} columns={props.columns} data={[]} ariaLabel="Empty grid" emptyLabel="No matrix" />);
     expect(screen.getByRole("img", { name: "Empty grid" }).textContent).toBe("No matrix");
   });
+
+  it("monochrome donut uses an ink ramp instead of semantic tones", () => {
+    const { container } = render(<DonutChart ariaLabel="Mono" monochrome data={[{ id: "a", label: "A", value: 2, tone: "success" }, { id: "b", label: "B", value: 1, tone: "error" }]} />);
+    const html = container.innerHTML;
+    expect(html).toContain("color-foreground");
+    expect(html).not.toContain("success-solid");
+  });
 });

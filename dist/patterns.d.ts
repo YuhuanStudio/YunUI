@@ -252,6 +252,8 @@ interface SidebarProps {
      * omitted, items navigate via the injected Link adapter.
      */
     onNavigate?: (href: string) => void;
+    /** Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`. */
+    footerItems?: SidebarNavItem[];
     /** Bottom-pinned slot (balance card, user card, etc.). */
     footer?: ReactNode;
     /** Accessible label for the close/collapse buttons. @defaultValue "Close" */
@@ -274,7 +276,7 @@ interface SidebarProps {
     ariaLabel?: string;
 }
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
-declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
+declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
 
 interface PageHeaderProps {
     title: string;

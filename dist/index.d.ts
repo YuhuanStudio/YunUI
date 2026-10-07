@@ -1485,6 +1485,11 @@ interface BarChartProps {
     className?: string;
 }
 interface DonutChartProps extends Omit<BarChartProps, "height"> {
+    /**
+     * Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per
+     * datum. Explicit `color` values still win. Use when slice identity is carried by the legend.
+     */
+    monochrome?: boolean;
     center?: ReactNode;
     size?: number;
 }
@@ -1503,7 +1508,7 @@ interface HeatmapProps {
 /** A vertical, horizontally scrollable comparison of nonnegative values. */
 declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
-declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
+declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
 declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, className, }: HeatmapProps): React$1.JSX.Element;
 

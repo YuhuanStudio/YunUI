@@ -2713,7 +2713,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, className, }: DonutChartProps): JSX.Element",
+      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, className, }: DonutChartProps): JSX.Element",
       "props": "DonutChartProps",
       "propsFields": [
         {
@@ -2756,6 +2756,13 @@
           "required": false,
           "type": "((value: number) => string) | undefined",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "monochrome",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per\ndatum. Explicit `color` values still win. Use when slice identity is carried by the legend.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -2837,6 +2844,13 @@
           "required": false,
           "type": "((value: number) => string) | undefined",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "monochrome",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per\ndatum. Explicit `color` values still win. Use when slice identity is carried by the legend.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -24777,7 +24791,7 @@
           "route": "/docs/patterns/sidebar"
         }
       },
-      "signature": "({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): JSX.Element",
+      "signature": "({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): JSX.Element",
       "props": "SidebarProps",
       "propsFields": [
         {
@@ -24835,6 +24849,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Bottom-pinned slot (balance card, user card, etc.).",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "footerItems",
+          "required": false,
+          "type": "SidebarNavItem[] | undefined",
+          "description": "Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`.",
           "source": "src/patterns/sidebar.tsx"
         },
         {
@@ -25042,6 +25063,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Bottom-pinned slot (balance card, user card, etc.).",
+          "source": "src/patterns/sidebar.tsx"
+        },
+        {
+          "name": "footerItems",
+          "required": false,
+          "type": "SidebarNavItem[] | undefined",
+          "description": "Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`.",
           "source": "src/patterns/sidebar.tsx"
         },
         {

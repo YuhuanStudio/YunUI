@@ -1449,9 +1449,9 @@ function niceStep(span) {
   const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
   return nice * magnitude;
 }
-function makeYTicks(min, max) {
+function makeYTicks(min, max, integerOnly = false) {
   const span = max - min;
-  const step = niceStep(span);
+  const step = integerOnly ? Math.max(1, Math.ceil(niceStep(span))) : niceStep(span);
   const first = Math.ceil(min / step) * step;
   const values = [];
   for (let value = first, guard = 0; value <= max + step * 1e-8 && guard < 12; value += step, guard += 1) {
@@ -1606,7 +1606,8 @@ function TimeSeriesChart({
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
-  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY) : [], [hasPlottableValues, minY, maxY]);
+  const integerOnly = finiteValues.every(Number.isInteger);
+  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY, integerOnly) : [], [hasPlottableValues, minY, maxY, integerOnly]);
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
@@ -1829,6 +1830,7 @@ var TONE_TEXT = {
   info: "var(--info-on-solid-strong)",
   neutral: "var(--neutral-on-solid-strong)"
 };
+var monoColor = (index) => `color-mix(in srgb, var(--color-foreground) ${Math.max(18, 78 - index * 20)}%, transparent)`;
 var valueText = (value, formatValue) => formatValue ? formatValue(value) : String(value);
 function BarChart({
   data,
@@ -1900,6 +1902,7 @@ function DonutChart({
   emptyLabel = "No data",
   unavailableLabel = "Unavailable",
   center,
+  monochrome = false,
   size = 208,
   onSelect,
   className
@@ -1916,7 +1919,7 @@ function DonutChart({
     const start = cursor / total * 100;
     cursor += value;
     const end = cursor / total * 100;
-    return [`${datum.color ?? TONE_COLOR3[datum.tone ?? "accent"]} ${start}% ${end}%`];
+    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR3[datum.tone ?? "accent"])} ${start}% ${end}%`];
   });
   const ring = total > 0 ? `conic-gradient(${stops.join(", ")})` : "conic-gradient(var(--border) 0% 100%)";
   return /* @__PURE__ */ jsxs("figure", { role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-wrap items-center justify-center gap-6", className), children: [
@@ -1926,7 +1929,7 @@ function DonutChart({
       const available = value !== null;
       const percent = available && total > 0 ? value / total * 100 : null;
       const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("span", { className: "mt-1 size-2.5 shrink-0 rounded-sm", style: { backgroundColor: available ? datum.color ?? TONE_COLOR3[datum.tone ?? "accent"] : "var(--border)" }, "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx("span", { className: "mt-1 size-2.5 shrink-0 rounded-sm", style: { backgroundColor: available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR3[datum.tone ?? "accent"]) : "var(--border)" }, "aria-hidden": "true" }),
         /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: datum.label }),
         /* @__PURE__ */ jsx("span", { className: "shrink-0 text-muted-foreground tabular-nums", children: available ? valueText(value, formatValue) : unavailableLabel }),
         /* @__PURE__ */ jsx("span", { className: "w-12 shrink-0 text-right text-muted-foreground tabular-nums", children: percent === null ? "\u2014" : `${percent.toFixed(1)}%` })
@@ -2430,5 +2433,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-DL5MLNFT.js.map
-//# sourceMappingURL=chunk-DL5MLNFT.js.map
+//# sourceMappingURL=chunk-HKKOEUNH.js.map
+//# sourceMappingURL=chunk-HKKOEUNH.js.map
