@@ -71,7 +71,7 @@ const TONE_TEXT: Record<ChartTone, string> = {
 
 /** Ink ramp for monochrome charts: index 0 is the strongest step. */
 const monoColor = (index: number) =>
-  `color-mix(in srgb, var(--color-foreground) ${Math.max(18, 78 - index * 20)}%, transparent)`;
+  `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
 
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);

@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-HKKOEUNH.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-ARMU6RBI.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-7VZY7UPQ.js';
 export { Footer, Navbar } from './chunk-7VZY7UPQ.js';
 import './chunk-5YITY2AK.js';
