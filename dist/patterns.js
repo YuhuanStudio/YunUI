@@ -1,11 +1,11 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-ZYNERY34.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-ZKCKMWMM.js';
-export { Footer, Navbar } from './chunk-ZKCKMWMM.js';
-import './chunk-ZEJFOXT7.js';
-import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-AMARXRJK.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-DL5MLNFT.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-7VZY7UPQ.js';
+export { Footer, Navbar } from './chunk-7VZY7UPQ.js';
+import './chunk-5YITY2AK.js';
+import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-VPXUWTAO.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-Y5P37634.js';
+import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-NF5UEGZ4.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
@@ -957,7 +957,7 @@ function Sidebar({
         role,
         "aria-label": ariaLabel,
         className: cn(
-          "min-w-64 w-64 bg-(--bg-base) border-r border-(--border-hairline) flex flex-col",
+          "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
           layout === "fixed" ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out" : "relative z-0 h-full min-w-0 w-full",
           layout === "fixed" && (isOpen ? "translate-x-0" : collapsed ? "-translate-x-full" : "-translate-x-full lg:translate-x-0"),
           className

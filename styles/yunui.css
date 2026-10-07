@@ -2991,11 +2991,11 @@ html {
 }
 
 /* =====================================================
-   Experimental global-look toggles (A/B only)
-   Opt in with <html data-yunui-exp="window flat switch press thin">.
-   Values are YunDesign's (Tokens.swift windowBackground, Theme.swift
-   yunSurface, Controls.swift YunToggleStyle / YunButtonStyle / YunFader).
-   With no attribute nothing here applies.
+   Default look, from YunDesign: window tier, flat cards, solid switch,
+   press step, thin progress. Values are YunDesign's (Tokens.swift
+   windowBackground, Theme.swift yunSurface, Controls.swift YunToggleStyle /
+   YunButtonStyle / YunFader). Card edges stay on --border-hairline, exactly
+   as YunDesign's flat yunSurface draws them.
    ===================================================== */
 :root {
   --bg-window: #f7f7f8;
@@ -3004,69 +3004,67 @@ html {
 :root[data-theme="dark"] {
   --bg-window: #0b0b0d;
 }
+/* True black keeps the OLED page at pure #000: no separate window tier. */
+:root.true-black,
+:root[data-theme="true-black"] {
+  --bg-window: var(--bg-base);
+}
 
-/* 1. window: a page tier one step off the card fill. */
-:root[data-yunui-exp~="window"] body,
-:root[data-yunui-exp~="window"] .bg-background.h-dvh,
-:root[data-yunui-exp~="window"] .bg-background.min-h-dvh,
-:root[data-yunui-exp~="window"] .bg-background.min-h-screen {
+/* window: a page tier one step off the card fill. */
+body,
+.bg-background.h-dvh,
+.bg-background.min-h-dvh,
+.bg-background.min-h-screen {
   background-color: var(--bg-window);
 }
 
-/* 2. flat: border-only cards, no hover shadow, no backdrop blur. */
-:root[data-yunui-exp~="flat"] .card,
-:root[data-yunui-exp~="flat"] .card:hover,
-:root[data-yunui-exp~="flat"] .card-interactive:hover {
+/* flat: border-only cards, no hover shadow, no backdrop blur. */
+.card,
+.card:hover,
+.card-interactive:hover {
   box-shadow: none;
 }
-:root[data-yunui-exp~="flat"] .card {
+.card {
   transition: border-color 0.15s ease;
 }
-:root[data-yunui-exp~="flat"] .stat-card {
+.stat-card {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-/* 3. switch: solid-filled on state, knob takes the page colour. */
-:root[data-yunui-exp~="switch"] .yunui-switch[aria-checked="true"] {
+/* switch: solid-filled on state, knob takes the page colour. */
+.yunui-switch[aria-checked="true"] {
   background-color: var(--color-primary);
 }
-:root[data-yunui-exp~="switch"] .yunui-switch[aria-checked="true"].border-\(--success\) {
+.yunui-switch[aria-checked="true"].border-\(--success\) {
   background-color: var(--success);
 }
-:root[data-yunui-exp~="switch"] .yunui-switch[aria-checked="true"].border-\(--warning\) {
+.yunui-switch[aria-checked="true"].border-\(--warning\) {
   background-color: var(--warning);
 }
-:root[data-yunui-exp~="switch"] .yunui-switch[aria-checked="true"].border-\(--error\) {
+.yunui-switch[aria-checked="true"].border-\(--error\) {
   background-color: var(--error);
 }
-:root[data-yunui-exp~="switch"] .yunui-switch[aria-checked="true"] .yunui-switch-thumb {
+.yunui-switch[aria-checked="true"] .yunui-switch-thumb {
   background-color: var(--bg-base);
 }
 
-/* 4. press: YunDesign's third step (rest, hover, pressed): +4% tint. */
-:root[data-yunui-exp~="press"] .btn:active:not(:disabled) {
+/* press: YunDesign's third step (rest, hover, pressed): a tint. */
+.btn:active:not(:disabled) {
   background-image: linear-gradient(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.05));
 }
-:root.dark[data-yunui-exp~="press"] .btn:active:not(:disabled),
-:root[data-theme="dark"][data-yunui-exp~="press"] .btn:active:not(:disabled) {
+:root.dark .btn:active:not(:disabled),
+:root[data-theme="dark"] .btn:active:not(:disabled) {
   background-image: linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06));
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-yunui-exp~="press"] .btn {
+  .btn {
     transition: none;
   }
 }
 
-/* 5. thin: YunFader 4pt track, 12pt thumb, 1pt strong ring; 4pt progress. */
-:root[data-yunui-exp~="thin"] .yunui-slider-track,
-:root[data-yunui-exp~="thin"] .yunui-progress {
+/* thin: YunFader's 4pt track, applied to Progress only. The Slider keeps its
+   8px track and 20px thumb (a 12px thumb is too small a target). */
+.yunui-progress {
   height: 4px;
-}
-:root[data-yunui-exp~="thin"] .yunui-slider-thumb {
-  height: 12px;
-  width: 12px;
-  border-width: 1px;
-  border-color: var(--border-strong);
-  background-color: var(--bg-card);
 }

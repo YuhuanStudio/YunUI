@@ -11,6 +11,11 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Default look, from YunDesign
+- Changed the default look: window tier (`--bg-window` #f7f7f8 / #0b0b0d behind cards), flat cards (no shadow, no `.stat-card` blur, hairline edge as in YunDesign's flat `yunSurface`), solid-filled `Switch` on state, a tint step on `.btn:active` (none under reduced motion), and a thin 4px `Progress`. From YunDesign. The `Slider` is unchanged (a 12px thumb is too small a target).
+- Changed `Sidebar` to sit on the window tier (`--bg-window`) instead of `--bg-base`.
+- Added the `--bg-window` token and the `yunui-switch`, `yunui-switch-thumb`, `yunui-progress` hook classes.
+
 ### YunDesign ports
 Opt-in and additive: no token, default variant or existing class changes. After YunDesign (Swift) in YunAudio.
 - Added `SegmentMeter` (core): segmented meter with a warning/danger headroom band, peak-hold marker and `linear`/`log`/`broadcast` curves; `role="meter"`. Plus `meterPosition` and `segmentBand` helpers.
