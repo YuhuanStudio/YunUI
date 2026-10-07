@@ -3228,6 +3228,7 @@ body,
 /* One line, ellipsis (full text in the title): a longer sentence never makes a
    tile taller than its neighbours, which would move everything below it. */
 [data-yunui-density="compact"] .yunui-stat-sub {
+  min-height: 1.5em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
