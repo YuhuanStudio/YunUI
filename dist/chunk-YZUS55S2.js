@@ -1509,7 +1509,7 @@ function makeYTicks(min, max, integerOnly = false, scale = 1) {
   if (!values.length) values.push(min, max);
   return values;
 }
-function selectXTickValues(points, min, max, count) {
+function selectXTickValues(points, min, max, count, plotWidth = Infinity, minSpacing = 0) {
   if (points.length <= 1) return points.map((point) => point.x);
   if (count <= 1) return [points[Math.floor((points.length - 1) / 2)].x];
   const candidates = Array.from({ length: count }, (_, index) => min + (max - min) * index / (count - 1));
@@ -1527,7 +1527,16 @@ function selectXTickValues(points, min, max, count) {
     }
     if (selected.at(-1) !== nearest) selected.push(nearest);
   }
-  return selected;
+  if (minSpacing <= 0 || !Number.isFinite(plotWidth) || max <= min) return selected;
+  const px = (x) => (x - min) / (max - min) * plotWidth;
+  const kept = [];
+  for (const x of selected) if (!kept.length || px(x) - px(kept.at(-1)) >= minSpacing) kept.push(x);
+  const last = selected.at(-1);
+  if (kept.at(-1) !== last) {
+    while (kept.length && px(last) - px(kept.at(-1)) < minSpacing) kept.pop();
+    kept.push(last);
+  }
+  return kept;
 }
 function pointForX(points, x) {
   if (x == null || !points.length) return null;
@@ -1675,7 +1684,7 @@ function TimeSeriesChart({
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
-  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount) : [], [hasPlottableValues, points, minX, maxX, xTickCount]);
+  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing) : [], [hasPlottableValues, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
     xScale: (x) => MARGIN.left + (x - minX) / (maxX - minX || 1) * plotWidth,
     yScale: (y) => MARGIN.top + plotHeight - (y - minY) / (maxY - minY || 1) * plotHeight
@@ -2498,5 +2507,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-XVIHVAEX.js.map
-//# sourceMappingURL=chunk-XVIHVAEX.js.map
+//# sourceMappingURL=chunk-YZUS55S2.js.map
+//# sourceMappingURL=chunk-YZUS55S2.js.map
