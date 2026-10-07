@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-4EQYOCAL.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-FNECMMZ5.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-6QVTAG3M.js';
 export { Footer, Navbar } from './chunk-6QVTAG3M.js';
 import './chunk-RZG2YDG3.js';
@@ -1103,8 +1103,8 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
   const toneCfg = tone ? TONES[tone] : void 0;
   const showTopRow = Boolean(Icon || trend);
   const surface = compact ? "card p-4" : "stat-card p-5";
-  const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between mb-4", children: [
-    Icon ? /* @__PURE__ */ jsx("div", { className: "w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
+  const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "yunui-stat-toprow flex items-start justify-between mb-4", children: [
+    Icon ? /* @__PURE__ */ jsx("div", { className: "yunui-stat-icon w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
     trend && /* @__PURE__ */ jsxs(
       "div",
       {
@@ -1139,7 +1139,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
           topRow,
           /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold mb-1", toneCfg?.value), children: value }),
           /* @__PURE__ */ jsx("div", { className: cn("text-sm", mutedInk), children: label }),
-          subtext && /* @__PURE__ */ jsx("div", { className: cn("text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground"), children: subtext })
+          subtext && /* @__PURE__ */ jsx("div", { title: typeof subtext === "string" ? subtext : void 0, className: cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground"), children: subtext })
         ]
       }
     );
@@ -1153,7 +1153,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
         topRow,
         /* @__PURE__ */ jsx("div", { className: "text-label mb-1", children: label }),
         /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value), children: value }),
-        subtext && /* @__PURE__ */ jsx("div", { className: "text-caption mt-1", children: subtext })
+        subtext && /* @__PURE__ */ jsx("div", { title: typeof subtext === "string" ? subtext : void 0, className: "yunui-stat-sub text-caption mt-1", children: subtext })
       ]
     }
   );
@@ -1508,7 +1508,7 @@ function MetricBar({ icon, label, value, percentage, color, className }) {
           "aria-valuenow": Math.max(0, Math.min(100, percentage)),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          className: "h-full rounded-full transition-all duration-300",
+          className: "yunui-bar-fill h-full rounded-full transition-all duration-300",
           style: { width: `${Math.max(0, Math.min(100, percentage))}%`, backgroundColor: color }
         }
       ) })
@@ -2942,14 +2942,14 @@ var toneColor = {
   danger: "var(--error)",
   info: "var(--info)"
 };
-function StatusPill({ label, value, tone = "neutral", dot = true, icon, help, className }) {
+function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, className }) {
   const color = toneColor[tone];
   const pill = /* @__PURE__ */ jsxs(
     "li",
     {
       "data-tone": tone,
       className: cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none yunui-fine-print",
         className
       ),
       children: [
@@ -2958,8 +2958,8 @@ function StatusPill({ label, value, tone = "neutral", dot = true, icon, help, cl
         value != null && /* @__PURE__ */ jsx(
           "span",
           {
-            className: "font-mono font-medium tabular-nums",
-            style: { color: tone === "neutral" ? "var(--text-primary)" : color },
+            className: cn("font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
+            style: { color: tone === "neutral" ? "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
             children: value
           }
         ),
@@ -3059,7 +3059,7 @@ function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, 
       {
         title: fullText,
         className: cn(
-          "m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
+          "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
           mono && "font-mono font-medium tabular-nums"
         ),
         style: { ...clampStyle(maxLines), color: TONE_COLOR[tone] },
@@ -3076,7 +3076,7 @@ function Figure({ label, value, unit, className }) {
     /* @__PURE__ */ jsx("span", { className: "text-[0.8125rem] leading-snug text-(--text-tertiary)", children: label }),
     /* @__PURE__ */ jsxs("span", { className: "flex items-baseline gap-1", children: [
       /* @__PURE__ */ jsx("span", { className: "font-mono text-sm font-medium leading-tight tabular-nums text-(--text-primary)", children: value }),
-      unit != null ? /* @__PURE__ */ jsx("span", { className: "text-[11px] text-(--text-tertiary)", children: unit }) : null
+      unit != null ? /* @__PURE__ */ jsx("span", { className: "yunui-fine-print text-[11px] text-(--text-tertiary)", children: unit }) : null
     ] })
   ] });
 }
@@ -3339,7 +3339,7 @@ function TraceTimeline({
     ] }) : /* @__PURE__ */ jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs("div", { className: "min-w-[32rem]", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-end gap-3 pb-1", children: [
         /* @__PURE__ */ jsx("div", { className: "w-24 shrink-0" }),
-        /* @__PURE__ */ jsx("div", { className: "relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground", "aria-hidden": true, children: Array.from({ length: TICKS + 1 }, (_, i) => /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx("div", { className: "yunui-fine-print relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground", "aria-hidden": true, children: Array.from({ length: TICKS + 1 }, (_, i) => /* @__PURE__ */ jsx(
           "span",
           {
             className: cn(
@@ -3404,7 +3404,7 @@ function TraceTimeline({
                     onClick: () => toggle(s),
                     onKeyDown: (e) => onKeyDown(e, s),
                     className: cn(
-                      "absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       s.end == null && "border-r border-dashed",
                       expandable ? "cursor-pointer" : "cursor-default"
                     ),

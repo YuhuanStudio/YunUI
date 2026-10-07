@@ -16,6 +16,13 @@ patch = fixes, anything may change between 0.x releases).
 - Added the hook classes `yunui-section-title`, `yunui-card-title`, `yunui-stat-value`, `yunui-hero-value`, `yunui-table`, `yunui-th`, `yunui-td` and `yunui-num` (tabular figures). `StatCard` values are now tabular in every density.
 - Changed `AnimatedNumber`: it springs on mount, and a later change springs only when it arrives `settleMs` (default 5000) after the previous one, so a polled value jumps instead of springing forever. It renders tabular figures.
 - Changed density motion: `animate-enter` becomes a 150 ms opacity fade and the determinate `Progress` fill uses 150 ms; both stop under `prefers-reduced-motion`.
+- Under compact density the `StatCard` icon tile is 28px and its top row margin 8px (hooks `yunui-stat-icon`, `yunui-stat-toprow`).
+- `StatCard` subtext is one line with an ellipsis under compact density (full text in the `title`), so a longer sentence never makes a tile taller than its neighbours.
+- Under compact density `SegmentedBar` and `MetricBar` fills no longer transition their width on each update (hook `yunui-bar-fill`).
+- Under compact density the hard-coded `text-[10px]`, `text-[11px]` and `text-[0.6875rem]` classes, `.badge` and the sidebar `.nav-section` (sentence case) render at 12px, and the `SegmentedBar` legend value and `TimeSeriesChart` readout value reserve 8ch and 6ch (hooks `yunui-legend-value`, `yunui-readout-value`).
+- Under compact density code viewports (`.yunui-code-scroll`, Shiki) are 13px in the library monospace instead of 14px platform monospace.
+- Added `valueMinCh` to `StatusPill`: a reserved numeric slot (left-aligned, so the label and value stay together) so a changing reading never resizes the pill.
+- Added the `yunui-fine-print` hook: the 10 to 11px fine print of `StatusPill`, `TimeSeriesChart` legend and readout, `DetailRow` units and `TraceTimeline` labels becomes 12px under compact density (chart axis ticks 11px).
 - Verified by test that `TimeSeriesChart` and `Sparkline` do not re-animate lines or areas on data updates.
 
 ### Default look, from YunDesign

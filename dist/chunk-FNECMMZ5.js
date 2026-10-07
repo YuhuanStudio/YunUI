@@ -1050,7 +1050,7 @@ function SegmentedBar({
             return /* @__PURE__ */ jsx(
               "div",
               {
-                className: "h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full",
+                className: "yunui-bar-fill h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full",
                 style: { width: `${w}%`, backgroundColor: segColor(s) },
                 title: typeof s.label === "string" ? s.label : void 0
               },
@@ -1085,7 +1085,7 @@ function SegmentedBar({
           }
         ),
         s.label != null && /* @__PURE__ */ jsx("span", { children: s.label }),
-        /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatValue ? formatValue(s.value) : s.value })
+        /* @__PURE__ */ jsx("span", { className: "yunui-legend-value font-medium tabular-nums text-foreground/80", children: formatValue ? formatValue(s.value) : s.value })
       ] }, i)),
       (marks ?? []).map(
         (m, i) => m.label != null && Number.isFinite(m.value) ? /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
@@ -1774,7 +1774,7 @@ function TimeSeriesChart({
           "aria-pressed": visible,
           onClick: () => toggleSeries(definition.key),
           className: cn(
-            "btn btn-ghost btn-sm inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
+            "btn btn-ghost btn-sm yunui-fine-print inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
             !visible && "opacity-50"
           ),
           children: [
@@ -1862,11 +1862,11 @@ function TimeSeriesChart({
               className: "pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur-sm",
               style: { left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" },
               children: [
-                /* @__PURE__ */ jsx("p", { className: "mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground", children: xFormatter(activePoint.x) }),
+                /* @__PURE__ */ jsx("p", { className: "yunui-fine-print mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground", children: xFormatter(activePoint.x) }),
                 /* @__PURE__ */ jsx("div", { className: "space-y-1", children: definitions.map((definition) => {
                   const value = validValue(activePoint.values[definition.key]);
                   const color = definition.color ?? TONE_COLOR2[definition.tone ?? "accent"];
-                  return /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-baseline justify-between gap-4 text-[11px]", children: [
+                  return /* @__PURE__ */ jsxs("div", { className: "yunui-fine-print flex min-w-0 items-baseline justify-between gap-4 text-[11px]", children: [
                     /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", style: { color }, children: definition.label }),
                     /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono tabular-nums text-foreground", children: value === void 0 ? missingValueLabel : yFormatter(value) })
                   ] }, definition.key);
@@ -1877,14 +1877,14 @@ function TimeSeriesChart({
         ]
       }
     ),
-    readoutPoint ? /* @__PURE__ */ jsxs("div", { className: "mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px]", "aria-live": "off", "data-yunui": "time-series-readout", children: [
+    readoutPoint ? /* @__PURE__ */ jsxs("div", { className: "mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print", "aria-live": "off", "data-yunui": "time-series-readout", children: [
       /* @__PURE__ */ jsx("span", { className: "font-mono text-muted-foreground", children: xFormatter(readoutPoint.x) }),
       definitions.map((definition) => {
         const value = validValue(readoutPoint.values[definition.key]);
         const visible = !hiddenKeys.has(definition.key);
         return /* @__PURE__ */ jsxs("span", { className: cn("inline-flex items-baseline gap-1", !visible && "opacity-50"), children: [
           /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: definition.label }),
-          /* @__PURE__ */ jsx("span", { className: "font-mono tabular-nums text-foreground", children: value === void 0 ? missingValueLabel : yFormatter(value) })
+          /* @__PURE__ */ jsx("span", { className: "yunui-readout-value font-mono tabular-nums text-foreground", children: value === void 0 ? missingValueLabel : yFormatter(value) })
         ] }, definition.key);
       })
     ] }) : null,
@@ -2515,5 +2515,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-4EQYOCAL.js.map
-//# sourceMappingURL=chunk-4EQYOCAL.js.map
+//# sourceMappingURL=chunk-FNECMMZ5.js.map
+//# sourceMappingURL=chunk-FNECMMZ5.js.map

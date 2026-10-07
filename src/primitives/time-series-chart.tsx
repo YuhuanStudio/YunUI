@@ -415,7 +415,7 @@ export function TimeSeriesChart({
                 aria-pressed={visible}
                 onClick={() => toggleSeries(definition.key)}
                 className={cn(
-                  "btn btn-ghost btn-sm inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
+                  "btn btn-ghost btn-sm yunui-fine-print inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
                   !visible && "opacity-50",
                 )}
               >
@@ -516,12 +516,12 @@ export function TimeSeriesChart({
             className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur-sm"
             style={{ left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" }}
           >
-            <p className="mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground">{xFormatter(activePoint.x)}</p>
+            <p className="yunui-fine-print mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground">{xFormatter(activePoint.x)}</p>
             <div className="space-y-1">
               {definitions.map((definition) => {
                 const value = validValue(activePoint.values[definition.key]);
                 const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
-                return <div key={definition.key} className="flex min-w-0 items-baseline justify-between gap-4 text-[11px]"><span className="min-w-0 truncate" style={{ color }}>{definition.label}</span><span className="shrink-0 font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></div>;
+                return <div key={definition.key} className="yunui-fine-print flex min-w-0 items-baseline justify-between gap-4 text-[11px]"><span className="min-w-0 truncate" style={{ color }}>{definition.label}</span><span className="shrink-0 font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></div>;
               })}
             </div>
           </div>
@@ -529,12 +529,12 @@ export function TimeSeriesChart({
       </div>
 
       {readoutPoint ? (
-        <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px]" aria-live="off" data-yunui="time-series-readout">
+        <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print" aria-live="off" data-yunui="time-series-readout">
           <span className="font-mono text-muted-foreground">{xFormatter(readoutPoint.x)}</span>
           {definitions.map((definition) => {
             const value = validValue(readoutPoint.values[definition.key]);
             const visible = !hiddenKeys.has(definition.key);
-            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
+            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="yunui-readout-value font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
           })}
         </div>
       ) : null}

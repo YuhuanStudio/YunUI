@@ -3172,6 +3172,75 @@ body,
 [data-yunui-density="compact"] .yunui-table .yunui-td {
   padding: var(--yunui-density-pad-y) var(--yunui-density-pad-x);
 }
+/* StatCard: a 28px icon tile and a tighter top row, so four tiles read as a
+   calm strip rather than four posters. */
+[data-yunui-density="compact"] .yunui-stat-toprow {
+  margin-bottom: 0.5rem;
+}
+[data-yunui-density="compact"] .yunui-stat-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+[data-yunui-density="compact"] .yunui-stat-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* Numeric slots inside chart text: reserve the width of a typical reading so a
+   digit more or less never changes how a legend or readout row wraps. */
+[data-yunui-density="compact"] .yunui-legend-value {
+  display: inline-block;
+  min-width: 8ch;
+}
+[data-yunui-density="compact"] .yunui-readout-value {
+  display: inline-block;
+  min-width: 6ch;
+}
+/* The hard-coded 10 and 11px arbitrary sizes used across components become 12. */
+[data-yunui-density="compact"] .text-\[10px\],
+[data-yunui-density="compact"] .text-\[11px\],
+[data-yunui-density="compact"] .text-\[0\.6875rem\] {
+  font-size: 0.75rem;
+}
+/* Sidebar section labels: sentence case at 12, not 10px capitals. */
+[data-yunui-density="compact"] .nav-section {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-yunui-density="compact"] .badge,
+[data-yunui-density="compact"] .yunui-table-responsive td::before {
+  font-size: 0.75rem;
+}
+/* Code viewports (Shiki and the lightweight highlighter) are hard-coded at 14px
+   in the platform monospace. Compact density sets them to 13px in the library's
+   own monospace, the same face as every other mono run. */
+[data-yunui-density="compact"] .yunui-code-scroll,
+[data-yunui-density="compact"] .shiki-wrapper code {
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 0.8125rem;
+}
+/* Bars fed by a polled value do not slide to each new width. */
+[data-yunui-density="compact"] .yunui-bar-fill {
+  transition: none;
+}
+/* One line, ellipsis (full text in the title): a longer sentence never makes a
+   tile taller than its neighbours, which would move everything below it. */
+[data-yunui-density="compact"] .yunui-stat-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Fine print (pills, chart legend and readout, detail units, trace labels) is
+   hard-coded at 10 to 11px by default; the density scale lifts it to 12. Chart
+   axis ticks stay one step smaller at 11 so five of them still fit. */
+[data-yunui-density="compact"] .yunui-fine-print {
+  font-size: 0.75rem;
+}
+[data-yunui-density="compact"] text[data-axis] {
+  font-size: 11px;
+}
 /* Motion: nothing moves for more than 150 ms, and only opacity or colour. */
 [data-yunui-density="compact"] .animate-enter {
   opacity: 1;

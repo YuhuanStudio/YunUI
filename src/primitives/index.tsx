@@ -1564,7 +1564,7 @@ export function EmptyState({ icon, title, description, action, size = "default",
     return (
         <div className={cn("flex flex-col items-center justify-center py-12 text-center", className)}>
             {icon && <div className="text-4xl mb-4">{icon}</div>}
-            <h3 className="text-lg font-medium mb-1">{title}</h3>
+            <h3 className="yunui-card-title text-lg font-medium mb-1">{title}</h3>
             {description && <p className="text-sm text-muted-foreground mb-4 max-w-sm">{description}</p>}
             {action}
         </div>

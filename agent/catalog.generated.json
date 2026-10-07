@@ -25572,7 +25572,7 @@
           "route": "/docs/patterns/status-pill"
         }
       },
-      "signature": "({ label, value, tone, dot, icon, help, className }: StatusPillProps): JSX.Element",
+      "signature": "({ label, value, valueMinCh, tone, dot, icon, help, className }: StatusPillProps): JSX.Element",
       "props": "StatusPillProps",
       "propsFields": [
         {
@@ -25622,6 +25622,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Optional measured value, set in the monospaced face with tabular digits.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "valueMinCh",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill.",
           "source": "src/patterns/status-pill.tsx"
         }
       ]
@@ -25783,6 +25790,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "Optional measured value, set in the monospaced face with tabular digits.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "valueMinCh",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill.",
           "source": "src/patterns/status-pill.tsx"
         }
       ]

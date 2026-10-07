@@ -1248,6 +1248,8 @@ interface StatusPillProps {
     /** Optional measured value, set in the monospaced face with tabular digits. */
     value?: ReactNode;
     tone?: StatusPillTone;
+    /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
+    valueMinCh?: number;
     /** Leading status dot in the tone colour. Default true. */
     dot?: boolean;
     /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
@@ -1256,7 +1258,7 @@ interface StatusPillProps {
     help?: ReactNode;
     className?: string;
 }
-declare function StatusPill({ label, value, tone, dot, icon, help, className }: StatusPillProps): React$1.JSX.Element;
+declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, className }: StatusPillProps): React$1.JSX.Element;
 interface StatusPillBarProps {
     /** Accessible name of the band ("Last request"). */
     ariaLabel?: string;

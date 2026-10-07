@@ -30,6 +30,8 @@ export interface StatusPillProps {
     /** Optional measured value, set in the monospaced face with tabular digits. */
     value?: ReactNode;
     tone?: StatusPillTone;
+    /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
+    valueMinCh?: number;
     /** Leading status dot in the tone colour. Default true. */
     dot?: boolean;
     /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
@@ -39,13 +41,13 @@ export interface StatusPillProps {
     className?: string;
 }
 
-export function StatusPill({ label, value, tone = "neutral", dot = true, icon, help, className }: StatusPillProps) {
+export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, className }: StatusPillProps) {
     const color = toneColor[tone];
     const pill = (
         <li
             data-tone={tone}
             className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none",
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none yunui-fine-print",
                 className
             )}
         >
@@ -59,8 +61,8 @@ export function StatusPill({ label, value, tone = "neutral", dot = true, icon, h
             <span style={{ color: tone === "neutral" ? "var(--text-secondary)" : color }}>{label}</span>
             {value != null && (
                 <span
-                    className="font-mono font-medium tabular-nums"
-                    style={{ color: tone === "neutral" ? "var(--text-primary)" : color }}
+                    className={cn("font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
+                    style={{ color: tone === "neutral" ? "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
                 >
                     {value}
                 </span>
