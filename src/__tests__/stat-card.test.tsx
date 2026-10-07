@@ -36,4 +36,19 @@ describe("StatCard", () => {
     );
     expect(container.textContent).toContain("12.3");
   });
+
+  it("keeps the arrow on the direction and the tone neutral on request", () => {
+    const { container } = render(
+      <StatCard
+        label="TTFT"
+        value="5"
+        icon={Users}
+        trend={{ value: 164, positive: false, direction: "up", neutral: true, label: ">100%" }}
+      />
+    );
+    expect(container.textContent).toContain(">100%");
+    const trend = container.querySelector(".text-muted-foreground.text-xs.font-medium");
+    expect(trend).not.toBeNull();
+    expect(container.querySelector(".text-error")).toBeNull();
+  });
 });

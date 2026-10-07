@@ -360,6 +360,12 @@ interface StatCardProps {
     trend?: {
         value: number;
         positive: boolean;
+        /** Arrow direction, independent of whether the change is good. Defaults to `positive` up / down. */
+        direction?: "up" | "down";
+        /** Calm tone: muted ink instead of success/error, so the arrow alone carries direction. */
+        neutral?: boolean;
+        /** Replaces the formatted percent (e.g. ">100%" for a capped change). */
+        label?: string;
     };
     /** Semantic color tint for the card + value (amber/emerald/blue/red/purple). */
     tone?: keyof typeof TONES | string;
