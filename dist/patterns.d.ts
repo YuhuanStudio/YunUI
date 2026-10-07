@@ -1263,9 +1263,14 @@ interface StatusPillProps {
     icon?: ReactNode;
     /** The sentence behind the two words: shown as a tooltip and read by assistive tech. */
     help?: ReactNode;
+    /**
+     * Flat reading: no capsule border or fill, the value in the body face with tabular digits
+     * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
+     */
+    flat?: boolean;
     className?: string;
 }
-declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, className }: StatusPillProps): React$1.JSX.Element;
+declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat, className }: StatusPillProps): React$1.JSX.Element;
 interface StatusPillBarProps {
     /** Accessible name of the band ("Last request"). */
     ariaLabel?: string;

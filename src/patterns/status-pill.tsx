@@ -38,16 +38,23 @@ export interface StatusPillProps {
     icon?: ReactNode;
     /** The sentence behind the two words: shown as a tooltip and read by assistive tech. */
     help?: ReactNode;
+    /**
+     * Flat reading: no capsule border or fill, the value in the body face with tabular digits
+     * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
+     */
+    flat?: boolean;
     className?: string;
 }
 
-export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, className }: StatusPillProps) {
+export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }: StatusPillProps) {
     const color = toneColor[tone];
     const pill = (
         <li
             data-tone={tone}
+            data-flat={flat ? "" : undefined}
             className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none yunui-fine-print",
+                "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+                flat ? "text-xs" : "rounded-full border border-border bg-muted px-2 py-1 text-[11px] yunui-fine-print",
                 className
             )}
         >
@@ -61,8 +68,8 @@ export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = t
             <span style={{ color: tone === "neutral" ? "var(--text-secondary)" : color }}>{label}</span>
             {value != null && (
                 <span
-                    className={cn("font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
-                    style={{ color: tone === "neutral" ? "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
+                    className={cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
+                    style={{ color: tone === "neutral" ? (flat ? "var(--text-secondary)" : "var(--text-primary)") : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
                 >
                     {value}
                 </span>

@@ -25675,7 +25675,7 @@
           "route": "/docs/patterns/status-pill"
         }
       },
-      "signature": "({ label, value, valueMinCh, tone, dot, icon, help, className }: StatusPillProps): JSX.Element",
+      "signature": "({ label, value, valueMinCh, tone, dot, icon, help, flat, className }: StatusPillProps): JSX.Element",
       "props": "StatusPillProps",
       "propsFields": [
         {
@@ -25690,6 +25690,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Leading status dot in the tone colour. Default true.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "flat",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Flat reading: no capsule border or fill, the value in the body face with tabular digits\n(mono stays for ids and code). A dot plus plain muted text, for a bottom status band.",
           "source": "src/patterns/status-pill.tsx"
         },
         {
@@ -25858,6 +25865,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Leading status dot in the tone colour. Default true.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "flat",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Flat reading: no capsule border or fill, the value in the body face with tabular digits\n(mono stays for ids and code). A dot plus plain muted text, for a bottom status band.",
           "source": "src/patterns/status-pill.tsx"
         },
         {

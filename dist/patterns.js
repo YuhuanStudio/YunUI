@@ -2955,14 +2955,16 @@ var toneColor = {
   danger: "var(--error)",
   info: "var(--info)"
 };
-function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, className }) {
+function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }) {
   const color = toneColor[tone];
   const pill = /* @__PURE__ */ jsxs(
     "li",
     {
       "data-tone": tone,
+      "data-flat": flat ? "" : void 0,
       className: cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none yunui-fine-print",
+        "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+        flat ? "text-xs" : "rounded-full border border-border bg-muted px-2 py-1 text-[11px] yunui-fine-print",
         className
       ),
       children: [
@@ -2971,8 +2973,8 @@ function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, ic
         value != null && /* @__PURE__ */ jsx(
           "span",
           {
-            className: cn("font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
-            style: { color: tone === "neutral" ? "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
+            className: cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
+            style: { color: tone === "neutral" ? flat ? "var(--text-secondary)" : "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
             children: value
           }
         ),

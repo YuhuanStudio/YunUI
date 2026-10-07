@@ -36,4 +36,15 @@ describe("StatusPill", () => {
         rerender(<StatusPillBar live><StatusPill label="x" /></StatusPillBar>);
         expect(screen.getByRole("status")).toBeTruthy();
     });
+    it("flat drops the capsule and the mono face", () => {
+        render(
+            <StatusPillBar>
+                <StatusPill flat label="GPU" value="0%" />
+            </StatusPillBar>
+        );
+        const item = screen.getByRole("listitem");
+        expect(item.className).not.toContain("border");
+        expect(item.hasAttribute("data-flat")).toBe(true);
+        expect(screen.getByText("0%").className).not.toContain("font-mono");
+    });
 });
