@@ -1,0 +1,22 @@
+import { HoverRow } from "yunui/patterns";
+
+A list row that responds to the pointer, after YunDesign's `YunHoverRow`: everything clickable has a hover fill, because a list that does not respond reads as static text. 6 px by 4 px padding, 6 px radius, `--accent-subtle` fill over 120 ms, and a visible focus ring. With `onClick` it renders a real `button`; without, a plain `div`. Tables keep their own (fainter) row hover.
+
+## Import
+
+```tsx
+import { HoverRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="HoverRow"
+  code={`<HoverRow onClick={open}>Qwen3.8-27B</HoverRow>`}
+>
+  <HoverRowDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="HoverRow" />

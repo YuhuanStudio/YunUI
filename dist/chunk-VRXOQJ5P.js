@@ -1,5 +1,5 @@
 "use client";
-import { ThemeToggle } from './chunk-QA5K76X3.js';
+import { ThemeToggle } from './chunk-6CZHKRTP.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import { useState, useMemo, useEffect } from 'react';
 import { X, Menu } from 'lucide-react';
@@ -292,5 +292,5 @@ function capabilityBadgeColor(key) {
 }
 
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar, capabilityBadgeColor, capabilityIconColor };
-//# sourceMappingURL=chunk-7HKJHDJL.js.map
-//# sourceMappingURL=chunk-7HKJHDJL.js.map
+//# sourceMappingURL=chunk-VRXOQJ5P.js.map
+//# sourceMappingURL=chunk-VRXOQJ5P.js.map

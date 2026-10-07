@@ -11,6 +11,18 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### YunDesign ports
+Opt-in and additive: no token, default variant or existing class changes. After YunDesign (Swift) in YunAudio.
+- Added `SegmentMeter` (core): segmented meter with a warning/danger headroom band, peak-hold marker and `linear`/`log`/`broadcast` curves; `role="meter"`. Plus `meterPosition` and `segmentBand` helpers.
+- Added `idle` to `TimeSeriesChart`: 35% opacity and two faint hairline rules at thirds. Default off.
+- Added `ScrollFade` (core), the `.scroll-fade` class and `--scroll-fade-depth`: a constant-depth bottom fade shown only while more content is below.
+- Added `wrap` (balanced line breaks) and `fill` (equal-share lines) to `SegmentedSelect`, and the pure `balancedBreaks`. Default markup unchanged.
+- Added `DisclosureCard` (patterns): collapsible card whose summary is shown only while collapsed.
+- Added `DetailRow`, `DetailList` and `Figure` (patterns).
+- Added `WorkspaceLayout` (fixed inspector column, no rules between columns) and `GroupLabel` (patterns).
+- Added `BoundedText`, `boundedMessage` and `collapseRepeatedMessage` (patterns): collapse an exact repeated sentence, clamp lines, full text in the tooltip.
+- Added `HoverRow` (patterns) and `size="inline"` for `EmptyState`.
+
 ### Status pills
 - Added `StatusPill` and `StatusPillBar` (patterns): capsule status chips with optional dot, label, mono value, tone and tooltip help, in a wrapping bottom band that renders nothing when empty. Mirrors YunDesign's `YunStatusPill` as used in YunAudio and Pocket3-Controller, mapped to YunUI's monochrome tokens.
 

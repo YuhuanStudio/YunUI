@@ -154,3 +154,30 @@ export {
     type StatusPillBarProps,
     type StatusPillTone,
 } from "./status-pill";
+
+// Ports from YunDesign (YunAudio): collapsible card with a collapsed-only summary,
+// caption/value rows, master-detail layout, bounded messages and responsive list rows.
+export { DisclosureCard, type DisclosureCardProps } from "./disclosure-card";
+export {
+    DetailRow,
+    DetailList,
+    Figure,
+    type DetailRowProps,
+    type DetailListProps,
+    type FigureProps,
+    type DetailTone,
+} from "./detail-row";
+export {
+    WorkspaceLayout,
+    GroupLabel,
+    type WorkspaceLayoutProps,
+    type GroupLabelProps,
+} from "./workspace-layout";
+export {
+    BoundedText,
+    boundedMessage,
+    collapseRepeatedMessage,
+    type BoundedTextProps,
+    type BoundedMessage,
+} from "./bounded-message";
+export { HoverRow, type HoverRowProps } from "./hover-row";

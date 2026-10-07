@@ -1,0 +1,37 @@
+import { DetailRow, DetailList, Figure } from "yunui/patterns";
+
+**DetailRow**, **DetailList** and **Figure**, after YunDesign's `YunDetailRow` and YunAudio's `figure(...)`. A row is a quiet caption on the left and a right-aligned mono value on the right; the value is bounded to three lines with tail truncation and its full text stays in the tooltip, so an error string or a UID cannot become a layout input of arbitrary size. Tone colors the value only (hue is for status). A `Figure` is the same idea stacked: caption above, a mono 14 px value with a baseline-aligned unit.
+
+## Import
+
+```tsx
+import { DetailRow, DetailList, Figure } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="DetailList and Figure"
+  code={`<Figure label="Decode" value="80.4" unit="tok/s" />
+
+<DetailList ariaLabel="Request">
+  <DetailRow label="Model" value="Qwen3.8-27B-MTP-4bit" />
+  <DetailRow label="Finish" value="stop" tone="success" />
+</DetailList>`}
+>
+  <DetailListDemo />
+</ComponentPreview>
+
+## Props
+
+### DetailRow
+
+<PropsTable name="DetailRow" />
+
+### DetailList
+
+<PropsTable name="DetailList" />
+
+### Figure
+
+<PropsTable name="Figure" />

@@ -2348,8 +2348,24 @@ function PageLoader({ title, subtitle, className, ...props }) {
     }
   );
 }
-function EmptyState({ icon, title, description, action }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center justify-center py-12 text-center", children: [
+function EmptyState({ icon, title, description, action, size = "default", className }) {
+  if (size === "inline") {
+    return /* @__PURE__ */ jsxs(
+      "div",
+      {
+        "data-yunui": "empty-state",
+        "data-size": "inline",
+        className: cn("mx-auto flex max-w-[260px] flex-col items-center gap-3 py-6 text-center", className),
+        children: [
+          icon && /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "text-(--text-muted) [&_svg]:size-[26px] [&_svg]:stroke-[1.25]", children: icon }),
+          /* @__PURE__ */ jsx("p", { className: "m-0 text-[0.8125rem] leading-snug text-(--text-tertiary)", children: title }),
+          description && /* @__PURE__ */ jsx("p", { className: "m-0 -mt-1.5 text-[11px] leading-snug text-(--text-tertiary)", children: description }),
+          action
+        ]
+      }
+    );
+  }
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col items-center justify-center py-12 text-center", className), children: [
     icon && /* @__PURE__ */ jsx("div", { className: "text-4xl mb-4", children: icon }),
     /* @__PURE__ */ jsx("h3", { className: "text-lg font-medium mb-1", children: title }),
     description && /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground mb-4 max-w-sm", children: description }),
@@ -2699,5 +2715,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, MotionDiv, MotionSpan, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-ALP6SDRA.js.map
-//# sourceMappingURL=chunk-ALP6SDRA.js.map
+//# sourceMappingURL=chunk-UFQ46ZT2.js.map
+//# sourceMappingURL=chunk-UFQ46ZT2.js.map

@@ -27,6 +27,14 @@ import {
   MetricBar,
   StatusPill,
   StatusPillBar,
+  DisclosureCard,
+  DetailRow,
+  DetailList,
+  Figure,
+  WorkspaceLayout,
+  GroupLabel,
+  BoundedText,
+  HoverRow,
   NotificationBell,
   NotificationItem,
   NotificationPanel,
@@ -46,7 +54,7 @@ import {
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -80,7 +88,7 @@ import {
   type ThinkingBlockStep,
 } from "yunui/ai";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
-import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard } from "lucide-react";
+import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
 
 export function StatCardDemo() {
   return (
@@ -1817,5 +1825,171 @@ export function StatusPillDemo() {
       <StatusPill label="MTP" value="87%" tone="info" help="Speculative decode accepted 87% of drafted tokens." />
       <StatusPill label="Clipping" tone="danger" help="Clipped 3 times. Lower the input level." />
     </StatusPillBar>
+  );
+}
+
+export function SegmentMeterDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Metal memory</span>
+        <SegmentMeter label="Metal memory" value={0.46} hold={0.62} valueText="29.4 / 64 GB" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Near the limit</span>
+        <SegmentMeter label="Near the limit" value={0.99} hold={1} valueText="63.4 / 64 GB" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Input level (broadcast curve, amplitude 0.28 = -11 dB)</span>
+        <SegmentMeter label="Input level" value={0.28} hold={0.5} curve="broadcast" valueText="-11 dBFS" />
+      </div>
+    </div>
+  );
+}
+
+export function TimeSeriesIdleDemo() {
+  const data = Array.from({ length: 24 }, (_, i) => ({ x: i, values: { tps: i < 12 ? 40 + ((i * 7) % 13) : 0 } }));
+  const series = [{ key: "tps", label: "Decode tok/s" }];
+  return (
+    <div className="grid w-[44rem] max-w-full gap-6 md:grid-cols-2">
+      <TimeSeriesChart data={data.slice(0, 12)} series={series} ariaLabel="Active" height={170} />
+      <TimeSeriesChart data={data.slice(12)} series={series} ariaLabel="Idle" height={170} idle />
+    </div>
+  );
+}
+
+export function ScrollFadeDemo() {
+  return (
+    <ScrollFade className="h-40 w-[24rem] max-w-full rounded-xl border border-(--border-hairline) bg-(--bg-card) p-2" aria-label="Models" tabIndex={0}>
+      {Array.from({ length: 14 }, (_, i) => (
+        <HoverRow key={i}>
+          <span className="text-sm">Model {i + 1}</span>
+        </HoverRow>
+      ))}
+    </ScrollFade>
+  );
+}
+
+export function SegmentedSelectWrapDemo() {
+  const [value, setValue] = useState("all");
+  const options = ["all", "queued", "prefill", "decode", "done", "failed"].map((v) => ({ value: v, label: v }));
+  return (
+    <div className="flex w-[44rem] max-w-full flex-wrap gap-6">
+      {[
+        ["Default", {}],
+        ["wrap", { wrap: true }],
+        ["wrap + fill", { fill: true }],
+      ].map(([title, extra]) => (
+        <div key={title as string} className="flex flex-col gap-2">
+          <span className="text-[0.8125rem] text-(--text-tertiary)">{title as string} (narrow column)</span>
+          <div className="w-[300px] max-w-full">
+            <SegmentedSelect value={value} onChange={setValue} options={options} {...(extra as object)} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DisclosureCardDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-2">
+      <DisclosureCard title="Devices" summary="MacBook Pro mic to YunAudio">
+        <DetailList>
+          <DetailRow label="Input" value="MacBook Pro Microphone" />
+          <DetailRow label="Output" value="YunAudio" />
+        </DetailList>
+      </DisclosureCard>
+      <DisclosureCard title="Processing" summary="7 on" defaultOpen>
+        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Seven stages are active.</p>
+      </DisclosureCard>
+      <DisclosureCard title="Echo cancellation" summary="off">
+        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Turn on when using speakers.</p>
+      </DisclosureCard>
+    </div>
+  );
+}
+
+export function DetailListDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-4 rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+      <div className="flex gap-6">
+        <Figure label="Decode" value="80.4" unit="tok/s" />
+        <Figure label="TTFT" value="182" unit="ms" />
+        <Figure label="Cached" value="3,968" unit="tok" />
+      </div>
+      <DetailList ariaLabel="Request">
+        <DetailRow label="Request" value="req_01J9ZK3Q7N" />
+        <DetailRow label="Model" value="Qwen3.8-27B-MTP-4bit" />
+        <DetailRow label="Finish" value="stop" tone="success" />
+        <DetailRow label="Error" tone="error" value="Metal command buffer 0x000e0a1c failed: insufficient memory to complete the operation on the active device, retry with a smaller batch or a shorter prompt." />
+      </DetailList>
+    </div>
+  );
+}
+
+export function WorkspaceLayoutDemo() {
+  return (
+    <div className="w-[46rem] max-w-full">
+      <WorkspaceLayout
+        detailWidth={280}
+        detailLabel="Inspector"
+        stackDetail
+        list={
+          <div>
+            <GroupLabel title="Requests" description="Newest first" action={<Button size="sm" variant="ghost">Refresh</Button>} />
+            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-2">
+              {["req_01", "req_02", "req_03"].map((id) => (
+                <HoverRow key={id} onClick={() => {}}>
+                  <span className="font-mono text-[11px]">{id}</span>
+                </HoverRow>
+              ))}
+            </div>
+          </div>
+        }
+        detail={
+          <div>
+            <GroupLabel title="Inspector" />
+            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+              <DetailList>
+                <DetailRow label="Model" value="Qwen3.8-27B" />
+                <DetailRow label="TTFT" value="182 ms" />
+              </DetailList>
+            </div>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+export function BoundedTextDemo() {
+  const repeated = "Audio device not found. Audio device not found. Audio device not found. Audio device not found.";
+  const long = "The engine could not allocate the KV cache for this request because the unified memory pool is exhausted and nothing could be evicted without cancelling a running request, which this call is not allowed to do.";
+  return (
+    <div className="flex w-[24rem] max-w-full flex-col gap-3 text-[0.8125rem] text-(--text-tertiary)">
+      <BoundedText text={repeated} />
+      <BoundedText text={long} maxLines={2} />
+    </div>
+  );
+}
+
+export function HoverRowDemo() {
+  return (
+    <div className="w-[16rem] max-w-full">
+      {["Qwen3.8-27B", "Qwen3.5-9B", "Qwen3.5-0.8B"].map((m) => (
+        <HoverRow key={m} onClick={() => {}}>
+          <span className="text-sm">{m}</span>
+        </HoverRow>
+      ))}
+    </div>
+  );
+}
+
+export function EmptyStateInlineDemo() {
+  return (
+    <div className="w-[24rem] max-w-full rounded-[20px] border border-(--border-hairline) bg-(--bg-card)">
+      <EmptyState size="inline" icon={<Inbox />} title="No requests yet" description="Send one from the Playground." />
+    </div>
   );
 }

@@ -1,0 +1,26 @@
+import { DisclosureCard } from "yunui/patterns";
+
+标题即开关的可折叠卡片，对应 YunDesign 的 `YunDisclosure`。**摘要只在收合时显示**，因此收起的区块仍能回答它的问题（「MacBook Pro 麦克风到 YunAudio」），展开时也不重复内文。偶尔才读、不需持续监看的区块应默认收合。以 Radix collapsible 为基础，处理键盘、`aria-expanded` 与减少动态偏好；收合时箭头旋转 -90 度（180 ms）。
+
+## 导入
+
+```tsx
+import { DisclosureCard } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview
+  title="DisclosureCard"
+  code={`<DisclosureCard title="Devices" summary="MacBook Pro mic to YunAudio">
+  <DetailList>
+    <DetailRow label="Input" value="MacBook Pro Microphone" />
+  </DetailList>
+</DisclosureCard>`}
+>
+  <DisclosureCardDemo />
+</ComponentPreview>
+
+## 属性
+
+<PropsTable name="DisclosureCard" />

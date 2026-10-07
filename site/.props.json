@@ -2714,6 +2714,36 @@
       "description": ""
     }
   ],
+  "BoundedText": [
+    {
+      "name": "as",
+      "type": "ElementType",
+      "required": false,
+      "defaultValue": "p",
+      "description": "Element to render. Default `p`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxLines",
+      "type": "number",
+      "required": false,
+      "defaultValue": "3",
+      "description": "Maximum visible lines. Default 3."
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The full message, as received."
+    }
+  ],
   "CategoryFilter": [
     {
       "name": "allLabel",
@@ -2959,6 +2989,154 @@
       "required": true,
       "defaultValue": null,
       "description": "Section title."
+    }
+  ],
+  "DetailRow": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Caption on the left. Never shrinks and stays on one line."
+    },
+    {
+      "name": "maxLines",
+      "type": "number",
+      "required": false,
+      "defaultValue": "3",
+      "description": "Maximum lines of the value before tail truncation. Default 3."
+    },
+    {
+      "name": "mono",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Set the value in the monospaced face with tabular digits. Default true."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tooltip with the full text. Defaults to the value when it is a string or number."
+    },
+    {
+      "name": "tone",
+      "type": "\"neutral\" | \"success\" | \"warning\" | \"error\"",
+      "required": false,
+      "defaultValue": "neutral",
+      "description": "Colors the value; neutral uses the primary text color. Hue stays reserved for status."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Value on the right, right-aligned."
+    }
+  ],
+  "DetailList": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "Figure": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Caption above the value."
+    },
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The reading. Mono, 14px, medium weight, tabular digits."
+    }
+  ],
+  "DisclosureCard": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The section body, rendered while open."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Initial state when uncontrolled. Default collapsed."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled open state."
+    },
+    {
+      "name": "summary",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One-line state of the section, shown (truncated) only while collapsed."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Header label."
     }
   ],
   "LLMCopyButton": [
@@ -4563,6 +4741,168 @@
       "description": "Value-first layout: big number on top, label beneath (analytics / admin stats style)."
     }
   ],
+  "StatusPill": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Leading status dot in the tone colour. Default true."
+    },
+    {
+      "name": "help",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The sentence behind the two words: shown as a tooltip and read by assistive tech."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leading glyph that replaces the dot (a dot and an icon together read as a badge)."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The pill's word (\"Engine\", \"TTFT\"). Keep it to one or two words."
+    },
+    {
+      "name": "tone",
+      "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
+      "required": false,
+      "defaultValue": "neutral",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional measured value, set in the monospaced face with tabular digits."
+    }
+  ],
+  "StatusPillBar": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the band (\"Last request\")."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "live",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Announce changes politely (role=\"status\"). Leave off for fast-changing readings."
+    }
+  ],
+  "WorkspaceLayout": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The inspector column."
+    },
+    {
+      "name": "detailLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the inspector region."
+    },
+    {
+      "name": "detailWidth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "360",
+      "description": "Fixed inspector width in px from the `xl` breakpoint up. Default 360."
+    },
+    {
+      "name": "list",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The flexible master column."
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Scroll each column independently from `xl` up. The layout then needs a bounded height (`h-full`, `h-dvh`, ...)."
+    },
+    {
+      "name": "stackDetail",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set\n`stackDetail` to render it under the list instead."
+    }
+  ],
+  "GroupLabel": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Slot on the right, usually a ghost button (\"Refresh\")."
+    },
+    {
+      "name": "as",
+      "type": "ElementType",
+      "required": false,
+      "defaultValue": "h3",
+      "description": "Element for the title. Default `h3`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One-line caption under the title."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The uppercase 11px label above a card."
+    }
+  ],
   "AnimatedNumber": [
     {
       "name": "decimals",
@@ -5266,6 +5606,201 @@
       "description": "Currently selected value (controlled)."
     }
   ],
+  "BarChart": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data",
+      "type": "readonly ChartDatum[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable."
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "No data",
+      "description": ""
+    },
+    {
+      "name": "formatValue",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "240",
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "((datum: ChartDatum) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "unavailableLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Unavailable",
+      "description": ""
+    }
+  ],
+  "DonutChart": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "center",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data",
+      "type": "readonly ChartDatum[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable."
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "No data",
+      "description": ""
+    },
+    {
+      "name": "formatValue",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "((datum: ChartDatum) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "208",
+      "description": ""
+    },
+    {
+      "name": "unavailableLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Unavailable",
+      "description": ""
+    }
+  ],
+  "Heatmap": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columns",
+      "type": "readonly string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data",
+      "type": "readonly (readonly (number | null)[])[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "No data",
+      "description": ""
+    },
+    {
+      "name": "formatValue",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "((rowIndex: number, columnIndex: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "rows",
+      "type": "readonly string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "accent",
+      "description": ""
+    },
+    {
+      "name": "unavailableLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Unavailable",
+      "description": ""
+    }
+  ],
   "FileDropzone": [
     {
       "name": "accept",
@@ -5572,6 +6107,13 @@
       "description": "Action slot (e.g. a primary button) below the text."
     },
     {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "description",
       "type": "string",
       "required": false,
@@ -5586,11 +6128,18 @@
       "description": "Icon/illustration shown above the title."
     },
     {
+      "name": "size",
+      "type": "\"default\" | \"inline\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`default` is the full-screen placeholder. `inline` is the compact variant for a card or\npane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a\n13px tertiary message, centred, at most 260px wide. A card holding one line of grey text\nreads as a bug; a glyph above the sentence makes the emptiness look deliberate."
+    },
+    {
       "name": "title",
       "type": "string",
       "required": true,
       "defaultValue": null,
-      "description": "Heading text."
+      "description": "Heading text. In the `inline` size this is the message itself."
     }
   ],
   "Label": [
@@ -10282,6 +10831,87 @@
       "description": "The tabs to render."
     }
   ],
+  "ScrollFade": [
+    {
+      "name": "depth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "22",
+      "description": "Fade depth in pixels. Default 22; keep it a constant, not a percentage."
+    }
+  ],
+  "SegmentMeter": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "curve",
+      "type": "\"linear\" | \"log\" | \"broadcast\"",
+      "required": false,
+      "defaultValue": "linear",
+      "description": "Value to position mapping. Default `linear`; `broadcast` is for audio amplitude only."
+    },
+    {
+      "name": "dangerAt",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": "0.96",
+      "description": "Bar position above which segments use the danger hue. Default 0.96; `null` disables."
+    },
+    {
+      "name": "hold",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Peak-hold value, `0..1`. Drawn as the lit color at 45% opacity on the segment it reaches, when that segment is not lit."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the meter."
+    },
+    {
+      "name": "segments",
+      "type": "number",
+      "required": false,
+      "defaultValue": "24",
+      "description": "Number of segments. Default 24."
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"info\" | \"success\" | \"warning\" | \"error\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "accent",
+      "description": "Lit color of the normal band. Default `accent`."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "Current value, `0..1` (clamped). Mapped through `curve`."
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Human-readable reading for assistive tech (\"18.2 / 64 GB\"). Default: a percentage."
+    },
+    {
+      "name": "warnAt",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": "0.9",
+      "description": "Bar position above which segments use the warning hue. Default 0.9; `null` disables."
+    }
+  ],
   "SegmentedBar": [
     {
       "name": "className",
@@ -10349,6 +10979,13 @@
       "description": "Disable interaction and dim the control."
     },
     {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Give every option on a line an equal share of the width so both edges are flush and a wrapped\ncontrol reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`."
+    },
+    {
       "name": "onChange",
       "type": "(value: T) => void",
       "required": true,
@@ -10368,6 +11005,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Currently selected value (controlled)."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Break the row into balanced lines instead of letting the last one run short (six options that\nfit five per line go three and three, never five and one). Never uses more lines than the\ndefault wrap. After YunDesign's `YunWrap(balanced:)`."
     }
   ],
   "ShinyButton": [
@@ -10567,6 +11211,134 @@
       "required": false,
       "defaultValue": "icon",
       "description": "Visual variant: `icon` (default, icon-only) or `pill`."
+    }
+  ],
+  "TimeSeriesChart": [
+    {
+      "name": "activeX",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled selection; without `onActiveXChange`, a supplied value is read-only."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data",
+      "type": "readonly TimeSeriesPoint[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "No data",
+      "description": ""
+    },
+    {
+      "name": "formatX",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "formatY",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "252",
+      "description": ""
+    },
+    {
+      "name": "hiddenLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "All series are hidden",
+      "description": ""
+    },
+    {
+      "name": "idle",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two\nfaint hairline rules at one third and two thirds of its height, so the quiet chart still reads\nas headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged."
+    },
+    {
+      "name": "keyboardHint",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Use left and right arrow keys, Home or End to inspect sample values.",
+      "description": ""
+    },
+    {
+      "name": "legendLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "series",
+      "description": ""
+    },
+    {
+      "name": "maxGap",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Break a line when adjacent sorted x values differ by more than this value."
+    },
+    {
+      "name": "missingValueLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "—",
+      "description": ""
+    },
+    {
+      "name": "onActiveXChange",
+      "type": "((value: number | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "series",
+      "type": "readonly TimeSeriesDefinition[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "showLegend",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    },
+    {
+      "name": "unavailableLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "No finite values for the visible series",
+      "description": ""
     }
   ]
 }

@@ -41,6 +41,12 @@ export interface TimeSeriesChartProps {
   activeX?: number | null;
   onActiveXChange?: (value: number | null) => void;
   showLegend?: boolean;
+  /**
+   * Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two
+   * faint hairline rules at one third and two thirds of its height, so the quiet chart still reads
+   * as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.
+   */
+  idle?: boolean;
   className?: string;
 }
 
@@ -212,6 +218,7 @@ export function TimeSeriesChart({
   activeX,
   onActiveXChange,
   showLegend = true,
+  idle = false,
   className,
 }: TimeSeriesChartProps) {
   const instanceId = useId();
@@ -407,6 +414,8 @@ export function TimeSeriesChart({
             viewBox={`0 0 ${chartWidth} ${height}`}
             preserveAspectRatio="none"
             aria-hidden="true"
+            data-idle={idle ? "true" : undefined}
+            style={idle ? { opacity: 0.35 } : undefined}
             onPointerMove={handlePointerMove}
           >
             <defs>
@@ -431,6 +440,10 @@ export function TimeSeriesChart({
                 </g>
               );
             })}
+            {idle ? [1, 2].map((third) => {
+              const y = MARGIN.top + (plotHeight * third) / 3;
+              return <line key={`idle-${third}`} data-idle-rule="true" x1={MARGIN.left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
+            }) : null}
             <g clipPath={`url(#${clipId})`}>
               {plottedSeries.map(({ definition, color, segments }) => {
                 return (

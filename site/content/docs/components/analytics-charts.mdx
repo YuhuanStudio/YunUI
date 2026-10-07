@@ -40,6 +40,14 @@ The chart group supports pointer exploration and, when data is available, keyboa
 
 <PropsTable name="TimeSeriesChart" />
 
+## Idle treatment
+
+Pass `idle` while nothing is happening (an engine with no requests, say) to draw the plot at 35% opacity with two faint hairline rules at one third and two thirds of its height. The quiet chart then reads as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged, and the default is off. After the idle spectrum in YunDesign's `SpectrumView`.
+
+<ComponentPreview title="Active and idle">
+  <TimeSeriesIdleDemo />
+</ComponentPreview>
+
 ## Distribution charts
 
 `BarChart` compares nonnegative categories. Give each datum a stable `id`; `0` renders as a valid zero-height value, while `null` renders with `unavailableLabel`. When `data` is empty, it renders `emptyLabel`.

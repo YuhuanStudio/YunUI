@@ -1,11 +1,11 @@
 "use client";
-import './chunk-DQA7GHNB.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-7HKJHDJL.js';
-export { Footer, Navbar } from './chunk-7HKJHDJL.js';
-import './chunk-QA5K76X3.js';
-import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-7ODIO7IG.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-Z2UXVXFN.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-VRXOQJ5P.js';
+export { Footer, Navbar } from './chunk-VRXOQJ5P.js';
+import './chunk-6CZHKRTP.js';
+import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-WARCQ3LU.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './chunk-ALP6SDRA.js';
+import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './chunk-UFQ46ZT2.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
@@ -2975,7 +2975,189 @@ function StatusPillBar({ ariaLabel, live = false, children, className }) {
     }
   ) });
 }
+function DisclosureCard({
+  title,
+  summary,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+  className,
+  children
+}) {
+  const [internal, setInternal] = useState(defaultOpen);
+  const isOpen = open ?? internal;
+  const setOpen = (next) => {
+    if (open === void 0) setInternal(next);
+    onOpenChange?.(next);
+  };
+  return /* @__PURE__ */ jsxs(
+    Collapsible,
+    {
+      open: isOpen,
+      onOpenChange: setOpen,
+      "data-yunui": "disclosure-card",
+      "data-state": isOpen ? "open" : "closed",
+      className: cn("rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-3", className),
+      children: [
+        /* @__PURE__ */ jsx(CollapsibleTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: "flex w-full cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+            children: [
+              /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs font-medium text-(--text-primary)", children: title }),
+              !isOpen && summary != null ? /* @__PURE__ */ jsx("span", { "data-slot": "summary", className: "min-w-0 flex-1 truncate text-[0.8125rem] leading-snug text-(--text-tertiary)", children: summary }) : /* @__PURE__ */ jsx("span", { className: "flex-1" }),
+              /* @__PURE__ */ jsx(
+                ChevronDown,
+                {
+                  "aria-hidden": "true",
+                  size: 10,
+                  strokeWidth: 2.5,
+                  className: cn(
+                    "shrink-0 text-(--text-muted) transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
+                    !isOpen && "-rotate-90"
+                  )
+                }
+              )
+            ]
+          }
+        ) }),
+        /* @__PURE__ */ jsx(CollapsibleContent, { children: /* @__PURE__ */ jsx("div", { className: "pt-3", children }) })
+      ]
+    }
+  );
+}
+var TONE_COLOR = {
+  neutral: "var(--text-primary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)"
+};
+var clampStyle = (lines) => ({
+  display: "-webkit-box",
+  WebkitBoxOrient: "vertical",
+  WebkitLineClamp: Math.max(1, Math.floor(lines)),
+  overflow: "hidden"
+});
+function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, className }) {
+  const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : void 0);
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "detail-row", "data-tone": tone, className: cn("flex items-baseline gap-3", className), children: [
+    /* @__PURE__ */ jsx("dt", { className: "shrink-0 whitespace-nowrap text-[0.8125rem] leading-snug text-(--text-tertiary)", children: label }),
+    /* @__PURE__ */ jsx(
+      "dd",
+      {
+        title: fullText,
+        className: cn(
+          "m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
+          mono && "font-mono font-medium tabular-nums"
+        ),
+        style: { ...clampStyle(maxLines), color: TONE_COLOR[tone] },
+        children: value
+      }
+    )
+  ] });
+}
+function DetailList({ children, ariaLabel, className }) {
+  return /* @__PURE__ */ jsx("dl", { "data-yunui": "detail-list", "aria-label": ariaLabel, className: cn("m-0 flex flex-col gap-2", className), children });
+}
+function Figure({ label, value, unit, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "figure", className: cn("flex min-w-0 flex-col gap-0.5", className), children: [
+    /* @__PURE__ */ jsx("span", { className: "text-[0.8125rem] leading-snug text-(--text-tertiary)", children: label }),
+    /* @__PURE__ */ jsxs("span", { className: "flex items-baseline gap-1", children: [
+      /* @__PURE__ */ jsx("span", { className: "font-mono text-sm font-medium leading-tight tabular-nums text-(--text-primary)", children: value }),
+      unit != null ? /* @__PURE__ */ jsx("span", { className: "text-[11px] text-(--text-tertiary)", children: unit }) : null
+    ] })
+  ] });
+}
+function WorkspaceLayout({
+  list,
+  detail,
+  detailWidth = 360,
+  stackDetail = false,
+  scroll = false,
+  detailLabel,
+  className
+}) {
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "workspace-layout",
+      className: cn("flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-row", scroll && "xl:h-full", className),
+      style: { "--workspace-detail-width": `${detailWidth}px` },
+      children: [
+        /* @__PURE__ */ jsx("div", { "data-slot": "list", className: cn("min-w-0 xl:flex-1", scroll && "xl:min-h-0 xl:overflow-y-auto"), children: list }),
+        /* @__PURE__ */ jsx(
+          "aside",
+          {
+            "data-slot": "detail",
+            "aria-label": detailLabel,
+            className: cn(
+              "min-w-0 xl:block xl:w-(--workspace-detail-width) xl:shrink-0",
+              stackDetail ? "block" : "hidden",
+              scroll && "xl:min-h-0 xl:overflow-y-auto"
+            ),
+            children: detail
+          }
+        )
+      ]
+    }
+  );
+}
+function GroupLabel({ title, description, action, as: Title = "h3", className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "group-label", className: cn("flex items-end justify-between gap-3 px-1 pb-2", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ jsx(Title, { className: "text-label m-0", children: title }),
+      description != null ? /* @__PURE__ */ jsx("p", { className: "m-0 mt-0.5 text-[0.8125rem] leading-snug text-(--text-tertiary)", children: description }) : null
+    ] }),
+    action != null ? /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action }) : null
+  ] });
+}
+var TERMINATORS = /* @__PURE__ */ new Set([".", "!", "?", "\u3002", "\uFF01", "\uFF1F"]);
+function collapseRepeatedMessage(fullText) {
+  const trimmed = fullText.trim();
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return trimmed;
+  const prefix = new Array(words.length).fill(0);
+  let matched = 0;
+  for (let index = 1; index < words.length; index += 1) {
+    while (matched > 0 && words[index] !== words[matched]) matched = prefix[matched - 1];
+    if (words[index] === words[matched]) matched += 1;
+    prefix[index] = matched;
+  }
+  const period = words.length - prefix[words.length - 1];
+  if (period >= words.length || words.length % period !== 0) return trimmed;
+  const last = words[period - 1];
+  if (!TERMINATORS.has(last[last.length - 1])) return trimmed;
+  return words.slice(0, period).join(" ");
+}
+function boundedMessage(fullText, maximumLines = 3) {
+  return {
+    text: collapseRepeatedMessage(fullText),
+    title: fullText,
+    style: {
+      display: "-webkit-box",
+      WebkitBoxOrient: "vertical",
+      WebkitLineClamp: Math.max(1, Math.floor(maximumLines)),
+      overflow: "hidden",
+      overflowWrap: "anywhere"
+    }
+  };
+}
+function BoundedText({ text, maxLines = 3, as: Tag = "p", className }) {
+  const bounded = boundedMessage(text, maxLines);
+  return /* @__PURE__ */ jsx(Tag, { "data-yunui": "bounded-text", title: bounded.title, style: bounded.style, className: cn("m-0 min-w-0", className), children: bounded.text });
+}
+var BASE = "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-[120ms] ease-out motion-reduce:transition-none hover:bg-accent-subtle";
+var FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-(--border-strong) focus-visible:ring-offset-0";
+function HoverRow(props) {
+  if (typeof props.onClick === "function") {
+    const { className: className2, type = "button", ...rest2 } = props;
+    return /* @__PURE__ */ jsx("button", { type, "data-yunui": "hover-row", className: cn(BASE, FOCUS, "cursor-pointer", className2), ...rest2 });
+  }
+  const { className, ...rest } = props;
+  return /* @__PURE__ */ jsx("div", { "data-yunui": "hover-row", className: cn(BASE, className), ...rest });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, HeroAccent, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, ViewOptions };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
