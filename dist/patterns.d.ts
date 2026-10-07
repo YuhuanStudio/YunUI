@@ -772,9 +772,16 @@ interface SettingRowProps {
     description?: ReactNode;
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
+    /**
+     * Below `sm` the control drops under the title and spans the row, so a wide
+     * control (an input, a select) never squeezes the label to one character per
+     * line. Pass `false` for a small inline control such as a `<Switch>` that
+     * should stay beside its label on a phone. @defaultValue true
+     */
+    stack?: boolean;
     className?: string;
 }
-declare function SettingRow({ title, description, control, className }: SettingRowProps): React$1.JSX.Element;
+declare function SettingRow({ title, description, control, stack, className }: SettingRowProps): React$1.JSX.Element;
 
 interface SettingsNavItem {
     key: string;
