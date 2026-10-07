@@ -118,6 +118,9 @@ export function Sidebar({
 }: SidebarProps) {
     const { Link, Image } = useYunUI();
     const navRef = useRef<HTMLElement>(null);
+    // A navigation sidebar is one <nav> landmark (no aside+role, no nested nav).
+    const Outer = (role === "navigation" ? "nav" : "aside") as "aside";
+    const Inner = (role === "navigation" ? "div" : "nav") as "nav";
 
     const renderItem = (item: SidebarNavItem) => {
                                 const active =
@@ -198,8 +201,8 @@ export function Sidebar({
                 />
             )}
 
-            <aside
-                role={role}
+            <Outer
+                role={role === "navigation" ? undefined : role}
                 aria-label={ariaLabel}
                 className={cn(
                     "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
@@ -244,7 +247,7 @@ export function Sidebar({
                 {/* Navigation */}
                 {children != null ? (
                     <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-                ) : <nav ref={navRef} className="flex-1 overflow-y-auto py-3 px-3">
+                ) : <Inner ref={navRef} className="flex-1 overflow-y-auto py-3 px-3">
                     {loading ? (
                         <div className="space-y-2 animate-pulse">
                             {Array.from({ length: 5 }).map((_, i) => (
@@ -258,14 +261,14 @@ export function Sidebar({
                             {section.items.map(renderItem)}
                         </div>
                     )))}
-                </nav>}
+                </Inner>}
 
                 {/* Footer slot */}
                 {footerItems && footerItems.length > 0 && !loading && children == null && (
                     <div className="shrink-0 px-3 pb-1">{footerItems.map(renderItem)}</div>
                 )}
                 {footer && <div className="p-3 shrink-0">{footer}</div>}
-            </aside>
+            </Outer>
         </>
     );
 }

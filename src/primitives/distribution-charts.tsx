@@ -316,7 +316,7 @@ export function Heatmap({
         const value = data[readout.row]?.[readout.column];
         if (row === undefined || column === undefined) return null;
         const available = typeof value === "number" && Number.isFinite(value);
-        return <p aria-live="polite" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
+        return <p aria-live="off" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
       })()}
     </div>
   );

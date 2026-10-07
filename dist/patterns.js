@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-KD7RFXUZ.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-A47QVUFS.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-JG26U7QA.js';
 export { Footer, Navbar } from './chunk-JG26U7QA.js';
 import './chunk-2UCPZ4JC.js';
@@ -917,6 +917,8 @@ function Sidebar({
 }) {
   const { Link, Image } = useYunUI();
   const navRef = useRef(null);
+  const Outer = role === "navigation" ? "nav" : "aside";
+  const Inner = role === "navigation" ? "div" : "nav";
   const renderItem = (item) => {
     const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
     const Icon = item.icon;
@@ -977,9 +979,9 @@ function Sidebar({
       }
     ),
     /* @__PURE__ */ jsxs(
-      "aside",
+      Outer,
       {
-        role,
+        role: role === "navigation" ? void 0 : role,
         "aria-label": ariaLabel,
         className: cn(
           "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
@@ -1007,7 +1009,7 @@ function Sidebar({
             ] }),
             onClose && /* @__PURE__ */ jsx(IconButton, { icon: /* @__PURE__ */ jsx(X, { size: 20 }), label: closeLabel, onClick: onClose, className: "lg:hidden" })
           ] }) }),
-          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsx("nav", { ref: navRef, className: "flex-1 overflow-y-auto py-3 px-3", children: loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2 animate-pulse", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "h-9 rounded-lg bg-foreground/5" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
+          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsx(Inner, { ref: navRef, className: "flex-1 overflow-y-auto py-3 px-3", children: loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2 animate-pulse", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "h-9 rounded-lg bg-foreground/5" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
             section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
             section.items.map(renderItem)
           ] }, i)) }),
