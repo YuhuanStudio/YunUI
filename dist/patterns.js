@@ -1105,11 +1105,19 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
   const surface = compact ? "card p-4" : "stat-card p-5";
   const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between mb-4", children: [
     Icon ? /* @__PURE__ */ jsx("div", { className: "w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
-    trend && /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-1 text-xs font-medium", trend.positive ? "text-success" : "text-error"), children: [
-      trend.positive ? /* @__PURE__ */ jsx(ArrowUpRight, { size: 14 }) : /* @__PURE__ */ jsx(ArrowDownRight, { size: 14 }),
-      Math.abs(trend.value).toFixed(1),
-      "%"
-    ] })
+    trend && /* @__PURE__ */ jsxs(
+      "div",
+      {
+        className: cn(
+          "flex items-center gap-1 text-xs font-medium",
+          trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error"
+        ),
+        children: [
+          (trend.direction ?? (trend.positive ? "up" : "down")) === "up" ? /* @__PURE__ */ jsx(ArrowUpRight, { size: 14 }) : /* @__PURE__ */ jsx(ArrowDownRight, { size: 14 }),
+          trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`
+        ]
+      }
+    )
   ] }) : null;
   const mutedInk = toneCfg ? "text-foreground/75" : "text-muted-foreground";
   if (inline) {

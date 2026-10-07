@@ -25415,7 +25415,7 @@
         {
           "name": "trend",
           "required": false,
-          "type": "{ value: number; positive: boolean; } | undefined",
+          "type": "{ value: number; positive: boolean; direction?: \"up\" | \"down\"; neutral?: boolean; label?: string; } | undefined",
           "description": "Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red.",
           "source": "src/patterns/stat-card.tsx"
         },

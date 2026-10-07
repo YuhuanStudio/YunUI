@@ -46,7 +46,16 @@ export interface StatCardProps {
     /** Optional supporting line under the value. */
     subtext?: ReactNode;
     /** Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red. */
-    trend?: { value: number; positive: boolean };
+    trend?: {
+        value: number;
+        positive: boolean;
+        /** Arrow direction, independent of whether the change is good. Defaults to `positive` up / down. */
+        direction?: "up" | "down";
+        /** Calm tone: muted ink instead of success/error, so the arrow alone carries direction. */
+        neutral?: boolean;
+        /** Replaces the formatted percent (e.g. ">100%" for a capped change). */
+        label?: string;
+    };
     /** Semantic color tint for the card + value (amber/emerald/blue/red/purple). */
     tone?: keyof typeof TONES | string;
     /** Stagger entrance delay in ms. */
@@ -76,9 +85,18 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
                 <span />
             )}
             {trend && (
-                <div className={cn("flex items-center gap-1 text-xs font-medium", trend.positive ? "text-success" : "text-error")}>
-                    {trend.positive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-                    {Math.abs(trend.value).toFixed(1)}%
+                <div
+                    className={cn(
+                        "flex items-center gap-1 text-xs font-medium",
+                        trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error",
+                    )}
+                >
+                    {(trend.direction ?? (trend.positive ? "up" : "down")) === "up" ? (
+                        <ArrowUpRight size={14} />
+                    ) : (
+                        <ArrowDownRight size={14} />
+                    )}
+                    {trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`}
                 </div>
             )}
         </div>
