@@ -15,12 +15,26 @@ export interface SettingRowProps {
     description?: ReactNode;
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
+    /**
+     * Below `sm` the control drops under the title and spans the row, so a wide
+     * control (an input, a select) never squeezes the label to one character per
+     * line. Pass `false` for a small inline control such as a `<Switch>` that
+     * should stay beside its label on a phone. @defaultValue true
+     */
+    stack?: boolean;
     className?: string;
 }
 
-export function SettingRow({ title, description, control, className }: SettingRowProps) {
+export function SettingRow({ title, description, control, stack = true, className }: SettingRowProps) {
     return (
-        <div className={cn("flex items-center justify-between gap-4 py-3 border-b border-border last:border-0", className)}>
+        <div
+            data-stack={stack ? "sm" : "never"}
+            className={cn(
+                "flex gap-4 py-3 border-b border-border last:border-0",
+                stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
+                className,
+            )}
+        >
             <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{title}</div>
                 {description && (
@@ -29,7 +43,7 @@ export function SettingRow({ title, description, control, className }: SettingRo
                     </div>
                 )}
             </div>
-            {control != null && <div className="shrink-0">{control}</div>}
+            {control != null && <div className={cn(stack ? "min-w-0 sm:shrink-0" : "shrink-0")}>{control}</div>}
         </div>
     );
 }
