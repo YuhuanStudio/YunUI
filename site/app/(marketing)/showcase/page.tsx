@@ -188,6 +188,7 @@ import {
   FeatureLockedStateDemo,
   SessionItemDemo,
   MetricBarDemo,
+  StatusPillDemo,
   SettingRowDemo,
   LinkRowDemo,
   ConnectedAccountRowDemo,
@@ -2115,6 +2116,9 @@ export default function Showcase() {
         </Demo>
         <Demo title="Metric bar" description="A labelled row with a thin proportion bar for 'top N' breakdowns — spend by provider, usage by category, storage by bucket.">
           <MetricBarDemo />
+        </Demo>
+        <Demo title="Status pill bar" description="A wrapping row of capsule chips for live readings: dot, label, mono value, tooltip sentence. Pills with nothing to say are not rendered.">
+          <StatusPillDemo />
         </Demo>
         <Demo title="Feature locked state" description="The centered 'feature unavailable' screen — icon medallion, title, description and an optional dashed restricted-note card.">
           <FeatureLockedStateDemo />

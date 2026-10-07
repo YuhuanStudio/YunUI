@@ -25,6 +25,8 @@ import {
   FeatureLockedState,
   SessionItem,
   MetricBar,
+  StatusPill,
+  StatusPillBar,
   NotificationBell,
   NotificationItem,
   NotificationPanel,
@@ -1801,5 +1803,19 @@ export function SearchInputSizesDemo() {
       <SearchInput value={a} onChange={setA} placeholder="Default (md)" />
       <SearchInput value={b} onChange={setB} size="sm" placeholder="Compact (sm)" />
     </div>
+  );
+}
+
+export function StatusPillDemo() {
+  return (
+    <StatusPillBar ariaLabel="Last request" className="px-0">
+      <StatusPill label="Running" tone="success" />
+      <StatusPill label="TTFT" value="182 ms" />
+      <StatusPill label="Decode" value="80.4 tok/s" />
+      <StatusPill label="Prefill" value="1,240 tok/s" />
+      <StatusPill label="Cached" value="3,968 / 4,096" />
+      <StatusPill label="MTP" value="87%" tone="info" help="Speculative decode accepted 87% of drafted tokens." />
+      <StatusPill label="Clipping" tone="danger" help="Clipped 3 times. Lower the input level." />
+    </StatusPillBar>
   );
 }

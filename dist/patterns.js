@@ -5,7 +5,7 @@ export { Footer, Navbar } from './chunk-7HKJHDJL.js';
 import './chunk-QA5K76X3.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-7ODIO7IG.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './chunk-ALP6SDRA.js';
+import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './chunk-ALP6SDRA.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
@@ -2924,7 +2924,58 @@ function ArchiveCalendar({
     ] }, `${year}-${month}`);
   }) });
 }
+var toneColor = {
+  neutral: "var(--text-secondary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  danger: "var(--error)",
+  info: "var(--info)"
+};
+function StatusPill({ label, value, tone = "neutral", dot = true, icon, help, className }) {
+  const color = toneColor[tone];
+  const pill = /* @__PURE__ */ jsxs(
+    "li",
+    {
+      "data-tone": tone,
+      className: cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[11px] leading-none",
+        className
+      ),
+      children: [
+        icon != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "inline-flex shrink-0 items-center [&>svg]:size-[11px]", style: { color }, children: icon }) : dot ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: color } }) : null,
+        /* @__PURE__ */ jsx("span", { style: { color: tone === "neutral" ? "var(--text-secondary)" : color }, children: label }),
+        value != null && /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "font-mono font-medium tabular-nums",
+            style: { color: tone === "neutral" ? "var(--text-primary)" : color },
+            children: value
+          }
+        ),
+        help != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: help })
+      ]
+    }
+  );
+  if (help == null) return pill;
+  return /* @__PURE__ */ jsxs(Tooltip, { children: [
+    /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: pill }),
+    /* @__PURE__ */ jsx(TooltipContent, { className: "max-w-xs whitespace-normal", children: help })
+  ] });
+}
+function StatusPillBar({ ariaLabel, live = false, children, className }) {
+  const items = Array.isArray(children) ? children.flat(Infinity).filter(Boolean) : children;
+  if (items == null || items === false || Array.isArray(items) && items.length === 0) return null;
+  return /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 300, children: /* @__PURE__ */ jsx(
+    "ul",
+    {
+      "aria-label": ariaLabel,
+      role: live ? "status" : void 0,
+      className: cn("m-0 flex list-none flex-wrap items-center gap-2 px-6 pb-3 pt-1", className),
+      children
+    }
+  ) });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, HeroAccent, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, TableState, ViewOptions };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, HeroAccent, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, ViewOptions };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
