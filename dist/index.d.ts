@@ -1157,12 +1157,22 @@ interface AnimatedNumberProps {
      * `NODE_ENV === "test"` escape hatch. Pass an explicit boolean to override.
      */
     immediate?: boolean;
+    /**
+     * Minimum time, in ms, between two value changes for the spring to run on the
+     * second one. A value that updates faster than this (a polled metric) jumps
+     * straight to its new value instead of springing, so digits never keep
+     * moving. The first run on mount always springs. Default 5000; pass 0 to
+     * always spring.
+     */
+    settleMs?: number;
 }
 /**
- * A number that springs from 0 up to `value` on mount / when `value` changes.
+ * A number that springs from 0 up to `value` on mount. Later changes spring only when
+ * they are at least `settleMs` apart; faster (polled) updates jump, so the digits are never
+ * mid-flight. Tabular figures keep the width constant while it runs.
  * Starts at 0 on both server and client, so it is SSR-hydration safe.
  */
-declare function AnimatedNumber({ value, suffix, decimals, immediate, }: AnimatedNumberProps): React$1.JSX.Element;
+declare function AnimatedNumber({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
 
 type MetricHeroState = "live" | "held" | "idle";
 interface MetricHeroProps {

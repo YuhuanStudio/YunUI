@@ -1,11 +1,11 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-YZUS55S2.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-7VZY7UPQ.js';
-export { Footer, Navbar } from './chunk-7VZY7UPQ.js';
-import './chunk-5YITY2AK.js';
-import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-VPXUWTAO.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-4EQYOCAL.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-6QVTAG3M.js';
+export { Footer, Navbar } from './chunk-6QVTAG3M.js';
+import './chunk-RZG2YDG3.js';
+import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-SCIGOKRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-NF5UEGZ4.js';
+import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-XJSTZODV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
@@ -1126,7 +1126,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
         Icon && /* @__PURE__ */ jsx(Icon, { size: 18 }),
         /* @__PURE__ */ jsx("span", { children: label })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground"), children: value })
+      /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground"), children: value })
     ] });
   }
   if (valueFirst) {
@@ -1137,7 +1137,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
         style: delay ? { animationDelay: `${delay}ms` } : void 0,
         children: [
           topRow,
-          /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold mb-1", toneCfg?.value), children: value }),
+          /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold mb-1", toneCfg?.value), children: value }),
           /* @__PURE__ */ jsx("div", { className: cn("text-sm", mutedInk), children: label }),
           subtext && /* @__PURE__ */ jsx("div", { className: cn("text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground"), children: subtext })
         ]
@@ -1152,7 +1152,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
       children: [
         topRow,
         /* @__PURE__ */ jsx("div", { className: "text-label mb-1", children: label }),
-        /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold tracking-tight", toneCfg?.value), children: value }),
+        /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value), children: value }),
         subtext && /* @__PURE__ */ jsx("div", { className: "text-caption mt-1", children: subtext })
       ]
     }
@@ -2789,7 +2789,7 @@ function DashboardPage({
 }
 function SectionRow({ title, action, className, ...props }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("mb-4 flex items-center justify-between gap-3", className), ...props, children: [
-    /* @__PURE__ */ jsx("h2", { className: "text-sm font-semibold text-foreground", children: title }),
+    /* @__PURE__ */ jsx("h2", { className: "yunui-section-title text-sm font-semibold text-foreground", children: title }),
     action
   ] });
 }

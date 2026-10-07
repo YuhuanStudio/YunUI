@@ -1125,7 +1125,7 @@ var Table = React7.forwardRef(({ className, containerClassName, responsive, scro
         {
           ref,
           className: cn(
-            "w-full caption-bottom border-collapse text-sm",
+            "yunui-table w-full caption-bottom border-collapse text-sm",
             responsive && "yunui-table-responsive",
             className
           ),
@@ -1183,7 +1183,7 @@ var TableHead = React7.forwardRef(({ className, onSort, sortDirection, align = "
   const head = cn(
     // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
     // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-    "h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
+    "yunui-th h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
     alignClass,
     className
   );
@@ -1230,7 +1230,7 @@ var TableCell = React7.forwardRef(({ className, label, ...props }, ref) => /* @_
   {
     ref,
     "data-label": label,
-    className: cn("px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className),
+    className: cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className),
     ...props
   }
 ));
@@ -1778,7 +1778,7 @@ var Card = React7.forwardRef(
 Card.displayName = "Card";
 var CardHeader = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx("div", { ref, className: cn("flex flex-col space-y-1.5 p-6", className), ...props }));
 CardHeader.displayName = "CardHeader";
-var CardTitle = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx("h3", { ref, className: cn("text-lg font-semibold leading-none tracking-tight", className), ...props }));
+var CardTitle = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx("h3", { ref, className: cn("yunui-card-title text-lg font-semibold leading-none tracking-tight", className), ...props }));
 CardTitle.displayName = "CardTitle";
 var CardDescription = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx("p", { ref, className: cn("text-sm text-muted-foreground", className), ...props }));
 CardDescription.displayName = "CardDescription";
@@ -2722,5 +2722,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, MotionDiv, MotionSpan, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-NF5UEGZ4.js.map
-//# sourceMappingURL=chunk-NF5UEGZ4.js.map
+//# sourceMappingURL=chunk-XJSTZODV.js.map
+//# sourceMappingURL=chunk-XJSTZODV.js.map

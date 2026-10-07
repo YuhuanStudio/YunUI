@@ -201,7 +201,7 @@
       "source": "src/primitives/animated-number.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AnimatedNumber } from \"@yuhuanowo/yunui\";",
-      "description": "A number that springs from 0 up to `value` on mount / when `value` changes.\nStarts at 0 on both server and client, so it is SSR-hydration safe.",
+      "description": "A number that springs from 0 up to `value` on mount. Later changes spring only when\nthey are at least `settleMs` apart; faster (polled) updates jump, so the digits are never\nmid-flight. Tabular figures keep the width constant while it runs.\nStarts at 0 on both server and client, so it is SSR-hydration safe.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -212,7 +212,7 @@
           "route": "/docs/components/animated-number"
         }
       },
-      "signature": "({ value, suffix, decimals, immediate, }: AnimatedNumberProps): JSX.Element",
+      "signature": "({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): JSX.Element",
       "props": "AnimatedNumberProps",
       "propsFields": [
         {
@@ -227,6 +227,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override.",
+          "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "settleMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Minimum time, in ms, between two value changes for the spring to run on the\nsecond one. A value that updates faster than this (a polled metric) jumps\nstraight to its new value instead of springing, so digits never keep\nmoving. The first run on mount always springs. Default 5000; pass 0 to\nalways spring.",
           "source": "src/primitives/animated-number.tsx"
         },
         {
@@ -273,6 +280,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override.",
+          "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "settleMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Minimum time, in ms, between two value changes for the spring to run on the\nsecond one. A value that updates faster than this (a polled metric) jumps\nstraight to its new value instead of springing, so digits never keep\nmoving. The first run on mount always springs. Default 5000; pass 0 to\nalways spring.",
           "source": "src/primitives/animated-number.tsx"
         },
         {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
 
 export interface AnimatedNumberProps {
@@ -19,6 +19,19 @@ export interface AnimatedNumberProps {
    * `NODE_ENV === "test"` escape hatch. Pass an explicit boolean to override.
    */
   immediate?: boolean;
+  /**
+   * Minimum time, in ms, between two value changes for the spring to run on the
+   * second one. A value that updates faster than this (a polled metric) jumps
+   * straight to its new value instead of springing, so digits never keep
+   * moving. The first run on mount always springs. Default 5000; pass 0 to
+   * always spring.
+   */
+  settleMs?: number;
+}
+
+/** True when a changed value should spring rather than jump. Pure, for tests. */
+export function shouldSpring(lastChangeAt: number | null, now: number, settleMs: number) {
+  return lastChangeAt === null || now - lastChangeAt >= settleMs;
 }
 
 /** Format once, the same way the live transform does. */
@@ -28,7 +41,9 @@ function format(value: number, decimals: number, suffix: string) {
 }
 
 /**
- * A number that springs from 0 up to `value` on mount / when `value` changes.
+ * A number that springs from 0 up to `value` on mount. Later changes spring only when
+ * they are at least `settleMs` apart; faster (polled) updates jump, so the digits are never
+ * mid-flight. Tabular figures keep the width constant while it runs.
  * Starts at 0 on both server and client, so it is SSR-hydration safe.
  */
 export function AnimatedNumber({
@@ -36,6 +51,7 @@ export function AnimatedNumber({
   suffix = "",
   decimals = 0,
   immediate,
+  settleMs = 5000,
 }: AnimatedNumberProps) {
   // Resolved after mount so the server and the first client render agree.
   // `process` is not declared in this DOM-only tsconfig, and the library must
@@ -61,10 +77,15 @@ export function AnimatedNumber({
     format(latest, decimals, suffix),
   );
 
+  const lastChangeAt = useRef<number | null>(null);
   useEffect(() => {
-    if (skip) animatedValue.jump(value);
-    else animatedValue.set(value);
-  }, [animatedValue, value, skip]);
+    const now = Date.now();
+    const spring = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
+    // Mount counts as the first change: later updates inside settleMs jump.
+    lastChangeAt.current = now;
+    if (spring) animatedValue.set(value);
+    else animatedValue.jump(value);
+  }, [animatedValue, value, skip, settleMs]);
 
-  return <motion.span>{skip ? format(value, decimals, suffix) : displayValue}</motion.span>;
+  return <motion.span className="yunui-num">{skip ? format(value, decimals, suffix) : displayValue}</motion.span>;
 }

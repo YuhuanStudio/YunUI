@@ -1,5 +1,5 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-NF5UEGZ4.js';
+import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-XJSTZODV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
 import { forwardRef, useState, useEffect, useRef, useCallback, useId, useLayoutEffect, useMemo } from 'react';
@@ -711,6 +711,9 @@ var Switch = forwardRef(
   }
 );
 Switch.displayName = "Switch";
+function shouldSpring(lastChangeAt, now, settleMs) {
+  return lastChangeAt === null || now - lastChangeAt >= settleMs;
+}
 function format(value, decimals, suffix) {
   const numStr = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
   return Number(numStr).toString() + suffix;
@@ -719,7 +722,8 @@ function AnimatedNumber({
   value,
   suffix = "",
   decimals = 0,
-  immediate
+  immediate,
+  settleMs = 5e3
 }) {
   const [autoImmediate, setAutoImmediate] = useState(() => {
     const env = globalThis.process;
@@ -739,11 +743,15 @@ function AnimatedNumber({
     animatedValue,
     (latest) => format(latest, decimals, suffix)
   );
+  const lastChangeAt = useRef(null);
   useEffect(() => {
-    if (skip) animatedValue.jump(value);
-    else animatedValue.set(value);
-  }, [animatedValue, value, skip]);
-  return /* @__PURE__ */ jsx(motion.span, { children: skip ? format(value, decimals, suffix) : displayValue });
+    const now = Date.now();
+    const spring = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
+    lastChangeAt.current = now;
+    if (spring) animatedValue.set(value);
+    else animatedValue.jump(value);
+  }, [animatedValue, value, skip, settleMs]);
+  return /* @__PURE__ */ jsx(motion.span, { className: "yunui-num", children: skip ? format(value, decimals, suffix) : displayValue });
 }
 
 // src/lib/monotone-path.ts
@@ -2507,5 +2515,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-YZUS55S2.js.map
-//# sourceMappingURL=chunk-YZUS55S2.js.map
+//# sourceMappingURL=chunk-4EQYOCAL.js.map
+//# sourceMappingURL=chunk-4EQYOCAL.js.map

@@ -116,7 +116,7 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
                     {Icon && <Icon size={18} />}
                     <span>{label}</span>
                 </div>
-                <div className={cn("text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground")}>{value}</div>
+                <div className={cn("yunui-stat-value text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground")}>{value}</div>
             </div>
         );
     }
@@ -129,7 +129,7 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
                 style={delay ? { animationDelay: `${delay}ms` } : undefined}
             >
                 {topRow}
-                <div className={cn("text-2xl font-semibold mb-1", toneCfg?.value)}>{value}</div>
+                <div className={cn("yunui-stat-value text-2xl font-semibold mb-1", toneCfg?.value)}>{value}</div>
                 <div className={cn("text-sm", mutedInk)}>{label}</div>
                 {/* No /60 on the muted ink: `text-muted-foreground` is already the
                     faintest step in the ramp, and knocking it to 60% put this
@@ -147,7 +147,7 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
         >
             {topRow}
             <div className="text-label mb-1">{label}</div>
-            <div className={cn("text-2xl font-semibold tracking-tight", toneCfg?.value)}>{value}</div>
+            <div className={cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value)}>{value}</div>
             {subtext && <div className="text-caption mt-1">{subtext}</div>}
         </div>
     );
