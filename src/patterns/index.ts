@@ -181,3 +181,11 @@ export {
     type BoundedMessage,
 } from "./bounded-message";
 export { HoverRow, type HoverRowProps } from "./hover-row";
+export {
+  TraceTimeline,
+  type TraceTimelineProps,
+  type TraceTimelineLabels,
+  type TraceTrack,
+  type TraceSpan,
+  type TraceMarker,
+} from "./trace-timeline";

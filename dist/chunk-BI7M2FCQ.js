@@ -1,6 +1,6 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-UFQ46ZT2.js';
-import { useYunUI } from './chunk-3RT24MSH.js';
+import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-OUBLMR3M.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
 import { forwardRef, useState, useEffect, useRef, useCallback, useId, useLayoutEffect, useMemo } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -820,6 +820,75 @@ function Sparkline({
     }
   );
 }
+var STATE_TONE = {
+  live: "accent",
+  held: "neutral",
+  idle: "accent"
+};
+function MetricHero({
+  value,
+  unit,
+  label,
+  state = "idle",
+  decimals = 0,
+  history,
+  min,
+  max,
+  animate = false,
+  labels,
+  className
+}) {
+  const hasValue = value != null && Number.isFinite(value);
+  const stateText = state === "live" ? labels?.live ?? "Live" : state === "held" ? labels?.held ?? "Held" : null;
+  const spoken = `${label}: ${hasValue ? Number(value.toFixed(decimals)) : "\u2014"}${typeof unit === "string" ? ` ${unit}` : ""}${stateText ? `, ${stateText}` : ""}`;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      role: "group",
+      "aria-label": label,
+      "data-state": state,
+      className: cn("flex items-end justify-between gap-4", className),
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 text-xs font-medium text-muted-foreground", children: [
+            /* @__PURE__ */ jsx("span", { children: label }),
+            stateText && /* @__PURE__ */ jsxs("span", { className: "inline-flex items-center gap-1.5", children: [
+              /* @__PURE__ */ jsx(
+                "span",
+                {
+                  "aria-hidden": true,
+                  className: cn("h-1.5 w-1.5 rounded-full", state === "live" && "motion-safe:animate-pulse"),
+                  style: {
+                    backgroundColor: state === "live" ? "var(--success)" : "var(--color-muted-foreground)"
+                  }
+                }
+              ),
+              stateText
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "mt-1 flex items-baseline gap-1.5", children: [
+            /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "text-4xl font-semibold leading-none tabular-nums text-foreground", children: hasValue ? /* @__PURE__ */ jsx(AnimatedNumber, { value, decimals, immediate: animate ? void 0 : true }) : "\u2014" }),
+            unit != null && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "text-sm font-medium text-muted-foreground", children: unit })
+          ] }),
+          /* @__PURE__ */ jsx("span", { className: "sr-only", children: spoken })
+        ] }),
+        history && history.length >= 2 && /* @__PURE__ */ jsx(
+          Sparkline,
+          {
+            data: history,
+            min,
+            max,
+            tone: STATE_TONE[state],
+            width: 120,
+            height: 36,
+            area: true,
+            className: "shrink-0"
+          }
+        )
+      ]
+    }
+  );
+}
 var TONE_VAR2 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
@@ -896,10 +965,12 @@ var TONE_VAR3 = {
   info: "var(--info)",
   neutral: "var(--color-muted-foreground)"
 };
+var markColor = (m) => m.color ?? (m.tone ? TONE_VAR3[m.tone] : "var(--color-foreground)");
 var segColor = (s) => s.color ?? TONE_VAR3[s.tone ?? "accent"];
 function SegmentedBar({
   segments,
   total,
+  marks,
   height = 8,
   legend = false,
   formatValue,
@@ -909,39 +980,72 @@ function SegmentedBar({
   const sum = segments.reduce((a, s) => a + Math.max(0, s.value), 0);
   const axis = total ?? (sum || 1);
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-2", className), children: [
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        className: "flex w-full overflow-hidden rounded-full bg-muted",
-        style: { height },
-        role: label ? "img" : void 0,
-        "aria-label": label,
-        children: segments.map((s, i) => {
-          const w = Math.max(0, s.value) / axis * 100;
-          if (w <= 0) return null;
-          return /* @__PURE__ */ jsx(
-            "div",
-            {
-              className: "h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full",
-              style: { width: `${w}%`, backgroundColor: segColor(s) },
-              title: typeof s.label === "string" ? s.label : void 0
-            },
-            i
-          );
-        })
-      }
-    ),
-    legend && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-x-4 gap-y-1", children: segments.map((s, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+    /* @__PURE__ */ jsxs("div", { className: "relative w-full", children: [
       /* @__PURE__ */ jsx(
-        "span",
+        "div",
         {
-          className: "h-2 w-2 shrink-0 rounded-full",
-          style: { backgroundColor: segColor(s) }
+          className: "flex w-full overflow-hidden rounded-full bg-muted",
+          style: { height },
+          role: label ? "img" : void 0,
+          "aria-label": label,
+          children: segments.map((s, i) => {
+            const w = Math.max(0, s.value) / axis * 100;
+            if (w <= 0) return null;
+            return /* @__PURE__ */ jsx(
+              "div",
+              {
+                className: "h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full",
+                style: { width: `${w}%`, backgroundColor: segColor(s) },
+                title: typeof s.label === "string" ? s.label : void 0
+              },
+              i
+            );
+          })
         }
       ),
-      s.label != null && /* @__PURE__ */ jsx("span", { children: s.label }),
-      /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatValue ? formatValue(s.value) : s.value })
-    ] }, i)) })
+      (marks ?? []).map((m, i) => {
+        if (!Number.isFinite(m.value)) return null;
+        const pos = Math.min(100, Math.max(0, m.value / axis * 100));
+        return /* @__PURE__ */ jsx(
+          "span",
+          {
+            "aria-hidden": true,
+            "data-bar-mark": "",
+            title: typeof m.label === "string" ? m.label : void 0,
+            className: "pointer-events-auto absolute -top-0.5 -bottom-0.5 w-0.5 -translate-x-1/2 rounded-full",
+            style: { left: `${pos}%`, backgroundColor: markColor(m) }
+          },
+          i
+        );
+      })
+    ] }),
+    legend && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-x-4 gap-y-1", children: [
+      segments.map((s, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+        /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "h-2 w-2 shrink-0 rounded-full",
+            style: { backgroundColor: segColor(s) }
+          }
+        ),
+        s.label != null && /* @__PURE__ */ jsx("span", { children: s.label }),
+        /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatValue ? formatValue(s.value) : s.value })
+      ] }, i)),
+      (marks ?? []).map(
+        (m, i) => m.label != null && Number.isFinite(m.value) ? /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsx(
+            "span",
+            {
+              "aria-hidden": true,
+              className: "h-2.5 w-0.5 shrink-0 rounded-full",
+              style: { backgroundColor: markColor(m) }
+            }
+          ),
+          /* @__PURE__ */ jsx("span", { children: m.label }),
+          /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatValue ? formatValue(m.value) : m.value })
+        ] }, `m${i}`) : null
+      )
+    ] })
   ] });
 }
 var TONE_COLOR = {
@@ -2325,6 +2429,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-Z2UXVXFN.js.map
-//# sourceMappingURL=chunk-Z2UXVXFN.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-BI7M2FCQ.js.map
+//# sourceMappingURL=chunk-BI7M2FCQ.js.map

@@ -168,11 +168,22 @@ interface GenerationStatsProps {
     tokensPerSecond?: number;
     /** Total generation latency in milliseconds. */
     latencyMs?: number;
-    /** Localized unit labels — components carry no copy of their own. */
+    /** Time to first token, in milliseconds. Shown as its own chip when set. */
+    ttftMs?: number;
+    /** Prompt tokens served from the prefix cache. */
+    cachedTokens?: number;
+    /** Total prompt (input) tokens. With `cachedTokens` the cache chip reads
+     *  "cached / prompt"; alone it renders a prompt-size chip. */
+    promptTokens?: number;
+    /** Localized unit labels — components carry no copy of their own. Defaults
+     *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
     labels?: {
         tokens?: string;
         speed?: string;
         latency?: string;
+        ttft?: string;
+        cached?: string;
+        prompt?: string;
     };
     className?: string;
 }
@@ -182,7 +193,7 @@ interface GenerationStatsProps {
  * of every other chip in the system. Presentational and data-driven; pass unit
  * labels for i18n (defaults are English). Renders nothing when there's no data.
  */
-declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {

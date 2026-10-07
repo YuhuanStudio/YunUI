@@ -51,6 +51,7 @@ import {
   SettingsShell,
   StatGrid,
   ArchiveCalendar,
+  TraceTimeline,
 } from "yunui/patterns";
 import {
   NumberInput,
@@ -1991,5 +1992,63 @@ export function EmptyStateInlineDemo() {
     <div className="w-[24rem] max-w-full rounded-[20px] border border-(--border-hairline) bg-(--bg-card)">
       <EmptyState size="inline" icon={<Inbox />} title="No requests yet" description="Send one from the Playground." />
     </div>
+  );
+}
+
+export function SegmentedBarMarksDemo() {
+  return (
+    <SegmentedBar
+      className="w-72"
+      total={64}
+      legend
+      label="Memory: 34 of 64 GB, peak 48 GB, hard limit 56 GB"
+      formatValue={(v) => v + " GB"}
+      segments={[
+        { value: 22, tone: "accent", label: "Active" },
+        { value: 12, tone: "info", label: "Cache" },
+      ]}
+      marks={[
+        { value: 48, label: "Peak", tone: "warning" },
+        { value: 56, label: "Hard limit", tone: "error" },
+      ]}
+    />
+  );
+}
+
+export function TraceTimelineDemo() {
+  return (
+    <TraceTimeline
+      label="Request 8f2c timeline"
+      className="w-full"
+      formatTime={(t) => `${Math.round(t)} ms`}
+      tracks={[
+        { id: "q", label: "Queue" },
+        { id: "gpu", label: "GPU" },
+        { id: "spec", label: "Draft" },
+      ]}
+      spans={[
+        { id: "queue", track: "q", start: 0, end: 38, label: "queue", tone: "neutral" },
+        {
+          id: "prefill",
+          track: "gpu",
+          start: 38,
+          end: 190,
+          label: "prefill",
+          tone: "info",
+          detail: <p>4,096 prompt tokens, 3,072 served from the prefix cache.</p>,
+        },
+        { id: "decode", track: "gpu", start: 190, end: 760, label: "decode", tone: "success" },
+        { id: "draft", track: "spec", start: 190, end: 640, label: "draft", tone: "accent" },
+        {
+          id: "verify",
+          track: "spec",
+          start: 640,
+          label: "verify",
+          tone: "warning",
+          detail: <p>Block of 6; still running.</p>,
+        },
+      ]}
+      markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+    />
   );
 }

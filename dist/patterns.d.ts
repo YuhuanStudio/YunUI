@@ -1,6 +1,7 @@
 import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
+import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
 
@@ -1392,4 +1393,80 @@ type HoverRowProps = (HTMLAttributes<HTMLDivElement> & {
 /** A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`. */
 declare function HoverRow(props: HoverRowProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };
+interface TraceTrack {
+    id: string;
+    /** Row heading, e.g. "Request 3" or "GPU". */
+    label: ReactNode;
+}
+interface TraceSpan {
+    id: string;
+    /** `TraceTrack.id` this span is drawn on. */
+    track: string;
+    /** Start on the time axis (same unit as `duration`, ms by default). */
+    start: number;
+    /** End. Omit for a span still in progress: it runs to the axis end. */
+    end?: number;
+    /** Phase name drawn inside the span and used as its accessible name. */
+    label: string;
+    tone?: SegmentTone;
+    /** Explicit CSS color, overriding `tone`. */
+    color?: string;
+    /** Expanded-row content. A span without detail is not expandable. */
+    detail?: ReactNode;
+}
+interface TraceMarker {
+    id: string;
+    /** Position on the time axis. */
+    at: number;
+    label: string;
+    tone?: SegmentTone;
+    color?: string;
+    /** Optional track to attach the marker to; omit for a full-height line. */
+    track?: string;
+}
+interface TraceTimelineLabels {
+    /** Heading of the timeline/table view switch group. */
+    view?: string;
+    timeline?: string;
+    table?: string;
+    /** Table column headings. */
+    track?: string;
+    span?: string;
+    start?: string;
+    end?: string;
+    duration?: string;
+    marker?: string;
+    /** Appended to a span that has no `end` yet. */
+    running?: string;
+    /** Spoken hint for an expandable span. */
+    expand?: string;
+}
+interface TraceTimelineProps {
+    tracks: TraceTrack[];
+    spans: TraceSpan[];
+    markers?: TraceMarker[];
+    /** Axis length. Defaults to the latest span end / marker position. */
+    duration?: number;
+    /** Format a time value for the axis, tooltips and table (default `"12 ms"`). */
+    formatTime?: (t: number) => string;
+    /** Accessible name of the whole timeline, e.g. "Request 8f2c timeline". */
+    label: string;
+    labels?: TraceTimelineLabels;
+    /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
+    expanded?: string[];
+    defaultExpanded?: string[];
+    onExpandedChange?: (ids: string[]) => void;
+    /** `"timeline"` (default) or the accessible `"table"` fallback. */
+    view?: "timeline" | "table";
+    defaultView?: "timeline" | "table";
+    onViewChange?: (view: "timeline" | "table") => void;
+    className?: string;
+}
+/**
+ * Parallel-track, time-proportional waterfall with expandable spans, point
+ * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
+ * Space to expand) and a real `<table>` fallback view.
+ */
+declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };

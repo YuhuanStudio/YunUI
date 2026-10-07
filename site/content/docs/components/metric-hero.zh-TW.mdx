@@ -1,0 +1,34 @@
+import { MetricHero } from "yunui";
+
+一個大號**等寬數字**，附單位、**即時／保持**狀態與可選的 [Sparkline](/docs/components/sparkline)——即時 tok/s 讀數、佇列深度、快取命中率。由 [AnimatedNumber](/docs/components/animated-number) 與 Sparkline 組成；數值與狀態由宿主提供。
+
+## 匯入
+
+```tsx
+import { MetricHero } from "@yuhuanowo/yunui";
+```
+
+## 即時與保持
+
+`state="live"` 顯示脈動圓點（減少動態時停止脈動）。`state="held"` 在來源停止後保留最後一個值。沒有 `value` 時顯示破折號。
+
+<ComponentPreview
+  title="MetricHero"
+  code={`<MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="live"
+  history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+<MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="held" />`}
+>
+  <div className="flex w-full max-w-md flex-col gap-6">
+    <MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="live" history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+    <MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="held" history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+    <MetricHero label="Queue" value={null} unit="requests" />
+  </div>
+</ComponentPreview>
+
+## 無障礙
+
+畫面上的數字對輔助技術隱藏，改為提供單一摘要（「Decode speed: 80.4 tok/s, Live」），因此每秒變動多次的數值不會灌爆螢幕閱讀器。預設直接顯示真實讀數；設定 `animate` 可讓數字彈性趨近新值（減少動態時永不啟用）。狀態文字可透過 `labels` 替換。
+
+## 屬性
+
+<PropsTable name="MetricHero" />
