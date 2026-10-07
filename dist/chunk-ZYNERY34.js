@@ -1,5 +1,5 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-OUBLMR3M.js';
+import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-Y5P37634.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
 import { forwardRef, useState, useEffect, useRef, useCallback, useId, useLayoutEffect, useMemo } from 'react';
@@ -689,7 +689,7 @@ var Switch = forwardRef(
         onClick: () => !disabled && onCheckedChange(!checked),
         disabled,
         className: `
-                    ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
+                    yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-all duration-200 ease-in-out
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
@@ -700,7 +700,7 @@ var Switch = forwardRef(
           "span",
           {
             className: `
-                        ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
+                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
                         ${checked ? variantClass.checkedThumb + " " + sizeClass.thumbTranslate : variantClass.uncheckedThumb + " translate-x-0"}
                         shadow-sm
                     `
@@ -2430,5 +2430,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-BI7M2FCQ.js.map
-//# sourceMappingURL=chunk-BI7M2FCQ.js.map
+//# sourceMappingURL=chunk-ZYNERY34.js.map
+//# sourceMappingURL=chunk-ZYNERY34.js.map

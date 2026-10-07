@@ -1,6 +1,6 @@
 "use client";
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Avatar, AvatarFallback, cn, useAnchoredPosition, Badge } from './chunk-OUBLMR3M.js';
+import { Avatar, AvatarFallback, cn, useAnchoredPosition, Badge } from './chunk-Y5P37634.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
