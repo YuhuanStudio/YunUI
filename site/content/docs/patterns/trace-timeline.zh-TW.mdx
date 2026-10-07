@@ -1,0 +1,43 @@
+import { TraceTimeline } from "yunui/patterns";
+
+單一（或多個）請求的時間比例瀑布圖：共用同一條時間軸的並行**軌道**、位置與寬度即時間的**區段**（排隊／預填充／解碼／驗證）、時間點**標記**（首個 token、快取命中）與可展開的列。它不同於 [AgentTimeline](/docs/ai/agent-timeline)——後者是沒有時間刻度的有序步驟。資料、時鐘與階段名稱由宿主提供，元件只負責繪製。
+
+## 匯入
+
+```tsx
+import { TraceTimeline } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+在帶有 `detail` 的區段上點擊或按 Enter 可展開。沒有 `end` 的區段代表仍在進行，會延伸到軸末端。使用 **Table** 切換可進入無障礙後備檢視。
+
+<ComponentPreview
+  title="TraceTimeline"
+  code={`<TraceTimeline
+  label="Request 8f2c timeline"
+  tracks={[{ id: "q", label: "Queue" }, { id: "gpu", label: "GPU" }]}
+  spans={[
+    { id: "queue", track: "q", start: 0, end: 38, label: "queue", tone: "neutral" },
+    { id: "prefill", track: "gpu", start: 38, end: 190, label: "prefill", tone: "info", detail: <p>4,096 prompt tokens</p> },
+    { id: "decode", track: "gpu", start: 190, label: "decode", tone: "success" },
+  ]}
+  markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+  formatTime={(t) => t + " ms"}
+/>`}
+>
+  <TraceTimelineDemo />
+</ComponentPreview>
+
+## 鍵盤與無障礙
+
+- 整張圖只佔一個 Tab 停點（roving tabindex）。**左／右**在同軌道區段間移動，**上／下**移到相鄰軌道中時間最近的區段，**Home／End** 跳到該軌道首／末區段。
+- **Enter／Space** 切換帶有 `detail` 的區段（`aria-expanded`；面板為具名區域）。
+- 每個區段都是名為「階段、起 – 迄（時長）」的按鈕，不看畫面也能讀懂。
+- **Table** 檢視（`view`、`defaultView`、`onViewChange`）以真正的 `<table>` 呈現相同的區段與標記。
+- 顏色不是唯一訊號：每個區段都附標籤與時間。元件沒有動畫，因此不需特別處理減少動態。
+- 所有字串可透過 `labels` 替換；時間格式透過 `formatTime`。
+
+## 屬性
+
+<PropsTable name="TraceTimeline" />

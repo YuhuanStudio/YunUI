@@ -145,3 +145,11 @@ export { SectionNav, type SectionNavProps, type SectionNavItem } from "./section
 
 // Archive calendar — month grid of days that have content (upstreamed from YunNEWS).
 export { ArchiveCalendar, type ArchiveCalendarProps } from "./archive-calendar";
+export {
+  TraceTimeline,
+  type TraceTimelineProps,
+  type TraceTimelineLabels,
+  type TraceTrack,
+  type TraceSpan,
+  type TraceMarker,
+} from "./trace-timeline";

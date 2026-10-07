@@ -35,12 +35,14 @@ export { ThemeToggle } from "./primitives/theme-toggle";
 export { ScrollArea, ScrollBar } from "./primitives/scroll-area";
 export { Switch, type SwitchProps } from "./primitives/switch";
 export { AnimatedNumber, type AnimatedNumberProps } from "./primitives/animated-number";
+export { MetricHero, type MetricHeroProps, type MetricHeroState } from "./primitives/metric-hero";
 export { Sparkline, type SparklineProps, type SparklineTone } from "./primitives/sparkline";
 export { Gauge, type GaugeProps, type GaugeTone } from "./primitives/gauge";
 export {
   SegmentedBar,
   type SegmentedBarProps,
   type BarSegment,
+  type BarMark,
   type SegmentTone,
 } from "./primitives/segmented-bar";
 export { FileDropzone, type FileDropzoneProps } from "./primitives/file-dropzone";

@@ -1,7 +1,7 @@
 "use client";
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Avatar, AvatarFallback, cn, useAnchoredPosition, Badge } from './chunk-ALP6SDRA.js';
-import { useYunUI } from './chunk-3RT24MSH.js';
+import { Avatar, AvatarFallback, cn, useAnchoredPosition, Badge } from './chunk-QCCQJRIA.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
@@ -588,28 +588,53 @@ function compact(n) {
   if (n >= 1e3) return `${(n / 1e3).toFixed(2)}K`;
   return `${n}`;
 }
+function ms(n) {
+  return `${Math.round(n)}`;
+}
+var has = (n) => n != null && Number.isFinite(n);
 function GenerationStats({
   tokens,
   tokensPerSecond,
   latencyMs,
+  ttftMs,
+  cachedTokens,
+  promptTokens,
   labels,
   className
 }) {
   const speed = tokensPerSecond ?? (tokens && latencyMs && latencyMs > 0 ? tokens / latencyMs * 1e3 : void 0);
-  if (tokens == null && speed == null && latencyMs == null) return null;
+  if (!has(tokens) && speed == null && !has(latencyMs) && !has(ttftMs) && !has(cachedTokens) && !has(promptTokens)) return null;
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-1.5", className), children: [
-    tokens != null && /* @__PURE__ */ jsxs(Badge, { children: [
+    has(promptTokens) && !has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
+      compact(promptTokens),
+      " ",
+      labels?.prompt ?? "prompt"
+    ] }),
+    has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
+      compact(cachedTokens),
+      has(promptTokens) ? ` / ${compact(promptTokens)}` : "",
+      " ",
+      labels?.cached ?? "cached"
+    ] }),
+    has(tokens) && /* @__PURE__ */ jsxs(Badge, { children: [
       compact(tokens),
       " ",
       labels?.tokens ?? "tokens"
     ] }),
-    speed != null && /* @__PURE__ */ jsxs(Badge, { children: [
+    speed != null && Number.isFinite(speed) && /* @__PURE__ */ jsxs(Badge, { children: [
       speed.toFixed(1),
       " ",
       labels?.speed ?? "tok/s"
     ] }),
-    latencyMs != null && /* @__PURE__ */ jsxs(Badge, { children: [
-      latencyMs,
+    has(ttftMs) && /* @__PURE__ */ jsxs(Badge, { children: [
+      labels?.ttft ?? "TTFT",
+      " ",
+      ms(ttftMs),
+      " ",
+      labels?.latency ?? "ms"
+    ] }),
+    has(latencyMs) && /* @__PURE__ */ jsxs(Badge, { children: [
+      ms(latencyMs),
       " ",
       labels?.latency ?? "ms"
     ] })

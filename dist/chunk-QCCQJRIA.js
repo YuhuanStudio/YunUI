@@ -1,5 +1,5 @@
 "use client";
-import { useYunUI } from './chunk-3RT24MSH.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React7 from 'react';
 import { forwardRef, useState, useEffect, useRef, useCallback, useReducer, useId, useLayoutEffect } from 'react';
 import { clsx } from 'clsx';
@@ -2179,14 +2179,21 @@ var Slider = React7.forwardRef(({ className, label, ...props }, ref) => /* @__PU
   }
 ));
 Slider.displayName = SliderPrimitive.Root.displayName;
-var Progress = React7.forwardRef(({ className, value, label, ...props }, ref) => /* @__PURE__ */ jsx(
+var Progress = React7.forwardRef(({ className, value, indeterminate = false, label, ...props }, ref) => /* @__PURE__ */ jsx(
   ProgressPrimitive.Root,
   {
     ref,
     "aria-label": label,
+    "aria-busy": indeterminate ? true : void 0,
+    value: indeterminate ? null : value,
     className: cn("relative h-2 w-full overflow-hidden rounded-full bg-muted", className),
     ...props,
-    children: /* @__PURE__ */ jsx(
+    children: indeterminate ? /* @__PURE__ */ jsx(
+      ProgressPrimitive.Indicator,
+      {
+        className: "yunui-progress-indeterminate h-full w-2/5 rounded-full bg-foreground yunui-accent-bg"
+      }
+    ) : /* @__PURE__ */ jsx(
       ProgressPrimitive.Indicator,
       {
         className: "h-full w-full flex-1 bg-foreground transition-all duration-300 yunui-accent-bg",
@@ -2699,5 +2706,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, MotionDiv, MotionSpan, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-ALP6SDRA.js.map
-//# sourceMappingURL=chunk-ALP6SDRA.js.map
+//# sourceMappingURL=chunk-QCCQJRIA.js.map
+//# sourceMappingURL=chunk-QCCQJRIA.js.map

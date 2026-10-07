@@ -549,6 +549,16 @@ export const docs: DocEntry[] = [
     "sparkline chart line area trend graph metric svg mini series",
   ),
   comp(
+    "metric-hero",
+    { en: "Metric Hero", "zh-CN": "核心指标", "zh-TW": "核心指標" },
+    {
+      en: "One big tabular number with unit, live/held state and an optional sparkline — a live tok/s readout.",
+      "zh-CN": "带单位、实时/保持状态与可选迷你折线的大号等宽数字——例如实时 tok/s 读数。",
+      "zh-TW": "帶單位、即時/保持狀態與可選迷你折線的大號等寬數字——例如即時 tok/s 讀數。",
+    },
+    "metric hero big number kpi live held tok/s throughput sparkline readout stat",
+  ),
+  comp(
     "gauge",
     { en: "Gauge", "zh-CN": "仪表环", "zh-TW": "儀表環" },
     {
@@ -1112,6 +1122,16 @@ export const docs: DocEntry[] = [
       "zh-TW": "帶細比例條的標籤列，用於「Top N」分解——按供應商花費、按分類用量、按儲存桶容量。圖示/色點、標籤、數值、彩色條。",
     },
     "metric bar usage breakdown proportion progress spend provider category top analytics",
+  ),
+  pat(
+    "trace-timeline",
+    { en: "Trace Timeline", "zh-CN": "追踪时间线", "zh-TW": "追蹤時間線" },
+    {
+      en: "Time-proportional parallel tracks with labelled spans (queue / prefill / decode / verify), markers, expandable rows, keyboard navigation and a table fallback.",
+      "zh-CN": "按时间比例排列的并行轨道，含带标签的区段（排队／预填充／解码／验证）、标记、可展开行、键盘导航与表格后备视图。",
+      "zh-TW": "依時間比例排列的並行軌道，含帶標籤的區段（排隊／預填充／解碼／驗證）、標記、可展開列、鍵盤導覽與表格後備檢視。",
+    },
+    "trace timeline waterfall request spans tracks queue prefill decode verify latency profile time proportional gantt",
   ),
   pat(
     "audio-player",
@@ -1767,6 +1787,7 @@ export const groups: DocGroup[] = [
       "components/area-chart",
       "components/analytics-charts",
       "components/sparkline",
+      "components/metric-hero",
       "components/gauge",
       "components/segmented-bar",
       "components/avatar-group",
@@ -1841,6 +1862,7 @@ export const groups: DocGroup[] = [
       "patterns/feature-locked-state",
       "patterns/session-item",
       "patterns/metric-bar",
+      "patterns/trace-timeline",
       "patterns/audio-player",
       "patterns/media-gallery",
       "patterns/notification",
