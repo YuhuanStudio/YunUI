@@ -21,6 +21,7 @@ patch = fixes, anything may change between 0.x releases).
 - Under compact density `SegmentedBar` and `MetricBar` fills no longer transition their width on each update (hook `yunui-bar-fill`).
 - Under compact density the hard-coded `text-[10px]`, `text-[11px]` and `text-[0.6875rem]` classes, `.badge` and the sidebar `.nav-section` (sentence case) render at 12px, and the `SegmentedBar` legend value and `TimeSeriesChart` readout value reserve 8ch and 6ch (hooks `yunui-legend-value`, `yunui-readout-value`).
 - Under compact density code viewports (`.yunui-code-scroll`, Shiki) are 13px in the library monospace instead of 14px platform monospace.
+- Fixed `CodeBlock` (patterns) rendering every line on one row: the `<code>` is now `display: block`, so the `table-row` lines stack.
 - Added `valueMinCh` to `StatusPill`: a reserved numeric slot (left-aligned, so the label and value stay together) so a changing reading never resizes the pill.
 - Added the `yunui-fine-print` hook: the 10 to 11px fine print of `StatusPill`, `TimeSeriesChart` legend and readout, `DetailRow` units and `TraceTimeline` labels becomes 12px under compact density (chart axis ticks 11px).
 - Verified by test that `TimeSeriesChart` and `Sparkline` do not re-animate lines or areas on data updates.
