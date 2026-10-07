@@ -1,5 +1,5 @@
 "use client";
-import { useBodyScrollLock } from './chunk-XJSTZODV.js';
+import { useBodyScrollLock } from './chunk-RHOAVP7T.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { useCallback, useState, useMemo, useEffect } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -264,5 +264,5 @@ function scheduleCodeBlockScrollRestore(snapshot, onRestored) {
 }
 
 export { CODE_BLOCK_FOLD_THRESHOLD, ImageLightbox, captureCodeBlockScroll, codeLineCount, codeLineCountLabel, previewCode, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, translateCodeBlockLabel, useContentT };
-//# sourceMappingURL=chunk-SCIGOKRF.js.map
-//# sourceMappingURL=chunk-SCIGOKRF.js.map
+//# sourceMappingURL=chunk-TCZ7WMRM.js.map
+//# sourceMappingURL=chunk-TCZ7WMRM.js.map
