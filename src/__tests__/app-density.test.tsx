@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { Zap } from "lucide-react";
 import { Card, CardTitle, Table, TableCell, TableHead, TableRow } from "../index";
 import { StatCard } from "../patterns/stat-card";
 import { SectionRow } from "../patterns/data-states";
+import { StatusPill } from "../patterns/status-pill";
 import { AnimatedNumber, shouldSpring } from "../primitives/animated-number";
 import { Sparkline } from "../primitives/sparkline";
 import { TimeSeriesChart } from "../primitives/time-series-chart";
@@ -30,6 +32,10 @@ describe("compact app density scale", () => {
     expect(rule('[data-yunui-density="compact"] .text-label')).toMatch(/font-weight: 500;[\s\S]*text-transform: none/);
     expect(rule('[data-yunui-density="compact"] .yunui-stat-value')).toMatch(/font-size: 1\.375rem/);
   });
+  it("lifts fine print to 12px and keeps axis ticks at 11", () => {
+    expect(rule('[data-yunui-density="compact"] .yunui-fine-print')).toMatch(/font-size: 0\.75rem/);
+    expect(rule('[data-yunui-density="compact"] text[data-axis]')).toMatch(/font-size: 11px/);
+  });
   it("keeps body line-heights comfortable for Chinese text and never below 12px", () => {
     const sizes = [...density.matchAll(/--text-(?:xs|sm|base)--line-height: ([\d.]+)/g)].map((m) => Number(m[1]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(1.5);
@@ -38,6 +44,20 @@ describe("compact app density scale", () => {
   it("caps motion at 150 ms and respects reduced motion", () => {
     expect(rule('[data-yunui-density="compact"] .animate-enter')).toMatch(/150ms/);
     expect(density).toMatch(/prefers-reduced-motion: reduce\) \{\s*\[data-yunui-density="compact"\] \.animate-enter \{\s*animation: none/);
+  });
+  it("lifts arbitrary 10 and 11px text and sidebar section labels to 12", () => {
+    expect(density).toMatch(/\.text-\\\[10px\\\],[\s\S]*\.text-\\\[11px\\\][\s\S]*font-size: 0\.75rem/);
+    expect(rule('[data-yunui-density="compact"] .nav-section')).toMatch(/text-transform: none/);
+  });
+  it("sets code viewports to 13px in the library monospace", () => {
+    expect(rule('[data-yunui-density="compact"] .yunui-code-scroll,\n[data-yunui-density="compact"] .shiki-wrapper code')).toMatch(/font-size: 0\.8125rem/);
+  });
+  it("reserves numeric width inside chart text", () => {
+    expect(rule('[data-yunui-density="compact"] .yunui-legend-value')).toMatch(/min-width: 8ch/);
+    expect(rule('[data-yunui-density="compact"] .yunui-readout-value')).toMatch(/min-width: 6ch/);
+  });
+  it("keeps polled bars from sliding", () => {
+    expect(rule('[data-yunui-density="compact"] .yunui-bar-fill')).toMatch(/transition: none/);
   });
   it("never uses the muted ink for text", () => {
     expect(density).not.toMatch(/--text-muted/);
@@ -49,7 +69,7 @@ describe("density hook classes", () => {
     render(
       <>
         <SectionRow title="Section" />
-        <StatCard label="L" value="1" />
+        <StatCard icon={Zap} label="L" value="1" subtext="sub" />
         <Card><CardTitle>Card</CardTitle></Card>
         <Table><thead><tr><TableHead>H</TableHead></tr></thead><tbody><TableRow><TableCell>C</TableCell></TableRow></tbody></Table>
       </>,
@@ -57,9 +77,21 @@ describe("density hook classes", () => {
     expect(screen.getByText("Section")).toHaveClass("yunui-section-title");
     expect(screen.getByText("1")).toHaveClass("yunui-stat-value");
     expect(screen.getByText("Card")).toHaveClass("yunui-card-title");
+    expect(document.querySelector(".yunui-stat-toprow")).not.toBeNull();
+    expect(document.querySelector(".yunui-stat-icon")).not.toBeNull();
+    expect(rule('[data-yunui-density="compact"] .yunui-stat-sub')).toMatch(/white-space: nowrap/);
     expect(screen.getByText("H")).toHaveClass("yunui-th");
     expect(screen.getByText("C")).toHaveClass("yunui-td");
     expect(screen.getByRole("table")).toHaveClass("yunui-table");
+  });
+});
+
+describe("StatusPill value slot", () => {
+  it("reserves a fixed width so a changing reading never resizes the pill", () => {
+    render(<StatusPill label="Decode" value="9" valueMinCh={8} />);
+    const value = screen.getByText("9");
+    expect(value.getAttribute("style")).toContain("min-width: 8ch");
+    expect(value).toHaveClass("text-left", "tabular-nums");
   });
 });
 

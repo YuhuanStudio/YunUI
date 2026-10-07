@@ -76,9 +76,9 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
     const surface = compact ? "card p-4" : "stat-card p-5";
 
     const topRow = showTopRow ? (
-        <div className="flex items-start justify-between mb-4">
+        <div className="yunui-stat-toprow flex items-start justify-between mb-4">
             {Icon ? (
-                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+                <div className="yunui-stat-icon w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
                     <Icon size={20} strokeWidth={1.5} className="text-muted-foreground" />
                 </div>
             ) : (
@@ -135,7 +135,7 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
                     faintest step in the ramp, and knocking it to 60% put this
                     12px line at 2.42:1 on a white card — measured on Yunxin's
                     analytics stat grid. */}
-                {subtext && <div className={cn("text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground")}>{subtext}</div>}
+                {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className={cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground")}>{subtext}</div>}
             </div>
         );
     }
@@ -148,7 +148,7 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
             {topRow}
             <div className="text-label mb-1">{label}</div>
             <div className={cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value)}>{value}</div>
-            {subtext && <div className="text-caption mt-1">{subtext}</div>}
+            {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className="yunui-stat-sub text-caption mt-1">{subtext}</div>}
         </div>
     );
 }

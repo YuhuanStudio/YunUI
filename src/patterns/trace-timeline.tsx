@@ -308,7 +308,7 @@ export function TraceTimeline({
             {/* time axis */}
             <div className="flex items-end gap-3 pb-1">
               <div className="w-24 shrink-0" />
-              <div className="relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground" aria-hidden>
+              <div className="yunui-fine-print relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground" aria-hidden>
                 {Array.from({ length: TICKS + 1 }, (_, i) => (
                   <span
                     key={i}
@@ -381,7 +381,7 @@ export function TraceTimeline({
                               onClick={() => toggle(s)}
                               onKeyDown={(e) => onKeyDown(e, s)}
                               className={cn(
-                                "absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
                               )}

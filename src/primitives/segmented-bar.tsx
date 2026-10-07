@@ -113,7 +113,7 @@ export function SegmentedBar({
           return (
             <div
               key={i}
-              className="h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full"
+              className="yunui-bar-fill h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full"
               style={{ width: `${w}%`, backgroundColor: segColor(s) }}
               title={typeof s.label === "string" ? s.label : undefined}
             />
@@ -144,7 +144,7 @@ export function SegmentedBar({
                 style={{ backgroundColor: segColor(s) }}
               />
               {s.label != null && <span>{s.label}</span>}
-              <span className="font-medium tabular-nums text-foreground/80">
+              <span className="yunui-legend-value font-medium tabular-nums text-foreground/80">
                 {formatValue ? formatValue(s.value) : s.value}
               </span>
             </div>

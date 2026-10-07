@@ -52,7 +52,7 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
             <dd
                 title={fullText}
                 className={cn(
-                    "m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
+                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
                     mono && "font-mono font-medium tabular-nums"
                 )}
                 style={{ ...clampStyle(maxLines), color: TONE_COLOR[tone] }}
@@ -96,7 +96,7 @@ export function Figure({ label, value, unit, className }: FigureProps) {
             <span className="text-[0.8125rem] leading-snug text-(--text-tertiary)">{label}</span>
             <span className="flex items-baseline gap-1">
                 <span className="font-mono text-sm font-medium leading-tight tabular-nums text-(--text-primary)">{value}</span>
-                {unit != null ? <span className="text-[11px] text-(--text-tertiary)">{unit}</span> : null}
+                {unit != null ? <span className="yunui-fine-print text-[11px] text-(--text-tertiary)">{unit}</span> : null}
             </span>
         </div>
     );
