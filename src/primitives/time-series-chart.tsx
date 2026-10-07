@@ -133,7 +133,7 @@ function makeYTicks(min: number, max: number, integerOnly = false, scale = 1): n
   return values;
 }
 
-function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max: number, count: number): number[] {
+function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max: number, count: number, plotWidth = Infinity, minSpacing = 0): number[] {
   if (points.length <= 1) return points.map((point) => point.x);
   if (count <= 1) return [points[Math.floor((points.length - 1) / 2)]!.x];
   const candidates = Array.from({ length: count }, (_, index) => min + (max - min) * index / (count - 1));
@@ -151,7 +151,17 @@ function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max:
     }
     if (selected.at(-1) !== nearest) selected.push(nearest);
   }
-  return selected;
+  if (minSpacing <= 0 || !Number.isFinite(plotWidth) || max <= min) return selected;
+  // Snapping to the nearest sample can leave clustered ticks; thin by pixel distance, keeping the last one.
+  const px = (x: number) => ((x - min) / (max - min)) * plotWidth;
+  const kept: number[] = [];
+  for (const x of selected) if (!kept.length || px(x) - px(kept.at(-1)!) >= minSpacing) kept.push(x);
+  const last = selected.at(-1)!;
+  if (kept.at(-1) !== last) {
+    while (kept.length && px(last) - px(kept.at(-1)!) < minSpacing) kept.pop();
+    kept.push(last);
+  }
+  return kept;
 }
 
 function pointForX(points: readonly TimeSeriesPoint[], x: number | null | undefined): TimeSeriesPoint | null {
@@ -314,7 +324,7 @@ export function TimeSeriesChart({
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
-  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount) : [], [hasPlottableValues, points, minX, maxX, xTickCount]);
+  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing) : [], [hasPlottableValues, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
     xScale: (x: number) => MARGIN.left + ((x - minX) / (maxX - minX || 1)) * plotWidth,
     yScale: (y: number) => MARGIN.top + plotHeight - ((y - minY) / (maxY - minY || 1)) * plotHeight,

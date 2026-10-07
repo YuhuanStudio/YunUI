@@ -170,4 +170,15 @@ describe("TimeSeriesChart", () => {
     const labels = [...document.querySelectorAll('text[data-axis="y"]')].map((n) => n.textContent);
     expect(labels).toEqual(["0", "1"]);
   });
+
+  it("thins clustered x ticks so labels never sit closer than the label width", async () => {
+    const data: TimeSeriesPoint[] = [0, 1, 2, 1000].map((x) => ({ x, values: { decode: 1 + x } }));
+    const { container } = render(<TimeSeriesChart data={data} series={[{ key: "decode", label: "Decode" }]} ariaLabel="Clustered" formatX={(v) => `19:34:${String(v).padStart(4, "0")}`} />);
+    const group = screen.getByRole("group", { name: "Clustered" });
+    group.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 640, bottom: 252, width: 640, height: 252, toJSON: () => ({}) });
+    const xs = () => [...container.querySelectorAll('svg text[data-axis="x"]')].map((n) => Number(n.getAttribute("x")));
+    const ticks = xs();
+    for (let i = 1; i < ticks.length; i += 1) expect(ticks[i]! - ticks[i - 1]!).toBeGreaterThanOrEqual(80);
+    expect(ticks.length).toBeGreaterThan(0);
+  });
 });
