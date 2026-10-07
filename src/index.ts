@@ -80,7 +80,7 @@ export {
   type DonutChartProps,
   type HeatmapProps,
 } from "./primitives/distribution-charts";
-export { Toaster, toast } from "./primitives/toast";
+export { Toaster, toast, type ToastAction, type ToastOptions } from "./primitives/toast";
 
 // Utilities
 export { cn } from "./lib/cn";

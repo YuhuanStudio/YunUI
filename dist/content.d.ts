@@ -13,6 +13,13 @@ interface CodeBlockProps {
     filename?: string;
     className?: string;
     /**
+     * Show a long block (more than 16 lines) fully on first render instead of folded
+     * behind "Show all". The disclosure stays, so the reader can still fold it.
+     * Read once on mount.
+     * @defaultValue false
+     */
+    defaultExpanded?: boolean;
+    /**
      * When provided, an "Edit" button appears in the header and calls this with
      * the code payload (e.g. to open it in an editor/workspace). Hidden if unset.
      */
@@ -25,7 +32,7 @@ interface CodeBlockProps {
  * numbers, highlighted lines, a filename header, copy, and an optional edit
  * action. Unknown fence labels degrade to escaped plaintext.
  */
-declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, onEdit, }: CodeBlockProps): React.JSX.Element;
+declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, }: CodeBlockProps): React.JSX.Element;
 /** Inline code (`` `code` ``) — used by the markdown renderer. */
 declare function InlineCode({ children, className, }: {
     children: React.ReactNode;

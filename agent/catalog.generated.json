@@ -8378,6 +8378,77 @@
     },
     {
       "entry": ".",
+      "name": "ToastAction",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/toast.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ToastAction } from \"@yuhuanowo/yunui\";",
+      "description": "A button inside the toast, e.g. \"Undo\". The toast closes after `onClick` runs.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/primitives/toast.tsx"
+        },
+        {
+          "name": "onClick",
+          "required": true,
+          "type": "() => void",
+          "description": "",
+          "source": "src/primitives/toast.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ToastOptions",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/toast.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ToastOptions } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ToastAction | undefined",
+          "description": "One action button on the right of the toast.",
+          "source": "src/primitives/toast.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Milliseconds before it closes; `Infinity` keeps it until dismissed.",
+          "source": "src/primitives/toast.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Reuse an id to replace a toast instead of stacking a new one.",
+          "source": "src/primitives/toast.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Toaster",
       "kind": "component",
       "typeOnly": false,
@@ -16813,7 +16884,7 @@
           "route": "/docs/content/code-block"
         }
       },
-      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, onEdit, }: CodeBlockProps): React.JSX.Element",
+      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, }: CodeBlockProps): React.JSX.Element",
       "props": "CodeBlockProps",
       "propsFields": [
         {
@@ -16829,6 +16900,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/content/code-block.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Show a long block (more than 16 lines) fully on first render instead of folded\nbehind \"Show all\". The disclosure stays, so the reader can still fold it.\nRead once on mount.",
+          "source": "src/content/code-block.tsx",
+          "default": "false"
         },
         {
           "name": "filename",
@@ -16935,6 +17014,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/content/code-block.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Show a long block (more than 16 lines) fully on first render instead of folded\nbehind \"Show all\". The disclosure stays, so the reader can still fold it.\nRead once on mount.",
+          "source": "src/content/code-block.tsx",
+          "default": "false"
         },
         {
           "name": "filename",

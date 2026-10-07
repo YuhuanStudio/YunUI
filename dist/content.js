@@ -204,11 +204,12 @@ function CodeBlock({
   highlightLines = NO_HIGHLIGHT_LINES,
   filename,
   className,
+  defaultExpanded = false,
   onEdit
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [highlightedCode, setHighlightedCode] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const isDark = useContentDarkMode();
