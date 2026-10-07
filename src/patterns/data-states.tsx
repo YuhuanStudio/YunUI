@@ -122,7 +122,7 @@ export interface SectionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
 export function SectionRow({ title, action, className, ...props }: SectionRowProps) {
     return (
         <div className={cn("mb-4 flex items-center justify-between gap-3", className)} {...props}>
-            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+            <h2 className="yunui-section-title text-sm font-semibold text-foreground">{title}</h2>
             {action}
         </div>
     );

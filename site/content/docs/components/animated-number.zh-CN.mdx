@@ -45,6 +45,10 @@ import { AnimatedNumber } from "@yuhuanowo/yunui";
   </span>
 </ComponentPreview>
 
+## 轮询数值
+
+弹簧动画只在挂载时执行。之后的变更只有在距上一次至少 `settleMs`（默认 5000）毫秒时才会弹动；更快的更新（例如轮询的指标）会直接跳到新值，数字不会停在半途。数字为等宽，宽度保持不变。
+
 ## 属性
 
 <PropsTable name="AnimatedNumber" />

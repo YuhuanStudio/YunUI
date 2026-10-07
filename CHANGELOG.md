@@ -11,6 +11,13 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### App density and calm motion
+- Added opt-in app density: `data-yunui-density="compact"` on `<html>` or a wrapper applies a compact type scale derived from YunDesign (page title 20/600, section title 14/600, body and table 13/400 at 1.55, label and caption 12, stat value 22/600 tabular). It remaps the Tailwind `text-xs` to `text-3xl` theme variables and restyles `PageHeader`, `SectionRow`, `CardTitle`, `StatCard` values, `Table` headers and cells, `.text-label` (sentence case) and `.text-caption`. Without the attribute nothing changes.
+- Added the hook classes `yunui-section-title`, `yunui-card-title`, `yunui-stat-value`, `yunui-hero-value`, `yunui-table`, `yunui-th`, `yunui-td` and `yunui-num` (tabular figures). `StatCard` values are now tabular in every density.
+- Changed `AnimatedNumber`: it springs on mount, and a later change springs only when it arrives `settleMs` (default 5000) after the previous one, so a polled value jumps instead of springing forever. It renders tabular figures.
+- Changed density motion: `animate-enter` becomes a 150 ms opacity fade and the determinate `Progress` fill uses 150 ms; both stop under `prefers-reduced-motion`.
+- Verified by test that `TimeSeriesChart` and `Sparkline` do not re-animate lines or areas on data updates.
+
 ### Default look, from YunDesign
 - Changed the default look: window tier (`--bg-window` #f7f7f8 / #0b0b0d behind cards), flat cards (no shadow, no `.stat-card` blur, hairline edge as in YunDesign's flat `yunSurface`), solid-filled `Switch` on state, a tint step on `.btn:active` (none under reduced motion), and a thin 4px `Progress`. From YunDesign. The `Slider` is unchanged (a 12px thumb is too small a target).
 - Changed `Sidebar` to sit on the window tier (`--bg-window`) instead of `--bg-base`.

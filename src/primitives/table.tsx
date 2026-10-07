@@ -52,7 +52,7 @@ export const Table = React.forwardRef<
         <table
             ref={ref}
             className={cn(
-                "w-full caption-bottom border-collapse text-sm",
+                "yunui-table w-full caption-bottom border-collapse text-sm",
                 responsive && "yunui-table-responsive",
                 className
             )}
@@ -142,7 +142,7 @@ export const TableHead = React.forwardRef<
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
         // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-        "h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "yunui-th h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
         alignClass,
         className
     );
@@ -198,7 +198,7 @@ export const TableCell = React.forwardRef<
     <td
         ref={ref}
         data-label={label}
-        className={cn("px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className)}
+        className={cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className)}
         {...props}
     />
 ));
