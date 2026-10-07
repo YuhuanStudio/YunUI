@@ -13,6 +13,7 @@ import { LucideIcon } from 'lucide-react';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+export { B as BarMark, a as BarSegment, S as SegmentTone, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
 import { ToasterProps } from 'sonner';
 import { ClassValue } from 'clsx';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
@@ -731,10 +732,18 @@ declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.Sli
      */
     label?: string;
 } & React$1.RefAttributes<HTMLSpanElement>>;
-/** Horizontal progress bar; `value` is the percent complete (0–100). */
+/**
+ * Horizontal progress bar; `value` is the percent complete (0–100). Set
+ * `indeterminate` when the amount of work is unknown (waiting on a queue,
+ * loading a model): the bar slides, the root drops `aria-valuenow` and gains
+ * `aria-busy`. Under `prefers-reduced-motion` the slide stops and a static
+ * half-strength bar is shown instead.
+ */
 declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive.ProgressProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Percent complete, 0–100. */
+    /** Percent complete, 0–100. Ignored while `indeterminate`. */
     value?: number;
+    /** Unknown duration: animated sliding bar, no percentage announced. */
+    indeterminate?: boolean;
     /**
      * Accessible name, e.g. "Upload progress". Radix gives the root
      * `role="progressbar"`, and a progressbar with no name is announced as
@@ -1135,6 +1144,48 @@ interface AnimatedNumberProps {
  */
 declare function AnimatedNumber({ value, suffix, decimals, immediate, }: AnimatedNumberProps): React$1.JSX.Element;
 
+type MetricHeroState = "live" | "held" | "idle";
+interface MetricHeroProps {
+    /** The headline value. `null`/`undefined` renders an em dash. */
+    value?: number | null;
+    /** Unit shown beside the number, e.g. "tok/s". */
+    unit?: ReactNode;
+    /** Caption above the number, e.g. "Decode speed". Also the accessible name. */
+    label: string;
+    /**
+     * `live` — the value is updating now (green pulse dot, pulse stops under
+     * reduced motion); `held` — the last value kept after the source stopped;
+     * `idle` — no state indicator (default).
+     */
+    state?: MetricHeroState;
+    /** Decimal places (trailing zeros stripped, as AnimatedNumber). */
+    decimals?: number;
+    /** Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it. */
+    history?: number[];
+    /** Sparkline axis bounds; default to the data range. */
+    min?: number;
+    max?: number;
+    /**
+     * Spring the number toward each new value. Off by default: a value that
+     * changes many times a second should show the true reading, not trail it.
+     * Reduced-motion users never get the spring either way.
+     */
+    animate?: boolean;
+    /** State chip text. English defaults: "Live" / "Held". */
+    labels?: {
+        live?: string;
+        held?: string;
+    };
+    className?: string;
+}
+/**
+ * A big tabular number with unit, live/held state and optional sparkline. The
+ * number is announced once as "label: value unit" (state included) via a hidden
+ * summary; the animated digits themselves are hidden from assistive tech so a
+ * fast-updating value never floods a screen reader.
+ */
+declare function MetricHero({ value, unit, label, state, decimals, history, min, max, animate, labels, className, }: MetricHeroProps): React$1.JSX.Element;
+
 type SparklineTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "color"> {
     /** The series to plot, oldest → newest. Fewer than 2 points renders nothing. */
@@ -1198,43 +1249,6 @@ interface GaugeProps {
  * proportionally; the center renders the value unless you pass a custom `label`.
  */
 declare function Gauge({ value, size, thickness, tone, color, label, ariaLabel, counterClockwise, className, }: GaugeProps): React$1.JSX.Element;
-
-type SegmentTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
-interface BarSegment {
-    /** Segment magnitude, in the same unit as `total`. */
-    value: number;
-    /** Semantic color. Ignored when `color` is set. */
-    tone?: SegmentTone;
-    /** Explicit CSS color, overriding `tone`. */
-    color?: string;
-    /** Legend label and segment title (tooltip). */
-    label?: ReactNode;
-}
-interface SegmentedBarProps {
-    /** The segments, drawn left → right. */
-    segments: BarSegment[];
-    /** Axis total. Defaults to the sum of segment values; the remainder shows as track. */
-    total?: number;
-    /** Bar thickness in px. */
-    height?: number;
-    /** Show a legend of segments with their values below the bar. */
-    legend?: boolean;
-    /** Format a segment value for the legend (e.g. bytes → "1.2 GB"). */
-    formatValue?: (value: number) => ReactNode;
-    /**
-     * Accessible name for the whole graphic, e.g. "Storage used: 62%".
-     * Without it the element is treated as decoration rather than being
-     * announced as an anonymous image — an unnamed `role="img"` tells a screen
-     * reader there is a picture here and nothing about it.
-     */
-    label?: string;
-    className?: string;
-}
-/**
- * A proportional multi-segment bar. Give it segments and (optionally) a `total`;
- * each segment takes a slice of the width, with any leftover shown as track.
- */
-declare function SegmentedBar({ segments, total, height, legend, formatValue, label, className, }: SegmentedBarProps): React$1.JSX.Element;
 
 interface FileDropzoneProps {
     /** Called with the selected/dropped files (already filtered to a File[]). */
@@ -1744,4 +1758,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };

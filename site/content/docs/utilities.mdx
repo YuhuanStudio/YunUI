@@ -39,8 +39,12 @@ locale gets dates that match the rest of its UI.
 
 ## Provider icons
 
-Helpers for the AI provider/model icon set. The assets are **not bundled** —
-host them yourself and point `iconBasePath` at them through the adapter.
+Helpers for the AI provider/model icon set. The PNG files ship in the
+package's `icons/` folder (outside the JavaScript bundle). By default they load from
+the jsDelivr CDN so icons work with zero setup. **For offline or local-first apps,
+self-host them:** run `npx yunui icons public/icons`, then
+`<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`. Nothing is requested from the
+CDN once `iconBasePath` is set.
 
 ```tsx
 import {
