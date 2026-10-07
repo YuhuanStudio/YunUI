@@ -1,8 +1,8 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ALP6SDRA.js';
+import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-UFQ46ZT2.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import * as React3 from 'react';
-import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
+import { forwardRef, useState, useEffect, useRef, useCallback, useId, useLayoutEffect, useMemo } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
@@ -285,14 +285,73 @@ function CustomSelect({
     )
   ] });
 }
+
+// src/lib/balanced-breaks.ts
+function balancedBreaks(widths, maxWidth, spacing, balanced) {
+  const pack = (perLine) => {
+    const lines = [];
+    let current = [];
+    let width = 0;
+    for (let index = 0; index < widths.length; index += 1) {
+      const advance = current.length === 0 ? widths[index] : widths[index] + spacing;
+      const full = perLine !== null && current.length >= perLine;
+      if (current.length > 0 && (full || width + advance > maxWidth)) {
+        lines.push(current);
+        current = [index];
+        width = widths[index];
+        continue;
+      }
+      current.push(index);
+      width += advance;
+    }
+    if (current.length > 0) lines.push(current);
+    return lines;
+  };
+  const greedy = pack(null);
+  if (!balanced || greedy.length <= 1) return greedy;
+  const even = pack(Math.ceil(widths.length / greedy.length));
+  return even.length <= greedy.length ? even : greedy;
+}
+var GAP = 4;
 function SegmentedSelect({
   options,
   value,
   onChange,
   className,
-  disabled = false
+  disabled = false,
+  wrap = false,
+  fill = false
 }) {
-  return /* @__PURE__ */ jsx("div", { className: cn("flex gap-1 flex-wrap", className), children: options.map((opt) => {
+  const balance = wrap || fill;
+  const containerRef = useRef(null);
+  const measureRef = useRef(null);
+  const [lines, setLines] = useState(null);
+  const signature = options.map((opt) => `${String(opt.value)}\0${opt.label}`).join("");
+  useLayoutEffect(() => {
+    if (!balance) return;
+    const container = containerRef.current;
+    const measure = measureRef.current;
+    if (!container || !measure) return;
+    const compute = () => {
+      const available = container.getBoundingClientRect().width;
+      const widths = Array.from(measure.children, (child) => child.getBoundingClientRect().width);
+      if (!(available > 0) || widths.some((w) => !(w > 0))) {
+        setLines(null);
+        return;
+      }
+      const next = balancedBreaks(widths, available, GAP, true);
+      setLines((prev) => prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+    };
+    compute();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", compute);
+      return () => window.removeEventListener("resize", compute);
+    }
+    const observer = new ResizeObserver(compute);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [balance, signature]);
+  const renderOption = (opt, shared) => {
     const Icon = opt.icon;
     return /* @__PURE__ */ jsxs(
       "button",
@@ -305,7 +364,8 @@ function SegmentedSelect({
         className: cn(
           "inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg whitespace-nowrap transition-all duration-150 ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
           value === opt.value ? "text-foreground border-(--border-strong) bg-accent-subtle hover:bg-accent-muted hover:shadow-xs" : "text-muted-foreground border-(--border-default) bg-muted/50 hover:text-foreground hover:border-(--border-strong) hover:bg-muted",
-          disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+          disabled && "opacity-50 cursor-not-allowed pointer-events-none",
+          shared && "min-w-0"
         ),
         children: [
           Icon && /* @__PURE__ */ jsx(Icon, { size: 14 }),
@@ -314,7 +374,55 @@ function SegmentedSelect({
       },
       String(opt.value)
     );
-  }) });
+  };
+  if (!balance) {
+    return /* @__PURE__ */ jsx("div", { className: cn("flex gap-1 flex-wrap", className), children: options.map((opt) => renderOption(opt)) });
+  }
+  const ghost = /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref: measureRef,
+      "aria-hidden": "true",
+      "data-yunui": "segmented-measure",
+      className: "pointer-events-none invisible absolute left-0 top-0 flex h-0 overflow-hidden",
+      children: options.map((opt) => {
+        const Icon = opt.icon;
+        return /* @__PURE__ */ jsxs(
+          "span",
+          {
+            className: "inline-flex shrink-0 items-center justify-center gap-2 border px-3 py-1.5 text-xs font-medium whitespace-nowrap",
+            children: [
+              Icon && /* @__PURE__ */ jsx(Icon, { size: 14 }),
+              opt.label
+            ]
+          },
+          String(opt.value)
+        );
+      })
+    }
+  );
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      ref: containerRef,
+      "data-yunui": "segmented-select",
+      "data-layout": fill ? "fill" : "wrap",
+      className: cn("relative flex flex-col gap-1.5", className),
+      children: [
+        ghost,
+        (lines ?? [options.map((_, i) => i)]).map((line) => /* @__PURE__ */ jsx(
+          "div",
+          {
+            "data-line": "",
+            className: cn(lines === null ? "flex flex-wrap gap-1" : fill ? "grid gap-1" : "flex gap-1"),
+            style: lines !== null && fill ? { gridTemplateColumns: `repeat(${line.length}, minmax(0, 1fr))` } : void 0,
+            children: line.map((i) => renderOption(options[i], fill))
+          },
+          line.join("-")
+        ))
+      ]
+    }
+  );
 }
 function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
   const { Link } = useYunUI();
@@ -836,6 +944,135 @@ function SegmentedBar({
     ] }, i)) })
   ] });
 }
+var TONE_COLOR = {
+  accent: "var(--color-accent)",
+  info: "var(--info)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  neutral: "var(--color-muted-foreground)"
+};
+function clamp01(value) {
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+}
+function meterPosition(value, curve = "linear") {
+  const v = clamp01(value);
+  if (curve === "linear" || v <= 0) return v;
+  const db = Math.max(-60, Math.min(0, 20 * Math.log10(v)));
+  if (curve === "log") return (db + 60) / 60;
+  return db >= -20 ? 0.5 + 0.5 * ((db + 20) / 20) : 0.5 * ((db + 60) / 40);
+}
+function segmentBand(index, segments, warnAt, dangerAt) {
+  const upper = (index + 1) / segments;
+  if (dangerAt !== null && upper > dangerAt) return "danger";
+  if (warnAt !== null && upper > warnAt) return "warning";
+  return "tone";
+}
+function SegmentMeter({
+  value,
+  hold = 0,
+  segments = 24,
+  curve = "linear",
+  warnAt = 0.9,
+  dangerAt = 0.96,
+  tone = "accent",
+  label,
+  valueText: valueText2,
+  className
+}) {
+  const count = Math.max(1, Math.floor(segments));
+  const position = meterPosition(value, curve);
+  const filled = position * count;
+  const holdIndex = Math.floor(meterPosition(hold, curve) * count);
+  const percent = Math.round(clamp01(value) * 100);
+  const cells = [];
+  for (let index = 0; index < count; index += 1) {
+    const band = segmentBand(index, count, warnAt, dangerAt);
+    const color = band === "danger" ? "var(--error)" : band === "warning" ? "var(--warning)" : TONE_COLOR[tone];
+    const lit = index < filled;
+    const held = !lit && index === holdIndex && holdIndex > 0;
+    cells.push(
+      /* @__PURE__ */ jsx(
+        "span",
+        {
+          "data-lit": lit ? "true" : void 0,
+          "data-hold": held ? "true" : void 0,
+          "data-band": band,
+          className: "h-full rounded-[1.5px]",
+          style: {
+            backgroundColor: lit || held ? color : "var(--bg-elevated)",
+            opacity: held ? 0.45 : void 0
+          }
+        },
+        index
+      )
+    );
+  }
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "meter",
+      "aria-label": label,
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": percent,
+      "aria-valuetext": valueText2 ?? `${percent}%`,
+      "data-yunui": "segment-meter",
+      className: cn("grid h-1.5 w-full gap-[2px]", className),
+      style: { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` },
+      children: cells
+    }
+  );
+}
+var SCROLL_FADE_DEPTH = 22;
+function hasMoreBelow(metrics, tolerance = 1) {
+  return metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight > tolerance;
+}
+var ScrollFade = forwardRef(function ScrollFade2({ depth = SCROLL_FADE_DEPTH, className, style, onScroll, children, ...rest }, forwarded) {
+  const innerRef = useRef(null);
+  const update = useCallback(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    el.dataset.more = hasMoreBelow(el) ? "true" : "false";
+  }, []);
+  const setRef = useCallback(
+    (node) => {
+      innerRef.current = node;
+      if (typeof forwarded === "function") forwarded(node);
+      else if (forwarded) forwarded.current = node;
+    },
+    [forwarded]
+  );
+  useEffect(() => {
+    update();
+    const el = innerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    const mutations = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
+    mutations?.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      mutations?.disconnect();
+    };
+  }, [update]);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref: setRef,
+      "data-yunui": "scroll-fade",
+      "data-more": "false",
+      className: cn("scroll-fade overflow-y-auto", className),
+      style: { "--scroll-fade-depth": `${depth}px`, ...style },
+      onScroll: (event) => {
+        update();
+        onScroll?.(event);
+      },
+      ...rest,
+      children
+    }
+  );
+});
 function FileDropzone({
   onFiles,
   accept,
@@ -1078,7 +1315,7 @@ function AreaChart({
     showXAxis && xLabels.length > 1 && /* @__PURE__ */ jsx("div", { className: "mt-1.5 flex justify-between px-1 text-xs text-muted-foreground", children: points.filter((p, i) => p.label != null && i % Math.ceil(points.length / 6) === 0).map((p, i) => /* @__PURE__ */ jsx("span", { className: "truncate", children: p.label }, i)) })
   ] });
 }
-var TONE_COLOR = {
+var TONE_COLOR2 = {
   accent: "var(--color-accent)",
   info: "var(--info)",
   success: "var(--success)",
@@ -1204,6 +1441,7 @@ function TimeSeriesChart({
   activeX,
   onActiveXChange,
   showLegend = true,
+  idle = false,
   className
 }) {
   const instanceId = useId();
@@ -1275,7 +1513,7 @@ function TimeSeriesChart({
   }), [minX, maxX, minY, maxY, plotWidth, plotHeight]);
   const plottedSeries = useMemo(() => visibleSeries.map((definition) => ({
     definition,
-    color: definition.color ?? TONE_COLOR[definition.tone ?? "accent"],
+    color: definition.color ?? TONE_COLOR2[definition.tone ?? "accent"],
     segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).map((segment) => segment.length === 1 ? { point: segment[0] } : { path: segment.map((point, pointIndex) => `${pointIndex === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ") })
   })), [visibleSeries, points, xScale, yScale, maxGapValue]);
   const activePoint = pointForX(points, selectedX);
@@ -1342,7 +1580,7 @@ function TimeSeriesChart({
   return /* @__PURE__ */ jsxs("figure", { className: cn("min-w-0", className), "data-yunui": "time-series-chart", "data-active-x": activePoint?.x ?? void 0, children: [
     showLegend && definitions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "mb-2 flex flex-wrap items-center gap-1.5", role: "group", "aria-label": `${ariaLabel} ${legendLabel}`, children: definitions.map((definition) => {
       const visible = !hiddenKeys.has(definition.key);
-      const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
+      const color = definition.color ?? TONE_COLOR2[definition.tone ?? "accent"];
       return /* @__PURE__ */ jsxs(
         "button",
         {
@@ -1391,6 +1629,8 @@ function TimeSeriesChart({
               viewBox: `0 0 ${chartWidth} ${height}`,
               preserveAspectRatio: "none",
               "aria-hidden": "true",
+              "data-idle": idle ? "true" : void 0,
+              style: idle ? { opacity: 0.35 } : void 0,
               onPointerMove: handlePointerMove,
               children: [
                 /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsx("clipPath", { id: clipId, children: /* @__PURE__ */ jsx("rect", { x: MARGIN.left, y: MARGIN.top, width: plotWidth, height: plotHeight }) }) }),
@@ -1409,6 +1649,10 @@ function TimeSeriesChart({
                     /* @__PURE__ */ jsx("text", { "data-axis": "x", x, y: height - 9, textAnchor: anchor, fill: "var(--text-tertiary)", fontSize: "10", fontFamily: "var(--font-mono, ui-monospace, monospace)", children: xFormatter(tick) })
                   ] }, `x-${tick}`);
                 }),
+                idle ? [1, 2].map((third) => {
+                  const y = MARGIN.top + plotHeight * third / 3;
+                  return /* @__PURE__ */ jsx("line", { "data-idle-rule": "true", x1: MARGIN.left, x2: chartWidth - MARGIN.right, y1: y, y2: y, stroke: "var(--border-hairline)", strokeWidth: "1", vectorEffect: "non-scaling-stroke" }, `idle-${third}`);
+                }) : null,
                 /* @__PURE__ */ jsxs("g", { clipPath: `url(#${clipId})`, children: [
                   plottedSeries.map(({ definition, color, segments }) => {
                     return /* @__PURE__ */ jsxs("g", { children: [
@@ -1434,7 +1678,7 @@ function TimeSeriesChart({
                 /* @__PURE__ */ jsx("p", { className: "mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground", children: xFormatter(activePoint.x) }),
                 /* @__PURE__ */ jsx("div", { className: "space-y-1", children: definitions.map((definition) => {
                   const value = validValue(activePoint.values[definition.key]);
-                  const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
+                  const color = definition.color ?? TONE_COLOR2[definition.tone ?? "accent"];
                   return /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-baseline justify-between gap-4 text-[11px]", children: [
                     /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", style: { color }, children: definition.label }),
                     /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono tabular-nums text-foreground", children: value === void 0 ? missingValueLabel : yFormatter(value) })
@@ -1465,7 +1709,7 @@ function TimeSeriesChart({
     /* @__PURE__ */ jsx("span", { className: "sr-only", "data-yunui": "time-series-keyboard-announcement", "aria-live": keyboardAnnouncement ? "polite" : "off", "aria-atomic": "true", children: keyboardAnnouncement })
   ] });
 }
-var TONE_COLOR2 = {
+var TONE_COLOR3 = {
   accent: "var(--accent-solid-strong)",
   success: "var(--success-solid-strong)",
   warning: "var(--warning-solid-strong)",
@@ -1507,7 +1751,7 @@ function BarChart({
       const value = values[index];
       const unavailable = value === null;
       const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
-      const color = datum.color ?? TONE_COLOR2[datum.tone ?? "accent"];
+      const color = datum.color ?? TONE_COLOR3[datum.tone ?? "accent"];
       const text = unavailable ? unavailableLabel : valueText(value, formatValue);
       const label = `${datum.label}: ${text}`;
       return /* @__PURE__ */ jsxs("div", { className: "group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2", children: [
@@ -1568,7 +1812,7 @@ function DonutChart({
     const start = cursor / total * 100;
     cursor += value;
     const end = cursor / total * 100;
-    return [`${datum.color ?? TONE_COLOR2[datum.tone ?? "accent"]} ${start}% ${end}%`];
+    return [`${datum.color ?? TONE_COLOR3[datum.tone ?? "accent"]} ${start}% ${end}%`];
   });
   const ring = total > 0 ? `conic-gradient(${stops.join(", ")})` : "conic-gradient(var(--border) 0% 100%)";
   return /* @__PURE__ */ jsxs("figure", { role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-wrap items-center justify-center gap-6", className), children: [
@@ -1578,7 +1822,7 @@ function DonutChart({
       const available = value !== null;
       const percent = available && total > 0 ? value / total * 100 : null;
       const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("span", { className: "mt-1 size-2.5 shrink-0 rounded-sm", style: { backgroundColor: available ? datum.color ?? TONE_COLOR2[datum.tone ?? "accent"] : "var(--border)" }, "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx("span", { className: "mt-1 size-2.5 shrink-0 rounded-sm", style: { backgroundColor: available ? datum.color ?? TONE_COLOR3[datum.tone ?? "accent"] : "var(--border)" }, "aria-hidden": "true" }),
         /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: datum.label }),
         /* @__PURE__ */ jsx("span", { className: "shrink-0 text-muted-foreground tabular-nums", children: available ? valueText(value, formatValue) : unavailableLabel }),
         /* @__PURE__ */ jsx("span", { className: "w-12 shrink-0 text-right text-muted-foreground tabular-nums", children: percent === null ? "\u2014" : `${percent.toFixed(1)}%` })
@@ -1605,7 +1849,7 @@ function Heatmap({
   const [active, setActive] = useState({ row: 0, column: 0 });
   const [hovered, setHovered] = useState(null);
   const refs = useRef([]);
-  const color = TONE_COLOR2[tone];
+  const color = TONE_COLOR3[tone];
   const values = useMemo(() => rows.flatMap((_, rowIndex) => columns.map((_2, columnIndex) => {
     const value = data[rowIndex]?.[columnIndex];
     return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -2081,6 +2325,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-DQA7GHNB.js.map
-//# sourceMappingURL=chunk-DQA7GHNB.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-Z2UXVXFN.js.map
+//# sourceMappingURL=chunk-Z2UXVXFN.js.map

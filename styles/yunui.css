@@ -2954,3 +2954,15 @@ html {
   --color-fd-ring: #404040;
   --color-fd-overlay: rgba(0, 0, 0, 0.7);
 }
+
+/* =====================================================
+   Scroll fade (opt-in; after YunDesign's YunScrollFade)
+   A bottom fade of a constant depth, shown only while more content is below.
+   Apply `.scroll-fade` to a scroller and toggle `data-more="true"` (the ScrollFade
+   component does both). Nothing here touches existing classes.
+   ===================================================== */
+
+.scroll-fade[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+}

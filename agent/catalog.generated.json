@@ -3151,7 +3151,7 @@
           "route": "/docs/components/empty-state"
         }
       },
-      "signature": "({ icon, title, description, action }: EmptyStateProps): React.JSX.Element",
+      "signature": "({ icon, title, description, action, size, className }: EmptyStateProps): React.JSX.Element",
       "props": "EmptyStateProps",
       "propsFields": [
         {
@@ -3159,6 +3159,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Action slot (e.g. a primary button) below the text.",
+          "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
           "source": "src/primitives/index.tsx"
         },
         {
@@ -3176,10 +3183,17 @@
           "source": "src/primitives/index.tsx"
         },
         {
+          "name": "size",
+          "required": false,
+          "type": "\"default\" | \"inline\" | undefined",
+          "description": "`default` is the full-screen placeholder. `inline` is the compact variant for a card or\npane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a\n13px tertiary message, centred, at most 260px wide. A card holding one line of grey text\nreads as a bug; a glyph above the sentence makes the emptiness look deliberate.",
+          "source": "src/primitives/index.tsx"
+        },
+        {
           "name": "title",
           "required": true,
           "type": "string",
-          "description": "Heading text.",
+          "description": "Heading text. In the `inline` size this is the message itself.",
           "source": "src/primitives/index.tsx"
         }
       ]
@@ -5300,6 +5314,22 @@
     },
     {
       "entry": ".",
+      "name": "SCROLL_FADE_DEPTH",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/primitives/scroll-fade.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { SCROLL_FADE_DEPTH } from \"@yuhuanowo/yunui\";",
+      "description": "Default fade depth in CSS pixels. Shallow enough never to cover a whole row (rows are 28px and up).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
+    },
+    {
+      "entry": ".",
       "name": "ScrollArea",
       "kind": "component",
       "typeOnly": false,
@@ -5338,6 +5368,64 @@
       },
       "signature": "(props: Omit<ScrollAreaPrimitive.ScrollAreaScrollbarProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
       "props": "Omit<ScrollAreaPrimitive.ScrollAreaScrollbarProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ScrollFade",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/scroll-fade.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ScrollFade } from \"@yuhuanowo/yunui\";",
+      "description": "A vertically scrolling region that fades its bottom edge only while more content is below.\nGive it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/scroll-fade.mdx",
+          "route": "/docs/components/scroll-fade"
+        }
+      },
+      "signature": "(props: ScrollFadeProps & RefAttributes<HTMLDivElement>): ReactNode",
+      "props": "ScrollFadeProps & RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "depth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fade depth in pixels. Default 22; keep it a constant, not a percentage.",
+          "source": "src/primitives/scroll-fade.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ScrollFadeProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/scroll-fade.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ScrollFadeProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "depth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fade depth in pixels. Default 22; keep it a constant, not a percentage.",
+          "source": "src/primitives/scroll-fade.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -5400,6 +5488,239 @@
           "source": "src/primitives/index.tsx"
         }
       ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "SegmentBand",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentBand } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "SegmentMeter",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { SegmentMeter } from \"@yuhuanowo/yunui\";",
+      "description": "Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.\nUnlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/segment-meter.mdx",
+          "route": "/docs/components/segment-meter"
+        }
+      },
+      "signature": "({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, className, }: SegmentMeterProps): JSX.Element",
+      "props": "SegmentMeterProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "curve",
+          "required": false,
+          "type": "SegmentMeterCurve | undefined",
+          "description": "Value to position mapping. Default `linear`; `broadcast` is for audio amplitude only.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "dangerAt",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Bar position above which segments use the danger hue. Default 0.96; `null` disables.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "hold",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Peak-hold value, `0..1`. Drawn as the lit color at 45% opacity on the segment it reaches, when that segment is not lit.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the meter.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "segments",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Number of segments. Default 24.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentMeterTone | undefined",
+          "description": "Lit color of the normal band. Default `accent`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Current value, `0..1` (clamped). Mapped through `curve`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Human-readable reading for assistive tech (\"18.2 / 64 GB\"). Default: a percentage.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "warnAt",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Bar position above which segments use the warning hue. Default 0.9; `null` disables.",
+          "source": "src/primitives/segment-meter.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "SegmentMeterCurve",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentMeterCurve } from \"@yuhuanowo/yunui\";",
+      "description": "How a `0..1` value maps to a position on the bar.\n\n- `linear` - position equals value. Right for memory, queue depth, fill ratios.\n- `log` - a straight decibel scale from -60 dB to 0 dB. Overcorrects: a healthy -11 dB\n  signal lands at 82% and looks like it is about to clip.\n- `broadcast` - the value is an amplitude; the top 20 dB take half the bar and the 40 dB\n  below take the other half, as in YunDesign's level meter.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "SegmentMeterProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentMeterProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "curve",
+          "required": false,
+          "type": "SegmentMeterCurve | undefined",
+          "description": "Value to position mapping. Default `linear`; `broadcast` is for audio amplitude only.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "dangerAt",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Bar position above which segments use the danger hue. Default 0.96; `null` disables.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "hold",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Peak-hold value, `0..1`. Drawn as the lit color at 45% opacity on the segment it reaches, when that segment is not lit.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the meter.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "segments",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Number of segments. Default 24.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentMeterTone | undefined",
+          "description": "Lit color of the normal band. Default `accent`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Current value, `0..1` (clamped). Mapped through `curve`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Human-readable reading for assistive tech (\"18.2 / 64 GB\"). Default: a percentage.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "warnAt",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Bar position above which segments use the warning hue. Default 0.9; `null` disables.",
+          "source": "src/primitives/segment-meter.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "SegmentMeterTone",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentMeterTone } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
       "inheritsExternalProps": true
     },
     {
@@ -5613,7 +5934,7 @@
       "source": "src/primitives/segmented-select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SegmentedSelect } from \"@yuhuanowo/yunui\";",
-      "description": "Inline segmented control — a row of buttons where one option is active at a time.\nFor 2-5 always-visible choices (not a dropdown); see `Select`'s doc for \"which select do I use\".",
+      "description": "Inline segmented control — a row of buttons where one option is active at a time.\nFor 2-5 always-visible choices (not a dropdown); see `Select`'s doc for \"which select do I use\".\n`wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -5624,7 +5945,7 @@
           "route": "/docs/components/segmented-select"
         }
       },
-      "signature": "<T = string>({ options, value, onChange, className, disabled, }: SegmentedSelectProps<T>): JSX.Element",
+      "signature": "<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): JSX.Element",
       "props": "SegmentedSelectProps<T>",
       "propsFields": [
         {
@@ -5639,6 +5960,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Disable interaction and dim the control.",
+          "source": "src/primitives/segmented-select.tsx"
+        },
+        {
+          "name": "fill",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Give every option on a line an equal share of the width so both edges are flush and a wrapped\ncontrol reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`.",
           "source": "src/primitives/segmented-select.tsx"
         },
         {
@@ -5660,6 +5988,13 @@
           "required": true,
           "type": "T",
           "description": "Currently selected value (controlled).",
+          "source": "src/primitives/segmented-select.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Break the row into balanced lines instead of letting the last one run short (six options that\nfit five per line go three and three, never five and one). Never uses more lines than the\ndefault wrap. After YunDesign's `YunWrap(balanced:)`.",
           "source": "src/primitives/segmented-select.tsx"
         }
       ]
@@ -7314,7 +7649,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, className, }: TimeSeriesChartProps): JSX.Element",
+      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle, className, }: TimeSeriesChartProps): JSX.Element",
       "props": "TimeSeriesChartProps",
       "propsFields": [
         {
@@ -7378,6 +7713,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "idle",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two\nfaint hairline rules at one third and two thirds of its height, so the quiet chart still reads\nas headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -7515,6 +7857,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "idle",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two\nfaint hairline rules at one third and two thirds of its height, so the quiet chart still reads\nas headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -8061,6 +8410,23 @@
     },
     {
       "entry": ".",
+      "name": "balancedBreaks",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/lib/balanced-breaks.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { balancedBreaks } from \"@yuhuanowo/yunui\";",
+      "description": "Where lines break in a wrapping row, as a pure function of the item widths.\nAfter YunDesign's `YunWrap.breaks` (YunAudio).\n\nGreedy packing is right for a row of pills that happens to be long. It is wrong for a tab bar:\nsix tabs across a column that fits five leave one alone on a second line, which reads as a\nmistake. Balanced, the same six go three and three and it reads as deliberate. Balancing never\nuses more lines than greedy packing would: the point is the shape of the wrap, not more wrapping.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(widths: readonly number[], maxWidth: number, spacing: number, balanced: boolean): number[][]"
+    },
+    {
+      "entry": ".",
       "name": "cn",
       "kind": "function",
       "typeOnly": false,
@@ -8094,6 +8460,40 @@
     },
     {
       "entry": ".",
+      "name": "hasMoreBelow",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/primitives/scroll-fade.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { hasMoreBelow } from \"@yuhuanowo/yunui\";",
+      "description": "True while the scroller can still scroll down. `tolerance` absorbs sub-pixel rounding.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(metrics: { scrollTop: number; clientHeight: number; scrollHeight: number; }, tolerance?: number): boolean"
+    },
+    {
+      "entry": ".",
+      "name": "meterPosition",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { meterPosition } from \"@yuhuanowo/yunui\";",
+      "description": "Maps an amplitude-like value in `0..1` to a bar position in `0..1` along the chosen curve.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(value: number, curve?: SegmentMeterCurve): number"
+    },
+    {
+      "entry": ".",
       "name": "readTheme",
       "kind": "function",
       "typeOnly": false,
@@ -8108,6 +8508,23 @@
         }
       },
       "signature": "(el?: HTMLElement | null): YunUITheme"
+    },
+    {
+      "entry": ".",
+      "name": "segmentBand",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/primitives/segment-meter.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { segmentBand } from \"@yuhuanowo/yunui\";",
+      "description": "The band a segment belongs to. A segment is in a headroom band when its upper edge is past the\nthreshold, so the defaults (0.9, 0.96) on 24 segments give segments 21 and 22 warning and 23 danger,\nthe same split as YunDesign. Pass `warnAt`/`dangerAt` as `null` to turn a band off.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(index: number, segments: number, warnAt: number | null, dangerAt: number | null): SegmentBand"
     },
     {
       "entry": ".",
@@ -18262,6 +18679,153 @@
     },
     {
       "entry": "./patterns",
+      "name": "BoundedMessage",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/bounded-message.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { BoundedMessage } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "style",
+          "required": true,
+          "type": "CSSProperties",
+          "description": "Line clamp with tail truncation; spread onto the element that shows `text`.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "type": "string",
+          "description": "The text to display: repeated sentences collapsed.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "The complete original text, for the tooltip.",
+          "source": "src/patterns/bounded-message.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "BoundedText",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/bounded-message.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { BoundedText } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A message bounded to a few lines, repeated sentences collapsed, the full text in the tooltip.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ text, maxLines, as: Tag, className }: BoundedTextProps): JSX.Element",
+      "props": "BoundedTextProps",
+      "propsFields": [
+        {
+          "name": "as",
+          "required": false,
+          "type": "ElementType | undefined",
+          "description": "Element to render. Default `p`.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum visible lines. Default 3.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "type": "string",
+          "description": "The full message, as received.",
+          "source": "src/patterns/bounded-message.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "BoundedTextProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/bounded-message.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { BoundedTextProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "as",
+          "required": false,
+          "type": "ElementType | undefined",
+          "description": "Element to render. Default `p`.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum visible lines. Default 3.",
+          "source": "src/patterns/bounded-message.tsx"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "type": "string",
+          "description": "The full message, as received.",
+          "source": "src/patterns/bounded-message.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "CTASection",
       "kind": "component",
       "typeOnly": false,
@@ -18899,6 +19463,383 @@
     },
     {
       "entry": "./patterns",
+      "name": "DetailList",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { DetailList } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A definition list of `DetailRow`s, 8px apart.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ children, ariaLabel, className }: DetailListProps): JSX.Element",
+      "props": "DetailListProps",
+      "propsFields": [
+        {
+          "name": "ariaLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the list.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "DetailListProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { DetailListProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "ariaLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the list.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "DetailRow",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { DetailRow } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "One caption/value line. Use inside `DetailList`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/detail-row.mdx",
+          "route": "/docs/patterns/detail-row"
+        }
+      },
+      "signature": "({ label, value, tone, mono, maxLines, title, className }: DetailRowProps): JSX.Element",
+      "props": "DetailRowProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Caption on the left. Never shrinks and stays on one line.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum lines of the value before tail truncation. Default 3.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "mono",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Set the value in the monospaced face with tabular digits. Default true.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Tooltip with the full text. Defaults to the value when it is a string or number.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "DetailTone | undefined",
+          "description": "Colors the value; neutral uses the primary text color. Hue stays reserved for status.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Value on the right, right-aligned.",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "DetailRowProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { DetailRowProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Caption on the left. Never shrinks and stays on one line.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum lines of the value before tail truncation. Default 3.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "mono",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Set the value in the monospaced face with tabular digits. Default true.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Tooltip with the full text. Defaults to the value when it is a string or number.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "DetailTone | undefined",
+          "description": "Colors the value; neutral uses the primary text color. Hue stays reserved for status.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Value on the right, right-aligned.",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "DetailTone",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { DetailTone } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "DisclosureCard",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/disclosure-card.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { DisclosureCard } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Collapsible card with a header summary visible only when closed. Uses the `.card`-style surface without hover lift.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/disclosure-card.mdx",
+          "route": "/docs/patterns/disclosure-card"
+        }
+      },
+      "signature": "({ title, summary, defaultOpen, open, onOpenChange, className, children, }: DisclosureCardProps): JSX.Element",
+      "props": "DisclosureCardProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The section body, rendered while open.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Initial state when uncontrolled. Default collapsed.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Controlled open state.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One-line state of the section, shown (truncated) only while collapsed.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Header label.",
+          "source": "src/patterns/disclosure-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "DisclosureCardProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/disclosure-card.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { DisclosureCardProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The section body, rendered while open.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Initial state when uncontrolled. Default collapsed.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Controlled open state.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One-line state of the section, shown (truncated) only while collapsed.",
+          "source": "src/patterns/disclosure-card.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Header label.",
+          "source": "src/patterns/disclosure-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "ErrorBoundary",
       "kind": "class",
       "typeOnly": false,
@@ -19528,6 +20469,100 @@
     },
     {
       "entry": "./patterns",
+      "name": "Figure",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { Figure } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A captioned number: caption above, value with a baseline-aligned unit below.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ label, value, unit, className }: FigureProps): JSX.Element",
+      "props": "FigureProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Caption above the value.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The reading. Mono, 14px, medium weight, tabular digits.",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "FigureProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/detail-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { FigureProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Caption above the value.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned.",
+          "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The reading. Mono, 14px, medium weight, tabular digits.",
+          "source": "src/patterns/detail-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "Footer",
       "kind": "component",
       "typeOnly": false,
@@ -19771,6 +20806,114 @@
     },
     {
       "entry": "./patterns",
+      "name": "GroupLabel",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/workspace-layout.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { GroupLabel } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Section heading that sits above a card instead of inside it. Uses the existing `.text-label` style.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ title, description, action, as: Title, className }: GroupLabelProps): JSX.Element",
+      "props": "GroupLabelProps",
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Slot on the right, usually a ghost button (\"Refresh\").",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "as",
+          "required": false,
+          "type": "ElementType | undefined",
+          "description": "Element for the title. Default `h3`.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One-line caption under the title.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The uppercase 11px label above a card.",
+          "source": "src/patterns/workspace-layout.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "GroupLabelProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/workspace-layout.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { GroupLabelProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Slot on the right, usually a ghost button (\"Refresh\").",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "as",
+          "required": false,
+          "type": "ElementType | undefined",
+          "description": "Element for the title. Default `h3`.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One-line caption under the title.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The uppercase 11px label above a card.",
+          "source": "src/patterns/workspace-layout.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "HeroAccent",
       "kind": "component",
       "typeOnly": false,
@@ -19795,6 +20938,64 @@
           "source": "src/patterns/marketing-hero.tsx"
         }
       ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "HoverRow",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/hover-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { HoverRow } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/hover-row.mdx",
+          "route": "/docs/patterns/hover-row"
+        }
+      },
+      "signature": "(props: HoverRowProps): JSX.Element",
+      "props": "HoverRowProps",
+      "propsFields": [
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "MouseEventHandler<HTMLButtonElement> | undefined",
+          "description": "",
+          "source": "src/patterns/hover-row.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "HoverRowProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/hover-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { HoverRowProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "MouseEventHandler<HTMLButtonElement> | undefined",
+          "description": "",
+          "source": "src/patterns/hover-row.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
     },
     {
       "entry": "./patterns",
@@ -23339,7 +24540,7 @@
         {
           "name": "layout",
           "required": false,
-          "type": "\"fixed\" | \"inline\" | undefined",
+          "type": "\"inline\" | \"fixed\" | undefined",
           "description": "Fixed application rail or an in-flow shell owned by the host layout.",
           "source": "src/patterns/sidebar.tsx"
         },
@@ -23546,7 +24747,7 @@
         {
           "name": "layout",
           "required": false,
-          "type": "\"fixed\" | \"inline\" | undefined",
+          "type": "\"inline\" | \"fixed\" | undefined",
           "description": "Fixed application rail or an in-flow shell owned by the host layout.",
           "source": "src/patterns/sidebar.tsx"
         },
@@ -24323,6 +25524,184 @@
           "source": "src/patterns/docs-page-actions.tsx"
         }
       ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "WorkspaceLayout",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/workspace-layout.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { WorkspaceLayout } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Master/detail layout: a flexible list and a fixed-width inspector column, `gap-4`, no rules between\nthem. Below `xl` only the list shows (or both stacked with `stackDetail`).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/workspace-layout.mdx",
+          "route": "/docs/patterns/workspace-layout"
+        }
+      },
+      "signature": "({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): JSX.Element",
+      "props": "WorkspaceLayoutProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detail",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The inspector column.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the inspector region.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailWidth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fixed inspector width in px from the `xl` breakpoint up. Default 360.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "list",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The flexible master column.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "scroll",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Scroll each column independently from `xl` up. The layout then needs a bounded height (`h-full`, `h-dvh`, ...).",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "stackDetail",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set\n`stackDetail` to render it under the list instead.",
+          "source": "src/patterns/workspace-layout.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "WorkspaceLayoutProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/workspace-layout.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { WorkspaceLayoutProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detail",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The inspector column.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the inspector region.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "detailWidth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fixed inspector width in px from the `xl` breakpoint up. Default 360.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "list",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The flexible master column.",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "scroll",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Scroll each column independently from `xl` up. The layout then needs a bounded height (`h-full`, `h-dvh`, ...).",
+          "source": "src/patterns/workspace-layout.tsx"
+        },
+        {
+          "name": "stackDetail",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set\n`stackDetail` to render it under the list instead.",
+          "source": "src/patterns/workspace-layout.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "boundedMessage",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/patterns/bounded-message.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { boundedMessage } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Collapses repeats and clamps lines (default 3). Spread `style`, render `text`, set `title`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/bounded-message.mdx",
+          "route": "/docs/patterns/bounded-message"
+        }
+      },
+      "signature": "(fullText: string, maximumLines?: number): BoundedMessage"
+    },
+    {
+      "entry": "./patterns",
+      "name": "collapseRepeatedMessage",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/patterns/bounded-message.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { collapseRepeatedMessage } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Collapses an exact repetition of the complete word sequence into one copy, only when the\nrepeated unit ends with `. ! ? 。 ！ ？`. Everything else is returned trimmed and unchanged.\nWords are whitespace-separated, found with a KMP failure function like the Swift original.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "(fullText: string): string"
     }
   ]
 }

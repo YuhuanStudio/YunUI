@@ -405,6 +405,26 @@ export const docs: DocEntry[] = [
     "segmented control toggle group view switcher button group filter",
   ),
   comp(
+    "segment-meter",
+    { en: "SegmentMeter", "zh-CN": "分段电平表", "zh-TW": "分段電平表" },
+    {
+      en: "Segmented level meter with a warning and danger headroom band and a peak-hold marker; linear, log or broadcast curve.",
+      "zh-CN": "分段电平表，带警告与危险余量区带和峰值保持标记；支持线性、对数或广播曲线。",
+      "zh-TW": "分段電平表，帶警告與危險餘量區帶和峰值保持標記；支援線性、對數或廣播曲線。",
+    },
+    "meter level segment memory headroom peak hold gauge usage",
+  ),
+  comp(
+    "scroll-fade",
+    { en: "ScrollFade", "zh-CN": "滚动渐隐", "zh-TW": "滾動漸隱" },
+    {
+      en: "A scrolling region that fades its bottom edge only while more content is below, at a constant pixel depth.",
+      "zh-CN": "仅在下方仍有内容时淡出底部边缘的滚动区域，深度为固定像素。",
+      "zh-TW": "僅在下方仍有內容時淡出底部邊緣的捲動區域，深度為固定像素。",
+    },
+    "scroll fade mask overflow more content cue gradient",
+  ),
+  comp(
     "file-dropzone",
     { en: "File Dropzone", "zh-CN": "文件拖放区", "zh-TW": "檔案拖放區" },
     {
@@ -1114,6 +1134,66 @@ export const docs: DocEntry[] = [
     "metric bar usage breakdown proportion progress spend provider category top analytics",
   ),
   pat(
+    "status-pill",
+    { en: "Status Pill", "zh-CN": "状态胶囊", "zh-TW": "狀態膠囊" },
+    {
+      en: "Capsule status chips with dot, label, mono value and tooltip help, in a wrapping bottom band.",
+      "zh-CN": "带圆点、标签、等宽数值和提示的胶囊状态标签，位于可换行的底部条带。",
+      "zh-TW": "帶圓點、標籤、等寬數值和提示的膠囊狀態標籤，位於可換行的底部條帶。",
+    },
+    "status pill chip capsule band live readings tone dot",
+  ),
+  pat(
+    "disclosure-card",
+    { en: "Disclosure Card", "zh-CN": "折叠卡片", "zh-TW": "摺疊卡片" },
+    {
+      en: "Collapsible card whose summary is shown only while collapsed, so a closed section still answers its question.",
+      "zh-CN": "可折叠卡片，摘要只在收起时显示，收起的区块仍能回答它的问题。",
+      "zh-TW": "可摺疊卡片，摘要只在收合時顯示，收起的區塊仍能回答它的問題。",
+    },
+    "disclosure collapsible accordion summary card section collapsed",
+  ),
+  pat(
+    "detail-row",
+    { en: "Detail Row", "zh-CN": "详情行", "zh-TW": "詳情列" },
+    {
+      en: "Caption and mono value rows bounded to a few lines with the full text in a tooltip, plus captioned figures.",
+      "zh-CN": "说明与等宽数值行，数值限制行数并以提示显示完整文本，另有带说明的数字。",
+      "zh-TW": "說明與等寬數值列，數值限制行數並以提示顯示完整文字，另有帶說明的數字。",
+    },
+    "detail row list key value figure definition list diagnostics mono",
+  ),
+  pat(
+    "workspace-layout",
+    { en: "Workspace Layout", "zh-CN": "工作区布局", "zh-TW": "工作區版型" },
+    {
+      en: "Master-detail layout with a fixed inspector column and no rules between columns, plus GroupLabel headings above cards.",
+      "zh-CN": "主从布局：固定宽度检视栏、栏间无分隔线，另有卡片上方的 GroupLabel 标题。",
+      "zh-TW": "主從版型：固定寬度檢視欄、欄間無分隔線，另有卡片上方的 GroupLabel 標題。",
+    },
+    "workspace layout master detail inspector column group label section heading",
+  ),
+  pat(
+    "bounded-message",
+    { en: "Bounded Text", "zh-CN": "受限文本", "zh-TW": "受限文字" },
+    {
+      en: "Collapse an exactly repeated sentence, clamp lines, and keep the full text in the tooltip.",
+      "zh-CN": "收合完全重复的句子、限制行数，并把完整文本保留在提示中。",
+      "zh-TW": "收合完全重複的句子、限制行數，並把完整文字保留在提示中。",
+    },
+    "bounded message text clamp line repeated sentence error truncate tooltip",
+  ),
+  pat(
+    "hover-row",
+    { en: "Hover Row", "zh-CN": "悬停行", "zh-TW": "懸停列" },
+    {
+      en: "A list row with a hover fill and focus ring; a real button when clickable.",
+      "zh-CN": "带悬停底色与焦点环的列表行；可点击时为真正的按钮。",
+      "zh-TW": "帶懸停底色與焦點環的清單列；可點擊時為真正的按鈕。",
+    },
+    "hover row list item clickable highlight accent subtle",
+  ),
+  pat(
     "audio-player",
     { en: "Audio Player", "zh-CN": "音频播放器", "zh-TW": "音訊播放器" },
     {
@@ -1751,6 +1831,7 @@ export const groups: DocGroup[] = [
       "components/grid",
       "components/bento-grid",
       "components/scroll-area",
+      "components/scroll-fade",
       "components/separator",
       "components/motion",
     ],
@@ -1803,6 +1884,7 @@ export const groups: DocGroup[] = [
       "components/skeleton",
       "components/page-loader",
       "components/empty-state",
+      "components/segment-meter",
       "components/inline-status",
       "components/alert",
       "components/status-indicator",
@@ -1841,6 +1923,12 @@ export const groups: DocGroup[] = [
       "patterns/feature-locked-state",
       "patterns/session-item",
       "patterns/metric-bar",
+      "patterns/status-pill",
+      "patterns/disclosure-card",
+      "patterns/detail-row",
+      "patterns/workspace-layout",
+      "patterns/bounded-message",
+      "patterns/hover-row",
       "patterns/audio-player",
       "patterns/media-gallery",
       "patterns/notification",

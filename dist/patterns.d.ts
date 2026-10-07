@@ -1,5 +1,5 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
@@ -1263,4 +1263,133 @@ interface StatusPillBarProps {
  */
 declare function StatusPillBar({ ariaLabel, live, children, className }: StatusPillBarProps): React$1.JSX.Element | null;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, ViewOptions };
+interface DisclosureCardProps {
+    /** Header label. */
+    title: ReactNode;
+    /** One-line state of the section, shown (truncated) only while collapsed. */
+    summary?: ReactNode;
+    /** Initial state when uncontrolled. Default collapsed. */
+    defaultOpen?: boolean;
+    /** Controlled open state. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    /** The section body, rendered while open. */
+    children?: ReactNode;
+}
+/** Collapsible card with a header summary visible only when closed. Uses the `.card`-style surface without hover lift. */
+declare function DisclosureCard({ title, summary, defaultOpen, open, onOpenChange, className, children, }: DisclosureCardProps): React$1.JSX.Element;
+
+type DetailTone = "neutral" | "success" | "warning" | "error";
+interface DetailRowProps {
+    /** Caption on the left. Never shrinks and stays on one line. */
+    label: ReactNode;
+    /** Value on the right, right-aligned. */
+    value: ReactNode;
+    /** Colors the value; neutral uses the primary text color. Hue stays reserved for status. */
+    tone?: DetailTone;
+    /** Set the value in the monospaced face with tabular digits. Default true. */
+    mono?: boolean;
+    /** Maximum lines of the value before tail truncation. Default 3. */
+    maxLines?: number;
+    /** Tooltip with the full text. Defaults to the value when it is a string or number. */
+    title?: string;
+    className?: string;
+}
+/** One caption/value line. Use inside `DetailList`. */
+declare function DetailRow({ label, value, tone, mono, maxLines, title, className }: DetailRowProps): React$1.JSX.Element;
+interface DetailListProps {
+    children?: ReactNode;
+    /** Accessible name of the list. */
+    ariaLabel?: string;
+    className?: string;
+}
+/** A definition list of `DetailRow`s, 8px apart. */
+declare function DetailList({ children, ariaLabel, className }: DetailListProps): React$1.JSX.Element;
+interface FigureProps {
+    /** Caption above the value. */
+    label: ReactNode;
+    /** The reading. Mono, 14px, medium weight, tabular digits. */
+    value: ReactNode;
+    /** Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned. */
+    unit?: ReactNode;
+    className?: string;
+}
+/** A captioned number: caption above, value with a baseline-aligned unit below. */
+declare function Figure({ label, value, unit, className }: FigureProps): React$1.JSX.Element;
+
+interface WorkspaceLayoutProps {
+    /** The flexible master column. */
+    list: ReactNode;
+    /** The inspector column. */
+    detail: ReactNode;
+    /** Fixed inspector width in px from the `xl` breakpoint up. Default 360. */
+    detailWidth?: number;
+    /**
+     * Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set
+     * `stackDetail` to render it under the list instead.
+     */
+    stackDetail?: boolean;
+    /** Scroll each column independently from `xl` up. The layout then needs a bounded height (`h-full`, `h-dvh`, ...). */
+    scroll?: boolean;
+    /** Accessible name of the inspector region. */
+    detailLabel?: string;
+    className?: string;
+}
+/**
+ * Master/detail layout: a flexible list and a fixed-width inspector column, `gap-4`, no rules between
+ * them. Below `xl` only the list shows (or both stacked with `stackDetail`).
+ */
+declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): React$1.JSX.Element;
+interface GroupLabelProps {
+    /** The uppercase 11px label above a card. */
+    title: ReactNode;
+    /** One-line caption under the title. */
+    description?: ReactNode;
+    /** Slot on the right, usually a ghost button ("Refresh"). */
+    action?: ReactNode;
+    /** Element for the title. Default `h3`. */
+    as?: ElementType;
+    className?: string;
+}
+/** Section heading that sits above a card instead of inside it. Uses the existing `.text-label` style. */
+declare function GroupLabel({ title, description, action, as: Title, className }: GroupLabelProps): React$1.JSX.Element;
+
+/**
+ * Collapses an exact repetition of the complete word sequence into one copy, only when the
+ * repeated unit ends with `. ! ? 。 ！ ？`. Everything else is returned trimmed and unchanged.
+ * Words are whitespace-separated, found with a KMP failure function like the Swift original.
+ */
+declare function collapseRepeatedMessage(fullText: string): string;
+interface BoundedMessage {
+    /** The text to display: repeated sentences collapsed. */
+    text: string;
+    /** The complete original text, for the tooltip. */
+    title: string;
+    /** Line clamp with tail truncation; spread onto the element that shows `text`. */
+    style: CSSProperties;
+}
+/** Collapses repeats and clamps lines (default 3). Spread `style`, render `text`, set `title`. */
+declare function boundedMessage(fullText: string, maximumLines?: number): BoundedMessage;
+interface BoundedTextProps {
+    /** The full message, as received. */
+    text: string;
+    /** Maximum visible lines. Default 3. */
+    maxLines?: number;
+    /** Element to render. Default `p`. */
+    as?: ElementType;
+    className?: string;
+    children?: ReactNode;
+}
+/** A message bounded to a few lines, repeated sentences collapsed, the full text in the tooltip. */
+declare function BoundedText({ text, maxLines, as: Tag, className }: BoundedTextProps): React$1.JSX.Element;
+
+type HoverRowProps = (HTMLAttributes<HTMLDivElement> & {
+    onClick?: undefined;
+}) | (ButtonHTMLAttributes<HTMLButtonElement> & {
+    onClick: NonNullable<ButtonHTMLAttributes<HTMLButtonElement>["onClick"]>;
+});
+/** A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`. */
+declare function HoverRow(props: HoverRowProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };

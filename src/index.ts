@@ -43,6 +43,17 @@ export {
   type BarSegment,
   type SegmentTone,
 } from "./primitives/segmented-bar";
+export {
+  SegmentMeter,
+  meterPosition,
+  segmentBand,
+  type SegmentMeterProps,
+  type SegmentMeterTone,
+  type SegmentMeterCurve,
+  type SegmentBand,
+} from "./primitives/segment-meter";
+export { ScrollFade, SCROLL_FADE_DEPTH, hasMoreBelow, type ScrollFadeProps } from "./primitives/scroll-fade";
+export { balancedBreaks } from "./lib/balanced-breaks";
 export { FileDropzone, type FileDropzoneProps } from "./primitives/file-dropzone";
 export {
   AreaChart,

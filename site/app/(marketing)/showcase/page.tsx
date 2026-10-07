@@ -189,6 +189,16 @@ import {
   SessionItemDemo,
   MetricBarDemo,
   StatusPillDemo,
+  SegmentMeterDemo,
+  TimeSeriesIdleDemo,
+  ScrollFadeDemo,
+  SegmentedSelectWrapDemo,
+  DisclosureCardDemo,
+  DetailListDemo,
+  WorkspaceLayoutDemo,
+  BoundedTextDemo,
+  HoverRowDemo,
+  EmptyStateInlineDemo,
   SettingRowDemo,
   LinkRowDemo,
   ConnectedAccountRowDemo,
@@ -2119,6 +2129,36 @@ export default function Showcase() {
         </Demo>
         <Demo title="Status pill bar" description="A wrapping row of capsule chips for live readings: dot, label, mono value, tooltip sentence. Pills with nothing to say are not rendered.">
           <StatusPillDemo />
+        </Demo>
+        <Demo title="Segment meter" description="A segmented level meter with a warning and danger headroom band and a peak-hold marker. Linear by default; a broadcast curve is available for audio amplitude.">
+          <SegmentMeterDemo />
+        </Demo>
+        <Demo title="Chart idle treatment" description="TimeSeriesChart with idle on: 35% opacity and two faint hairline rules, so a quiet chart reads as headroom, not as broken.">
+          <TimeSeriesIdleDemo />
+        </Demo>
+        <Demo title="Scroll fade" description="A bottom fade of a constant 22px depth, shown only while more content is below.">
+          <ScrollFadeDemo />
+        </Demo>
+        <Demo title="Segmented select, wrap and fill" description="Balanced line breaks (three and three, never five and one) and equal-share lines so both edges are flush.">
+          <SegmentedSelectWrapDemo />
+        </Demo>
+        <Demo title="Disclosure card" description="A collapsible card whose summary is shown only while it is collapsed.">
+          <DisclosureCardDemo />
+        </Demo>
+        <Demo title="Detail rows and figures" description="Caption and mono value rows bounded to three lines with the full text in a tooltip, plus captioned figures.">
+          <DetailListDemo />
+        </Demo>
+        <Demo title="Workspace layout" description="Master-detail with a fixed inspector column, no rules between columns, and a group label above each card.">
+          <WorkspaceLayoutDemo />
+        </Demo>
+        <Demo title="Bounded text" description="Repeated sentences collapsed, lines clamped, full text in the tooltip.">
+          <BoundedTextDemo />
+        </Demo>
+        <Demo title="Hover row" description="A list row with a hover fill and a focus ring; a real button when clickable.">
+          <HoverRowDemo />
+        </Demo>
+        <Demo title="Inline empty state" description="The compact empty state for a card or pane: light glyph over a short tertiary message.">
+          <EmptyStateInlineDemo />
         </Demo>
         <Demo title="Feature locked state" description="The centered 'feature unavailable' screen — icon medallion, title, description and an optional dashed restricted-note card.">
           <FeatureLockedStateDemo />

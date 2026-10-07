@@ -1,6 +1,6 @@
 import * as framer_motion from 'framer-motion';
 import * as React$1 from 'react';
-import { ReactNode, ButtonHTMLAttributes, RefObject } from 'react';
+import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, RefObject } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
@@ -789,15 +789,23 @@ declare function PageLoader({ title, subtitle, className, ...props }: PageLoader
 interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React$1.ReactNode;
-    /** Heading text. */
+    /** Heading text. In the `inline` size this is the message itself. */
     title: string;
     /** Supporting text below the title. */
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React$1.ReactNode;
+    /**
+     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
+     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
+     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
+     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     */
+    size?: "default" | "inline";
+    className?: string;
 }
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-declare function EmptyState({ icon, title, description, action }: EmptyStateProps): React$1.JSX.Element;
+declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
 declare const MotionDiv: framer_motion.ForwardRefComponent<HTMLDivElement, framer_motion.HTMLMotionProps<"div">>;
 declare const MotionSpan: framer_motion.ForwardRefComponent<HTMLSpanElement, framer_motion.HTMLMotionProps<"span">>;
 declare const fadeIn: {
@@ -964,10 +972,22 @@ interface SegmentedSelectProps<T = string> {
     className?: string;
     /** Disable interaction and dim the control. */
     disabled?: boolean;
+    /**
+     * Break the row into balanced lines instead of letting the last one run short (six options that
+     * fit five per line go three and three, never five and one). Never uses more lines than the
+     * default wrap. After YunDesign's `YunWrap(balanced:)`.
+     */
+    wrap?: boolean;
+    /**
+     * Give every option on a line an equal share of the width so both edges are flush and a wrapped
+     * control reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`.
+     */
+    fill?: boolean;
 }
 /** Inline segmented control — a row of buttons where one option is active at a time.
- *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use". */
-declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, }: SegmentedSelectProps<T>): React$1.JSX.Element;
+ *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use".
+ *  `wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in. */
+declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): React$1.JSX.Element;
 
 interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
@@ -1236,6 +1256,88 @@ interface SegmentedBarProps {
  */
 declare function SegmentedBar({ segments, total, height, legend, formatValue, label, className, }: SegmentedBarProps): React$1.JSX.Element;
 
+type SegmentMeterTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
+/**
+ * How a `0..1` value maps to a position on the bar.
+ *
+ * - `linear` - position equals value. Right for memory, queue depth, fill ratios.
+ * - `log` - a straight decibel scale from -60 dB to 0 dB. Overcorrects: a healthy -11 dB
+ *   signal lands at 82% and looks like it is about to clip.
+ * - `broadcast` - the value is an amplitude; the top 20 dB take half the bar and the 40 dB
+ *   below take the other half, as in YunDesign's level meter.
+ */
+type SegmentMeterCurve = "linear" | "log" | "broadcast";
+/** Maps an amplitude-like value in `0..1` to a bar position in `0..1` along the chosen curve. */
+declare function meterPosition(value: number, curve?: SegmentMeterCurve): number;
+type SegmentBand = "tone" | "warning" | "danger";
+/**
+ * The band a segment belongs to. A segment is in a headroom band when its upper edge is past the
+ * threshold, so the defaults (0.9, 0.96) on 24 segments give segments 21 and 22 warning and 23 danger,
+ * the same split as YunDesign. Pass `warnAt`/`dangerAt` as `null` to turn a band off.
+ */
+declare function segmentBand(index: number, segments: number, warnAt: number | null, dangerAt: number | null): SegmentBand;
+interface SegmentMeterProps {
+    /** Current value, `0..1` (clamped). Mapped through `curve`. */
+    value: number;
+    /** Peak-hold value, `0..1`. Drawn as the lit color at 45% opacity on the segment it reaches, when that segment is not lit. */
+    hold?: number;
+    /** Number of segments. Default 24. */
+    segments?: number;
+    /** Value to position mapping. Default `linear`; `broadcast` is for audio amplitude only. */
+    curve?: SegmentMeterCurve;
+    /** Bar position above which segments use the warning hue. Default 0.9; `null` disables. */
+    warnAt?: number | null;
+    /** Bar position above which segments use the danger hue. Default 0.96; `null` disables. */
+    dangerAt?: number | null;
+    /** Lit color of the normal band. Default `accent`. */
+    tone?: SegmentMeterTone;
+    /** Accessible name of the meter. */
+    label: string;
+    /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
+    valueText?: string;
+    className?: string;
+}
+/**
+ * Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.
+ * Unlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.
+ */
+declare function SegmentMeter({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, className, }: SegmentMeterProps): React$1.JSX.Element;
+
+/** Default fade depth in CSS pixels. Shallow enough never to cover a whole row (rows are 28px and up). */
+declare const SCROLL_FADE_DEPTH = 22;
+/** True while the scroller can still scroll down. `tolerance` absorbs sub-pixel rounding. */
+declare function hasMoreBelow(metrics: {
+    scrollTop: number;
+    clientHeight: number;
+    scrollHeight: number;
+}, tolerance?: number): boolean;
+interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
+    /** Fade depth in pixels. Default 22; keep it a constant, not a percentage. */
+    depth?: number;
+}
+/**
+ * A vertically scrolling region that fades its bottom edge only while more content is below.
+ * Give it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.
+ */
+declare const ScrollFade: React$1.ForwardRefExoticComponent<ScrollFadeProps & React$1.RefAttributes<HTMLDivElement>>;
+
+/**
+ * Where lines break in a wrapping row, as a pure function of the item widths.
+ * After YunDesign's `YunWrap.breaks` (YunAudio).
+ *
+ * Greedy packing is right for a row of pills that happens to be long. It is wrong for a tab bar:
+ * six tabs across a column that fits five leave one alone on a second line, which reads as a
+ * mistake. Balanced, the same six go three and three and it reads as deliberate. Balancing never
+ * uses more lines than greedy packing would: the point is the shape of the wrap, not more wrapping.
+ *
+ * @param widths natural width of each item
+ * @param maxWidth space available to one line
+ * @param spacing distance between neighbouring items
+ * @param balanced spread the items evenly over as many lines as greedy packing used
+ * @returns the item indices assigned to each line
+ */
+declare function balancedBreaks(widths: readonly number[], maxWidth: number, spacing: number, balanced: boolean): number[][];
+
 interface FileDropzoneProps {
     /** Called with the selected/dropped files (already filtered to a File[]). */
     onFiles: (files: File[]) => void;
@@ -1335,10 +1437,16 @@ interface TimeSeriesChartProps {
     activeX?: number | null;
     onActiveXChange?: (value: number | null) => void;
     showLegend?: boolean;
+    /**
+     * Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two
+     * faint hairline rules at one third and two thirds of its height, so the quiet chart still reads
+     * as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.
+     */
+    idle?: boolean;
     className?: string;
 }
 /** Responsive, dependency-free multi-series time chart for arbitrary numeric x data. */
-declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, className, }: TimeSeriesChartProps): React$1.JSX.Element;
+declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle, className, }: TimeSeriesChartProps): React$1.JSX.Element;
 
 /** Semantic roles used by the distribution charts. */
 type ChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
@@ -1744,4 +1852,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, segmentBand, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };

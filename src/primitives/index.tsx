@@ -1509,18 +1509,44 @@ export function PageLoader({ title, subtitle, className, ...props }: PageLoaderP
 interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React.ReactNode;
-    /** Heading text. */
+    /** Heading text. In the `inline` size this is the message itself. */
     title: string;
     /** Supporting text below the title. */
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React.ReactNode;
+    /**
+     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
+     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
+     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
+     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     */
+    size?: "default" | "inline";
+    className?: string;
 }
 
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, size = "default", className }: EmptyStateProps) {
+    if (size === "inline") {
+        return (
+            <div
+                data-yunui="empty-state"
+                data-size="inline"
+                className={cn("mx-auto flex max-w-[260px] flex-col items-center gap-3 py-6 text-center", className)}
+            >
+                {icon && (
+                    <div aria-hidden="true" className="text-(--text-muted) [&_svg]:size-[26px] [&_svg]:stroke-[1.25]">
+                        {icon}
+                    </div>
+                )}
+                <p className="m-0 text-[0.8125rem] leading-snug text-(--text-tertiary)">{title}</p>
+                {description && <p className="m-0 -mt-1.5 text-[11px] leading-snug text-(--text-tertiary)">{description}</p>}
+                {action}
+            </div>
+        );
+    }
     return (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
+        <div className={cn("flex flex-col items-center justify-center py-12 text-center", className)}>
             {icon && <div className="text-4xl mb-4">{icon}</div>}
             <h3 className="text-lg font-medium mb-1">{title}</h3>
             {description && <p className="text-sm text-muted-foreground mb-4 max-w-sm">{description}</p>}
