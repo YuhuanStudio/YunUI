@@ -88,7 +88,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 onClick={() => !disabled && onCheckedChange(!checked)}
                 disabled={disabled}
                 className={`
-                    ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
+                    yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-all duration-200 ease-in-out
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
@@ -98,7 +98,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
             >
                 <span
                     className={`
-                        ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
+                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
                         ${checked ? variantClass.checkedThumb + " " + sizeClass.thumbTranslate : variantClass.uncheckedThumb + " translate-x-0"}
                         shadow-sm
                     `}
