@@ -166,7 +166,7 @@ export function Sidebar({
                 role={role}
                 aria-label={ariaLabel}
                 className={cn(
-                    "min-w-64 w-64 bg-(--bg-base) border-r border-(--border-hairline) flex flex-col",
+                    "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
                     layout === "fixed"
                         ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out"
                         : "relative z-0 h-full min-w-0 w-full",

@@ -1204,12 +1204,12 @@ export const Slider = React.forwardRef<
         className={cn("relative flex w-full touch-none select-none items-center px-2.5", className)}
         {...props}
     >
-        <SliderPrimitive.Track className="yunui-slider-track relative h-2 w-full grow overflow-hidden rounded-full bg-border">
+        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-border">
             <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
             aria-label={label}
-            className="yunui-slider-thumb block h-5 w-5 rounded-full border-2 border-foreground bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border"
+            className="block h-5 w-5 rounded-full border-2 border-foreground bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border"
         />
     </SliderPrimitive.Root>
 ));
