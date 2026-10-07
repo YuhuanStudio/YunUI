@@ -1854,7 +1854,7 @@ function TimeSeriesChart({
               ]
             }
           ) : /* @__PURE__ */ jsx("div", { role: "status", className: "flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground", children: noDataText }),
-          collecting && hasPlottableValues ? /* @__PURE__ */ jsx("div", { role: "status", "data-yunui": "time-series-collecting", className: "pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground", style: { top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }, children: collectingLabel(points.length, minSamples) }) : null,
+          collecting && hasPlottableValues ? /* @__PURE__ */ jsx("div", { "data-yunui": "time-series-collecting", className: "pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground", style: { top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }, children: collectingLabel(points.length, minSamples) }) : null,
           activePoint && hasPlottableValues ? /* @__PURE__ */ jsxs(
             "div",
             {
@@ -2122,7 +2122,7 @@ function Heatmap({
       const value = data[readout.row]?.[readout.column];
       if (row === void 0 || column === void 0) return null;
       const available = typeof value === "number" && Number.isFinite(value);
-      return /* @__PURE__ */ jsxs("p", { "aria-live": "polite", className: "mt-2 break-words text-xs text-muted-foreground", children: [
+      return /* @__PURE__ */ jsxs("p", { "aria-live": "off", className: "mt-2 break-words text-xs text-muted-foreground", children: [
         row,
         " \xB7 ",
         column,
@@ -2515,5 +2515,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-KD7RFXUZ.js.map
-//# sourceMappingURL=chunk-KD7RFXUZ.js.map
+//# sourceMappingURL=chunk-A47QVUFS.js.map
+//# sourceMappingURL=chunk-A47QVUFS.js.map

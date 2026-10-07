@@ -505,7 +505,7 @@ export function TimeSeriesChart({
         )}
 
         {collecting && hasPlottableValues ? (
-          <div role="status" data-yunui="time-series-collecting" className="pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground" style={{ top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }}>
+          <div data-yunui="time-series-collecting" className="pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground" style={{ top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }}>
             {collectingLabel(points.length, minSamples)}
           </div>
         ) : null}
