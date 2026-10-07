@@ -109,9 +109,10 @@ function niceStep(span: number): number {
   return nice * magnitude;
 }
 
-function makeYTicks(min: number, max: number): number[] {
+function makeYTicks(min: number, max: number, integerOnly = false): number[] {
   const span = max - min;
-  const step = niceStep(span);
+  // Integer-valued series never get fractional ticks: they would round to duplicate labels (1, 1, 0).
+  const step = integerOnly ? Math.max(1, Math.ceil(niceStep(span))) : niceStep(span);
   const first = Math.ceil(min / step) * step;
   const values: number[] = [];
   for (let value = first, guard = 0; value <= max + step * 1e-8 && guard < 12; value += step, guard += 1) {
@@ -281,7 +282,8 @@ export function TimeSeriesChart({
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
-  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY) : [], [hasPlottableValues, minY, maxY]);
+  const integerOnly = finiteValues.every(Number.isInteger);
+  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY, integerOnly) : [], [hasPlottableValues, minY, maxY, integerOnly]);
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));

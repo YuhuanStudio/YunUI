@@ -50,6 +50,8 @@ export interface SidebarProps {
      * omitted, items navigate via the injected Link adapter.
      */
     onNavigate?: (href: string) => void;
+    /** Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`. */
+    footerItems?: SidebarNavItem[];
     /** Bottom-pinned slot (balance card, user card, etc.). */
     footer?: ReactNode;
     /** Accessible label for the close/collapse buttons. @defaultValue "Close" */
@@ -103,6 +105,7 @@ export function Sidebar({
     onToggleCollapse,
     onNavigate,
     footer,
+    footerItems,
     closeLabel = "Close",
     loading = false,
     scrollStorageKey = "yunui-sidebar-scroll",
@@ -116,6 +119,39 @@ export function Sidebar({
     const { Link, Image } = useYunUI();
     const navRef = useRef<HTMLElement>(null);
 
+    const renderItem = (item: SidebarNavItem) => {
+                                const active =
+                                    strongestMatch >= 0 &&
+                                    matchStrength(item, currentPath, homeHref) === strongestMatch;
+                                const Icon = item.icon;
+                                const content = (
+                                    <>
+                                        <NavStateIndicator active={active} />
+                                        {Icon && <Icon size={18} strokeWidth={1.75} className="shrink-0" />}
+                                        <span className="flex-1 min-w-0 truncate">{item.label}</span>
+                                    </>
+                                );
+                                const className = `nav-item ${active ? "active" : ""}`;
+                                return onNavigate ? (
+                                    <a
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            onNavigate(item.href);
+                                            onClose?.();
+                                        }}
+                                        className={className}
+                                    >
+                                        {content}
+                                    </a>
+                                ) : (
+                                    <Link key={item.href} href={item.href} onClick={() => onClose?.()} className={className}>
+                                        {content}
+                                    </Link>
+                                );
+    };
+
     // The whole nav decides together: only the item with the longest matching prefix lights up,
     // so a section root does not stay highlighted alongside the child page you are actually on.
     const strongestMatch = useMemo(
@@ -123,9 +159,9 @@ export function Sidebar({
             sections.reduce(
                 (best, section) =>
                     section.items.reduce((inner, item) => Math.max(inner, matchStrength(item, currentPath, homeHref)), best),
-                -1,
+                (footerItems ?? []).reduce((best, item) => Math.max(best, matchStrength(item, currentPath, homeHref)), -1),
             ),
-        [sections, currentPath, homeHref],
+        [sections, footerItems, currentPath, homeHref],
     );
 
     // Persist + restore the nav scroll position across navigations (Yunxin parity).
@@ -219,43 +255,15 @@ export function Sidebar({
                     sections.map((section, i) => (
                         <div key={i} className={i > 0 ? "mt-4" : ""}>
                             {section.title && <div className="nav-section">{section.title}</div>}
-                            {section.items.map((item) => {
-                                const active =
-                                    strongestMatch >= 0 &&
-                                    matchStrength(item, currentPath, homeHref) === strongestMatch;
-                                const Icon = item.icon;
-                                const content = (
-                                    <>
-                                        <NavStateIndicator active={active} />
-                                        {Icon && <Icon size={18} strokeWidth={1.75} className="shrink-0" />}
-                                        <span className="flex-1 min-w-0 truncate">{item.label}</span>
-                                    </>
-                                );
-                                const className = `nav-item ${active ? "active" : ""}`;
-                                return onNavigate ? (
-                                    <a
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            onNavigate(item.href);
-                                            onClose?.();
-                                        }}
-                                        className={className}
-                                    >
-                                        {content}
-                                    </a>
-                                ) : (
-                                    <Link key={item.href} href={item.href} onClick={() => onClose?.()} className={className}>
-                                        {content}
-                                    </Link>
-                                );
-                            })}
+                            {section.items.map(renderItem)}
                         </div>
                     )))}
                 </nav>}
 
                 {/* Footer slot */}
+                {footerItems && footerItems.length > 0 && !loading && children == null && (
+                    <div className="shrink-0 px-3 pb-1">{footerItems.map(renderItem)}</div>
+                )}
                 {footer && <div className="p-3 shrink-0">{footer}</div>}
             </aside>
         </>

@@ -29,6 +29,11 @@ export interface BarChartProps {
 }
 
 export interface DonutChartProps extends Omit<BarChartProps, "height"> {
+  /**
+   * Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per
+   * datum. Explicit `color` values still win. Use when slice identity is carried by the legend.
+   */
+  monochrome?: boolean;
   center?: ReactNode;
   size?: number;
 }
@@ -63,6 +68,10 @@ const TONE_TEXT: Record<ChartTone, string> = {
   info: "var(--info-on-solid-strong)",
   neutral: "var(--neutral-on-solid-strong)",
 };
+
+/** Ink ramp for monochrome charts: index 0 is the strongest step. */
+const monoColor = (index: number) =>
+  `color-mix(in srgb, var(--color-foreground) ${Math.max(18, 78 - index * 20)}%, transparent)`;
 
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);
@@ -149,6 +158,7 @@ export function DonutChart({
   emptyLabel = "No data",
   unavailableLabel = "Unavailable",
   center,
+  monochrome = false,
   size = 208,
   onSelect,
   className,
@@ -165,7 +175,7 @@ export function DonutChart({
     const start = (cursor / total) * 100;
     cursor += value;
     const end = (cursor / total) * 100;
-    return [`${datum.color ?? TONE_COLOR[datum.tone ?? "accent"]} ${start}% ${end}%`];
+    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"])} ${start}% ${end}%`];
   });
   const ring = total > 0
     ? `conic-gradient(${stops.join(", ")})`
@@ -184,7 +194,7 @@ export function DonutChart({
           const available = value !== null;
           const percent = available && total > 0 ? (value / total) * 100 : null;
           const content = <>
-            <span className="mt-1 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: available ? datum.color ?? TONE_COLOR[datum.tone ?? "accent"] : "var(--border)" }} aria-hidden="true" />
+            <span className="mt-1 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"]) : "var(--border)" }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{datum.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{available ? valueText(value, formatValue) : unavailableLabel}</span>
             <span className="w-12 shrink-0 text-right text-muted-foreground tabular-nums">{percent === null ? "—" : `${percent.toFixed(1)}%`}</span>

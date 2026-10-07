@@ -164,4 +164,10 @@ describe("TimeSeriesChart", () => {
     expect(document.querySelector('[data-yunui="time-series-readout"]')).toBe(readout);
     expect(readout).toHaveTextContent("T1");
   });
+
+  it("uses unique integer y ticks for small integer series", () => {
+    render(<TimeSeriesChart data={[{ x: 0, values: { n: 0 } }, { x: 1, values: { n: 1 } }, { x: 2, values: { n: 1 } }]} series={[{ key: "n", label: "N" }]} ariaLabel="Counts" formatY={(v) => String(Math.round(v))} />);
+    const labels = [...document.querySelectorAll('text[data-axis="y"]')].map((n) => n.textContent);
+    expect(labels).toEqual(["0", "1"]);
+  });
 });

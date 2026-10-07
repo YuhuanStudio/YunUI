@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-DL5MLNFT.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-HKKOEUNH.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-7VZY7UPQ.js';
 export { Footer, Navbar } from './chunk-7VZY7UPQ.js';
 import './chunk-5YITY2AK.js';
@@ -904,6 +904,7 @@ function Sidebar({
   onToggleCollapse,
   onNavigate,
   footer,
+  footerItems,
   closeLabel = "Close",
   loading = false,
   scrollStorageKey = "yunui-sidebar-scroll",
@@ -916,12 +917,36 @@ function Sidebar({
 }) {
   const { Link, Image } = useYunUI();
   const navRef = useRef(null);
+  const renderItem = (item) => {
+    const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
+    const Icon = item.icon;
+    const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx(NavStateIndicator, { active }),
+      Icon && /* @__PURE__ */ jsx(Icon, { size: 18, strokeWidth: 1.75, className: "shrink-0" }),
+      /* @__PURE__ */ jsx("span", { className: "flex-1 min-w-0 truncate", children: item.label })
+    ] });
+    const className2 = `nav-item ${active ? "active" : ""}`;
+    return onNavigate ? /* @__PURE__ */ jsx(
+      "a",
+      {
+        href: item.href,
+        onClick: (e) => {
+          e.preventDefault();
+          onNavigate(item.href);
+          onClose?.();
+        },
+        className: className2,
+        children: content
+      },
+      item.href
+    ) : /* @__PURE__ */ jsx(Link, { href: item.href, onClick: () => onClose?.(), className: className2, children: content }, item.href);
+  };
   const strongestMatch = useMemo(
     () => sections.reduce(
       (best, section) => section.items.reduce((inner, item) => Math.max(inner, matchStrength(item, currentPath, homeHref)), best),
-      -1
+      (footerItems ?? []).reduce((best, item) => Math.max(best, matchStrength(item, currentPath, homeHref)), -1)
     ),
-    [sections, currentPath, homeHref]
+    [sections, footerItems, currentPath, homeHref]
   );
   useEffect(() => {
     const nav = navRef.current;
@@ -984,31 +1009,9 @@ function Sidebar({
           ] }) }),
           children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsx("nav", { ref: navRef, className: "flex-1 overflow-y-auto py-3 px-3", children: loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2 animate-pulse", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "h-9 rounded-lg bg-foreground/5" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
             section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
-            section.items.map((item) => {
-              const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
-              const Icon = item.icon;
-              const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx(NavStateIndicator, { active }),
-                Icon && /* @__PURE__ */ jsx(Icon, { size: 18, strokeWidth: 1.75, className: "shrink-0" }),
-                /* @__PURE__ */ jsx("span", { className: "flex-1 min-w-0 truncate", children: item.label })
-              ] });
-              const className2 = `nav-item ${active ? "active" : ""}`;
-              return onNavigate ? /* @__PURE__ */ jsx(
-                "a",
-                {
-                  href: item.href,
-                  onClick: (e) => {
-                    e.preventDefault();
-                    onNavigate(item.href);
-                    onClose?.();
-                  },
-                  className: className2,
-                  children: content
-                },
-                item.href
-              ) : /* @__PURE__ */ jsx(Link, { href: item.href, onClick: () => onClose?.(), className: className2, children: content }, item.href);
-            })
+            section.items.map(renderItem)
           ] }, i)) }),
+          footerItems && footerItems.length > 0 && !loading && children == null && /* @__PURE__ */ jsx("div", { className: "shrink-0 px-3 pb-1", children: footerItems.map(renderItem) }),
           footer && /* @__PURE__ */ jsx("div", { className: "p-3 shrink-0", children: footer })
         ]
       }
