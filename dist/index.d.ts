@@ -1222,7 +1222,7 @@ interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "color"> {
     strokeWidth?: number;
     /** Fill the area under the line with a vertical gradient of the stroke color. */
     area?: boolean;
-    /** Lower bound of the value axis. Defaults to the data minimum. */
+    /** Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum. */
     min?: number;
     /** Upper bound of the value axis. Defaults to the data maximum. */
     max?: number;
@@ -1457,10 +1457,19 @@ interface TimeSeriesChartProps {
      * as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.
      */
     idle?: boolean;
+    /**
+     * Value-axis floor. "zero" (default) starts non-negative series at 0 so noise between 19.7 and 19.8
+     * renders as a flat line instead of a canyon; "auto" zooms to the data range.
+     */
+    baseline?: "zero" | "auto";
+    /** Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line. */
+    minSamples?: number;
+    /** Caption shown over the idle plot while fewer than `minSamples` samples exist. */
+    collectingLabel?: (have: number, need: number) => string;
     className?: string;
 }
 /** Responsive, dependency-free multi-series time chart for arbitrary numeric x data. */
-declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle, className, }: TimeSeriesChartProps): React$1.JSX.Element;
+declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): React$1.JSX.Element;
 
 /** Semantic roles used by the distribution charts. */
 type ChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";

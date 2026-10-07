@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { cn } from "../lib/cn";
+import { monotonePath } from "../lib/monotone-path";
 
 // =====================================================
 // SPARKLINE
@@ -39,7 +40,7 @@ export interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "col
   strokeWidth?: number;
   /** Fill the area under the line with a vertical gradient of the stroke color. */
   area?: boolean;
-  /** Lower bound of the value axis. Defaults to the data minimum. */
+  /** Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum. */
   min?: number;
   /** Upper bound of the value axis. Defaults to the data maximum. */
   max?: number;
@@ -63,7 +64,7 @@ export function Sparkline({
   height = 28,
   tone = "accent",
   color,
-  strokeWidth = 1.5,
+  strokeWidth = 1.25,
   area = false,
   min,
   max,
@@ -78,7 +79,8 @@ export function Sparkline({
     return <svg width={width} height={height} className={className} aria-hidden {...props} />;
   }
 
-  const lo = min ?? Math.min(...data);
+  const dataMin = Math.min(...data);
+  const lo = min ?? (dataMin >= 0 ? 0 : dataMin);
   const hi = max ?? Math.max(...data);
   const span = hi - lo || 1;
   const stepX = width / (data.length - 1);
@@ -92,7 +94,7 @@ export function Sparkline({
     return [x, y] as const;
   });
 
-  const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+  const line = monotonePath(points.map(([x, y]) => ({ x, y })));
   const areaPath = `${line} L${width} ${height} L0 ${height} Z`;
 
   return (
@@ -112,7 +114,7 @@ export function Sparkline({
         <>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={stroke} stopOpacity={0.28} />
+              <stop offset="0%" stopColor={stroke} stopOpacity={0.14} />
               <stop offset="100%" stopColor={stroke} stopOpacity={0} />
             </linearGradient>
           </defs>

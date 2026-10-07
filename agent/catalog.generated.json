@@ -6838,7 +6838,7 @@
           "name": "min",
           "required": false,
           "type": "number | undefined",
-          "description": "Lower bound of the value axis. Defaults to the data minimum.",
+          "description": "Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum.",
           "source": "src/primitives/sparkline.tsx"
         },
         {
@@ -6934,7 +6934,7 @@
           "name": "min",
           "required": false,
           "type": "number | undefined",
-          "description": "Lower bound of the value axis. Defaults to the data minimum.",
+          "description": "Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum.",
           "source": "src/primitives/sparkline.tsx"
         },
         {
@@ -7943,7 +7943,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle, className, }: TimeSeriesChartProps): JSX.Element",
+      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): JSX.Element",
       "props": "TimeSeriesChartProps",
       "propsFields": [
         {
@@ -7961,10 +7961,24 @@
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
+          "name": "baseline",
+          "required": false,
+          "type": "\"auto\" | \"zero\" | undefined",
+          "description": "Value-axis floor. \"zero\" (default) starts non-negative series at 0 so noise between 19.7 and 19.8\nrenders as a flat line instead of a canyon; \"auto\" zooms to the data range.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "collectingLabel",
+          "required": false,
+          "type": "((have: number, need: number) => string) | undefined",
+          "description": "Caption shown over the idle plot while fewer than `minSamples` samples exist.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -8035,6 +8049,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Break a line when adjacent sorted x values differ by more than this value.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "minSamples",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -8105,10 +8126,24 @@
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
+          "name": "baseline",
+          "required": false,
+          "type": "\"auto\" | \"zero\" | undefined",
+          "description": "Value-axis floor. \"zero\" (default) starts non-negative series at 0 so noise between 19.7 and 19.8\nrenders as a flat line instead of a canyon; \"auto\" zooms to the data range.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "collectingLabel",
+          "required": false,
+          "type": "((have: number, need: number) => string) | undefined",
+          "description": "Caption shown over the idle plot while fewer than `minSamples` samples exist.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -8179,6 +8214,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Break a line when adjacent sorted x values differ by more than this value.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "minSamples",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {

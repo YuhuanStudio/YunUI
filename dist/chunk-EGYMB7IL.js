@@ -745,6 +745,53 @@ function AnimatedNumber({
   }, [animatedValue, value, skip]);
   return /* @__PURE__ */ jsx(motion.span, { children: skip ? format(value, decimals, suffix) : displayValue });
 }
+
+// src/lib/monotone-path.ts
+function monotonePath(points) {
+  const n = points.length;
+  if (n === 0) return "";
+  const f = (v) => v.toFixed(2);
+  if (n === 1) return `M${f(points[0].x)},${f(points[0].y)}`;
+  if (n === 2) return `M${f(points[0].x)},${f(points[0].y)} L${f(points[1].x)},${f(points[1].y)}`;
+  const dx = [];
+  const slope = [];
+  for (let i = 0; i < n - 1; i++) {
+    const w = points[i + 1].x - points[i].x;
+    dx.push(w);
+    slope.push(w === 0 ? 0 : (points[i + 1].y - points[i].y) / w);
+  }
+  const tangent = new Array(n).fill(0);
+  tangent[0] = slope[0];
+  tangent[n - 1] = slope[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    const a = slope[i - 1];
+    const b = slope[i];
+    tangent[i] = a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const s = slope[i];
+    if (s === 0) {
+      tangent[i] = 0;
+      tangent[i + 1] = 0;
+      continue;
+    }
+    const a = tangent[i] / s;
+    const b = tangent[i + 1] / s;
+    const h = Math.hypot(a, b);
+    if (h > 3) {
+      tangent[i] = 3 * a * s / h;
+      tangent[i + 1] = 3 * b * s / h;
+    }
+  }
+  let d = `M${f(points[0].x)},${f(points[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i];
+    const q = points[i + 1];
+    const w = dx[i] / 3;
+    d += ` C${f(p.x + w)},${f(p.y + tangent[i] * w)} ${f(q.x - w)},${f(q.y - tangent[i + 1] * w)} ${f(q.x)},${f(q.y)}`;
+  }
+  return d;
+}
 var TONE_VAR = {
   accent: "var(--color-accent)",
   success: "var(--success)",
@@ -759,7 +806,7 @@ function Sparkline({
   height = 28,
   tone = "accent",
   color,
-  strokeWidth = 1.5,
+  strokeWidth = 1.25,
   area = false,
   min,
   max,
@@ -772,7 +819,8 @@ function Sparkline({
   if (!Array.isArray(data) || data.length < 2) {
     return /* @__PURE__ */ jsx("svg", { width, height, className, "aria-hidden": true, ...props });
   }
-  const lo = min ?? Math.min(...data);
+  const dataMin = Math.min(...data);
+  const lo = min ?? (dataMin >= 0 ? 0 : dataMin);
   const hi = max ?? Math.max(...data);
   const span = hi - lo || 1;
   const stepX = width / (data.length - 1);
@@ -783,7 +831,7 @@ function Sparkline({
     const y = pad + usableH - (v - lo) / span * usableH;
     return [x, y];
   });
-  const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+  const line = monotonePath(points.map(([x, y]) => ({ x, y })));
   const areaPath = `${line} L${width} ${height} L0 ${height} Z`;
   return /* @__PURE__ */ jsxs(
     "svg",
@@ -799,7 +847,7 @@ function Sparkline({
       children: [
         area && /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id: gradientId, x1: "0", y1: "0", x2: "0", y2: "1", children: [
-            /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: stroke, stopOpacity: 0.28 }),
+            /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: stroke, stopOpacity: 0.14 }),
             /* @__PURE__ */ jsx("stop", { offset: "100%", stopColor: stroke, stopOpacity: 0 })
           ] }) }),
           /* @__PURE__ */ jsx("path", { d: areaPath, fill: `url(#${gradientId})`, stroke: "none" })
@@ -1449,9 +1497,10 @@ function niceStep(span) {
   const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
   return nice * magnitude;
 }
-function makeYTicks(min, max, integerOnly = false) {
+function makeYTicks(min, max, integerOnly = false, scale = 1) {
   const span = max - min;
-  const step = integerOnly ? Math.max(1, Math.ceil(niceStep(span))) : niceStep(span);
+  const base = integerOnly ? Math.max(1, Math.ceil(niceStep(span))) : niceStep(span);
+  const step = base * scale;
   const first = Math.ceil(min / step) * step;
   const values = [];
   for (let value = first, guard = 0; value <= max + step * 1e-8 && guard < 12; value += step, guard += 1) {
@@ -1545,7 +1594,10 @@ function TimeSeriesChart({
   activeX,
   onActiveXChange,
   showLegend = true,
-  idle = false,
+  idle: idleProp = false,
+  baseline = "zero",
+  minSamples = 0,
+  collectingLabel = (have, need) => `Collecting samples (${have}/${need})`,
   className
 }) {
   const instanceId = useId();
@@ -1601,13 +1653,25 @@ function TimeSeriesChart({
   const xPadding = rawMinX === rawMaxX ? 0.5 : 0;
   const minX = rawMinX - xPadding;
   const maxX = rawMaxX + xPadding;
-  const rawMinY = hasPlottableValues ? finiteValues.reduce((min, value) => Math.min(min, value), Infinity) : 0;
+  const dataMinY = hasPlottableValues ? finiteValues.reduce((min, value) => Math.min(min, value), Infinity) : 0;
+  const rawMinY = baseline === "zero" && dataMinY >= 0 ? 0 : dataMinY;
+  const collecting = minSamples > 0 && points.length < minSamples;
+  const idle = idleProp || collecting;
   const rawMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
   const integerOnly = finiteValues.every(Number.isInteger);
-  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY, integerOnly) : [], [hasPlottableValues, minY, maxY, integerOnly]);
+  const yTicks = useMemo(() => {
+    if (!hasPlottableValues) return [];
+    let ticks = [];
+    for (const scale of [1, 2, 5, 10, 20, 50, 100]) {
+      ticks = makeYTicks(minY, maxY, integerOnly, scale);
+      const labels = ticks.map((tick) => formatY(tick));
+      if (new Set(labels).size === labels.length) break;
+    }
+    return ticks;
+  }, [hasPlottableValues, minY, maxY, integerOnly, formatY]);
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
@@ -1619,8 +1683,8 @@ function TimeSeriesChart({
   const plottedSeries = useMemo(() => visibleSeries.map((definition) => ({
     definition,
     color: definition.color ?? TONE_COLOR2[definition.tone ?? "accent"],
-    segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).map((segment) => segment.length === 1 ? { point: segment[0] } : { path: segment.map((point, pointIndex) => `${pointIndex === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ") })
-  })), [visibleSeries, points, xScale, yScale, maxGapValue]);
+    segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).flatMap((segment) => segment.length === 1 ? [{ point: segment[0] }] : collecting ? segment.map((point) => ({ point })) : [{ path: monotonePath(segment) }])
+  })), [visibleSeries, points, xScale, yScale, maxGapValue, collecting]);
   const activePoint = pointForX(points, selectedX);
   const readoutPoint = activePoint ?? points.at(-1) ?? null;
   const canNavigate = points.length > 0 && hasPlottableValues && canSetActiveX;
@@ -1761,7 +1825,7 @@ function TimeSeriesChart({
                 /* @__PURE__ */ jsxs("g", { clipPath: `url(#${clipId})`, children: [
                   plottedSeries.map(({ definition, color, segments }) => {
                     return /* @__PURE__ */ jsxs("g", { children: [
-                      segments.map((segment, index) => segment.point ? /* @__PURE__ */ jsx("circle", { cx: segment.point.x, cy: segment.point.y, r: "3", fill: color }, `${definition.key}-point-${index}`) : /* @__PURE__ */ jsx("path", { d: segment.path ?? "", fill: "none", stroke: color, strokeWidth: "2", strokeDasharray: definition.dashed ? "5 4" : void 0, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" }, `${definition.key}-segment-${index}`)),
+                      segments.map((segment, index) => segment.point ? /* @__PURE__ */ jsx("circle", { cx: segment.point.x, cy: segment.point.y, r: collecting ? "2" : "3", fill: color }, `${definition.key}-point-${index}`) : /* @__PURE__ */ jsx("path", { d: segment.path ?? "", fill: "none", stroke: color, strokeWidth: "1.5", strokeDasharray: definition.dashed ? "5 4" : void 0, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" }, `${definition.key}-segment-${index}`)),
                       activePoint ? (() => {
                         const value = validValue(activePoint.values[definition.key]);
                         return value === void 0 ? null : /* @__PURE__ */ jsx("circle", { cx: xScale(activePoint.x), cy: yScale(value), r: "3.25", fill: "var(--bg-card)", stroke: color, strokeWidth: "2", vectorEffect: "non-scaling-stroke" });
@@ -1773,6 +1837,7 @@ function TimeSeriesChart({
               ]
             }
           ) : /* @__PURE__ */ jsx("div", { role: "status", className: "flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground", children: noDataText }),
+          collecting && hasPlottableValues ? /* @__PURE__ */ jsx("div", { role: "status", "data-yunui": "time-series-collecting", className: "pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground", style: { top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }, children: collectingLabel(points.length, minSamples) }) : null,
           activePoint && hasPlottableValues ? /* @__PURE__ */ jsxs(
             "div",
             {
@@ -2433,5 +2498,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-ARMU6RBI.js.map
-//# sourceMappingURL=chunk-ARMU6RBI.js.map
+//# sourceMappingURL=chunk-EGYMB7IL.js.map
+//# sourceMappingURL=chunk-EGYMB7IL.js.map
