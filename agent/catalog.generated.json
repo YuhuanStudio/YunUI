@@ -833,6 +833,52 @@
     },
     {
       "entry": ".",
+      "name": "BarMark",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segmented-bar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { BarMark } from \"@yuhuanowo/yunui\";",
+      "description": "A marker drawn across the bar at `value` — a peak, a soft/hard limit.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Explicit CSS color, overriding `tone`.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Tooltip, and the label in the legend row when `legend` is on.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "Semantic color of the tick; defaults to the foreground.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Position, in the same unit as `total`. Clamped to the axis.",
+          "source": "src/primitives/segmented-bar.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "BarSegment",
       "kind": "type",
       "typeOnly": true,
@@ -4395,6 +4441,219 @@
     },
     {
       "entry": ".",
+      "name": "MetricHero",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/metric-hero.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { MetricHero } from \"@yuhuanowo/yunui\";",
+      "description": "A big tabular number with unit, live/held state and optional sparkline. The\nnumber is announced once as \"label: value unit\" (state included) via a hidden\nsummary; the animated digits themselves are hidden from assistive tech so a\nfast-updating value never floods a screen reader.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/metric-hero.mdx",
+          "route": "/docs/components/metric-hero"
+        }
+      },
+      "signature": "({ value, unit, label, state, decimals, history, min, max, animate, labels, className, }: MetricHeroProps): JSX.Element",
+      "props": "MetricHeroProps",
+      "propsFields": [
+        {
+          "name": "animate",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Spring the number toward each new value. Off by default: a value that\nchanges many times a second should show the true reading, not trail it.\nReduced-motion users never get the spring either way.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "decimals",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Decimal places (trailing zeros stripped, as AnimatedNumber).",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "history",
+          "required": false,
+          "type": "number[] | undefined",
+          "description": "Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Caption above the number, e.g. \"Decode speed\". Also the accessible name.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ live?: string; held?: string; } | undefined",
+          "description": "State chip text. English defaults: \"Live\" / \"Held\".",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Sparkline axis bounds; default to the data range.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "MetricHeroState | undefined",
+          "description": "`live` — the value is updating now (green pulse dot, pulse stops under\nreduced motion); `held` — the last value kept after the source stopped;\n`idle` — no state indicator (default).",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit shown beside the number, e.g. \"tok/s\".",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "The headline value. `null`/`undefined` renders an em dash.",
+          "source": "src/primitives/metric-hero.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MetricHeroProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/metric-hero.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { MetricHeroProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "animate",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Spring the number toward each new value. Off by default: a value that\nchanges many times a second should show the true reading, not trail it.\nReduced-motion users never get the spring either way.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "decimals",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Decimal places (trailing zeros stripped, as AnimatedNumber).",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "history",
+          "required": false,
+          "type": "number[] | undefined",
+          "description": "Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Caption above the number, e.g. \"Decode speed\". Also the accessible name.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ live?: string; held?: string; } | undefined",
+          "description": "State chip text. English defaults: \"Live\" / \"Held\".",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Sparkline axis bounds; default to the data range.",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "MetricHeroState | undefined",
+          "description": "`live` — the value is updating now (green pulse dot, pulse stops under\nreduced motion); `held` — the last value kept after the source stopped;\n`idle` — no state indicator (default).",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit shown beside the number, e.g. \"tok/s\".",
+          "source": "src/primitives/metric-hero.tsx"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "The headline value. `null`/`undefined` renders an em dash.",
+          "source": "src/primitives/metric-hero.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MetricHeroState",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/metric-hero.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { MetricHeroState } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "Modal",
       "kind": "component",
       "typeOnly": false,
@@ -5071,7 +5330,7 @@
       "source": "src/primitives/index.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Progress } from \"@yuhuanowo/yunui\";",
-      "description": "Horizontal progress bar; `value` is the percent complete (0–100).",
+      "description": "Horizontal progress bar; `value` is the percent complete (0–100). Set\n`indeterminate` when the amount of work is unknown (waiting on a queue,\nloading a model): the bar slides, the root drops `aria-valuenow` and gains\n`aria-busy`. Under `prefers-reduced-motion` the slide stops and a static\nhalf-strength bar is shown instead.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -5082,9 +5341,16 @@
           "route": "/docs/components/progress"
         }
       },
-      "signature": "(props: Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; label?: string; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; label?: string; } & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; } & React.RefAttributes<HTMLDivElement>",
       "propsFields": [
+        {
+          "name": "indeterminate",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Unknown duration: animated sliding bar, no percentage announced.",
+          "source": "src/primitives/index.tsx"
+        },
         {
           "name": "label",
           "required": false,
@@ -5096,7 +5362,7 @@
           "name": "value",
           "required": false,
           "type": "number | undefined",
-          "description": "Percent complete, 0–100.",
+          "description": "Percent complete, 0–100. Ignored while `indeterminate`.",
           "source": "src/primitives/index.tsx"
         }
       ],
@@ -5759,7 +6025,7 @@
           "route": "/docs/components/segmented-bar"
         }
       },
-      "signature": "({ segments, total, height, legend, formatValue, label, className, }: SegmentedBarProps): JSX.Element",
+      "signature": "({ segments, total, marks, height, legend, formatValue, label, className, }: SegmentedBarProps): JSX.Element",
       "props": "SegmentedBarProps",
       "propsFields": [
         {
@@ -5795,6 +6061,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a legend of segments with their values below the bar.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "BarMark[] | undefined",
+          "description": "Markers over the bar (peak, soft/hard limit). Drawn as thin ticks that\nextend slightly past the track; purely decorative for assistive tech, so\nput the meaning in `label` as well.",
           "source": "src/primitives/segmented-bar.tsx"
         },
         {
@@ -5862,6 +6135,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a legend of segments with their values below the bar.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "BarMark[] | undefined",
+          "description": "Markers over the bar (peak, soft/hard limit). Drawn as thin ticks that\nextend slightly past the track; purely decorative for assistive tech, so\nput the meaning in `label` as well.",
           "source": "src/primitives/segmented-bar.tsx"
         },
         {
@@ -8797,7 +9077,7 @@
           "name": "iconBasePath",
           "required": true,
           "type": "string",
-          "description": "Base URL/path under which the AI provider/model icon assets are served.\nThe library resolves icons to `<iconBasePath>/providers/*.png` and\n`<iconBasePath>/models/*.png`.\n\nDefaults to the **bundled** icon set served via jsDelivr\n(`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`), so provider/\nmodel icons work with zero setup. To self-host — and to extend with your own\nicons — copy the package's `icons/` (or this repo's `site/public/icons`)\ninto your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).\n\nnext/image consumers: either self-host, or allow `cdn.jsdelivr.net` in\n`images.remotePatterns`.",
+          "description": "Base URL/path under which the AI provider/model icon assets are served.\nThe library resolves icons to `<iconBasePath>/providers/*.png` and\n`<iconBasePath>/models/*.png`.\n\nDefaults to the **bundled** icon set served via jsDelivr\n(`https://cdn.jsdelivr.net/npm/@yuhuanowo/yunui@0.2/icons`), so provider/\nmodel icons work with zero setup. To self-host — and to extend with your own\nicons — copy the package's `icons/` (or this repo's `site/public/icons`)\ninto your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).\n\n**Offline / local-first apps:** run `npx yunui icons public/icons` to copy\nthe bundled set next to your app, then pass `iconBasePath: \"/icons\"`. The\nCDN default is kept for zero-setup use; nothing is fetched from it once a\nbase path is set.\n\nnext/image consumers: either self-host, or allow `cdn.jsdelivr.net` in\n`images.remotePatterns`.",
           "source": "src/adapters/context.tsx"
         },
         {
@@ -15729,9 +16009,16 @@
           "route": "/docs/chat/generation-stats"
         }
       },
-      "signature": "({ tokens, tokensPerSecond, latencyMs, labels, className, }: GenerationStatsProps): JSX.Element | null",
+      "signature": "({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, labels, className, }: GenerationStatsProps): JSX.Element | null",
       "props": "GenerationStatsProps",
       "propsFields": [
+        {
+          "name": "cachedTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Prompt tokens served from the prefix cache.",
+          "source": "src/chat/generation-stats.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -15742,8 +16029,8 @@
         {
           "name": "labels",
           "required": false,
-          "type": "{ tokens?: string; speed?: string; latency?: string; } | undefined",
-          "description": "Localized unit labels — components carry no copy of their own.",
+          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; } | undefined",
+          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -15751,6 +16038,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Total generation latency in milliseconds.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "promptTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -15765,6 +16059,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Throughput in tokens/second. If omitted but `tokens` + `latencyMs` are\ngiven, it's derived as `tokens / (latencyMs / 1000)`.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "ttftMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Time to first token, in milliseconds. Shown as its own chip when set.",
           "source": "src/chat/generation-stats.tsx"
         }
       ]
@@ -15786,6 +16087,13 @@
       },
       "propsFields": [
         {
+          "name": "cachedTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Prompt tokens served from the prefix cache.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -15795,8 +16103,8 @@
         {
           "name": "labels",
           "required": false,
-          "type": "{ tokens?: string; speed?: string; latency?: string; } | undefined",
-          "description": "Localized unit labels — components carry no copy of their own.",
+          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; } | undefined",
+          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -15804,6 +16112,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Total generation latency in milliseconds.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "promptTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -15818,6 +16133,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Throughput in tokens/second. If omitted but `tokens` + `latencyMs` are\ngiven, it's derived as `tokens / (latencyMs / 1000)`.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "ttftMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Time to first token, in milliseconds. Shown as its own chip when set.",
           "source": "src/chat/generation-stats.tsx"
         }
       ]
@@ -25483,6 +25805,505 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceMarker",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TraceMarker } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "at",
+          "required": true,
+          "type": "number",
+          "description": "Position on the time axis.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "track",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Optional track to attach the marker to; omit for a full-height line.",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceSpan",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TraceSpan } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Explicit CSS color, overriding `tone`.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Expanded-row content. A span without detail is not expandable.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "end",
+          "required": false,
+          "type": "number | undefined",
+          "description": "End. Omit for a span still in progress: it runs to the axis end.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Phase name drawn inside the span and used as its accessible name.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "start",
+          "required": true,
+          "type": "number",
+          "description": "Start on the time axis (same unit as `duration`, ms by default).",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "track",
+          "required": true,
+          "type": "string",
+          "description": "`TraceTrack.id` this span is drawn on.",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceTimeline",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { TraceTimeline } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Parallel-track, time-proportional waterfall with expandable spans, point\nmarkers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or\nSpace to expand) and a real `<table>` fallback view.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/trace-timeline.mdx",
+          "route": "/docs/patterns/trace-timeline"
+        }
+      },
+      "signature": "({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): JSX.Element",
+      "props": "TraceTimelineProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "defaultView",
+          "required": false,
+          "type": "\"table\" | \"timeline\" | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Axis length. Defaults to the latest span end / marker position.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Controlled set of expanded span ids; pair with `onExpandedChange`.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "formatTime",
+          "required": false,
+          "type": "((t: number) => string) | undefined",
+          "description": "Format a time value for the axis, tooltips and table (default `\"12 ms\"`).",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the whole timeline, e.g. \"Request 8f2c timeline\".",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "TraceTimelineLabels | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "markers",
+          "required": false,
+          "type": "TraceMarker[] | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "onViewChange",
+          "required": false,
+          "type": "((view: \"timeline\" | \"table\") => void) | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "spans",
+          "required": true,
+          "type": "TraceSpan[]",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "tracks",
+          "required": true,
+          "type": "TraceTrack[]",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "\"table\" | \"timeline\" | undefined",
+          "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback.",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceTimelineLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TraceTimelineLabels } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "end",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "expand",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Spoken hint for an expandable span.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "marker",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Appended to a span that has no `end` yet.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "span",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "start",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "table",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "timeline",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "track",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Table column headings.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Heading of the timeline/table view switch group.",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceTimelineProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TraceTimelineProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "defaultExpanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "defaultView",
+          "required": false,
+          "type": "\"table\" | \"timeline\" | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Axis length. Defaults to the latest span end / marker position.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Controlled set of expanded span ids; pair with `onExpandedChange`.",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "formatTime",
+          "required": false,
+          "type": "((t: number) => string) | undefined",
+          "description": "Format a time value for the axis, tooltips and table (default `\"12 ms\"`).",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the whole timeline, e.g. \"Request 8f2c timeline\".",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "TraceTimelineLabels | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "markers",
+          "required": false,
+          "type": "TraceMarker[] | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "type": "((ids: string[]) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "onViewChange",
+          "required": false,
+          "type": "((view: \"timeline\" | \"table\") => void) | undefined",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "spans",
+          "required": true,
+          "type": "TraceSpan[]",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "tracks",
+          "required": true,
+          "type": "TraceTrack[]",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "\"table\" | \"timeline\" | undefined",
+          "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback.",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TraceTrack",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/trace-timeline.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TraceTrack } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/trace-timeline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Row heading, e.g. \"Request 3\" or \"GPU\".",
+          "source": "src/patterns/trace-timeline.tsx"
+        }
+      ]
     },
     {
       "entry": "./patterns",

@@ -1323,6 +1323,29 @@ select.input option,
   }
 }
 
+/* Progress — indeterminate: a 40% bar sliding across the track. Reduced motion
+   stops the slide and shows a static half-strength bar (still no percentage). */
+@keyframes yunui-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.yunui-progress-indeterminate {
+  animation: yunui-progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-progress-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
 .nav-section {
   font-size: 0.625rem;
   font-weight: 600;

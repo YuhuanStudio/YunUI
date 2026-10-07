@@ -32,6 +32,21 @@ import { GenerationStats } from "@yuhuanowo/yunui/chat";
 搭配 `ChatMessage` 的 `badges` 插槽放在助手名稱/模型 chip 旁,並與
 [`ThinkingBlock`](/docs/ai/thinking-block)(`isStreaming` 呈現「思考中…」狀態)一起用於推理指示。
 
+## 首字延遲與快取
+
+`ttftMs` 會新增 `TTFT 31 ms` 標籤。`promptTokens` 新增提示長度標籤；與 `cachedTokens` 一起使用時顯示為 `1.20K / 4.10K cached`（前綴快取命中）。毫秒值在顯示時會四捨五入，因此 `144.89999…` 這樣的浮點數會顯示為 `145 ms`。新標籤的文字：`labels.ttft`、`labels.cached`、`labels.prompt`。
+
+```tsx
+<GenerationStats
+  tokens={212}
+  latencyMs={result.latencyMs}
+  ttftMs={result.ttftMs}
+  cachedTokens={usage.cached_tokens}
+  promptTokens={usage.prompt_tokens}
+  labels={{ ttft: t("ttft"), cached: t("cached"), prompt: t("prompt") }}
+/>
+```
+
 ## 屬性
 
 <PropsTable name="GenerationStats" />

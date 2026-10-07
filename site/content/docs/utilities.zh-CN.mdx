@@ -32,7 +32,7 @@ import { formatDate, formatDateTime, formatShortDate, formatLongDate } from "@yu
 
 ## Provider 图标
 
-AI 供应商／模型图标集的辅助函数。素材**不随套件打包**——请自行托管，并透过适配层把 `iconBasePath` 指过去。
+AI 供应商／模型图标集的辅助函数。图片随包的 `icons/` 文件夹发布（不在 JavaScript 包内），默认从 jsDelivr CDN 加载，开箱即用。**离线或本地优先的应用请自行托管**：运行 `npx yunui icons public/icons`，再设置 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。设置 `iconBasePath` 后不会再向 CDN 请求。
 
 ```tsx
 import {

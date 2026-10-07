@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-Z2UXVXFN.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-VRXOQJ5P.js';
-export { Footer, Navbar } from './chunk-VRXOQJ5P.js';
-import './chunk-6CZHKRTP.js';
-import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-WARCQ3LU.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-BI7M2FCQ.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-INWBPCS3.js';
+export { Footer, Navbar } from './chunk-INWBPCS3.js';
+import './chunk-OZTX6E25.js';
+import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-SSTSEDDN.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './chunk-UFQ46ZT2.js';
-import { useYunUI } from './chunk-3RT24MSH.js';
+import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-OUBLMR3M.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
 import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -3157,7 +3157,307 @@ function HoverRow(props) {
   const { className, ...rest } = props;
   return /* @__PURE__ */ jsx("div", { "data-yunui": "hover-row", className: cn(BASE, className), ...rest });
 }
+var TONE_VAR = {
+  accent: "var(--color-accent)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  info: "var(--info)",
+  neutral: "var(--color-muted-foreground)"
+};
+var defaultFormat = (t) => `${Math.round(t * 10) / 10} ms`;
+var spanColor = (s) => s.color ?? TONE_VAR[s.tone ?? "accent"];
+var markerColor = (m) => m.color ?? (m.tone ? TONE_VAR[m.tone] : "var(--color-foreground)");
+var TICKS = 4;
+function TraceTimeline({
+  tracks,
+  spans,
+  markers = [],
+  duration,
+  formatTime = defaultFormat,
+  label,
+  labels,
+  expanded: expandedProp,
+  defaultExpanded,
+  onExpandedChange,
+  view: viewProp,
+  defaultView = "timeline",
+  onViewChange,
+  className
+}) {
+  const uid = useId();
+  const [expandedState, setExpandedState] = useState(defaultExpanded ?? []);
+  const expanded = expandedProp ?? expandedState;
+  const [viewState, setViewState] = useState(defaultView);
+  const view = viewProp ?? viewState;
+  const finite = (n) => n != null && Number.isFinite(n);
+  const validSpans = useMemo(
+    () => spans.filter((s) => finite(s.start) && (s.end == null || finite(s.end))),
+    [spans]
+  );
+  const axis = useMemo(() => {
+    if (finite(duration) && duration > 0) return duration;
+    let max = 0;
+    for (const s of validSpans) max = Math.max(max, s.end ?? s.start);
+    for (const m of markers) if (finite(m.at)) max = Math.max(max, m.at);
+    return max || 1;
+  }, [duration, validSpans, markers]);
+  const byTrack = useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const t of tracks) map.set(t.id, []);
+    for (const s of validSpans) map.get(s.track)?.push(s);
+    for (const list of map.values()) list.sort((a, b) => a.start - b.start);
+    return map;
+  }, [tracks, validSpans]);
+  const [active, setActive] = useState(null);
+  const refs = useRef(/* @__PURE__ */ new Map());
+  const firstId = useMemo(() => {
+    for (const t of tracks) {
+      const first = byTrack.get(t.id)?.[0];
+      if (first) return first.id;
+    }
+    return null;
+  }, [tracks, byTrack]);
+  const tabbable = active && validSpans.some((s) => s.id === active) ? active : firstId;
+  const setExpanded = useCallback(
+    (next) => {
+      if (expandedProp === void 0) setExpandedState(next);
+      onExpandedChange?.(next);
+    },
+    [expandedProp, onExpandedChange]
+  );
+  const toggle = (span) => {
+    if (span.detail == null) return;
+    setExpanded(expanded.includes(span.id) ? expanded.filter((id) => id !== span.id) : [...expanded, span.id]);
+  };
+  const focusSpan = (id) => {
+    if (!id) return;
+    setActive(id);
+    refs.current.get(id)?.focus();
+  };
+  const onKeyDown = (e, span) => {
+    const row = byTrack.get(span.track) ?? [];
+    const i = row.findIndex((s) => s.id === span.id);
+    const trackIdx = tracks.findIndex((t) => t.id === span.track);
+    const neighbour = (dir) => {
+      for (let k = trackIdx + dir; k >= 0 && k < tracks.length; k += dir) {
+        const list = byTrack.get(tracks[k].id) ?? [];
+        if (!list.length) continue;
+        return list.reduce(
+          (best, s) => Math.abs(s.start - span.start) < Math.abs(best.start - span.start) ? s : best
+        );
+      }
+      return void 0;
+    };
+    let target;
+    if (e.key === "ArrowRight") target = row[i + 1];
+    else if (e.key === "ArrowLeft") target = row[i - 1];
+    else if (e.key === "Home") target = row[0];
+    else if (e.key === "End") target = row[row.length - 1];
+    else if (e.key === "ArrowDown") target = neighbour(1);
+    else if (e.key === "ArrowUp") target = neighbour(-1);
+    else return;
+    e.preventDefault();
+    focusSpan(target?.id);
+  };
+  const setView = (v) => {
+    if (viewProp === void 0) setViewState(v);
+    onViewChange?.(v);
+  };
+  const L = {
+    view: labels?.view ?? "View",
+    timeline: labels?.timeline ?? "Timeline",
+    table: labels?.table ?? "Table",
+    track: labels?.track ?? "Track",
+    span: labels?.span ?? "Span",
+    start: labels?.start ?? "Start",
+    end: labels?.end ?? "End",
+    duration: labels?.duration ?? "Duration",
+    marker: labels?.marker ?? "Marker",
+    running: labels?.running ?? "running",
+    expand: labels?.expand ?? "Press Enter to show details"
+  };
+  const pct = (t) => Math.min(100, Math.max(0, t / axis * 100));
+  const spanEnd = (s) => s.end ?? axis;
+  const rowLabel = (id) => tracks.find((t) => t.id === id)?.label;
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-2", className), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx("div", { className: "flex items-center justify-end", children: /* @__PURE__ */ jsx("div", { role: "group", "aria-label": L.view, className: "inline-flex rounded-lg bg-muted p-0.5 text-xs", children: ["timeline", "table"].map((v) => /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": view === v,
+        onClick: () => setView(v),
+        className: cn(
+          "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          view === v && "bg-background text-foreground shadow-sm"
+        ),
+        children: L[v]
+      },
+      v
+    )) }) }),
+    view === "table" ? /* @__PURE__ */ jsxs(Table, { children: [
+      /* @__PURE__ */ jsx(TableHeader, { children: /* @__PURE__ */ jsxs(TableRow, { children: [
+        /* @__PURE__ */ jsx(TableHead, { children: L.track }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.span }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.start }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.end }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.duration })
+      ] }) }),
+      /* @__PURE__ */ jsxs(TableBody, { children: [
+        tracks.flatMap(
+          (t) => (byTrack.get(t.id) ?? []).map((s) => /* @__PURE__ */ jsxs(TableRow, { children: [
+            /* @__PURE__ */ jsx(TableCell, { children: t.label }),
+            /* @__PURE__ */ jsx(TableCell, { children: s.label }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: formatTime(s.start) }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: s.end == null ? L.running : formatTime(s.end) }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: s.end == null ? "\u2014" : formatTime(s.end - s.start) })
+          ] }, s.id))
+        ),
+        markers.filter((m) => finite(m.at)).map((m) => /* @__PURE__ */ jsxs(TableRow, { children: [
+          /* @__PURE__ */ jsx(TableCell, { children: m.track ? rowLabel(m.track) : "\u2014" }),
+          /* @__PURE__ */ jsxs(TableCell, { children: [
+            L.marker,
+            ": ",
+            m.label
+          ] }),
+          /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: formatTime(m.at) }),
+          /* @__PURE__ */ jsx(TableCell, { children: "\u2014" }),
+          /* @__PURE__ */ jsx(TableCell, { children: "\u2014" })
+        ] }, `m-${m.id}`))
+      ] })
+    ] }) : /* @__PURE__ */ jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs("div", { className: "min-w-[32rem]", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex items-end gap-3 pb-1", children: [
+        /* @__PURE__ */ jsx("div", { className: "w-24 shrink-0" }),
+        /* @__PURE__ */ jsx("div", { className: "relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground", "aria-hidden": true, children: Array.from({ length: TICKS + 1 }, (_, i) => /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn(
+              "absolute top-0",
+              i === 0 ? "" : i === TICKS ? "-translate-x-full" : "-translate-x-1/2"
+            ),
+            style: { left: `${i / TICKS * 100}%` },
+            children: formatTime(axis * i / TICKS)
+          },
+          i
+        )) })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "flex flex-col", children: tracks.map((t) => {
+        const row = byTrack.get(t.id) ?? [];
+        const open = row.filter((s) => s.detail != null && expanded.includes(s.id));
+        return /* @__PURE__ */ jsxs("div", { className: "border-t border-border/60 py-1.5", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ jsx("div", { className: "w-24 shrink-0 truncate text-xs font-medium text-muted-foreground", children: t.label }),
+            /* @__PURE__ */ jsxs("div", { className: "relative h-7 flex-1 rounded-md bg-muted/40", children: [
+              markers.filter((m) => finite(m.at) && (!m.track || m.track === t.id)).map((m) => /* @__PURE__ */ jsx(
+                "span",
+                {
+                  "data-trace-marker": m.id,
+                  title: `${m.label} \xB7 ${formatTime(m.at)}`,
+                  className: "pointer-events-auto absolute inset-y-0 z-10 w-px",
+                  style: { left: `${pct(m.at)}%`, backgroundColor: markerColor(m) },
+                  children: /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      "aria-hidden": true,
+                      className: "absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45",
+                      style: { backgroundColor: markerColor(m) }
+                    }
+                  )
+                },
+                m.id
+              )),
+              row.map((s) => {
+                const left = pct(s.start);
+                const width = Math.max(pct(spanEnd(s)) - left, 0.4);
+                const c = spanColor(s);
+                const isOpen = open.includes(s);
+                const expandable = s.detail != null;
+                const name = `${s.label}, ${formatTime(s.start)} \u2013 ${s.end == null ? L.running : formatTime(s.end)}${s.end == null ? "" : ` (${formatTime(s.end - s.start)})`}`;
+                return /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    ref: (el) => {
+                      if (el) refs.current.set(s.id, el);
+                      else refs.current.delete(s.id);
+                    },
+                    type: "button",
+                    "data-trace-span": s.id,
+                    "data-open-ended": s.end == null ? "" : void 0,
+                    tabIndex: tabbable === s.id ? 0 : -1,
+                    "aria-label": name,
+                    "aria-description": expandable ? L.expand : void 0,
+                    "aria-expanded": expandable ? isOpen : void 0,
+                    "aria-controls": expandable && isOpen ? `${uid}-${s.id}` : void 0,
+                    title: name,
+                    onFocus: () => setActive(s.id),
+                    onClick: () => toggle(s),
+                    onKeyDown: (e) => onKeyDown(e, s),
+                    className: cn(
+                      "absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      s.end == null && "border-r border-dashed",
+                      expandable ? "cursor-pointer" : "cursor-default"
+                    ),
+                    style: {
+                      left: `${left}%`,
+                      width: `${width}%`,
+                      borderColor: c,
+                      backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 34 : 20}%, transparent)`
+                    },
+                    children: /* @__PURE__ */ jsx("span", { className: "truncate", children: s.label })
+                  },
+                  s.id
+                );
+              })
+            ] })
+          ] }),
+          open.map((s) => /* @__PURE__ */ jsxs(
+            "div",
+            {
+              id: `${uid}-${s.id}`,
+              role: "region",
+              "aria-label": s.label,
+              className: "mt-1.5 ml-27 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground",
+              children: [
+                /* @__PURE__ */ jsxs("div", { className: "mb-1 flex items-center gap-2 font-medium text-foreground", children: [
+                  /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      "aria-hidden": true,
+                      className: "h-2 w-2 shrink-0 rounded-full",
+                      style: { backgroundColor: spanColor(s) }
+                    }
+                  ),
+                  s.label,
+                  /* @__PURE__ */ jsxs("span", { className: "font-normal tabular-nums text-muted-foreground", children: [
+                    formatTime(s.start),
+                    " \u2013",
+                    " ",
+                    s.end == null ? L.running : formatTime(s.end)
+                  ] })
+                ] }),
+                s.detail
+              ]
+            },
+            s.id
+          ))
+        ] }, t.id);
+      }) })
+    ] }) }),
+    view === "timeline" && markers.some((m) => finite(m.at)) && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-x-4 gap-y-1", children: markers.filter((m) => finite(m.at)).map((m) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+      /* @__PURE__ */ jsx(
+        "span",
+        {
+          "aria-hidden": true,
+          className: "h-1.5 w-1.5 shrink-0 rotate-45",
+          style: { backgroundColor: markerColor(m) }
+        }
+      ),
+      /* @__PURE__ */ jsx("span", { children: m.label }),
+      /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatTime(m.at) })
+    ] }, m.id)) })
+  ] });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map

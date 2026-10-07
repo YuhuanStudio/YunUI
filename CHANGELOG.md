@@ -26,6 +26,24 @@ Opt-in and additive: no token, default variant or existing class changes. After 
 ### Status pills
 - Added `StatusPill` and `StatusPillBar` (patterns): capsule status chips with optional dot, label, mono value, tone and tooltip help, in a wrapping bottom band that renders nothing when empty. Mirrors YunDesign's `YunStatusPill` as used in YunAudio and Pocket3-Controller, mapped to YunUI's monochrome tokens.
 
+### Console feedback (from building the Yunshu inference console)
+- `Progress` gains `indeterminate`: sliding bar, `aria-busy`, no `aria-valuenow`;
+  static half-strength bar under `prefers-reduced-motion`.
+- `GenerationStats` gains `ttftMs`, `cachedTokens`, `promptTokens` chips (labels
+  `ttft` / `cached` / `prompt`) and rounds millisecond values for display
+  (`144.89999…` now prints `145 ms`).
+- `SegmentedBar` gains `marks` (`{ value, label?, tone? }`) for a peak or a
+  soft/hard limit; labelled marks also appear in the legend.
+- Icons: the jsDelivr default is unchanged (zero-setup, decided in 0.2.2); added
+  `yunui icons <dest>` to copy the bundled set for offline / local-first apps and
+  documented it (README, `iconBasePath` JSDoc, utilities page). Corrected the stale
+  "assets are not bundled" line in the utilities docs.
+- New `TraceTimeline` (`/patterns`): time-proportional parallel tracks with labelled
+  spans, markers, expandable rows, roving-tabindex keyboard navigation and a real
+  table fallback view. New `MetricHero` (core): big tabular number + unit +
+  live/held state + optional sparkline. Both are drafts pending owner design
+  approval (see `research/console-feedback/PROPOSALS.md`); three-language docs and tests included.
+
 ### Analytics primitives
 - Added reusable `TimeSeriesChart`, `BarChart`, `DonutChart` and `Heatmap` core
   exports, developed for Yunshu's engine console. Data and aggregation remain

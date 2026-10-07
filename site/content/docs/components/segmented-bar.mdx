@@ -53,6 +53,31 @@ Pass a `total` larger than the segment sum to show free space as track — ideal
   <SegmentedBarLegendDemo />
 </ComponentPreview>
 
+## Markers
+
+Use `marks` to draw a peak or a soft/hard limit across the bar. Ticks are thin and extend slightly past the track; labelled marks are also listed in the legend. They are decorative for assistive tech, so state the meaning in `label`.
+
+<ComponentPreview
+  title="Marks"
+  code={`<SegmentedBar
+  className="w-72"
+  total={64}
+  legend
+  label="Memory: 34 of 64 GB, peak 48 GB, hard limit 56 GB"
+  formatValue={(v) => v + " GB"}
+  segments={[
+    { value: 22, tone: "accent", label: "Active" },
+    { value: 12, tone: "info", label: "Cache" },
+  ]}
+  marks={[
+    { value: 48, label: "Peak", tone: "warning" },
+    { value: 56, label: "Hard limit", tone: "error" },
+  ]}
+/>`}
+>
+  <SegmentedBarMarksDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="SegmentedBar" />
