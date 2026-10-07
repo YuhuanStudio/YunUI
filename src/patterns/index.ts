@@ -145,3 +145,12 @@ export { SectionNav, type SectionNavProps, type SectionNavItem } from "./section
 
 // Archive calendar — month grid of days that have content (upstreamed from YunNEWS).
 export { ArchiveCalendar, type ArchiveCalendarProps } from "./archive-calendar";
+
+// Capsule status chips and their wrapping bottom band (after YunDesign's YunStatusPill).
+export {
+    StatusPill,
+    StatusPillBar,
+    type StatusPillProps,
+    type StatusPillBarProps,
+    type StatusPillTone,
+} from "./status-pill";

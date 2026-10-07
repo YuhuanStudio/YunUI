@@ -23948,6 +23948,257 @@
     },
     {
       "entry": "./patterns",
+      "name": "StatusPill",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-pill.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusPill } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/status-pill.mdx",
+          "route": "/docs/patterns/status-pill"
+        }
+      },
+      "signature": "({ label, value, tone, dot, icon, help, className }: StatusPillProps): JSX.Element",
+      "props": "StatusPillProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "dot",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Leading status dot in the tone colour. Default true.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "help",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The sentence behind the two words: shown as a tooltip and read by assistive tech.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Leading glyph that replaces the dot (a dot and an icon together read as a badge).",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The pill's word (\"Engine\", \"TTFT\"). Keep it to one or two words.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "StatusPillTone | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Optional measured value, set in the monospaced face with tabular digits.",
+          "source": "src/patterns/status-pill.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusPillBar",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-pill.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusPillBar } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "The wrapping bottom band. Renders nothing at all when it has no children, so a\nband with nothing to say leaves no gap. Gaps are 8px, 4px above and 12px below\n(YunAudio's statusBandTopPadding / BottomPadding) unless `className` overrides.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ ariaLabel, live, children, className }: StatusPillBarProps): JSX.Element | null",
+      "props": "StatusPillBarProps",
+      "propsFields": [
+        {
+          "name": "ariaLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the band (\"Last request\").",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "live",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Announce changes politely (role=\"status\"). Leave off for fast-changing readings.",
+          "source": "src/patterns/status-pill.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusPillBarProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-pill.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusPillBarProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "ariaLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the band (\"Last request\").",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "live",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Announce changes politely (role=\"status\"). Leave off for fast-changing readings.",
+          "source": "src/patterns/status-pill.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusPillProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-pill.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusPillProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "dot",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Leading status dot in the tone colour. Default true.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "help",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The sentence behind the two words: shown as a tooltip and read by assistive tech.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Leading glyph that replaces the dot (a dot and an icon together read as a badge).",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The pill's word (\"Engine\", \"TTFT\"). Keep it to one or two words.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "StatusPillTone | undefined",
+          "description": "",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Optional measured value, set in the monospaced face with tabular digits.",
+          "source": "src/patterns/status-pill.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusPillTone",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-pill.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusPillTone } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
       "name": "TableState",
       "kind": "component",
       "typeOnly": false,

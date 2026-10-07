@@ -11,6 +11,9 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Status pills
+- Added `StatusPill` and `StatusPillBar` (patterns): capsule status chips with optional dot, label, mono value, tone and tooltip help, in a wrapping bottom band that renders nothing when empty. Mirrors YunDesign's `YunStatusPill` as used in YunAudio and Pocket3-Controller, mapped to YunUI's monochrome tokens.
+
 ### Analytics primitives
 - Added reusable `TimeSeriesChart`, `BarChart`, `DonutChart` and `Heatmap` core
   exports, developed for Yunshu's engine console. Data and aggregation remain

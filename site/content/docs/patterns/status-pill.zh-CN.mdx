@@ -1,0 +1,36 @@
+import { StatusPill, StatusPillBar } from "yunui/patterns";
+
+**膠囊狀態列**：顯示即時讀數的一排小膠囊，對應 YunDesign 的 `YunStatusPill`。色調只由圓點與文字承載，不用填色。沒有內容的 pill 不渲染；每個 pill 只放兩個字，完整句子放在 `help`（tooltip 與讀屏）；列可換行。
+
+
+## Import
+
+```tsx
+import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="StatusPillBar"
+  code={`import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
+
+<StatusPillBar ariaLabel="Last request">
+  <StatusPill label="Running" tone="success" />
+  <StatusPill label="TTFT" value="182 ms" />
+  <StatusPill label="Decode" value="80.4 tok/s" />
+  <StatusPill label="Clipping" tone="danger" help="Clipped 3 times. Lower the input level." />
+</StatusPillBar>`}
+>
+  <StatusPillDemo />
+</ComponentPreview>
+
+## Props
+
+### StatusPill
+
+<PropsTable name="StatusPill" />
+
+### StatusPillBar
+
+<PropsTable name="StatusPillBar" />

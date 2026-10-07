@@ -1,0 +1,37 @@
+import { StatusPill, StatusPillBar } from "yunui/patterns";
+
+A **row of capsule chips** for live readings at the bottom of a window or page — the YunUI counterpart of YunDesign's `YunStatusPill` in YunAudio and Pocket3-Controller. Tone is carried by the dot and text, never by a fill, so several pills never read as a traffic light.
+
+Rules the component is built around: a pill with nothing to say is not rendered (the host omits it, and `StatusPillBar` renders nothing when empty); two words per pill, with the full sentence in `help` (tooltip and screen-reader text); the row wraps; it is a row of chips, not a second panel.
+
+## Import
+
+```tsx
+import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="StatusPillBar"
+  code={`import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
+
+<StatusPillBar ariaLabel="Last request">
+  <StatusPill label="Running" tone="success" />
+  <StatusPill label="TTFT" value="182 ms" />
+  <StatusPill label="Decode" value="80.4 tok/s" />
+  <StatusPill label="Clipping" tone="danger" help="Clipped 3 times. Lower the input level." />
+</StatusPillBar>`}
+>
+  <StatusPillDemo />
+</ComponentPreview>
+
+## Props
+
+### StatusPill
+
+<PropsTable name="StatusPill" />
+
+### StatusPillBar
+
+<PropsTable name="StatusPillBar" />
