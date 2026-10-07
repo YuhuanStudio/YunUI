@@ -2163,28 +2163,37 @@ function Toaster({
     }
   );
 }
+var extras = (options) => ({
+  ...options?.action ? { action: { label: options.action.label, onClick: () => options.action.onClick() } } : {},
+  ...options?.duration !== void 0 ? { duration: options.duration } : {},
+  ...options?.id !== void 0 ? { id: options.id } : {}
+});
 var toast = {
-  success: (message, description) => {
+  success: (message, description, options) => {
     toast$1.success(message, {
       description,
+      ...extras(options),
       icon: /* @__PURE__ */ jsx(CheckCircle2, { className: "w-5 h-5 text-success" })
     });
   },
-  error: (message, description) => {
+  error: (message, description, options) => {
     toast$1.error(message, {
       description,
+      ...extras(options),
       icon: /* @__PURE__ */ jsx(AlertCircle, { className: "w-5 h-5 text-error" })
     });
   },
-  info: (message, description) => {
+  info: (message, description, options) => {
     toast$1.info(message, {
       description,
+      ...extras(options),
       icon: /* @__PURE__ */ jsx(Info, { className: "w-5 h-5 text-info" })
     });
   },
-  warning: (message, description) => {
+  warning: (message, description, options) => {
     toast$1.warning(message, {
       description,
+      ...extras(options),
       icon: /* @__PURE__ */ jsx(AlertTriangle, { className: "w-5 h-5 text-warning" })
     });
   },
@@ -2515,5 +2524,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-A47QVUFS.js.map
-//# sourceMappingURL=chunk-A47QVUFS.js.map
+//# sourceMappingURL=chunk-6YFNPAWQ.js.map
+//# sourceMappingURL=chunk-6YFNPAWQ.js.map

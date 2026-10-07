@@ -51,31 +51,58 @@ export function Toaster({
 // TOAST HELPERS
 // =====================================================
 
+/** A button inside the toast, e.g. "Undo". The toast closes after `onClick` runs. */
+export interface ToastAction {
+    label: string;
+    onClick: () => void;
+}
+
+export interface ToastOptions {
+    /** One action button on the right of the toast. */
+    action?: ToastAction;
+    /** Milliseconds before it closes; `Infinity` keeps it until dismissed. */
+    duration?: number;
+    /** Reuse an id to replace a toast instead of stacking a new one. */
+    id?: string | number;
+}
+
+const extras = (options?: ToastOptions) => ({
+    ...(options?.action
+        ? { action: { label: options.action.label, onClick: () => options.action!.onClick() } }
+        : {}),
+    ...(options?.duration !== undefined ? { duration: options.duration } : {}),
+    ...(options?.id !== undefined ? { id: options.id } : {}),
+});
+
 export const toast = {
-    success: (message: string, description?: string) => {
+    success: (message: string, description?: string, options?: ToastOptions) => {
         sonnerToast.success(message, {
             description,
+            ...extras(options),
             icon: <CheckCircle2 className="w-5 h-5 text-success" />,
         });
     },
 
-    error: (message: string, description?: string) => {
+    error: (message: string, description?: string, options?: ToastOptions) => {
         sonnerToast.error(message, {
             description,
+            ...extras(options),
             icon: <AlertCircle className="w-5 h-5 text-error" />,
         });
     },
 
-    info: (message: string, description?: string) => {
+    info: (message: string, description?: string, options?: ToastOptions) => {
         sonnerToast.info(message, {
             description,
+            ...extras(options),
             icon: <Info className="w-5 h-5 text-info" />,
         });
     },
 
-    warning: (message: string, description?: string) => {
+    warning: (message: string, description?: string, options?: ToastOptions) => {
         sonnerToast.warning(message, {
             description,
+            ...extras(options),
             icon: <AlertTriangle className="w-5 h-5 text-warning" />,
         });
     },
