@@ -24590,7 +24590,7 @@
           "route": "/docs/patterns/setting-row"
         }
       },
-      "signature": "({ title, description, control, className }: SettingRowProps): JSX.Element",
+      "signature": "({ title, description, control, stack, className }: SettingRowProps): JSX.Element",
       "props": "SettingRowProps",
       "propsFields": [
         {
@@ -24613,6 +24613,14 @@
           "type": "ReactNode",
           "description": "",
           "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "stack",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone.",
+          "source": "src/patterns/setting-row.tsx",
+          "default": "true"
         },
         {
           "name": "title",
@@ -24659,6 +24667,14 @@
           "type": "ReactNode",
           "description": "",
           "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "stack",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone.",
+          "source": "src/patterns/setting-row.tsx",
+          "default": "true"
         },
         {
           "name": "title",
