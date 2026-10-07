@@ -1830,7 +1830,7 @@ var TONE_TEXT = {
   info: "var(--info-on-solid-strong)",
   neutral: "var(--neutral-on-solid-strong)"
 };
-var monoColor = (index) => `color-mix(in srgb, var(--color-foreground) ${Math.max(18, 78 - index * 20)}%, transparent)`;
+var monoColor = (index) => `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
 var valueText = (value, formatValue) => formatValue ? formatValue(value) : String(value);
 function BarChart({
   data,
@@ -2433,5 +2433,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-HKKOEUNH.js.map
-//# sourceMappingURL=chunk-HKKOEUNH.js.map
+//# sourceMappingURL=chunk-ARMU6RBI.js.map
+//# sourceMappingURL=chunk-ARMU6RBI.js.map
