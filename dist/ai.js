@@ -10,7 +10,6 @@ import { useYunUI } from './chunk-GWD5W5F5.js';
 import { memo, useState, useId, useRef, useCallback, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Pin, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Search, Bot, Globe, CircleUserRound, LogOut, FileText, Terminal, Wrench, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
-import { motion } from 'framer-motion';
 import { cva } from 'class-variance-authority';
 
 function ThinkingBlock({
@@ -1432,15 +1431,12 @@ function ModelSelect({
         }
       ),
       isOpen && /* @__PURE__ */ jsxs(
-        motion.div,
+        "div",
         {
           ref: panelRef,
-          initial: { opacity: 0, y: -8, scale: 0.96 },
-          animate: { opacity: 1, y: 0, scale: 1 },
-          transition: { duration: 0.16, ease: "easeOut" },
           "data-yunui": "model-select-panel",
           style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
-          className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
+          className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
           children: [
             renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
             /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50", children: [

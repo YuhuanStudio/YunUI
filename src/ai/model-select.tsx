@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useRef, useEffect, useId, memo, type ReactNode } from "react";
 import { Search, Pin, ChevronDown, X, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "../lib/cn";
 import { useAnchoredPosition } from "../lib/use-anchored-position";
 import { useDismissOnOutside } from "../lib/hooks";
@@ -411,15 +410,12 @@ export function ModelSelect({
             </button>
 
             {isOpen && (
-                    <motion.div
+                    <div
                         ref={panelRef}
-                        /* motion.div WITHOUT AnimatePresence: a reliable enter
+                        /* CSS enter animation (yunui-pop-in), no exit: a reliable enter
                            animation on mount, and an immediate unmount on close
                            (no exit delay → close is synchronous). Fixed width so
                            the panel never reflows as you search/filter. */
-                        initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.16, ease: "easeOut" }}
                         /* w-96 (= 24rem) is a CORE utility — always generated, so the
                            panel can't fall back to a full-bleed width the way an
                            arbitrary `w-[24rem]` did when the consuming app's JIT scan
@@ -431,7 +427,7 @@ export function ModelSelect({
                            animation; height paired with the flex-1 scroll list below. */
                         data-yunui="model-select-panel"
                         style={{ maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight }}
-                        className={`absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
+                        className={`absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
                     >
                         {/* Consumer header (e.g. a browse-mode switch) — pinned to the top of the
                             panel, always visible even when the list below is empty. */}
@@ -556,7 +552,7 @@ export function ModelSelect({
                                 {renderFooter(filtered.length)}
                             </div>
                         )}
-                    </motion.div>
+                    </div>
                 )}
         </div>
     );
