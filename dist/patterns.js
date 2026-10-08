@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-RJPSBQXN.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-N56P4DHW.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-P7PL4FA6.js';
 export { Footer, Navbar } from './chunk-P7PL4FA6.js';
 import './chunk-73S4UWVV.js';
@@ -3130,7 +3130,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
           "div",
           {
             className: cn(
-              "flex flex-col overflow-hidden rounded-[22px] border border-border bg-popover text-popover-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+              "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
               visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
               className
             ),
