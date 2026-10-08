@@ -559,6 +559,16 @@ export const docs: DocEntry[] = [
     "analytics charts time series BarChart DonutChart Heatmap TimeSeriesChart missing null zero host data telemetry metrics",
   ),
   comp(
+    "stacked-progress",
+    { en: "Stacked Progress", "zh-CN": "分段进度条", "zh-TW": "分段進度條" },
+    {
+      en: "One thin bar of consecutive segments against a known total: a cache hit as its own colour, then the computed part filling in after it.",
+      "zh-CN": "对照已知总量的一条细进度条，由连续分段组成：缓存命中是独立的颜色，已计算的部分接在它之后填入。",
+      "zh-TW": "對照已知總量的一條細進度條，由連續分段組成：快取命中是獨立的顏色，已計算的部分接在它之後填入。",
+    },
+    "stacked progress bar segments cache hit prefill total tokens",
+  ),
+  comp(
     "sparkline",
     { en: "Sparkline", "zh-CN": "迷你折线图", "zh-TW": "迷你折線圖" },
     {
@@ -1907,6 +1917,7 @@ export const groups: DocGroup[] = [
       "components/marquee",
       "components/area-chart",
       "components/analytics-charts",
+      "components/stacked-progress",
       "components/sparkline",
       "components/metric-hero",
       "components/gauge",

@@ -11687,5 +11687,237 @@
       "defaultValue": null,
       "description": ""
     }
+  ],
+  "TraceTimeline": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultView",
+      "type": "\"timeline\" | \"table\"",
+      "required": false,
+      "defaultValue": "timeline",
+      "description": ""
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Axis length. Defaults to the latest span end / marker position."
+    },
+    {
+      "name": "expanded",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled set of expanded span ids; pair with `onExpandedChange`."
+    },
+    {
+      "name": "formatTime",
+      "type": "((t: number) => string)",
+      "required": false,
+      "defaultValue": "(t: number) => `${Math.round(t * 10) / 10} ms`",
+      "description": "Format a time value for the axis, tooltips and table (default `\"12 ms\"`)."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the whole timeline, e.g. \"Request 8f2c timeline\"."
+    },
+    {
+      "name": "labels",
+      "type": "TraceTimelineLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "markers",
+      "type": "TraceMarker[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": ""
+    },
+    {
+      "name": "onExpandedChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onViewChange",
+      "type": "((view: \"timeline\" | \"table\") => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "spans",
+      "type": "TraceSpan[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tracks",
+      "type": "TraceTrack[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "view",
+      "type": "\"timeline\" | \"table\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback."
+    }
+  ],
+  "TabsList": [
+    {
+      "name": "indicator",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined."
+    }
+  ],
+  "MetricHero": [
+    {
+      "name": "animate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Spring the number toward each new value. Off by default: a value that\nchanges many times a second should show the true reading, not trail it.\nReduced-motion users never get the spring either way."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "decimals",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Decimal places (trailing zeros stripped, as AnimatedNumber)."
+    },
+    {
+      "name": "history",
+      "type": "number[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Caption above the number, e.g. \"Decode speed\". Also the accessible name."
+    },
+    {
+      "name": "labels",
+      "type": "{ live?: string; held?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "State chip text. English defaults: \"Live\" / \"Held\"."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Sparkline axis bounds; default to the data range."
+    },
+    {
+      "name": "state",
+      "type": "\"live\" | \"held\" | \"idle\"",
+      "required": false,
+      "defaultValue": "idle",
+      "description": "`live` — the value is updating now (green pulse dot, pulse stops under\nreduced motion); `held` — the last value kept after the source stopped;\n`idle` — no state indicator (default)."
+    },
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unit shown beside the number, e.g. \"tok/s\"."
+    },
+    {
+      "name": "value",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The headline value. `null`/`undefined` renders an em dash."
+    }
+  ],
+  "StackedProgress": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "4",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name."
+    },
+    {
+      "name": "segments",
+      "type": "readonly StackedProgressSegment[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "The whole: the bar is full when the segments add up to it."
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\")."
+    }
   ]
 }

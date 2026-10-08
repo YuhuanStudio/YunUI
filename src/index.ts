@@ -36,6 +36,7 @@ export { ScrollArea, ScrollBar } from "./primitives/scroll-area";
 export { Switch, type SwitchProps } from "./primitives/switch";
 export { AnimatedNumber, type AnimatedNumberProps } from "./primitives/animated-number";
 export { MetricHero, type MetricHeroProps, type MetricHeroState } from "./primitives/metric-hero";
+export { StackedProgress, stackedFractions, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone } from "./primitives/stacked-progress";
 export { Sparkline, type SparklineProps, type SparklineTone } from "./primitives/sparkline";
 export { Gauge, type GaugeProps, type GaugeTone } from "./primitives/gauge";
 export {
