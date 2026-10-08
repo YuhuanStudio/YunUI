@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-CW4O3RXU.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-MFWOTSXK.js';
-export { Footer, Navbar } from './chunk-MFWOTSXK.js';
-import './chunk-JBLH3JJI.js';
-import { ImageLightbox } from './chunk-IV2W2BCV.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-YC7W2T5N.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-73EC4KMX.js';
+export { Footer, Navbar } from './chunk-73EC4KMX.js';
+import './chunk-Y37TPW32.js';
+import { ImageLightbox } from './chunk-CT377OG4.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-UKTPY665.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-BJMWYKGI.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';

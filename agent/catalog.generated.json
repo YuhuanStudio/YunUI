@@ -7588,8 +7588,17 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Omit<TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "Omit<TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { indicator?: boolean; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { indicator?: boolean; } & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "indicator",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.",
+          "source": "src/primitives/index.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
