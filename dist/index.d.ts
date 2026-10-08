@@ -151,10 +151,17 @@ interface SheetProps {
     /** Hide on large screens (`lg`+) — for mobile-only drawers (e.g. a sidebar
      *  that's permanent on desktop). @defaultValue false (shows on all sizes). */
     mobileOnly?: boolean;
+    /** Optional secondary line under the title (12px, muted). */
+    description?: string;
+    /** Sticky footer actions, pinned under the scrolling body. */
+    footer?: React.ReactNode;
 }
-/** Slide-in panel from the right with a backdrop. By default it shows on every
- *  screen size; set `mobileOnly` to hide it on `lg`+ (a mobile-only drawer). */
-declare function Sheet({ open, onClose, children, title, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
+/** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
+ *  a grabber that closes on swipe-down; from `sm` up it is an inset side card on the
+ *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
+ *  the body fades at its bottom edge. Enter/exit is 0.18 s ease-out, none under
+ *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
+declare function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
 
 interface CheckboxProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "checked" | "onChange" | "type" | "role" | "disabled" | "id" | "className"> {
     /** Whether the box is checked. `"indeterminate"` shows a dash — for a

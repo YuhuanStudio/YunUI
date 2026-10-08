@@ -1,6 +1,6 @@
 "use client";
 import { useContentT } from './chunk-FJ52MVRF.js';
-import { useBodyScrollLock } from './chunk-BJMWYKGI.js';
+import { useBodyScrollLock } from './chunk-WPVU4AZZ.js';
 import { useState, useMemo, useEffect } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ZoomOut, ZoomIn, RotateCw, Download, X } from 'lucide-react';
@@ -189,5 +189,5 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
 }
 
 export { ImageLightbox };
-//# sourceMappingURL=chunk-CT377OG4.js.map
-//# sourceMappingURL=chunk-CT377OG4.js.map
+//# sourceMappingURL=chunk-N22XMCQA.js.map
+//# sourceMappingURL=chunk-N22XMCQA.js.map

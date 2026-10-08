@@ -191,7 +191,7 @@ export function ConfirmModal({
             {/* Backdrop */}
             <div
                 className={cn(
-                    "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity",
+                    "absolute inset-0 bg-black/40 transition-opacity",
                     isClosing ? "opacity-0" : "opacity-100"
                 )}
                 onClick={handleClose}

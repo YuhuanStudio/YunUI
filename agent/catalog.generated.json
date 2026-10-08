@@ -6578,7 +6578,7 @@
       "source": "src/primitives/sheet.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Sheet } from \"@yuhuanowo/yunui\";",
-      "description": "Slide-in panel from the right with a backdrop. By default it shows on every\nscreen size; set `mobileOnly` to hide it on `lg`+ (a mobile-only drawer).",
+      "description": "Floating card panel. On phones (< `sm`) it is a content-height bottom card with\na grabber that closes on swipe-down; from `sm` up it is an inset side card on the\nright. Header = title (14/600) + optional description + close; `footer` is sticky;\nthe body fades at its bottom edge. Enter/exit is 0.18 s ease-out, none under\nreduced motion. Set `mobileOnly` to hide it on `lg`+.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6589,7 +6589,7 @@
           "route": "/docs/components/sheet"
         }
       },
-      "signature": "({ open, onClose, children, title, closeLabel, mobileOnly }: SheetProps): ReactPortal | null",
+      "signature": "({ open, onClose, children, title, description, footer, closeLabel, mobileOnly }: SheetProps): ReactPortal | null",
       "props": "SheetProps",
       "propsFields": [
         {
@@ -6604,6 +6604,20 @@
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name for the close button. The library ships no copy of its\nown; the English default only keeps it usable untranslated.",
+          "source": "src/primitives/sheet.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Optional secondary line under the title (12px, muted).",
+          "source": "src/primitives/sheet.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Sticky footer actions, pinned under the scrolling body.",
           "source": "src/primitives/sheet.tsx"
         },
         {
