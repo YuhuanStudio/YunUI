@@ -1563,4 +1563,102 @@ interface TraceTimelineProps {
  */
 declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };
+interface TokenAlternative {
+    token: string;
+    logprob: number;
+}
+interface TokenProb {
+    token: string;
+    logprob: number;
+    /** The runner-up candidates the engine reported for this position, best first. */
+    alternatives?: readonly TokenAlternative[];
+}
+type ConfidenceBand = "high" | "medium" | "low" | "veryLow";
+/** Probability of a log-probability, clamped to 0..1. */
+declare const probability: (logprob: number) => number;
+/** High from 90%, medium from 50%, low from 20%, below that very low. */
+declare function confidenceBand(logprob: number): ConfidenceBand;
+interface ConfidenceSummary {
+    count: number;
+    /** Arithmetic mean of the chosen tokens' probabilities, 0..1; null for an empty reply. */
+    meanProbability: number | null;
+    /** Tokens the model picked with under 50% probability. */
+    below50: number;
+    /** The least certain tokens (indexes into the input), least certain first. */
+    lowest: number[];
+}
+declare function summarizeConfidence(tokens: readonly TokenProb[], lowestCount?: number): ConfidenceSummary;
+interface TokenConfidenceLabels {
+    /** Section title. */
+    title: ReactNode;
+    /** Summary line, built by the host from the numbers (so the host owns plurals and units). */
+    summary: ReactNode;
+    /** Legend entry per band. */
+    legend: Record<ConfidenceBand, ReactNode>;
+    /** Tooltip / screen-reader text for one token. */
+    describe: (token: TokenProb, probabilityValue: number) => string;
+    /** The caveat that confidence is not correctness. */
+    note?: ReactNode;
+}
+interface TokenConfidenceProps {
+    tokens: readonly TokenProb[];
+    labels: TokenConfidenceLabels;
+    /** Cap on rendered tokens; the rest are summarised only. Default 4000. */
+    maxTokens?: number;
+    className?: string;
+}
+declare function TokenConfidence({ tokens, labels, maxTokens, className }: TokenConfidenceProps): React$1.JSX.Element;
+
+interface MediaBox {
+    id: string;
+    /** Left, top, width, height as fractions of the image (0..1). */
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    label?: string;
+}
+interface MediaInspectorProps {
+    src: string;
+    alt: string;
+    /** The extracted result (text, table, JSON). Scrolls inside when long. */
+    result: ReactNode;
+    boxes?: readonly MediaBox[];
+    activeId?: string | null;
+    onActiveChange?: (id: string | null) => void;
+    labels: {
+        preview: ReactNode;
+        result: ReactNode;
+        noBoxes?: ReactNode;
+    };
+    /** One line under the image: size, format, timing. */
+    caption?: ReactNode;
+    className?: string;
+}
+declare function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }: MediaInspectorProps): React$1.JSX.Element;
+
+type StreamState = "idle" | "connecting" | "open" | "closed" | "error";
+interface StreamHealthRow {
+    label: ReactNode;
+    /** Pass null when unmeasured: rendered as an em dash with `unknownTitle`. */
+    value: ReactNode | null;
+    unit?: ReactNode;
+    /** Where the number comes from: "browser" or "server", so the two never blur. */
+    source?: ReactNode;
+    unknownTitle?: string;
+}
+interface StreamHealthProps {
+    title: ReactNode;
+    state: StreamState;
+    /** The state in words, from the host's dictionary. */
+    stateLabel: ReactNode;
+    rows: readonly StreamHealthRow[];
+    /** One sentence under the rows: what the test did, or why it could not run. */
+    note?: ReactNode;
+    /** The action (a test button), at the right of the header. */
+    action?: ReactNode;
+    className?: string;
+}
+declare function StreamHealth({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, type ConfidenceBand, type ConfidenceSummary, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TokenAlternative, TokenConfidence, type TokenConfidenceLabels, type TokenConfidenceProps, type TokenProb, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };

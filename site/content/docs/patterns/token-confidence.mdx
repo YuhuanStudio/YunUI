@@ -1,0 +1,19 @@
+import { TokenConfidence, confidenceBand, summarizeConfidence } from "yunui/patterns";
+
+A reply laid out token by token, each shaded by the probability the model gave the token it picked (the OpenAI `logprobs` field). It shows how sure the model was at each step, **not whether the answer is right**: a confident wrong answer and a hesitant right one both exist, so the component never turns the numbers into a quality score. Four probability bands (90%, 50%, 20%), each token has a tooltip the host writes, and the host builds the summary line so it owns the wording.
+
+## Import
+
+```tsx
+import { TokenConfidence, confidenceBand, summarizeConfidence } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="TokenConfidence" code={`// see the demo source in the YunUI repository`}>
+  <TokenConfidenceDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="TokenConfidence" />

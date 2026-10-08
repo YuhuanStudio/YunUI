@@ -2015,14 +2015,14 @@ function Banner({
 }) {
   const t = TONES2[tone];
   const resolvedIcon = icon === void 0 ? t.defaultIcon : icon;
-  return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3 px-4 py-2.5", children: [
+  return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", children: [
     resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
-    /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-[10rem] flex-1", children: [
       /* @__PURE__ */ jsx("span", { className: cn("text-sm font-medium", t.text), children: title }),
       description && /* @__PURE__ */ jsx("span", { className: cn("text-sm ml-2 hidden sm:inline opacity-70", t.text), children: description })
     ] }),
     meta != null && /* @__PURE__ */ jsx("span", { className: "text-[10px] text-muted-foreground shrink-0", children: meta }),
-    actions && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-2 shrink-0", children: actions }),
+    actions && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-2 max-sm:w-full sm:shrink-0", children: actions }),
     dismissible && /* @__PURE__ */ jsx(
       "button",
       {
@@ -3700,7 +3700,125 @@ function TraceTimeline({
     ] }, m.id)) })
   ] });
 }
+var probability = (logprob) => Number.isFinite(logprob) ? Math.min(1, Math.max(0, Math.exp(logprob))) : 0;
+function confidenceBand(logprob) {
+  const p = probability(logprob);
+  return p >= 0.9 ? "high" : p >= 0.5 ? "medium" : p >= 0.2 ? "low" : "veryLow";
+}
+function summarizeConfidence(tokens, lowestCount = 3) {
+  if (tokens.length === 0) return { count: 0, meanProbability: null, below50: 0, lowest: [] };
+  let sum = 0;
+  let below = 0;
+  for (const t of tokens) {
+    const p = probability(t.logprob);
+    sum += p;
+    if (p < 0.5) below += 1;
+  }
+  const lowest = tokens.map((t, i) => [i, t.logprob]).sort((a, b) => a[1] - b[1]).slice(0, lowestCount).map(([i]) => i);
+  return { count: tokens.length, meanProbability: sum / tokens.length, below50: below, lowest };
+}
+var BAND_STYLE = {
+  high: void 0,
+  medium: "underline decoration-(--border-strong) decoration-dotted underline-offset-4",
+  low: "bg-[color-mix(in_srgb,var(--warning)_20%,transparent)]",
+  veryLow: "bg-[color-mix(in_srgb,var(--error)_26%,transparent)]"
+};
+function TokenConfidence({ tokens, labels, maxTokens = 4e3, className }) {
+  const shown = tokens.slice(0, maxTokens);
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "token-confidence", className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 text-sm font-semibold", children: labels.title }),
+      /* @__PURE__ */ jsx("p", { className: "m-0 text-xs tabular-nums text-muted-foreground", children: labels.summary })
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "m-0 whitespace-pre-wrap break-words text-[13px] leading-7", "data-testid": "token-confidence-text", children: shown.map((t, i) => {
+      const band = confidenceBand(t.logprob);
+      const p = probability(t.logprob);
+      return /* @__PURE__ */ jsx(
+        "span",
+        {
+          "data-band": band,
+          title: labels.describe(t, p),
+          className: cn("rounded-sm", BAND_STYLE[band]),
+          children: t.token
+        },
+        i
+      );
+    }) }),
+    /* @__PURE__ */ jsx("ul", { className: "m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground", children: ["high", "medium", "low", "veryLow"].map((band) => /* @__PURE__ */ jsxs("li", { className: "inline-flex items-center gap-1.5", children: [
+      /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: cn("inline-block size-3 rounded-sm border border-border", BAND_STYLE[band]) }),
+      labels.legend[band]
+    ] }, band)) }),
+    labels.note != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: labels.note })
+  ] });
+}
+function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }) {
+  const hasBoxes = !!boxes && boxes.length > 0;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "media-inspector", className: cn("grid gap-3 sm:grid-cols-2", className), children: [
+    /* @__PURE__ */ jsxs("section", { className: "min-w-0 rounded-2xl bg-(--bg-elevated) p-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 mb-2 text-xs font-medium text-muted-foreground", children: labels.preview }),
+      /* @__PURE__ */ jsxs("div", { className: "relative mx-auto w-fit max-w-full overflow-hidden rounded-lg", children: [
+        /* @__PURE__ */ jsx("img", { src, alt, className: "block max-h-80 max-w-full object-contain" }),
+        hasBoxes && boxes.map((b) => /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            "aria-label": b.label ?? b.id,
+            "data-active": activeId === b.id ? "" : void 0,
+            onMouseEnter: () => onActiveChange?.(b.id),
+            onMouseLeave: () => onActiveChange?.(null),
+            onFocus: () => onActiveChange?.(b.id),
+            onBlur: () => onActiveChange?.(null),
+            className: cn(
+              "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-(--color-accent)",
+              activeId === b.id && "bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
+            ),
+            style: { left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }
+          },
+          b.id
+        ))
+      ] }),
+      caption != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs tabular-nums text-muted-foreground", children: caption })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "min-w-0 rounded-2xl bg-(--bg-elevated) p-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 mb-2 text-xs font-medium text-muted-foreground", children: labels.result }),
+      /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto text-[13px] leading-6", children: result }),
+      !hasBoxes && labels.noBoxes != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: labels.noBoxes })
+    ] })
+  ] });
+}
+var DOT = {
+  idle: "var(--text-muted)",
+  connecting: "var(--warning)",
+  open: "var(--success)",
+  closed: "var(--text-muted)",
+  error: "var(--error)"
+};
+function StreamHealth({ title, state, stateLabel, rows, note, action, className }) {
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "stream-health", "data-state": state, className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsx("h3", { className: "m-0 text-sm font-semibold", children: title }),
+        /* @__PURE__ */ jsxs("p", { className: "m-0 flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: DOT[state] } }),
+          stateLabel
+        ] })
+      ] }),
+      action != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
+    ] }),
+    /* @__PURE__ */ jsx("dl", { className: "m-0 grid gap-y-1", children: rows.map((r, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-baseline justify-between gap-3 text-[13px]", children: [
+      /* @__PURE__ */ jsxs("dt", { className: "text-muted-foreground", children: [
+        r.label,
+        r.source != null && /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-xs opacity-70", children: r.source })
+      ] }),
+      /* @__PURE__ */ jsxs("dd", { className: "m-0 tabular-nums", title: r.value == null ? r.unknownTitle : void 0, children: [
+        r.value == null ? "\u2014" : r.value,
+        r.value != null && r.unit != null && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground", children: r.unit })
+      ] })
+    ] }, i)) }),
+    note != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: note })
+  ] });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
