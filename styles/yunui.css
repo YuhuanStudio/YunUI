@@ -3280,3 +3280,87 @@ body,
 .yunui-hero-value {
   font-variant-numeric: tabular-nums;
 }
+
+/* =====================================================
+   MOTION, after YunDesign (Tokens.swift Motion): hover 0.12 s; press, selection and popover open
+   0.15 s; disclosure/expand and toggles 0.18 s; always ease-out. Only opacity, colour and the one
+   element a gesture moves ever animate: no springs, no layout movement, nothing loops except the
+   skeleton shimmer. `prefers-reduced-motion` turns every one of them into an instant change.
+   ===================================================== */
+:root {
+  --duration-hover: 120ms;
+  --duration-press: 150ms;
+  --duration-expand: 180ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Buttons: three steps (rest, hover +2%, pressed +4%) on the tokens above. */
+.btn {
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out),
+    box-shadow var(--duration-hover) var(--ease-out),
+    opacity var(--duration-hover) var(--ease-out);
+}
+.btn:hover:not(:disabled):not(:active) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.02));
+}
+.btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.04));
+}
+:root.dark .btn:hover:not(:disabled):not(:active),
+:root[data-theme="dark"] .btn:hover:not(:disabled):not(:active) {
+  background-image: linear-gradient(rgb(255 255 255 / 0.02), rgb(255 255 255 / 0.02));
+}
+:root.dark .btn:active:not(:disabled),
+:root[data-theme="dark"] .btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.04));
+}
+
+/* Disclosure / collapsible: the content animates its height (Radix publishes the measured height). */
+@keyframes yunui-collapse-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+@keyframes yunui-collapse-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+.animate-fd-collapsible-down {
+  animation: yunui-collapse-down var(--duration-expand) var(--ease-out);
+}
+.animate-fd-collapsible-up {
+  animation: yunui-collapse-up var(--duration-expand) var(--ease-out);
+}
+
+/* Mount-only fades: a route's content, and a row that arrives after the list was first shown.
+   Opacity only, so nothing moves. */
+@keyframes yunui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.yunui-fade-in {
+  animation: yunui-fade-in var(--duration-press) var(--ease-out) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-fade-in,
+  .animate-fd-collapsible-down,
+  .animate-fd-collapsible-up {
+    animation: none;
+  }
+}

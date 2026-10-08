@@ -1,5 +1,5 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-N56P4DHW.js';
+import { ScrollFade, Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-5JQCBSSO.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-P7PL4FA6.js';
 export { Footer, Navbar } from './chunk-P7PL4FA6.js';
 import './chunk-73S4UWVV.js';
@@ -10,7 +10,7 @@ import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, S
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
-import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
+import React, { createContext, useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect, useContext } from 'react';
 import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -3109,40 +3109,54 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
   const visible = shown && open;
   const inner = drag > 0 ? { transform: `translateY(${drag}px)`, transition: "none", opacity: Math.max(0.4, 1 - drag / 240) } : {};
   return createPortal(
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        ref: panelRef,
-        role: "dialog",
-        "aria-modal": "false",
-        "aria-label": label,
-        tabIndex: -1,
-        "data-yunui": "status-island",
-        "data-state": visible ? "open" : "closed",
-        "data-placement": place.phone ? "phone" : "desktop",
-        onPointerDown: down,
-        onPointerMove: move,
-        onPointerUp: up,
-        onPointerCancel: up,
-        className: "fixed outline-none",
-        style,
-        children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: cn(
-              "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
-              visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
-              className
-            ),
-            style: { ...inner, maxHeight: place.maxHeight },
-            children: [
-              place.phone && /* @__PURE__ */ jsx("div", { "data-island-drag": true, className: "flex shrink-0 touch-none justify-center pb-0.5 pt-2", "aria-hidden": true, children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full bg-border" }) }),
-              /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2.5", children })
-            ]
-          }
-        )
-      }
-    ),
+    /* @__PURE__ */ jsxs(Fragment, { children: [
+      place.phone && /* @__PURE__ */ jsx(
+        "div",
+        {
+          "aria-hidden": true,
+          "data-yunui": "status-island-scrim",
+          className: cn(
+            "fixed inset-0 bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+            visible ? "opacity-100" : "opacity-0"
+          ),
+          style: { zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        "div",
+        {
+          ref: panelRef,
+          role: "dialog",
+          "aria-modal": "false",
+          "aria-label": label,
+          tabIndex: -1,
+          "data-yunui": "status-island",
+          "data-state": visible ? "open" : "closed",
+          "data-placement": place.phone ? "phone" : "desktop",
+          onPointerDown: down,
+          onPointerMove: move,
+          onPointerUp: up,
+          onPointerCancel: up,
+          className: "fixed outline-none",
+          style,
+          children: /* @__PURE__ */ jsxs(
+            "div",
+            {
+              className: cn(
+                "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+                visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                className
+              ),
+              style: { ...inner, maxHeight: place.maxHeight },
+              children: [
+                place.phone && /* @__PURE__ */ jsx("div", { "data-island-drag": true, className: "flex shrink-0 touch-none justify-center pb-0.5 pt-2", "aria-hidden": true, children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full bg-border" }) }),
+                /* @__PURE__ */ jsx(ScrollFade, { className: "flex min-h-0 flex-1 flex-col gap-2 overscroll-contain p-2.5", children })
+              ]
+            }
+          )
+        }
+      )
+    ] }),
     document.body
   );
 }
@@ -3173,18 +3187,31 @@ function StatusIslandMetric({ label, value, unit, title, className }) {
     /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: label }),
     /* @__PURE__ */ jsxs("span", { className: "tabular-nums text-foreground", children: [
       value,
-      unit != null && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground", children: unit })
+      unit != null && /* @__PURE__ */ jsx("span", { "data-slot": "unit", className: "text-xs text-muted-foreground", children: unit })
     ] })
   ] });
 }
+var GroupContext = createContext(false);
+function StatusIslandNavGroup({ children, className }) {
+  return /* @__PURE__ */ jsx(GroupContext.Provider, { value: true, children: /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-island-group": "",
+      className: cn("overflow-hidden rounded-2xl bg-(--bg-elevated) [&>*+*]:border-t [&>*+*]:border-(--border-hairline)", className),
+      children
+    }
+  ) });
+}
 function StatusIslandNavRow({ label, detail, href, onClick, className }) {
+  const grouped = useContext(GroupContext);
   const body = /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-semibold text-foreground", children: label }),
     detail != null && /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground", children: detail }),
     /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, size: 14, className: "ml-auto shrink-0 text-muted-foreground" })
   ] });
   const cls = cn(
-    "flex min-h-10 w-full items-center gap-2.5 rounded-2xl bg-(--bg-elevated) px-3.5 py-2 text-left no-underline transition-colors hover:bg-(--bg-hover,var(--bg-elevated)) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+    "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-[120ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+    grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
     className
   );
   if (href != null)
@@ -3674,6 +3701,6 @@ function TraceTimeline({
   ] });
 }
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavRow, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map

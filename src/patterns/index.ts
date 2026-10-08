@@ -162,6 +162,7 @@ export {
     StatusIslandCard,
     StatusIslandMetric,
     StatusIslandNavRow,
+    StatusIslandNavGroup,
     type StatusIslandProps,
     type StatusIslandHeaderProps,
     type StatusIslandCardProps,

@@ -1,0 +1,21 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync(new URL("../../styles/yunui.css", import.meta.url), "utf8");
+
+describe("motion tokens (YunDesign timings)", () => {
+    it("defines hover 120 ms, press 150 ms, expand 180 ms and an ease-out curve", () => {
+        expect(css).toMatch(/--duration-hover:\s*120ms/);
+        expect(css).toMatch(/--duration-press:\s*150ms/);
+        expect(css).toMatch(/--duration-expand:\s*180ms/);
+        expect(css).toMatch(/--ease-out:\s*cubic-bezier/);
+    });
+    it("gives buttons hover (+2%) and pressed (+4%) steps", () => {
+        expect(css).toMatch(/\.btn:hover:not\(:disabled\):not\(:active\)[^}]*0\.02/);
+        expect(css).toMatch(/\.btn:active:not\(:disabled\)\s*\{[^}]*0\.04/);
+    });
+    it("animates collapsible height and turns the mount fade off for reduced motion", () => {
+        expect(css).toContain("@keyframes yunui-collapse-down");
+        expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.yunui-fade-in/);
+    });
+});

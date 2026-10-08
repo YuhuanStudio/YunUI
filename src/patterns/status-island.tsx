@@ -1,7 +1,9 @@
 "use client";
 
 import {
+    createContext,
     useCallback,
+    useContext,
     useEffect,
     useLayoutEffect,
     useRef,
@@ -15,6 +17,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useEscapeKey, useFocusTrap } from "../lib/hooks";
+import { ScrollFade } from "../primitives/scroll-fade";
 
 // =====================================================
 // STATUS ISLAND
@@ -173,6 +176,18 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             : {};
 
     return createPortal(
+        <>
+        {place.phone && (
+            <div
+                aria-hidden
+                data-yunui="status-island-scrim"
+                className={cn(
+                    "fixed inset-0 bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+                    visible ? "opacity-100" : "opacity-0"
+                )}
+                style={{ zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }}
+            />
+        )}
         <div
             ref={panelRef}
             role="dialog"
@@ -202,9 +217,10 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
                         <span className="h-1 w-9 rounded-full bg-border" />
                     </div>
                 )}
-                <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2.5">{children}</div>
+                <ScrollFade className="flex min-h-0 flex-1 flex-col gap-2 overscroll-contain p-2.5">{children}</ScrollFade>
             </div>
-        </div>,
+        </div>
+        </>,
         document.body,
     );
 }
@@ -282,9 +298,29 @@ export function StatusIslandMetric({ label, value, unit, title, className }: Sta
             <span className="text-muted-foreground">{label}</span>
             <span className="tabular-nums text-foreground">
                 {value}
-                {unit != null && <span className="text-xs text-muted-foreground">{unit}</span>}
+                {unit != null && (
+                    <span data-slot="unit" className="text-xs text-muted-foreground">
+                        {unit}
+                    </span>
+                )}
             </span>
         </div>
+    );
+}
+
+const GroupContext = createContext(false);
+
+/** Several nav rows as ONE card with hairline separators (the iOS Settings list). */
+export function StatusIslandNavGroup({ children, className }: { children?: ReactNode; className?: string }) {
+    return (
+        <GroupContext.Provider value={true}>
+            <div
+                data-island-group=""
+                className={cn("overflow-hidden rounded-2xl bg-(--bg-elevated) [&>*+*]:border-t [&>*+*]:border-(--border-hairline)", className)}
+            >
+                {children}
+            </div>
+        </GroupContext.Provider>
     );
 }
 
@@ -299,6 +335,7 @@ export interface StatusIslandNavRowProps {
 
 /** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
 export function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps) {
+    const grouped = useContext(GroupContext);
     const body = (
         <>
             <span className="shrink-0 text-[13px] font-semibold text-foreground">{label}</span>
@@ -307,7 +344,8 @@ export function StatusIslandNavRow({ label, detail, href, onClick, className }: 
         </>
     );
     const cls = cn(
-        "flex min-h-10 w-full items-center gap-2.5 rounded-2xl bg-(--bg-elevated) px-3.5 py-2 text-left no-underline transition-colors hover:bg-(--bg-hover,var(--bg-elevated)) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+        "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-[120ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+        grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
         className,
     );
     if (href != null)

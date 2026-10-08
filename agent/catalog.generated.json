@@ -26083,6 +26083,40 @@
     },
     {
       "entry": "./patterns",
+      "name": "StatusIslandNavGroup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIslandNavGroup } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Several nav rows as ONE card with hairline separators (the iOS Settings list).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ children, className }: { children?: ReactNode; className?: string; }): JSX.Element",
+      "props": "{ children?: ReactNode; className?: string; }",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "StatusIslandNavRow",
       "kind": "component",
       "typeOnly": false,
