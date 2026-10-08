@@ -22,15 +22,21 @@ export interface SettingRowProps {
      * should stay beside its label on a phone. @defaultValue true
      */
     stack?: boolean;
+    /**
+     * Draw the hairline under the row (the last row never has one). Pass `false` where the host
+     * keeps cards free of rules and separates rows by spacing alone. @defaultValue true
+     */
+    divider?: boolean;
     className?: string;
 }
 
-export function SettingRow({ title, description, control, stack = true, className }: SettingRowProps) {
+export function SettingRow({ title, description, control, stack = true, divider = true, className }: SettingRowProps) {
     return (
         <div
             data-stack={stack ? "sm" : "never"}
             className={cn(
-                "flex gap-4 py-3 border-b border-border last:border-0",
+                "flex gap-4",
+                divider ? "py-3 border-b border-border last:border-0" : "py-3.5",
                 stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
                 className,
             )}

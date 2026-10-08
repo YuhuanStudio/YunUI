@@ -779,9 +779,14 @@ interface SettingRowProps {
      * should stay beside its label on a phone. @defaultValue true
      */
     stack?: boolean;
+    /**
+     * Draw the hairline under the row (the last row never has one). Pass `false` where the host
+     * keeps cards free of rules and separates rows by spacing alone. @defaultValue true
+     */
+    divider?: boolean;
     className?: string;
 }
-declare function SettingRow({ title, description, control, stack, className }: SettingRowProps): React$1.JSX.Element;
+declare function SettingRow({ title, description, control, stack, divider, className }: SettingRowProps): React$1.JSX.Element;
 
 interface SettingsNavItem {
     key: string;

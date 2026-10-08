@@ -26,4 +26,11 @@ describe("SettingRow", () => {
     render(<SettingRow title="Only a title" />);
     expect(screen.getByText("Only a title")).toBeTruthy();
   });
+
+  it("draws a divider by default and none with divider={false}", () => {
+    const { rerender } = render(<SettingRow title="A" />);
+    expect(screen.getByText("A").closest("[data-stack]")!.className).toContain("border-b");
+    rerender(<SettingRow title="A" divider={false} />);
+    expect(screen.getByText("A").closest("[data-stack]")!.className).not.toContain("border-b");
+  });
 });

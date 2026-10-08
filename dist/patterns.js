@@ -2134,13 +2134,14 @@ function NotificationPanel({
     }
   );
 }
-function SettingRow({ title, description, control, stack = true, className }) {
+function SettingRow({ title, description, control, stack = true, divider = true, className }) {
   return /* @__PURE__ */ jsxs(
     "div",
     {
       "data-stack": stack ? "sm" : "never",
       className: cn(
-        "flex gap-4 py-3 border-b border-border last:border-0",
+        "flex gap-4",
+        divider ? "py-3 border-b border-border last:border-0" : "py-3.5",
         stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
         className
       ),
