@@ -3365,3 +3365,33 @@ body,
     animation: none;
   }
 }
+
+/* =====================================================
+   TOUCH TARGETS
+   On a phone a 28px segment or a 16px switch is hard to hit. The target grows to about 44px without moving
+   anything: an invisible ::after reaches 8px past the control above and below (the sides are left alone, so
+   neighbours in a row never steal each other's taps). Controls that are positioned by the host (absolute,
+   fixed, sticky) and ones that clip their own overflow keep their size.
+   ===================================================== */
+@media (pointer: coarse), (max-width: 639px) {
+  :where(button, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], summary):not(
+      .absolute,
+      .fixed,
+      .sticky,
+      .overflow-hidden,
+      [data-no-tap-target]
+    ) {
+    position: relative;
+  }
+  :where(button, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], summary):not(
+      .absolute,
+      .fixed,
+      .sticky,
+      .overflow-hidden,
+      [data-no-tap-target]
+    )::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+}
