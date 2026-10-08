@@ -206,7 +206,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         >
             <div
                 className={cn(
-                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-150 ease-out motion-reduce:transition-none",
                     visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
                     className,
                 )}
