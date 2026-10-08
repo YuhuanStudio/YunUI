@@ -1,26 +1,11 @@
 "use client";
-import { useBodyScrollLock } from './chunk-ML3OQMQ3.js';
-import { useYunUI } from './chunk-GWD5W5F5.js';
-import { useCallback, useState, useMemo, useEffect } from 'react';
+import { useContentT } from './chunk-FJ52MVRF.js';
+import { useBodyScrollLock } from './chunk-XRWIZAJL.js';
+import { useState, useMemo, useEffect } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ZoomOut, ZoomIn, RotateCw, Download, X } from 'lucide-react';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-function useContentT() {
-  const t = useYunUI().useT("content");
-  return useCallback(
-    (key, fallback, vars) => {
-      try {
-        const value = t(key, vars);
-        if (!value || value === key || value.endsWith(`.${key}`)) return fallback;
-        return value;
-      } catch {
-        return fallback;
-      }
-    },
-    [t]
-  );
-}
 function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -203,66 +188,6 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
   ) }) });
 }
 
-// src/lib/code-block.ts
-var CODE_BLOCK_FOLD_THRESHOLD = 16;
-var CODE_BLOCK_PREVIEW_LINES = 8;
-function codeLineCount(code) {
-  return code.split("\n").length;
-}
-function codeLineCountLabel(count) {
-  return count === 1 ? "1 line" : `${count} lines`;
-}
-function previewCode(code) {
-  return code.split("\n").slice(0, CODE_BLOCK_PREVIEW_LINES).join("\n");
-}
-function translateCodeBlockLabel(translate, key, fallback, vars) {
-  const translationKey = `codeBlock.${key}`;
-  try {
-    const value = translate(translationKey, vars);
-    if (!value || value === translationKey || value.endsWith(`.${translationKey}`)) {
-      return fallback;
-    }
-    return value;
-  } catch {
-    return fallback;
-  }
-}
-function captureCodeBlockScroll(anchor) {
-  const elements = [];
-  for (let element = anchor?.parentElement ?? null; element; element = element.parentElement) {
-    if (element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1) {
-      elements.push({ element, top: element.scrollTop, left: element.scrollLeft });
-    }
-  }
-  return {
-    elements,
-    windowX: typeof window === "undefined" ? 0 : window.scrollX,
-    windowY: typeof window === "undefined" ? 0 : window.scrollY
-  };
-}
-function restoreCodeBlockScroll(snapshot) {
-  for (const { element, top, left } of snapshot.elements) {
-    if (!element.isConnected) continue;
-    if (element.scrollTop !== top) element.scrollTop = top;
-    if (element.scrollLeft !== left) element.scrollLeft = left;
-  }
-  if (typeof window !== "undefined" && (window.scrollX !== snapshot.windowX || window.scrollY !== snapshot.windowY)) {
-    window.scrollTo(snapshot.windowX, snapshot.windowY);
-  }
-}
-function scheduleCodeBlockScrollRestore(snapshot, onRestored) {
-  if (typeof window === "undefined") return () => {
-  };
-  const frames = [];
-  frames.push(window.requestAnimationFrame(() => {
-    frames.push(window.requestAnimationFrame(() => {
-      restoreCodeBlockScroll(snapshot);
-      onRestored?.();
-    }));
-  }));
-  return () => frames.forEach((frame) => window.cancelAnimationFrame(frame));
-}
-
-export { CODE_BLOCK_FOLD_THRESHOLD, ImageLightbox, captureCodeBlockScroll, codeLineCount, codeLineCountLabel, previewCode, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, translateCodeBlockLabel, useContentT };
-//# sourceMappingURL=chunk-VRFC5BGM.js.map
-//# sourceMappingURL=chunk-VRFC5BGM.js.map
+export { ImageLightbox };
+//# sourceMappingURL=chunk-4MSAKCNE.js.map
+//# sourceMappingURL=chunk-4MSAKCNE.js.map

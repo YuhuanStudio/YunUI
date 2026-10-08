@@ -66,6 +66,10 @@
       "types": "./dist/content.d.ts",
       "import": "./dist/content.js"
     },
+    "./code": {
+      "types": "./dist/code.d.ts",
+      "import": "./dist/code.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "import": "./dist/chat.js"
