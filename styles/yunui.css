@@ -1489,6 +1489,17 @@ select.input option,
   }
 }
 
+/* Mount-only enter for floating panels (a CSS replacement for a motion-library fade). */
+.yunui-pop-in {
+  animation: fadeInScale 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-pop-in {
+    animation: none;
+  }
+}
+
 @keyframes slideIn {
   from {
     opacity: 0;
