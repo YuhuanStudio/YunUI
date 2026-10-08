@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Sheet } from "../primitives/sheet";
 import { AnimatedNumber } from "../primitives/animated-number";
 
@@ -34,7 +35,7 @@ describe("AnimatedNumber without a motion library", () => {
 describe("main entry stays light", () => {
     it("the main sources never import framer-motion (it lives in the motion entry)", () => {
         for (const f of ["../primitives/sheet.tsx", "../primitives/animated-number.tsx", "../primitives/index.tsx", "../ai/model-select.tsx"]) {
-            expect(readFileSync(new URL(f, import.meta.url), "utf8")).not.toMatch(/from "framer-motion"/);
+            expect(readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8")).not.toMatch(/from "framer-motion"/);
         }
     });
 });
