@@ -88,7 +88,7 @@ export function ReadingProgress({
         // house shadow and focus ring. House colour classes bridge to the token
         // system through @theme.
         "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full " +
-        "border border-border bg-popover/85 backdrop-blur-2xl text-muted-foreground " +
+        "border border-border bg-popover text-muted-foreground " +
         "shadow-lg shadow-black/5 transition-all duration-300 ease-out " +
         (interactive
           ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl " +

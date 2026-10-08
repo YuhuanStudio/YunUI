@@ -314,7 +314,7 @@ function ConfirmModal({
           "div",
           {
             className: cn(
-              "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity",
+              "absolute inset-0 bg-black/40 transition-opacity",
               isClosing ? "opacity-0" : "opacity-100"
             ),
             onClick: handleClose,
@@ -472,7 +472,29 @@ var ScrollFade = forwardRef(function ScrollFade2({ depth = SCROLL_FADE_DEPTH, cl
     }
   );
 });
-function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false }) {
+function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly = false }) {
+  const drag = useRef(null);
+  const onDragStart = (e) => {
+    if (e.pointerType === "mouse" || e.target.closest("button")) return;
+    drag.current = { y: e.clientY, dy: 0 };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (panelRef.current) panelRef.current.style.transition = "none";
+  };
+  const onDragMove = (e) => {
+    const d = drag.current;
+    if (!d || !panelRef.current) return;
+    d.dy = Math.max(0, e.clientY - d.y);
+    panelRef.current.style.transform = `translateY(${d.dy}px)`;
+  };
+  const onDragEnd = () => {
+    const d = drag.current;
+    drag.current = null;
+    const el = panelRef.current;
+    if (!d || !el) return;
+    el.style.transition = "";
+    el.style.transform = "";
+    if (d.dy > 80) onClose();
+  };
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef(null);
   const titleId = useId();
@@ -502,7 +524,7 @@ function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false 
         {
           "data-state": shown && open ? "open" : "closed",
           className: cn(
-            "fixed inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none",
+            "fixed inset-0 bg-black/30 transition-opacity duration-[180ms] ease-out motion-reduce:transition-none",
             shown && open ? "opacity-100" : "opacity-0",
             mobileOnly && "lg:hidden"
           ),
@@ -520,26 +542,45 @@ function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false 
           "aria-modal": "true",
           "aria-labelledby": title ? titleId : void 0,
           className: cn(
-            "fixed inset-y-3 right-3 w-[85vw] min-w-72 max-w-sm bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border transition-transform duration-200 ease-out motion-reduce:transition-none",
-            shown && open ? "translate-x-0" : "translate-x-[110%]",
+            "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
+            "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border",
+            "transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
+            shown && open ? "translate-y-0 sm:translate-x-0" : "translate-y-[110%] sm:translate-y-0 sm:translate-x-[110%]",
             mobileOnly && "lg:hidden"
           ),
           style: { zIndex: 50 },
           onClick: (e) => e.stopPropagation(),
           children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between px-5 py-4 border-b border-border/60 shrink-0", children: [
-              title && /* @__PURE__ */ jsx("h2", { id: titleId, className: "font-semibold text-sm tracking-tight", children: title }),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  onClick: onClose,
-                  className: "-mr-1.5 p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors ml-auto",
-                  "aria-label": closeLabel ?? "Close",
-                  children: /* @__PURE__ */ jsx(X, { size: 18 })
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsx(ScrollFade, { className: "flex-1 px-5 py-4", children })
+            /* @__PURE__ */ jsxs(
+              "div",
+              {
+                className: "shrink-0 touch-none",
+                onPointerDown: onDragStart,
+                onPointerMove: onDragMove,
+                onPointerUp: onDragEnd,
+                onPointerCancel: onDragEnd,
+                children: [
+                  /* @__PURE__ */ jsx("div", { className: "sm:hidden flex justify-center pt-2", "aria-hidden": "true", "data-sheet-grabber": true, children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full bg-border" }) }),
+                  /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-3 px-5 pt-3 pb-3 border-b border-border/60", children: [
+                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+                      title && /* @__PURE__ */ jsx("h2", { id: titleId, className: "text-sm font-semibold tracking-tight leading-5", children: title }),
+                      description && /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground leading-4", children: description })
+                    ] }),
+                    /* @__PURE__ */ jsx(
+                      "button",
+                      {
+                        onClick: onClose,
+                        className: "-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-[120ms] ease-out",
+                        "aria-label": closeLabel ?? "Close",
+                        children: /* @__PURE__ */ jsx(X, { size: 16 })
+                      }
+                    )
+                  ] })
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsx(ScrollFade, { className: "min-h-0 flex-1 px-5 py-4", children }),
+            footer && /* @__PURE__ */ jsx("div", { "data-sheet-footer": true, className: "shrink-0 flex items-center justify-end gap-2 border-t border-border/60 bg-background px-5 py-3", children: footer })
           ]
         }
       )
@@ -562,14 +603,14 @@ var Checkbox = forwardRef(
         onClick: () => !disabled && onCheckedChange?.(checked !== true),
         disabled,
         className: `
-                    w-4 h-4 rounded border-2 flex items-center justify-center
+                    size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
                     transition-all duration-200 ease-in-out
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${filled ? "bg-primary border-primary text-primary-foreground" : "border-(--border-strong) bg-transparent hover:border-primary/50"}
-                    ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                    ${disabled ? (filled ? "opacity-60" : "bg-(--bg-elevated) opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
                     ${className}
                 `,
-        children: checked === "indeterminate" ? /* @__PURE__ */ jsx(Minus, { size: 12, strokeWidth: 3 }) : checked && /* @__PURE__ */ jsx(Check, { size: 12, strokeWidth: 3 })
+        children: checked === "indeterminate" ? /* @__PURE__ */ jsx(Minus, { size: 13, strokeWidth: 3 }) : checked && /* @__PURE__ */ jsx(Check, { size: 13, strokeWidth: 3 })
       }
     );
   }
@@ -966,17 +1007,17 @@ var RadioGroupItem = React7.forwardRef(({ className, ...props }, ref) => /* @__P
   {
     ref,
     className: cn(
-      "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center",
+      "size-[18px] shrink-0 rounded-full border-2 flex items-center justify-center",
       "border-(--border-strong) bg-transparent",
       "transition-all duration-200 ease-in-out",
       "hover:border-primary/50",
       "data-[state=checked]:border-primary",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
-      "disabled:cursor-not-allowed disabled:opacity-50",
+      "disabled:cursor-not-allowed disabled:bg-(--bg-elevated) disabled:opacity-70",
       className
     ),
     ...props,
-    children: /* @__PURE__ */ jsx(RadioGroupPrimitive.Indicator, { className: "flex items-center justify-center", children: /* @__PURE__ */ jsx("span", { className: "h-2 w-2 rounded-full bg-primary" }) })
+    children: /* @__PURE__ */ jsx(RadioGroupPrimitive.Indicator, { className: "flex items-center justify-center", children: /* @__PURE__ */ jsx("span", { className: "size-2.5 rounded-full bg-primary" }) })
   }
 ));
 RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
@@ -1558,8 +1599,8 @@ var Input = React7.forwardRef(
           }
         )
       ] }),
-      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 text-xs text-error flex items-center gap-1", children: [
-        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "w-3 h-3" }),
+      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 flex items-start gap-1 text-xs leading-4 text-error", children: [
+        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "mt-px size-3 shrink-0" }),
         error
       ] })
     ] });
@@ -1591,8 +1632,8 @@ var Textarea = React7.forwardRef(
           ...props
         }
       ),
-      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 text-xs text-error flex items-center gap-1", children: [
-        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "w-3 h-3" }),
+      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 flex items-start gap-1 text-xs leading-4 text-error", children: [
+        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "mt-px size-3 shrink-0" }),
         error
       ] })
     ] });
@@ -1647,8 +1688,8 @@ var PasswordInput = React7.forwardRef(
           ]
         }
       ),
-      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 text-xs text-error flex items-center gap-1", children: [
-        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "w-3 h-3" }),
+      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 flex items-start gap-1 text-xs leading-4 text-error", children: [
+        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "mt-px size-3 shrink-0" }),
         error
       ] })
     ] });
@@ -1722,8 +1763,8 @@ var NumberInput = React7.forwardRef(
           ]
         }
       ),
-      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 text-xs text-error flex items-center gap-1", children: [
-        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "w-3 h-3" }),
+      error && /* @__PURE__ */ jsxs("p", { id: errorId, className: "mt-1.5 flex items-start gap-1 text-xs leading-4 text-error", children: [
+        /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": "true", className: "mt-px size-3 shrink-0" }),
         error
       ] })
     ] });
@@ -1888,13 +1929,21 @@ function Separator3({
 }
 function Alert({ className, variant = "info", title, icon, children, ...props }) {
   const styles = {
-    info: "bg-info-soft text-info border-info-soft",
-    success: "bg-success-soft text-success border-success-soft",
-    warning: "bg-warning-soft text-warning border-warning-soft",
-    error: "bg-error-soft text-error border-error-soft",
-    accent: "bg-accent-soft text-accent border-accent-soft",
+    info: "bg-[color-mix(in_srgb,var(--info)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--info)_22%,var(--border-default,var(--border)))]",
+    success: "bg-[color-mix(in_srgb,var(--success)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--success)_22%,var(--border-default,var(--border)))]",
+    warning: "bg-[color-mix(in_srgb,var(--warning)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--warning)_22%,var(--border-default,var(--border)))]",
+    error: "bg-[color-mix(in_srgb,var(--error)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--error)_22%,var(--border-default,var(--border)))]",
+    accent: "bg-accent-soft border-accent-soft",
     // Quiet notice: the surface and text of the page, for states that are information, not a signal.
-    neutral: "bg-muted text-foreground border-border"
+    neutral: "bg-muted border-border"
+  };
+  const signal = {
+    info: "text-info",
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-error",
+    accent: "text-accent",
+    neutral: "text-foreground"
   };
   const defaultIcon = {
     info: /* @__PURE__ */ jsx(Info, { className: "h-4 w-4" }),
@@ -1910,12 +1959,12 @@ function Alert({ className, variant = "info", title, icon, children, ...props })
     "div",
     {
       role,
-      className: cn("flex gap-3 rounded-xl border border-border p-3 text-sm", styles[variant], className),
+      className: cn("flex gap-3 rounded-xl border p-3 text-sm text-foreground", styles[variant], className),
       ...props,
       children: [
-        resolvedIcon && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "mt-0.5 shrink-0", children: resolvedIcon }),
+        resolvedIcon && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("mt-0.5 shrink-0", signal[variant]), children: resolvedIcon }),
         /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-          title && /* @__PURE__ */ jsx("p", { className: "font-medium", children: title }),
+          title && /* @__PURE__ */ jsx("p", { className: cn("font-medium", signal[variant]), children: title }),
           children && /* @__PURE__ */ jsx("div", { className: cn(title && "mt-0.5", "opacity-90"), children })
         ] })
       ]
@@ -2057,7 +2106,7 @@ var DialogOverlay = React7.forwardRef(({ className, ...props }, ref) => /* @__PU
   {
     ref,
     className: cn(
-      "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm",
+      "fixed inset-0 z-50 bg-black/40",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
@@ -2572,7 +2621,7 @@ var DropdownMenuSubContent = React7.forwardRef(({ className, ...props }, ref) =>
   {
     ref,
     className: cn(
-      "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
       className
     ),
     ...props
@@ -2780,7 +2829,7 @@ function Modal({
           "div",
           {
             className: cn(
-              "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity",
+              "absolute inset-0 bg-black/40 transition-opacity",
               isClosing ? "opacity-0" : "opacity-100"
             ),
             onClick: handleClose,
@@ -2793,7 +2842,7 @@ function Modal({
             ref: modalRef,
             className: cn(
               // Glassy surface (not the solid .card) to match Sheet/Dialog/navbar.
-              "relative w-full rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl shadow-lg shadow-black/5 flex flex-col transition-all",
+              "relative w-full rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 flex flex-col transition-all",
               sizeClass,
               isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
               className
@@ -2805,7 +2854,7 @@ function Modal({
               /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between p-4 border-b border-border shrink-0", children: [
                 /* @__PURE__ */ jsxs("div", { className: "space-y-1 min-w-0", children: [
                   /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-                    /* @__PURE__ */ jsx("h2", { id: "modal-title", className: "text-lg font-semibold truncate", children: title }),
+                    /* @__PURE__ */ jsx("h2", { id: "modal-title", className: "text-base font-semibold truncate", children: title }),
                     showUnsavedBadge && /* @__PURE__ */ jsx("span", { className: "badge-warning shrink-0", children: t("unsaved") })
                   ] }),
                   subtitle && /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground truncate", children: subtitle })
@@ -2834,5 +2883,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-BJMWYKGI.js.map
-//# sourceMappingURL=chunk-BJMWYKGI.js.map
+//# sourceMappingURL=chunk-RTF5RILT.js.map
+//# sourceMappingURL=chunk-RTF5RILT.js.map

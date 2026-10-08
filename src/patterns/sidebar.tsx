@@ -195,7 +195,7 @@ export function Sidebar({
             {/* Mobile overlay */}
             {layout === "fixed" && isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+                    className="fixed inset-0 bg-black/20 z-40 lg:hidden"
                     onClick={onClose}
                     aria-hidden="true"
                 />

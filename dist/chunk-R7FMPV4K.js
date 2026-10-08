@@ -1,5 +1,5 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, Spinner, ScrollFade } from './chunk-BJMWYKGI.js';
+import { useAnchoredPosition, useDismissOnOutside, Spinner, ScrollFade } from './chunk-RTF5RILT.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
@@ -198,7 +198,7 @@ function CustomSelect({
         className: `
                     absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"}
                     rounded-2xl border border-border
-                    bg-popover/85 backdrop-blur-2xl text-popover-foreground
+                    bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
                     max-h-64 overflow-hidden flex flex-col
                     animate-in fade-in-0 zoom-in-95 duration-200
@@ -694,7 +694,7 @@ var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffse
     sideOffset,
     side: "bottom",
     className: cn(
-      "z-50 origin-(--radix-popover-content-transform-origin) overflow-y-auto max-h-(--radix-popover-content-available-height) min-w-[240px] max-w-[98vw] rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl p-2 text-sm text-popover-foreground shadow-lg shadow-black/5 focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "z-50 origin-(--radix-popover-content-transform-origin) overflow-y-auto max-h-(--radix-popover-content-available-height) min-w-[240px] max-w-[98vw] rounded-2xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg shadow-black/5 focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
       className
     ),
     ...props
@@ -1524,7 +1524,7 @@ function AreaChart({
       showTooltip && hovered !== null && points[hovered] && chartWidth > 0 && /* @__PURE__ */ jsxs(
         "div",
         {
-          className: "pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover/95 p-2 text-xs shadow-lg backdrop-blur-sm",
+          className: "pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-2 text-xs shadow-lg",
           style: {
             left: `${Math.min(Math.max(getPoint(hovered).x / chartWidth * 100, 8), 92)}%`,
             top: Math.max(getPoint(hovered).y / VIEW_H * height - 8, 0)
@@ -1924,7 +1924,7 @@ function TimeSeriesChart({
             "div",
             {
               "aria-hidden": "true",
-              className: "pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur-sm",
+              className: "pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card px-3 py-2 shadow-lg",
               style: { left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" },
               children: [
                 /* @__PURE__ */ jsx("p", { className: "yunui-fine-print mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground", children: xFormatter(activePoint.x) }),
@@ -2480,7 +2480,7 @@ function CommandPalette({
         role: "dialog",
         "aria-modal": "true",
         "aria-label": labels?.title ?? "Search",
-        className: "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] backdrop-blur-sm",
+        className: "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh]",
         onMouseDown: (e) => {
           if (e.target === e.currentTarget) onClose();
         },
@@ -2489,7 +2489,7 @@ function CommandPalette({
           {
             onKeyDown,
             className: cn(
-              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover/95 shadow-lg shadow-black/5 backdrop-blur-2xl",
+              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
               className
             ),
             children: [
@@ -2606,5 +2606,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-EJEFDJTF.js.map
-//# sourceMappingURL=chunk-EJEFDJTF.js.map
+//# sourceMappingURL=chunk-R7FMPV4K.js.map
+//# sourceMappingURL=chunk-R7FMPV4K.js.map

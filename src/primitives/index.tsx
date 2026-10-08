@@ -180,8 +180,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                     />
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -225,8 +225,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                     {...props}
                 />
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -290,8 +290,8 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
                     </button>
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -380,8 +380,8 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                     </button>
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -676,14 +676,24 @@ interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">
 export function Alert({ className, variant = "info", title, icon, children, ...props }: AlertProps) {
     // Token-driven semantic tints (.bg-*-soft / .text-* / .border-*-soft helpers
     // in yunui.css) so Alert matches Badge and the status dots across all themes.
+    // Calm tint: a 6% wash of the signal colour on the page surface, body text in the page ink, and the
+    // signal colour only on the icon and the title. (The 10% wash with coloured body text read as a poster.)
     const styles = {
-        info: "bg-info-soft text-info border-info-soft",
-        success: "bg-success-soft text-success border-success-soft",
-        warning: "bg-warning-soft text-warning border-warning-soft",
-        error: "bg-error-soft text-error border-error-soft",
-        accent: "bg-accent-soft text-accent border-accent-soft",
+        info: "bg-[color-mix(in_srgb,var(--info)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--info)_22%,var(--border-default,var(--border)))]",
+        success: "bg-[color-mix(in_srgb,var(--success)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--success)_22%,var(--border-default,var(--border)))]",
+        warning: "bg-[color-mix(in_srgb,var(--warning)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--warning)_22%,var(--border-default,var(--border)))]",
+        error: "bg-[color-mix(in_srgb,var(--error)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--error)_22%,var(--border-default,var(--border)))]",
+        accent: "bg-accent-soft border-accent-soft",
         // Quiet notice: the surface and text of the page, for states that are information, not a signal.
-        neutral: "bg-muted text-foreground border-border",
+        neutral: "bg-muted border-border",
+    };
+    const signal = {
+        info: "text-info",
+        success: "text-success",
+        warning: "text-warning",
+        error: "text-error",
+        accent: "text-accent",
+        neutral: "text-foreground",
     };
     const defaultIcon = {
         info: <Info className="h-4 w-4" />,
@@ -699,16 +709,16 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
     return (
         <div
             role={role}
-            className={cn("flex gap-3 rounded-xl border border-border p-3 text-sm", styles[variant], className)}
+            className={cn("flex gap-3 rounded-xl border p-3 text-sm text-foreground", styles[variant], className)}
             {...props}
         >
             {resolvedIcon && (
-                <span aria-hidden="true" className="mt-0.5 shrink-0">
+                <span aria-hidden="true" className={cn("mt-0.5 shrink-0", signal[variant])}>
                     {resolvedIcon}
                 </span>
             )}
             <div className="min-w-0 flex-1">
-                {title && <p className="font-medium">{title}</p>}
+                {title && <p className={cn("font-medium", signal[variant])}>{title}</p>}
                 {children && <div className={cn(title && "mt-0.5", "opacity-90")}>{children}</div>}
             </div>
         </div>
@@ -945,7 +955,7 @@ export const DialogOverlay = React.forwardRef<
     <DialogPrimitive.Overlay
         ref={ref}
         className={cn(
-            "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm",
+            "fixed inset-0 z-50 bg-black/40",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             className
@@ -1770,7 +1780,7 @@ export const DropdownMenuSubContent = React.forwardRef<
     <DropdownMenuPrimitive.SubContent
         ref={ref}
         className={cn(
-            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
             className
         )}
         {...props}

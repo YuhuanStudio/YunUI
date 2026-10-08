@@ -1,10 +1,10 @@
 "use client";
-import { capabilityIconColor } from './chunk-73EC4KMX.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-73EC4KMX.js';
-import { TextShimmer } from './chunk-Y37TPW32.js';
+import { capabilityIconColor } from './chunk-6RWGSSNS.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-6RWGSSNS.js';
+import { TextShimmer } from './chunk-S4YYCHWI.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-BJMWYKGI.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-RTF5RILT.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { memo, useState, useId, useRef, useCallback, useEffect, useMemo, useLayoutEffect } from 'react';
@@ -2825,7 +2825,7 @@ function LanguageSwitcher({
           "aria-label": label,
           "aria-busy": pending || void 0,
           style: { ...align === "left" ? { marginLeft: shift } : { marginRight: -shift }, maxHeight },
-          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover/95 backdrop-blur-2xl text-popover-foreground shadow-lg shadow-black/5 animate-in fade-in-0 zoom-in-95 duration-200`,
+          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 animate-in fade-in-0 zoom-in-95 duration-200`,
           children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: locales.map((lang) => /* @__PURE__ */ jsx(
             "button",
             {
@@ -2947,7 +2947,7 @@ function AccountMenu({
         ref: menuRef,
         role: "menu",
         style: { marginRight: -shift, maxHeight },
-        className: `absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover/95 p-1.5 shadow-lg shadow-black/5 backdrop-blur-2xl`,
+        className: `absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5`,
         children: [
           /* @__PURE__ */ jsxs("div", { className: "border-b border-border px-3 py-2.5", children: [
             /* @__PURE__ */ jsx("p", { className: "truncate text-sm font-medium", children: name }),
