@@ -2,7 +2,7 @@
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React7 from 'react';
-import { forwardRef, useState, useEffect, useRef, useCallback, useReducer, useId, useLayoutEffect } from 'react';
+import { forwardRef, useRef, useCallback, useEffect, useState, useReducer, useId, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Check, ChevronDown, ChevronUp, ChevronsUpDown, ChevronLeft, ChevronRight, Loader2, AlertCircle, EyeOff, Eye, Plus, Search, X, CheckCircle2, CheckCircle, Info, RefreshCw, Trash2, AlertTriangle } from 'lucide-react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -423,6 +423,55 @@ function RegenerateConfirmModal({
     }
   );
 }
+var SCROLL_FADE_DEPTH = 22;
+function hasMoreBelow(metrics, tolerance = 1) {
+  return metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight > tolerance;
+}
+var ScrollFade = forwardRef(function ScrollFade2({ depth = SCROLL_FADE_DEPTH, className, style, onScroll, children, ...rest }, forwarded) {
+  const innerRef = useRef(null);
+  const update = useCallback(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    el.dataset.more = hasMoreBelow(el) ? "true" : "false";
+  }, []);
+  const setRef = useCallback(
+    (node) => {
+      innerRef.current = node;
+      if (typeof forwarded === "function") forwarded(node);
+      else if (forwarded) forwarded.current = node;
+    },
+    [forwarded]
+  );
+  useEffect(() => {
+    update();
+    const el = innerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    const mutations = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
+    mutations?.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      mutations?.disconnect();
+    };
+  }, [update]);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref: setRef,
+      "data-yunui": "scroll-fade",
+      "data-more": "false",
+      className: cn("scroll-fade overflow-y-auto", className),
+      style: { "--scroll-fade-depth": `${depth}px`, ...style },
+      onScroll: (event) => {
+        update();
+        onScroll?.(event);
+      },
+      ...rest,
+      children
+    }
+  );
+});
 function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false }) {
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef(null);
@@ -490,7 +539,7 @@ function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false 
                 }
               )
             ] }),
-            /* @__PURE__ */ jsx("div", { className: "flex-1 overflow-y-auto px-5 py-4", children })
+            /* @__PURE__ */ jsx(ScrollFade, { className: "flex-1 px-5 py-4", children })
           ]
         }
       )
@@ -2729,6 +2778,6 @@ function Modal({
   return createPortal(modalContent, document.body);
 }
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-IXOKD2BJ.js.map
-//# sourceMappingURL=chunk-IXOKD2BJ.js.map
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
+//# sourceMappingURL=chunk-UKTPY665.js.map
+//# sourceMappingURL=chunk-UKTPY665.js.map
