@@ -48,6 +48,7 @@ describe("BarChart", () => {
       expect(scroller).toBeTruthy();
       // No column keeps the 56px minimum, so nothing can force a horizontal scroll.
       expect(scroller.innerHTML).not.toContain("min-w-14");
+      expect(scroller.className).toContain("overflow-x-hidden");
       const hidden = scroller.querySelectorAll("span.invisible").length;
       expect(hidden).toBeGreaterThan(0);
       // Every bar stays addressable by name.
