@@ -10,6 +10,14 @@ const twoSeries: TimeSeriesDefinition[] = [
 afterEach(() => vi.unstubAllGlobals());
 
 describe("TimeSeriesChart", () => {
+  it("drops the always-on readout row when showReadout is false", () => {
+    const data: TimeSeriesPoint[] = [0, 1, 2].map((x) => ({ x, values: { decode: x, prefill: x } }));
+    const { rerender } = render(<TimeSeriesChart data={data} series={twoSeries} ariaLabel="Rates" />);
+    expect(document.querySelector('[data-yunui="time-series-readout"]')).not.toBeNull();
+    rerender(<TimeSeriesChart data={data} series={twoSeries} ariaLabel="Rates" showReadout={false} />);
+    expect(document.querySelector('[data-yunui="time-series-readout"]')).toBeNull();
+  });
+
   it("sorts numeric x values, lets the last duplicate win, and keeps null/maxGap samples disconnected", () => {
     const data: TimeSeriesPoint[] = [
       { x: 6, values: { decode: 61, prefill: 33 } },

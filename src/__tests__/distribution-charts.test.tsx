@@ -38,6 +38,26 @@ describe("BarChart", () => {
     expect(onSelect).toHaveBeenCalledTimes(2);
   });
 
+  it("shrinks to a narrow container instead of scrolling sideways, printing every n-th label", () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 342 });
+    try {
+      const many: ChartDatum[] = Array.from({ length: 14 }, (_, i) => ({ id: String(i), label: `d${i}`, value: i + 1 }));
+      const { container } = render(<BarChart data={many} ariaLabel="Narrow" />);
+      const scroller = container.querySelector("[data-fit]") as HTMLElement;
+      expect(scroller).toBeTruthy();
+      // No column keeps the 56px minimum, so nothing can force a horizontal scroll.
+      expect(scroller.innerHTML).not.toContain("min-w-14");
+      const hidden = scroller.querySelectorAll("span.invisible").length;
+      expect(hidden).toBeGreaterThan(0);
+      // Every bar stays addressable by name.
+      expect(screen.getAllByRole("img").filter((e) => /^d\d+:/.test(e.getAttribute("aria-label") ?? ""))).toHaveLength(14);
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+    }
+  });
+
   it("renders a host-replaceable empty state", () => {
     render(<BarChart data={[]} ariaLabel="Distribution" emptyLabel="Nothing measured" />);
     expect(screen.getByRole("img", { name: "Distribution" }).textContent).toBe("Nothing measured");

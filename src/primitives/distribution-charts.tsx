@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 /** Semantic roles used by the distribution charts. */
@@ -76,7 +76,16 @@ const monoColor = (index: number) =>
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);
 
-/** A vertical, horizontally scrollable comparison of nonnegative values. */
+/** Width a bar column needs to carry its own value and label text. */
+const BAR_SLOT_PX = 56;
+/** Chart chrome beside the bars (axis gutter and padding). */
+const BAR_GUTTER_PX = 56;
+
+/**
+ * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
+ * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
+ * every bar keeps its aria-label and title.
+ */
 export function BarChart({
   data,
   ariaLabel,
@@ -91,6 +100,21 @@ export function BarChart({
     typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null,
   );
   const max = Math.max(0, ...values.filter((value): value is number => value !== null));
+  const scroller = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length === 0]);
+  // Unmeasured (first paint, jsdom) keeps the roomy layout.
+  const room = width > 0 ? Math.max(1, width - BAR_GUTTER_PX) : Number.POSITIVE_INFINITY;
+  const fits = data.length * BAR_SLOT_PX <= room;
+  const every = fits ? 1 : Math.max(1, Math.ceil((data.length * BAR_SLOT_PX) / room));
 
   if (data.length === 0) {
     return <div role="img" aria-label={ariaLabel} className={cn("flex items-center justify-center text-sm text-muted-foreground", className)} style={{ height }}>{emptyLabel}</div>;
@@ -98,11 +122,11 @@ export function BarChart({
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      <div className="relative min-w-0 overflow-x-auto border-b border-border/60 pb-2" style={{ height }}>
+      <div ref={scroller} data-fit={fits ? undefined : "true"} className="relative min-w-0 overflow-x-auto border-b border-border/60 pb-2" style={{ height }}>
         <span aria-hidden="true" className="absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground">{valueText(max, formatValue)}</span>
         <span aria-hidden="true" className="absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground">0</span>
         <span aria-hidden="true" className="absolute bottom-8 left-7 top-8 border-l border-border/60" />
-        <div className="flex h-full min-w-0 items-end gap-3 px-2 pl-10 pt-5">
+        <div className={cn("flex h-full min-w-0 items-end px-2 pl-10 pt-5", fits ? "gap-3" : "gap-1")}>
         {data.map((datum, index) => {
           const value = values[index];
           const unavailable = value === null;
@@ -111,8 +135,8 @@ export function BarChart({
           const text = unavailable ? unavailableLabel : valueText(value, formatValue);
           const label = `${datum.label}: ${text}`;
           return (
-            <div key={`${datum.id}:${index}`} className="group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2">
-              <span className="max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground">{text}</span>
+            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end gap-2", fits ? "min-w-14" : "min-w-0")}>
+              <span className={cn("max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", index % every !== 0 && "invisible")}>{text}</span>
               <div className="flex h-full w-full min-h-0 items-end justify-center">
                 <div
                   role={onSelect ? "button" : "img"}
@@ -140,7 +164,7 @@ export function BarChart({
                   title={label}
                 />
               </div>
-              <span className="max-w-28 truncate text-center text-xs text-foreground">{datum.label}</span>
+              <span className={cn("max-w-28 truncate text-center text-xs text-foreground", index % every !== 0 && "invisible")}>{datum.label}</span>
             </div>
           );
         })}
