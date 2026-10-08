@@ -1,5 +1,5 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-BJMWYKGI.js';
+import { useAnchoredPosition, useDismissOnOutside, Spinner, ScrollFade } from './chunk-BJMWYKGI.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
@@ -2232,6 +2232,7 @@ function Toaster({
     {
       ...props,
       position,
+      style: { "--normal-bg": "var(--bg-card)", "--normal-text": "var(--text-primary)", "--normal-border": "var(--border-default, var(--border))", ...props.style },
       visibleToasts,
       expand,
       toastOptions: {
@@ -2523,13 +2524,13 @@ function CommandPalette({
                 )
               ] }),
               /* @__PURE__ */ jsx(
-                "div",
+                ScrollFade,
                 {
                   ref: listRef,
                   id: listId,
                   role: "listbox",
                   "aria-label": labels?.title ?? "Search",
-                  className: "max-h-[55vh] overflow-y-auto p-1.5",
+                  className: "max-h-[55vh] p-1.5",
                   tabIndex: -1,
                   children: loading && items.length === 0 ? /* @__PURE__ */ jsx("div", { className: "p-8 text-center text-sm text-muted-foreground", children: "\u2026" }) : items.length === 0 ? /* @__PURE__ */ jsx("div", { className: "p-6 text-center text-sm text-muted-foreground", children: query ? empty : initial }) : grouped.map((section, s) => /* @__PURE__ */ jsxs("div", { children: [
                     section.group && /* @__PURE__ */ jsx("div", { className: "px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase", children: section.group }),
@@ -2605,5 +2606,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-YC7W2T5N.js.map
-//# sourceMappingURL=chunk-YC7W2T5N.js.map
+//# sourceMappingURL=chunk-EJEFDJTF.js.map
+//# sourceMappingURL=chunk-EJEFDJTF.js.map
