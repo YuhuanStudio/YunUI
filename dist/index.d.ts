@@ -753,7 +753,14 @@ declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive
 /** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
 declare const Tabs: React$1.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Horizontal container holding the TabsTriggers. */
-declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /**
+     * Draw a raised indicator behind the active trigger that slides to the next one (0.15 s
+     * ease-out, none on first paint, instant under reduced motion). The active trigger then
+     * needs no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.
+     */
+    indicator?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
 /** Clickable tab that activates its matching TabsContent. */
 declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 /** Panel shown when its matching TabsTrigger is active. */
