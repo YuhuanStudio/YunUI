@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-R7FMPV4K.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-6RWGSSNS.js';
-export { Footer, Navbar } from './chunk-6RWGSSNS.js';
-import './chunk-S4YYCHWI.js';
-import { ImageLightbox } from './chunk-7MKR3D62.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-LS36QA6V.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-MQE26M2F.js';
+export { Footer, Navbar } from './chunk-MQE26M2F.js';
+import './chunk-KIQMW4SW.js';
+import { ImageLightbox } from './chunk-WMVNC7WW.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-RTF5RILT.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useBodyScrollLock, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-W7MSAMS5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -3062,6 +3062,18 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
     wasOpen.current = open;
   }, [open, anchorRef]);
   useEscapeKey(onClose, open);
+  useBodyScrollLock(open && !!place?.phone);
+  useEffect(() => {
+    if (!open || !place?.phone) return;
+    const onMove = (event) => {
+      if (!event.cancelable) return;
+      const target = event.target;
+      const inScroller = !!target && !!panelRef.current?.querySelector("[data-yunui=scroll-fade]")?.contains(target);
+      if (dragRef.current || !inScroller) event.preventDefault();
+    };
+    document.addEventListener("touchmove", onMove, { passive: false, capture: true });
+    return () => document.removeEventListener("touchmove", onMove, true);
+  }, [open, place?.phone]);
   useFocusTrap(panelRef, open && mounted && present && place !== null);
   useEffect(() => {
     if (!open) return;
@@ -3116,7 +3128,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
           "aria-hidden": true,
           "data-yunui": "status-island-scrim",
           className: cn(
-            "fixed inset-0 bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+            "fixed inset-0 touch-none bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
             visible ? "opacity-100" : "opacity-0"
           ),
           style: { zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }
@@ -3137,7 +3149,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
           onPointerMove: move,
           onPointerUp: up,
           onPointerCancel: up,
-          className: "fixed outline-none",
+          className: "fixed touch-pan-y overscroll-contain outline-none",
           style,
           children: /* @__PURE__ */ jsxs(
             "div",

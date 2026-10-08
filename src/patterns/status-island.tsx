@@ -16,7 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useEscapeKey, useFocusTrap } from "../lib/hooks";
+import { useBodyScrollLock, useEscapeKey, useFocusTrap } from "../lib/hooks";
 import { ScrollFade } from "../primitives/scroll-fade";
 
 // =====================================================
@@ -122,6 +122,21 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     }, [open, anchorRef]);
 
     useEscapeKey(onClose, open);
+    // On a phone the card floats over a page that must not move: lock the body (iOS-safe) and stop every
+    // touch that does not belong to the card's own scroll from reaching the page (pull-to-refresh, bounce).
+    useBodyScrollLock(open && !!place?.phone);
+    useEffect(() => {
+        if (!open || !place?.phone) return;
+        const onMove = (event: TouchEvent) => {
+            if (!event.cancelable) return;
+            const target = event.target as Node | null;
+            const inScroller = !!target && !!panelRef.current?.querySelector("[data-yunui=scroll-fade]")?.contains(target);
+            // A drag of the grip or header, or any touch outside the card's scroll area, never scrolls the page.
+            if (dragRef.current || !inScroller) event.preventDefault();
+        };
+        document.addEventListener("touchmove", onMove, { passive: false, capture: true });
+        return () => document.removeEventListener("touchmove", onMove, true);
+    }, [open, place?.phone]);
     useFocusTrap(panelRef, open && mounted && present && place !== null);
 
     useEffect(() => {
@@ -182,7 +197,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
                 aria-hidden
                 data-yunui="status-island-scrim"
                 className={cn(
-                    "fixed inset-0 bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+                    "fixed inset-0 touch-none bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
                     visible ? "opacity-100" : "opacity-0"
                 )}
                 style={{ zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }}
@@ -201,7 +216,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
-            className="fixed outline-none"
+            className="fixed touch-pan-y overscroll-contain outline-none"
             style={style}
         >
             <div
