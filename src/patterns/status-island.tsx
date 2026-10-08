@@ -245,7 +245,7 @@ export function StatusIslandHeader({ indicator, title, tag, subtitle, action, cl
             {indicator != null && <span className="inline-flex shrink-0 items-center">{indicator}</span>}
             <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-baseline gap-2">
-                    <span className="truncate text-sm font-semibold text-foreground">{title}</span>
+                    <span className="truncate text-base font-semibold text-foreground">{title}</span>
                     {tag != null && <span className="shrink-0 text-xs text-muted-foreground">{tag}</span>}
                 </div>
                 {subtitle != null && <div className="truncate text-xs tabular-nums text-muted-foreground">{subtitle}</div>}

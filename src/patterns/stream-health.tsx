@@ -48,7 +48,7 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
         <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className)}>
             <header className="mb-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <h3 className="m-0 text-sm font-semibold">{title}</h3>
+                    <h3 className="m-0 text-base font-semibold">{title}</h3>
                     <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: DOT[state] }} />
                         {stateLabel}
