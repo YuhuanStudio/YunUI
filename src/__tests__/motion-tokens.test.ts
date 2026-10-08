@@ -20,3 +20,11 @@ describe("motion tokens (YunDesign timings)", () => {
         expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.yunui-fade-in/);
     });
 });
+
+describe("touch targets", () => {
+    it("grow the hit area on phones with an invisible ::after, vertically, without moving anything", () => {
+        expect(css).toMatch(/@media \(pointer: coarse\), \(max-width: 639px\)/);
+        expect(css).toMatch(/\)::after \{\s*content: "";\s*position: absolute;\s*inset: -8px 0;/);
+        expect(css).toMatch(/inset: -14px -6px;/);
+    });
+});
