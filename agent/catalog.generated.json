@@ -25658,6 +25658,592 @@
     },
     {
       "entry": "./patterns",
+      "name": "StatusIsland",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIsland } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/status-island.mdx",
+          "route": "/docs/patterns/status-island"
+        }
+      },
+      "signature": "({ open, onClose, anchorRef, label, width, children, className }: StatusIslandProps): ReactPortal | null",
+      "props": "StatusIslandProps",
+      "propsFields": [
+        {
+          "name": "anchorRef",
+          "required": true,
+          "type": "RefObject<HTMLElement | null>",
+          "description": "The trigger the card grows from. Focus returns to it on close; a press on it is not \"outside\".",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the card.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "onClose",
+          "required": true,
+          "type": "() => void",
+          "description": "Esc, an outside press, a swipe down, or a nav row asked to close.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Card width on wider screens, in px. Default 360.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandCard",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIslandCard } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A grouped card: an elevated rounded surface, the unit of the island's layout.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ title, note, children, className, ...rest }: StatusIslandCardProps): JSX.Element",
+      "props": "StatusIslandCardProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Right-aligned note on the title line (source and age).",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Small section title above the content.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandCardProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusIslandCardProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Right-aligned note on the title line (source and age).",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Small section title above the content.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandHeader",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIslandHeader } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "The island's top row: state dot, name, tag, one line of detail and at most one action.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ indicator, title, tag, subtitle, action, className }: StatusIslandHeaderProps): JSX.Element",
+      "props": "StatusIslandHeaderProps",
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One action at the right edge.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "indicator",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Leading status dot (already toned by the host).",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "subtitle",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Second line: version · uptime.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "tag",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Plain-text tag beside the title (\"VLM\").",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandHeaderProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusIslandHeaderProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One action at the right edge.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "indicator",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Leading status dot (already toned by the host).",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "subtitle",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Second line: version · uptime.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "tag",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Plain-text tag beside the title (\"VLM\").",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandMetric",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIslandMetric } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "One label/value line inside a card, tabular digits so a changing reading never moves its neighbours.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ label, value, unit, title, className }: StatusIslandMetricProps): JSX.Element",
+      "props": "StatusIslandMetricProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Tooltip, e.g. the reason a reading is unknown.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit right after the number, smaller and muted, on the same baseline.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The reading; pass an em dash (with `title`) when unknown.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandMetricProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusIslandMetricProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Tooltip, e.g. the reason a reading is unknown.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Unit right after the number, smaller and muted, on the same baseline.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The reading; pass an em dash (with `title`) when unknown.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandNavRow",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StatusIslandNavRow } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "A card-shaped row with a chevron (YunAudio's \"Devices >\" row). A link when `href` is set.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ label, detail, href, onClick, className }: StatusIslandNavRowProps): JSX.Element",
+      "props": "StatusIslandNavRowProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Muted detail beside the label (\"2 running\").",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandNavRowProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusIslandNavRowProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Muted detail beside the label (\"2 running\").",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StatusIslandProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/status-island.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StatusIslandProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "anchorRef",
+          "required": true,
+          "type": "RefObject<HTMLElement | null>",
+          "description": "The trigger the card grows from. Focus returns to it on close; a press on it is not \"outside\".",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the card.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "onClose",
+          "required": true,
+          "type": "() => void",
+          "description": "Esc, an outside press, a swipe down, or a nav row asked to close.",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/patterns/status-island.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Card width on wider screens, in px. Default 360.",
+          "source": "src/patterns/status-island.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "StatusPill",
       "kind": "component",
       "typeOnly": false,

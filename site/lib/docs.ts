@@ -1154,6 +1154,16 @@ export const docs: DocEntry[] = [
     "status pill chip capsule band live readings tone dot",
   ),
   pat(
+    "status-island",
+    { en: "Status Island", "zh-CN": "状态岛", "zh-TW": "狀態島" },
+    {
+      en: "A floating card that opens in place from a status pill: grouped cards, a clear header and chevron rows, content-sized, never a full-height sheet.",
+      "zh-CN": "从状态胶囊原位展开的浮动卡片：分组卡片、清晰的标题行与带箭头的导航行，高度随内容，绝不是整页高的抽屉。",
+      "zh-TW": "從狀態膠囊原位展開的浮動卡片：分組卡片、清晰的標題列與帶箭頭的導覽列，高度隨內容，絕不是整頁高的抽屜。",
+    },
+    "status island floating panel popover pill expand dynamic island menu bar anchored",
+  ),
+  pat(
     "disclosure-card",
     { en: "Disclosure Card", "zh-CN": "折叠卡片", "zh-TW": "摺疊卡片" },
     {
@@ -1945,6 +1955,7 @@ export const groups: DocGroup[] = [
       "patterns/session-item",
       "patterns/metric-bar",
       "patterns/status-pill",
+      "patterns/status-island",
       "patterns/disclosure-card",
       "patterns/detail-row",
       "patterns/workspace-layout",

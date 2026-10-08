@@ -1,5 +1,5 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes, CSSProperties, ButtonHTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
 import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
 
@@ -1291,6 +1291,68 @@ interface StatusPillBarProps {
  */
 declare function StatusPillBar({ ariaLabel, live, children, className }: StatusPillBarProps): React$1.JSX.Element | null;
 
+interface StatusIslandProps {
+    open: boolean;
+    /** Esc, an outside press, a swipe down, or a nav row asked to close. */
+    onClose: () => void;
+    /** The trigger the card grows from. Focus returns to it on close; a press on it is not "outside". */
+    anchorRef: RefObject<HTMLElement | null>;
+    /** Accessible name of the card. */
+    label: string;
+    /** Card width on wider screens, in px. Default 360. */
+    width?: number;
+    children?: ReactNode;
+    className?: string;
+}
+declare function StatusIsland({ open, onClose, anchorRef, label, width, children, className }: StatusIslandProps): React$1.ReactPortal | null;
+interface StatusIslandHeaderProps {
+    /** Leading status dot (already toned by the host). */
+    indicator?: ReactNode;
+    title: ReactNode;
+    /** Plain-text tag beside the title ("VLM"). */
+    tag?: ReactNode;
+    /** Second line: version · uptime. */
+    subtitle?: ReactNode;
+    /** One action at the right edge. */
+    action?: ReactNode;
+    className?: string;
+}
+/** The island's top row: state dot, name, tag, one line of detail and at most one action. */
+declare function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }: StatusIslandHeaderProps): React$1.JSX.Element;
+interface StatusIslandCardProps {
+    /** Small section title above the content. */
+    title?: ReactNode;
+    /** Right-aligned note on the title line (source and age). */
+    note?: ReactNode;
+    children?: ReactNode;
+    className?: string;
+    "data-testid"?: string;
+}
+/** A grouped card: an elevated rounded surface, the unit of the island's layout. */
+declare function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps): React$1.JSX.Element;
+interface StatusIslandMetricProps {
+    label: ReactNode;
+    /** The reading; pass an em dash (with `title`) when unknown. */
+    value: ReactNode;
+    /** Unit right after the number, smaller and muted, on the same baseline. */
+    unit?: ReactNode;
+    /** Tooltip, e.g. the reason a reading is unknown. */
+    title?: string;
+    className?: string;
+}
+/** One label/value line inside a card, tabular digits so a changing reading never moves its neighbours. */
+declare function StatusIslandMetric({ label, value, unit, title, className }: StatusIslandMetricProps): React$1.JSX.Element;
+interface StatusIslandNavRowProps {
+    label: ReactNode;
+    /** Muted detail beside the label ("2 running"). */
+    detail?: ReactNode;
+    href?: string;
+    onClick?: () => void;
+    className?: string;
+}
+/** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
+declare function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps): React$1.JSX.Element;
+
 interface DisclosureCardProps {
     /** Header label. */
     title: ReactNode;
@@ -1496,4 +1558,4 @@ interface TraceTimelineProps {
  */
 declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };
