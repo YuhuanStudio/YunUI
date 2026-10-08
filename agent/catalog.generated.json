@@ -9052,7 +9052,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(locked?: boolean): void"
+      "signature": "(locked?: boolean, options?: { pin?: boolean; }): void"
     },
     {
       "entry": ".",

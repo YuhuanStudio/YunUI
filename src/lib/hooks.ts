@@ -88,10 +88,10 @@ const isTouchDevice = () => typeof window !== "undefined" && typeof window.match
  * scroll offset) and the root stops overscroll; the offset is restored on unlock. Desktop keeps the plain
  * overflow lock (a fixed body would shift the layout by the scrollbar width).
  */
-function applyLock() {
+function applyLock(pin: boolean) {
     originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    if (!isTouchDevice()) return;
+    if (!pin && !isTouchDevice()) return;
     touchLock = {
         scrollY: window.scrollY,
         position: document.body.style.position,
@@ -118,7 +118,8 @@ function releaseLock() {
     window.scrollTo(0, saved.scrollY);
 }
 
-export function useBodyScrollLock(locked: boolean = true): void {
+export function useBodyScrollLock(locked: boolean = true, options: { pin?: boolean } = {}): void {
+    const pin = options.pin ?? false;
     // Use ref to track if this specific instance has contributed to the lock
     const hasLockedRef = useRef(false);
 
@@ -138,7 +139,7 @@ export function useBodyScrollLock(locked: boolean = true): void {
         // Only increment if this instance hasn't already locked
         if (!hasLockedRef.current) {
             // Store original overflow only on first lock
-            if (scrollLockCount === 0) applyLock();
+            if (scrollLockCount === 0) applyLock(pin);
             scrollLockCount++;
             hasLockedRef.current = true;
         }
