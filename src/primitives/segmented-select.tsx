@@ -37,6 +37,14 @@ interface SegmentedSelectProps<T = string> {
      * control reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`.
      */
     fill?: boolean;
+    /**
+     * `"tray"` draws the options as ONE recessed track with a raised selected segment, instead of a
+     * row of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not
+     * apply: the tray is a single row, and `fill` only stretches it to its container. Reads the
+     * `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them.
+     * @defaultValue "pills"
+     */
+    variant?: "pills" | "tray";
 }
 
 const GAP = 4;
@@ -52,6 +60,7 @@ export function SegmentedSelect<T = string>({
     disabled = false,
     wrap = false,
     fill = false,
+    variant = "pills",
 }: SegmentedSelectProps<T>) {
     const balance = wrap || fill;
     const containerRef = useRef<HTMLDivElement>(null);
@@ -85,6 +94,46 @@ export function SegmentedSelect<T = string>({
         return () => observer.disconnect();
         // `signature` re-measures when options change; widths come from the DOM.
     }, [balance, signature]);
+
+    if (variant === "tray") {
+        return (
+            <div
+                data-yunui="segmented-select"
+                data-variant="tray"
+                className={cn(
+                    "gap-0.5 rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5",
+                    fill ? "flex w-full" : "inline-flex max-w-full",
+                    className
+                )}
+            >
+                {options.map((opt) => {
+                    const Icon = opt.icon;
+                    const selected = value === opt.value;
+                    return (
+                        <button
+                            key={String(opt.value)}
+                            type="button"
+                            onClick={() => !disabled && onChange(opt.value)}
+                            disabled={disabled}
+                            aria-pressed={selected}
+                            title={opt.desc}
+                            className={cn(
+                                "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                selected
+                                    ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))"
+                                    : "text-muted-foreground hover:text-foreground",
+                                fill && "min-w-0 flex-1",
+                                disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+                            )}
+                        >
+                            {Icon && <Icon size={13} />}
+                            {opt.label}
+                        </button>
+                    );
+                })}
+            </div>
+        );
+    }
 
     const renderOption = (opt: SegmentedOption<T>, shared?: boolean): ReactNode => {
         const Icon = opt.icon;

@@ -320,7 +320,8 @@ function SegmentedSelect({
   className,
   disabled = false,
   wrap = false,
-  fill = false
+  fill = false,
+  variant = "pills"
 }) {
   const balance = wrap || fill;
   const containerRef = useRef(null);
@@ -351,6 +352,45 @@ function SegmentedSelect({
     observer.observe(container);
     return () => observer.disconnect();
   }, [balance, signature]);
+  if (variant === "tray") {
+    return /* @__PURE__ */ jsx(
+      "div",
+      {
+        "data-yunui": "segmented-select",
+        "data-variant": "tray",
+        className: cn(
+          "gap-0.5 rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5",
+          fill ? "flex w-full" : "inline-flex max-w-full",
+          className
+        ),
+        children: options.map((opt) => {
+          const Icon = opt.icon;
+          const selected = value === opt.value;
+          return /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => !disabled && onChange(opt.value),
+              disabled,
+              "aria-pressed": selected,
+              title: opt.desc,
+              className: cn(
+                "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                selected ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-muted-foreground hover:text-foreground",
+                fill && "min-w-0 flex-1",
+                disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+              ),
+              children: [
+                Icon && /* @__PURE__ */ jsx(Icon, { size: 13 }),
+                opt.label
+              ]
+            },
+            String(opt.value)
+          );
+        })
+      }
+    );
+  }
   const renderOption = (opt, shared) => {
     const Icon = opt.icon;
     return /* @__PURE__ */ jsxs(
@@ -2524,5 +2564,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-H2DSZUPG.js.map
-//# sourceMappingURL=chunk-H2DSZUPG.js.map
+//# sourceMappingURL=chunk-POSVASSE.js.map
+//# sourceMappingURL=chunk-POSVASSE.js.map
