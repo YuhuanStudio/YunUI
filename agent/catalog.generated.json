@@ -699,7 +699,7 @@
       "source": "src/primitives/distribution-charts.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { BarChart } from \"@yuhuanowo/yunui\";",
-      "description": "A vertical, horizontally scrollable comparison of nonnegative values.",
+      "description": "A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they\nshrink to the container (no sideways scroll) and only every n-th bar prints its value and label;\nevery bar keeps its aria-label and title.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -7965,7 +7965,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): JSX.Element",
+      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, showReadout, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): JSX.Element",
       "props": "TimeSeriesChartProps",
       "propsFields": [
         {
@@ -8106,6 +8106,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "showReadout",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {
@@ -8271,6 +8278,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "showReadout",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off.",
           "source": "src/primitives/time-series-chart.tsx"
         },
         {

@@ -1467,6 +1467,8 @@ interface TimeSeriesChartProps {
     maxGap?: number;
     /** Controlled selection; without `onActiveXChange`, a supplied value is read-only. */
     activeX?: number | null;
+    /** Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off. */
+    showReadout?: boolean;
     onActiveXChange?: (value: number | null) => void;
     showLegend?: boolean;
     /**
@@ -1487,7 +1489,7 @@ interface TimeSeriesChartProps {
     className?: string;
 }
 /** Responsive, dependency-free multi-series time chart for arbitrary numeric x data. */
-declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): React$1.JSX.Element;
+declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, showReadout, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): React$1.JSX.Element;
 
 /** Semantic roles used by the distribution charts. */
 type ChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
@@ -1532,7 +1534,11 @@ interface HeatmapProps {
     onSelect?: (rowIndex: number, columnIndex: number) => void;
     className?: string;
 }
-/** A vertical, horizontally scrollable comparison of nonnegative values. */
+/**
+ * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
+ * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
+ * every bar keeps its aria-label and title.
+ */
 declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
 declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;

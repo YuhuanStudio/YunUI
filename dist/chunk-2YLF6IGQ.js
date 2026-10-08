@@ -1650,6 +1650,7 @@ function TimeSeriesChart({
   formatY = formatDefault,
   maxGap,
   activeX,
+  showReadout = true,
   onActiveXChange,
   showLegend = true,
   idle: idleProp = false,
@@ -1918,7 +1919,7 @@ function TimeSeriesChart({
         ]
       }
     ),
-    readoutPoint ? /* @__PURE__ */ jsxs("div", { className: "mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print", "aria-live": "off", "data-yunui": "time-series-readout", children: [
+    showReadout && readoutPoint ? /* @__PURE__ */ jsxs("div", { className: "mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print", "aria-live": "off", "data-yunui": "time-series-readout", children: [
       /* @__PURE__ */ jsx("span", { className: "font-mono text-muted-foreground", children: xFormatter(readoutPoint.x) }),
       definitions.map((definition) => {
         const value = validValue(readoutPoint.values[definition.key]);
@@ -1955,6 +1956,8 @@ var TONE_TEXT = {
 };
 var monoColor = (index) => `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
 var valueText = (value, formatValue) => formatValue ? formatValue(value) : String(value);
+var BAR_SLOT_PX = 56;
+var BAR_GUTTER_PX = 56;
 function BarChart({
   data,
   ariaLabel,
@@ -1969,22 +1972,36 @@ function BarChart({
     (datum) => typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null
   );
   const max = Math.max(0, ...values.filter((value) => value !== null));
+  const scroller = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length === 0]);
+  const room = width > 0 ? Math.max(1, width - BAR_GUTTER_PX) : Number.POSITIVE_INFINITY;
+  const fits = data.length * BAR_SLOT_PX <= room;
+  const every = fits ? 1 : Math.max(1, Math.ceil(data.length * BAR_SLOT_PX / room));
   if (data.length === 0) {
     return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("flex items-center justify-center text-sm text-muted-foreground", className), style: { height }, children: emptyLabel });
   }
-  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsxs("div", { className: "relative min-w-0 overflow-x-auto border-b border-border/60 pb-2", style: { height }, children: [
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsxs("div", { ref: scroller, "data-fit": fits ? void 0 : "true", className: "relative min-w-0 overflow-x-auto border-b border-border/60 pb-2", style: { height }, children: [
     /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground", children: valueText(max, formatValue) }),
     /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground", children: "0" }),
     /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-7 top-8 border-l border-border/60" }),
-    /* @__PURE__ */ jsx("div", { className: "flex h-full min-w-0 items-end gap-3 px-2 pl-10 pt-5", children: data.map((datum, index) => {
+    /* @__PURE__ */ jsx("div", { className: cn("flex h-full min-w-0 items-end px-2 pl-10 pt-5", fits ? "gap-3" : "gap-1"), children: data.map((datum, index) => {
       const value = values[index];
       const unavailable = value === null;
       const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
       const color = datum.color ?? TONE_COLOR3[datum.tone ?? "accent"];
       const text = unavailable ? unavailableLabel : valueText(value, formatValue);
       const label = `${datum.label}: ${text}`;
-      return /* @__PURE__ */ jsxs("div", { className: "group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2", children: [
-        /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", children: text }),
+      return /* @__PURE__ */ jsxs("div", { className: cn("group flex h-full flex-1 flex-col items-center justify-end gap-2", fits ? "min-w-14" : "min-w-0"), children: [
+        /* @__PURE__ */ jsx("span", { className: cn("max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", index % every !== 0 && "invisible"), children: text }),
         /* @__PURE__ */ jsx("div", { className: "flex h-full w-full min-h-0 items-end justify-center", children: /* @__PURE__ */ jsx(
           "div",
           {
@@ -2013,7 +2030,7 @@ function BarChart({
             title: label
           }
         ) }),
-        /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs text-foreground", children: datum.label })
+        /* @__PURE__ */ jsx("span", { className: cn("max-w-28 truncate text-center text-xs text-foreground", index % every !== 0 && "invisible"), children: datum.label })
       ] }, `${datum.id}:${index}`);
     }) })
   ] }) });
@@ -2565,5 +2582,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-SH2CZQZK.js.map
-//# sourceMappingURL=chunk-SH2CZQZK.js.map
+//# sourceMappingURL=chunk-2YLF6IGQ.js.map
+//# sourceMappingURL=chunk-2YLF6IGQ.js.map
