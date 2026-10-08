@@ -3165,7 +3165,7 @@ function StatusIslandHeader({ indicator, title, tag, subtitle, action, className
     indicator != null && /* @__PURE__ */ jsx("span", { className: "inline-flex shrink-0 items-center", children: indicator }),
     /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-baseline gap-2", children: [
-        /* @__PURE__ */ jsx("span", { className: "truncate text-sm font-semibold text-foreground", children: title }),
+        /* @__PURE__ */ jsx("span", { className: "truncate text-base font-semibold text-foreground", children: title }),
         tag != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs text-muted-foreground", children: tag })
       ] }),
       subtitle != null && /* @__PURE__ */ jsx("div", { className: "truncate text-xs tabular-nums text-muted-foreground", children: subtitle })
@@ -3727,7 +3727,7 @@ function TokenConfidence({ tokens, labels, maxTokens = 4e3, className }) {
   const shown = tokens.slice(0, maxTokens);
   return /* @__PURE__ */ jsxs("section", { "data-yunui": "token-confidence", className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
     /* @__PURE__ */ jsxs("header", { className: "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1", children: [
-      /* @__PURE__ */ jsx("h3", { className: "m-0 text-sm font-semibold", children: labels.title }),
+      /* @__PURE__ */ jsx("h3", { className: "m-0 text-base font-semibold", children: labels.title }),
       /* @__PURE__ */ jsx("p", { className: "m-0 text-xs tabular-nums text-muted-foreground", children: labels.summary })
     ] }),
     /* @__PURE__ */ jsx("p", { className: "m-0 whitespace-pre-wrap break-words text-[13px] leading-7", "data-testid": "token-confidence-text", children: shown.map((t, i) => {
@@ -3797,7 +3797,7 @@ function StreamHealth({ title, state, stateLabel, rows, note, action, className 
   return /* @__PURE__ */ jsxs("section", { "data-yunui": "stream-health", "data-state": state, className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
     /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-center justify-between gap-3", children: [
       /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-        /* @__PURE__ */ jsx("h3", { className: "m-0 text-sm font-semibold", children: title }),
+        /* @__PURE__ */ jsx("h3", { className: "m-0 text-base font-semibold", children: title }),
         /* @__PURE__ */ jsxs("p", { className: "m-0 flex items-center gap-1.5 text-xs text-muted-foreground", children: [
           /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: DOT[state] } }),
           stateLabel
