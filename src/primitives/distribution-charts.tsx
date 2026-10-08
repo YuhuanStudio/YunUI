@@ -137,7 +137,7 @@ export function BarChart({
           return (
             <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end gap-2", fits ? "min-w-14" : "min-w-0")}>
               <span className={cn("max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", index % every !== 0 && "invisible")}>{text}</span>
-              <div className="flex h-full w-full min-h-0 items-end justify-center">
+              <div className="flex min-h-0 w-full flex-1 items-end justify-center">
                 <div
                   role={onSelect ? "button" : "img"}
                   aria-label={label}
