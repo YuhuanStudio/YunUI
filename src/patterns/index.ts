@@ -204,3 +204,23 @@ export {
   type TraceSpan,
   type TraceMarker,
 } from "./trace-timeline";
+
+// A reply shaded token by token by the probability the model gave each chosen token (logprobs).
+export {
+    TokenConfidence,
+    confidenceBand,
+    probability,
+    summarizeConfidence,
+    type TokenProb,
+    type TokenAlternative,
+    type ConfidenceBand,
+    type ConfidenceSummary,
+    type TokenConfidenceProps,
+    type TokenConfidenceLabels,
+} from "./token-confidence";
+
+// An input image beside what the model read from it; optional boxes link the two.
+export { MediaInspector, type MediaInspectorProps, type MediaBox } from "./media-inspector";
+
+// One live stream's state and the few numbers that say whether it is healthy.
+export { StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState } from "./stream-health";

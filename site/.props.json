@@ -11532,5 +11532,160 @@
       "defaultValue": null,
       "description": ""
     }
+  ],
+  "MediaInspector": [
+    {
+      "name": "activeId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "boxes",
+      "type": "readonly MediaBox[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One line under the image: size, format, timing."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ preview: ReactNode; result: ReactNode; noBoxes?: ReactNode; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onActiveChange",
+      "type": "((id: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "result",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The extracted result (text, table, JSON). Scrolls inside when long."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "StatusIslandNavGroup": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "StreamHealth": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The action (a test button), at the right of the header."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "note",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One sentence under the rows: what the test did, or why it could not run."
+    },
+    {
+      "name": "rows",
+      "type": "readonly StreamHealthRow[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "state",
+      "type": "\"idle\" | \"connecting\" | \"open\" | \"closed\" | \"error\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "stateLabel",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The state in words, from the host's dictionary."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TokenConfidence": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "TokenConfidenceLabels",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": "4000",
+      "description": "Cap on rendered tokens; the rest are summarised only. Default 4000."
+    },
+    {
+      "name": "tokens",
+      "type": "readonly TokenProb[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
   ]
 }

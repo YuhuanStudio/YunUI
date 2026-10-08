@@ -32,6 +32,9 @@ import {
   StatusIslandCard,
   StatusIslandMetric,
   StatusIslandNavRow,
+  TokenConfidence,
+  MediaInspector,
+  StreamHealth,
   DisclosureCard,
   DetailRow,
   DetailList,
@@ -1855,6 +1858,67 @@ export function StatusIslandDemo() {
         <StatusIslandNavRow label="Models" href="#models" />
       </StatusIsland>
     </div>
+  );
+}
+
+export function TokenConfidenceDemo() {
+  const lp = (p: number) => Math.log(p);
+  const tokens = [
+    { token: "The ", logprob: lp(0.98) },
+    { token: "capital ", logprob: lp(0.95) },
+    { token: "of ", logprob: lp(0.99) },
+    { token: "Australia ", logprob: lp(0.97) },
+    { token: "is ", logprob: lp(0.99) },
+    { token: "Sydney", logprob: lp(0.34), alternatives: [{ token: "Canberra", logprob: lp(0.58) }] },
+    { token: ".", logprob: lp(0.9) },
+  ];
+  return (
+    <TokenConfidence
+      tokens={tokens}
+      labels={{
+        title: "Token confidence",
+        summary: "7 tokens · mean 87% · 1 under 50%",
+        legend: { high: "90% or more", medium: "50 to 90%", low: "20 to 50%", veryLow: "under 20%" },
+        describe: (t, p) => `${t.token.trim()} ${Math.round(p * 100)}%`,
+        note: "How sure the model was at each step, not whether the answer is right.",
+      }}
+    />
+  );
+}
+
+export function MediaInspectorDemo() {
+  const [active, setActive] = useState<string | null>(null);
+  const svg = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='160'><rect width='320' height='160' fill='#e4e4e7'/><text x='20' y='60' font-size='22' fill='#18181b'>INVOICE 0042</text><text x='20' y='110' font-size='22' fill='#18181b'>Total 128.00</text></svg>");
+  return (
+    <MediaInspector
+      src={svg}
+      alt="Sample invoice"
+      result={<p className="m-0">INVOICE 0042<br />Total 128.00</p>}
+      boxes={[
+        { id: "l1", x: 0.05, y: 0.25, w: 0.5, h: 0.22, label: "Line 1" },
+        { id: "l2", x: 0.05, y: 0.6, w: 0.5, h: 0.22, label: "Line 2" },
+      ]}
+      activeId={active}
+      onActiveChange={setActive}
+      labels={{ preview: "Input", result: "Text", noBoxes: "The engine returned text only." }}
+      caption="320 × 160 · PNG"
+    />
+  );
+}
+
+export function StreamHealthDemo() {
+  return (
+    <StreamHealth
+      title="Realtime"
+      state="open"
+      stateLabel="Connected"
+      rows={[
+        { label: "Connect", value: "38", unit: "ms", source: "browser" },
+        { label: "First event", value: "112", unit: "ms", source: "browser" },
+        { label: "Buffer", value: null, unknownTitle: "The engine does not report buffer depth." },
+      ]}
+      note="Measured by this browser, not by the server."
+    />
   );
 }
 

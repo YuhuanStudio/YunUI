@@ -1164,6 +1164,36 @@ export const docs: DocEntry[] = [
     "status island floating panel popover pill expand dynamic island menu bar anchored",
   ),
   pat(
+    "token-confidence",
+    { en: "Token Confidence", "zh-CN": "词元置信度", "zh-TW": "詞元信心度" },
+    {
+      en: "A reply shaded token by token by the probability the model gave each chosen token (logprobs).",
+      "zh-CN": "按模型给每个所选词元的概率逐词着色的回复（logprobs）。",
+      "zh-TW": "依模型給每個所選詞元的機率逐詞著色的回覆（logprobs）。",
+    },
+    "token confidence logprobs probability uncertainty",
+  ),
+  pat(
+    "media-inspector",
+    { en: "Media Inspector", "zh-CN": "媒体检视器", "zh-TW": "媒體檢視器" },
+    {
+      en: "An input image beside what the model read from it, with optional boxes that link the two.",
+      "zh-CN": "输入图片与模型读到的内容并排，可选的方框把两者连起来。",
+      "zh-TW": "輸入圖片與模型讀到的內容並排，可選的方框把兩者連起來。",
+    },
+    "media inspector image ocr vlm preview boxes",
+  ),
+  pat(
+    "stream-health",
+    { en: "Stream Health", "zh-CN": "串流健康度", "zh-TW": "串流健康度" },
+    {
+      en: "The state of one live stream and the few numbers that say whether it is healthy, each with its source.",
+      "zh-CN": "一条实时串流的状态与几个判断健康的数字，每个都标明来源。",
+      "zh-TW": "一條即時串流的狀態與幾個判斷健康的數字，每個都標明來源。",
+    },
+    "stream health realtime websocket latency buffer",
+  ),
+  pat(
     "disclosure-card",
     { en: "Disclosure Card", "zh-CN": "折叠卡片", "zh-TW": "摺疊卡片" },
     {
@@ -1956,6 +1986,9 @@ export const groups: DocGroup[] = [
       "patterns/metric-bar",
       "patterns/status-pill",
       "patterns/status-island",
+      "patterns/token-confidence",
+      "patterns/media-inspector",
+      "patterns/stream-health",
       "patterns/disclosure-card",
       "patterns/detail-row",
       "patterns/workspace-layout",

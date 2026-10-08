@@ -19656,6 +19656,69 @@
     },
     {
       "entry": "./patterns",
+      "name": "ConfidenceBand",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { ConfidenceBand } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "ConfidenceSummary",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { ConfidenceSummary } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "below50",
+          "required": true,
+          "type": "number",
+          "description": "Tokens the model picked with under 50% probability.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "count",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "lowest",
+          "required": true,
+          "type": "number[]",
+          "description": "The least certain tokens (indexes into the input), least certain first.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "meanProbability",
+          "required": true,
+          "type": "number | null",
+          "description": "Arithmetic mean of the chosen tokens' probabilities, 0..1; null for an empty reply.",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "ConnectedAccountRow",
       "kind": "component",
       "typeOnly": false,
@@ -21805,6 +21868,66 @@
     },
     {
       "entry": "./patterns",
+      "name": "MediaBox",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/media-inspector.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { MediaBox } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "h",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "w",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "type": "number",
+          "description": "Left, top, width, height as fractions of the image (0..1).",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "MediaEmptyState",
       "kind": "component",
       "typeOnly": false,
@@ -22138,6 +22261,174 @@
           "type": "\"grid\" | \"list\" | undefined",
           "description": "Controlled view mode. Omit for uncontrolled (defaults to grid).",
           "source": "src/patterns/media-gallery.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "MediaInspector",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/media-inspector.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { MediaInspector } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/media-inspector.mdx",
+          "route": "/docs/patterns/media-inspector"
+        }
+      },
+      "signature": "({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }: MediaInspectorProps): JSX.Element",
+      "props": "MediaInspectorProps",
+      "propsFields": [
+        {
+          "name": "activeId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "alt",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "boxes",
+          "required": false,
+          "type": "readonly MediaBox[] | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "caption",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One line under the image: size, format, timing.",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "labels",
+          "required": true,
+          "type": "{ preview: ReactNode; result: ReactNode; noBoxes?: ReactNode; }",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "result",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The extracted result (text, table, JSON). Scrolls inside when long.",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "MediaInspectorProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/media-inspector.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { MediaInspectorProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "activeId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "alt",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "boxes",
+          "required": false,
+          "type": "readonly MediaBox[] | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "caption",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One line under the image: size, format, timing.",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "labels",
+          "required": true,
+          "type": "{ preview: ReactNode; result: ReactNode; noBoxes?: ReactNode; }",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "result",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The extracted result (text, table, JSON). Scrolls inside when long.",
+          "source": "src/patterns/media-inspector.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/media-inspector.tsx"
         }
       ]
     },
@@ -26580,6 +26871,216 @@
     },
     {
       "entry": "./patterns",
+      "name": "StreamHealth",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/stream-health.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { StreamHealth } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/stream-health.mdx",
+          "route": "/docs/patterns/stream-health"
+        }
+      },
+      "signature": "({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps): JSX.Element",
+      "props": "StreamHealthProps",
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The action (a test button), at the right of the header.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One sentence under the rows: what the test did, or why it could not run.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "rows",
+          "required": true,
+          "type": "readonly StreamHealthRow[]",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "state",
+          "required": true,
+          "type": "StreamState",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "stateLabel",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The state in words, from the host's dictionary.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StreamHealthProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/stream-health.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StreamHealthProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The action (a test button), at the right of the header.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One sentence under the rows: what the test did, or why it could not run.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "rows",
+          "required": true,
+          "type": "readonly StreamHealthRow[]",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "state",
+          "required": true,
+          "type": "StreamState",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "stateLabel",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The state in words, from the host's dictionary.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StreamHealthRow",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/stream-health.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StreamHealthRow } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Where the number comes from: \"browser\" or \"server\", so the two never blur.",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "unknownTitle",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/stream-health.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Pass null when unmeasured: rendered as an em dash with `unknownTitle`.",
+          "source": "src/patterns/stream-health.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "StreamState",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/stream-health.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { StreamState } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
       "name": "TableState",
       "kind": "component",
       "typeOnly": false,
@@ -26663,6 +27164,228 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": "./patterns",
+      "name": "TokenAlternative",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TokenAlternative } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "logprob",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "token",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TokenConfidence",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { TokenConfidence } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/token-confidence.mdx",
+          "route": "/docs/patterns/token-confidence"
+        }
+      },
+      "signature": "({ tokens, labels, maxTokens, className }: TokenConfidenceProps): JSX.Element",
+      "props": "TokenConfidenceProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "labels",
+          "required": true,
+          "type": "TokenConfidenceLabels",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "maxTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Cap on rendered tokens; the rest are summarised only. Default 4000.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "tokens",
+          "required": true,
+          "type": "readonly TokenProb[]",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TokenConfidenceLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TokenConfidenceLabels } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "describe",
+          "required": true,
+          "type": "(token: TokenProb, probabilityValue: number) => string",
+          "description": "Tooltip / screen-reader text for one token.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "legend",
+          "required": true,
+          "type": "Record<ConfidenceBand, ReactNode>",
+          "description": "Legend entry per band.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The caveat that confidence is not correctness.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "summary",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Summary line, built by the host from the numbers (so the host owns plurals and units).",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Section title.",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TokenConfidenceProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TokenConfidenceProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "labels",
+          "required": true,
+          "type": "TokenConfidenceLabels",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "maxTokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Cap on rendered tokens; the rest are summarised only. Default 4000.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "tokens",
+          "required": true,
+          "type": "readonly TokenProb[]",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "TokenProb",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { TokenProb } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "alternatives",
+          "required": false,
+          "type": "readonly TokenAlternative[] | undefined",
+          "description": "The runner-up candidates the engine reported for this position, best first.",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "logprob",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        },
+        {
+          "name": "token",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/token-confidence.tsx"
+        }
+      ]
     },
     {
       "entry": "./patterns",
@@ -27381,6 +28104,57 @@
         }
       },
       "signature": "(fullText: string): string"
+    },
+    {
+      "entry": "./patterns",
+      "name": "confidenceBand",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { confidenceBand } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "High from 90%, medium from 50%, low from 20%, below that very low.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "(logprob: number): ConfidenceBand"
+    },
+    {
+      "entry": "./patterns",
+      "name": "probability",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { probability } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Probability of a log-probability, clamped to 0..1.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "(logprob: number): number"
+    },
+    {
+      "entry": "./patterns",
+      "name": "summarizeConfidence",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/patterns/token-confidence.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { summarizeConfidence } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "(tokens: readonly TokenProb[], lowestCount?: number): ConfidenceSummary"
     }
   ]
 }
