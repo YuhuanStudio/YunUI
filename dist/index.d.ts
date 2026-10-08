@@ -1613,7 +1613,9 @@ declare const toast: {
  * ```
  */
 declare function useEscapeKey(onEscape: () => void, enabled?: boolean): void;
-declare function useBodyScrollLock(locked?: boolean): void;
+declare function useBodyScrollLock(locked?: boolean, options?: {
+    pin?: boolean;
+}): void;
 /**
  * Combined hook for modal behavior: Escape key + body scroll lock
  *

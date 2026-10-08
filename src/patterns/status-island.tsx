@@ -124,7 +124,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     useEscapeKey(onClose, open);
     // On a phone the card floats over a page that must not move: lock the body (iOS-safe) and stop every
     // touch that does not belong to the card's own scroll from reaching the page (pull-to-refresh, bounce).
-    useBodyScrollLock(open && !!place?.phone);
+    useBodyScrollLock(open && !!place?.phone, { pin: true });
     useEffect(() => {
         if (!open || !place?.phone) return;
         const onMove = (event: TouchEvent) => {

@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-LS36QA6V.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-MQE26M2F.js';
-export { Footer, Navbar } from './chunk-MQE26M2F.js';
-import './chunk-KIQMW4SW.js';
-import { ImageLightbox } from './chunk-WMVNC7WW.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-PEV7GXIP.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-HX7QP24B.js';
+export { Footer, Navbar } from './chunk-HX7QP24B.js';
+import './chunk-WXBFTXS5.js';
+import { ImageLightbox } from './chunk-HWRCFMVQ.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useBodyScrollLock, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-W7MSAMS5.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useBodyScrollLock, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-F3E5EY5L.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -3062,7 +3062,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
     wasOpen.current = open;
   }, [open, anchorRef]);
   useEscapeKey(onClose, open);
-  useBodyScrollLock(open && !!place?.phone);
+  useBodyScrollLock(open && !!place?.phone, { pin: true });
   useEffect(() => {
     if (!open || !place?.phone) return;
     const onMove = (event) => {
