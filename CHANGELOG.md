@@ -11,6 +11,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Changed
+- Sheet: bottom card with grabber and swipe-to-close on phones, inset floating card from `sm`; new `description` and sticky `footer` props; 0.18 s ease-out.
+- Popover, Modal, confirm dialogs, DropdownMenu, CustomSelect, Notification panels are opaque; scrims no longer blur.
+
 ### Main entry no longer ships Framer Motion
 - `Sheet` slides with CSS transitions and keeps the exit transition through a presence flag; `AnimatedNumber` counts up with `requestAnimationFrame` (same props, same `shouldSpring` rule). `MotionDiv` / `MotionSpan` moved to the `@yuhuanowo/yunui/motion` entry. An app that does not use them saves about 39 KB gzip on every route.
 

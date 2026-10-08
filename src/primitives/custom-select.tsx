@@ -263,7 +263,7 @@ export function CustomSelect({
                     className={`
                     absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"}
                     rounded-2xl border border-border
-                    bg-popover/85 backdrop-blur-2xl text-popover-foreground
+                    bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
                     max-h-64 overflow-hidden flex flex-col
                     animate-in fade-in-0 zoom-in-95 duration-200

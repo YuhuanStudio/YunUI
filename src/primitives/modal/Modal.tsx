@@ -182,7 +182,7 @@ export function Modal({
             {/* Backdrop */}
             <div
                 className={cn(
-                    "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity",
+                    "absolute inset-0 bg-black/40 transition-opacity",
                     isClosing ? "opacity-0" : "opacity-100"
                 )}
                 onClick={handleClose}
@@ -194,7 +194,7 @@ export function Modal({
                 ref={modalRef}
                 className={cn(
                     // Glassy surface (not the solid .card) to match Sheet/Dialog/navbar.
-                    "relative w-full rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl shadow-lg shadow-black/5 flex flex-col transition-all",
+                    "relative w-full rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 flex flex-col transition-all",
                     sizeClass,
                     isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
                     className
@@ -207,7 +207,7 @@ export function Modal({
                 <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
                     <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 id="modal-title" className="text-lg font-semibold truncate">
+                            <h2 id="modal-title" className="text-base font-semibold truncate">
                                 {title}
                             </h2>
                             {showUnsavedBadge && (

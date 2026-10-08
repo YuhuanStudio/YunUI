@@ -142,7 +142,7 @@ export function ConfirmCloseDialog({
             {/* Darker backdrop for emphasis */}
             <div
                 className={cn(
-                    "absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity",
+                    "absolute inset-0 bg-black/40 transition-opacity",
                     isClosing ? "opacity-0" : "opacity-100"
                 )}
                 aria-hidden="true"

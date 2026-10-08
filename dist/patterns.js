@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-YC7W2T5N.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-73EC4KMX.js';
-export { Footer, Navbar } from './chunk-73EC4KMX.js';
-import './chunk-Y37TPW32.js';
-import { ImageLightbox } from './chunk-CT377OG4.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-EGDLU5LX.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-UU7FCY6P.js';
+export { Footer, Navbar } from './chunk-UU7FCY6P.js';
+import './chunk-FUHCSFH6.js';
+import { ImageLightbox } from './chunk-N22XMCQA.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-BJMWYKGI.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-WPVU4AZZ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -2112,7 +2112,7 @@ function NotificationPanel({
     "div",
     {
       className: cn(
-        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl shadow-lg shadow-black/5",
+        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
         className
       ),
       children: [
