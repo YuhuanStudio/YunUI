@@ -43,6 +43,36 @@ function useEscapeKey(onEscape, enabled = true) {
 }
 var scrollLockCount = 0;
 var originalOverflow = "";
+var touchLock = null;
+var isTouchDevice = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+function applyLock() {
+  originalOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  if (!isTouchDevice()) return;
+  touchLock = {
+    scrollY: window.scrollY,
+    position: document.body.style.position,
+    top: document.body.style.top,
+    width: document.body.style.width,
+    overscroll: document.documentElement.style.overscrollBehavior
+  };
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${touchLock.scrollY}px`;
+  document.body.style.width = "100%";
+  document.documentElement.style.overscrollBehavior = "none";
+}
+function releaseLock() {
+  document.body.style.overflow = originalOverflow;
+  originalOverflow = "";
+  if (!touchLock) return;
+  const saved = touchLock;
+  touchLock = null;
+  document.body.style.position = saved.position;
+  document.body.style.top = saved.top;
+  document.body.style.width = saved.width;
+  document.documentElement.style.overscrollBehavior = saved.overscroll;
+  window.scrollTo(0, saved.scrollY);
+}
 function useBodyScrollLock(locked = true) {
   const hasLockedRef = useRef(false);
   useEffect(() => {
@@ -50,29 +80,20 @@ function useBodyScrollLock(locked = true) {
       if (hasLockedRef.current) {
         scrollLockCount--;
         hasLockedRef.current = false;
-        if (scrollLockCount === 0) {
-          document.body.style.overflow = originalOverflow;
-          originalOverflow = "";
-        }
+        if (scrollLockCount === 0) releaseLock();
       }
       return;
     }
     if (!hasLockedRef.current) {
-      if (scrollLockCount === 0) {
-        originalOverflow = document.body.style.overflow;
-      }
+      if (scrollLockCount === 0) applyLock();
       scrollLockCount++;
-      document.body.style.overflow = "hidden";
       hasLockedRef.current = true;
     }
     return () => {
       if (hasLockedRef.current) {
         scrollLockCount--;
         hasLockedRef.current = false;
-        if (scrollLockCount === 0) {
-          document.body.style.overflow = originalOverflow;
-          originalOverflow = "";
-        }
+        if (scrollLockCount === 0) releaseLock();
       }
     };
   }, [locked]);
@@ -2883,5 +2904,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-RTF5RILT.js.map
-//# sourceMappingURL=chunk-RTF5RILT.js.map
+//# sourceMappingURL=chunk-W7MSAMS5.js.map
+//# sourceMappingURL=chunk-W7MSAMS5.js.map
