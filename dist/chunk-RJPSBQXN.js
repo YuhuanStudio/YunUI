@@ -1,5 +1,5 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-XRWIZAJL.js';
+import { useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-IXOKD2BJ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
@@ -9,7 +9,6 @@ import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
-import { useSpring, useTransform, motion } from 'framer-motion';
 import { Toaster as Toaster$1, toast as toast$1 } from 'sonner';
 import { createPortal } from 'react-dom';
 
@@ -779,20 +778,33 @@ function AnimatedNumber({
     return () => mq.removeEventListener("change", sync);
   }, []);
   const skip = immediate ?? autoImmediate;
-  const animatedValue = useSpring(0, { stiffness: 50, damping: 15 });
-  const displayValue = useTransform(
-    animatedValue,
-    (latest) => format(latest, decimals, suffix)
-  );
+  const [shownValue, setShownValue] = useState(() => skip ? value : 0);
   const lastChangeAt = useRef(null);
+  const current = useRef(skip ? value : 0);
   useEffect(() => {
     const now = Date.now();
-    const spring = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
+    const animate = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
     lastChangeAt.current = now;
-    if (spring) animatedValue.set(value);
-    else animatedValue.jump(value);
-  }, [animatedValue, value, skip, settleMs]);
-  return /* @__PURE__ */ jsx(motion.span, { className: "yunui-num", children: skip ? format(value, decimals, suffix) : displayValue });
+    if (!animate) {
+      current.current = value;
+      setShownValue(value);
+      return;
+    }
+    const from = current.current;
+    const start = performance.now();
+    const duration = 900;
+    let raf = 0;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - k, 3);
+      current.current = from + (value - from) * eased;
+      setShownValue(current.current);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, skip, settleMs]);
+  return /* @__PURE__ */ jsx("span", { className: "yunui-num", children: skip ? format(value, decimals, suffix) : format(shownValue, decimals, suffix) });
 }
 
 // src/lib/monotone-path.ts
@@ -2582,5 +2594,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-CLUBMRQ6.js.map
-//# sourceMappingURL=chunk-CLUBMRQ6.js.map
+//# sourceMappingURL=chunk-RJPSBQXN.js.map
+//# sourceMappingURL=chunk-RJPSBQXN.js.map

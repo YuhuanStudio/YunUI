@@ -13,7 +13,6 @@ import * as SliderPrimitive from '@radix-ui/react-slider';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
-import { motion, AnimatePresence } from 'framer-motion';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
@@ -434,35 +433,48 @@ function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false 
   }, []);
   useModalBehavior(open, onClose);
   useFocusTrap(panelRef, open && mounted);
+  const [present, setPresent] = useState(open);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setPresent(true);
+      const id2 = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(id2);
+    }
+    setShown(false);
+    const id = window.setTimeout(() => setPresent(false), 200);
+    return () => window.clearTimeout(id);
+  }, [open]);
   if (!mounted) return null;
   return createPortal(
-    /* @__PURE__ */ jsx(AnimatePresence, { children: open && /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx(Fragment, { children: present && /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(
-        motion.div,
+        "div",
         {
-          initial: { opacity: 0 },
-          animate: { opacity: 1 },
-          exit: { opacity: 0 },
-          transition: { duration: 0.2 },
-          className: cn("fixed inset-0 bg-black/20 backdrop-blur-sm", mobileOnly && "lg:hidden"),
+          "data-state": shown && open ? "open" : "closed",
+          className: cn(
+            "fixed inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none",
+            shown && open ? "opacity-100" : "opacity-0",
+            mobileOnly && "lg:hidden"
+          ),
           style: { zIndex: 40 },
           onClick: onClose,
           "aria-hidden": "true"
-        },
-        "sheet-backdrop"
+        }
       ),
       /* @__PURE__ */ jsxs(
-        motion.div,
+        "div",
         {
           ref: panelRef,
+          "data-state": shown && open ? "open" : "closed",
           role: "dialog",
           "aria-modal": "true",
           "aria-labelledby": title ? titleId : void 0,
-          initial: { x: "100%" },
-          animate: { x: 0 },
-          exit: { x: "100%" },
-          transition: { type: "spring", damping: 30, stiffness: 300 },
-          className: cn("fixed inset-y-3 right-3 w-[85vw] min-w-72 max-w-sm bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border", mobileOnly && "lg:hidden"),
+          className: cn(
+            "fixed inset-y-3 right-3 w-[85vw] min-w-72 max-w-sm bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border transition-transform duration-200 ease-out motion-reduce:transition-none",
+            shown && open ? "translate-x-0" : "translate-x-[110%]",
+            mobileOnly && "lg:hidden"
+          ),
           style: { zIndex: 50 },
           onClick: (e) => e.stopPropagation(),
           children: [
@@ -480,8 +492,7 @@ function Sheet({ open, onClose, children, title, closeLabel, mobileOnly = false 
             ] }),
             /* @__PURE__ */ jsx("div", { className: "flex-1 overflow-y-auto px-5 py-4", children })
           ]
-        },
-        "sheet-panel"
+        }
       )
     ] }) }),
     document.body
@@ -2378,8 +2389,6 @@ function EmptyState({ icon, title, description, action, size = "default", classN
     action
   ] });
 }
-var MotionDiv = motion.div;
-var MotionSpan = motion.span;
 var fadeIn = {
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
@@ -2720,6 +2729,6 @@ function Modal({
   return createPortal(modalContent, document.body);
 }
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, MotionDiv, MotionSpan, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-XRWIZAJL.js.map
-//# sourceMappingURL=chunk-XRWIZAJL.js.map
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
+//# sourceMappingURL=chunk-IXOKD2BJ.js.map
+//# sourceMappingURL=chunk-IXOKD2BJ.js.map

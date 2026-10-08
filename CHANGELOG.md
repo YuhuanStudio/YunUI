@@ -11,6 +11,9 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Main entry no longer ships Framer Motion
+- `Sheet` slides with CSS transitions and keeps the exit transition through a presence flag; `AnimatedNumber` counts up with `requestAnimationFrame` (same props, same `shouldSpring` rule). `MotionDiv` / `MotionSpan` moved to the `@yuhuanowo/yunui/motion` entry. An app that does not use them saves about 39 KB gzip on every route.
+
 ### Toast action and CodeBlock defaultExpanded
 - Added an action slot to `toast.success/error/info/warning`: a third argument `{ action: { label, onClick }, duration?, id? }` renders one button on the toast (for example Undo). Exported the `ToastAction` and `ToastOptions` types.
 - Added `CodeBlock` `defaultExpanded` (content entry): a block longer than 16 lines renders fully on first paint instead of folded behind "Show all". The disclosure remains.

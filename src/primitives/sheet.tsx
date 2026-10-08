@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useModalBehavior, useFocusTrap } from "../lib/hooks";
 import { cn } from "../lib/cn";
@@ -41,39 +40,54 @@ export function Sheet({ open, onClose, children, title, closeLabel, mobileOnly =
     // renders and the panel ref is actually attached.
     useFocusTrap(panelRef, open && mounted);
 
+    // Presence without a motion library: `present` keeps the portal alive while the
+    // exit transition runs, `shown` drives the CSS transition (opacity / translate).
+    const [present, setPresent] = useState(open);
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        if (open) {
+            setPresent(true);
+            const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+            return () => cancelAnimationFrame(id);
+        }
+        setShown(false);
+        const id = window.setTimeout(() => setPresent(false), 200);
+        return () => window.clearTimeout(id);
+    }, [open]);
+
     if (!mounted) return null;
 
     return createPortal(
-        <AnimatePresence>
-            {open && (
+        <>
+            {present && (
                 <>
                     {/* Backdrop */}
-                    <motion.div
-                        key="sheet-backdrop"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className={cn("fixed inset-0 bg-black/20 backdrop-blur-sm", mobileOnly && "lg:hidden")}
+                    <div
+                        data-state={shown && open ? "open" : "closed"}
+                        className={cn(
+                            "fixed inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none",
+                            shown && open ? "opacity-100" : "opacity-0",
+                            mobileOnly && "lg:hidden",
+                        )}
                         style={{ zIndex: 40 }}
                         onClick={onClose}
                         aria-hidden="true"
                     />
                     {/* Panel */}
-                    <motion.div
-                        key="sheet-panel"
+                    <div
                         ref={panelRef}
+                        data-state={shown && open ? "open" : "closed"}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby={title ? titleId : undefined}
-                        initial={{ x: "100%" }}
-                        animate={{ x: 0 }}
-                        exit={{ x: "100%" }}
-                        transition={{ type: "spring", damping: 30, stiffness: 300 }}
                         /* A floating, glassy, fully-rounded drawer (inset from the
                            edges) — matches YunUI's navbar/modal surface treatment
                            instead of a flat edge-to-edge white slab. */
-                        className={cn("fixed inset-y-3 right-3 w-[85vw] min-w-72 max-w-sm bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border", mobileOnly && "lg:hidden")}
+                        className={cn(
+                            "fixed inset-y-3 right-3 w-[85vw] min-w-72 max-w-sm bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border transition-transform duration-200 ease-out motion-reduce:transition-none",
+                            shown && open ? "translate-x-0" : "translate-x-[110%]",
+                            mobileOnly && "lg:hidden",
+                        )}
                         style={{ zIndex: 50 }}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -96,10 +110,10 @@ export function Sheet({ open, onClose, children, title, closeLabel, mobileOnly =
                         <div className="flex-1 overflow-y-auto px-5 py-4">
                             {children}
                         </div>
-                    </motion.div>
+                    </div>
                 </>
             )}
-        </AnimatePresence>,
+        </>,
         document.body
     );
 }

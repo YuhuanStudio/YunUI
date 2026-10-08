@@ -4804,44 +4804,6 @@
     },
     {
       "entry": ".",
-      "name": "MotionDiv",
-      "kind": "component",
-      "typeOnly": false,
-      "source": "src/primitives/index.tsx",
-      "declarationFile": "dist/index.d.ts",
-      "import": "import { MotionDiv } from \"@yuhuanowo/yunui\";",
-      "description": "",
-      "docs": {
-        "overview": {
-          "path": "site/content/docs/components/index.mdx",
-          "route": "/docs/components"
-        }
-      },
-      "signature": "(props: Omit<HTMLMotionProps<\"div\">, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.JSX.Element",
-      "props": "Omit<HTMLMotionProps<\"div\">, \"ref\"> & React.RefAttributes<HTMLDivElement>",
-      "inheritsExternalProps": true
-    },
-    {
-      "entry": ".",
-      "name": "MotionSpan",
-      "kind": "component",
-      "typeOnly": false,
-      "source": "src/primitives/index.tsx",
-      "declarationFile": "dist/index.d.ts",
-      "import": "import { MotionSpan } from \"@yuhuanowo/yunui\";",
-      "description": "",
-      "docs": {
-        "overview": {
-          "path": "site/content/docs/components/index.mdx",
-          "route": "/docs/components"
-        }
-      },
-      "signature": "(props: Omit<HTMLMotionProps<\"span\">, \"ref\"> & React.RefAttributes<HTMLSpanElement>): React.JSX.Element",
-      "props": "Omit<HTMLMotionProps<\"span\">, \"ref\"> & React.RefAttributes<HTMLSpanElement>",
-      "inheritsExternalProps": true
-    },
-    {
-      "entry": ".",
       "name": "NavTab",
       "kind": "type",
       "typeOnly": true,
