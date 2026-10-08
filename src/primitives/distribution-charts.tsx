@@ -122,7 +122,7 @@ export function BarChart({
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      <div ref={scroller} data-fit={fits ? undefined : "true"} className="relative min-w-0 overflow-x-auto border-b border-border/60 pb-2" style={{ height }}>
+      <div ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0 border-b border-border/60 pb-2", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
         <span aria-hidden="true" className="absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground">{valueText(max, formatValue)}</span>
         <span aria-hidden="true" className="absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground">0</span>
         <span aria-hidden="true" className="absolute bottom-8 left-7 top-8 border-l border-border/60" />
