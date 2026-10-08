@@ -2967,7 +2967,7 @@ function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, ic
       "data-flat": flat ? "" : void 0,
       className: cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-        flat ? "text-xs" : "rounded-full border border-border bg-muted px-2 py-1 text-[11px] yunui-fine-print",
+        flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
         className
       ),
       children: [

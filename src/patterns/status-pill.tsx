@@ -54,7 +54,7 @@ export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = t
             data-flat={flat ? "" : undefined}
             className={cn(
                 "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-                flat ? "text-xs" : "rounded-full border border-border bg-muted px-2 py-1 text-[11px] yunui-fine-print",
+                flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
                 className
             )}
         >
