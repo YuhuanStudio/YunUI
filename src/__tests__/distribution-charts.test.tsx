@@ -59,6 +59,14 @@ describe("BarChart", () => {
     }
   });
 
+  it("the bar area flexes inside the column so the value and label lines are never pushed out of the box", () => {
+    const { container } = render(<BarChart data={data} ariaLabel="Distribution" />);
+    const bar = container.querySelector('[role="img"][aria-label^="Small"]') as HTMLElement;
+    const area = bar.parentElement as HTMLElement;
+    expect(area.className).toContain("flex-1");
+    expect(area.className).not.toContain("h-full");
+  });
+
   it("renders a host-replaceable empty state", () => {
     render(<BarChart data={[]} ariaLabel="Distribution" emptyLabel="Nothing measured" />);
     expect(screen.getByRole("img", { name: "Distribution" }).textContent).toBe("Nothing measured");

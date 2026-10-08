@@ -2002,7 +2002,7 @@ function BarChart({
       const label = `${datum.label}: ${text}`;
       return /* @__PURE__ */ jsxs("div", { className: cn("group flex h-full flex-1 flex-col items-center justify-end gap-2", fits ? "min-w-14" : "min-w-0"), children: [
         /* @__PURE__ */ jsx("span", { className: cn("max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", index % every !== 0 && "invisible"), children: text }),
-        /* @__PURE__ */ jsx("div", { className: "flex h-full w-full min-h-0 items-end justify-center", children: /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx("div", { className: "flex min-h-0 w-full flex-1 items-end justify-center", children: /* @__PURE__ */ jsx(
           "div",
           {
             role: onSelect ? "button" : "img",
@@ -2582,5 +2582,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-P77UCYWJ.js.map
-//# sourceMappingURL=chunk-P77UCYWJ.js.map
+//# sourceMappingURL=chunk-CLUBMRQ6.js.map
+//# sourceMappingURL=chunk-CLUBMRQ6.js.map
