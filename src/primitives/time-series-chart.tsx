@@ -40,6 +40,8 @@ export interface TimeSeriesChartProps {
   maxGap?: number;
   /** Controlled selection; without `onActiveXChange`, a supplied value is read-only. */
   activeX?: number | null;
+  /** Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off. */
+  showReadout?: boolean;
   onActiveXChange?: (value: number | null) => void;
   showLegend?: boolean;
   /**
@@ -238,6 +240,7 @@ export function TimeSeriesChart({
   formatY = formatDefault,
   maxGap,
   activeX,
+  showReadout = true,
   onActiveXChange,
   showLegend = true,
   idle: idleProp = false,
@@ -528,7 +531,7 @@ export function TimeSeriesChart({
         ) : null}
       </div>
 
-      {readoutPoint ? (
+      {showReadout && readoutPoint ? (
         <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print" aria-live="off" data-yunui="time-series-readout">
           <span className="font-mono text-muted-foreground">{xFormatter(readoutPoint.x)}</span>
           {definitions.map((definition) => {
