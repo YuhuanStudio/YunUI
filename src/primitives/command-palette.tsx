@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
+import { ScrollFade } from "./scroll-fade";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { Spinner } from "./index";
@@ -216,12 +217,12 @@ export function CommandPalette({
                     </button>
                 </div>
 
-                <div
+                <ScrollFade
                     ref={listRef}
                     id={listId}
                     role="listbox"
                     aria-label={labels?.title ?? "Search"}
-                    className="max-h-[55vh] overflow-y-auto p-1.5"
+                    className="max-h-[55vh] p-1.5"
                     tabIndex={-1}
                 >
                     {loading && items.length === 0 ? (
@@ -297,7 +298,7 @@ export function CommandPalette({
                             </div>
                         ))
                     )}
-                </div>
+                </ScrollFade>
 
                 {footer != null && (
                     <div className="text-caption flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">

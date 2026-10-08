@@ -8469,7 +8469,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): JSX.Element",
+      "signature": "({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React.JSX.Element",
       "props": "ToasterProps",
       "inheritsExternalProps": true
     },

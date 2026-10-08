@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import {
     Toaster as SonnerToaster,
     toast as sonnerToast,
@@ -30,6 +31,8 @@ export function Toaster({
         <SonnerToaster
             {...props}
             position={position}
+            // Sonner paints its own white card; hand it the design tokens so dark themes stay dark.
+            style={{ "--normal-bg": "var(--bg-card)", "--normal-text": "var(--text-primary)", "--normal-border": "var(--border-default, var(--border))", ...props.style } as React.CSSProperties}
             // Sonner intentionally hides the content of collapsed back cards.
             // In application shells that looks like a broken, empty toast.
             // Keep one notification visible and render the stack expanded so
