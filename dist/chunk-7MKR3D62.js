@@ -1,6 +1,6 @@
 "use client";
 import { useContentT } from './chunk-FJ52MVRF.js';
-import { useBodyScrollLock } from './chunk-BJMWYKGI.js';
+import { useBodyScrollLock } from './chunk-RTF5RILT.js';
 import { useState, useMemo, useEffect } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ZoomOut, ZoomIn, RotateCw, Download, X } from 'lucide-react';
@@ -89,7 +89,7 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
       onClick: onClose,
       children: [
         /* @__PURE__ */ jsx(DialogPrimitive.Title, { className: "sr-only", children: dialogName }),
-        /* @__PURE__ */ jsx("div", { className: "absolute inset-0 bg-black/90 backdrop-blur-sm" }),
+        /* @__PURE__ */ jsx("div", { className: "absolute inset-0 bg-black/90" }),
         /* @__PURE__ */ jsxs("div", { className: "absolute top-4 right-4 flex items-center gap-2 z-10", children: [
           /* @__PURE__ */ jsx(
             "button",
@@ -189,5 +189,5 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
 }
 
 export { ImageLightbox };
-//# sourceMappingURL=chunk-CT377OG4.js.map
-//# sourceMappingURL=chunk-CT377OG4.js.map
+//# sourceMappingURL=chunk-7MKR3D62.js.map
+//# sourceMappingURL=chunk-7MKR3D62.js.map

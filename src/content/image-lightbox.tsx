@@ -118,7 +118,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
           onClick={onClose}
         >
           <DialogPrimitive.Title className="sr-only">{dialogName}</DialogPrimitive.Title>
-          <div className="absolute inset-0 bg-black/90 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/90" />
 
           <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
             <button

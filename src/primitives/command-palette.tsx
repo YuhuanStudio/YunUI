@@ -177,7 +177,7 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label={labels?.title ?? "Search"}
-            className="fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] backdrop-blur-sm"
+            className="fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh]"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
@@ -185,7 +185,7 @@ export function CommandPalette({
             <div
                 onKeyDown={onKeyDown}
                 className={cn(
-                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover/95 shadow-lg shadow-black/5 backdrop-blur-2xl",
+                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
                     className,
                 )}
             >

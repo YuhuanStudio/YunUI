@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-EJEFDJTF.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-73EC4KMX.js';
-export { Footer, Navbar } from './chunk-73EC4KMX.js';
-import './chunk-Y37TPW32.js';
-import { ImageLightbox } from './chunk-CT377OG4.js';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-R7FMPV4K.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-6RWGSSNS.js';
+export { Footer, Navbar } from './chunk-6RWGSSNS.js';
+import './chunk-S4YYCHWI.js';
+import { ImageLightbox } from './chunk-7MKR3D62.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-BJMWYKGI.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-RTF5RILT.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -765,7 +765,7 @@ function ReadingProgress({
         // dropdowns): translucent popover + backdrop blur, hairline border, the
         // house shadow and focus ring. House colour classes bridge to the token
         // system through @theme.
-        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover/85 backdrop-blur-2xl text-muted-foreground shadow-lg shadow-black/5 transition-all duration-300 ease-out " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
+        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-lg shadow-black/5 transition-all duration-300 ease-out " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
       ),
       children: [
         bar && /* @__PURE__ */ jsxs(
@@ -976,7 +976,7 @@ function Sidebar({
     layout === "fixed" && isOpen && /* @__PURE__ */ jsx(
       "div",
       {
-        className: "fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden",
+        className: "fixed inset-0 bg-black/20 z-40 lg:hidden",
         onClick: onClose,
         "aria-hidden": "true"
       }
@@ -2112,7 +2112,7 @@ function NotificationPanel({
     "div",
     {
       className: cn(
-        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl shadow-lg shadow-black/5",
+        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
         className
       ),
       children: [

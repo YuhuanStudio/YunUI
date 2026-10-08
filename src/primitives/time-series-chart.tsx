@@ -516,7 +516,7 @@ export function TimeSeriesChart({
         {activePoint && hasPlottableValues ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur-sm"
+            className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card px-3 py-2 shadow-lg"
             style={{ left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" }}
           >
             <p className="yunui-fine-print mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground">{xFormatter(activePoint.x)}</p>

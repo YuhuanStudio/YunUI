@@ -180,7 +180,7 @@ export function AccountMenu({
                     ref={menuRef}
                     role="menu"
                     style={{ marginRight: -shift, maxHeight }}
-                    className={`absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover/95 p-1.5 shadow-lg shadow-black/5 backdrop-blur-2xl`}
+                    className={`absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5`}
                 >
                     <div className="border-b border-border px-3 py-2.5">
                         <p className="truncate text-sm font-medium">{name}</p>

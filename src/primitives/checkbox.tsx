@@ -50,20 +50,20 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 onClick={() => !disabled && onCheckedChange?.(checked !== true)}
                 disabled={disabled}
                 className={`
-                    w-4 h-4 rounded border-2 flex items-center justify-center
+                    size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
                     transition-all duration-200 ease-in-out
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"
                         : "border-(--border-strong) bg-transparent hover:border-primary/50"
                     }
-                    ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                    ${disabled ? (filled ? "opacity-60" : "bg-(--bg-elevated) opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
                     ${className}
                 `}
             >
                 {checked === "indeterminate"
-                    ? <Minus size={12} strokeWidth={3} />
-                    : checked && <Check size={12} strokeWidth={3} />}
+                    ? <Minus size={13} strokeWidth={3} />
+                    : checked && <Check size={13} strokeWidth={3} />}
             </button>
         );
     }
