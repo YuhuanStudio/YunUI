@@ -666,7 +666,7 @@ export function Separator({
 // =====================================================
 
 interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-    variant?: "info" | "success" | "warning" | "error" | "accent";
+    variant?: "info" | "success" | "warning" | "error" | "accent" | "neutral";
     /** Optional bold title above the body. */
     title?: React.ReactNode;
     /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
@@ -683,6 +683,8 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
         warning: "bg-warning-soft text-warning border-warning-soft",
         error: "bg-error-soft text-error border-error-soft",
         accent: "bg-accent-soft text-accent border-accent-soft",
+        // Quiet notice: the surface and text of the page, for states that are information, not a signal.
+        neutral: "bg-muted text-foreground border-border",
     };
     const defaultIcon = {
         info: <Info className="h-4 w-4" />,
@@ -690,6 +692,7 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
         warning: <AlertTriangle className="h-4 w-4" />,
         error: <AlertCircle className="h-4 w-4" />,
         accent: <AlertCircle className="h-4 w-4" />,
+        neutral: <Info className="h-4 w-4 text-muted-foreground" />,
     };
     const resolvedIcon = icon === undefined ? defaultIcon[variant] : icon;
     // Urgent variants assert; info/success are polite status messages.

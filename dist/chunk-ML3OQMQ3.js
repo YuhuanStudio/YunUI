@@ -1836,14 +1836,17 @@ function Alert({ className, variant = "info", title, icon, children, ...props })
     success: "bg-success-soft text-success border-success-soft",
     warning: "bg-warning-soft text-warning border-warning-soft",
     error: "bg-error-soft text-error border-error-soft",
-    accent: "bg-accent-soft text-accent border-accent-soft"
+    accent: "bg-accent-soft text-accent border-accent-soft",
+    // Quiet notice: the surface and text of the page, for states that are information, not a signal.
+    neutral: "bg-muted text-foreground border-border"
   };
   const defaultIcon = {
     info: /* @__PURE__ */ jsx(Info, { className: "h-4 w-4" }),
     success: /* @__PURE__ */ jsx(CheckCircle2, { className: "h-4 w-4" }),
     warning: /* @__PURE__ */ jsx(AlertTriangle, { className: "h-4 w-4" }),
     error: /* @__PURE__ */ jsx(AlertCircle, { className: "h-4 w-4" }),
-    accent: /* @__PURE__ */ jsx(AlertCircle, { className: "h-4 w-4" })
+    accent: /* @__PURE__ */ jsx(AlertCircle, { className: "h-4 w-4" }),
+    neutral: /* @__PURE__ */ jsx(Info, { className: "h-4 w-4 text-muted-foreground" })
   };
   const resolvedIcon = icon === void 0 ? defaultIcon[variant] : icon;
   const role = variant === "error" || variant === "warning" ? "alert" : "status";
@@ -2722,5 +2725,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, MotionDiv, MotionSpan, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn, fadeIn, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop };
-//# sourceMappingURL=chunk-RHOAVP7T.js.map
-//# sourceMappingURL=chunk-RHOAVP7T.js.map
+//# sourceMappingURL=chunk-ML3OQMQ3.js.map
+//# sourceMappingURL=chunk-ML3OQMQ3.js.map
