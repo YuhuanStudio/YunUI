@@ -8,6 +8,7 @@ export default defineConfig({
     patterns: "src/patterns/index.ts",
     ai: "src/ai/index.ts",
     content: "src/content/index.ts",
+    code: "src/content/code.ts",
     chat: "src/chat/index.ts",
   },
   format: ["esm"],
