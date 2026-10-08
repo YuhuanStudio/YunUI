@@ -186,7 +186,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"success\" | \"warning\" | \"accent\" | \"error\" | \"info\" | undefined",
+          "type": "\"success\" | \"warning\" | \"accent\" | \"error\" | \"info\" | \"neutral\" | undefined",
           "description": "",
           "source": "src/primitives/index.tsx"
         }

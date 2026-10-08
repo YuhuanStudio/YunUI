@@ -116,6 +116,16 @@ describe("Alert", () => {
     expect(alert).toHaveTextContent("Oops");
     expect(alert).toHaveTextContent("Something went wrong");
   });
+  it("neutral is a quiet status notice on the page surface, not a tint", () => {
+    render(
+      <Alert variant="neutral" title="Not available">
+        Needs a newer engine
+      </Alert>
+    );
+    const note = screen.getByRole("status");
+    expect(note.className).toContain("bg-muted");
+    expect(note.className).not.toContain("info-soft");
+  });
 });
 
 describe("Tag", () => {
