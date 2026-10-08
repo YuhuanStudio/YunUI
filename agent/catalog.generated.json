@@ -24598,7 +24598,7 @@
           "route": "/docs/patterns/setting-row"
         }
       },
-      "signature": "({ title, description, control, stack, className }: SettingRowProps): JSX.Element",
+      "signature": "({ title, description, control, stack, divider, className }: SettingRowProps): JSX.Element",
       "props": "SettingRowProps",
       "propsFields": [
         {
@@ -24621,6 +24621,14 @@
           "type": "ReactNode",
           "description": "",
           "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "divider",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draw the hairline under the row (the last row never has one). Pass `false` where the host\nkeeps cards free of rules and separates rows by spacing alone.",
+          "source": "src/patterns/setting-row.tsx",
+          "default": "true"
         },
         {
           "name": "stack",
@@ -24675,6 +24683,14 @@
           "type": "ReactNode",
           "description": "",
           "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "divider",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draw the hairline under the row (the last row never has one). Pass `false` where the host\nkeeps cards free of rules and separates rows by spacing alone.",
+          "source": "src/patterns/setting-row.tsx",
+          "default": "true"
         },
         {
           "name": "stack",
