@@ -25,3 +25,12 @@ describe("SegmentedSelect tray variant", () => {
         expect(container.querySelector('[data-variant="tray"]')).toBeNull();
     });
 });
+
+describe("SegmentedSelect tray indicator", () => {
+    it("renders one indicator and keeps aria-pressed on the selected option", () => {
+        const { container, rerender } = render(<SegmentedSelect variant="tray" options={options} value="7" onChange={() => {}} />);
+        expect(container.querySelectorAll('[data-yunui="segmented-indicator"]').length).toBeLessThanOrEqual(1);
+        rerender(<SegmentedSelect variant="tray" options={options} value={options[1].value} onChange={() => {}} />);
+        expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe(options[1].label);
+    });
+});

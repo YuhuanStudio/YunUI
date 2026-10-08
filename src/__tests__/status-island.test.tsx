@@ -9,6 +9,7 @@ import {
     StatusIslandHeader,
     StatusIslandMetric,
     StatusIslandNavRow,
+    StatusIslandNavGroup,
 } from "../patterns";
 
 function Host({ onNav }: { onNav?: () => void }) {
@@ -110,5 +111,41 @@ describe("StatusIsland", () => {
         await flush();
         expect(screen.queryByRole("dialog")).toBeNull();
         Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
+    });
+});
+
+describe("StatusIsland details", () => {
+    it("draws a scrim on phones only", async () => {
+        const user = userEvent.setup();
+        Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+        const phone = render(<Host />);
+        await user.click(screen.getByText("trigger"));
+        await screen.findByRole("dialog");
+        expect(document.querySelector('[data-yunui="status-island-scrim"]')).not.toBeNull();
+        phone.unmount();
+        Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
+        render(<Host />);
+        await user.click(screen.getByText("trigger"));
+        await screen.findByRole("dialog");
+        expect(document.querySelector('[data-yunui="status-island-scrim"]')).toBeNull();
+    });
+
+    it("groups nav rows into one card and keeps the unit small and muted", () => {
+        const { container } = render(
+            <div>
+                <StatusIslandNavGroup>
+                    <StatusIslandNavRow label="A" href="#a" />
+                    <StatusIslandNavRow label="B" href="#b" />
+                </StatusIslandNavGroup>
+                <StatusIslandMetric label="Speed" value="53" unit="tok/s" />
+            </div>,
+        );
+        const group = container.querySelector("[data-island-group]")!;
+        expect(group.querySelectorAll("a")).toHaveLength(2);
+        expect(group.querySelector("a")!.className).not.toContain("bg-(--bg-elevated)");
+        const unit = container.querySelector('[data-slot="unit"]')!;
+        expect(unit.className).toContain("text-xs");
+        expect(unit.className).toContain("text-muted-foreground");
+        expect(unit.previousSibling?.textContent).toBe("53");
     });
 });

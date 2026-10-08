@@ -354,40 +354,14 @@ function SegmentedSelect({
   }, [balance, signature]);
   if (variant === "tray") {
     return /* @__PURE__ */ jsx(
-      "div",
+      TrayRow,
       {
-        "data-yunui": "segmented-select",
-        "data-variant": "tray",
-        className: cn(
-          "gap-0.5 rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5",
-          fill ? "flex w-full" : "inline-flex max-w-full",
-          className
-        ),
-        children: options.map((opt) => {
-          const Icon = opt.icon;
-          const selected = value === opt.value;
-          return /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => !disabled && onChange(opt.value),
-              disabled,
-              "aria-pressed": selected,
-              title: opt.desc,
-              className: cn(
-                "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                selected ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-muted-foreground hover:text-foreground",
-                fill && "min-w-0 flex-1",
-                disabled && "opacity-50 cursor-not-allowed pointer-events-none"
-              ),
-              children: [
-                Icon && /* @__PURE__ */ jsx(Icon, { size: 13 }),
-                opt.label
-              ]
-            },
-            String(opt.value)
-          );
-        })
+        options,
+        value,
+        onChange,
+        className,
+        disabled,
+        fill
       }
     );
   }
@@ -460,6 +434,91 @@ function SegmentedSelect({
           },
           line.join("-")
         ))
+      ]
+    }
+  );
+}
+function TrayRow({
+  options,
+  value,
+  onChange,
+  className,
+  disabled,
+  fill
+}) {
+  const rowRef = useRef(null);
+  const [box, setBox] = useState(null);
+  const [armed, setArmed] = useState(false);
+  const selectedIndex = options.findIndex((o) => o.value === value);
+  const signature = options.map((o) => String(o.value) + "\0" + o.label).join("");
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const el = row.querySelector('[aria-pressed="true"]');
+      setBox(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [selectedIndex, signature]);
+  useEffect(() => {
+    if (box && !armed) {
+      const id = requestAnimationFrame(() => setArmed(true));
+      return () => cancelAnimationFrame(id);
+    }
+  }, [box, armed]);
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      ref: rowRef,
+      "data-yunui": "segmented-select",
+      "data-variant": "tray",
+      className: cn(
+        "relative gap-0.5 rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5",
+        fill ? "flex w-full" : "inline-flex max-w-full",
+        className
+      ),
+      children: [
+        box && /* @__PURE__ */ jsx(
+          "span",
+          {
+            "aria-hidden": true,
+            "data-yunui": "segmented-indicator",
+            className: cn(
+              "pointer-events-none absolute bottom-0.5 top-0.5 left-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
+              armed && "transition-[transform,width] duration-150 ease-out motion-reduce:transition-none"
+            ),
+            style: { width: box.w, transform: `translateX(${box.x}px)` }
+          }
+        ),
+        options.map((opt) => {
+          const Icon = opt.icon;
+          const selected = value === opt.value;
+          return /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => !disabled && onChange(opt.value),
+              disabled,
+              "aria-pressed": selected,
+              title: opt.desc,
+              className: cn(
+                "relative z-10 inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-[120ms] ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                fill && "min-w-0 flex-1",
+                disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+              ),
+              children: [
+                Icon && /* @__PURE__ */ jsx(Icon, { size: 13 }),
+                opt.label
+              ]
+            },
+            String(opt.value)
+          );
+        })
       ]
     }
   );
@@ -2595,5 +2654,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-N56P4DHW.js.map
-//# sourceMappingURL=chunk-N56P4DHW.js.map
+//# sourceMappingURL=chunk-5JQCBSSO.js.map
+//# sourceMappingURL=chunk-5JQCBSSO.js.map
