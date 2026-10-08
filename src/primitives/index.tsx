@@ -14,7 +14,6 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
-import { motion } from "framer-motion";
 import {
     Check,
     ChevronDown,
@@ -1578,8 +1577,6 @@ export function EmptyState({ icon, title, description, action, size = "default",
 // MOTION COMPONENTS
 // =====================================================
 
-export const MotionDiv = motion.div;
-export const MotionSpan = motion.span;
 
 export const fadeIn = {
     initial: { opacity: 0, y: 10 },

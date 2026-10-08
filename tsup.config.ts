@@ -10,6 +10,7 @@ export default defineConfig({
     content: "src/content/index.ts",
     code: "src/content/code.ts",
     chat: "src/chat/index.ts",
+    motion: "src/motion.ts",
   },
   format: ["esm"],
   dts: true,

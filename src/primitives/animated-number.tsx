@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useSpring, useTransform } from "framer-motion";
 
 export interface AnimatedNumberProps {
   value: number;
@@ -71,21 +70,34 @@ export function AnimatedNumber({
 
   const skip = immediate ?? autoImmediate;
 
-  const animatedValue = useSpring(0, { stiffness: 50, damping: 15 });
-
-  const displayValue = useTransform(animatedValue, (latest) =>
-    format(latest, decimals, suffix),
-  );
-
+  const [shownValue, setShownValue] = useState(() => (skip ? value : 0));
   const lastChangeAt = useRef<number | null>(null);
+  const current = useRef(skip ? value : 0);
   useEffect(() => {
     const now = Date.now();
-    const spring = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
+    const animate = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
     // Mount counts as the first change: later updates inside settleMs jump.
     lastChangeAt.current = now;
-    if (spring) animatedValue.set(value);
-    else animatedValue.jump(value);
-  }, [animatedValue, value, skip, settleMs]);
+    if (!animate) {
+      current.current = value;
+      setShownValue(value);
+      return;
+    }
+    // Ease-out count-up with requestAnimationFrame (no motion library).
+    const from = current.current;
+    const start = performance.now();
+    const duration = 900;
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - k, 3);
+      current.current = from + (value - from) * eased;
+      setShownValue(current.current);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, skip, settleMs]);
 
-  return <motion.span className="yunui-num">{skip ? format(value, decimals, suffix) : displayValue}</motion.span>;
+  return <span className="yunui-num">{skip ? format(value, decimals, suffix) : format(shownValue, decimals, suffix)}</span>;
 }

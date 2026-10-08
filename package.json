@@ -70,6 +70,10 @@
       "types": "./dist/code.d.ts",
       "import": "./dist/code.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "import": "./dist/chat.js"
