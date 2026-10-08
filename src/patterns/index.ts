@@ -155,6 +155,20 @@ export {
     type StatusPillTone,
 } from "./status-pill";
 
+// Floating status card that opens in place from a status pill (after YunAudio's menu-bar panel).
+export {
+    StatusIsland,
+    StatusIslandHeader,
+    StatusIslandCard,
+    StatusIslandMetric,
+    StatusIslandNavRow,
+    type StatusIslandProps,
+    type StatusIslandHeaderProps,
+    type StatusIslandCardProps,
+    type StatusIslandMetricProps,
+    type StatusIslandNavRowProps,
+} from "./status-island";
+
 // Ports from YunDesign (YunAudio): collapsible card with a collapsed-only summary,
 // caption/value rows, master-detail layout, bounded messages and responsive list rows.
 export { DisclosureCard, type DisclosureCardProps } from "./disclosure-card";

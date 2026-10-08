@@ -10,7 +10,7 @@
  * Keep such demos here; they're registered globally in `mdx-components.tsx`, so
  * every .mdx page can use `<SwitchDemo />` etc. without importing them.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ConversationUnitsDemo } from "./conversation-units";
 import {
   StatCard,
@@ -27,6 +27,11 @@ import {
   MetricBar,
   StatusPill,
   StatusPillBar,
+  StatusIsland,
+  StatusIslandHeader,
+  StatusIslandCard,
+  StatusIslandMetric,
+  StatusIslandNavRow,
   DisclosureCard,
   DetailRow,
   DetailList,
@@ -1811,6 +1816,44 @@ export function SearchInputSizesDemo() {
     <div className="w-full max-w-sm flex flex-col gap-3">
       <SearchInput value={a} onChange={setA} placeholder="Default (md)" />
       <SearchInput value={b} onChange={setB} size="sm" placeholder="Compact (sm)" />
+    </div>
+  );
+}
+
+export function StatusIslandDemo() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="flex h-64 w-full items-end">
+      <button
+        ref={ref}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px]"
+      >
+        <span className="size-1.5 rounded-full" style={{ backgroundColor: "var(--success)" }} />
+        Running · Qwen3.8-27B
+      </button>
+      <StatusIsland open={open} onClose={() => setOpen(false)} anchorRef={ref} label="Engine status">
+        <StatusIslandHeader
+          indicator={<span className="size-2 rounded-full" style={{ backgroundColor: "var(--success)" }} />}
+          title="Qwen3.8-27B"
+          tag="VLM"
+          subtitle="0.1.4 · up 3 h 12 min"
+          action={<button type="button" className="rounded-full border border-border px-3 py-1 text-xs">Overview</button>}
+        />
+        <StatusIslandCard title="Now" note="Decode">
+          <StatusIslandMetric label="Throughput" value="80.4" unit=" tok/s" />
+          <StatusIslandMetric label="Active / queued" value="2 / 0" />
+        </StatusIslandCard>
+        <StatusIslandCard title="Memory">
+          <SegmentMeter value={0.34} label="Metal memory" valueText="23.2 / 137.4 GB" tone="neutral" />
+        </StatusIslandCard>
+        <StatusIslandNavRow label="Requests" detail="2 running" href="#requests" />
+        <StatusIslandNavRow label="Models" href="#models" />
+      </StatusIsland>
     </div>
   );
 }

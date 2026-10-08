@@ -6,12 +6,13 @@ import './chunk-73S4UWVV.js';
 import { ImageLightbox } from './chunk-53MT5LTQ.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-IXOKD2BJ.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useFocusTrap, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-IXOKD2BJ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
 import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 function BackgroundEffects() {
   return /* @__PURE__ */ jsx("div", { className: "absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-(--bg-base)", children: /* @__PURE__ */ jsx(
@@ -729,7 +730,7 @@ function ReadingProgress({
   const backToTopLabel = labels?.backToTop ?? "Back to top";
   useEffect(() => {
     let frame = 0;
-    const measure = () => {
+    const measure2 = () => {
       frame = 0;
       const scrolled = window.scrollY;
       const reach = document.documentElement.scrollHeight - window.innerHeight;
@@ -737,9 +738,9 @@ function ReadingProgress({
       setShow(scrolled > threshold);
     };
     const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
+      if (!frame) frame = window.requestAnimationFrame(measure2);
     };
-    measure();
+    measure2();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -3004,6 +3005,192 @@ function StatusPillBar({ ariaLabel, live = false, children, className }) {
     }
   ) });
 }
+var PHONE_MAX = 639;
+var GAP = 8;
+var MARGIN = 12;
+var DISMISS_PX = 64;
+function measure(anchor, width) {
+  if (!anchor || typeof window === "undefined") return null;
+  const rect = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const phone = vw <= PHONE_MAX;
+  const cardWidth = phone ? vw - MARGIN * 2 : Math.min(width, vw - MARGIN * 2);
+  const left = phone ? MARGIN : Math.min(Math.max(MARGIN, rect.left), vw - cardWidth - MARGIN);
+  const bottom = Math.max(MARGIN, vh - rect.top + GAP);
+  const maxHeight = Math.max(160, Math.min(vh * 0.7, vh - bottom - MARGIN));
+  const originX = Math.min(Math.max(rect.left + rect.width / 2 - left, 0), cardWidth);
+  return { phone, left, width: phone ? null : cardWidth, bottom, maxHeight, originX };
+}
+function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, className }) {
+  const [mounted, setMounted] = useState(false);
+  const [present, setPresent] = useState(open);
+  const [shown, setShown] = useState(false);
+  const [place, setPlace] = useState(null);
+  const [drag, setDrag] = useState(0);
+  const panelRef = useRef(null);
+  const dragRef = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => setPlace(measure(anchorRef.current, width));
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, anchorRef, width]);
+  useEffect(() => {
+    if (open) {
+      setPresent(true);
+      const id2 = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(id2);
+    }
+    setShown(false);
+    setDrag(0);
+    const id = window.setTimeout(() => setPresent(false), 150);
+    return () => window.clearTimeout(id);
+  }, [open]);
+  useEffect(() => {
+    if (wasOpen.current && !open) anchorRef.current?.focus?.();
+    wasOpen.current = open;
+  }, [open, anchorRef]);
+  useEscapeKey(onClose, open);
+  useFocusTrap(panelRef, open && mounted && present && place !== null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event) => {
+      const target = event.target;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (anchorRef.current?.contains(target)) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [open, onClose, anchorRef]);
+  const down = useCallback((event) => {
+    if (!event.target.closest("[data-island-drag]")) return;
+    dragRef.current = { id: event.pointerId, y: event.clientY };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }, []);
+  const move = useCallback((event) => {
+    const d = dragRef.current;
+    if (!d || d.id !== event.pointerId) return;
+    setDrag(Math.max(0, event.clientY - d.y));
+  }, []);
+  const up = useCallback(
+    (event) => {
+      const d = dragRef.current;
+      if (!d || d.id !== event.pointerId) return;
+      dragRef.current = null;
+      const dy = event.clientY - d.y;
+      if (dy > DISMISS_PX) onClose();
+      else setDrag(0);
+    },
+    [onClose]
+  );
+  if (!mounted || !present || !place) return null;
+  const style = {
+    left: place.left,
+    bottom: place.bottom,
+    width: place.width ?? void 0,
+    right: place.phone ? MARGIN : void 0,
+    maxHeight: place.maxHeight,
+    transformOrigin: `${place.originX}px 100%`,
+    zIndex: 60
+  };
+  const visible = shown && open;
+  const inner = drag > 0 ? { transform: `translateY(${drag}px)`, transition: "none", opacity: Math.max(0.4, 1 - drag / 240) } : {};
+  return createPortal(
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        ref: panelRef,
+        role: "dialog",
+        "aria-modal": "false",
+        "aria-label": label,
+        tabIndex: -1,
+        "data-yunui": "status-island",
+        "data-state": visible ? "open" : "closed",
+        "data-placement": place.phone ? "phone" : "desktop",
+        onPointerDown: down,
+        onPointerMove: move,
+        onPointerUp: up,
+        onPointerCancel: up,
+        className: "fixed outline-none",
+        style,
+        children: /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: cn(
+              "flex flex-col overflow-hidden rounded-[22px] border border-border bg-popover text-popover-foreground shadow-xl shadow-black/15 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+              visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
+              className
+            ),
+            style: { ...inner, maxHeight: place.maxHeight },
+            children: [
+              place.phone && /* @__PURE__ */ jsx("div", { "data-island-drag": true, className: "flex shrink-0 touch-none justify-center pb-0.5 pt-2", "aria-hidden": true, children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full bg-border" }) }),
+              /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2.5", children })
+            ]
+          }
+        )
+      }
+    ),
+    document.body
+  );
+}
+function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-island-drag": true, className: cn("flex touch-none items-center gap-3 px-2 pb-0.5 pt-1.5", className), children: [
+    indicator != null && /* @__PURE__ */ jsx("span", { className: "inline-flex shrink-0 items-center", children: indicator }),
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-baseline gap-2", children: [
+        /* @__PURE__ */ jsx("span", { className: "truncate text-sm font-semibold text-foreground", children: title }),
+        tag != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs text-muted-foreground", children: tag })
+      ] }),
+      subtitle != null && /* @__PURE__ */ jsx("div", { className: "truncate text-xs tabular-nums text-muted-foreground", children: subtitle })
+    ] }),
+    action != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
+  ] });
+}
+function StatusIslandCard({ title, note, children, className, ...rest }) {
+  return /* @__PURE__ */ jsxs("section", { className: cn("rounded-2xl bg-(--bg-elevated) px-3.5 py-3", className), "data-island-card": "", ...rest, children: [
+    (title != null || note != null) && /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-baseline justify-between gap-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 text-xs font-medium text-muted-foreground", children: title }),
+      note != null && /* @__PURE__ */ jsx("span", { className: "truncate text-xs tabular-nums text-muted-foreground", children: note })
+    ] }),
+    children
+  ] });
+}
+function StatusIslandMetric({ label, value, unit, title, className }) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-baseline justify-between gap-3 py-0.5 text-[13px]", className), title, children: [
+    /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: label }),
+    /* @__PURE__ */ jsxs("span", { className: "tabular-nums text-foreground", children: [
+      value,
+      unit != null && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground", children: unit })
+    ] })
+  ] });
+}
+function StatusIslandNavRow({ label, detail, href, onClick, className }) {
+  const body = /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-semibold text-foreground", children: label }),
+    detail != null && /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground", children: detail }),
+    /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, size: 14, className: "ml-auto shrink-0 text-muted-foreground" })
+  ] });
+  const cls = cn(
+    "flex min-h-10 w-full items-center gap-2.5 rounded-2xl bg-(--bg-elevated) px-3.5 py-2 text-left no-underline transition-colors hover:bg-(--bg-hover,var(--bg-elevated)) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+    className
+  );
+  if (href != null)
+    return /* @__PURE__ */ jsx("a", { href, className: cls, onClick, children: body });
+  return /* @__PURE__ */ jsx("button", { type: "button", className: cls, onClick, children: body });
+}
 function DisclosureCard({
   title,
   summary,
@@ -3487,6 +3674,6 @@ function TraceTimeline({
   ] });
 }
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavRow, StatusPill, StatusPillBar, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
