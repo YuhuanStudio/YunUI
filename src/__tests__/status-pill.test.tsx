@@ -36,6 +36,20 @@ describe("StatusPill", () => {
         rerender(<StatusPillBar live><StatusPill label="x" /></StatusPillBar>);
         expect(screen.getByRole("status")).toBeTruthy();
     });
+    it("the default is YunDesign's pill: elevated fill, full border, capsule, 6px dot carrying the tone", () => {
+        const { container } = render(
+            <StatusPillBar>
+                <StatusPill label="Running" tone="success" />
+            </StatusPillBar>
+        );
+        const item = screen.getByRole("listitem");
+        expect(item.className).toContain("rounded-full");
+        expect(item.className).toContain("border-border");
+        expect(item.className).toContain("bg-(--bg-elevated)");
+        const dot = container.querySelector("li > span[aria-hidden]") as HTMLElement;
+        expect(dot.className).toContain("size-1.5");
+        expect(dot.style.backgroundColor).toBe("var(--success)");
+    });
     it("flat drops the capsule and the mono face", () => {
         render(
             <StatusPillBar>
