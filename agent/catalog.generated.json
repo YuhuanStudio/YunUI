@@ -5782,7 +5782,7 @@
           "route": "/docs/components/segment-meter"
         }
       },
-      "signature": "({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, className, }: SegmentMeterProps): JSX.Element",
+      "signature": "({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, trackColor, className, }: SegmentMeterProps): JSX.Element",
       "props": "SegmentMeterProps",
       "propsFields": [
         {
@@ -5832,6 +5832,13 @@
           "required": false,
           "type": "SegmentMeterTone | undefined",
           "description": "Lit color of the normal band. Default `accent`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "trackColor",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface.",
           "source": "src/primitives/segment-meter.tsx"
         },
         {
@@ -5937,6 +5944,13 @@
           "required": false,
           "type": "SegmentMeterTone | undefined",
           "description": "Lit color of the normal band. Default `accent`.",
+          "source": "src/primitives/segment-meter.tsx"
+        },
+        {
+          "name": "trackColor",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface.",
           "source": "src/primitives/segment-meter.tsx"
         },
         {

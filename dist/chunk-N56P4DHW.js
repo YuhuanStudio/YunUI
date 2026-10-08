@@ -1191,6 +1191,7 @@ function SegmentMeter({
   tone = "accent",
   label,
   valueText: valueText2,
+  trackColor = "var(--bg-elevated)",
   className
 }) {
   const count = Math.max(1, Math.floor(segments));
@@ -1213,7 +1214,7 @@ function SegmentMeter({
           "data-band": band,
           className: "h-full rounded-[1.5px]",
           style: {
-            backgroundColor: lit || held ? color : "var(--bg-elevated)",
+            backgroundColor: lit || held ? color : trackColor,
             opacity: held ? 0.45 : void 0
           }
         },
@@ -2594,5 +2595,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-RJPSBQXN.js.map
-//# sourceMappingURL=chunk-RJPSBQXN.js.map
+//# sourceMappingURL=chunk-N56P4DHW.js.map
+//# sourceMappingURL=chunk-N56P4DHW.js.map

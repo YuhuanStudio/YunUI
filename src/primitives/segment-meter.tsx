@@ -83,6 +83,8 @@ export interface SegmentMeterProps {
     label: string;
     /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
     valueText?: string;
+    /** Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface. */
+    trackColor?: string;
     className?: string;
 }
 
@@ -100,6 +102,7 @@ export function SegmentMeter({
     tone = "accent",
     label,
     valueText,
+    trackColor = "var(--bg-elevated)",
     className,
 }: SegmentMeterProps) {
     const count = Math.max(1, Math.floor(segments));
@@ -121,7 +124,7 @@ export function SegmentMeter({
                 data-band={band}
                 className="h-full rounded-[1.5px]"
                 style={{
-                    backgroundColor: lit || held ? color : "var(--bg-elevated)",
+                    backgroundColor: lit || held ? color : trackColor,
                     opacity: held ? 0.45 : undefined,
                 }}
             />

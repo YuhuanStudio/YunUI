@@ -1324,13 +1324,15 @@ interface SegmentMeterProps {
     label: string;
     /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
     valueText?: string;
+    /** Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface. */
+    trackColor?: string;
     className?: string;
 }
 /**
  * Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.
  * Unlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.
  */
-declare function SegmentMeter({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, className, }: SegmentMeterProps): React$1.JSX.Element;
+declare function SegmentMeter({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, trackColor, className, }: SegmentMeterProps): React$1.JSX.Element;
 
 /** Default fade depth in CSS pixels. Shallow enough never to cover a whole row (rows are 28px and up). */
 declare const SCROLL_FADE_DEPTH = 22;
