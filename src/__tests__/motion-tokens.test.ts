@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(new URL("../../styles/yunui.css", import.meta.url), "utf8");
+const css = readFileSync(resolve(process.cwd(), "styles/yunui.css"), "utf8");
 
 describe("motion tokens (YunDesign timings)", () => {
     it("defines hover 120 ms, press 150 ms, expand 180 ms and an ease-out curve", () => {

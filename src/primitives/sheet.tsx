@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useModalBehavior, useFocusTrap } from "../lib/hooks";
 import { cn } from "../lib/cn";
+import { ScrollFade } from "./scroll-fade";
 
 interface SheetProps {
     /** Whether the sheet is open (controlled). */
@@ -107,9 +108,7 @@ export function Sheet({ open, onClose, children, title, closeLabel, mobileOnly =
                         {/* Body — px-5 matches the header. Without default padding
                             every consumer's content sat flush against the panel
                             edges (e.g. settings drawers). */}
-                        <div className="flex-1 overflow-y-auto px-5 py-4">
-                            {children}
-                        </div>
+                        <ScrollFade className="flex-1 px-5 py-4">{children}</ScrollFade>
                     </div>
                 </>
             )}

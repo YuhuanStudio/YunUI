@@ -1,9 +1,9 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-IXOKD2BJ.js';
+import { useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-UKTPY665.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
-import { forwardRef, useState, useEffect, useRef, useCallback, useId, useLayoutEffect, useMemo } from 'react';
+import { forwardRef, useState, useEffect, useRef, useId, useLayoutEffect, useMemo, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
@@ -1297,55 +1297,6 @@ function SegmentMeter({
     }
   );
 }
-var SCROLL_FADE_DEPTH = 22;
-function hasMoreBelow(metrics, tolerance = 1) {
-  return metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight > tolerance;
-}
-var ScrollFade = forwardRef(function ScrollFade2({ depth = SCROLL_FADE_DEPTH, className, style, onScroll, children, ...rest }, forwarded) {
-  const innerRef = useRef(null);
-  const update = useCallback(() => {
-    const el = innerRef.current;
-    if (!el) return;
-    el.dataset.more = hasMoreBelow(el) ? "true" : "false";
-  }, []);
-  const setRef = useCallback(
-    (node) => {
-      innerRef.current = node;
-      if (typeof forwarded === "function") forwarded(node);
-      else if (forwarded) forwarded.current = node;
-    },
-    [forwarded]
-  );
-  useEffect(() => {
-    update();
-    const el = innerRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    const mutations = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
-    mutations?.observe(el, { childList: true, subtree: true, characterData: true });
-    return () => {
-      observer.disconnect();
-      mutations?.disconnect();
-    };
-  }, [update]);
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      ref: setRef,
-      "data-yunui": "scroll-fade",
-      "data-more": "false",
-      className: cn("scroll-fade overflow-y-auto", className),
-      style: { "--scroll-fade-depth": `${depth}px`, ...style },
-      onScroll: (event) => {
-        update();
-        onScroll?.(event);
-      },
-      ...rest,
-      children
-    }
-  );
-});
 function FileDropzone({
   onFiles,
   accept,
@@ -2653,6 +2604,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, hasMoreBelow, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-5JQCBSSO.js.map
-//# sourceMappingURL=chunk-5JQCBSSO.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-CW4O3RXU.js.map
+//# sourceMappingURL=chunk-CW4O3RXU.js.map
