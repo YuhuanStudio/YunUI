@@ -3394,4 +3394,8 @@ body,
     position: absolute;
     inset: -8px 0;
   }
+  /* A 16px switch, box or summary needs more room than a 28px button to reach 44px. */
+  :where([role="switch"], [role="checkbox"], [role="radio"], summary):not(.absolute, .fixed, .sticky, .overflow-hidden, [data-no-tap-target])::after {
+    inset: -14px -6px;
+  }
 }
