@@ -186,7 +186,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"success\" | \"warning\" | \"accent\" | \"error\" | \"info\" | \"neutral\" | undefined",
+          "type": "\"success\" | \"warning\" | \"accent\" | \"info\" | \"error\" | \"neutral\" | undefined",
           "description": "",
           "source": "src/primitives/index.tsx"
         }
@@ -684,7 +684,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"default\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"secondary\" | \"outline\" | \"destructive\" | undefined",
+          "type": "\"default\" | \"success\" | \"warning\" | \"info\" | \"error\" | \"secondary\" | \"outline\" | \"destructive\" | undefined",
           "description": "Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.\nPlus structural variants for shadcn-style call sites: `secondary`,\n`outline`, and `destructive` (alias of `error`).",
           "source": "src/primitives/index.tsx"
         }
@@ -7102,6 +7102,188 @@
     },
     {
       "entry": ".",
+      "name": "StackedProgress",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/stacked-progress.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { StackedProgress } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/stacked-progress.mdx",
+          "route": "/docs/components/stacked-progress"
+        }
+      },
+      "signature": "({ segments, total, label, valueText, height, className }: StackedProgressProps): JSX.Element",
+      "props": "StackedProgressProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly StackedProgressSegment[]",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "total",
+          "required": true,
+          "type": "number",
+          "description": "The whole: the bar is full when the segments add up to it.",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\").",
+          "source": "src/primitives/stacked-progress.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StackedProgressProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/stacked-progress.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StackedProgressProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly StackedProgressSegment[]",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "total",
+          "required": true,
+          "type": "number",
+          "description": "The whole: the bar is full when the segments add up to it.",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\").",
+          "source": "src/primitives/stacked-progress.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StackedProgressSegment",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/stacked-progress.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StackedProgressSegment } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What this segment is (\"Cache hit\"); shown in the tooltip.",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "tone",
+          "required": true,
+          "type": "StackedProgressTone",
+          "description": "",
+          "source": "src/primitives/stacked-progress.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "Size in the same unit as `total` (tokens, bytes). Negative or non-finite counts as 0.",
+          "source": "src/primitives/stacked-progress.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StackedProgressTone",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/stacked-progress.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StackedProgressTone } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "StatusIndicator",
       "kind": "component",
       "typeOnly": false,
@@ -8967,6 +9149,23 @@
         }
       },
       "signature": "(index: number, segments: number, warnAt: number | null, dangerAt: number | null): SegmentBand"
+    },
+    {
+      "entry": ".",
+      "name": "stackedFractions",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/primitives/stacked-progress.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { stackedFractions } from \"@yuhuanowo/yunui\";",
+      "description": "Each segment's width as a fraction of the total; their sum never passes 1.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(segments: readonly { value: number; }[], total: number): number[]"
     },
     {
       "entry": ".",

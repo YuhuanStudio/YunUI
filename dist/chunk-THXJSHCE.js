@@ -1057,6 +1057,55 @@ function MetricHero({
     }
   );
 }
+var TONE = {
+  accent: "var(--color-accent, var(--text-primary))",
+  info: "var(--info)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  neutral: "var(--color-muted-foreground)"
+};
+var clamp01 = (n) => Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+function stackedFractions(segments, total) {
+  if (!(total > 0)) return segments.map(() => 0);
+  let left = 1;
+  return segments.map((s) => {
+    const f = Math.min(left, clamp01(s.value / total));
+    left -= f;
+    return f;
+  });
+}
+function StackedProgress({ segments, total, label, valueText: valueText2, height = 4, className }) {
+  const fractions = stackedFractions(segments, total);
+  const filled = fractions.reduce((a, b) => a + b, 0);
+  const tip = segments.filter((s, i) => s.label && fractions[i] > 0).map((s) => s.label).join(" \xB7 ");
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "progressbar",
+      "aria-label": label,
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": Math.round(filled * 100),
+      "aria-valuetext": valueText2,
+      title: tip || valueText2,
+      "data-yunui": "stacked-progress",
+      className: cn("flex w-full overflow-hidden rounded-full bg-(--bg-elevated)", className),
+      style: { height },
+      children: segments.map(
+        (s, i) => fractions[i] > 0 ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            "data-tone": s.tone,
+            className: "h-full",
+            style: { width: `${fractions[i] * 100}%`, backgroundColor: TONE[s.tone] }
+          },
+          i
+        ) : null
+      )
+    }
+  );
+}
 var TONE_VAR2 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
@@ -1224,11 +1273,11 @@ var TONE_COLOR = {
   error: "var(--error)",
   neutral: "var(--color-muted-foreground)"
 };
-function clamp01(value) {
+function clamp012(value) {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 }
 function meterPosition(value, curve = "linear") {
-  const v = clamp01(value);
+  const v = clamp012(value);
   if (curve === "linear" || v <= 0) return v;
   const db = Math.max(-60, Math.min(0, 20 * Math.log10(v)));
   if (curve === "log") return (db + 60) / 60;
@@ -1257,7 +1306,7 @@ function SegmentMeter({
   const position = meterPosition(value, curve);
   const filled = position * count;
   const holdIndex = Math.floor(meterPosition(hold, curve) * count);
-  const percent = Math.round(clamp01(value) * 100);
+  const percent = Math.round(clamp012(value) * 100);
   const cells = [];
   for (let index = 0; index < count; index += 1) {
     const band = segmentBand(index, count, warnAt, dangerAt);
@@ -2605,6 +2654,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-PEV7GXIP.js.map
-//# sourceMappingURL=chunk-PEV7GXIP.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-THXJSHCE.js.map
+//# sourceMappingURL=chunk-THXJSHCE.js.map
