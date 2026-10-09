@@ -2472,8 +2472,8 @@ function CommandPalette({
   useEffect(() => setCursor(0), [items]);
   const { present, shown } = usePresence(open);
   useEffect(() => {
-    if (open && present) inputRef.current?.focus();
-  }, [open, present]);
+    if (open && present && mounted) inputRef.current?.focus();
+  }, [open, present, mounted]);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -2666,5 +2666,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-M74RQFRA.js.map
-//# sourceMappingURL=chunk-M74RQFRA.js.map
+//# sourceMappingURL=chunk-6YVLDMIR.js.map
+//# sourceMappingURL=chunk-6YVLDMIR.js.map
