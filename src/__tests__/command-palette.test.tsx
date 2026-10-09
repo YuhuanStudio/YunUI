@@ -24,6 +24,15 @@ describe("CommandPalette presence", () => {
     expect(dialog()).toBeNull();
   });
 
+  it("focuses its input when it opens, so Escape and typing work at once", () => {
+    vi.useFakeTimers();
+    render(<CommandPalette open {...props} />);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    expect(document.activeElement?.getAttribute("role")).toBe("combobox");
+  });
+
   it("opens with the open state set one frame after mount", () => {
     vi.useFakeTimers();
     render(<CommandPalette open {...props} />);

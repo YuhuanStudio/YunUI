@@ -100,9 +100,11 @@ export function CommandPalette({
     // highlight on a row that is no longer there.
     useEffect(() => setCursor(0), [items]);
 
+    const { present, shown } = usePresence(open);
     useEffect(() => {
-        if (open) inputRef.current?.focus();
-    }, [open]);
+        // the input exists once the panel is present (one render after `open` turns true)
+        if (open && present) inputRef.current?.focus();
+    }, [open, present]);
 
     // The page behind must not scroll while the palette owns the screen.
     useEffect(() => {
@@ -169,7 +171,6 @@ export function CommandPalette({
         return out;
     }, [items]);
 
-    const { present, shown } = usePresence(open);
     if (!present || !mounted) return null;
 
     let index = -1;
