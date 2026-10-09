@@ -383,3 +383,33 @@ export function useScrollableTabStop(
 
     return overflowing ? 0 : undefined;
 }
+
+/**
+ * Presence without a motion library: `present` keeps a floating panel mounted while its exit
+ * transition runs, `shown` drives the CSS (opacity / transform) so it enters one frame after mount
+ * and leaves before it unmounts. Under reduced motion it mounts and unmounts at once.
+ */
+export function usePresence(open: boolean, exitMs = 160): { present: boolean; shown: boolean } {
+    const [present, setPresent] = useState(open);
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (open) {
+            setPresent(true);
+            if (reduced) {
+                setShown(true);
+                return;
+            }
+            const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+            return () => cancelAnimationFrame(id);
+        }
+        setShown(false);
+        if (reduced) {
+            setPresent(false);
+            return;
+        }
+        const id = window.setTimeout(() => setPresent(false), exitMs);
+        return () => window.clearTimeout(id);
+    }, [open, exitMs]);
+    return { present, shown: shown && open };
+}

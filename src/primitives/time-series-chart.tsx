@@ -55,6 +55,20 @@ export interface TimeSeriesChartProps {
    * renders as a flat line instead of a canyon; "auto" zooms to the data range.
    */
   baseline?: "zero" | "auto";
+  /**
+   * Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new
+   * sample re-scales everything. A host that animates time itself (a live chart that slides with the clock)
+   * passes the window instead, and points sit at positions that depend on their own time only.
+   */
+  xDomain?: readonly [number, number];
+  /** Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks. */
+  xTicks?: readonly number[];
+  /**
+   * Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not
+   * shrink to the data either, so a host can hold a stable "nice" maximum and the plot stops rescaling
+   * on every sample.
+   */
+  yMax?: number;
   /** Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line. */
   minSamples?: number;
   /** Caption shown over the idle plot while fewer than `minSamples` samples exist. */
@@ -245,6 +259,9 @@ export function TimeSeriesChart({
   showLegend = true,
   idle: idleProp = false,
   baseline = "zero",
+  xDomain,
+  xTicks,
+  yMax,
   minSamples = 0,
   collectingLabel = (have, need) => `Collecting samples (${have}/${need})`,
   className,
@@ -299,8 +316,9 @@ export function TimeSeriesChart({
     return result;
   }, [points, visibleSeries]);
   const hasPlottableValues = finiteValues.length > 0;
-  const rawMinX = points[0]?.x ?? 0;
-  const rawMaxX = points.at(-1)?.x ?? 1;
+  const fixedX = xDomain && Number.isFinite(xDomain[0]) && Number.isFinite(xDomain[1]) && xDomain[1] > xDomain[0] ? xDomain : undefined;
+  const rawMinX = fixedX ? fixedX[0] : points[0]?.x ?? 0;
+  const rawMaxX = fixedX ? fixedX[1] : points.at(-1)?.x ?? 1;
   const xPadding = rawMinX === rawMaxX ? 0.5 : 0;
   const minX = rawMinX - xPadding;
   const maxX = rawMaxX + xPadding;
@@ -308,7 +326,8 @@ export function TimeSeriesChart({
   const rawMinY = baseline === "zero" && dataMinY >= 0 ? 0 : dataMinY;
   const collecting = minSamples > 0 && points.length < minSamples;
   const idle = idleProp || collecting;
-  const rawMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const dataMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const rawMaxY = yMax !== undefined && Number.isFinite(yMax) ? Math.max(yMax, dataMaxY) : dataMaxY;
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
@@ -327,7 +346,7 @@ export function TimeSeriesChart({
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
-  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing) : [], [hasPlottableValues, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
+  const xTickValues = useMemo(() => hasPlottableValues ? (xTicks ? xTicks.filter((tick) => tick >= minX && tick <= maxX) : selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing)) : [], [hasPlottableValues, xTicks, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
     xScale: (x: number) => MARGIN.left + ((x - minX) / (maxX - minX || 1)) * plotWidth,
     yScale: (y: number) => MARGIN.top + plotHeight - ((y - minY) / (maxY - minY || 1)) * plotHeight,

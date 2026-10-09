@@ -28,3 +28,26 @@ describe("touch targets", () => {
         expect(css).toMatch(/inset: -14px -6px;/);
     });
 });
+
+describe("hover on touch", () => {
+    it("every plain-CSS :hover rule sits inside @media (hover: hover), so a tap leaves no sticky hover", () => {
+        const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+        const stack: boolean[] = [];
+        const unguarded: string[] = [];
+        let prelude = "";
+        for (const ch of text) {
+            if (ch === "{") {
+                const guarded = stack.some(Boolean) || /@media[^{]*\(hover:\s*hover\)/.test(prelude);
+                if (!prelude.trim().startsWith("@") && /:hover/.test(prelude) && !guarded) unguarded.push(prelude.trim().slice(0, 80));
+                stack.push(/@media[^{]*\(hover:\s*hover\)/.test(prelude));
+                prelude = "";
+            } else if (ch === "}") {
+                stack.pop();
+                prelude = "";
+            } else if (ch === ";") {
+                prelude = "";
+            } else prelude += ch;
+        }
+        expect(unguarded).toEqual([]);
+    });
+});

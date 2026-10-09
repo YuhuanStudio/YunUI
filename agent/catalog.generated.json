@@ -8146,7 +8146,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, showReadout, onActiveXChange, showLegend, idle: idleProp, baseline, minSamples, collectingLabel, className, }: TimeSeriesChartProps): JSX.Element",
+      "signature": "({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, showReadout, onActiveXChange, showLegend, idle: idleProp, baseline, xDomain, xTicks, yMax, minSamples, collectingLabel, className, }: TimeSeriesChartProps): JSX.Element",
       "props": "TimeSeriesChartProps",
       "propsFields": [
         {
@@ -8301,6 +8301,27 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "xDomain",
+          "required": false,
+          "type": "readonly [number, number] | undefined",
+          "description": "Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new\nsample re-scales everything. A host that animates time itself (a live chart that slides with the clock)\npasses the window instead, and points sit at positions that depend on their own time only.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "xTicks",
+          "required": false,
+          "type": "readonly number[] | undefined",
+          "description": "Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "yMax",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not\nshrink to the data either, so a host can hold a stable \"nice\" maximum and the plot stops rescaling\non every sample.",
           "source": "src/primitives/time-series-chart.tsx"
         }
       ]
@@ -8473,6 +8494,27 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "xDomain",
+          "required": false,
+          "type": "readonly [number, number] | undefined",
+          "description": "Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new\nsample re-scales everything. A host that animates time itself (a live chart that slides with the clock)\npasses the window instead, and points sit at positions that depend on their own time only.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "xTicks",
+          "required": false,
+          "type": "readonly number[] | undefined",
+          "description": "Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks.",
+          "source": "src/primitives/time-series-chart.tsx"
+        },
+        {
+          "name": "yMax",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not\nshrink to the data either, so a host can hold a stable \"nice\" maximum and the plot stops rescaling\non every sample.",
           "source": "src/primitives/time-series-chart.tsx"
         }
       ]
@@ -9337,6 +9379,23 @@
         }
       },
       "signature": "(isOpen: boolean, onClose: () => void): void"
+    },
+    {
+      "entry": ".",
+      "name": "usePresence",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/lib/hooks.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { usePresence } from \"@yuhuanowo/yunui\";",
+      "description": "Presence without a motion library: `present` keeps a floating panel mounted while its exit\ntransition runs, `shown` drives the CSS (opacity / transform) so it enters one frame after mount\nand leaves before it unmounts. Under reduced motion it mounts and unmounts at once.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(open: boolean, exitMs?: number): { present: boolean; shown: boolean; }"
     },
     {
       "entry": ".",

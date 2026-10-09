@@ -1,5 +1,5 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, Spinner, ScrollFade } from './chunk-F3E5EY5L.js';
+import { useAnchoredPosition, useDismissOnOutside, usePresence, Spinner, ScrollFade } from './chunk-GYJVHPOQ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
@@ -1727,6 +1727,9 @@ function TimeSeriesChart({
   showLegend = true,
   idle: idleProp = false,
   baseline = "zero",
+  xDomain,
+  xTicks,
+  yMax,
   minSamples = 0,
   collectingLabel = (have, need) => `Collecting samples (${have}/${need})`,
   className
@@ -1779,8 +1782,9 @@ function TimeSeriesChart({
     return result;
   }, [points, visibleSeries]);
   const hasPlottableValues = finiteValues.length > 0;
-  const rawMinX = points[0]?.x ?? 0;
-  const rawMaxX = points.at(-1)?.x ?? 1;
+  const fixedX = xDomain && Number.isFinite(xDomain[0]) && Number.isFinite(xDomain[1]) && xDomain[1] > xDomain[0] ? xDomain : void 0;
+  const rawMinX = fixedX ? fixedX[0] : points[0]?.x ?? 0;
+  const rawMaxX = fixedX ? fixedX[1] : points.at(-1)?.x ?? 1;
   const xPadding = rawMinX === rawMaxX ? 0.5 : 0;
   const minX = rawMinX - xPadding;
   const maxX = rawMaxX + xPadding;
@@ -1788,7 +1792,8 @@ function TimeSeriesChart({
   const rawMinY = baseline === "zero" && dataMinY >= 0 ? 0 : dataMinY;
   const collecting = minSamples > 0 && points.length < minSamples;
   const idle = idleProp || collecting;
-  const rawMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const dataMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const rawMaxY = yMax !== void 0 && Number.isFinite(yMax) ? Math.max(yMax, dataMaxY) : dataMaxY;
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
@@ -1806,7 +1811,7 @@ function TimeSeriesChart({
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
-  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing) : [], [hasPlottableValues, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
+  const xTickValues = useMemo(() => hasPlottableValues ? xTicks ? xTicks.filter((tick) => tick >= minX && tick <= maxX) : selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing) : [], [hasPlottableValues, xTicks, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
     xScale: (x) => MARGIN.left + (x - minX) / (maxX - minX || 1) * plotWidth,
     yScale: (y) => MARGIN.top + plotHeight - (y - minY) / (maxY - minY || 1) * plotHeight
@@ -2520,7 +2525,8 @@ function CommandPalette({
     }
     return out;
   }, [items]);
-  if (!open || !mounted) return null;
+  const { present, shown } = usePresence(open);
+  if (!present || !mounted) return null;
   let index = -1;
   return createPortal(
     /* @__PURE__ */ jsx(
@@ -2529,7 +2535,11 @@ function CommandPalette({
         role: "dialog",
         "aria-modal": "true",
         "aria-label": labels?.title ?? "Search",
-        className: "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh]",
+        "data-state": shown ? "open" : "closed",
+        className: cn(
+          "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-[150ms] ease-out motion-reduce:transition-none",
+          shown ? "opacity-100" : "opacity-0"
+        ),
         onMouseDown: (e) => {
           if (e.target === e.currentTarget) onClose();
         },
@@ -2538,7 +2548,8 @@ function CommandPalette({
           {
             onKeyDown,
             className: cn(
-              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
+              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-[150ms] ease-out motion-reduce:transition-none",
+              shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
               className
             ),
             children: [
@@ -2655,5 +2666,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-THXJSHCE.js.map
-//# sourceMappingURL=chunk-THXJSHCE.js.map
+//# sourceMappingURL=chunk-FANQSUPF.js.map
+//# sourceMappingURL=chunk-FANQSUPF.js.map

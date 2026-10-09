@@ -90,6 +90,7 @@ export {
   useDismissOnOutside,
   useBodyScrollLock,
   useModalBehavior,
+  usePresence,
   useFocusTrap,
   useScrollableTabStop,
 } from "./lib/hooks";
