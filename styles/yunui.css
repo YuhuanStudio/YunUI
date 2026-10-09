@@ -584,8 +584,10 @@ summary {
   border-radius: 3px;
 }
 
+@media (hover: hover) {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-strong);
+}
 }
 
 /* =====================================================
@@ -616,10 +618,12 @@ summary {
   transition: all 0.2s ease;
 }
 
+@media (hover: hover) {
 .glass-card:hover {
   background: var(--bg-glass-hover);
   border-color: var(--border-default);
   box-shadow: var(--shadow-md);
+}
 }
 
 .glass-dark {
@@ -649,9 +653,11 @@ summary {
   transition: all 0.15s ease;
 }
 
+@media (hover: hover) {
 .card:hover {
   border-color: var(--border-default);
   box-shadow: var(--shadow-sm);
+}
 }
 
 .card-interactive {
@@ -663,9 +669,11 @@ summary {
   outline-offset: 2px;
 }
 
+@media (hover: hover) {
 .card-interactive:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
+}
 }
 
 /* Lay a card out as a column so its footer can pin to the bottom. In a grid the
@@ -783,9 +791,11 @@ summary {
   background: rgba(9, 9, 11, 0.04);
 }
 
+@media (hover: hover) {
 .btn-primary:hover {
   background: rgba(9, 9, 11, 0.08);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
 }
 
 /* Secondary - gray outline */
@@ -795,10 +805,12 @@ summary {
   background: rgba(0, 0, 0, 0.02);
 }
 
+@media (hover: hover) {
 .btn-secondary:hover {
   color: #09090b;
   background: rgba(0, 0, 0, 0.04);
   border-color: #a1a1aa;
+}
 }
 
 /* Ghost - minimal, no border */
@@ -809,9 +821,11 @@ summary {
   background: transparent;
 }
 
+@media (hover: hover) {
 .btn-ghost:hover {
   color: #09090b;
   background: rgba(0, 0, 0, 0.04);
+}
 }
 
 /* Accent - colored outline */
@@ -821,8 +835,10 @@ summary {
   background: rgba(24, 24, 27, 0.04);
 }
 
+@media (hover: hover) {
 .btn-accent:hover {
   background: rgba(24, 24, 27, 0.08);
+}
 }
 
 /* Brand - solid fill driven by the runtime-themeable token system. Re-themes
@@ -834,8 +850,10 @@ summary {
   background: var(--brand-solid-strong);
 }
 
+@media (hover: hover) {
 .btn-brand:hover {
   background: var(--brand-solid-medium);
+}
 }
 
 /* Outline - minimal border */
@@ -845,9 +863,11 @@ summary {
   background: transparent;
 }
 
+@media (hover: hover) {
 .btn-outline:hover {
   background: rgba(0, 0, 0, 0.03);
   border-color: #d4d4d8;
+}
 }
 
 /* Amber - warning */
@@ -857,8 +877,10 @@ summary {
   background: rgba(245, 158, 11, 0.08);
 }
 
+@media (hover: hover) {
 .btn-amber:hover {
   background: rgba(245, 158, 11, 0.15);
+}
 }
 
 /* Red - danger */
@@ -868,8 +890,10 @@ summary {
   background: rgba(239, 68, 68, 0.08);
 }
 
+@media (hover: hover) {
 .btn-red:hover {
   background: rgba(239, 68, 68, 0.15);
+}
 }
 
 /* Sizes */
@@ -903,10 +927,12 @@ summary {
   background: rgba(250, 250, 250, 0.06);
 }
 
+@media (hover: hover) {
 .dark .btn-primary:hover,
 .true-black .btn-primary:hover {
   background: rgba(250, 250, 250, 0.12);
   box-shadow: 0 1px 2px rgba(255, 255, 255, 0.05);
+}
 }
 
 .dark .btn-secondary,
@@ -916,11 +942,13 @@ summary {
   background: rgba(255, 255, 255, 0.03);
 }
 
+@media (hover: hover) {
 .dark .btn-secondary:hover,
 .true-black .btn-secondary:hover {
   color: #fafafa;
   background: rgba(255, 255, 255, 0.08);
   border-color: #71717a;
+}
 }
 
 /* The resting state was missing while the hover below existed, so a ghost
@@ -935,10 +963,12 @@ summary {
   color: #85858e;
 }
 
+@media (hover: hover) {
 .dark .btn-ghost:hover,
 .true-black .btn-ghost:hover {
   color: #fafafa;
   background: rgba(255, 255, 255, 0.08);
+}
 }
 
 .dark .btn-accent,
@@ -948,9 +978,11 @@ summary {
   background: rgba(255, 255, 255, 0.05);
 }
 
+@media (hover: hover) {
 .dark .btn-accent:hover,
 .true-black .btn-accent:hover {
   background: rgba(255, 255, 255, 0.1);
+}
 }
 
 .dark .btn-outline,
@@ -959,10 +991,12 @@ summary {
   border-color: #52525b;
 }
 
+@media (hover: hover) {
 .dark .btn-outline:hover,
 .true-black .btn-outline:hover {
   background: rgba(255, 255, 255, 0.05);
   border-color: #71717a;
+}
 }
 
 .dark .btn-amber,
@@ -972,9 +1006,11 @@ summary {
   background: rgba(251, 191, 36, 0.12);
 }
 
+@media (hover: hover) {
 .dark .btn-amber:hover,
 .true-black .btn-amber:hover {
   background: rgba(251, 191, 36, 0.2);
+}
 }
 
 .dark .btn-red,
@@ -984,9 +1020,11 @@ summary {
   background: rgba(248, 113, 113, 0.12);
 }
 
+@media (hover: hover) {
 .dark .btn-red:hover,
 .true-black .btn-red:hover {
   background: rgba(248, 113, 113, 0.2);
+}
 }
 
 /* =====================================================
@@ -1001,10 +1039,12 @@ summary {
   border-color: var(--brand-alpha-strong);
   background: var(--brand-alpha-weak);
 }
+@media (hover: hover) {
 [data-accent-source="brand"] .btn-primary:hover,
 [data-accent-source="brand"] .btn-accent:hover {
   background: var(--brand-alpha-medium);
   border-color: var(--brand-solid-strong);
+}
 }
 
 /* =====================================================
@@ -1278,9 +1318,11 @@ select.input option,
   opacity: 0;
 }
 
+@media (hover: hover) {
 .nav-item:hover {
   color: var(--text-primary);
   background: rgba(0, 0, 0, 0.03);
+}
 }
 
 .nav-item:focus-visible {
@@ -1289,9 +1331,11 @@ select.input option,
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .nav-item:hover > .nav-state-indicator {
   transform: translateY(-50%) translateX(0);
   opacity: 0.3;
+}
 }
 
 .nav-item.active {
@@ -1399,9 +1443,11 @@ select.input option,
 /* 匡 — soft filled rounded box appears ONLY on hover (like the sidebar). The
    active tab itself just brightens + bolds its text and shows the bar, with no
    persistent background. */
+@media (hover: hover) {
 .nav-tab:hover {
   color: var(--text-primary);
   background: var(--accent-subtle);
+}
 }
 
 .nav-tab:focus-visible {
@@ -1410,9 +1456,11 @@ select.input option,
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .nav-tab:hover::after {
   width: 24%;
   opacity: 0.4;
+}
 }
 
 .nav-tab.active {
@@ -1427,9 +1475,11 @@ select.input option,
 
 /* When the active tab is also hovered, keep its bar full-size (not the faint
    hover width). */
+@media (hover: hover) {
 .nav-tab.active:hover::after {
   width: 40%;
   opacity: 1;
+}
 }
 
 /* =====================================================
@@ -1592,8 +1642,10 @@ select.input option,
   transition: transform 0.15s ease;
 }
 
+@media (hover: hover) {
 .hover-lift:hover {
   transform: translateY(-2px);
+}
 }
 
 ::selection {
@@ -1674,12 +1726,16 @@ select.input option,
 }
 
 /* Hover states for interactive elements */
+@media (hover: hover) {
 .hover-surface:hover {
   background-color: var(--accent-subtle);
 }
+}
 
+@media (hover: hover) {
 .hover-surface-strong:hover {
   background-color: var(--accent-muted);
+}
 }
 
 /* Scrollbar dark mode */
@@ -1688,22 +1744,28 @@ select.input option,
   background: rgba(255, 255, 255, 0.15);
 }
 
+@media (hover: hover) {
 .dark ::-webkit-scrollbar-thumb:hover,
 .true-black ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
+}
 
 /* Navigation dark mode fixes */
+@media (hover: hover) {
 .dark .nav-item:hover,
 .true-black .nav-item:hover {
   background: var(--accent-subtle);
   color: var(--text-primary);
 }
+}
 
+@media (hover: hover) {
 .dark .nav-item:hover > .nav-state-indicator,
 .true-black .nav-item:hover > .nav-state-indicator {
   background: var(--text-primary);
   opacity: 0.4;
+}
 }
 
 .dark .nav-item.active,
@@ -1750,9 +1812,11 @@ select.input option,
   opacity: 0;
 }
 
+@media (hover: hover) {
 .dropdown-item:hover {
   color: var(--text-primary);
   background: rgba(0, 0, 0, 0.03);
+}
 }
 
 /* A highlighted menu row is a filled row, not a ringed one: the ring read as a second control inside the menu. */
@@ -1762,9 +1826,11 @@ select.input option,
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .dropdown-item:hover::before {
   transform: translateY(-50%) translateX(0);
   opacity: 0.3;
+}
 }
 
 .dropdown-item.active {
@@ -1778,16 +1844,20 @@ select.input option,
   height: 18px;
 }
 
+@media (hover: hover) {
 .dark .dropdown-item:hover,
 .true-black .dropdown-item:hover {
   background: var(--accent-subtle);
   color: var(--text-primary);
 }
+}
 
+@media (hover: hover) {
 .dark .dropdown-item:hover::before,
 .true-black .dropdown-item:hover::before {
   background: var(--text-primary);
   opacity: 0.4;
+}
 }
 
 .dark .dropdown-item.active,
@@ -1871,10 +1941,12 @@ select.input option,
   border-color: var(--border-default);
 }
 
+@media (hover: hover) {
 .dark .glass-card:hover {
   background: rgba(30, 30, 35, 0.5);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-lg);
+}
 }
 
 .true-black .glass-card {
@@ -1882,10 +1954,12 @@ select.input option,
   border-color: var(--border-default);
 }
 
+@media (hover: hover) {
 .true-black .glass-card:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-lg);
+}
 }
 
 /* Code inline dark mode */
@@ -1916,13 +1990,17 @@ select.input option,
 }
 
 /* Table rows hover */
+@media (hover: hover) {
 .table-row-hover:hover {
   background-color: var(--accent-subtle);
 }
+}
 
+@media (hover: hover) {
 .dark .table-row-hover:hover,
 .true-black .table-row-hover:hover {
   background-color: rgba(255, 255, 255, 0.03);
+}
 }
 
 /* Tabs */
@@ -1935,8 +2013,10 @@ select.input option,
   background-color: transparent;
 }
 
+@media (hover: hover) {
 .tab-inactive:hover {
   background-color: var(--accent-subtle);
+}
 }
 
 /* Empty state */
@@ -2365,17 +2445,23 @@ html {
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
+@media (hover: hover) {
 .glow-hover:hover {
   box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
 }
+}
 
+@media (hover: hover) {
 .dark .glow-hover:hover {
   box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
 }
+}
 
+@media (hover: hover) {
 .true-black .glow-hover:hover {
   box-shadow: 0 0 30px rgba(212, 212, 216, 0.08);
+}
 }
 
 /* Gradient text animated */
@@ -2422,8 +2508,10 @@ html {
   transition: opacity 0.3s ease;
 }
 
+@media (hover: hover) {
 .border-glow:hover::before {
   opacity: 1;
+}
 }
 
 /* Spotlight effect */
@@ -2458,8 +2546,10 @@ html {
   opacity: 0;
 }
 
+@media (hover: hover) {
 .spotlight-card:hover::after {
   animation: spotlight 1.5s ease;
+}
 }
 
 /* Typing cursor animation */
@@ -2498,8 +2588,10 @@ html {
   transition: width 0.3s ease;
 }
 
+@media (hover: hover) {
 .underline-animated:hover::after {
   width: 100%;
+}
 }
 
 /* Marquee — seamless infinite scroll for the <Marquee> component.
@@ -2578,12 +2670,14 @@ html {
   transition: all 0.3s ease;
 }
 
+@media (hover: hover) {
 .glass-card-enhanced:hover {
   background: rgba(255, 255, 255, 0.8);
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transform: translateY(-4px);
+}
 }
 
 .dark .glass-card-enhanced {
@@ -2594,11 +2688,13 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
+@media (hover: hover) {
 .dark .glass-card-enhanced:hover {
   background: rgba(30, 30, 35, 0.7);
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
 }
 
 .true-black .glass-card-enhanced {
@@ -2609,11 +2705,13 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+@media (hover: hover) {
 .true-black .glass-card-enhanced:hover {
   background: rgba(255, 255, 255, 0.05);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 }
 
 /* Noise texture overlay */
@@ -3031,10 +3129,14 @@ body,
 }
 
 /* flat: border-only cards, no hover shadow, no backdrop blur. */
-.card,
+.card {
+  box-shadow: none;
+}
+@media (hover: hover) {
 .card:hover,
 .card-interactive:hover {
   box-shadow: none;
+}
 }
 .card {
   transition: border-color 0.15s ease;
@@ -3304,15 +3406,19 @@ body,
     box-shadow var(--duration-hover) var(--ease-out),
     opacity var(--duration-hover) var(--ease-out);
 }
+@media (hover: hover) {
 .btn:hover:not(:disabled):not(:active) {
   background-image: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.02));
+}
 }
 .btn:active:not(:disabled) {
   background-image: linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.04));
 }
+@media (hover: hover) {
 :root.dark .btn:hover:not(:disabled):not(:active),
 :root[data-theme="dark"] .btn:hover:not(:disabled):not(:active) {
   background-image: linear-gradient(rgb(255 255 255 / 0.02), rgb(255 255 255 / 0.02));
+}
 }
 :root.dark .btn:active:not(:disabled),
 :root[data-theme="dark"] .btn:active:not(:disabled) {

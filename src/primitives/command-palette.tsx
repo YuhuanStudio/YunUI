@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import { ScrollFade } from "./scroll-fade";
 import { cn } from "../lib/cn";
+import { usePresence } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { Spinner } from "./index";
 
@@ -168,7 +169,8 @@ export function CommandPalette({
         return out;
     }, [items]);
 
-    if (!open || !mounted) return null;
+    const { present, shown } = usePresence(open);
+    if (!present || !mounted) return null;
 
     let index = -1;
 
@@ -177,7 +179,11 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label={labels?.title ?? "Search"}
-            className="fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh]"
+            data-state={shown ? "open" : "closed"}
+            className={cn(
+                "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-[150ms] ease-out motion-reduce:transition-none",
+                shown ? "opacity-100" : "opacity-0",
+            )}
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
@@ -185,7 +191,8 @@ export function CommandPalette({
             <div
                 onKeyDown={onKeyDown}
                 className={cn(
-                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
+                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-[150ms] ease-out motion-reduce:transition-none",
+                    shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
                     className,
                 )}
             >
