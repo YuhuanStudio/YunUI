@@ -103,8 +103,8 @@ export function CommandPalette({
     const { present, shown } = usePresence(open);
     useEffect(() => {
         // the input exists once the panel is present (one render after `open` turns true)
-        if (open && present) inputRef.current?.focus();
-    }, [open, present]);
+        if (open && present && mounted) inputRef.current?.focus();
+    }, [open, present, mounted]);
 
     // The page behind must not scroll while the palette owns the screen.
     useEffect(() => {
