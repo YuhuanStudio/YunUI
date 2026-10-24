@@ -92,6 +92,7 @@ function ThinkingBlock({
         disabled: !canToggle,
         "aria-expanded": isOpen,
         "aria-controls": contentId,
+        "aria-label": doneLabel && !isStreaming ? `${copy.title}: ${doneLabel}` : void 0,
         className: "group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
         children: [
           /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: cn("h-3.5 w-3.5 shrink-0", isStreaming ? "text-primary" : "text-muted-foreground") }),

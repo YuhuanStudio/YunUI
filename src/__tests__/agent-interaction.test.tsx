@@ -178,3 +178,10 @@ describe("agent surfaces", () => {
     expect(pill.tabIndex).toBe(-1);
   });
 });
+
+describe("ThinkingBlock accessible name", () => {
+  it("keeps the section title in the name when a finished label replaces it", () => {
+    render(<ThinkingBlock content="x" doneLabel="Thought for 4s" labels={{ title: "Reasoning" }} />);
+    expect(screen.getByRole("button", { name: /Reasoning/ })).toBeInTheDocument();
+  });
+});
