@@ -1,4 +1,5 @@
 "use client";
+import { Sparkline, monotonePath } from './chunk-AVXIR7ZQ.js';
 import { useAnchoredPosition, useDismissOnOutside, usePresence, Spinner, ScrollFade } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
@@ -978,129 +979,6 @@ function useViewTransition() {
   const start = useCallback((update, kind = "page") => runViewTransition(update, kind), []);
   return { start };
 }
-
-// src/lib/monotone-path.ts
-function monotonePath(points) {
-  const n = points.length;
-  if (n === 0) return "";
-  const f = (v) => v.toFixed(2);
-  if (n === 1) return `M${f(points[0].x)},${f(points[0].y)}`;
-  if (n === 2) return `M${f(points[0].x)},${f(points[0].y)} L${f(points[1].x)},${f(points[1].y)}`;
-  const dx = [];
-  const slope = [];
-  for (let i = 0; i < n - 1; i++) {
-    const w = points[i + 1].x - points[i].x;
-    dx.push(w);
-    slope.push(w === 0 ? 0 : (points[i + 1].y - points[i].y) / w);
-  }
-  const tangent = new Array(n).fill(0);
-  tangent[0] = slope[0];
-  tangent[n - 1] = slope[n - 2];
-  for (let i = 1; i < n - 1; i++) {
-    const a = slope[i - 1];
-    const b = slope[i];
-    tangent[i] = a * b <= 0 ? 0 : 2 * a * b / (a + b);
-  }
-  for (let i = 0; i < n - 1; i++) {
-    const s = slope[i];
-    if (s === 0) {
-      tangent[i] = 0;
-      tangent[i + 1] = 0;
-      continue;
-    }
-    const a = tangent[i] / s;
-    const b = tangent[i + 1] / s;
-    const h = Math.hypot(a, b);
-    if (h > 3) {
-      tangent[i] = 3 * a * s / h;
-      tangent[i + 1] = 3 * b * s / h;
-    }
-  }
-  let d = `M${f(points[0].x)},${f(points[0].y)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p = points[i];
-    const q = points[i + 1];
-    const w = dx[i] / 3;
-    d += ` C${f(p.x + w)},${f(p.y + tangent[i] * w)} ${f(q.x - w)},${f(q.y - tangent[i + 1] * w)} ${f(q.x)},${f(q.y)}`;
-  }
-  return d;
-}
-var TONE_VAR = {
-  accent: "var(--color-accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  info: "var(--info)",
-  neutral: "var(--color-muted-foreground)"
-};
-function Sparkline({
-  data,
-  width = 100,
-  height = 28,
-  tone = "accent",
-  color,
-  strokeWidth = 1.25,
-  area = false,
-  min,
-  max,
-  label,
-  className,
-  ...props
-}) {
-  const gradientId = useId();
-  const stroke = color ?? TONE_VAR[tone];
-  if (!Array.isArray(data) || data.length < 2) {
-    return /* @__PURE__ */ jsx("svg", { width, height, className, "aria-hidden": true, ...props });
-  }
-  const dataMin = Math.min(...data);
-  const lo = min ?? (dataMin >= 0 ? 0 : dataMin);
-  const hi = max ?? Math.max(...data);
-  const span = hi - lo || 1;
-  const stepX = width / (data.length - 1);
-  const pad = strokeWidth;
-  const usableH = height - pad * 2;
-  const points = data.map((v, i) => {
-    const x = i * stepX;
-    const y = pad + usableH - (v - lo) / span * usableH;
-    return [x, y];
-  });
-  const line = monotonePath(points.map(([x, y]) => ({ x, y })));
-  const areaPath = `${line} L${width} ${height} L0 ${height} Z`;
-  return /* @__PURE__ */ jsxs(
-    "svg",
-    {
-      viewBox: `0 0 ${width} ${height}`,
-      width,
-      height,
-      preserveAspectRatio: "none",
-      className: cn("overflow-visible", className),
-      role: label ? "img" : void 0,
-      "aria-label": label,
-      ...props,
-      children: [
-        area && /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id: gradientId, x1: "0", y1: "0", x2: "0", y2: "1", children: [
-            /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: stroke, stopOpacity: 0.08 }),
-            /* @__PURE__ */ jsx("stop", { offset: "100%", stopColor: stroke, stopOpacity: 0 })
-          ] }) }),
-          /* @__PURE__ */ jsx("path", { d: areaPath, fill: `url(#${gradientId})`, stroke: "none" })
-        ] }),
-        /* @__PURE__ */ jsx(
-          "path",
-          {
-            d: line,
-            fill: "none",
-            stroke,
-            strokeWidth,
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            vectorEffect: "non-scaling-stroke"
-          }
-        )
-      ]
-    }
-  );
-}
 var STATE_TONE = {
   live: "accent",
   held: "neutral",
@@ -1219,7 +1097,7 @@ function StackedProgress({ segments, total, label, valueText: valueText2, height
     }
   );
 }
-var TONE_VAR2 = {
+var TONE_VAR = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1239,7 +1117,7 @@ function Gauge({
   className
 }) {
   const pct = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
-  const stroke = color ?? TONE_VAR2[tone];
+  const stroke = color ?? TONE_VAR[tone];
   const r = (size - thickness) / 2;
   const c = 2 * Math.PI * r;
   const dash = pct / 100 * c;
@@ -1287,7 +1165,7 @@ function Gauge({
     }
   );
 }
-var TONE_VAR3 = {
+var TONE_VAR2 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1295,8 +1173,8 @@ var TONE_VAR3 = {
   info: "var(--info)",
   neutral: "var(--color-muted-foreground)"
 };
-var markColor = (m) => m.color ?? (m.tone ? TONE_VAR3[m.tone] : "var(--color-foreground)");
-var segColor = (s) => s.color ?? TONE_VAR3[s.tone ?? "accent"];
+var markColor = (m) => m.color ?? (m.tone ? TONE_VAR2[m.tone] : "var(--color-foreground)");
+var segColor = (s) => s.color ?? TONE_VAR2[s.tone ?? "accent"];
 function SegmentedBar({
   segments,
   total,
@@ -1534,7 +1412,7 @@ function FileDropzone({
     }
   );
 }
-var TONE_VAR4 = {
+var TONE_VAR3 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1561,7 +1439,7 @@ function AreaChart({
   className
 }) {
   const gradientId = useId();
-  const stroke = color ?? TONE_VAR4[tone];
+  const stroke = color ?? TONE_VAR3[tone];
   const containerRef = useRef(null);
   const [width, setWidth] = useState(0);
   const [hovered, setHovered] = useState(null);
@@ -2778,6 +2656,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-BXOAHMFJ.js.map
-//# sourceMappingURL=chunk-BXOAHMFJ.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-4VBQSX47.js.map
+//# sourceMappingURL=chunk-4VBQSX47.js.map

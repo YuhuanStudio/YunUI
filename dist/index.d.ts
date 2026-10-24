@@ -12,6 +12,7 @@ import { LucideIcon } from 'lucide-react';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+export { M as MetricChartGroup, a as MetricChartGroupProps, c as Sparkline, d as SparklineProps, e as SparklineTone, u as useMetricGroup } from './sparkline-vy5ec5C6.js';
 export { B as BarMark, a as BarSegment, S as SegmentTone, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
 import { ToasterProps } from 'sonner';
 import { ClassValue } from 'clsx';
@@ -1315,41 +1316,6 @@ declare function stackedFractions(segments: readonly {
 }[], total: number): number[];
 declare function StackedProgress({ segments, total, label, valueText, height, className }: StackedProgressProps): React$1.JSX.Element;
 
-type SparklineTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
-interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "color"> {
-    /** The series to plot, oldest → newest. Fewer than 2 points renders nothing. */
-    data: number[];
-    /** Intrinsic viewBox width; the SVG still scales to its container. */
-    width?: number;
-    /** Intrinsic viewBox height. */
-    height?: number;
-    /** Semantic stroke color. Ignored when `color` is set. */
-    tone?: SparklineTone;
-    /** Explicit CSS color for the stroke (and area fill), overriding `tone`. */
-    color?: string;
-    /** Stroke width in viewBox units. */
-    strokeWidth?: number;
-    /** Fill the area under the line with a vertical gradient of the stroke color. */
-    area?: boolean;
-    /** Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum. */
-    min?: number;
-    /** Upper bound of the value axis. Defaults to the data maximum. */
-    max?: number;
-    /**
-     * Accessible name for the whole graphic, e.g. "Storage used: 62%".
-     * Without it the element is treated as decoration rather than being
-     * announced as an anonymous image — an unnamed `role="img"` tells a screen
-     * reader there is a picture here and nothing about it.
-     */
-    label?: string;
-    className?: string;
-}
-/**
- * A minimal inline line chart. Give it a rolling window of numbers and it draws
- * a smooth, container-width sparkline; set `area` for a gradient fill.
- */
-declare function Sparkline({ data, width, height, tone, color, strokeWidth, area, min, max, label, className, ...props }: SparklineProps): React$1.JSX.Element;
-
 type GaugeTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 interface GaugeProps {
     /** Progress, 0–100 (clamped). */
@@ -2035,4 +2001,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

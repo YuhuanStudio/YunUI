@@ -114,6 +114,12 @@ The grid supports arrow-key movement and Home/End within a row. With `onSelect`,
 
 <PropsTable name="Heatmap" />
 
+## MetricChart, ColumnChart and SparklineTip (`@yuhuanowo/yunui/charts`)
+
+`MetricChart` is the monitoring line chart: hairline grid, sparse round ticks, one tooltip that lists every series sorted by value, and a synchronized crosshair. Wrap charts in `MetricChartGroup` (exported from the main entry, so a page can wrap without loading the chart code) and every chart reads the same moment; drag on a plot to zoom all of them, double-click to reset. Legend: hover highlights a series, click isolates it, Shift-click hides it. Opt-in tools: EMA smoothing (the raw line stays faintly behind), log value axis, expand to a full view. `markers` draw event hairlines (an engine restart), `bands` draw threshold backgrounds, and a series `band` draws a min/max spread. Missing values and holes wider than `maxGap` are gaps; a line is never drawn across them. A live chart (`live` + `xDomain`) slides with the clock and holds still while it is read. Colors are the `--chart-1..8` tokens (validated light and dark); pass your own `color` to override.
+
+`ColumnChart` draws thin columns (at most 24 px, rounded at the data end) with a tooltip and optional marker lines; `SparklineTip` adds a pointer and keyboard readout to a sparkline. All strings come from the `labels` prop.
+
 ## Host data contract
 
 Keep the meaning of a sample beside the fetch or selector that creates it. Decide whether the host should expose raw samples, a request-weighted mean, or a time-window aggregate. These charts display the values supplied and format them; they do not decide which statistic is appropriate. Keep separate metrics in separate series, and pass `null` when a value was not observed rather than reporting a fabricated zero.

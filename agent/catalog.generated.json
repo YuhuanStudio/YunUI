@@ -4469,6 +4469,114 @@
     },
     {
       "entry": ".",
+      "name": "MetricChartGroup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/metric-group.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { MetricChartGroup } from \"@yuhuanowo/yunui\";",
+      "description": "Charts inside share one crosshair time and one zoom window.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "({ children, hoverX, onHoverXChange, zoom, onZoomChange }: MetricChartGroupProps): JSX.Element",
+      "props": "MetricChartGroupProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "hoverX",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Controlled hover time and zoom window; each is uncontrolled unless its callback is given.",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "onHoverXChange",
+          "required": false,
+          "type": "((x: number | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "onZoomChange",
+          "required": false,
+          "type": "((z: readonly [number, number] | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "zoom",
+          "required": false,
+          "type": "readonly [number, number] | null | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MetricChartGroupProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/metric-group.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { MetricChartGroupProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "hoverX",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Controlled hover time and zoom window; each is uncontrolled unless its callback is given.",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "onHoverXChange",
+          "required": false,
+          "type": "((x: number | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "onZoomChange",
+          "required": false,
+          "type": "((z: readonly [number, number] | null) => void) | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        },
+        {
+          "name": "zoom",
+          "required": false,
+          "type": "readonly [number, number] | null | undefined",
+          "description": "",
+          "source": "src/primitives/metric-group.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "MetricHero",
       "kind": "component",
       "typeOnly": false,
@@ -9546,6 +9654,23 @@
         }
       },
       "signature": "(containerRef: RefObject<HTMLElement | null>, enabled?: boolean): void"
+    },
+    {
+      "entry": ".",
+      "name": "useMetricGroup",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/primitives/metric-group.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { useMetricGroup } from \"@yuhuanowo/yunui\";",
+      "description": "Read the group a chart belongs to (null outside a group).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(): GroupState | null"
     },
     {
       "entry": ".",

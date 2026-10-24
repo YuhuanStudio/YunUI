@@ -74,6 +74,10 @@
       "types": "./dist/motion.d.ts",
       "import": "./dist/motion.js"
     },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "import": "./dist/charts.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "import": "./dist/chat.js"

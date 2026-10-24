@@ -11,6 +11,11 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Analytics charts (`@yuhuanowo/yunui/charts`)
+- `MetricChart`: the live/recorded metrics line chart. Hairline grid, sparse round ticks, one tooltip listing every series sorted with line keys (values first), end dots ringed in the surface color. Inside a `MetricChartGroup` every chart shares one crosshair time and one drag-to-zoom window (double-click or the reset button restores). Legend hover highlights a series and dims the rest, click isolates, shift-click hides. Optional EMA smoothing with the raw series faint behind, log value axis, min/max band, threshold bands, event markers, expand to a full view. Missing data is a gap: a line is never drawn across a null or a hole wider than `maxGap`. A live chart (`live` + `xDomain`) slides with the clock without a React render per frame and holds still while it is being read.
+- `ColumnChart` (thin rounded columns with tooltip, marker lines) and `SparklineTip` (a sparkline with a pointer/keyboard readout).
+- `--chart-1..8` categorical tokens (the validated palette, light and dark) plus `--chart-grid/axis/ink/marker/muted/surface`.
+
 ### Motion system
 - Motion tokens (`--ease-out/standard/in`, `--dur-instant/fast/base/slow`, `--enter-offset`, `--enter-blur`, `--pop-scale`), generated into `tokens.css`; Tailwind's bare `transition-*` utilities now default to `--dur-fast` / `--ease-standard`.
 - Every `transition: all` / `transition-all` is gone: explicit properties and tokens throughout; decorative infinite loops (float, gradient shift, twinkle, sheen, shimmer button) are static; entrances are opacity + 6 px + 4 px blur in 200 ms instead of 8-30 px in 300-600 ms.

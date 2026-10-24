@@ -3859,3 +3859,247 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     inset: -14px -6px;
   }
 }
+
+/* =====================================================================================
+   Analytics charts (MetricChart, ColumnChart, Sparkline readout).
+   Categorical slots are the validated dataviz palette (scripts/validate_palette: adjacent
+   pairs, light and dark); the order is the color-blind-safety mechanism, never reorder.
+   Chrome (grid, axis, ink) is one step off the surface and recessive.
+   ===================================================================================== */
+:root {
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --chart-7: #6250d6;
+  --chart-8: #e34948;
+  --chart-muted: #898781;
+  --chart-surface: var(--bg-card, #fff);
+  --chart-grid: color-mix(in srgb, var(--text-primary, #09090b) 8%, transparent);
+  --chart-axis: color-mix(in srgb, var(--text-primary, #09090b) 18%, transparent);
+  --chart-ink: var(--text-tertiary, #6b6b73);
+  --chart-marker: color-mix(in srgb, var(--text-primary, #09090b) 38%, transparent);
+}
+.dark,
+[data-theme="dark"],
+.true-black,
+[data-theme="true-black"] {
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #008300;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+  --chart-muted: #898781;
+  --chart-grid: color-mix(in srgb, var(--text-primary, #fafafa) 9%, transparent);
+  --chart-axis: color-mix(in srgb, var(--text-primary, #fafafa) 20%, transparent);
+  --chart-marker: color-mix(in srgb, var(--text-primary, #fafafa) 40%, transparent);
+}
+.yunui-metric {
+  position: relative;
+  min-width: 0;
+}
+.yunui-metric[data-live] [data-live-layer],
+.yunui-metric[data-live] [data-live-axis] {
+  transform: translateX(calc(var(--live-shift, 0) * -1px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-metric[data-live] [data-live-layer],
+  .yunui-metric[data-live] [data-live-axis] {
+    transform: none;
+  }
+}
+.yunui-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+.yunui-metric-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yunui-metric-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #52525b);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+}
+.yunui-metric-legend-item[data-off] {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .yunui-metric-legend-item:hover {
+    background: var(--bg-hover, rgba(127, 127, 127, 0.1));
+    color: var(--text-primary, inherit);
+  }
+}
+.yunui-metric-legend-item:focus-visible,
+.yunui-metric-tool:focus-visible {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: 1px;
+}
+.yunui-metric-key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex: none;
+}
+.yunui-metric-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--text-tertiary, #6b6b73);
+}
+.yunui-metric-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 16px;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+.yunui-metric-tool-text {
+  padding: 0 6px;
+}
+.yunui-metric-tool[aria-pressed="true"] {
+  color: var(--text-primary, inherit);
+  background: var(--accent-muted, rgba(127, 127, 127, 0.16));
+}
+@media (hover: hover) {
+  .yunui-metric-tool:hover {
+    color: var(--text-primary, inherit);
+    background: var(--bg-hover, rgba(127, 127, 127, 0.1));
+  }
+}
+.yunui-metric-plot {
+  position: relative;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.yunui-metric-plot:focus-visible {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.yunui-metric-empty {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-tertiary, #6b6b73);
+  pointer-events: none;
+}
+.yunui-metric-tip {
+  position: absolute;
+  z-index: 5;
+  min-width: 132px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.25));
+  background: var(--bg-elevated, var(--chart-surface));
+  box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.12));
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 16px;
+  animation: yunui-metric-tip-in var(--dur-instant) var(--ease-standard) both;
+}
+@keyframes yunui-metric-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.yunui-metric-tip-head {
+  margin-bottom: 4px;
+  color: var(--text-tertiary, #6b6b73);
+  font-size: 12px;
+}
+.yunui-metric-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 0;
+  opacity: 0.86;
+}
+.yunui-metric-tip-row[data-focus] {
+  opacity: 1;
+}
+.yunui-metric-tip-value {
+  min-width: 3.5ch;
+  font-weight: 600;
+  color: var(--text-primary, inherit);
+  font-variant-numeric: tabular-nums;
+}
+.yunui-metric-tip-label {
+  color: var(--text-secondary, #52525b);
+}
+.yunui-metric-tip-raw {
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--text-tertiary, #6b6b73);
+  font-size: 12px;
+}
+.yunui-metric-tip-marker {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.25));
+  color: var(--text-secondary, #52525b);
+}
+.yunui-metric-empty > span {
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--chart-surface);
+}
+.yunui-metric-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.yunui-column-bar {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-metric-tip {
+    animation: none;
+  }
+}
