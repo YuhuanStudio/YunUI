@@ -460,6 +460,44 @@ function rehypeSanitizeMarkdown() {
   };
 }
 
+// src/content/rehype-chunk-fade.ts
+function rehypeChunkFade(state) {
+  return () => (tree) => {
+    let count = 0;
+    const from = state.prev < 0 ? Number.POSITIVE_INFINITY : state.prev;
+    const cls = state.flip ? "yunui-chunk-a" : "yunui-chunk-b";
+    const walk = (node) => {
+      if (!node.children) return;
+      if (node.type === "element" && (node.tagName === "pre" || node.tagName === "code")) return;
+      const next = [];
+      for (const child of node.children) {
+        if (child.type === "text" && typeof child.value === "string") {
+          const start = count;
+          count += child.value.length;
+          if (count <= from) {
+            next.push(child);
+          } else {
+            const cut = Math.max(0, from - start);
+            if (cut > 0) next.push({ type: "text", value: child.value.slice(0, cut) });
+            next.push({
+              type: "element",
+              tagName: "span",
+              properties: { className: [cls] },
+              children: [{ type: "text", value: child.value.slice(cut) }]
+            });
+          }
+        } else {
+          walk(child);
+          next.push(child);
+        }
+      }
+      node.children = next;
+    };
+    walk(tree);
+    state.total = count;
+  };
+}
+
 // src/content/remark-code-meta.ts
 var MAX_META_LENGTH = 1024;
 var MAX_FILENAME_LENGTH = 128;
@@ -585,8 +623,17 @@ function MarkdownRenderer({
   urlTransform,
   linkOrigin,
   onCodeEdit,
-  renderLink
+  renderLink,
+  streaming = false
 }) {
+  const fade = useRef({ prev: -1, total: 0, flip: false });
+  if (!streaming) fade.current.prev = -1;
+  useEffect(() => {
+    const st = fade.current;
+    if (!streaming) return;
+    if (st.total !== st.prev) st.flip = !st.flip;
+    st.prev = st.total;
+  });
   const components = useMemo(
     () => ({
       p: ({ children }) => /* @__PURE__ */ jsx("div", { className: "mb-4 last:mb-0 leading-relaxed", children }),
@@ -795,6 +842,7 @@ function MarkdownRenderer({
   return /* @__PURE__ */ jsx(
     "div",
     {
+      "data-yunui-streaming": streaming ? "true" : void 0,
       className: cn(
         // NOT prose. This renderer styles every element itself via the component
         // map below, so Tailwind Typography would double-style everything — the
@@ -809,7 +857,7 @@ function MarkdownRenderer({
         ReactMarkdown,
         {
           remarkPlugins: [remarkGfm, remarkMath, remarkCodeMeta],
-          rehypePlugins: [rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex],
+          rehypePlugins: [rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...streaming ? [rehypeChunkFade(fade.current)] : []],
           urlTransform: (url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url),
           components,
           children: content

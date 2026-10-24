@@ -3,6 +3,7 @@
 import { type ElementType, type ReactNode } from "react";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { cn } from "../lib/cn";
+import { MotionNumber } from "../primitives/motion-number";
 
 /**
  * Canonical dashboard stat card — the single source for every metric tile.
@@ -70,7 +71,7 @@ export interface StatCardProps {
     className?: string;
 }
 
-export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }: StatCardProps) {
+export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }: StatCardProps) {
     const toneCfg = tone ? TONES[tone] : undefined;
     const showTopRow = Boolean(Icon || trend);
     const surface = compact ? "card p-4" : "stat-card p-5";
@@ -108,6 +109,8 @@ export function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay
     // unchanged, so the default look does not move.
     const mutedInk = toneCfg ? "text-foreground/75" : "text-muted-foreground";
 
+    // A plain string or number rolls digit by digit when it changes; a node is the host's own rendering.
+    const value = typeof rawValue === "string" || typeof rawValue === "number" ? <MotionNumber value={rawValue} /> : rawValue;
     // Compact row layout — icon and label share a line, value underneath.
     if (inline) {
         return (

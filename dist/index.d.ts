@@ -1194,7 +1194,8 @@ interface AnimatedNumberProps {
 declare function AnimatedNumber({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
 
 interface MotionNumberProps {
-    value: number;
+    /** A number, or an already formatted string (digits roll, other characters stay put). */
+    value: number | string;
     /** Decimal places (fixed). Default 0. */
     decimals?: number;
     prefix?: string;
@@ -1211,7 +1212,8 @@ interface MotionNumberProps {
  * width animates when the digit count changes. The first paint is static (no entrance), and under
  * reduced motion a change is an instant swap. Use it for metrics that change discretely (counters,
  * totals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.
- * The accessible text is the formatted string; the rolling columns are `aria-hidden`.
+ * The only text in the DOM is the formatted string (visually hidden); the digit strips and the other
+ * characters are drawn with CSS content, so `textContent` and screen readers see the value once.
  */
 declare function MotionNumber({ value, decimals, prefix, suffix, format, grouping, locale, className }: MotionNumberProps): React$1.JSX.Element;
 

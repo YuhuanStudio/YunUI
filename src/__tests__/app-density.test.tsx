@@ -75,7 +75,7 @@ describe("density hook classes", () => {
       </>,
     );
     expect(screen.getByText("Section")).toHaveClass("yunui-section-title");
-    expect(screen.getByText("1")).toHaveClass("yunui-stat-value");
+    expect(screen.getByText("1").closest(".yunui-stat-value")).not.toBeNull();
     expect(screen.getByText("Card")).toHaveClass("yunui-card-title");
     expect(document.querySelector(".yunui-stat-toprow")).not.toBeNull();
     expect(document.querySelector(".yunui-stat-icon")).not.toBeNull();

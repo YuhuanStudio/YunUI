@@ -14,12 +14,12 @@ describe("StatCard", () => {
     // `amber` is a legacy alias that now resolves to the `warning` token, so a
     // StatCard and an Alert reading the same severity render the same colour.
     render(<StatCard label="Pending" value="5" tone="amber" />);
-    expect(screen.getByText("5").className).toContain("text-warning");
+    expect(screen.getByText("5").closest(".yunui-stat-value")!.className).toContain("text-warning");
   });
 
   it("accepts semantic tone names directly", () => {
     render(<StatCard label="Failed" value="2" tone="error" />);
-    expect(screen.getByText("2").className).toContain("text-error");
+    expect(screen.getByText("2").closest(".yunui-stat-value")!.className).toContain("text-error");
   });
 
   it("inline variant renders the compact `card p-4` row", () => {
