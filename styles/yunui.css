@@ -615,7 +615,11 @@ summary {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  transition: all 0.2s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -650,7 +654,11 @@ summary {
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   box-shadow: var(--shadow-xs);
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -768,7 +776,13 @@ summary {
   font-size: 0.875rem;
   border-radius: 14px;
   padding: 0.625rem 1.125rem;
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   cursor: pointer;
   outline: none;
   border: 1px solid;
@@ -1172,7 +1186,13 @@ select.input option,
   font-size: 0.875rem;
   color: var(--text-primary);
   outline: none;
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
 }
 
 .input::placeholder {
@@ -1295,7 +1315,13 @@ select.input option,
   font-weight: 500;
   color: var(--text-tertiary);
   border-radius: 12px;
-  transition: all 0.12s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -1314,7 +1340,7 @@ select.input option,
   height: 16px;
   background: var(--text-primary);
   border-radius: 2px;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
   opacity: 0;
 }
 
@@ -1358,7 +1384,7 @@ select.input option,
 }
 
 .nav-state-indicator[data-running="true"] {
-  animation: yunui-nav-state-running 1.2s ease-in-out infinite;
+  animation: yunui-nav-state-running 1.6s var(--ease-standard) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1379,7 +1405,7 @@ select.input option,
 }
 
 .yunui-progress-indeterminate {
-  animation: yunui-progress-indeterminate 1.4s ease-in-out infinite;
+  animation: yunui-progress-indeterminate 1.4s var(--ease-standard) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1418,7 +1444,7 @@ select.input option,
   color: var(--text-tertiary);
   background: transparent;
   border-radius: 12px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1437,7 +1463,7 @@ select.input option,
   background: var(--text-primary);
   border-radius: 9999px;
   opacity: 0;
-  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: width var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
 }
 
 /* 匡 — soft filled rounded box appears ONLY on hover (like the sidebar). The
@@ -1518,19 +1544,21 @@ select.input option,
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -1541,7 +1569,7 @@ select.input option,
 
 /* Mount-only enter for floating panels (a CSS replacement for a motion-library fade). */
 .yunui-pop-in {
-  animation: fadeInScale 160ms ease-out;
+  animation: fadeInScale var(--dur-fast) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1553,12 +1581,22 @@ select.input option,
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(calc(var(--enter-offset) * -1));
   }
 
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@keyframes yunui-skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
   }
 }
 
@@ -1574,21 +1612,23 @@ select.input option,
 
 .animate-enter {
   opacity: 0;
-  animation: fadeIn 0.3s ease forwards;
+  animation: fadeIn var(--dur-base) var(--ease-out) forwards;
 }
 
 .animate-fade {
-  animation: fadeInScale 0.2s ease forwards;
+  animation: fadeInScale var(--dur-base) var(--ease-out) forwards;
 }
 
 .animate-slide {
-  animation: slideIn 0.2s ease forwards;
+  animation: slideIn var(--dur-base) var(--ease-out) forwards;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.04) 25%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.04) 75%);
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 7%, transparent) 50%, transparent 100%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  background-repeat: no-repeat;
+  animation: yunui-skeleton-sweep 1.6s linear infinite;
   border-radius: 6px;
 }
 
@@ -1639,7 +1679,7 @@ select.input option,
 }
 
 .hover-lift {
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-fast) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -1794,7 +1834,13 @@ select.input option,
   font-weight: 500;
   color: var(--text-tertiary);
   border-radius: 12px;
-  transition: all 0.12s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -1808,7 +1854,7 @@ select.input option,
   height: 16px;
   background: var(--text-primary);
   border-radius: 2px;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
   opacity: 0;
 }
 
@@ -1977,7 +2023,7 @@ select.input option,
 /* Toggle switch component */
 .toggle-track {
   background-color: var(--accent-muted);
-  transition: background-color 0.2s ease;
+  transition: background-color var(--dur-base) var(--ease-standard);
 }
 
 .toggle-track.active {
@@ -2221,7 +2267,7 @@ select.input option,
 
 /* Animated badge */
 .badge-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pulse 2.4s var(--ease-standard) infinite;
 }
 
 @keyframes pulse {
@@ -2302,7 +2348,7 @@ select.input option,
 
 /* Floating animation - defined above at line 945 */
 .animate-float {
-  animation: float 6s ease-in-out infinite;
+  animation: none; /* decorative loop retired: motion only explains a change */
 }
 
 /* Grid pattern background */
@@ -2401,17 +2447,19 @@ html {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 .fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
+  animation: fadeInUp var(--dur-base) var(--ease-out) forwards;
   opacity: 0;
 }
 
@@ -2419,7 +2467,7 @@ html {
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -2429,7 +2477,7 @@ html {
 }
 
 .scale-in {
-  animation: scaleIn 0.4s ease-out forwards;
+  animation: scaleIn var(--dur-base) var(--ease-out) forwards;
   opacity: 0;
 }
 
@@ -2437,12 +2485,12 @@ html {
 .btn-shimmer {
   background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-primary) 40%, rgba(255, 255, 255, 0.3) 50%, var(--text-primary) 60%, var(--text-primary) 100%);
   background-size: 200% 100%;
-  animation: shimmer 3s infinite;
+  animation: none;
 }
 
 /* Glow on hover */
 .glow-hover {
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  transition: box-shadow var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -2483,7 +2531,7 @@ html {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: gradientShift 5s ease infinite;
+  animation: none;
 }
 
 /* Border glow */
@@ -2499,13 +2547,13 @@ html {
   padding: 2px;
   background: linear-gradient(135deg, var(--accent-muted), var(--accent-subtle), var(--accent-muted));
   background-size: 200% 200%;
-  animation: gradientShift 4s ease infinite;
+  animation: none;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -2542,13 +2590,13 @@ html {
       rgba(255, 255, 255, 0.05) 50%,
       rgba(255, 255, 255, 0) 100%);
   transform: rotate(45deg);
-  transition: all 0.5s ease;
+  transition: opacity var(--dur-slow) var(--ease-standard);
   opacity: 0;
 }
 
 @media (hover: hover) {
 .spotlight-card:hover::after {
-  animation: spotlight 1.5s ease;
+  animation: spotlight var(--dur-slow) var(--ease-standard);
 }
 }
 
@@ -2568,7 +2616,7 @@ html {
 
 .typing-cursor::after {
   content: '|';
-  animation: blink 1s infinite;
+  animation: blink 1.2s var(--ease-standard) infinite;
   margin-left: 2px;
 }
 
@@ -2585,7 +2633,7 @@ html {
   width: 0;
   height: 2px;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: width var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -2626,25 +2674,27 @@ html {
 /* Reveal on scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.6s ease;
+  transform: translateY(var(--enter-offset));
+  filter: blur(var(--enter-blur));
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out);
 }
 
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+  filter: blur(0);
 }
 
 /* Magnetic button effect */
 .magnetic {
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-base) var(--ease-standard);
 }
 
 /* Counter animation */
 @keyframes countUp {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -2654,7 +2704,7 @@ html {
 }
 
 .counter-animate {
-  animation: countUp 0.6s ease-out forwards;
+  animation: countUp var(--dur-base) var(--ease-out) forwards;
 }
 
 /* Glassmorphism card enhanced */
@@ -2667,7 +2717,11 @@ html {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: all 0.3s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -2749,7 +2803,7 @@ html {
   height: 4px;
   background: var(--accent-muted);
   border-radius: 50%;
-  animation: twinkle 3s ease-in-out infinite;
+  animation: none;
 }
 
 .particle:nth-child(1) {
@@ -2793,16 +2847,16 @@ html {
 
 /* Streaming cursor animation */
 @keyframes streaming-cursor {
-  0%, 50% {
-    opacity: 1;
+  0%, 100% {
+    opacity: 0.9;
   }
-  51%, 100% {
-    opacity: 0;
+  50% {
+    opacity: 0.25;
   }
 }
 
 .streaming-cursor {
-  animation: streaming-cursor 1s infinite;
+  animation: streaming-cursor 1.2s var(--ease-standard) infinite;
 }
 
 /* =====================================================
@@ -2812,16 +2866,16 @@ html {
 @keyframes typewriter-fade-in {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    filter: blur(1.5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 .typewriter-text {
-  animation: typewriter-fade-in 0.1s ease-out;
+  animation: typewriter-fade-in var(--dur-fast) var(--ease-out);
 }
 
 /* =====================================================
@@ -2854,7 +2908,7 @@ html {
 /* Ensure modals always render at the root level */
 @media (prefers-reduced-motion: no-preference) {
   .modal-content {
-    animation: fadeInScale 0.2s ease-out;
+    animation: fadeInScale var(--dur-base) var(--ease-out);
   }
 }
 
@@ -2889,7 +2943,7 @@ html {
 .bg-brand-sheen {
   background-image: linear-gradient(110deg, var(--brand-solid-strong), var(--accent-solid-strong), var(--brand-solid-strong));
   background-size: 200% 100%;
-  animation: yunui-sheen 6s linear infinite;
+  animation: none;
 }
 @keyframes yunui-sheen {
   to {
@@ -2933,7 +2987,7 @@ html {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity 180ms ease-out;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .yunui-text-shimmer__sweep {
@@ -2987,6 +3041,22 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The motion utilities keep a short opacity change (<= 120 ms): the tokens
+     zero their offset, blur and scale under this media query. */
+  .motion-enter,
+  .motion-exit,
+  .motion-pop,
+  .motion-collapse,
+  .yunui-fade-in {
+    animation-duration: var(--dur-fast) !important;
+    transition-duration: var(--dur-fast) !important;
+  }
+  /* A number swaps instantly: no roll, no blur, no width glide. */
+  .yunui-mn,
+  .yunui-mn-strip {
+    transition: none !important;
+    filter: none !important;
   }
 }
 
@@ -3139,7 +3209,7 @@ body,
 }
 }
 .card {
-  transition: border-color 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-standard);
 }
 .stat-card {
   backdrop-filter: none;
@@ -3359,10 +3429,10 @@ body,
 /* Motion: nothing moves for more than 150 ms, and only opacity or colour. */
 [data-yunui-density="compact"] .animate-enter {
   opacity: 1;
-  animation: yunui-density-fade 150ms ease-out backwards;
+  animation: yunui-density-fade var(--dur-fast) var(--ease-out) backwards;
 }
 [data-yunui-density="compact"] .yunui-progress > * {
-  transition-duration: 150ms;
+  transition-duration: var(--dur-fast);
 }
 @keyframes yunui-density-fade {
   from {
@@ -3391,20 +3461,20 @@ body,
    skeleton shimmer. `prefers-reduced-motion` turns every one of them into an instant change.
    ===================================================== */
 :root {
-  --duration-hover: 120ms;
-  --duration-press: 150ms;
-  --duration-expand: 180ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* legacy names, now aliases of the motion tokens in tokens.css */
+  --duration-hover: var(--dur-fast);
+  --duration-press: var(--dur-fast);
+  --duration-expand: var(--dur-base);
 }
 
 /* Buttons: three steps (rest, hover +2%, pressed +4%) on the tokens above. */
 .btn {
   transition:
-    background-color var(--duration-hover) var(--ease-out),
-    border-color var(--duration-hover) var(--ease-out),
-    color var(--duration-hover) var(--ease-out),
-    box-shadow var(--duration-hover) var(--ease-out),
-    opacity var(--duration-hover) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) {
 .btn:hover:not(:disabled):not(:active) {
@@ -3447,10 +3517,10 @@ body,
   }
 }
 .animate-fd-collapsible-down {
-  animation: yunui-collapse-down var(--duration-expand) var(--ease-out);
+  animation: yunui-collapse-down var(--dur-base) var(--ease-out);
 }
 .animate-fd-collapsible-up {
-  animation: yunui-collapse-up var(--duration-expand) var(--ease-out);
+  animation: yunui-collapse-up var(--dur-fast) var(--ease-in);
 }
 
 /* Mount-only fades: a route's content, and a row that arrives after the list was first shown.
@@ -3458,10 +3528,12 @@ body,
 @keyframes yunui-fade-in {
   from {
     opacity: 0;
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 }
 .yunui-fade-in {
-  animation: yunui-fade-in var(--duration-press) var(--ease-out) backwards;
+  animation: yunui-fade-in var(--dur-base) var(--ease-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3469,6 +3541,248 @@ body,
   .animate-fd-collapsible-down,
   .animate-fd-collapsible-up {
     animation: none;
+  }
+}
+
+/* =====================================================
+   MOTION UTILITIES (tokens: tokens.css). Enter = opacity + a few px + a little blur;
+   exit = opacity only and ~30% faster; popovers grow from their trigger side.
+   ===================================================== */
+@layer components {
+  @keyframes yunui-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--enter-offset));
+      filter: blur(var(--enter-blur));
+    }
+  }
+  @keyframes yunui-exit {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes yunui-pop {
+    from {
+      opacity: 0;
+      transform: scale(var(--pop-scale));
+    }
+  }
+  .motion-enter {
+    animation: yunui-enter var(--dur-base) var(--ease-out) backwards;
+  }
+  .motion-exit {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  /* Origin-aware: Radix publishes the transform origin of whichever primitive it is. */
+  .motion-pop {
+    transform-origin: var(
+      --radix-popover-content-transform-origin,
+      var(
+        --radix-dropdown-menu-content-transform-origin,
+        var(--radix-select-content-transform-origin, var(--radix-tooltip-content-transform-origin, var(--motion-origin, center)))
+      )
+    );
+  }
+  .motion-pop:not([data-state="closed"]) {
+    animation: yunui-pop var(--dur-fast) var(--ease-out) backwards;
+  }
+  .motion-pop[data-state="closed"] {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  /* Disclosure: grid rows 0fr -> 1fr, so the height animates without measuring it. */
+  .motion-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-standard),
+      opacity var(--dur-base) var(--ease-standard);
+  }
+  .motion-collapse > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .motion-collapse:is([data-open="true"], [data-state="open"]) {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .motion-press {
+    transition: transform var(--dur-instant) var(--ease-standard);
+  }
+  .motion-press:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  /* Centered dialog: grows from the middle (its centring uses the separate `translate` property). */
+  .yunui-dialog-motion {
+    transform-origin: center;
+  }
+  .yunui-dialog-motion[data-state="open"] {
+    animation: yunui-enter-pop var(--dur-base) var(--ease-out) backwards;
+  }
+  .yunui-dialog-motion[data-state="closed"] {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  @keyframes yunui-enter-pop {
+    from {
+      opacity: 0;
+      transform: scale(var(--pop-scale)) translateY(var(--enter-offset));
+      filter: blur(var(--enter-blur));
+    }
+  }
+  /* Radix accordion body: rows keyframe so Presence waits for the close to finish. */
+  .yunui-rows-motion[data-state="open"] {
+    animation: yunui-rows-open var(--dur-base) var(--ease-out);
+  }
+  .yunui-rows-motion[data-state="closed"] {
+    animation: yunui-rows-close var(--dur-fast) var(--ease-in) forwards;
+  }
+  @keyframes yunui-rows-open {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  @keyframes yunui-rows-close {
+    to {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  /* Radix / tw-animate enter and exit speeds come from one place. */
+  .animate-in {
+    --tw-duration: var(--dur-base);
+    --tw-ease: var(--ease-out);
+  }
+  .animate-out {
+    --tw-duration: var(--dur-instant);
+    --tw-ease: var(--ease-in);
+  }
+  /* A sliding selection pill (see useSlidingIndicator): one element moves between items. */
+  .yunui-slider-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+    width: var(--pill-w, 0px);
+    height: var(--pill-h, 0px);
+    opacity: var(--pill-o, 0);
+    transition:
+      transform var(--dur-slow) var(--ease-standard),
+      width var(--dur-slow) var(--ease-standard),
+      height var(--dur-slow) var(--ease-standard),
+      opacity var(--dur-fast) var(--ease-standard);
+  }
+  .yunui-slider-pill[data-ready="false"] {
+    transition: none;
+  }
+  .yunui-slider-pill.is-nav-bg {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+  .yunui-slider-pill.is-nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0.34rem;
+    width: 40%;
+    height: 2.5px;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: var(--text-primary);
+  }
+  [data-accent-source="brand"] .yunui-slider-pill.is-nav-underline::after {
+    background: var(--brand-solid-strong);
+  }
+  /* The pill carries the active underline; the tab's own bar stays off. */
+  .yunui-nav-tabs-slide .nav-tab.active::after {
+    opacity: 0;
+    width: 0;
+  }
+  /* MotionNumber: one column of digits per place, rolled by translating the strip. */
+  .yunui-mn {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    transition: width var(--dur-slow) var(--ease-standard);
+  }
+  .yunui-mn-col {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    height: 1lh;
+    vertical-align: bottom;
+  }
+  .yunui-mn-col:has(.yunui-mn-strip[data-rolling="true"]) {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
+  }
+  .yunui-mn-strip {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(var(--mn-digit, 0) * -1lh));
+    transition:
+      transform var(--dur-slow) var(--ease-out),
+      filter var(--dur-slow) var(--ease-out);
+  }
+  .yunui-mn-strip[data-rolling="true"] {
+    filter: blur(1.5px);
+  }
+  .yunui-mn-strip > span {
+    display: block;
+    height: 1lh;
+    text-align: center;
+  }
+  .yunui-mn-glyph {
+    display: inline-block;
+  }
+  /* Streaming text: each newly arrived chunk fades in; the caret breathes. */
+  .yunui-chunk-in {
+    animation: yunui-chunk-in var(--dur-fast) var(--ease-out) backwards;
+  }
+  @keyframes yunui-chunk-in {
+    from {
+      opacity: 0;
+      filter: blur(1.5px);
+    }
+  }
+}
+
+/* View transitions (document.startViewTransition via useViewTransition). The helper sets
+   html[data-yunui-vt] for the duration; without the API the change is just instant. */
+html[data-yunui-vt="theme"] *,
+html[data-yunui-vt="theme"] *::before,
+html[data-yunui-vt="theme"] *::after {
+  transition: none !important;
+}
+html[data-yunui-vt]::view-transition-group(root) {
+  animation-duration: 0s;
+}
+html[data-yunui-vt="theme"]::view-transition-old(root),
+html[data-yunui-vt="theme"]::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-standard);
+  mix-blend-mode: normal;
+}
+html[data-yunui-vt="theme"]::view-transition-old(root) {
+  animation-name: yunui-vt-fade-out;
+}
+html[data-yunui-vt="page"]::view-transition-old(root) {
+  animation: yunui-vt-fade-out var(--dur-fast) var(--ease-in) both;
+}
+html[data-yunui-vt="page"]::view-transition-new(root) {
+  animation: yunui-vt-in var(--dur-base) var(--ease-out) both;
+}
+@keyframes yunui-vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes yunui-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 }
 

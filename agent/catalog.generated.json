@@ -98,7 +98,7 @@
       "source": "src/primitives/accordion.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AccordionContent } from \"@yuhuanowo/yunui\";",
-      "description": "Collapsible panel body. Animates its height open/closed by transitioning the\n`grid-template-rows` `0fr` → `1fr` track, driven by Radix's\n`data-state` attribute. Self-contained (no external keyframes required).",
+      "description": "Collapsible panel body. Animates its height open/closed with a keyframe on the\n`grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a\ntransition: Radix unmounts the closed content as soon as no animation is running.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -4804,6 +4804,156 @@
     },
     {
       "entry": ".",
+      "name": "MotionNumber",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/motion-number.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { MotionNumber } from \"@yuhuanowo/yunui\";",
+      "description": "A number whose changing digits roll vertically (with a short blur), in tabular figures; the box\nwidth animates when the digit count changes. The first paint is static (no entrance), and under\nreduced motion a change is an instant swap. Use it for metrics that change discretely (counters,\ntotals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.\nThe accessible text is the formatted string; the rolling columns are `aria-hidden`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "({ value, decimals, prefix, suffix, format, grouping, locale, className }: MotionNumberProps): JSX.Element",
+      "props": "MotionNumberProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "decimals",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Decimal places (fixed). Default 0.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "((value: number) => string) | undefined",
+          "description": "Custom formatter; wins over `decimals`. Digits in its output roll, other characters pop in.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "grouping",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Group thousands with the locale separator. Default false.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "suffix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MotionNumberProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/motion-number.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { MotionNumberProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "decimals",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Decimal places (fixed). Default 0.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "((value: number) => string) | undefined",
+          "description": "Custom formatter; wins over `decimals`. Digits in its output roll, other characters pop in.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "grouping",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Group thousands with the locale separator. Default false.",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "suffix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/primitives/motion-number.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "NavTab",
       "kind": "type",
       "typeOnly": true,
@@ -6578,7 +6728,7 @@
       "source": "src/primitives/sheet.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Sheet } from \"@yuhuanowo/yunui\";",
-      "description": "Floating card panel. On phones (< `sm`) it is a content-height bottom card with\na grabber that closes on swipe-down; from `sm` up it is an inset side card on the\nright. Header = title (14/600) + optional description + close; `footer` is sticky;\nthe body fades at its bottom edge. Enter/exit is 0.18 s ease-out, none under\nreduced motion. Set `mobileOnly` to hide it on `lg`+.",
+      "description": "Floating card panel. On phones (< `sm`) it is a content-height bottom card with\na grabber that closes on swipe-down; from `sm` up it is an inset side card on the\nright. Header = title (14/600) + optional description + close; `footer` is sticky;\nthe body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under\nreduced motion. Set `mobileOnly` to hide it on `lg`+.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6711,7 +6861,7 @@
       "source": "src/primitives/index.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Skeleton } from \"@yuhuanowo/yunui\";",
-      "description": "Pulsing placeholder block for loading states; size it via `className`.",
+      "description": "Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -8812,6 +8962,23 @@
     },
     {
       "entry": ".",
+      "name": "ViewTransitionKind",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/lib/view-transition.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ViewTransitionKind } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "YUNUI_PALETTES",
       "kind": "constant",
       "typeOnly": false,
@@ -9177,6 +9344,23 @@
     },
     {
       "entry": ".",
+      "name": "runViewTransition",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/lib/view-transition.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { runViewTransition } from \"@yuhuanowo/yunui\";",
+      "description": "Run a synchronous DOM-changing `update` (typically a React state change) inside\n`document.startViewTransition` where it exists, so the old and new states cross-fade\n(`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every\nelement transition switched off for the duration, so nothing flashes). Without the API, or\nunder `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the\nsnapshot callback. Resolves when the transition has finished.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(update: () => void, kind?: ViewTransitionKind): Promise<void>"
+    },
+    {
+      "entry": ".",
       "name": "segmentBand",
       "kind": "function",
       "typeOnly": false,
@@ -9413,6 +9597,40 @@
         }
       },
       "signature": "(ref: RefObject<HTMLElement | null>, axis?: \"x\" | \"y\"): 0 | undefined"
+    },
+    {
+      "entry": ".",
+      "name": "useSlidingPill",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/lib/use-sliding-pill.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { useSlidingPill } from \"@yuhuanowo/yunui\";",
+      "description": "One element that slides between the items of a group (nav, tabs, segmented control)\ninstead of each item toggling its own background.\n\nRender `<span ref={pillRef} className=\"yunui-slider-pill\" aria-hidden />` as the first child of the\n`position: relative` container that `containerRef` points at. The hook finds the active item with\n`selector`, writes its box into CSS variables (`--pill-x/y/w/h`, `--pill-o`) and the stylesheet\nanimates transform + size with the motion tokens. The first placement and any container resize\nare instant (`data-ready=\"false\"`), so nothing slides in from 0,0 on mount.\nOnly transform / size / opacity change; no React state, so no re-render per move.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[]): { containerRef: RefObject<C | null>; pillRef: RefObject<P | null>; }"
+    },
+    {
+      "entry": ".",
+      "name": "useViewTransition",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/lib/view-transition.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { useViewTransition } from \"@yuhuanowo/yunui\";",
+      "description": "`const { start } = useViewTransition(); start(() => setTheme(\"dark\"), \"theme\")`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(): { start: (update: () => void, kind?: ViewTransitionKind) => Promise<void>; }"
     },
     {
       "entry": ".",

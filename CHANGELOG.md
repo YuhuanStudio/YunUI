@@ -11,6 +11,14 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Motion system
+- Motion tokens (`--ease-out/standard/in`, `--dur-instant/fast/base/slow`, `--enter-offset`, `--enter-blur`, `--pop-scale`), generated into `tokens.css`; Tailwind's bare `transition-*` utilities now default to `--dur-fast` / `--ease-standard`.
+- Every `transition: all` / `transition-all` is gone: explicit properties and tokens throughout; decorative infinite loops (float, gradient shift, twinkle, sheen, shimmer button) are static; entrances are opacity + 6 px + 4 px blur in 200 ms instead of 8-30 px in 300-600 ms.
+- Utilities `.motion-enter`, `.motion-exit`, `.motion-pop` (origin-aware), `.motion-collapse` (grid rows), `.motion-press`; Radix popover, menu, select, tooltip and dialog grow from their trigger side and exit on opacity only.
+- New `MotionNumber` (per-digit roll with a short blur, tabular, animated width), `useViewTransition()` / `runViewTransition()` (page and theme cross-fades), `useSlidingPill()` (one selection pill that slides; used by `Sidebar` and `NavTabs`).
+- Skeleton is a low-contrast linear sweep; `StreamingText` fades new chunks in and has a soft caret; accordion and FAQ animate height through grid rows.
+- Reduced motion keeps only a short opacity change.
+
 ### Changed
 - Sheet: bottom card with grabber and swipe-to-close on phones, inset floating card from `sm`; new `description` and sticky `footer` props; 0.18 s ease-out.
 - Popover, Modal, confirm dialogs, DropdownMenu, CustomSelect, Notification panels are opaque; scrims no longer blur.

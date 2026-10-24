@@ -197,7 +197,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
                 aria-hidden
                 data-yunui="status-island-scrim"
                 className={cn(
-                    "fixed inset-0 touch-none bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+                    "fixed inset-0 touch-none bg-black/25 transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
                     visible ? "opacity-100" : "opacity-0"
                 )}
                 style={{ zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }}
@@ -221,7 +221,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         >
             <div
                 className={cn(
-                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-150 ease-out motion-reduce:transition-none",
+                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
                     visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
                     className,
                 )}
@@ -359,7 +359,7 @@ export function StatusIslandNavRow({ label, detail, href, onClick, className }: 
         </>
     );
     const cls = cn(
-        "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-[120ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+        "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
         grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
         className,
     );

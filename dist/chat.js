@@ -1,6 +1,6 @@
 "use client";
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Avatar, AvatarFallback, useAnchoredPosition, Badge } from './chunk-GYJVHPOQ.js';
+import { Avatar, AvatarFallback, useAnchoredPosition, Badge } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
@@ -683,7 +683,7 @@ function ChatAttachment({
               children: /* @__PURE__ */ jsx(
                 "div",
                 {
-                  className: "h-full rounded-full bg-primary transition-[width] duration-150",
+                  className: "h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)",
                   style: { width: `${boundedProgress}%` }
                 }
               )
@@ -828,6 +828,12 @@ function StreamingText({
   const isComplete = state === "complete";
   const count = state === "error" || state === "cancelled" ? content.length : Math.max(0, Math.min(Number.isFinite(visibleCount) ? Math.floor(visibleCount) : content.length, content.length));
   const visibleContent = content.slice(0, count);
+  const settledRef = useRef(count);
+  const settled = settledRef.current;
+  useEffect(() => {
+    settledRef.current = count;
+  });
+  const fadeFrom = state === "streaming" ? settled : Number.POSITIVE_INFINITY;
   const sourceById = new Map(sources.map((source) => [source.id, source]));
   const hasSourceDisclosure = isComplete && sources.length > 0;
   const showSourceList = hasSourceDisclosure && isSourcesOpen;
@@ -862,10 +868,10 @@ function StreamingText({
             /* @__PURE__ */ jsx("span", { children: sourceLabel })
           ] }, tokenKey);
         }
-        return /* @__PURE__ */ jsx(React.Fragment, { children: token.text }, token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`);
+        return /* @__PURE__ */ jsx("span", { className: index >= fadeFrom ? "yunui-chunk-in" : void 0, children: token.text }, token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`);
       }),
       state === "streaming" ? /* @__PURE__ */ jsx("span", { role: "status", className: "sr-only", children: label.streaming }) : null,
-      state === "streaming" ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" }) : null
+      state === "streaming" ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground streaming-cursor motion-reduce:animate-none" }) : null
     ] }),
     stateMessage ? /* @__PURE__ */ jsx("p", { role: "status", className: "mt-1 text-[12px] leading-relaxed text-muted-foreground", children: stateMessage }) : null,
     isComplete ? /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -881,7 +887,7 @@ function StreamingText({
           /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: cn("transition-transform", isSourcesOpen && "rotate-180"), children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
         ] }) : null
       ] }),
-      hasSourceDisclosure ? /* @__PURE__ */ jsx("div", { id: sourceListId, role: "region", "aria-labelledby": sourceToggleId, "aria-hidden": !showSourceList, inert: !showSourceList, className: "grid transition-[grid-template-rows,opacity] duration-300", style: { gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }, children: /* @__PURE__ */ jsx("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("div", { className: "mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1", children: sources.map((source) => {
+      hasSourceDisclosure ? /* @__PURE__ */ jsx("div", { id: sourceListId, role: "region", "aria-labelledby": sourceToggleId, "aria-hidden": !showSourceList, inert: !showSourceList, className: "grid transition-[grid-template-rows,opacity] duration-(--dur-slow)", style: { gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" }, children: /* @__PURE__ */ jsx("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("div", { className: "mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1", children: sources.map((source) => {
         const safeHref = getSafeChatHref(source.href);
         const row = /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(SourceImage, { Image, source }),

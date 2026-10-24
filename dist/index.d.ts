@@ -1,5 +1,5 @@
 import * as React$1 from 'react';
-import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, RefObject } from 'react';
+import { ReactNode, ButtonHTMLAttributes, RefObject, HTMLAttributes } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
@@ -159,7 +159,7 @@ interface SheetProps {
 /** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
  *  a grabber that closes on swipe-down; from `sm` up it is an inset side card on the
  *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
- *  the body fades at its bottom edge. Enter/exit is 0.18 s ease-out, none under
+ *  the body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under
  *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
 declare function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
 
@@ -253,9 +253,9 @@ declare const AccordionItem: React$1.ForwardRefExoticComponent<Omit<AccordionPri
 /** Clickable header that toggles its section; shows a chevron that rotates when open. */
 declare const AccordionTrigger: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 /**
- * Collapsible panel body. Animates its height open/closed by transitioning the
- * `grid-template-rows` `0fr` → `1fr` track, driven by Radix's
- * `data-state` attribute. Self-contained (no external keyframes required).
+ * Collapsible panel body. Animates its height open/closed with a keyframe on the
+ * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
+ * transition: Radix unmounts the closed content as soon as no animation is running.
  */
 declare const AccordionContent: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
@@ -792,7 +792,7 @@ declare const Tooltip: React$1.FC<TooltipPrimitive.TooltipProps>;
 declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
 /** The floating tooltip bubble. */
 declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Pulsing placeholder block for loading states; size it via `className`. */
+/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
 declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
 interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
     /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
@@ -1192,6 +1192,59 @@ interface AnimatedNumberProps {
  * Starts at 0 on both server and client, so it is SSR-hydration safe.
  */
 declare function AnimatedNumber({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
+
+interface MotionNumberProps {
+    value: number;
+    /** Decimal places (fixed). Default 0. */
+    decimals?: number;
+    prefix?: string;
+    suffix?: string;
+    /** Custom formatter; wins over `decimals`. Digits in its output roll, other characters pop in. */
+    format?: (value: number) => string;
+    /** Group thousands with the locale separator. Default false. */
+    grouping?: boolean;
+    locale?: string;
+    className?: string;
+}
+/**
+ * A number whose changing digits roll vertically (with a short blur), in tabular figures; the box
+ * width animates when the digit count changes. The first paint is static (no entrance), and under
+ * reduced motion a change is an instant swap. Use it for metrics that change discretely (counters,
+ * totals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.
+ * The accessible text is the formatted string; the rolling columns are `aria-hidden`.
+ */
+declare function MotionNumber({ value, decimals, prefix, suffix, format, grouping, locale, className }: MotionNumberProps): React$1.JSX.Element;
+
+type ViewTransitionKind = "page" | "theme";
+/**
+ * Run a synchronous DOM-changing `update` (typically a React state change) inside
+ * `document.startViewTransition` where it exists, so the old and new states cross-fade
+ * (`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every
+ * element transition switched off for the duration, so nothing flashes). Without the API, or
+ * under `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the
+ * snapshot callback. Resolves when the transition has finished.
+ */
+declare function runViewTransition(update: () => void, kind?: ViewTransitionKind): Promise<void>;
+/** `const { start } = useViewTransition(); start(() => setTheme("dark"), "theme")`. */
+declare function useViewTransition(): {
+    start: (update: () => void, kind?: ViewTransitionKind) => Promise<void>;
+};
+
+/**
+ * One element that slides between the items of a group (nav, tabs, segmented control)
+ * instead of each item toggling its own background.
+ *
+ * Render `<span ref={pillRef} className="yunui-slider-pill" aria-hidden />` as the first child of the
+ * `position: relative` container that `containerRef` points at. The hook finds the active item with
+ * `selector`, writes its box into CSS variables (`--pill-x/y/w/h`, `--pill-o`) and the stylesheet
+ * animates transform + size with the motion tokens. The first placement and any container resize
+ * are instant (`data-ready="false"`), so nothing slides in from 0,0 on mount.
+ * Only transform / size / opacity change; no React state, so no re-render per move.
+ */
+declare function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[]): {
+    containerRef: RefObject<C | null>;
+    pillRef: RefObject<P | null>;
+};
 
 type MetricHeroState = "live" | "held" | "idle";
 interface MetricHeroProps {
@@ -1980,4 +2033,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

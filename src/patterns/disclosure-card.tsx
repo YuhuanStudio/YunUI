@@ -71,7 +71,7 @@ export function DisclosureCard({
                         size={10}
                         strokeWidth={2.5}
                         className={cn(
-                            "shrink-0 text-(--text-muted) transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
+                            "shrink-0 text-(--text-muted) transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
                             !isOpen && "-rotate-90"
                         )}
                     />

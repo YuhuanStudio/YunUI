@@ -49,10 +49,10 @@ describe("Sheet card layout", () => {
         expect(dialog.querySelector("[data-sheet-grabber]")).not.toBeNull();
         expect(screen.getByLabelText("Close")).toBeTruthy();
     });
-    it("is a bottom card on phones and an inset floating card from sm, 180 ms ease-out, no blur", () => {
+    it("is a bottom card on phones and an inset floating card from sm, motion tokens, no blur", () => {
         render(<Sheet {...base} title="T">body</Sheet>);
         const cls = screen.getByRole("dialog").className;
-        for (const c of ["bottom-2", "inset-x-2", "sm:right-3", "sm:inset-y-3", "rounded-2xl", "duration-[180ms]", "ease-out", "motion-reduce:transition-none"]) expect(cls).toContain(c);
+        for (const c of ["bottom-2", "inset-x-2", "sm:right-3", "sm:inset-y-3", "rounded-2xl", "duration-(--dur-base)", "ease-(--ease-in)", "motion-reduce:transition-none"]) expect(cls).toContain(c);
         expect(cls).not.toContain("backdrop-blur");
     });
     it("swipe down past 80px closes; a short drag does not", () => {

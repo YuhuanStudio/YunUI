@@ -30,7 +30,7 @@ interface SheetProps {
 /** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
  *  a grabber that closes on swipe-down; from `sm` up it is an inset side card on the
  *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
- *  the body fades at its bottom edge. Enter/exit is 0.18 s ease-out, none under
+ *  the body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under
  *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
 export function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly = false }: SheetProps) {
     const drag = useRef<{ y: number; dy: number } | null>(null);
@@ -81,7 +81,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
             return () => cancelAnimationFrame(id);
         }
         setShown(false);
-        const id = window.setTimeout(() => setPresent(false), 200);
+        const id = window.setTimeout(() => setPresent(false), 220);
         return () => window.clearTimeout(id);
     }, [open]);
 
@@ -95,7 +95,8 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                     <div
                         data-state={shown && open ? "open" : "closed"}
                         className={cn(
-                            "fixed inset-0 bg-black/30 transition-opacity duration-[180ms] ease-out motion-reduce:transition-none",
+                            "fixed inset-0 bg-black/30 transition-opacity motion-reduce:transition-none",
+                            shown && open ? "duration-(--dur-slow) ease-(--ease-out)" : "duration-(--dur-base) ease-(--ease-in)",
                             shown && open ? "opacity-100" : "opacity-0",
                             mobileOnly && "lg:hidden",
                         )}
@@ -116,8 +117,10 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                         className={cn(
                             "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
                             "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border",
-                            "transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
-                            shown && open ? "translate-y-0 sm:translate-x-0" : "translate-y-[110%] sm:translate-y-0 sm:translate-x-[110%]",
+                            "transition-[transform,opacity] motion-reduce:transition-none",
+                            shown && open
+                                ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
+                                : "translate-y-[110%] opacity-0 duration-(--dur-base) ease-(--ease-in) sm:translate-y-0 sm:translate-x-[110%]",
                             mobileOnly && "lg:hidden",
                         )}
                         style={{ zIndex: 50 }}
@@ -141,7 +144,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                                 </div>
                                 <button
                                     onClick={onClose}
-                                    className="-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-[120ms] ease-out"
+                                    className="-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-(--dur-fast) ease-out"
                                     aria-label={closeLabel ?? "Close"}
                                 >
                                     <X size={16} />

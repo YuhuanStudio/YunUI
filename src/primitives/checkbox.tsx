@@ -51,7 +51,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 disabled={disabled}
                 className={`
                     size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
-                    transition-all duration-200 ease-in-out
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"

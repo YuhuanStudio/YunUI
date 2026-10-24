@@ -1,6 +1,6 @@
 "use client";
 import { useContentT } from './chunk-FJ52MVRF.js';
-import { useBodyScrollLock } from './chunk-GYJVHPOQ.js';
+import { useBodyScrollLock } from './chunk-LGCOEOHH.js';
 import { useState, useMemo, useEffect } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ZoomOut, ZoomIn, RotateCw, Download, X } from 'lucide-react';
@@ -165,7 +165,7 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
           "div",
           {
             onClick: (e) => e.stopPropagation(),
-            className: "max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-200 cursor-default",
+            className: "max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-(--dur-base) cursor-default",
             style: { transform: `scale(${scale}) rotate(${rotation}deg)` },
             children
           }
@@ -177,7 +177,7 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
               src,
               alt,
               onClick: (e) => e.stopPropagation(),
-              className: "max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-200 cursor-default",
+              className: "max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-(--dur-base) cursor-default",
               style: { transform: `scale(${scale}) rotate(${rotation}deg)` }
             }
           )
@@ -189,5 +189,5 @@ function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }) {
 }
 
 export { ImageLightbox };
-//# sourceMappingURL=chunk-544QUTQ7.js.map
-//# sourceMappingURL=chunk-544QUTQ7.js.map
+//# sourceMappingURL=chunk-WUVBQB6N.js.map
+//# sourceMappingURL=chunk-WUVBQB6N.js.map

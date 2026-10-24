@@ -63,7 +63,7 @@ export function MembershipCard({
                 "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-[20px]",
                 "bg-foreground/80 backdrop-blur-2xl border border-background/15 text-background",
                 "shadow-2xl overflow-hidden select-none animate-enter",
-                "transition-transform duration-300 hover:-translate-y-1",
+                "transition-transform duration-(--dur-slow) hover:-translate-y-1",
                 className,
             )}
             {...props}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { useYunUI } from "../adapters/context";
@@ -117,6 +117,14 @@ export function StreamingText({
     ? content.length
     : Math.max(0, Math.min(Number.isFinite(visibleCount) ? Math.floor(visibleCount!) : content.length, content.length));
   const visibleContent = content.slice(0, count);
+  // Chunks that arrive while streaming fade in (opacity + 1.5px blur, 160 ms); what was already on
+  // screen, and a stream that is mounted late, never replays. Keys stay stable so nothing remounts.
+  const settledRef = useRef(count);
+  const settled = settledRef.current;
+  useEffect(() => {
+    settledRef.current = count;
+  });
+  const fadeFrom = state === "streaming" ? settled : Number.POSITIVE_INFINITY;
   const sourceById = new Map(sources.map((source) => [source.id, source]));
   const hasSourceDisclosure = isComplete && sources.length > 0;
   const showSourceList = hasSourceDisclosure && isSourcesOpen;
@@ -149,10 +157,10 @@ export function StreamingText({
                 <span key={tokenKey} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted/60 px-1 align-middle font-mono text-[10.5px] text-muted-foreground">{token.text ? <span>{token.text}</span> : null}<SourceImage Image={Image} source={source}/><span className="sr-only">{source.name}</span><span>{sourceLabel}</span></span>
               );
             }
-            return <React.Fragment key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`}>{token.text}</React.Fragment>;
+            return <span key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`} className={index >= fadeFrom ? "yunui-chunk-in" : undefined}>{token.text}</span>;
           })}
           {state === "streaming" ? <span role="status" className="sr-only">{label.streaming}</span> : null}
-          {state === "streaming" ? <span aria-hidden="true" className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" /> : null}
+          {state === "streaming" ? <span aria-hidden="true" className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground streaming-cursor motion-reduce:animate-none" /> : null}
         </p>
       )}
       {stateMessage ? <p role="status" className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{stateMessage}</p> : null}
@@ -175,7 +183,7 @@ export function StreamingText({
           </div>
 
           {hasSourceDisclosure ? (
-            <div id={sourceListId} role="region" aria-labelledby={sourceToggleId} aria-hidden={!showSourceList} inert={!showSourceList} className="grid transition-[grid-template-rows,opacity] duration-300" style={{ gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}>
+            <div id={sourceListId} role="region" aria-labelledby={sourceToggleId} aria-hidden={!showSourceList} inert={!showSourceList} className="grid transition-[grid-template-rows,opacity] duration-(--dur-slow)" style={{ gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" }}>
               <div className="overflow-hidden"><div className="mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1">
                 {sources.map((source) => {
                   const safeHref = getSafeChatHref(source.href);

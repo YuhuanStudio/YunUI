@@ -59,9 +59,9 @@ export function AvatarUploader({
             />
             {src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt="" className="w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-all" />
+                <img src={src} alt="" className="w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" />
             ) : (
-                <div className="w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-all" style={{ fontSize: size * 0.36 }}>
+                <div className="w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" style={{ fontSize: size * 0.36 }}>
                     {fallback}
                 </div>
             )}

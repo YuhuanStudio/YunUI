@@ -238,7 +238,7 @@ export function CustomSelect({
                     w-full flex items-center justify-between gap-2 px-3 py-2
                     rounded-xl border border-(--border-default) bg-(--bg-elevated)
                     hover:border-(--border-strong) hover:bg-(--bg-hover)
-                    transition-all duration-200 text-sm
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) text-sm
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${isOpen ? "border-primary ring-2 ring-primary/20" : ""}
                 `}
@@ -266,7 +266,7 @@ export function CustomSelect({
                     bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
                     max-h-64 overflow-hidden flex flex-col
-                    animate-in fade-in-0 zoom-in-95 duration-200
+                    motion-pop
                 `}>
                     {/* Search */}
                     {showSearch && (

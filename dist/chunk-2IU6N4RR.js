@@ -1,16 +1,16 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside, usePresence, Spinner, ScrollFade } from './chunk-GYJVHPOQ.js';
+import { useAnchoredPosition, useDismissOnOutside, usePresence, Spinner, ScrollFade } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React3 from 'react';
-import { forwardRef, useState, useEffect, useRef, useId, useLayoutEffect, useMemo, useCallback } from 'react';
+import { forwardRef, useState, useEffect, useRef, useId, useLayoutEffect, useCallback, useMemo } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+import { flushSync, createPortal } from 'react-dom';
 import { Toaster as Toaster$1, toast as toast$1 } from 'sonner';
-import { createPortal } from 'react-dom';
 
 function CustomSelect({
   options,
@@ -171,7 +171,7 @@ function CustomSelect({
                     w-full flex items-center justify-between gap-2 px-3 py-2
                     rounded-xl border border-(--border-default) bg-(--bg-elevated)
                     hover:border-(--border-strong) hover:bg-(--bg-hover)
-                    transition-all duration-200 text-sm
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) text-sm
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${isOpen ? "border-primary ring-2 ring-primary/20" : ""}
                 `,
@@ -201,7 +201,7 @@ function CustomSelect({
                     bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
                     max-h-64 overflow-hidden flex flex-col
-                    animate-in fade-in-0 zoom-in-95 duration-200
+                    motion-pop
                 `,
         children: [
           showSearch && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-2 pt-1.5 border-b border-(--border-subtle)", children: /* @__PURE__ */ jsxs("div", { className: "relative", children: [
@@ -376,7 +376,7 @@ function SegmentedSelect({
         "aria-pressed": value === opt.value,
         title: opt.desc,
         className: cn(
-          "inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg whitespace-nowrap transition-all duration-150 ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+          "inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
           value === opt.value ? "text-foreground border-(--border-strong) bg-accent-subtle hover:bg-accent-muted hover:shadow-xs" : "text-muted-foreground border-(--border-default) bg-muted/50 hover:text-foreground hover:border-(--border-strong) hover:bg-muted",
           disabled && "opacity-50 cursor-not-allowed pointer-events-none",
           shared && "min-w-0"
@@ -489,7 +489,7 @@ function TrayRow({
             "data-yunui": "segmented-indicator",
             className: cn(
               "pointer-events-none absolute bottom-0.5 top-0.5 left-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
-              armed && "transition-[transform,width] duration-150 ease-out motion-reduce:transition-none"
+              armed && "transition-[transform,width] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
             ),
             style: { width: box.w, transform: `translateX(${box.x}px)` }
           }
@@ -506,7 +506,7 @@ function TrayRow({
               "aria-pressed": selected,
               title: opt.desc,
               className: cn(
-                "relative z-10 inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-[120ms] ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative z-10 inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-(--dur-fast) ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 fill && "min-w-0 flex-1",
                 disabled && "opacity-50 cursor-not-allowed pointer-events-none"
@@ -523,23 +523,63 @@ function TrayRow({
     }
   );
 }
+function useSlidingPill(selector, deps) {
+  const containerRef = useRef(null);
+  const pillRef = useRef(null);
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const pill = pillRef.current;
+    if (!container || !pill) return;
+    const place = (animate) => {
+      const el = container.querySelector(selector);
+      if (!el) {
+        pill.style.setProperty("--pill-o", "0");
+        return;
+      }
+      if (!animate || !placed.current) pill.dataset.ready = "false";
+      pill.style.setProperty("--pill-x", `${el.offsetLeft}px`);
+      pill.style.setProperty("--pill-y", `${el.offsetTop}px`);
+      pill.style.setProperty("--pill-w", `${el.offsetWidth}px`);
+      pill.style.setProperty("--pill-h", `${el.offsetHeight}px`);
+      pill.style.setProperty("--pill-o", "1");
+      if (pill.dataset.ready === "false") {
+        void pill.offsetWidth;
+        requestAnimationFrame(() => {
+          pill.dataset.ready = "true";
+        });
+      }
+      placed.current = true;
+    };
+    place(true);
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => place(false));
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [selector, ...deps]);
+  return { containerRef, pillRef };
+}
 function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
   const { Link } = useYunUI();
-  return /* @__PURE__ */ jsx("div", { className, children: /* @__PURE__ */ jsx("nav", { className: "flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain", "aria-label": ariaLabel, children: tabs.map((tab) => {
-    const active = tab.key === activeKey;
-    const cls = `nav-tab ${active ? "active" : ""}`;
-    return tab.href ? /* @__PURE__ */ jsx(Link, { href: tab.href, className: cls, "aria-current": active ? "page" : void 0, children: tab.label }, tab.key) : /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        onClick: () => onChange?.(tab.key),
-        className: cls,
-        "aria-current": active ? "true" : void 0,
-        children: tab.label
-      },
-      tab.key
-    );
-  }) }) });
+  const { containerRef, pillRef } = useSlidingPill(".nav-tab.active", [activeKey, tabs.length]);
+  return /* @__PURE__ */ jsx("div", { className, children: /* @__PURE__ */ jsxs("nav", { ref: containerRef, className: "yunui-nav-tabs-slide relative flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain", "aria-label": ariaLabel, children: [
+    /* @__PURE__ */ jsx("span", { ref: pillRef, "aria-hidden": "true", className: "yunui-slider-pill is-nav-underline", "data-ready": "false" }),
+    tabs.map((tab) => {
+      const active = tab.key === activeKey;
+      const cls = `nav-tab ${active ? "active" : ""}`;
+      return tab.href ? /* @__PURE__ */ jsx(Link, { href: tab.href, className: cls, "aria-current": active ? "page" : void 0, children: tab.label }, tab.key) : /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          onClick: () => onChange?.(tab.key),
+          className: cls,
+          "aria-current": active ? "true" : void 0,
+          children: tab.label
+        },
+        tab.key
+      );
+    })
+  ] }) });
 }
 function ShinyButton({
   children,
@@ -552,7 +592,7 @@ function ShinyButton({
     "div",
     {
       className: cn(
-        "group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-(--text-primary) px-8 py-3 font-semibold text-background transition-all hover:ring-2 hover:ring-(--accent) hover:ring-offset-2 hover:ring-offset-background",
+        "group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-(--text-primary) px-8 py-3 font-semibold text-background transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:ring-2 hover:ring-(--accent) hover:ring-offset-2 hover:ring-offset-background",
         className
       ),
       children: [
@@ -641,7 +681,7 @@ var BentoCard = ({
         // The richer glow treatment belongs to `FeatureCard`, which is a
         // faithful extraction of Yunxin's marketing tile; keeping it out
         // of here stops the two from competing.
-        "transition-all duration-150 hover:-translate-y-px hover:shadow-md",
+        "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-px hover:shadow-md",
         className
       ),
       children: [
@@ -694,7 +734,7 @@ var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffse
     sideOffset,
     side: "bottom",
     className: cn(
-      "z-50 origin-(--radix-popover-content-transform-origin) overflow-y-auto max-h-(--radix-popover-content-available-height) min-w-[240px] max-w-[98vw] rounded-2xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg shadow-black/5 focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "z-50 origin-(--radix-popover-content-transform-origin) overflow-y-auto max-h-(--radix-popover-content-available-height) min-w-[240px] max-w-[98vw] rounded-2xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg shadow-black/5 focus-visible:outline-none motion-pop",
       className
     ),
     ...props
@@ -789,7 +829,7 @@ var Switch = forwardRef(
         disabled,
         className: `
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
-                    transition-all duration-200 ease-in-out
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
@@ -799,7 +839,7 @@ var Switch = forwardRef(
           "span",
           {
             className: `
-                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
+                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                         ${checked ? variantClass.checkedThumb + " " + sizeClass.thumbTranslate : variantClass.uncheckedThumb + " translate-x-0"}
                         shadow-sm
                     `
@@ -864,6 +904,79 @@ function AnimatedNumber({
     return () => cancelAnimationFrame(raf);
   }, [value, skip, settleMs]);
   return /* @__PURE__ */ jsx("span", { className: "yunui-num", children: skip ? format(value, decimals, suffix) : format(shownValue, decimals, suffix) });
+}
+function Digit({ digit }) {
+  const [rolling, setRolling] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setRolling(true);
+    const id = window.setTimeout(() => setRolling(false), 280);
+    return () => window.clearTimeout(id);
+  }, [digit]);
+  return /* @__PURE__ */ jsx("span", { className: "yunui-mn-col", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "yunui-mn-strip", "data-rolling": rolling, style: { ["--mn-digit"]: digit }, children: "0123456789".split("").map((d) => /* @__PURE__ */ jsx("span", { children: d }, d)) }) });
+}
+function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format: format2, grouping = false, locale, className }) {
+  const text = prefix + (format2 ? format2(value) : grouping ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value) : value.toFixed(decimals)) + suffix;
+  const chars = Array.from(text);
+  const outer = useRef(null);
+  const inner = useRef(null);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const w = i.getBoundingClientRect().width;
+    if (!mounted.current) {
+      o.style.transition = "none";
+      o.style.width = `${w}px`;
+      void o.offsetWidth;
+      o.style.transition = "";
+      mounted.current = true;
+    } else {
+      o.style.width = `${w}px`;
+    }
+  }, [text]);
+  return /* @__PURE__ */ jsxs("span", { ref: outer, className: cn("yunui-mn", className), "data-yunui": "motion-number", style: { overflow: "hidden" }, children: [
+    /* @__PURE__ */ jsx("span", { className: "sr-only", children: text }),
+    /* @__PURE__ */ jsx("span", { ref: inner, className: "inline-flex", "aria-hidden": "true", children: chars.map((ch, idx) => {
+      const fromRight = chars.length - idx;
+      return ch >= "0" && ch <= "9" ? /* @__PURE__ */ jsx(Digit, { digit: Number(ch) }, `d${fromRight}`) : /* @__PURE__ */ jsx("span", { className: "yunui-mn-glyph", children: ch }, `c${fromRight}`);
+    }) })
+  ] });
+}
+async function runViewTransition(update, kind = "page") {
+  const doc = typeof document === "undefined" ? void 0 : document;
+  const start = doc?.startViewTransition;
+  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  if (!doc || typeof start !== "function" || reduced) {
+    if (kind === "theme" && doc) {
+      doc.documentElement.dataset.yunuiVt = "theme";
+      update();
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      delete doc.documentElement.dataset.yunuiVt;
+      return;
+    }
+    update();
+    return;
+  }
+  const root = doc.documentElement;
+  root.dataset.yunuiVt = kind;
+  try {
+    const transition = start.call(doc, () => {
+      flushSync(update);
+    });
+    await transition.finished.catch(() => void 0);
+  } finally {
+    delete root.dataset.yunuiVt;
+  }
+}
+function useViewTransition() {
+  const start = useCallback((update, kind = "page") => runViewTransition(update, kind), []);
+  return { start };
 }
 
 // src/lib/monotone-path.ts
@@ -1164,7 +1277,7 @@ function Gauge({
               strokeWidth: thickness,
               strokeLinecap: "round",
               strokeDasharray: `${dash} ${c}`,
-              className: "transition-[stroke-dasharray] duration-500 ease-out",
+              className: "transition-[stroke-dasharray] duration-(--dur-slow) ease-out",
               transform: counterClockwise ? `scale(1,-1) translate(0,${-size})` : void 0
             }
           )
@@ -1211,7 +1324,7 @@ function SegmentedBar({
             return /* @__PURE__ */ jsx(
               "div",
               {
-                className: "yunui-bar-fill h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full",
+                className: "yunui-bar-fill h-full transition-[width] duration-(--dur-slow) first:rounded-l-full last:rounded-r-full",
                 style: { width: `${w}%`, backgroundColor: segColor(s) },
                 title: typeof s.label === "string" ? s.label : void 0
               },
@@ -2537,7 +2650,7 @@ function CommandPalette({
         "aria-label": labels?.title ?? "Search",
         "data-state": shown ? "open" : "closed",
         className: cn(
-          "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-[150ms] ease-out motion-reduce:transition-none",
+          "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
           shown ? "opacity-100" : "opacity-0"
         ),
         onMouseDown: (e) => {
@@ -2548,7 +2661,7 @@ function CommandPalette({
           {
             onKeyDown,
             className: cn(
-              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-[150ms] ease-out motion-reduce:transition-none",
+              "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
               shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
               className
             ),
@@ -2665,6 +2778,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-6YVLDMIR.js.map
-//# sourceMappingURL=chunk-6YVLDMIR.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-2IU6N4RR.js.map
+//# sourceMappingURL=chunk-2IU6N4RR.js.map

@@ -178,7 +178,7 @@ export const ContentImage = React.memo(function ContentImage({
         src={requestedGeneration === generation ? srcString : undefined}
         srcSet={requestedGeneration === generation ? srcSetString : undefined}
         className={cn(
-          "max-w-full h-auto rounded-xl shadow-sm border border-(--border-hairline) transition-opacity duration-300",
+          "max-w-full h-auto rounded-xl shadow-sm border border-(--border-hairline) transition-opacity duration-(--dur-slow)",
           loaded ? "opacity-100" : "opacity-0",
           canZoom && "cursor-zoom-in",
           canZoom && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",

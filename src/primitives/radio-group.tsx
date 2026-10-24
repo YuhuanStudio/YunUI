@@ -36,7 +36,7 @@ export const RadioGroupItem = React.forwardRef<
         className={cn(
             "size-[18px] shrink-0 rounded-full border-2 flex items-center justify-center",
             "border-(--border-strong) bg-transparent",
-            "transition-all duration-200 ease-in-out",
+            "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
             "hover:border-primary/50",
             "data-[state=checked]:border-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",

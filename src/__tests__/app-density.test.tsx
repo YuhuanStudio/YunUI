@@ -41,8 +41,8 @@ describe("compact app density scale", () => {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(1.5);
     expect(density).toMatch(/--text-xs: 0\.75rem/);
   });
-  it("caps motion at 150 ms and respects reduced motion", () => {
-    expect(rule('[data-yunui-density="compact"] .animate-enter')).toMatch(/150ms/);
+  it("caps motion at the fast token and respects reduced motion", () => {
+    expect(rule('[data-yunui-density="compact"] .animate-enter')).toMatch(/var\(--dur-fast\)/);
     expect(density).toMatch(/prefers-reduced-motion: reduce\) \{\s*\[data-yunui-density="compact"\] \.animate-enter \{\s*animation: none/);
   });
   it("lifts arbitrary 10 and 11px text and sidebar section labels to 12", () => {

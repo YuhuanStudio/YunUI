@@ -55,7 +55,7 @@ export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChan
                                 onFocus={() => onActiveChange?.(b.id)}
                                 onBlur={() => onActiveChange?.(null)}
                                 className={cn(
-                                    "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-(--color-accent)",
+                                    "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-(--color-accent)",
                                     activeId === b.id && "bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
                                 )}
                                 style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }}
