@@ -8,6 +8,7 @@ describe("MotionNumber", () => {
         const { container } = render(<MotionNumber value={1234.5} decimals={1} suffix=" ms" />);
         expect(screen.getByText("1234.5 ms")).toBeInTheDocument();
         expect(container.querySelectorAll(".yunui-mn-col")).toHaveLength(5);
+        expect(container.textContent).toBe("1234.5 ms");
         const digits = [...container.querySelectorAll<HTMLElement>(".yunui-mn-strip")].map((e) => e.style.getPropertyValue("--mn-digit"));
         expect(digits).toEqual(["1", "2", "3", "4", "5"]);
     });

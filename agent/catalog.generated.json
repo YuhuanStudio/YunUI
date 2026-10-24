@@ -4810,7 +4810,7 @@
       "source": "src/primitives/motion-number.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { MotionNumber } from \"@yuhuanowo/yunui\";",
-      "description": "A number whose changing digits roll vertically (with a short blur), in tabular figures; the box\nwidth animates when the digit count changes. The first paint is static (no entrance), and under\nreduced motion a change is an instant swap. Use it for metrics that change discretely (counters,\ntotals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.\nThe accessible text is the formatted string; the rolling columns are `aria-hidden`.",
+      "description": "A number whose changing digits roll vertically (with a short blur), in tabular figures; the box\nwidth animates when the digit count changes. The first paint is static (no entrance), and under\nreduced motion a change is an instant swap. Use it for metrics that change discretely (counters,\ntotals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.\nThe only text in the DOM is the formatted string (visually hidden); the digit strips and the other\ncharacters are drawn with CSS content, so `textContent` and screen readers see the value once.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -4872,8 +4872,8 @@
         {
           "name": "value",
           "required": true,
-          "type": "number",
-          "description": "",
+          "type": "string | number",
+          "description": "A number, or an already formatted string (digits roll, other characters stay put).",
           "source": "src/primitives/motion-number.tsx"
         }
       ]
@@ -4946,8 +4946,8 @@
         {
           "name": "value",
           "required": true,
-          "type": "number",
-          "description": "",
+          "type": "string | number",
+          "description": "A number, or an already formatted string (digits roll, other characters stay put).",
           "source": "src/primitives/motion-number.tsx"
         }
       ]
@@ -17977,7 +17977,7 @@
           "route": "/docs/content/markdown-renderer"
         }
       },
-      "signature": "({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, }: MarkdownRendererProps): React.JSX.Element",
+      "signature": "({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, streaming, }: MarkdownRendererProps): React.JSX.Element",
       "props": "MarkdownRendererProps",
       "propsFields": [
         {
@@ -18013,6 +18013,13 @@
           "required": false,
           "type": "((link: { href?: string; children: React.ReactNode; isExternal: boolean; }) => React.ReactNode | undefined) | undefined",
           "description": "Intercept a rendered Markdown link. Return a node to replace the default\nlink, or `undefined` to retain YunUI's normal internal/external link UI.\nUseful for typed inline citations encoded as fragment links.",
+          "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The answer is still arriving: text that is new since the last render fades in\n(opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.\nText already on screen, and the first render, never animate.",
           "source": "src/content/markdown-renderer.tsx"
         },
         {
@@ -18073,6 +18080,13 @@
           "required": false,
           "type": "((link: { href?: string; children: React.ReactNode; isExternal: boolean; }) => React.ReactNode | undefined) | undefined",
           "description": "Intercept a rendered Markdown link. Return a node to replace the default\nlink, or `undefined` to retain YunUI's normal internal/external link UI.\nUseful for typed inline citations encoded as fragment links.",
+          "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The answer is still arriving: text that is new since the last render fades in\n(opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.\nText already on screen, and the first render, never animate.",
           "source": "src/content/markdown-renderer.tsx"
         },
         {
@@ -26274,7 +26288,7 @@
           "route": "/docs/patterns/stat-card"
         }
       },
-      "signature": "({ icon: Icon, label, value, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): JSX.Element",
+      "signature": "({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): JSX.Element",
       "props": "StatCardProps",
       "propsFields": [
         {

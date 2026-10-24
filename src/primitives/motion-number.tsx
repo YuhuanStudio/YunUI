@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 
 export interface MotionNumberProps {
-    value: number;
+    /** A number, or an already formatted string (digits roll, other characters stay put). */
+    value: number | string;
     /** Decimal places (fixed). Default 0. */
     decimals?: number;
     prefix?: string;
@@ -31,11 +32,7 @@ function Digit({ digit }: { digit: number }) {
     }, [digit]);
     return (
         <span className="yunui-mn-col" aria-hidden="true">
-            <span className="yunui-mn-strip" data-rolling={rolling} style={{ ["--mn-digit" as string]: digit }}>
-                {"0123456789".split("").map((d) => (
-                    <span key={d}>{d}</span>
-                ))}
-            </span>
+            <span className="yunui-mn-strip" data-rolling={rolling} style={{ ["--mn-digit" as string]: digit }} />
         </span>
     );
 }
@@ -45,16 +42,19 @@ function Digit({ digit }: { digit: number }) {
  * width animates when the digit count changes. The first paint is static (no entrance), and under
  * reduced motion a change is an instant swap. Use it for metrics that change discretely (counters,
  * totals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.
- * The accessible text is the formatted string; the rolling columns are `aria-hidden`.
+ * The only text in the DOM is the formatted string (visually hidden); the digit strips and the other
+ * characters are drawn with CSS content, so `textContent` and screen readers see the value once.
  */
 export function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format, grouping = false, locale, className }: MotionNumberProps) {
     const text =
         prefix +
-        (format
-            ? format(value)
-            : grouping
-              ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value)
-              : value.toFixed(decimals)) +
+        (typeof value === "string"
+            ? value
+            : format
+              ? format(value)
+              : grouping
+                ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value)
+                : value.toFixed(decimals)) +
         suffix;
     const chars = Array.from(text);
     const outer = useRef<HTMLSpanElement>(null);
@@ -88,9 +88,7 @@ export function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", fo
                     return ch >= "0" && ch <= "9" ? (
                         <Digit key={`d${fromRight}`} digit={Number(ch)} />
                     ) : (
-                        <span key={`c${fromRight}`} className="yunui-mn-glyph">
-                            {ch}
-                        </span>
+                        <span key={`c${fromRight}`} className="yunui-mn-glyph" data-c={ch} />
                     );
                 })}
             </span>

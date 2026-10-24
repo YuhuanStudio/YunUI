@@ -380,7 +380,7 @@ interface StatCardProps {
     compact?: boolean;
     className?: string;
 }
-declare function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
+declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
 
 interface FellowsBannerProps {
     title: string;

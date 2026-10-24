@@ -917,10 +917,10 @@ function Digit({ digit }) {
     const id = window.setTimeout(() => setRolling(false), 280);
     return () => window.clearTimeout(id);
   }, [digit]);
-  return /* @__PURE__ */ jsx("span", { className: "yunui-mn-col", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "yunui-mn-strip", "data-rolling": rolling, style: { ["--mn-digit"]: digit }, children: "0123456789".split("").map((d) => /* @__PURE__ */ jsx("span", { children: d }, d)) }) });
+  return /* @__PURE__ */ jsx("span", { className: "yunui-mn-col", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "yunui-mn-strip", "data-rolling": rolling, style: { ["--mn-digit"]: digit } }) });
 }
 function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format: format2, grouping = false, locale, className }) {
-  const text = prefix + (format2 ? format2(value) : grouping ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value) : value.toFixed(decimals)) + suffix;
+  const text = prefix + (typeof value === "string" ? value : format2 ? format2(value) : grouping ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value) : value.toFixed(decimals)) + suffix;
   const chars = Array.from(text);
   const outer = useRef(null);
   const inner = useRef(null);
@@ -944,7 +944,7 @@ function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format: f
     /* @__PURE__ */ jsx("span", { className: "sr-only", children: text }),
     /* @__PURE__ */ jsx("span", { ref: inner, className: "inline-flex", "aria-hidden": "true", children: chars.map((ch, idx) => {
       const fromRight = chars.length - idx;
-      return ch >= "0" && ch <= "9" ? /* @__PURE__ */ jsx(Digit, { digit: Number(ch) }, `d${fromRight}`) : /* @__PURE__ */ jsx("span", { className: "yunui-mn-glyph", children: ch }, `c${fromRight}`);
+      return ch >= "0" && ch <= "9" ? /* @__PURE__ */ jsx(Digit, { digit: Number(ch) }, `d${fromRight}`) : /* @__PURE__ */ jsx("span", { className: "yunui-mn-glyph", "data-c": ch }, `c${fromRight}`);
     }) })
   ] });
 }
@@ -2779,5 +2779,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-2IU6N4RR.js.map
-//# sourceMappingURL=chunk-2IU6N4RR.js.map
+//# sourceMappingURL=chunk-BXOAHMFJ.js.map
+//# sourceMappingURL=chunk-BXOAHMFJ.js.map

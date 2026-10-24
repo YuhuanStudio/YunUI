@@ -31,6 +31,12 @@ interface MarkdownRendererProps {
         children: React.ReactNode;
         isExternal: boolean;
     }) => React.ReactNode | undefined;
+    /**
+     * The answer is still arriving: text that is new since the last render fades in
+     * (opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.
+     * Text already on screen, and the first render, never animate.
+     */
+    streaming?: boolean;
 }
 /**
  * Full markdown renderer: GFM (tables, task lists, strikethrough), math (KaTeX),
@@ -38,7 +44,7 @@ interface MarkdownRendererProps {
  * and lazy, zoomable images. Requires `katex/dist/katex.min.css` and the YunUI
  * content styles to be imported by the host app.
  */
-declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, }: MarkdownRendererProps): React.JSX.Element;
+declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, streaming, }: MarkdownRendererProps): React.JSX.Element;
 
 type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "success";
 interface CalloutBlockProps {

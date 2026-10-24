@@ -1,5 +1,5 @@
 "use client";
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-2IU6N4RR.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-BXOAHMFJ.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-DKT75KLO.js';
 export { Footer, Navbar } from './chunk-DKT75KLO.js';
 import './chunk-U46MSBJR.js';
@@ -1113,7 +1113,7 @@ var TONES = {
   red: SEMANTIC_TONES.error,
   purple: SEMANTIC_TONES.accent
 };
-function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }) {
+function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }) {
   const toneCfg = tone ? TONES[tone] : void 0;
   const showTopRow = Boolean(Icon || trend);
   const surface = compact ? "card p-4" : "stat-card p-5";
@@ -1134,6 +1134,7 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
     )
   ] }) : null;
   const mutedInk = toneCfg ? "text-foreground/75" : "text-muted-foreground";
+  const value = typeof rawValue === "string" || typeof rawValue === "number" ? /* @__PURE__ */ jsx(MotionNumber, { value: rawValue }) : rawValue;
   if (inline) {
     return /* @__PURE__ */ jsxs("div", { className: cn("card p-4", toneCfg?.card, className), children: [
       /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-2 text-sm", mutedInk), children: [
