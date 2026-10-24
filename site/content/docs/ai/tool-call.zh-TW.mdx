@@ -1,0 +1,42 @@
+import { ToolCall, ToolCallGroup } from "yunui/ai";
+
+助理回合中的一次工具呼叫，呈現為一列：以白話描述呼叫內容、執行時顯示即時狀態，輸入與輸出點一下即可展開。需要決定的呼叫會在列內顯示「允許」與「拒絕」；失敗的呼叫顯示原因與「重試」。元件只負責呈現：狀態、文字、耗時與所有處理函式都由 host 提供，因此只會顯示引擎實際回報的內容。
+
+`ToolCallGroup` 把同一回合的呼叫收在一個安靜的標頭下。任何呼叫執行中時顯示「正在使用 3 個工具」並帶有光掃；有呼叫等待決定時會展開已收合的群組；最後一個呼叫完成 450 ms 後自動收合，讓答案緊接在「已使用 4 個工具」下方，除非使用者已手動展開或收合。展開時各列間隔 20 ms 依序浮現。
+
+## 匯入
+
+```tsx
+import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
+```
+
+## 狀態
+
+<ComponentPreview title="狀態">
+  <div className="flex max-w-xl flex-col gap-1">
+    <ToolCall title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" input={'{"query": "release 2.8"}'} output={"#412 Blocked by migration\n#418 Flaky checkout test"} />
+    <ToolCall title="Reading the release notes" status="running" />
+    <ToolCall title="Post the summary to #releases" status="approval" onApprove={() => {}} onDeny={() => {}} />
+    <ToolCall title="Query pending migrations" status="error" reason="Connection timed out after 5s" onRetry={() => {}} />
+  </div>
+</ComponentPreview>
+
+## 群組
+
+<ComponentPreview title="群組">
+  <ToolCallGroup duration="3.4s" defaultOpen>
+    <ToolCall key="a" title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" output="4 results" />
+    <ToolCall key="b" title="Read the 2.8 release project" status="success" duration="760ms" />
+    <ToolCall key="c" title="Could not query migrations" status="error" reason="Timed out after 5s" onRetry={() => {}} />
+  </ToolCallGroup>
+</ComponentPreview>
+
+## 無障礙
+
+含詳細內容的列是帶有 `aria-expanded` 與 `aria-controls` 的按鈕，收合的面板為 `inert`。掛載後的狀態變化透過 polite live region 播報。所有文字（`labels`）皆可替換，英文預設僅為後備。在 `prefers-reduced-motion` 下，彈簧、依序浮現、光掃與打勾描繪都變為瞬間變化，所有狀態、標籤與播報保持不變。
+
+## Props
+
+<PropsTable name="ToolCall" />
+
+<PropsTable name="ToolCallGroup" />

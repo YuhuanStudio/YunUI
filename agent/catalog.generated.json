@@ -15077,6 +15077,10 @@
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/tool-call.mdx",
+          "route": "/docs/ai/tool-call"
         }
       },
       "signature": "({ title, status, mark, summary, duration, reason, input, output, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): JSX.Element",

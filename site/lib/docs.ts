@@ -1630,6 +1630,16 @@ export const docs: DocEntry[] = [
     "agent run status phase thinking acting observing responding waiting completed failed cancelled aria-live",
   ),
   aiDoc(
+    "tool-call",
+    { en: "Tool Call", "zh-CN": "工具调用", "zh-TW": "工具呼叫" },
+    {
+      en: "A tool call row for agent transcripts with a live state, input and output on demand, inline approval and retry, plus a group that folds itself once every call has finished.",
+      "zh-CN": "用于 agent 记录的工具调用行：运行状态、按需展开的输入与输出、行内批准与重试，并带有在全部完成后自动收合的分组。",
+      "zh-TW": "用於 agent 紀錄的工具呼叫列：執行狀態、按需展開的輸入與輸出、列內核准與重試，並附有全部完成後自動收合的群組。",
+    },
+    "tool call tool use function call agent transcript approval allow deny retry input output group using used tools shimmer",
+  ),
+  aiDoc(
     "account-menu",
     { en: "Account Menu", "zh-CN": "账号菜单", "zh-TW": "帳號選單" },
     {
@@ -2047,6 +2057,7 @@ export const groups: DocGroup[] = [
       "ai/selection-actions",
       "ai/diff-table",
       "ai/agent-run-status",
+      "ai/tool-call",
       "ai/account-menu",
       "ai/id-badge",
       "ai/navbar",
