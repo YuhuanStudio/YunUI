@@ -10346,7 +10346,7 @@
           "route": "/docs/ai/agent-run-status"
         }
       },
-      "signature": "({ label, phase, active, className, ...props }: AgentRunStatusProps): JSX.Element",
+      "signature": "({ label, phase, active, elapsed, className, ...props }: AgentRunStatusProps): JSX.Element",
       "props": "AgentRunStatusProps",
       "propsFields": [
         {
@@ -10354,6 +10354,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Keeps the row layout stable while disabling decorative motion.",
+          "source": "src/ai/agent-run-status.tsx"
+        },
+        {
+          "name": "elapsed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted elapsed time (\"14s\"). Shown in tabular numerals after the label; the\ncomponent never runs its own clock, so it can only show a value the engine reported.",
           "source": "src/ai/agent-run-status.tsx"
         },
         {
@@ -10394,6 +10401,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Keeps the row layout stable while disabling decorative motion.",
+          "source": "src/ai/agent-run-status.tsx"
+        },
+        {
+          "name": "elapsed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted elapsed time (\"14s\"). Shown in tabular numerals after the label; the\ncomponent never runs its own clock, so it can only show a value the engine reported.",
           "source": "src/ai/agent-run-status.tsx"
         },
         {
@@ -14729,7 +14743,7 @@
           "route": "/docs/ai/thinking-block"
         }
       },
-      "signature": "({ content, isStreaming, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): JSX.Element",
+      "signature": "({ content, isStreaming, doneLabel, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): JSX.Element",
       "props": "ThinkingBlockProps",
       "propsFields": [
         {
@@ -14744,6 +14758,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "",
+          "source": "src/ai/thinking-block.tsx"
+        },
+        {
+          "name": "doneLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Title once thinking has finished, e.g. \"Thought for 4s\". The host computes it from\nits own timestamps; when it is set the live title settles into it with one crossfade.",
           "source": "src/ai/thinking-block.tsx"
         },
         {
@@ -14902,6 +14923,13 @@
           "source": "src/ai/thinking-block.tsx"
         },
         {
+          "name": "doneLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Title once thinking has finished, e.g. \"Thought for 4s\". The host computes it from\nits own timestamps; when it is set the live title settles into it with one crossfade.",
+          "source": "src/ai/thinking-block.tsx"
+        },
+        {
           "name": "isStreaming",
           "required": false,
           "type": "boolean | undefined",
@@ -15028,6 +15056,650 @@
       "declarationFile": "dist/ai.d.ts",
       "import": "import type { ThinkingStepStatus } from \"@yuhuanowo/yunui/ai\";",
       "description": "A host-owned step in an agent reasoning/search/coding trace.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCall",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ToolCall } from \"@yuhuanowo/yunui/ai\";",
+      "description": "One tool call row for an agent transcript: the tool's mark and the call in plain\nwords, a live state while it runs, and the input and output one click away.\nA call awaiting a decision shows inline Allow and Deny; a failed one shows its\nreason and Retry. Presentational: the host owns status, text and every handler.\nInteraction model studied from public documentation of Arc's tool-call row;\nimplementation is original.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ title, status, mark, summary, duration, reason, input, output, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): JSX.Element",
+      "props": "ToolCallProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted duration (\"1.2s\"). Never invented by the component.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Stagger index inside an opening group.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The arguments, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ToolCallLabels | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "mark",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The tool's mark: an icon or logo, 16px.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Lines shown before \"Show more\".",
+          "source": "src/ai/tool-call.tsx",
+          "default": "8"
+        },
+        {
+          "name": "onApprove",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onDeny",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The result, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Why a call failed or was denied; shown under the title.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "status",
+          "required": true,
+          "type": "ToolCallStatus",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Quiet meta beside the status (\"4 results\").",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "The call in plain words (\"Searched issues in repo\"). Shimmers while running.",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallGroup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ToolCallGroup } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Several calls from one assistant turn under a quiet header. While the agent works\nthe header reads \"Using 3 tools\" with a shimmer; a call that needs a decision\nopens a closed group; once every call has finished the list folds itself away so\nthe answer reads right under \"Used 4 tools\". Rows settle in 20ms apart when opened.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): JSX.Element",
+      "props": "ToolCallGroupProps",
+      "propsFields": [
+        {
+          "name": "autoCollapse",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fold 450ms after every call has finished, unless the person opened or closed anything.",
+          "source": "src/ai/tool-call.tsx",
+          "default": "true"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "`ToolCall` elements of one assistant turn.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted total duration.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ToolCallGroupLabels | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Overlapping marks of the tools used, shown in the header.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallGroupLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ToolCallGroupLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "failed",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "\"1 failed\".",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "used",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "\"Used 4 tools\" once finished.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "using",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "\"Using 3 tools\" while any call is running.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "waiting",
+          "required": false,
+          "type": "string | undefined",
+          "description": "\"Waiting for you\" when a call needs a decision.",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallGroupProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ToolCallGroupProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "autoCollapse",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fold 450ms after every call has finished, unless the person opened or closed anything.",
+          "source": "src/ai/tool-call.tsx",
+          "default": "true"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "`ToolCall` elements of one assistant turn.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted total duration.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ToolCallGroupLabels | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Overlapping marks of the tools used, shown in the header.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ToolCallLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "allow",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "approval",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "copied",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "copy",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "copyFailed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "denied",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "deny",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "error",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "retry",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Spoken status words, announced when a call changes state.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "showLess",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "showMore",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "success",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ToolCallProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted duration (\"1.2s\"). Never invented by the component.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Stagger index inside an opening group.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The arguments, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ToolCallLabels | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "mark",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The tool's mark: an icon or logo, 16px.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "maxLines",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Lines shown before \"Show more\".",
+          "source": "src/ai/tool-call.tsx",
+          "default": "8"
+        },
+        {
+          "name": "onApprove",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onDeny",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The result, verbatim.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Why a call failed or was denied; shown under the title.",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "status",
+          "required": true,
+          "type": "ToolCallStatus",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Quiet meta beside the status (\"4 results\").",
+          "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "The call in plain words (\"Searched issues in repo\"). Shimmers while running.",
+          "source": "src/ai/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ToolCallStatus",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/tool-call.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ToolCallStatus } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -15350,7 +16022,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -15465,6 +16137,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "progress",
+          "required": false,
+          "type": "number | undefined",
+          "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -16028,6 +16707,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "progress",
+          "required": false,
+          "type": "number | undefined",
+          "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "selectedModelId",
           "required": false,
           "type": "string | undefined",
@@ -16310,7 +16996,7 @@
           "route": "/docs/chat/chat-message-list"
         }
       },
-      "signature": "({ children, empty, autoScroll, stickThreshold, className, }: ChatMessageListProps): React.JSX.Element",
+      "signature": "({ children, empty, autoScroll, stickThreshold, jumpToLatestLabel, className, }: ChatMessageListProps): React.JSX.Element",
       "props": "ChatMessageListProps",
       "propsFields": [
         {
@@ -16341,6 +17027,14 @@
           "type": "React.ReactNode",
           "description": "Shown centered when there are no messages.",
           "source": "src/chat/chat-message-list.tsx"
+        },
+        {
+          "name": "jumpToLatestLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Label of the pill that returns to the newest message.",
+          "source": "src/chat/chat-message-list.tsx",
+          "default": "\"Jump to latest\""
         },
         {
           "name": "stickThreshold",
@@ -16396,6 +17090,14 @@
           "type": "React.ReactNode",
           "description": "Shown centered when there are no messages.",
           "source": "src/chat/chat-message-list.tsx"
+        },
+        {
+          "name": "jumpToLatestLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Label of the pill that returns to the newest message.",
+          "source": "src/chat/chat-message-list.tsx",
+          "default": "\"Jump to latest\""
         },
         {
           "name": "stickThreshold",
@@ -16909,6 +17611,63 @@
     },
     {
       "entry": "./chat",
+      "name": "StreamRevealOptions",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/use-stream-reveal.ts",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { StreamRevealOptions } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": true,
+          "type": "boolean",
+          "description": "While false the full text is shown at once (finished, stopped or not streaming).",
+          "source": "src/chat/use-stream-reveal.ts"
+        },
+        {
+          "name": "drainMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "A backlog drains in about this many ms, so a burst never trails far behind.",
+          "source": "src/chat/use-stream-reveal.ts",
+          "default": "480"
+        },
+        {
+          "name": "holdMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "A held tail word is released after this idle time.",
+          "source": "src/chat/use-stream-reveal.ts",
+          "default": "140"
+        },
+        {
+          "name": "intervalMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Commit period in ms.",
+          "source": "src/chat/use-stream-reveal.ts",
+          "default": "34"
+        },
+        {
+          "name": "wordsPerCommit",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Words per commit at a steady pace.",
+          "source": "src/chat/use-stream-reveal.ts",
+          "default": "3"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "StreamingAction",
       "kind": "type",
       "typeOnly": true,
@@ -17344,6 +18103,40 @@
           "source": "src/chat/chat-streaming-text.tsx"
         }
       ]
+    },
+    {
+      "entry": "./chat",
+      "name": "nextRevealEnd",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/chat/use-stream-reveal.ts",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { nextRevealEnd } from \"@yuhuanowo/yunui/chat\";",
+      "description": "Where the next reveal commit ends: `words` whole words past `from`, cut after the\nwhitespace that follows them. A trailing word that may still be growing is held\nback (returns `from`) unless `flush` says nothing more is coming.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "(text: string, from: number, words: number, flush: boolean): number"
+    },
+    {
+      "entry": "./chat",
+      "name": "useStreamReveal",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/chat/use-stream-reveal.ts",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { useStreamReveal } from \"@yuhuanowo/yunui/chat\";",
+      "description": "Paces a growing string for display: commits every `intervalMs` on an animation\nframe clock, a few whole words at a time, with catch-up when the stream runs\nahead. Settled text is never rewritten, so a Markdown renderer only appends.\nTurning `active` off (the stream ended or was cancelled) reveals everything now.\nA replaced (non-prefix) string is shown whole.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string"
     },
     {
       "entry": "./content",

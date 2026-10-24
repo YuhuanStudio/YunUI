@@ -55,6 +55,8 @@ export interface ChatComposerProps {
   onSend: () => void;
   /** Called when the stop button is pressed while `loading`. */
   onStop?: () => void;
+  /** 0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it. */
+  progress?: number;
   loading?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -153,6 +155,7 @@ export function ChatComposer({
   onChange,
   onSend,
   onStop,
+  progress,
   loading = false,
   disabled = false,
   placeholder = "Send a message…",
@@ -543,15 +546,27 @@ export function ChatComposer({
               )}
             </div>
           )}
-          {loading ? (
-            <button type="button" disabled={!onStop || disabled} onClick={onStop} aria-label={stopButtonLabel} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-              <Square className="h-3.5 w-3.5 fill-current" />
+          {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
+              spring, and an optional ring around it fills with the reply's progress. */}
+          <span className="relative shrink-0">
+            {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
+            <button
+              type="button"
+              data-state={loading ? "stop" : "send"}
+              disabled={loading ? !onStop || disabled : !canSend}
+              onClick={loading ? onStop : () => canSend && onSend()}
+              aria-label={loading ? stopButtonLabel : sendButtonLabel}
+              className={cn(
+                "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
+              )}
+            >
+              <span aria-hidden className="relative grid h-4 w-4 place-items-center">
+                <ArrowUp className={cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0")} />
+                <Square className={cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0")} />
+              </span>
             </button>
-          ) : (
-            <button type="button" onClick={() => canSend && onSend()} disabled={!canSend} aria-label={sendButtonLabel} className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors", canSend ? "bg-foreground text-background hover:opacity-90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
-              <ArrowUp className="h-4 w-4" />
-            </button>
-          )}
+          </span>
         </div>
       </div>
 

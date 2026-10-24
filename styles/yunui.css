@@ -4103,3 +4103,131 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Agent interaction motion — shared by ToolCall, ThinkingBlock,
+ * AgentRunStatus, ChatMessageList and the composer. Everything animates
+ * transform / opacity (and grid rows for height) on the critically damped
+ * spring or short eases; the global reduced-motion reset above makes each of
+ * them an instant change while keeping the end state.
+ * ------------------------------------------------------------------- */
+
+/* Height disclosure: the panel follows its content on the spring, no overshoot. */
+.yunui-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-spring) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-exit);
+}
+.yunui-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-spring) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-out);
+}
+.yunui-disclosure > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A label that changes: the new one settles in from 2px below over 160ms. */
+.yunui-swap-in {
+  animation: yunui-swap-in var(--dur-base) var(--ease-out) backwards;
+}
+@keyframes yunui-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* A live activity line: the old text leaves upward, the new one rolls in from below. */
+.yunui-roll {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.yunui-roll > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.yunui-roll-in {
+  animation: yunui-roll-in var(--dur-roll) var(--ease-out) backwards;
+}
+.yunui-roll-out {
+  pointer-events: none;
+  animation: yunui-roll-out var(--dur-roll) var(--ease-exit) forwards;
+}
+@keyframes yunui-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+@keyframes yunui-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+
+/* Rows of an opened group settle in 20ms apart (--i), 6px of travel. */
+.yunui-stagger-in {
+  animation: yunui-stagger-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+@keyframes yunui-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Status icons trade places with a quick scale and fade. */
+.yunui-icon-swap {
+  display: inline-flex;
+  animation: yunui-icon-swap var(--dur-base) var(--ease-out) backwards;
+}
+@keyframes yunui-icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* A success check draws its stroke once. */
+.yunui-check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: yunui-check-draw var(--dur-slow) var(--ease-out) backwards;
+}
+@keyframes yunui-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* Composer progress ring: a thin arc fills with the reply, set via --p (0..1). */
+.yunui-progress-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(var(--primary, currentColor) calc(var(--p, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+/* Text shimmer settles to solid text when work stops instead of snapping. */
+.yunui-text-shimmer {
+  transition: color var(--dur-settle) var(--ease-standard);
+}
+.yunui-text-shimmer[data-active="false"] {
+  color: var(--yunui-text-shimmer-settled, var(--text-primary));
+}

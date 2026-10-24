@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
+import { ArrowDown } from "lucide-react";
 import { cn } from "../lib/cn";
 
 export interface ChatMessageListProps {
@@ -17,6 +18,8 @@ export interface ChatMessageListProps {
   autoScroll?: boolean;
   /** Distance (px) from the bottom still considered "at the bottom". @defaultValue 120 */
   stickThreshold?: number;
+  /** Label of the pill that returns to the newest message. @defaultValue "Jump to latest" */
+  jumpToLatestLabel?: string;
   className?: string;
 }
 
@@ -30,10 +33,15 @@ export function ChatMessageList({
   empty,
   autoScroll = true,
   stickThreshold = 120,
+  jumpToLatestLabel = "Jump to latest",
   className,
 }: ChatMessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  const lastTopRef = useRef(0);
+  const frameRef = useRef(0);
+  const [away, setAway] = useState(false);
+  const hasChildren = React.Children.count(children) > 0;
 
   const atBottom = useCallback(() => {
     const el = scrollRef.current;
@@ -42,47 +50,99 @@ export function ChatMessageList({
   }, [stickThreshold]);
 
   const handleScroll = useCallback(() => {
-    stickRef.current = atBottom();
+    const el = scrollRef.current;
+    if (!el) return;
+    // Our own steps only ever move down; a move up is the person reading back.
+    const movedUp = el.scrollTop < lastTopRef.current - 2;
+    lastTopRef.current = el.scrollTop;
+    if (movedUp || !stickRef.current) stickRef.current = atBottom();
+    setAway((prev) => (prev === !stickRef.current ? prev : !stickRef.current));
   }, [atBottom]);
+
+  // Follow new content on a soft lerp so text glides up instead of jumping a line at a
+  // time. Scrolling up releases the pin; reaching the bottom again takes it back.
+  const follow = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || frameRef.current) return;
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const step = () => {
+      frameRef.current = 0;
+      if (!stickRef.current) return;
+      const target = el.scrollHeight - el.clientHeight;
+      const dist = target - el.scrollTop;
+      if (dist < 1) return;
+      const next = reduce || dist < 2 ? target : el.scrollTop + Math.max(1, dist * 0.22);
+      el.scrollTop = next;
+      lastTopRef.current = el.scrollTop;
+      if (next < target) frameRef.current = requestAnimationFrame(step);
+    };
+    frameRef.current = requestAnimationFrame(step);
+  }, []);
 
   useEffect(() => {
     if (!autoScroll) return;
     const el = scrollRef.current;
     if (!el) return;
-
     // Pin the list's OWN scroll container to the bottom. Never use
     // `scrollIntoView` here: it scrolls every scrollable ancestor including the
     // document, so on a long page (e.g. the showcase) the whole window jumps
     // down to this chat instead of only the chat scrolling internally.
-    const scrollToEnd = () => {
-      if (stickRef.current && el) el.scrollTop = el.scrollHeight;
-    };
-
-    scrollToEnd();
-    const observer = new ResizeObserver(scrollToEnd);
-    if (el) observer.observe(el);
+    if (stickRef.current) {
+      el.scrollTop = el.scrollHeight;
+      lastTopRef.current = el.scrollTop;
+    }
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) follow();
+    });
+    observer.observe(el);
     // Observe the growing inner content too.
     const inner = el.firstElementChild;
     if (inner) observer.observe(inner);
-    return () => observer.disconnect();
-  }, [autoScroll, children]);
+    return () => {
+      observer.disconnect();
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    };
+  }, [autoScroll, hasChildren, follow]);
 
-  const hasChildren = React.Children.count(children) > 0;
+  const jumpToLatest = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    stickRef.current = true;
+    setAway(false);
+    follow();
+  };
 
   return (
-    <div
-      ref={scrollRef}
-      data-scroll-container="true"
-      onScroll={handleScroll}
-      className={cn("relative flex-1 overflow-y-auto", className)}
-    >
-      {hasChildren ? (
-        <div>{children}</div>
-      ) : (
-        empty && (
-          <div className="h-full flex items-center justify-center">{empty}</div>
-        )
-      )}
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={scrollRef}
+        data-scroll-container="true"
+        onScroll={handleScroll}
+        className={cn("relative flex-1 overflow-y-auto", className)}
+      >
+        {hasChildren ? (
+          <div>{children}</div>
+        ) : (
+          empty && (
+            <div className="h-full flex items-center justify-center">{empty}</div>
+          )
+        )}
+      </div>
+      {autoScroll && hasChildren ? (
+        <button
+          type="button"
+          onClick={jumpToLatest}
+          tabIndex={away ? 0 : -1}
+          aria-hidden={!away}
+          data-yunui="jump-to-latest"
+          data-visible={away}
+          className="absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-[12px] text-foreground shadow-md transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0"
+        >
+          <ArrowDown aria-hidden className="h-3.5 w-3.5" />
+          {jumpToLatestLabel}
+        </button>
+      ) : null}
     </div>
   );
 }

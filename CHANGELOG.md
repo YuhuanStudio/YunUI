@@ -11,6 +11,14 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Agent interaction (studied from Arc's public docs and demos; implementation original)
+- `ToolCall` / `ToolCallGroup` (`@yuhuanowo/yunui/ai`): one tool call row (mark, plain-words title that shimmers while running, quiet summary and duration, status icon that swaps with a drawn check, input and output a click away with copy and show more, inline Allow / Deny when awaiting a decision, reason and Retry on failure) and a group header ("Using 3 tools" with a shimmer, "Used 4 tools" with the failed count) that opens on a decision, folds 450 ms after the last call finishes unless the person touched it, and staggers its rows in 20 ms apart. Presentational: status, text, durations and handlers are host-owned; a polite live region announces status changes.
+- `useStreamReveal` (`@yuhuanowo/yunui/chat`): paces a growing string on a 34 ms frame clock, a few whole words per commit with catch-up, CJK counted per character pair so scripts without spaces are never held; ends (or stops) reveal everything at once.
+- `ChatMessageList` follows new content on a soft lerp (instead of jumping a line at a time), releases when the person scrolls up and shows a "Jump to latest" pill (`jumpToLatestLabel`).
+- `ThinkingBlock` `doneLabel` (host-computed "Thought for 4 s") replaces the live title with one crossfade; disclosure height follows the spring. `AgentRunStatus` rolls a new activity in from below (old one leaves upward) and shows a host-reported `elapsed`.
+- `ChatComposer`: send and stop are one button whose arrow lifts out while the stop square scales in; optional `progress` draws a thin ring around it.
+- Tokens: `--ease-spring` (a critically damped spring sampled as `linear()`), `--ease-exit`, `--ease-in-out`, `--dur-spring`, `--dur-roll`, `--dur-settle`; `TextShimmer` settles to solid text when work stops.
+
 ### Analytics charts (`@yuhuanowo/yunui/charts`)
 - `MetricChart`: the live/recorded metrics line chart. Hairline grid, sparse round ticks, one tooltip listing every series sorted with line keys (values first), end dots ringed in the surface color. Inside a `MetricChartGroup` every chart shares one crosshair time and one drag-to-zoom window (double-click or the reset button restores). Legend hover highlights a series and dims the rest, click isolates, shift-click hides. Optional EMA smoothing with the raw series faint behind, log value axis, min/max band, threshold bands, event markers, expand to a full view. Missing data is a gap: a line is never drawn across a null or a hole wider than `maxGap`. A live chart (`live` + `xDomain`) slides with the clock without a React render per frame and holds still while it is being read.
 - `ColumnChart` (thin rounded columns with tooltip, marker lines) and `SparklineTip` (a sparkline with a pointer/keyboard readout).

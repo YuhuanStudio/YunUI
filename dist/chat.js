@@ -3,10 +3,10 @@ import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { Avatar, AvatarFallback, useAnchoredPosition, Badge } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
-import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
-import { useRef, useCallback, useEffect, useId, useState, useLayoutEffect, useMemo } from 'react';
+import { useRef, useState, useCallback, useEffect, useId, useLayoutEffect, useMemo } from 'react';
 
 var roleDefaults = {
   user: {
@@ -90,43 +90,100 @@ function ChatMessageList({
   empty,
   autoScroll = true,
   stickThreshold = 120,
+  jumpToLatestLabel = "Jump to latest",
   className
 }) {
   const scrollRef = useRef(null);
   const stickRef = useRef(true);
+  const lastTopRef = useRef(0);
+  const frameRef = useRef(0);
+  const [away, setAway] = useState(false);
+  const hasChildren = React.Children.count(children) > 0;
   const atBottom = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return true;
     return el.scrollHeight - el.scrollTop - el.clientHeight <= stickThreshold;
   }, [stickThreshold]);
   const handleScroll = useCallback(() => {
-    stickRef.current = atBottom();
+    const el = scrollRef.current;
+    if (!el) return;
+    const movedUp = el.scrollTop < lastTopRef.current - 2;
+    lastTopRef.current = el.scrollTop;
+    if (movedUp || !stickRef.current) stickRef.current = atBottom();
+    setAway((prev) => prev === !stickRef.current ? prev : !stickRef.current);
   }, [atBottom]);
+  const follow = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || frameRef.current) return;
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const step = () => {
+      frameRef.current = 0;
+      if (!stickRef.current) return;
+      const target = el.scrollHeight - el.clientHeight;
+      const dist = target - el.scrollTop;
+      if (dist < 1) return;
+      const next = reduce || dist < 2 ? target : el.scrollTop + Math.max(1, dist * 0.22);
+      el.scrollTop = next;
+      lastTopRef.current = el.scrollTop;
+      if (next < target) frameRef.current = requestAnimationFrame(step);
+    };
+    frameRef.current = requestAnimationFrame(step);
+  }, []);
   useEffect(() => {
     if (!autoScroll) return;
     const el = scrollRef.current;
     if (!el) return;
-    const scrollToEnd = () => {
-      if (stickRef.current && el) el.scrollTop = el.scrollHeight;
-    };
-    scrollToEnd();
-    const observer = new ResizeObserver(scrollToEnd);
-    if (el) observer.observe(el);
+    if (stickRef.current) {
+      el.scrollTop = el.scrollHeight;
+      lastTopRef.current = el.scrollTop;
+    }
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) follow();
+    });
+    observer.observe(el);
     const inner = el.firstElementChild;
     if (inner) observer.observe(inner);
-    return () => observer.disconnect();
-  }, [autoScroll, children]);
-  const hasChildren = React.Children.count(children) > 0;
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      ref: scrollRef,
-      "data-scroll-container": "true",
-      onScroll: handleScroll,
-      className: cn("relative flex-1 overflow-y-auto", className),
-      children: hasChildren ? /* @__PURE__ */ jsx("div", { children }) : empty && /* @__PURE__ */ jsx("div", { className: "h-full flex items-center justify-center", children: empty })
-    }
-  );
+    return () => {
+      observer.disconnect();
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    };
+  }, [autoScroll, hasChildren, follow]);
+  const jumpToLatest = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    stickRef.current = true;
+    setAway(false);
+    follow();
+  };
+  return /* @__PURE__ */ jsxs("div", { className: "relative flex min-h-0 flex-1 flex-col", children: [
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        ref: scrollRef,
+        "data-scroll-container": "true",
+        onScroll: handleScroll,
+        className: cn("relative flex-1 overflow-y-auto", className),
+        children: hasChildren ? /* @__PURE__ */ jsx("div", { children }) : empty && /* @__PURE__ */ jsx("div", { className: "h-full flex items-center justify-center", children: empty })
+      }
+    ),
+    autoScroll && hasChildren ? /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: jumpToLatest,
+        tabIndex: away ? 0 : -1,
+        "aria-hidden": !away,
+        "data-yunui": "jump-to-latest",
+        "data-visible": away,
+        className: "absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-[12px] text-foreground shadow-md transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0",
+        children: [
+          /* @__PURE__ */ jsx(ArrowDown, { "aria-hidden": true, className: "h-3.5 w-3.5" }),
+          jumpToLatestLabel
+        ]
+      }
+    ) : null
+  ] });
 }
 function safeId(value) {
   const points = Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0");
@@ -170,6 +227,7 @@ function ChatComposer({
   onChange,
   onSend,
   onStop,
+  progress,
   loading = false,
   disabled = false,
   placeholder = "Send a message\u2026",
@@ -541,7 +599,27 @@ function ChatComposer({
             group.items.map(renderModelOption)
           ] }, group.key || "ungrouped")) })
         ] }),
-        loading ? /* @__PURE__ */ jsx("button", { type: "button", disabled: !onStop || disabled, onClick: onStop, "aria-label": stopButtonLabel, className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50", children: /* @__PURE__ */ jsx(Square, { className: "h-3.5 w-3.5 fill-current" }) }) : /* @__PURE__ */ jsx("button", { type: "button", onClick: () => canSend && onSend(), disabled: !canSend, "aria-label": sendButtonLabel, className: cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors", canSend ? "bg-foreground text-background hover:opacity-90" : "cursor-not-allowed bg-muted text-muted-foreground"), children: /* @__PURE__ */ jsx(ArrowUp, { className: "h-4 w-4" }) })
+        /* @__PURE__ */ jsxs("span", { className: "relative shrink-0", children: [
+          loading && progress !== void 0 ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, "data-yunui": "chat-composer-progress", className: "yunui-progress-ring", style: { ["--p"]: Math.min(1, Math.max(0, progress)) } }) : null,
+          /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              "data-state": loading ? "stop" : "send",
+              disabled: loading ? !onStop || disabled : !canSend,
+              onClick: loading ? onStop : () => canSend && onSend(),
+              "aria-label": loading ? stopButtonLabel : sendButtonLabel,
+              className: cn(
+                "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
+              ),
+              children: /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "relative grid h-4 w-4 place-items-center", children: [
+                /* @__PURE__ */ jsx(ArrowUp, { className: cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0") }),
+                /* @__PURE__ */ jsx(Square, { className: cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0") })
+              ] })
+            }
+          )
+        ] })
       ] })
     ] }),
     (menu === "sources" || menu === "commands") && /* @__PURE__ */ jsx("div", { id: textListId, "data-yunui": menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu", role: menuItems.length ? "listbox" : "status", "aria-label": menu === "sources" ? menuLabels.sources : menuLabels.commands, className: "absolute bottom-full left-1 z-50 mb-2 max-h-72 w-[min(28rem,calc(100%-0.5rem))] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: menuItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-(--text-secondary)", children: menu === "sources" ? query ? menuLabels.noMatchingSources : menuLabels.noSources : query ? menuLabels.noMatchingCommands : menuLabels.noCommands }) : menuItems.map((item) => {
@@ -916,7 +994,82 @@ function SourceImage({ Image, source, compact: compact2 = false }) {
   const size = compact2 ? 14 : 16;
   return image && failedImage !== image ? /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar", className), onError: () => setFailedImage(image) }) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex items-center justify-center font-medium text-muted-foreground", className, compact2 ? "text-[7px]" : "text-[9px]"), children: (Array.from(source.name.trim())[0] ?? "").toUpperCase() });
 }
+function nextRevealEnd(text, from, words, flush) {
+  let i = from;
+  let completed = from;
+  let taken = 0;
+  const n = text.length;
+  while (i < n && taken < words) {
+    if (isWideChar(text.charCodeAt(i))) {
+      i++;
+      completed = i;
+      taken += 0.5;
+      continue;
+    }
+    while (i < n && !/\s/.test(text[i]) && !isWideChar(text.charCodeAt(i))) i++;
+    if (i >= n) return flush ? n : completed;
+    if (isWideChar(text.charCodeAt(i))) {
+      completed = i;
+      taken++;
+      continue;
+    }
+    while (i < n && /\s/.test(text[i])) i++;
+    completed = i;
+    taken++;
+  }
+  return completed;
+}
+function isWideChar(code) {
+  return code >= 11904 && code <= 40959 || code >= 44032 && code <= 55215 || code >= 63744 && code <= 64255 || code >= 65280 && code <= 65519;
+}
+function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, drainMs = 480, holdMs = 140 }) {
+  const [end, setEnd] = useState(active ? 0 : text.length);
+  const state = useRef({ end: active ? 0 : text.length, text, changedAt: 0, lastCommit: 0 });
+  useEffect(() => {
+    const s = state.current;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (!text.startsWith(s.text.slice(0, Math.min(s.end, s.text.length))) || text.length < s.end) {
+      s.end = text.length;
+      s.text = text;
+      setEnd(text.length);
+      return;
+    }
+    if (text !== s.text) s.changedAt = now;
+    s.text = text;
+    if (!active) {
+      if (s.end !== text.length) {
+        s.end = text.length;
+        setEnd(text.length);
+      }
+      return;
+    }
+    let raf = 0;
+    const tick = (t) => {
+      raf = 0;
+      const cur = state.current;
+      if (cur.end >= cur.text.length) return;
+      if (t - cur.lastCommit >= intervalMs) {
+        const backlog = cur.text.slice(cur.end);
+        const backlogWords = (backlog.match(/[^\s\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/g) ?? []).length + (backlog.match(/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/g) ?? []).length / 2;
+        const perTick = Math.max(wordsPerCommit, Math.ceil(backlogWords / Math.max(1, drainMs / intervalMs)));
+        const idle = t - cur.changedAt >= holdMs;
+        const next = nextRevealEnd(cur.text, cur.end, perTick, idle);
+        if (next > cur.end) {
+          cur.end = next;
+          cur.lastCommit = t;
+          setEnd(next);
+        }
+      }
+      if (cur.end < cur.text.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [text, active, intervalMs, wordsPerCommit, drainMs, holdMs]);
+  return active ? text.slice(0, Math.min(end, text.length)) : text;
+}
 
-export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ContextCards, GenerationStats, StreamingText };
+export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ContextCards, GenerationStats, StreamingText, nextRevealEnd, useStreamReveal };
 //# sourceMappingURL=chat.js.map
 //# sourceMappingURL=chat.js.map
