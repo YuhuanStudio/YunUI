@@ -84,6 +84,7 @@ export {
   type DonutChartProps,
   type HeatmapProps,
 } from "./primitives/distribution-charts";
+export { MetricChartGroup, useMetricGroup, type MetricChartGroupProps } from "./primitives/metric-group";
 export { Toaster, toast, type ToastAction, type ToastOptions } from "./primitives/toast";
 
 // Utilities

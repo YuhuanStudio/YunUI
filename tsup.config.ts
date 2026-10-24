@@ -11,6 +11,7 @@ export default defineConfig({
     code: "src/content/code.ts",
     chat: "src/chat/index.ts",
     motion: "src/motion.ts",
+    charts: "src/charts.ts",
   },
   format: ["esm"],
   dts: true,
