@@ -26,6 +26,11 @@ interface ThinkingBlockLabels {
 interface ThinkingBlockProps {
     content: string;
     isStreaming?: boolean;
+    /**
+     * Title once thinking has finished, e.g. "Thought for 4s". The host computes it from
+     * its own timestamps; when it is set the live title settles into it with one crossfade.
+     */
+    doneLabel?: string;
     defaultOpen?: boolean;
     /** Controlled disclosure state. Without `onOpenChange`, the trigger is read-only. */
     open?: boolean;
@@ -45,7 +50,7 @@ interface ThinkingBlockProps {
  * sparkle header, plain status row and indented trace geometry, while the host
  * remains the only source of content and step state. It contains no run timer.
  */
-declare function ThinkingBlock({ content, isStreaming, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): React.JSX.Element;
+declare function ThinkingBlock({ content, isStreaming, doneLabel, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): React.JSX.Element;
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
@@ -272,6 +277,11 @@ interface AgentRunStatusProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
     phase?: AgentRunState;
     /** Keeps the row layout stable while disabling decorative motion. */
     active?: boolean;
+    /**
+     * Host-formatted elapsed time ("14s"). Shown in tabular numerals after the label; the
+     * component never runs its own clock, so it can only show a value the engine reported.
+     */
+    elapsed?: string;
 }
 /**
  * Single-line activity state based on Beautiful UI's compact status header in
@@ -280,7 +290,7 @@ interface AgentRunStatusProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
  * from AgentTimeline so the host can show a current activity without adding a
  * second status badge to every durable process row.
  */
-declare function AgentRunStatus({ label, phase, active, className, ...props }: AgentRunStatusProps): React.JSX.Element;
+declare function AgentRunStatus({ label, phase, active, elapsed, className, ...props }: AgentRunStatusProps): React.JSX.Element;
 
 /** Host-provided row in a proposed data change. */
 type DiffTableState = "idle" | "busy" | "applied" | "error" | "cancelled" | "disabled";
@@ -756,4 +766,94 @@ interface AccountMenuProps {
  */
 declare function AccountMenu({ user, items, signInHref, onSignOut, labels, className, }: AccountMenuProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+type ToolCallStatus = "running" | "success" | "error" | "approval" | "denied";
+interface ToolCallLabels {
+    /** Spoken status words, announced when a call changes state. */
+    running?: string;
+    success?: string;
+    error?: string;
+    approval?: string;
+    denied?: string;
+    input?: string;
+    output?: string;
+    allow?: string;
+    deny?: string;
+    retry?: string;
+    copy?: string;
+    copied?: string;
+    copyFailed?: string;
+    showMore?: string;
+    showLess?: string;
+}
+interface ToolCallProps {
+    /** The call in plain words ("Searched issues in repo"). Shimmers while running. */
+    title: string;
+    status: ToolCallStatus;
+    /** The tool's mark: an icon or logo, 16px. */
+    mark?: ReactNode;
+    /** Quiet meta beside the status ("4 results"). */
+    summary?: string;
+    /** Host-formatted duration ("1.2s"). Never invented by the component. */
+    duration?: string;
+    /** Why a call failed or was denied; shown under the title. */
+    reason?: string;
+    /** The arguments, verbatim. */
+    input?: string;
+    /** The result, verbatim. */
+    output?: string;
+    /** Lines shown before "Show more". @defaultValue 8 */
+    maxLines?: number;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    onApprove?: () => void;
+    onDeny?: () => void;
+    onRetry?: () => void;
+    labels?: ToolCallLabels;
+    /** Stagger index inside an opening group. */
+    index?: number;
+    className?: string;
+}
+/**
+ * One tool call row for an agent transcript: the tool's mark and the call in plain
+ * words, a live state while it runs, and the input and output one click away.
+ * A call awaiting a decision shows inline Allow and Deny; a failed one shows its
+ * reason and Retry. Presentational: the host owns status, text and every handler.
+ * Interaction model studied from public documentation of Arc's tool-call row;
+ * implementation is original.
+ */
+declare function ToolCall({ title, status, mark, summary, duration, reason, input, output, maxLines, open, defaultOpen, onOpenChange, onApprove, onDeny, onRetry, labels, index, className, }: ToolCallProps): React.JSX.Element;
+interface ToolCallGroupLabels {
+    /** "Used 4 tools" once finished. */
+    used?: (count: number) => string;
+    /** "Using 3 tools" while any call is running. */
+    using?: (count: number) => string;
+    /** "Waiting for you" when a call needs a decision. */
+    waiting?: string;
+    /** "1 failed". */
+    failed?: (count: number) => string;
+}
+interface ToolCallGroupProps {
+    /** `ToolCall` elements of one assistant turn. */
+    children: ReactNode;
+    /** Overlapping marks of the tools used, shown in the header. */
+    marks?: ReactNode;
+    /** Host-formatted total duration. */
+    duration?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Fold 450ms after every call has finished, unless the person opened or closed anything. @defaultValue true */
+    autoCollapse?: boolean;
+    labels?: ToolCallGroupLabels;
+    className?: string;
+}
+/**
+ * Several calls from one assistant turn under a quiet header. While the agent works
+ * the header reads "Using 3 tools" with a shimmer; a call that needs a decision
+ * opens a closed group; once every call has finished the list folds itself away so
+ * the answer reads right under "Used 4 tools". Rows settle in 20ms apart when opened.
+ */
+declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
+
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
