@@ -78,7 +78,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                 <button
                     ref={triggerRef}
                     onClick={() => setIsOpen(!isOpen)}
-                    className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-all bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     aria-label={t("toggle")}
                     aria-expanded={isOpen}
                     aria-haspopup="listbox"
@@ -88,8 +88,8 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                         showed the Moon off-center next to the invisible Sun's empty
                         layout slot — a lopsided pill with a blank stretch. */}
                     <span className="relative flex h-3.5 w-3.5 items-center justify-center">
-                        <Sun size={14} className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                        <Moon size={14} className="absolute inset-0 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                        <Sun size={14} className="rotate-0 scale-100 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0" />
+                        <Moon size={14} className="absolute inset-0 rotate-90 scale-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
                     </span>
                 </button>
             ) : (
@@ -101,8 +101,8 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     aria-expanded={isOpen}
                     aria-haspopup="listbox"
                 >
-                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 absolute" />
-                    <Moon className="h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0 absolute" />
+                    <Moon className="h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
                     <span className="sr-only">{t("toggle")}</span>
                 </button>
             )}
@@ -112,7 +112,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                 <div
                     ref={panelRef}
                     style={{ marginLeft: shift, maxHeight }}
-                    className={`absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 animate-in fade-in-0 zoom-in-95 duration-200`}
+                    className={`absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`}
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {themes.map((themeItem) => (

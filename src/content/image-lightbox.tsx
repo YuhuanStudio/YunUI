@@ -183,7 +183,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
           {children ? (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-200 cursor-default"
+              className="max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-(--dur-base) cursor-default"
               style={{ transform: `scale(${scale}) rotate(${rotation}deg)` }}
             >
               {children}
@@ -194,7 +194,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
               src={src}
               alt={alt}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-200 cursor-default"
+              className="max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-(--dur-base) cursor-default"
               style={{ transform: `scale(${scale}) rotate(${rotation}deg)` }}
             />
           )}

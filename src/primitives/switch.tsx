@@ -89,7 +89,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 disabled={disabled}
                 className={`
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
-                    transition-all duration-200 ease-in-out
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
@@ -98,7 +98,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
             >
                 <span
                     className={`
-                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-all duration-200 ease-in-out
+                        yunui-switch-thumb ${sizeClass.thumb} rounded-full transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                         ${checked ? variantClass.checkedThumb + " " + sizeClass.thumbTranslate : variantClass.uncheckedThumb + " translate-x-0"}
                         shadow-sm
                     `}

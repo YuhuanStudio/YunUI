@@ -1,12 +1,12 @@
 "use client";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-6YVLDMIR.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-PR2U6UEX.js';
-export { Footer, Navbar } from './chunk-PR2U6UEX.js';
-import './chunk-LFUQF3GQ.js';
-import { ImageLightbox } from './chunk-544QUTQ7.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent } from './chunk-2IU6N4RR.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-DKT75KLO.js';
+export { Footer, Navbar } from './chunk-DKT75KLO.js';
+import './chunk-U46MSBJR.js';
+import { ImageLightbox } from './chunk-WUVBQB6N.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useBodyScrollLock, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-GYJVHPOQ.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useEscapeKey, useBodyScrollLock, useFocusTrap, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -423,7 +423,7 @@ function FAQ({ items, defaultOpenIndex = 0 }) {
     "div",
     {
       className: cn(
-        "glass-card overflow-hidden transition-all duration-300",
+        "glass-card overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
         openIndex === i ? "bg-card/60 ring-1 ring-(--accent-muted)" : "hover:bg-card/50"
       ),
       children: [
@@ -435,20 +435,11 @@ function FAQ({ items, defaultOpenIndex = 0 }) {
             className: "w-full flex items-center justify-between p-6 text-left gap-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-[inherit]",
             children: [
               /* @__PURE__ */ jsx("span", { className: "font-semibold text-foreground flex-1 min-w-0", children: faq.question }),
-              /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground transition-transform duration-300 shrink-0", openIndex === i ? "rotate-45" : ""), children: /* @__PURE__ */ jsx(Plus, { className: "w-5 h-5" }) })
+              /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) shrink-0", openIndex === i ? "rotate-45" : ""), children: /* @__PURE__ */ jsx(Plus, { className: "w-5 h-5" }) })
             ]
           }
         ),
-        /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: cn(
-              "px-6 text-muted-foreground text-sm leading-relaxed overflow-hidden transition-all duration-300",
-              openIndex === i ? "max-h-60 pb-6 opacity-100" : "max-h-0 opacity-0"
-            ),
-            children: faq.answer
-          }
-        )
+        /* @__PURE__ */ jsx("div", { className: "motion-collapse", "data-open": openIndex === i, inert: openIndex !== i, children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("div", { className: "px-6 pb-6 text-muted-foreground text-sm leading-relaxed", children: faq.answer }) }) })
       ]
     },
     i
@@ -553,7 +544,7 @@ function BlogCard({
       {
         src: coverImage,
         alt: title,
-        className: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        className: "w-full h-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105"
       }
     ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full flex items-center justify-center text-muted-foreground/30", children: /* @__PURE__ */ jsx("svg", { className: "w-12 h-12", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24", children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 1.5, d: "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" }) }) }) }),
     /* @__PURE__ */ jsxs("div", { className: "p-5 flex flex-col flex-grow", children: [
@@ -765,7 +756,7 @@ function ReadingProgress({
         // dropdowns): translucent popover + backdrop blur, hairline border, the
         // house shadow and focus ring. House colour classes bridge to the token
         // system through @theme.
-        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-lg shadow-black/5 transition-all duration-300 ease-out " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
+        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
       ),
       children: [
         bar && /* @__PURE__ */ jsxs(
@@ -795,7 +786,7 @@ function ReadingProgress({
                   fill: "none",
                   strokeWidth: "2.5",
                   strokeLinecap: "round",
-                  className: "transition-[stroke-dashoffset] duration-150 ease-out",
+                  className: "transition-[stroke-dashoffset] duration-(--dur-fast) ease-out",
                   style: { stroke: "var(--accent)" },
                   strokeDasharray: RING_CIRCUMFERENCE,
                   strokeDashoffset: RING_CIRCUMFERENCE * (1 - progress / 100)
@@ -804,7 +795,7 @@ function ReadingProgress({
             ]
           }
         ),
-        backToTop && /* @__PURE__ */ jsx(ArrowUp, { size: 17, strokeWidth: 2, className: "relative transition-transform duration-200 group-hover:-translate-y-0.5" })
+        backToTop && /* @__PURE__ */ jsx(ArrowUp, { size: 17, strokeWidth: 2, className: "relative transition-transform duration-(--dur-base) group-hover:-translate-y-0.5" })
       ]
     }
   );
@@ -920,6 +911,8 @@ function Sidebar({
 }) {
   const { Link, Image } = useYunUI();
   const navRef = useRef(null);
+  const navPill = useSlidingPill(".nav-item.active", [currentPath, loading]);
+  const footerPill = useSlidingPill(".nav-item.active", [currentPath, loading]);
   const Outer = role === "navigation" ? "nav" : "aside";
   const Inner = role === "navigation" ? "div" : "nav";
   const renderItem = (item) => {
@@ -988,13 +981,13 @@ function Sidebar({
         "aria-label": ariaLabel,
         className: cn(
           "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
-          layout === "fixed" ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out" : "relative z-0 h-full min-w-0 w-full",
+          layout === "fixed" ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)" : "relative z-0 h-full min-w-0 w-full",
           layout === "fixed" && (isOpen ? "translate-x-0" : collapsed ? "-translate-x-full" : "-translate-x-full lg:translate-x-0"),
           className
         ),
         children: [
           header !== void 0 ? header : /* @__PURE__ */ jsx("div", { className: "py-3 px-3 shrink-0", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center py-2 pl-0 pr-1 gap-2", children: [
-            /* @__PURE__ */ jsxs(Link, { href: homeHref, className: "flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-200", children: [
+            /* @__PURE__ */ jsxs(Link, { href: homeHref, className: "flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-(--dur-base)", children: [
               /* @__PURE__ */ jsx(Image, { src: logoSrc, alt: appName, width: 36, height: 36, className: "shrink-0" }),
               /* @__PURE__ */ jsx("span", { className: "font-semibold text-[18px] truncate", children: appName })
             ] }),
@@ -1012,11 +1005,27 @@ function Sidebar({
             ] }),
             onClose && /* @__PURE__ */ jsx(IconButton, { icon: /* @__PURE__ */ jsx(X, { size: 20 }), label: closeLabel, onClick: onClose, className: "lg:hidden" })
           ] }) }),
-          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsx(Inner, { ref: navRef, className: "flex-1 overflow-y-auto py-3 px-3", children: loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2 animate-pulse", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "h-9 rounded-lg bg-foreground/5" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
-            section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
-            section.items.map(renderItem)
-          ] }, i)) }),
-          footerItems && footerItems.length > 0 && !loading && children == null && /* @__PURE__ */ jsx("div", { className: "shrink-0 px-3 pb-1", children: footerItems.map(renderItem) }),
+          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsxs(
+            Inner,
+            {
+              ref: (node) => {
+                navRef.current = node;
+                navPill.containerRef.current = node;
+              },
+              className: "relative flex-1 overflow-y-auto py-3 px-3",
+              children: [
+                /* @__PURE__ */ jsx("span", { ref: navPill.pillRef, "aria-hidden": "true", className: "yunui-slider-pill is-nav-bg", "data-ready": "false" }),
+                loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "skeleton h-9 rounded-lg" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
+                  section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
+                  section.items.map(renderItem)
+                ] }, i))
+              ]
+            }
+          ),
+          footerItems && footerItems.length > 0 && !loading && children == null && /* @__PURE__ */ jsxs("div", { ref: footerPill.containerRef, className: "relative shrink-0 px-3 pb-1", children: [
+            /* @__PURE__ */ jsx("span", { ref: footerPill.pillRef, "aria-hidden": "true", className: "yunui-slider-pill is-nav-bg", "data-ready": "false" }),
+            footerItems.map(renderItem)
+          ] }),
           footer && /* @__PURE__ */ jsx("div", { className: "p-3 shrink-0", children: footer })
         ]
       }
@@ -1176,7 +1185,7 @@ function FellowsBanner({
     Link,
     {
       href,
-      className: `card p-5 flex flex-col gap-4 sm:flex-row sm:items-center border-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent hover:border-primary/40 transition-all group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`,
+      className: `card p-5 flex flex-col gap-4 sm:flex-row sm:items-center border-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent hover:border-primary/40 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`,
       children: [
         /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-4 flex-1 min-w-0", children: [
           /* @__PURE__ */ jsx("div", { className: "p-3 bg-primary/10 rounded-xl shrink-0", children: /* @__PURE__ */ jsx(GraduationCap, { className: "w-6 h-6 text-primary" }) }),
@@ -1513,7 +1522,7 @@ function MetricBar({ icon, label, value, percentage, color, className }) {
           "aria-valuenow": Math.max(0, Math.min(100, percentage)),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          className: "yunui-bar-fill h-full rounded-full transition-all duration-300",
+          className: "yunui-bar-fill h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-standard)",
           style: { width: `${Math.max(0, Math.min(100, percentage))}%`, backgroundColor: color }
         }
       ) })
@@ -1657,7 +1666,7 @@ function MediaBody({
       item.progress !== void 0 && item.progress > 0 && /* @__PURE__ */ jsx("div", { className: "mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted-foreground/20", children: /* @__PURE__ */ jsx(
         "div",
         {
-          className: "h-full bg-primary transition-all duration-300",
+          className: "h-full bg-primary transition-[width] duration-(--dur-slow) ease-(--ease-standard)",
           style: { width: `${Math.min(item.progress, 95)}%` }
         }
       ) })
@@ -1732,7 +1741,7 @@ function MediaCard({
     ] })
   ] });
   const overlayBtn = "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-md ring-1 ring-border backdrop-blur transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40";
-  const actions = (onDownload || onDelete) && (view === "grid" ? /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-all group-hover:bg-foreground/30 group-hover:opacity-100", children: [
+  const actions = (onDownload || onDelete) && (view === "grid" ? /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group-hover:bg-foreground/30 group-hover:opacity-100", children: [
     onDownload && /* @__PURE__ */ jsx(
       "button",
       {
@@ -2089,7 +2098,7 @@ function NotificationItem({
           e.preventDefault();
           onDismiss?.();
         },
-        className: "absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-muted transition-all outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
+        className: "absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-muted transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
         children: /* @__PURE__ */ jsx(Trash2, { size: 12, className: "text-muted-foreground/40 hover:text-error" })
       }
     )
@@ -2344,8 +2353,8 @@ function AvatarUploader({
         ),
         src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          /* @__PURE__ */ jsx("img", { src, alt: "", className: "w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-all" })
-        ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-all", style: { fontSize: size * 0.36 }, children: fallback }),
+          /* @__PURE__ */ jsx("img", { src, alt: "", className: "w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" })
+        ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)", style: { fontSize: size * 0.36 }, children: fallback }),
         /* @__PURE__ */ jsx("div", { className: "absolute inset-0 rounded-full bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center", children: uploading ? /* @__PURE__ */ jsx(Loader2, { size: Math.round(size / 3), className: "text-pure-white animate-spin" }) : /* @__PURE__ */ jsx(Camera, { size: Math.round(size / 3), className: "text-pure-white" }) })
       ]
     }
@@ -2424,7 +2433,7 @@ function FeatureCard({
     {
       className: cn(
         "group relative h-full overflow-hidden rounded-2xl border border-border bg-card/50 p-8 shadow-sm backdrop-blur-xl",
-        "transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+        "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:shadow-xl",
         delay != null && "animate-enter",
         className
       ),
@@ -2442,11 +2451,11 @@ function FeatureCard({
           "div",
           {
             "aria-hidden": true,
-            className: "pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className: "pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-(--dur-slow) group-hover:opacity-100"
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "relative", children: [
-          icon && /* @__PURE__ */ jsx("div", { className: "feature-icon mb-5 transition-transform duration-200 group-hover:scale-105", children: icon }),
+          icon && /* @__PURE__ */ jsx("div", { className: "feature-icon mb-5 transition-transform duration-(--dur-base) group-hover:scale-105", children: icon }),
           /* @__PURE__ */ jsx("h3", { className: "heading-md mb-3", children: title }),
           description != null && /* @__PURE__ */ jsx("p", { className: "text-body leading-relaxed", children: description }),
           children
@@ -2473,7 +2482,7 @@ function MembershipCard({
         "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-[20px]",
         "bg-foreground/80 backdrop-blur-2xl border border-background/15 text-background",
         "shadow-2xl overflow-hidden select-none animate-enter",
-        "transition-transform duration-300 hover:-translate-y-1",
+        "transition-transform duration-(--dur-slow) hover:-translate-y-1",
         className
       ),
       ...props,
@@ -3128,7 +3137,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
           "aria-hidden": true,
           "data-yunui": "status-island-scrim",
           className: cn(
-            "fixed inset-0 touch-none bg-black/25 transition-opacity duration-150 ease-out motion-reduce:transition-none",
+            "fixed inset-0 touch-none bg-black/25 transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
             visible ? "opacity-100" : "opacity-0"
           ),
           style: { zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }
@@ -3155,7 +3164,7 @@ function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, 
             "div",
             {
               className: cn(
-                "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-150 ease-out motion-reduce:transition-none",
+                "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
                 visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
                 className
               ),
@@ -3222,7 +3231,7 @@ function StatusIslandNavRow({ label, detail, href, onClick, className }) {
     /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, size: 14, className: "ml-auto shrink-0 text-muted-foreground" })
   ] });
   const cls = cn(
-    "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-[120ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+    "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
     grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
     className
   );
@@ -3269,7 +3278,7 @@ function DisclosureCard({
                   size: 10,
                   strokeWidth: 2.5,
                   className: cn(
-                    "shrink-0 text-(--text-muted) transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
+                    "shrink-0 text-(--text-muted) transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
                     !isOpen && "-rotate-90"
                   )
                 }
@@ -3402,7 +3411,7 @@ function BoundedText({ text, maxLines = 3, as: Tag = "p", className }) {
   const bounded = boundedMessage(text, maxLines);
   return /* @__PURE__ */ jsx(Tag, { "data-yunui": "bounded-text", title: bounded.title, style: bounded.style, className: cn("m-0 min-w-0", className), children: bounded.text });
 }
-var BASE = "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-[120ms] ease-out motion-reduce:transition-none hover:bg-accent-subtle";
+var BASE = "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-accent-subtle";
 var FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-(--border-strong) focus-visible:ring-offset-0";
 function HoverRow(props) {
   if (typeof props.onClick === "function") {
@@ -3781,7 +3790,7 @@ function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, lab
             onFocus: () => onActiveChange?.(b.id),
             onBlur: () => onActiveChange?.(null),
             className: cn(
-              "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-(--color-accent)",
+              "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-(--color-accent)",
               activeId === b.id && "bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
             ),
             style: { left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }

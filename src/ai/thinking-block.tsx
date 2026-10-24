@@ -137,7 +137,7 @@ export function ThinkingBlock({
                 aria-hidden={!isOpen}
                 inert={!isOpen}
                 className={cn(
-                    "grid min-w-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+                    "grid min-w-0 transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
                     isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
                 )}
             >

@@ -182,7 +182,7 @@ export function CommandPalette({
             aria-label={labels?.title ?? "Search"}
             data-state={shown ? "open" : "closed"}
             className={cn(
-                "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-[150ms] ease-out motion-reduce:transition-none",
+                "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
                 shown ? "opacity-100" : "opacity-0",
             )}
             onMouseDown={(e) => {
@@ -192,7 +192,7 @@ export function CommandPalette({
             <div
                 onKeyDown={onKeyDown}
                 className={cn(
-                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-[150ms] ease-out motion-reduce:transition-none",
+                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
                     shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
                     className,
                 )}

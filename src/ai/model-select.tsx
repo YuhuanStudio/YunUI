@@ -394,7 +394,7 @@ export function ModelSelect({
                 aria-haspopup="listbox"
                 aria-controls={isOpen ? listboxId : undefined}
                 className={cn(
-                    "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-all w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
                 )}
             >
@@ -614,7 +614,7 @@ const ModelRow = memo(function ModelRow({
                 // being dropped by a consumer's JIT scan of dist).
                 style={{ left: "5px" }}
                 className={cn(
-                    "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-all duration-150 -translate-y-1/2",
+                    "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-[opacity,transform] duration-(--dur-fast) ease-(--ease-standard) -translate-y-1/2",
                     selected
                         ? "opacity-100 translate-x-0"
                         : "opacity-0 -translate-x-1.5 group-hover:opacity-50 group-hover:translate-x-0",
@@ -638,7 +638,7 @@ const ModelRow = memo(function ModelRow({
                     aria-describedby={domId}
                     onClick={(e) => { e.stopPropagation(); onTogglePin(e.currentTarget); }}
                     className={cn(
-                        "p-1.5 rounded-md transition-all shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "p-1.5 rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         pinned ? "text-foreground opacity-100 hover:bg-muted/50" : "text-(--text-secondary) hover:text-foreground hover:bg-muted/50",
                     )}
                     aria-label={pinned ? unpinLabel : pinLabel}

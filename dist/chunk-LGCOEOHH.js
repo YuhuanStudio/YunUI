@@ -372,7 +372,7 @@ function ConfirmModal({
           {
             ref: dialogRef,
             className: cn(
-              "card relative w-full max-w-sm shadow-lg shadow-black/5 transition-all",
+              "card relative w-full max-w-sm shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
               isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
               className
             ),
@@ -559,7 +559,7 @@ function Sheet({ open, onClose, children, title, description, footer, closeLabel
       return () => cancelAnimationFrame(id2);
     }
     setShown(false);
-    const id = window.setTimeout(() => setPresent(false), 200);
+    const id = window.setTimeout(() => setPresent(false), 220);
     return () => window.clearTimeout(id);
   }, [open]);
   if (!mounted) return null;
@@ -570,7 +570,8 @@ function Sheet({ open, onClose, children, title, description, footer, closeLabel
         {
           "data-state": shown && open ? "open" : "closed",
           className: cn(
-            "fixed inset-0 bg-black/30 transition-opacity duration-[180ms] ease-out motion-reduce:transition-none",
+            "fixed inset-0 bg-black/30 transition-opacity motion-reduce:transition-none",
+            shown && open ? "duration-(--dur-slow) ease-(--ease-out)" : "duration-(--dur-base) ease-(--ease-in)",
             shown && open ? "opacity-100" : "opacity-0",
             mobileOnly && "lg:hidden"
           ),
@@ -590,8 +591,8 @@ function Sheet({ open, onClose, children, title, description, footer, closeLabel
           className: cn(
             "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
             "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border",
-            "transition-transform duration-[180ms] ease-out motion-reduce:transition-none",
-            shown && open ? "translate-y-0 sm:translate-x-0" : "translate-y-[110%] sm:translate-y-0 sm:translate-x-[110%]",
+            "transition-[transform,opacity] motion-reduce:transition-none",
+            shown && open ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0" : "translate-y-[110%] opacity-0 duration-(--dur-base) ease-(--ease-in) sm:translate-y-0 sm:translate-x-[110%]",
             mobileOnly && "lg:hidden"
           ),
           style: { zIndex: 50 },
@@ -616,7 +617,7 @@ function Sheet({ open, onClose, children, title, description, footer, closeLabel
                       "button",
                       {
                         onClick: onClose,
-                        className: "-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-[120ms] ease-out",
+                        className: "-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-(--dur-fast) ease-out",
                         "aria-label": closeLabel ?? "Close",
                         children: /* @__PURE__ */ jsx(X, { size: 16 })
                       }
@@ -650,7 +651,7 @@ var Checkbox = forwardRef(
         disabled,
         className: `
                     size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
-                    transition-all duration-200 ease-in-out
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${filled ? "bg-primary border-primary text-primary-foreground" : "border-(--border-strong) bg-transparent hover:border-primary/50"}
                     ${disabled ? (filled ? "opacity-60" : "bg-(--bg-elevated) opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
@@ -899,7 +900,7 @@ function Combobox({
                         rounded-xl border border-(--border-default) bg-(--bg-elevated)
                         hover:border-(--border-strong) hover:bg-(--bg-hover)
                         focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary
-                        truncate transition-all duration-200
+                        truncate transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                         text-base md:text-sm
                         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                         ${selectedIconPath ? "pl-10 pr-20" : "px-3 pr-20"}
@@ -937,7 +938,7 @@ function Combobox({
       {
         ref: panelRef,
         style: { marginLeft: shift, maxHeight },
-        className: `absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col animate-in fade-in-0 zoom-in-95 duration-200`,
+        className: `absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col motion-pop`,
         children: /* @__PURE__ */ jsx("div", { className: "flex-1 min-h-0 max-h-60 overflow-y-auto", role: "listbox", id: listboxId, children: filteredOptions.length === 0 && !canCreateNew ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-sm text-muted-foreground", children: t("noResults") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
           filteredOptions.map((option, i) => {
             const isSelected = option.value === value;
@@ -1019,7 +1020,7 @@ var AccordionTrigger = React7.forwardRef(({ className, children, ...props }, ref
     ...props,
     children: [
       children,
-      /* @__PURE__ */ jsx(ChevronDown, { className: "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" })
+      /* @__PURE__ */ jsx(ChevronDown, { className: "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard)" })
     ]
   }
 ) }));
@@ -1030,7 +1031,7 @@ var AccordionContent = React7.forwardRef(({ className, children, ...props }, ref
     ref,
     className: cn(
       "grid text-sm text-muted-foreground",
-      "transition-[grid-template-rows] duration-200 ease-out",
+      "yunui-rows-motion",
       "data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
       className
     ),
@@ -1055,7 +1056,7 @@ var RadioGroupItem = React7.forwardRef(({ className, ...props }, ref) => /* @__P
     className: cn(
       "size-[18px] shrink-0 rounded-full border-2 flex items-center justify-center",
       "border-(--border-strong) bg-transparent",
-      "transition-all duration-200 ease-in-out",
+      "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
       "hover:border-primary/50",
       "data-[state=checked]:border-primary",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
@@ -1494,7 +1495,7 @@ function getPageRange(page, totalPages, siblingCount) {
   if (totalPages > 1) tokens.push(totalPages);
   return tokens;
 }
-var navButton = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-xl border border-(--border-default) bg-(--bg-elevated) px-2 text-sm transition-all duration-200 hover:border-(--border-strong) hover:bg-(--bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:pointer-events-none disabled:opacity-50";
+var navButton = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-xl border border-(--border-default) bg-(--bg-elevated) px-2 text-sm transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:border-(--border-strong) hover:bg-(--bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:pointer-events-none disabled:opacity-50";
 var Pagination = React7.forwardRef(
   ({
     page,
@@ -2172,11 +2173,7 @@ var DialogContent = React7.forwardRef(({ className, children, closeLabel, ...pro
         // Dialogs may be nested above another modal. Keep the content
         // surface opaque so labels and controls below never bleed through.
         "bg-background border border-border rounded-2xl shadow-2xl p-6",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out",
-        "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-        "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+        "yunui-dialog-motion",
         className
       ),
       ...props,
@@ -2241,9 +2238,7 @@ var SelectContent = React7.forwardRef(({ className, children, position = "popper
     position,
     className: cn(
       "relative z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5",
-      "data-[state=open]:animate-in data-[state=closed]:animate-out",
-      "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "motion-pop",
       position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
       className
     ),
@@ -2350,7 +2345,7 @@ var Progress = React7.forwardRef(({ className, value, indeterminate = false, lab
     ) : /* @__PURE__ */ jsx(
       ProgressPrimitive.Indicator,
       {
-        className: "h-full w-full flex-1 bg-foreground transition-all duration-300 yunui-accent-bg",
+        className: "h-full w-full flex-1 bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg",
         style: { transform: `translateX(-${100 - (value || 0)}%)` }
       }
     )
@@ -2416,7 +2411,7 @@ var TabsList = React7.forwardRef(
               "data-yunui": "tabs-indicator",
               className: cn(
                 "pointer-events-none absolute left-0 top-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
-                armed && "transition-[transform,width,height] duration-150 ease-out motion-reduce:transition-none"
+                armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
               ),
               style: { width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }
             }
@@ -2433,7 +2428,7 @@ var TabsTrigger = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE
   {
     ref,
     className: cn(
-      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all",
+      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       "disabled:pointer-events-none disabled:opacity-50",
       "data-[state=active]:bg-card data-[state=active]:shadow-sm",
@@ -2521,7 +2516,7 @@ var TooltipContent = React7.forwardRef(({ className, sideOffset = 4, collisionPa
     collisionPadding,
     className: cn(
       "z-50 overflow-hidden rounded-lg bg-foreground px-3 py-1.5 text-xs text-background shadow-lg",
-      "animate-in fade-in-0 zoom-in-95",
+      "motion-pop",
       className
     ),
     ...props
@@ -2532,7 +2527,7 @@ function Skeleton({ className, ...props }) {
   return /* @__PURE__ */ jsx(
     "div",
     {
-      className: cn("animate-pulse rounded-lg bg-muted", className),
+      className: cn("skeleton rounded-lg", className),
       ...props
     }
   );
@@ -2667,7 +2662,7 @@ var DropdownMenuSubContent = React7.forwardRef(({ className, ...props }, ref) =>
   {
     ref,
     className: cn(
-      "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 motion-pop",
       className
     ),
     ...props
@@ -2681,7 +2676,7 @@ var DropdownMenuContent = React7.forwardRef(({ className, sideOffset = 4, ...pro
     sideOffset,
     className: cn(
       "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5",
-      "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      "motion-pop",
       className
     ),
     ...props
@@ -2888,7 +2883,7 @@ function Modal({
             ref: modalRef,
             className: cn(
               // Glassy surface (not the solid .card) to match Sheet/Dialog/navbar.
-              "relative w-full rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 flex flex-col transition-all",
+              "relative w-full rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
               sizeClass,
               isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
               className
@@ -2929,5 +2924,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem, useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-GYJVHPOQ.js.map
-//# sourceMappingURL=chunk-GYJVHPOQ.js.map
+//# sourceMappingURL=chunk-LGCOEOHH.js.map
+//# sourceMappingURL=chunk-LGCOEOHH.js.map

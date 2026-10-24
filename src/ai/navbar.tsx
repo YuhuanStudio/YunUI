@@ -170,7 +170,7 @@ export function Navbar({
             className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-md flex items-center justify-between${className ? ` ${className}` : ""}`}
         >
             {/* Logo */}
-            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 -mx-2 hover:bg-foreground/5 transition-colors duration-200">
+            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 -mx-2 hover:bg-foreground/5 transition-colors duration-(--dur-base)">
                 {brand ?? (
                     <>
                         <Image src={logoSrc} alt="" width={28} height={28} className="w-7 h-7 shrink-0" />
@@ -194,7 +194,7 @@ export function Navbar({
                                 }`}>
                                 {link.label}
                             </span>
-                            <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 h-0.5 bg-foreground rounded-full transition-all duration-200 yunui-accent-bg ${isActive(link.href) ? "w-8" : "w-0 group-hover:w-8"}`}></span>
+                            <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 h-0.5 bg-foreground rounded-full transition-[opacity,transform] duration-(--dur-base) ease-(--ease-standard) yunui-accent-bg ${isActive(link.href) ? "w-8" : "w-0 group-hover:w-8"}`}></span>
                         </Link>
                     ))}
                 </div>
@@ -219,13 +219,13 @@ export function Navbar({
                     <>
                         <Link
                             href={loginHref}
-                            className="hidden @min-[720px]/yunui-nav:block text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 py-2 whitespace-nowrap min-w-15 text-center"
+                            className="hidden @min-[720px]/yunui-nav:block text-sm text-muted-foreground hover:text-foreground transition-colors duration-(--dur-base) py-2 whitespace-nowrap min-w-15 text-center"
                         >
                             {signIn}
                         </Link>
                         <Link
                             href={signupHref}
-                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 hover:shadow-md transition-all duration-200 whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
+                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
                         >
                             {signUp}
                         </Link>

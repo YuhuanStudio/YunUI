@@ -1,10 +1,10 @@
 "use client";
-import { capabilityIconColor } from './chunk-PR2U6UEX.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-PR2U6UEX.js';
-import { TextShimmer } from './chunk-LFUQF3GQ.js';
+import { capabilityIconColor } from './chunk-DKT75KLO.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-DKT75KLO.js';
+import { TextShimmer } from './chunk-U46MSBJR.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-GYJVHPOQ.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { memo, useState, useId, useRef, useCallback, useEffect, useMemo, useLayoutEffect } from 'react';
@@ -100,7 +100,7 @@ function ThinkingBlock({
         "aria-hidden": !isOpen,
         inert: !isOpen,
         className: cn(
-          "grid min-w-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+          "grid min-w-0 transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
           isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         ),
         children: /* @__PURE__ */ jsx("div", { className: "min-h-0 overflow-hidden", children: steps.length ? /* @__PURE__ */ jsx("ol", { "aria-label": copy.title, className: "ml-2 mt-1 flex min-w-0 flex-col gap-0.5 border-l border-border/70 py-1 pl-3", children: steps.map((step) => {
@@ -167,7 +167,7 @@ function Collapse({ open, children, id }) {
       "aria-hidden": !open,
       inert: !open,
       className: cn(
-        "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+        "grid transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       ),
       children: /* @__PURE__ */ jsx("div", { className: "min-h-0 overflow-hidden", children })
@@ -631,7 +631,7 @@ function IncludedMark({ included, tone }) {
     {
       "aria-hidden": "true",
       className: cn(
-        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150",
+        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-(--dur-fast)",
         included ? tone === "error" ? "bg-(--error) text-[var(--bg-base)]" : "bg-(--success) text-[var(--bg-base)]" : "bg-muted text-muted-foreground shadow-[0_0_0_1px_var(--border-default)]"
       ),
       style: { transform: included ? "scale(1)" : "scale(0.92)" },
@@ -699,12 +699,12 @@ function DiffTable({
           }
         } : void 0,
         className: cn(
-          "border-b border-border transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           tint,
           interactive && "cursor-pointer hover:brightness-[0.985]"
         ),
         children: [
-          /* @__PURE__ */ jsx("td", { className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-200", cellTone), children: row.primary }),
+          /* @__PURE__ */ jsx("td", { className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone), children: row.primary }),
           /* @__PURE__ */ jsx("td", { className: "px-3 @max-[320px]/diff:px-2 py-2.5", children: /* @__PURE__ */ jsxs("span", { className: "inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-muted px-2 @max-[320px]/diff:px-1.5 text-[11.5px] font-medium shadow-[0_0_0_1px_var(--border-default)]", children: [
             row.categoryTone ? /* @__PURE__ */ jsx("span", { className: cn("size-1.5 shrink-0 rounded-full", CATEGORY_TONE[row.categoryTone]), "aria-hidden": "true" }) : null,
             /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-[var(--text-secondary)]", children: row.category })
@@ -712,7 +712,7 @@ function DiffTable({
           /* @__PURE__ */ jsx(
             "td",
             {
-              className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-200", cellTone, included && removed && "line-through"),
+              className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through"),
               style: included && removed ? { textDecorationColor: "color-mix(in srgb, var(--error) 50%, transparent)" } : void 0,
               children: /* @__PURE__ */ jsxs("span", { className: "flex items-center justify-between gap-2", children: [
                 /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", children: row.secondary }),
@@ -953,7 +953,7 @@ function SelectionActions({
                 /* @__PURE__ */ jsx(
                   "div",
                   {
-                    className: "flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-300",
+                    className: "flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-(--dur-slow)",
                     "aria-hidden": expanded,
                     inert: expanded,
                     style: { maxWidth: expanded ? 0 : 145, opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-8px)" : "translateX(0)", transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)" },
@@ -1040,12 +1040,12 @@ function IDBadge({
     {
       type: "button",
       onClick: handleCopy,
-      className: `group/badge relative inline-flex items-center rounded-md bg-muted border border-border hover:bg-muted/70 cursor-pointer transition-colors duration-200 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring ${truncate ? "max-w-full min-w-0" : ""}`,
+      className: `group/badge relative inline-flex items-center rounded-md bg-muted border border-border hover:bg-muted/70 cursor-pointer transition-colors duration-(--dur-base) overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring ${truncate ? "max-w-full min-w-0" : ""}`,
       title: t("clickToCopy", { text }),
       "aria-label": t("clickToCopy", { text }),
       children: [
         /* @__PURE__ */ jsx("span", { className: `font-mono block ${sm ? "px-1.5 py-0 text-[11px] leading-5 text-muted-foreground" : "px-2 py-0.5 text-xs"} ${truncate ? "truncate max-w-full min-w-0" : "whitespace-nowrap"}`, children: text }),
-        /* @__PURE__ */ jsx("span", { className: `opacity-0 group-hover/badge:opacity-100 absolute right-0 inset-y-0 flex items-center justify-center rounded-r-md bg-muted/90 backdrop-blur-sm transition-opacity duration-200 ${sm ? "w-4" : "w-5"}`, children: copied ? /* @__PURE__ */ jsx(Check, { size: sm ? 9 : 10 }) : /* @__PURE__ */ jsx(Copy, { size: sm ? 9 : 10 }) })
+        /* @__PURE__ */ jsx("span", { className: `opacity-0 group-hover/badge:opacity-100 absolute right-0 inset-y-0 flex items-center justify-center rounded-r-md bg-muted/90 backdrop-blur-sm transition-opacity duration-(--dur-base) ${sm ? "w-4" : "w-5"}`, children: copied ? /* @__PURE__ */ jsx(Check, { size: sm ? 9 : 10 }) : /* @__PURE__ */ jsx(Copy, { size: sm ? 9 : 10 }) })
       ]
     }
   );
@@ -1418,7 +1418,7 @@ function ModelSelect({
           "aria-haspopup": "listbox",
           "aria-controls": isOpen ? listboxId : void 0,
           className: cn(
-            "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-all w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring"
           ),
           children: [
@@ -1553,7 +1553,7 @@ var ModelRow = memo(function ModelRow2({
                 {
                   style: { left: "5px" },
                   className: cn(
-                    "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-all duration-150 -translate-y-1/2",
+                    "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-[opacity,transform] duration-(--dur-fast) ease-(--ease-standard) -translate-y-1/2",
                     selected ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-1.5 group-hover:opacity-50 group-hover:translate-x-0"
                   )
                 }
@@ -1582,7 +1582,7 @@ var ModelRow = memo(function ModelRow2({
               onTogglePin(e.currentTarget);
             },
             className: cn(
-              "p-1.5 rounded-md transition-all shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "p-1.5 rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
               pinned ? "text-foreground opacity-100 hover:bg-muted/50" : "text-(--text-secondary) hover:text-foreground hover:bg-muted/50"
             ),
             "aria-label": pinned ? unpinLabel : pinLabel,
@@ -2729,7 +2729,7 @@ var variants = {
   secondary: "border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
 };
 var buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+  "inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   {
     variants: {
       variant: variants,
@@ -2792,7 +2792,7 @@ function LanguageSwitcher({
           ref: triggerRef,
           type: "button",
           onClick: () => setIsOpen(!isOpen),
-          className: "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-all bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          className: "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           disabled: pending,
           "aria-label": `${label}: ${currentLabel}`,
           "aria-expanded": isOpen,
@@ -2825,7 +2825,7 @@ function LanguageSwitcher({
           "aria-label": label,
           "aria-busy": pending || void 0,
           style: { ...align === "left" ? { marginLeft: shift } : { marginRight: -shift }, maxHeight },
-          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 animate-in fade-in-0 zoom-in-95 duration-200`,
+          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`,
           children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: locales.map((lang) => /* @__PURE__ */ jsx(
             "button",
             {

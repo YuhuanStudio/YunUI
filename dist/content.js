@@ -1,11 +1,11 @@
 "use client";
-import { ImageLightbox } from './chunk-544QUTQ7.js';
-export { ImageLightbox } from './chunk-544QUTQ7.js';
+import { ImageLightbox } from './chunk-WUVBQB6N.js';
+export { ImageLightbox } from './chunk-WUVBQB6N.js';
 import { useContentDarkMode, CodeBlock, InlineCode } from './chunk-BXFDJQGB.js';
 export { CodeBlock, InlineCode } from './chunk-BXFDJQGB.js';
 import { useContentT } from './chunk-FJ52MVRF.js';
 import './chunk-P6LU2FWV.js';
-import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-GYJVHPOQ.js';
+import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-LGCOEOHH.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import './chunk-GWD5W5F5.js';
 import * as React2 from 'react';
@@ -366,7 +366,7 @@ var ContentImage = React2.memo(function ContentImage2({
             src: requestedGeneration === generation ? srcString : void 0,
             srcSet: requestedGeneration === generation ? srcSetString : void 0,
             className: cn(
-              "max-w-full h-auto rounded-xl shadow-sm border border-(--border-hairline) transition-opacity duration-300",
+              "max-w-full h-auto rounded-xl shadow-sm border border-(--border-hairline) transition-opacity duration-(--dur-slow)",
               loaded ? "opacity-100" : "opacity-0",
               canZoom && "cursor-zoom-in",
               canZoom && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",

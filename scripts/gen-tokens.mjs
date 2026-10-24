@@ -302,7 +302,39 @@ const utilitiesSection = `/* ---------------------------------------------------
 ${utilityLines.join("\n")}
 }`;
 
-const out = [header, schemeSection, functionDefaults, matrixSection, themeSection, utilitiesSection].join("\n\n");
+const motionSection = `/* ---------------------------------------------------------------------
+ * MOTION — one family of curves and durations for every component.
+ * UI feedback 80-120 ms, enters 200 ms, large surfaces 280 ms; exits ~30%
+ * faster than enters. Animate only opacity / transform / filter (and
+ * grid-template-rows for disclosure). Reduced motion zeroes offset, blur and
+ * scale, so every enter keeps only its (short) opacity change.
+ * ------------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --enter-offset: 6px;
+  --enter-blur: 4px;
+  --pop-scale: 0.96;
+  /* Tailwind's bare transition-* utilities (transition-colors, transition-opacity, …) */
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --enter-offset: 0px;
+    --enter-blur: 0px;
+    --pop-scale: 1;
+    --dur-base: 100ms;
+    --dur-slow: 120ms;
+  }
+}`;
+
+const out = [header, schemeSection, functionDefaults, matrixSection, themeSection, utilitiesSection, motionSection].join("\n\n");
 
 await writeFile(resolve(repoRoot, "styles/tokens.css"), out + "\n", "utf8");
 

@@ -119,7 +119,7 @@ export function SegmentedSelect<T = string>({
                 aria-pressed={value === opt.value}
                 title={opt.desc}
                 className={cn(
-                    "inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg whitespace-nowrap transition-all duration-150 ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+                    "inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium border border-border rounded-lg whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                     value === opt.value
                         ? "text-foreground border-(--border-strong) bg-accent-subtle hover:bg-accent-muted hover:shadow-xs"
                         : "text-muted-foreground border-(--border-default) bg-muted/50 hover:text-foreground hover:border-(--border-strong) hover:bg-muted",
@@ -248,7 +248,7 @@ function TrayRow<T>({
                     data-yunui="segmented-indicator"
                     className={cn(
                         "pointer-events-none absolute bottom-0.5 top-0.5 left-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
-                        armed && "transition-[transform,width] duration-150 ease-out motion-reduce:transition-none"
+                        armed && "transition-[transform,width] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
                     )}
                     style={{ width: box.w, transform: `translateX(${box.x}px)` }}
                 />
@@ -265,7 +265,7 @@ function TrayRow<T>({
                         aria-pressed={selected}
                         title={opt.desc}
                         className={cn(
-                            "relative z-10 inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-[120ms] ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "relative z-10 inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors duration-(--dur-fast) ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                             fill && "min-w-0 flex-1",
                             disabled && "opacity-50 cursor-not-allowed pointer-events-none"

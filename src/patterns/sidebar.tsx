@@ -6,6 +6,7 @@ import { IconButton } from "../index";
 import { useYunUI } from "../adapters/context";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { cn } from "../lib/cn";
+import { useSlidingPill } from "../lib/use-sliding-pill";
 
 export interface SidebarNavItem {
     /** Link text. */
@@ -118,6 +119,9 @@ export function Sidebar({
 }: SidebarProps) {
     const { Link, Image } = useYunUI();
     const navRef = useRef<HTMLElement>(null);
+    // One selection pill slides between items (the nav and the footer list each carry one).
+    const navPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
+    const footerPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
     // A navigation sidebar is one <nav> landmark (no aside+role, no nested nav).
     const Outer = (role === "navigation" ? "nav" : "aside") as "aside";
     const Inner = (role === "navigation" ? "div" : "nav") as "nav";
@@ -207,7 +211,7 @@ export function Sidebar({
                 className={cn(
                     "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
                     layout === "fixed"
-                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out"
+                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)"
                         : "relative z-0 h-full min-w-0 w-full",
                     layout === "fixed" && (
                         isOpen
@@ -222,7 +226,7 @@ export function Sidebar({
                 {/* Logo */}
                 {header !== undefined ? header : <div className="py-3 px-3 shrink-0">
                     <div className="flex items-center py-2 pl-0 pr-1 gap-2">
-                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-200">
+                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-(--dur-base)">
                             <Image src={logoSrc} alt={appName} width={36} height={36} className="shrink-0" />
                             <span className="font-semibold text-[18px] truncate">{appName}</span>
                         </Link>
@@ -247,11 +251,18 @@ export function Sidebar({
                 {/* Navigation */}
                 {children != null ? (
                     <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-                ) : <Inner ref={navRef} className="flex-1 overflow-y-auto py-3 px-3">
+                ) : <Inner
+                    ref={(node: HTMLElement | null) => {
+                        (navRef as { current: HTMLElement | null }).current = node;
+                        (navPill.containerRef as { current: HTMLElement | null }).current = node;
+                    }}
+                    className="relative flex-1 overflow-y-auto py-3 px-3"
+                >
+                    <span ref={navPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                     {loading ? (
-                        <div className="space-y-2 animate-pulse">
+                        <div className="space-y-2">
                             {Array.from({ length: 5 }).map((_, i) => (
-                                <div key={i} className="h-9 rounded-lg bg-foreground/5" />
+                                <div key={i} className="skeleton h-9 rounded-lg" />
                             ))}
                         </div>
                     ) : (
@@ -265,7 +276,10 @@ export function Sidebar({
 
                 {/* Footer slot */}
                 {footerItems && footerItems.length > 0 && !loading && children == null && (
-                    <div className="shrink-0 px-3 pb-1">{footerItems.map(renderItem)}</div>
+                    <div ref={footerPill.containerRef} className="relative shrink-0 px-3 pb-1">
+                        <span ref={footerPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
+                        {footerItems.map(renderItem)}
+                    </div>
                 )}
                 {footer && <div className="p-3 shrink-0">{footer}</div>}
             </Outer>

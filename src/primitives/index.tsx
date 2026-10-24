@@ -983,11 +983,7 @@ export const DialogContent = React.forwardRef<
                 // Dialogs may be nested above another modal. Keep the content
                 // surface opaque so labels and controls below never bleed through.
                 "bg-background border border-border rounded-2xl shadow-2xl p-6",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-                "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-                "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                "yunui-dialog-motion",
                 className
             )}
             {...props}
@@ -1095,9 +1091,7 @@ export const SelectContent = React.forwardRef<
             position={position}
             className={cn(
                 "relative z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+                "motion-pop",
                 position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
                 className
             )}
@@ -1267,7 +1261,7 @@ export const Progress = React.forwardRef<
             />
         ) : (
             <ProgressPrimitive.Indicator
-                className="h-full w-full flex-1 bg-foreground transition-all duration-300 yunui-accent-bg"
+                className="h-full w-full flex-1 bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg"
                 style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
             />
         )}
@@ -1348,7 +1342,7 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                         data-yunui="tabs-indicator"
                         className={cn(
                             "pointer-events-none absolute left-0 top-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
-                            armed && "transition-[transform,width,height] duration-150 ease-out motion-reduce:transition-none"
+                            armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
                         )}
                         style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
                     />
@@ -1368,7 +1362,7 @@ export const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all",
+            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "disabled:pointer-events-none disabled:opacity-50",
             "data-[state=active]:bg-card data-[state=active]:shadow-sm",
@@ -1506,7 +1500,7 @@ export const TooltipContent = React.forwardRef<
             collisionPadding={collisionPadding}
             className={cn(
                 "z-50 overflow-hidden rounded-lg bg-foreground px-3 py-1.5 text-xs text-background shadow-lg",
-                "animate-in fade-in-0 zoom-in-95",
+                "motion-pop",
                 className
             )}
             {...props}
@@ -1519,11 +1513,11 @@ TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 // SKELETON
 // =====================================================
 
-/** Pulsing placeholder block for loading states; size it via `className`. */
+/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn("animate-pulse rounded-lg bg-muted", className)}
+            className={cn("skeleton rounded-lg", className)}
             {...props}
         />
     );
@@ -1780,7 +1774,7 @@ export const DropdownMenuSubContent = React.forwardRef<
     <DropdownMenuPrimitive.SubContent
         ref={ref}
         className={cn(
-            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 motion-pop",
             className
         )}
         {...props}
@@ -1799,7 +1793,7 @@ export const DropdownMenuContent = React.forwardRef<
             sideOffset={sideOffset}
             className={cn(
                 "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                "motion-pop",
                 className
             )}
             {...props}
