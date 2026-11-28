@@ -102,6 +102,17 @@ describe("ModelMultiSelect", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select all: Beta" }));
     expect(spy).toHaveBeenLastCalledWith([]);
   });
+  it("align=end right-aligns the open panel to the trigger, start (default) left-aligns it", async () => {
+    const { unmount } = render(<Host align="end" />);
+    await openPanel();
+    const panel = screen.getByRole("combobox").closest(".absolute") as HTMLElement;
+    expect(panel.className).toContain("right-0");
+    expect(panel.className).not.toContain("left-0");
+    unmount();
+    render(<Host />);
+    await openPanel();
+    expect((screen.getByRole("combobox").closest(".absolute") as HTMLElement).className).toContain("left-0");
+  });
   it("clear empties the selection", async () => {
     const spy = vi.fn();
     render(<Host initial={["a1", "a2"]} spy={spy} />);

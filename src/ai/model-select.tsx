@@ -85,6 +85,9 @@ export interface ModelSelectProps {
      *  set is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over
      *  filter would otherwise empty the new list. */
     filterResetKey?: string | number;
+    /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
+     *  clipped side panel). Defaults to `"start"`. */
+    align?: "start" | "end";
 }
 
 /** A generic, searchable model picker: provider grouping + provider/capability
@@ -101,6 +104,7 @@ export function ModelSelect({
     renderFooter,
     renderHeader,
     filterResetKey,
+    align = "start",
 }: ModelSelectProps) {
     const L = {
         placeholder: "Select a model",
@@ -342,7 +346,7 @@ export function ModelSelect({
                            animation; height paired with the flex-1 scroll list below. */
                         data-yunui="model-select-panel"
                         style={{ maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight }}
-                        className={`absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
+                        className={`absolute z-50 ${align === "end" ? "right-0" : "left-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
                     >
                         {/* Consumer header (e.g. a browse-mode switch) — pinned to the top of the
                             panel, always visible even when the list below is empty. */}
