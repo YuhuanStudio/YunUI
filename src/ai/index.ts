@@ -87,6 +87,7 @@ export {
 } from "./model-select";
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
 export { IDBadge } from "./id-badge";
+export { ModelEntity, type ModelEntityProps, type ModelEntitySize } from "./model-entity";
 export { CapabilitySelector } from "./capability-selector";
 export { CapabilityIcon, isKnownCapability } from "./capability-badge";
 export { ModelTypeIcon, ProviderIconImg } from "./model-icons";
