@@ -70,6 +70,10 @@
       "types": "./dist/model.d.ts",
       "import": "./dist/model.js"
     },
+    "./model-card": {
+      "types": "./dist/model-card.d.ts",
+      "import": "./dist/model-card.js"
+    },
     "./language": {
       "types": "./dist/language.d.ts",
       "import": "./dist/language.js"

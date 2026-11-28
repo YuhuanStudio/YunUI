@@ -1,7 +1,7 @@
 "use client";
 import { useContentT, codeLineCount, previewCode, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { cn } from './chunk-VSS7ASN2.js';
+import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { useState, useEffect, useRef, useId, useMemo, useCallback, useLayoutEffect } from 'react';
 import { Edit3, Check, Copy } from 'lucide-react';
 import { createHighlighterCore } from 'shiki/core';
@@ -497,5 +497,5 @@ function escapeHtml(str) {
 }
 
 export { CodeBlock, InlineCode, useContentDarkMode };
-//# sourceMappingURL=chunk-BXFDJQGB.js.map
-//# sourceMappingURL=chunk-BXFDJQGB.js.map
+//# sourceMappingURL=chunk-VNKAEQKU.js.map
+//# sourceMappingURL=chunk-VNKAEQKU.js.map

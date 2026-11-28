@@ -3,5 +3,4 @@
 export { IDBadge } from "./id-badge";
 export { ModelEntity, type ModelEntityProps, type ModelEntitySize } from "./model-entity";
 export { ModelIcon, ModelAvatar, getModelIconPath, getModelDeveloperId, getProviderName, getDeveloperIdFromBaseModel } from "./provider-icons";
-export { ModelCard, type ModelCardProps } from "./model-card";
 export { CapabilityIcon, isKnownCapability } from "./capability-badge";
