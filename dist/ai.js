@@ -1962,7 +1962,7 @@ var ICON_BOX = {
 var FALLBACK_GLYPH = { row: 14, card: 18, header: 24 };
 var NAME_CLASS = {
   row: "text-sm font-medium leading-5",
-  card: "text-sm font-semibold leading-5",
+  card: "text-base font-semibold leading-6",
   header: "heading-entity"
 };
 function ModelEntity({
