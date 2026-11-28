@@ -153,7 +153,7 @@ function PickerShell({
     pinFocusRef.current = document.activeElement === source ? { id, source } : null;
     onTogglePin?.(id);
   };
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+  const { shift, maxHeight, maxWidth, placement } = useAnchoredPosition(isOpen, panelRef);
   const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
   useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false });
   const firstSelected = useMemo(() => [...selected][0], [selected]);
@@ -294,7 +294,7 @@ function PickerShell({
         {
           ref: panelRef,
           "data-yunui": dataYunui,
-          style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
+          style: { maxWidth: maxWidth == null ? "calc(100vw - 1rem)" : `min(${maxWidth}px, calc(100vw - 1rem))`, marginLeft: shift, maxHeight: panelMaxHeight },
           className: cn(
             "absolute z-50 top-full mt-2 origin-top w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden",
             align === "end" ? "right-0" : "left-0"
