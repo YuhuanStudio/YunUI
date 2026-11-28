@@ -654,6 +654,9 @@ summary {
   padding-inline: 1rem;
   pointer-events: none;
 }
+.alert-stack.is-bottom {
+  flex-direction: column-reverse;
+}
 .alert-stack > * {
   pointer-events: auto;
   width: 100%;

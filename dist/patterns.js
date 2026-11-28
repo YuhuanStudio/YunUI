@@ -2072,8 +2072,9 @@ function Banner({
     )
   ] }) });
 }
-function AlertStack({ top = 0, className, children }) {
-  return /* @__PURE__ */ jsx("div", { className: cn("alert-stack", className), style: { top }, children });
+function AlertStack({ top, bottom, className, children }) {
+  const atBottom = bottom != null && top == null;
+  return /* @__PURE__ */ jsx("div", { className: cn("alert-stack", atBottom && "is-bottom", className), style: atBottom ? { bottom } : { top: top ?? 0 }, children });
 }
 function NotificationBell({ count = 0, max = 99, label, icon, onClick, className }) {
   return /* @__PURE__ */ jsxs(

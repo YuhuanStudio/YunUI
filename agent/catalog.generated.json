@@ -19339,16 +19339,23 @@
       "source": "src/patterns/banner.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { AlertStack } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "The overlay that holds floating banners: absolute inside the nearest positioned ancestor, below the top bar\n(`top` is a CSS length, default 0), takes no layout space and passes clicks through around the banners.",
+      "description": "The overlay that holds floating banners: absolute inside the nearest positioned ancestor, takes no layout space and\npasses clicks through around the banners. Pin it to an edge with `top` or `bottom` (a CSS length; default top 0);\na bottom stack grows upward from its edge, so a persistent state does not cover the controls at the top of a page.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
           "route": "/docs/patterns"
         }
       },
-      "signature": "({ top, className, children }: { top?: string | number; className?: string; children?: ReactNode; }): JSX.Element",
-      "props": "{ top?: string | number; className?: string; children?: ReactNode; }",
+      "signature": "({ top, bottom, className, children }: { top?: string | number; bottom?: string | number; className?: string; children?: ReactNode; }): JSX.Element",
+      "props": "{ top?: string | number; bottom?: string | number; className?: string; children?: ReactNode; }",
       "propsFields": [
+        {
+          "name": "bottom",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "",
+          "source": "src/patterns/banner.tsx"
+        },
         {
           "name": "children",
           "required": false,

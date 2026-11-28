@@ -14,6 +14,17 @@ describe("floating alerts", () => {
         expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
         expect(document.querySelector(".alert-stack")).toHaveProperty("style.top", "4rem");
     });
+    it("a bottom stack is pinned to the bottom edge and grows upward", () => {
+        render(
+            <AlertStack bottom="3rem">
+                <Banner floating title="Offline" />
+            </AlertStack>,
+        );
+        const stack = document.querySelector(".alert-stack") as HTMLElement;
+        expect(stack.className).toContain("is-bottom");
+        expect(stack.style.bottom).toBe("3rem");
+        expect(stack.style.top).toBe("");
+    });
     it("a grouped notification row carries its count", () => {
         render(<NotificationItem title="Memory is high" count={3} />);
         expect(screen.getByText("×3")).toBeTruthy();
