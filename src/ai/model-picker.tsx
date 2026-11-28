@@ -296,7 +296,6 @@ export function PickerShell({
         option: o,
         selected: selected.has(o.id),
         blocked: isBlocked(o),
-        multi,
         pinned: isPinned,
         isPinnable: !!onTogglePin,
         pinLabel: L.pin,
@@ -532,7 +531,6 @@ interface PickerRowProps {
     active?: boolean;
     /** Multi: the selection cap is reached and this row is not selected. */
     blocked: boolean;
-    multi: boolean;
     domId?: string;
     pinned: boolean;
     isPinnable: boolean;
@@ -548,7 +546,6 @@ const PickerRow = memo(function PickerRow({
     selected,
     active,
     blocked,
-    multi,
     domId,
     pinned,
     isPinnable,
@@ -605,8 +602,8 @@ const PickerRow = memo(function PickerRow({
                     {option.detail}
                 </div>
                 {option.meta && <div className="flex items-center gap-1 shrink-0">{option.meta}</div>}
-                {/* Multi rows carry it in the flow after the meta; a single row keeps its exact original layout, the mark sits in its top-right corner. */}
-                {selected && <Check size={15} aria-hidden="true" data-yunui="model-picker-check" className={cn("text-foreground", multi ? "shrink-0" : "absolute right-3 top-3")} />}
+                {/* In the flow after the meta, pulled 8px toward it so a tight detail line keeps its width. */}
+                {selected && <Check size={14} aria-hidden="true" data-yunui="model-picker-check" className="-ml-2 shrink-0 text-foreground" />}
             </div>
             {isPinnable && (
                 <button
