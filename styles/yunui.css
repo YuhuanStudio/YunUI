@@ -768,14 +768,6 @@ summary {
   letter-spacing: -0.02em;
 }
 
-/* An entity's own name as a page hero (ModelEntity size="header"): larger than a page title, and density does not shrink it. */
-.heading-entity {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
 .heading-md {
   font-size: 1.125rem;
   font-weight: 600;
