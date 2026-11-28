@@ -2,7 +2,7 @@ import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
-export { P as ProviderAvatar, c as ProviderIcon, d as ProviderNames, e as getDeveloperIconPath, f as getIconPath, h as getModelDeveloperId, i as getProviderIconOptions, j as getProviderName, n as normalizeProviderId } from './provider-icons-DQlaBJjD.js';
+export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
 

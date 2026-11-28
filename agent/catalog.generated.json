@@ -14976,23 +14976,6 @@
     },
     {
       "entry": "./ai",
-      "name": "getModelDeveloperId",
-      "kind": "function",
-      "typeOnly": false,
-      "source": "src/ai/provider-icons.tsx",
-      "declarationFile": "dist/ai.d.ts",
-      "import": "import { getModelDeveloperId } from \"@yuhuanowo/yunui/ai\";",
-      "description": "Resolve a model family to the developer id understood by ModelIcon.\nAccepts any provider-qualified ids, display names, or owner fields so host\napps do not need to maintain parallel model-family regex tables.",
-      "docs": {
-        "overview": {
-          "path": "site/content/docs/index.mdx",
-          "route": "/docs"
-        }
-      },
-      "signature": "(...identifiers: Array<string | null | undefined>): string"
-    },
-    {
-      "entry": "./ai",
       "name": "getProviderIconOptions",
       "kind": "function",
       "typeOnly": false,
@@ -15007,23 +14990,6 @@
         }
       },
       "signature": "(): { value: string; label: string; }[]"
-    },
-    {
-      "entry": "./ai",
-      "name": "getProviderName",
-      "kind": "function",
-      "typeOnly": false,
-      "source": "src/ai/provider-icons.tsx",
-      "declarationFile": "dist/ai.d.ts",
-      "import": "import { getProviderName } from \"@yuhuanowo/yunui/ai\";",
-      "description": "",
-      "docs": {
-        "overview": {
-          "path": "site/content/docs/index.mdx",
-          "route": "/docs"
-        }
-      },
-      "signature": "(providerId: string | null | undefined): string"
     },
     {
       "entry": "./ai",

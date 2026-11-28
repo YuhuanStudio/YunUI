@@ -4,7 +4,7 @@ import { TextShimmer } from './chunk-QW4W6VU5.js';
 export { LanguageSwitcher } from './chunk-M2UZHKJT.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { ProviderIcon } from './chunk-BRPTRY75.js';
-export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, normalizeProviderId } from './chunk-BRPTRY75.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-BRPTRY75.js';
 import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-LWVFV4E4.js';
 import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';

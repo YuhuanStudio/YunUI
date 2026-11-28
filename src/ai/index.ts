@@ -84,10 +84,8 @@ export { buttonVariants, type ButtonProps } from "./fumadocs-button";
 export {
   ProviderIcon,
   ProviderAvatar,
-  getProviderName,
   getIconPath,
   getDeveloperIconPath,
-  getModelDeveloperId,
   getProviderIconOptions,
   normalizeProviderId,
   ProviderNames,

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { M as ModelAvatar, a as ModelIcon, g as getDeveloperIdFromBaseModel, b as getModelIconPath } from './provider-icons-DQlaBJjD.js';
+export { M as ModelAvatar, a as ModelIcon, g as getDeveloperIdFromBaseModel, b as getModelDeveloperId, c as getModelIconPath, d as getProviderName } from './provider-icons-bgBTnami.js';
 
 /** Click-to-copy mono ID badge (faithful port of Yunxin's IDBadge).
  *  Defaults to subtitle scale (`sm`: 11px, muted, tighter); pass `size="default"`

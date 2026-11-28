@@ -85,4 +85,4 @@ declare function ModelAvatar({ iconUrl, developer, provider, size, className, }:
     className?: string;
 }): React.JSX.Element;
 
-export { ModelAvatar as M, ProviderAvatar as P, ModelIcon as a, getModelIconPath as b, ProviderIcon as c, ProviderNames as d, getDeveloperIconPath as e, getIconPath as f, getDeveloperIdFromBaseModel as g, getModelDeveloperId as h, getProviderIconOptions as i, getProviderName as j, normalizeProviderId as n };
+export { ModelAvatar as M, ProviderAvatar as P, ModelIcon as a, getModelDeveloperId as b, getModelIconPath as c, getProviderName as d, ProviderIcon as e, ProviderNames as f, getDeveloperIdFromBaseModel as g, getDeveloperIconPath as h, getIconPath as i, getProviderIconOptions as j, normalizeProviderId as n };
