@@ -131,7 +131,8 @@ import {
   buttonVariants,
 } from "yunui/ai";
 import { ModelSelect, type ModelSelectOption } from "yunui/pickers";
-import { ModelIcon, ModelAvatar, IDBadge, ModelCard, CapabilityIcon, getProviderName } from "yunui/model";
+import { ModelIcon, ModelAvatar, IDBadge, CapabilityIcon, getProviderName } from "yunui/model";
+import { ModelCard } from "yunui/model-card";
 import {
   CodeBlock,
   CodeDemo,

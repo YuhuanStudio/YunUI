@@ -13,6 +13,8 @@ export default defineConfig({
     pickers: "src/ai/pickers.ts",
     // Model name + id + icon blocks: tiny, shown on nearly every page of a model-aware host.
     model: "src/ai/model.ts",
+    // The model card: a models page loads it, a page that only shows model names does not.
+    "model-card": "src/ai/model-card-entry.ts",
     content: "src/content/index.ts",
     code: "src/content/code.ts",
     chat: "src/chat/index.ts",

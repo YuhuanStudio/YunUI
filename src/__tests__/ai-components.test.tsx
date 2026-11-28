@@ -14,7 +14,8 @@ import {
   type FooterSocial,
 } from "../ai";
 import { ModelSelect } from "../ai/pickers";
-import { IDBadge, ModelCard } from "../ai/model";
+import { IDBadge } from "../ai/model";
+import { ModelCard } from "../ai/model-card";
 
 // All AI components read framework deps (Link/Image/useT) from the adapter
 // context. The defaults (plain <a>, plain <img>, identity translator) are
