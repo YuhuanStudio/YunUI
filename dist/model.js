@@ -1,7 +1,7 @@
 "use client";
 import { capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { llmCapabilityConfig, imageCapabilityConfig, audioCapabilityConfig, videoCapabilityConfig, musicCapabilityConfig, threedCapabilityConfig, realtimeCapabilityConfig } from './chunk-BRPTRY75.js';
-export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelIconPath } from './chunk-BRPTRY75.js';
+export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-BRPTRY75.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
