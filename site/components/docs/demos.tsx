@@ -824,7 +824,6 @@ export function ModelSelectDemo() {
   return (
     <div className="w-full max-w-md">
       <ModelSelect
-        className="w-full"
         options={options}
         value={value}
         onChange={setValue}
@@ -858,7 +857,7 @@ export function ModelMultiSelectDemo() {
   }));
   return (
     <div className="w-full max-w-md">
-      <ModelMultiSelect className="w-full" options={options} value={value} onChange={setValue} />
+      <ModelMultiSelect options={options} value={value} onChange={setValue} />
     </div>
   );
 }
@@ -875,7 +874,7 @@ export function ModelMultiSelectMaxDemo() {
   }));
   return (
     <div className="w-full max-w-md">
-      <ModelMultiSelect className="w-full" options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
+      <ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
     </div>
   );
 }
