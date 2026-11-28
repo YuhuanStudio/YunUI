@@ -6971,6 +6971,22 @@
       "description": ""
     }
   ],
+  "EmptyValue": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The short reason shown in place of the number (\"No cold prefill yet\"). Never a bare dash."
+    },
+    {
+      "name": "why",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string."
+    }
+  ],
   "FileDropzone": [
     {
       "name": "accept",

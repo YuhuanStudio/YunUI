@@ -73,6 +73,28 @@ Pass a `provider` id (e.g. `openai`, `anthropic`, `google`, `deepseek`, `mistral
   </div>
 </ComponentPreview>
 
+## Model icon helpers
+
+Resolve an icon file without rendering, for hosts that draw their own tile. Both are exported from `@yuhuanowo/yunui/ai`.
+
+```tsx
+import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/ai";
+```
+
+- `getModelIconPath(developer, ...ids)` returns the icon file for a model from its developer name and/or ids: model-family art first, then the developer's brand tile (for example Cloudflare, Liquid AI, BAAI), and `null` when the library has no art, so the host can draw its own neutral tile. Developer patterns cover, among others, Z-Image / Tongyi (Qwen tile) and Lance / Depth Anything (ByteDance).
+- `getDeveloperIdFromBaseModel(baseModel)` reads the `base_model` of a Hugging Face model card (a string or an array, such as `"Tongyi-MAI/Z-Image-Turbo"`) and returns the developer id, or an empty string when the owners are not recognised. Re-hosters such as `mlx-community` and `unsloth` never count as the developer.
+
+<ComponentPreview
+  title="Model icon helpers"
+  code={`getModelIconPath("Tongyi-MAI", "Z-Image-Turbo"); // Qwen tile
+getModelIconPath("liquidai", "LFM2-1.2B");       // brand tile
+getModelIconPath("acme", "unknown-model");        // null
+getDeveloperIdFromBaseModel("mlx-community/Qwen3-4B"); // ""
+getDeveloperIdFromBaseModel(["Tongyi-MAI/Z-Image-Turbo"]);`}
+>
+  <ModelIconHelpersDemo />
+</ComponentPreview>
+
 ## ProviderIcon props
 
 <PropsTable name="ProviderIcon" />

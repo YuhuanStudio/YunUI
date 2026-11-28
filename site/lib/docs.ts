@@ -499,6 +499,16 @@ export const docs: DocEntry[] = [
     "badge pill status label tag variant success warning error info",
   ),
   comp(
+    "empty-value",
+    { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
+    {
+      en: "A muted value that states why it is empty instead of showing a bare dash.",
+      "zh-CN": "以弱化样式说明为何为空的值，取代单纯的破折号。",
+      "zh-TW": "以弱化樣式說明為何為空的值，取代單純的破折號。",
+    },
+    "empty value placeholder dash no data not measured stat readout why",
+  ),
+  comp(
     "avatar",
     { en: "Avatar", "zh-CN": "头像", "zh-TW": "頭像" },
     {
@@ -1567,7 +1577,7 @@ export const docs: DocEntry[] = [
       "zh-CN": "按 id 解析的 AI 提供商与模型图标——ProviderIcon、ModelIcon、头像与类型图标。",
       "zh-TW": "按 id 解析的 AI 提供商與模型圖示——ProviderIcon、ModelIcon、頭像與類型圖示。",
     },
-    "provider icon model icon avatar logo openai anthropic google",
+    "provider icon model icon avatar logo openai anthropic google getModelIconPath getDeveloperIdFromBaseModel base_model developer",
   ),
   aiDoc(
     "capability-selector",
@@ -1941,6 +1951,7 @@ export const groups: DocGroup[] = [
     pages: [
       "components/card",
       "components/badge",
+      "components/empty-value",
       "components/avatar",
       "components/table",
       "components/animated-number",

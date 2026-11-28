@@ -1,0 +1,28 @@
+import { EmptyValue } from "yunui";
+
+A value that has nothing to show yet, and says why. Use it in a stat, table cell or readout instead of a bare dash: `label` is the reason in a few words, `why` the full sentence (tooltip and accessible description). It is muted and normal weight, so it never reads as data.
+
+## Import
+
+```tsx
+import { EmptyValue } from "@yuhuanowo/yunui";
+```
+
+## Usage
+
+<ComponentPreview
+  title="Empty values"
+  code={`<EmptyValue label="No cold prefill yet" />
+<EmptyValue label="Not measured" why="Run a benchmark to measure decode speed on this model." />`}
+>
+  <div className="flex flex-col gap-2">
+    <EmptyValue label="No cold prefill yet" />
+    <EmptyValue label="Not measured" why="Run a benchmark to measure decode speed on this model." />
+  </div>
+</ComponentPreview>
+
+`why` defaults to `label` when `label` is a string. All other `<span>` props are forwarded.
+
+## Props
+
+<PropsTable name="EmptyValue" />

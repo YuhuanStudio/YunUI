@@ -3274,6 +3274,78 @@
     },
     {
       "entry": ".",
+      "name": "EmptyValue",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/empty-value.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { EmptyValue } from \"@yuhuanowo/yunui\";",
+      "description": "A value that has nothing to show yet, and says why. Use it in a stat, table cell or readout instead of \"-\":\n`label` is the reason in a few words, `why` the full sentence (tooltip + accessible description). Muted,\nnormal weight, so it never reads as data.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/empty-value.mdx",
+          "route": "/docs/components/empty-value"
+        }
+      },
+      "signature": "({ label, why, className, ...rest }: EmptyValueProps): JSX.Element",
+      "props": "EmptyValueProps",
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The short reason shown in place of the number (\"No cold prefill yet\"). Never a bare dash.",
+          "source": "src/primitives/empty-value.tsx"
+        },
+        {
+          "name": "why",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string.",
+          "source": "src/primitives/empty-value.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "EmptyValueProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/empty-value.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { EmptyValueProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The short reason shown in place of the number (\"No cold prefill yet\"). Never a bare dash.",
+          "source": "src/primitives/empty-value.tsx"
+        },
+        {
+          "name": "why",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string.",
+          "source": "src/primitives/empty-value.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "FileDropzone",
       "kind": "component",
       "typeOnly": false,
@@ -16371,6 +16443,23 @@
     },
     {
       "entry": "./ai",
+      "name": "getDeveloperIdFromBaseModel",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/ai/provider-icons.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { getDeveloperIdFromBaseModel } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The developer a model card names: pass the `base_model` value(s) of a Hugging Face model card\n(`\"Tongyi-MAI/Z-Image-Turbo\"`, `[\"yl4579/StyleTTS2-LJSpeech\"]`) and get the developer id that\n{@link getModelDeveloperId} understands, or \"\" when the owners are not recognised. Re-hosters\n(mlx-community, unsloth ...) never count as the developer.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "(baseModel: string | readonly string[] | null | undefined): string"
+    },
+    {
+      "entry": "./ai",
       "name": "getIconPath",
       "kind": "function",
       "typeOnly": false,
@@ -16402,6 +16491,23 @@
         }
       },
       "signature": "(...identifiers: Array<string | null | undefined>): string"
+    },
+    {
+      "entry": "./ai",
+      "name": "getModelIconPath",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/ai/provider-icons.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { getModelIconPath } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The icon file for a model, from its developer name and/or ids, wherever the library has one: the model-family\nicons first (/icons/models/), then the brand tile of the developer (/icons/providers/, e.g. Cloudflare, Liquid AI,\nBAAI). Returns null when the library has no art for that developer; the host then draws its own neutral tile.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "(developer: string | null | undefined, ...ids: Array<string | null | undefined>): string | null"
     },
     {
       "entry": "./ai",
