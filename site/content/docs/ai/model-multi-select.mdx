@@ -1,6 +1,6 @@
 import { ModelMultiSelect } from "yunui/pickers";
 
-A search-first picker for choosing several models at once, with the same portaled panel as `ModelSelect`. It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
+A picker for choosing several models at once, with the same panel as `ModelSelect` (it opens below the trigger). It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
 
 ## Import
 
@@ -27,7 +27,7 @@ function Example() {
     groupLabel: m.providerLabel,
     searchText: m.id,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
-    detail: m.id,
+    detail: <div className="mt-0.5 font-mono text-[11px] text-(--text-secondary)">{m.id}</div>,
   }));
   return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
 }`}

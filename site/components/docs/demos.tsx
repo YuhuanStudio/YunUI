@@ -809,8 +809,15 @@ export function ModelSelectDemo() {
         {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-amber-500 shrink-0" /></span>}
       </>
     ),
-    detail: m.id,
-    meta: <span title="Context window">{m.context}</span>,
+    detail: (
+      <div className="text-xs text-(--text-secondary) flex flex-wrap items-center gap-1.5">
+        <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">{m.id}</span>
+        {(m.aliases ?? []).map((a) => (
+          <span key={a} className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-[11px] text-(--text-secondary)">{a}</span>
+        ))}
+        <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium" title="Context window">{m.context}</span>
+      </div>
+    ),
   }));
   const has = (id: string, cap: ModelSelectDemoCap) =>
     MODEL_SELECT_DEMO_MODELS.find((m) => m.id === id)?.caps.includes(cap) ?? false;
@@ -846,8 +853,8 @@ export function ModelMultiSelectDemo() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.includes("vision") ? <CapabilityIcon capability="vision" /> : null,
-    detail: m.id,
-    meta: <span>{m.context}</span>,
+    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
+    meta: <span className="text-xs text-(--text-secondary)">{m.context}</span>,
   }));
   return (
     <div className="w-full max-w-md">
@@ -864,7 +871,7 @@ export function ModelMultiSelectMaxDemo() {
     group: m.provider,
     groupLabel: m.providerLabel,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
-    detail: m.id,
+    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
   }));
   return (
     <div className="w-full max-w-md">

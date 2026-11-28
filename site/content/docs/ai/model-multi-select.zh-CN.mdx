@@ -1,6 +1,6 @@
 import { ModelMultiSelect } from "yunui/pickers";
 
-搜索优先、一次选择多个模型的选择器，面板与 `ModelSelect` 相同（portal、避开边界）。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）与全部清除按钮显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
+一次选择多个模型的选择器，面板与 `ModelSelect` 相同（在触发器下方展开）。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）与全部清除按钮显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
 
 ## 导入
 
@@ -27,7 +27,7 @@ function Example() {
     groupLabel: m.providerLabel,
     searchText: m.id,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
-    detail: m.id,
+    detail: <div className="mt-0.5 font-mono text-[11px] text-(--text-secondary)">{m.id}</div>,
   }));
   return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
 }`}

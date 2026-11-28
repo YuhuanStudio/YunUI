@@ -59,8 +59,6 @@ export interface NotificationItemProps {
     body?: ReactNode;
     /** Host-formatted relative time (e.g. "2h"). */
     time?: ReactNode;
-    /** How many times this happened (a grouped row): shown as a ×N chip when above 1. */
-    count?: number;
     /** Unread rows read bolder; read rows are muted. */
     unread?: boolean;
     /** Optional target — when set the row is an adapter `<Link>`. */
@@ -80,7 +78,6 @@ export function NotificationItem({
     title,
     body,
     time,
-    count,
     unread,
     href,
     onSelect,
@@ -99,14 +96,11 @@ export function NotificationItem({
             <div className="flex-1 min-w-0">
                 <p className={cn("text-sm leading-snug truncate", unread ? "font-medium" : "text-muted-foreground")}>
                     {title}
-                    {count != null && count > 1 && (
-                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">×{count}</span>
-                    )}
                 </p>
                 {/* No alpha on the muted ink: `text-muted-foreground` is already the
                     faintest step in the ramp, and fading it further put small text
                     under 2.5:1 — measured 2.42:1 on a 12px line. */}
-                {body && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{body}</p>}
+                {body && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{body}</p>}
             </div>
             {time != null && <span className="shrink-0 self-center text-[10px] text-muted-foreground">{time}</span>}
         </>
