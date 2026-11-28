@@ -1,0 +1,57 @@
+import { ModelMultiSelect } from "yunui/ai";
+
+可搜索、可分组、一次选择多个模型的选择器。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
+
+## 导入
+
+```tsx
+import { ModelMultiSelect } from "@yuhuanowo/yunui/ai";
+```
+
+## 基本用法
+
+用 state 保存 id 列表。每一行带复选框；分组有“全选”按钮（设置 `max` 时隐藏）。页脚显示数量与清除按钮。
+
+<ComponentPreview
+  title="基本用法"
+  code={`import { useState } from "react";
+import { ModelMultiSelect, ModelIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+
+function Example() {
+  const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);
+  const options: ModelSelectOption[] = models.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    searchText: m.id,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
+    detail: <span className="font-mono text-[11px]">{m.id}</span>,
+  }));
+  return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
+}`}
+>
+  <ModelMultiSelectDemo />
+</ComponentPreview>
+
+## 数量上限
+
+设置 `max` 限制可选数量。达到上限后，未选行被禁用，页脚显示 `labels.maxReached`；已选项仍可移除。
+
+<ComponentPreview
+  title="数量上限"
+  code={`<ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />`}
+>
+  <ModelMultiSelectMaxDemo />
+</ComponentPreview>
+
+## 键盘
+
+- 上 / 下方向键移动高亮（跳过禁用行）；Enter 切换高亮行，搜索时无高亮则切换第一个结果。
+- 搜索框为空时，空格键切换高亮行；开始输入后空格就是普通空格。
+- 搜索框为空时按 Backspace 移除最后一个标签。Escape 关闭面板并把焦点还给触发器。
+- 所有文案来自 `labels`；`selectedCount`、`removeChip`、`moreCount` 是函数，单复数与语序由你决定。
+
+## 属性
+
+<PropsTable name="ModelMultiSelect" />

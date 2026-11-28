@@ -77,6 +77,13 @@
       "description": "Keeps the row layout stable while disabling decorative motion."
     },
     {
+      "name": "elapsed",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Host-formatted elapsed time (\"14s\"). Shown in tabular numerals after the label; the\ncomponent never runs its own clock, so it can only show a value the engine reported."
+    },
+    {
       "name": "label",
       "type": "string",
       "required": true,
@@ -469,6 +476,15 @@
       "description": ""
     }
   ],
+  "HScrollRow": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "IDBadge": [
     {
       "name": "size",
@@ -650,6 +666,85 @@
       "description": "Optional tier chip (e.g. \"pro\"); a `\"free\"` tier is hidden."
     }
   ],
+  "ModelEntity": [
+    {
+      "name": "as",
+      "type": "\"div\" | \"h1\" | \"h2\" | \"h3\"",
+      "required": false,
+      "defaultValue": "div",
+      "description": "Element used for the name. Use \"h1\" for a page header."
+    },
+    {
+      "name": "badges",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Capability glyphs / Badges shown inline after the name."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "eyebrow",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Family / developer line above the name. Header size only."
+    },
+    {
+      "name": "fallbackIcon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Caller-supplied icon (ModelIcon / ModelAvatar). When absent a neutral tile is rendered."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Machine id, rendered as a click-to-copy mono IDBadge under the name."
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Right-aligned content (context length, price, actions)."
+    },
+    {
+      "name": "name",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Display name (the title)."
+    },
+    {
+      "name": "size",
+      "type": "\"row\" | \"card\" | \"header\"",
+      "required": false,
+      "defaultValue": "row",
+      "description": "row: 28px icon, text-sm name. card: 40px icon. header: 52px icon, large name."
+    },
+    {
+      "name": "truncate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Truncate the name and id to one line. Defaults to true for row/card, false for header."
+    }
+  ],
   "ProviderIconImg": [
     {
       "name": "provider",
@@ -752,6 +847,99 @@
       "required": false,
       "defaultValue": null,
       "description": "Row-select control (a checkbox). Sits at the left of the top control bar."
+    }
+  ],
+  "ModelMultiSelect": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filters",
+      "type": "ModelSelectFilter[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Capability filter chips."
+    },
+    {
+      "name": "labels",
+      "type": "ModelMultiSelectLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden."
+    },
+    {
+      "name": "maxChips",
+      "type": "number",
+      "required": false,
+      "defaultValue": "3",
+      "description": "Chips shown in the trigger before the rest collapse into \"+N\". Defaults to 3."
+    },
+    {
+      "name": "onChange",
+      "type": "(ids: string[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onTogglePin",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "ModelSelectOption[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pinned",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column."
+    },
+    {
+      "name": "renderFooter",
+      "type": "((count: number) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional footer content above the count bar; receives the current (filtered) result count."
+    },
+    {
+      "name": "renderHeader",
+      "type": "(() => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rendered at the very top of the open panel, always visible."
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Selected option ids, in selection order."
     }
   ],
   "ModelSelect": [
@@ -1211,6 +1399,13 @@
       "description": ""
     },
     {
+      "name": "doneLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Title once thinking has finished, e.g. \"Thought for 4s\". The host computes it from\nits own timestamps; when it is set the live title settles into it with one crossfade."
+    },
+    {
       "name": "isStreaming",
       "type": "boolean",
       "required": false,
@@ -1265,6 +1460,199 @@
       "required": false,
       "defaultValue": "[]",
       "description": "Host-supplied detail rows (Steps / Search / Coding / Reasoning)."
+    }
+  ],
+  "ToolCall": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Host-formatted duration (\"1.2s\"). Never invented by the component."
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Stagger index inside an opening group."
+    },
+    {
+      "name": "input",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The arguments, verbatim."
+    },
+    {
+      "name": "labels",
+      "type": "ToolCallLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "mark",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The tool's mark: an icon or logo, 16px."
+    },
+    {
+      "name": "maxLines",
+      "type": "number",
+      "required": false,
+      "defaultValue": "8",
+      "description": "Lines shown before \"Show more\"."
+    },
+    {
+      "name": "onApprove",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDeny",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "output",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The result, verbatim."
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why a call failed or was denied; shown under the title."
+    },
+    {
+      "name": "status",
+      "type": "\"running\" | \"success\" | \"error\" | \"approval\" | \"denied\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Quiet meta beside the status (\"4 results\")."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The call in plain words (\"Searched issues in repo\"). Shimmers while running."
+    }
+  ],
+  "ToolCallGroup": [
+    {
+      "name": "autoCollapse",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Fold 450ms after every call has finished, unless the person opened or closed anything."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "`ToolCall` elements of one assistant turn."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Host-formatted total duration."
+    },
+    {
+      "name": "labels",
+      "type": "ToolCallGroupLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "marks",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Overlapping marks of the tools used, shown in the header."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "ChatAttachment": [
@@ -1432,6 +1820,13 @@
       "description": ""
     },
     {
+      "name": "progress",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it."
+    },
+    {
       "name": "selectedModelId",
       "type": "string",
       "required": false,
@@ -1583,6 +1978,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Shown centered when there are no messages."
+    },
+    {
+      "name": "jumpToLatestLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Jump to latest",
+      "description": "Label of the pill that returns to the newest message."
     },
     {
       "name": "stickThreshold",
@@ -1752,6 +2154,13 @@
   ],
   "GenerationStats": [
     {
+      "name": "cachedTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Prompt tokens served from the prefix cache."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -1760,10 +2169,10 @@
     },
     {
       "name": "labels",
-      "type": "{ tokens?: string; speed?: string; latency?: string | undefined; } | undefined",
+      "type": "{ tokens?: string; speed?: string; latency?: string | undefined; ttft?: string | undefined; cached?: string | undefined; prompt?: string | undefined; } | undefined",
       "required": false,
       "defaultValue": null,
-      "description": "Localized unit labels — components carry no copy of their own."
+      "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt."
     },
     {
       "name": "latencyMs",
@@ -1771,6 +2180,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Total generation latency in milliseconds."
+    },
+    {
+      "name": "promptTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip."
     },
     {
       "name": "tokens",
@@ -1785,6 +2201,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Throughput in tokens/second. If omitted but `tokens` + `latencyMs` are\ngiven, it's derived as `tokens / (latencyMs / 1000)`."
+    },
+    {
+      "name": "ttftMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Time to first token, in milliseconds. Shown as its own chip when set."
     }
   ],
   "CalloutBlock": [
@@ -2016,6 +2439,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Intercept a rendered Markdown link. Return a node to replace the default\nlink, or `undefined` to retain YunUI's normal internal/external link UI.\nUseful for typed inline citations encoded as fragment links."
+    },
+    {
+      "name": "streaming",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The answer is still arriving: text that is new since the last render fades in\n(opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.\nText already on screen, and the first render, never animate."
     },
     {
       "name": "urlTransform",
@@ -3516,6 +3946,71 @@
       "description": "Controlled view mode. Omit for uncontrolled (defaults to grid)."
     }
   ],
+  "MediaInspector": [
+    {
+      "name": "activeId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "boxes",
+      "type": "readonly MediaBox[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One line under the image: size, format, timing."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ preview: ReactNode; result: ReactNode; noBoxes?: ReactNode; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onActiveChange",
+      "type": "((id: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "result",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The extracted result (text, table, JSON). Scrolls inside when long."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "MediaPageHeader": [
     {
       "name": "description",
@@ -4411,6 +4906,20 @@
       "description": ""
     },
     {
+      "name": "divider",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Draw the hairline under the row (the last row never has one). Pass `false` where the host\nkeeps cards free of rules and separates rows by spacing alone."
+    },
+    {
+      "name": "stack",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone."
+    },
+    {
       "name": "title",
       "type": "ReactNode",
       "required": true,
@@ -4532,6 +5041,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Bottom-pinned slot (balance card, user card, etc.)."
+    },
+    {
+      "name": "footerItems",
+      "type": "SidebarNavItem[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`."
     },
     {
       "name": "header",
@@ -4721,7 +5237,7 @@
     },
     {
       "name": "trend",
-      "type": "{ value: number; positive: boolean; }",
+      "type": "{ value: number; positive: boolean; direction?: \"up\" | \"down\"; neutral?: boolean; label?: string | undefined; } | undefined",
       "required": false,
       "defaultValue": null,
       "description": "Optional trend indicator: percent `value` plus whether it's `positive` (up/green) or down/red."
@@ -4741,6 +5257,207 @@
       "description": "Value-first layout: big number on top, label beneath (analytics / admin stats style)."
     }
   ],
+  "StatusIsland": [
+    {
+      "name": "anchorRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": "The trigger the card grows from. Focus returns to it on close; a press on it is not \"outside\"."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the card."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Esc, an outside press, a swipe down, or a nav row asked to close."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "required": false,
+      "defaultValue": "360",
+      "description": "Card width on wider screens, in px. Default 360."
+    }
+  ],
+  "StatusIslandHeader": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One action at the right edge."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "indicator",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leading status dot (already toned by the host)."
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Second line: version · uptime."
+    },
+    {
+      "name": "tag",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Plain-text tag beside the title (\"VLM\")."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "StatusIslandCard": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data-testid",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "note",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Right-aligned note on the title line (source and age)."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Small section title above the content."
+    }
+  ],
+  "StatusIslandMetric": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tooltip, e.g. the reason a reading is unknown."
+    },
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unit right after the number, smaller and muted, on the same baseline."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The reading; pass an em dash (with `title`) when unknown."
+    }
+  ],
+  "StatusIslandNavGroup": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "StatusIslandNavRow": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Muted detail beside the label (\"2 running\")."
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onClick",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "StatusPill": [
     {
       "name": "className",
@@ -4755,6 +5472,13 @@
       "required": false,
       "defaultValue": "true",
       "description": "Leading status dot in the tone colour. Default true."
+    },
+    {
+      "name": "flat",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Flat reading: no capsule border or fill, the value in the body face with tabular digits\n(mono stays for ids and code). A dot plus plain muted text, for a bottom status band."
     },
     {
       "name": "help",
@@ -4790,6 +5514,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Optional measured value, set in the monospaced face with tabular digits."
+    },
+    {
+      "name": "valueMinCh",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill."
     }
   ],
   "StatusPillBar": [
@@ -4813,6 +5544,187 @@
       "required": false,
       "defaultValue": "false",
       "description": "Announce changes politely (role=\"status\"). Leave off for fast-changing readings."
+    }
+  ],
+  "StreamHealth": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The action (a test button), at the right of the header."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "note",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One sentence under the rows: what the test did, or why it could not run."
+    },
+    {
+      "name": "rows",
+      "type": "readonly StreamHealthRow[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "state",
+      "type": "\"idle\" | \"connecting\" | \"open\" | \"closed\" | \"error\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "stateLabel",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The state in words, from the host's dictionary."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TokenConfidence": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "TokenConfidenceLabels",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": "4000",
+      "description": "Cap on rendered tokens; the rest are summarised only. Default 4000."
+    },
+    {
+      "name": "tokens",
+      "type": "readonly TokenProb[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TraceTimeline": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultView",
+      "type": "\"timeline\" | \"table\"",
+      "required": false,
+      "defaultValue": "timeline",
+      "description": ""
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Axis length. Defaults to the latest span end / marker position."
+    },
+    {
+      "name": "expanded",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled set of expanded span ids; pair with `onExpandedChange`."
+    },
+    {
+      "name": "formatTime",
+      "type": "((t: number) => string)",
+      "required": false,
+      "defaultValue": "(t: number) => `${Math.round(t * 10) / 10} ms`",
+      "description": "Format a time value for the axis, tooltips and table (default `\"12 ms\"`)."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the whole timeline, e.g. \"Request 8f2c timeline\"."
+    },
+    {
+      "name": "labels",
+      "type": "TraceTimelineLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "markers",
+      "type": "TraceMarker[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": ""
+    },
+    {
+      "name": "onExpandedChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onViewChange",
+      "type": "((view: \"timeline\" | \"table\") => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "spans",
+      "type": "TraceSpan[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tracks",
+      "type": "TraceTrack[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "view",
+      "type": "\"timeline\" | \"table\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback."
     }
   ],
   "WorkspaceLayout": [
@@ -4917,6 +5829,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override."
+    },
+    {
+      "name": "settleMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": "5000",
+      "description": "Minimum time, in ms, between two value changes for the spring to run on the\nsecond one. A value that updates faster than this (a polled metric) jumps\nstraight to its new value instead of springing, so digits never keep\nmoving. The first run on mount always springs. Default 5000; pass 0 to\nalways spring."
     },
     {
       "name": "suffix",
@@ -5116,6 +6035,64 @@
       "required": false,
       "defaultValue": null,
       "description": "Called with the next checked state when toggled (indeterminate → checked).\nOptional — omit for a read-only/display checkbox (it won't toggle)."
+    }
+  ],
+  "ColumnChart": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "defaultValue": "var(--chart-1)",
+      "description": "CSS color of the columns (default slot 1)."
+    },
+    {
+      "name": "data",
+      "type": "readonly ColumnDatum[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "formatValue",
+      "type": "((v: number) => string)",
+      "required": false,
+      "defaultValue": "(v) => compact(v)",
+      "description": "Tooltip and max-label value format."
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "150",
+      "description": ""
+    },
+    {
+      "name": "markers",
+      "type": "readonly ColumnMarker[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tooltip caption after the value (for example \"requests\")."
     }
   ],
   "Combobox": [
@@ -5708,6 +6685,13 @@
       "description": ""
     },
     {
+      "name": "monochrome",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per\ndatum. Explicit `color` values still win. Use when slice identity is carried by the legend."
+    },
+    {
       "name": "onSelect",
       "type": "((datum: ChartDatum) => void)",
       "required": false,
@@ -5973,7 +6957,7 @@
     },
     {
       "name": "variant",
-      "type": "\"accent\" | \"error\" | \"success\" | \"warning\" | \"info\"",
+      "type": "\"accent\" | \"error\" | \"success\" | \"warning\" | \"info\" | \"neutral\"",
       "required": false,
       "defaultValue": "default",
       "description": ""
@@ -6005,7 +6989,7 @@
     },
     {
       "name": "status",
-      "type": "\"online\" | \"offline\" | \"busy\" | \"away\" | \"neutral\"",
+      "type": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\"",
       "required": false,
       "defaultValue": "neutral",
       "description": ""
@@ -6260,6 +7244,20 @@
       "description": "Accessible name for the close button. The library ships no copy of its\nown; the English default only keeps it usable untranslated."
     },
     {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional secondary line under the title (12px, muted)."
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Sticky footer actions, pinned under the scrolling body."
+    },
+    {
       "name": "mobileOnly",
       "type": "boolean",
       "required": false,
@@ -6476,6 +7474,13 @@
   ],
   "Progress": [
     {
+      "name": "indeterminate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Unknown duration: animated sliding bar, no percentage announced."
+    },
+    {
       "name": "label",
       "type": "string",
       "required": false,
@@ -6483,3816 +7488,13 @@
       "description": "Accessible name, e.g. \"Upload progress\". Radix gives the root\n`role=\"progressbar\"`, and a progressbar with no name is announced as\nan unlabelled one — the percentage without any idea what it measures."
     }
   ],
-  "MotionDiv": [
+  "TabsList": [
     {
-      "name": "about",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "accessKey",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-activedescendant",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-atomic",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-autocomplete",
-      "type": "\"list\" | \"none\" | \"inline\" | \"both\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-braillelabel",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-brailleroledescription",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-busy",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-checked",
-      "type": "boolean | \"true\" | \"false\" | \"mixed\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colcount",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colindex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colindextext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colspan",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-controls",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-current",
-      "type": "boolean | \"time\" | \"step\" | \"true\" | \"false\" | \"page\" | \"location\" | \"date\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-describedby",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-description",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-details",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-disabled",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-dropeffect",
-      "type": "\"link\" | \"none\" | \"copy\" | \"execute\" | \"move\" | \"popup\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-errormessage",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-expanded",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-flowto",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-grabbed",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-haspopup",
-      "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-hidden",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-invalid",
-      "type": "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-keyshortcuts",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-label",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-labelledby",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-level",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-live",
-      "type": "\"off\" | \"assertive\" | \"polite\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-modal",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-multiline",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-multiselectable",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-orientation",
-      "type": "\"horizontal\" | \"vertical\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-owns",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-placeholder",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-posinset",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-pressed",
-      "type": "boolean | \"true\" | \"false\" | \"mixed\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-readonly",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-relevant",
-      "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additions\" | \"text removals\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-required",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-roledescription",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowcount",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowindex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowindextext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowspan",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-selected",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-setsize",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-sort",
-      "type": "\"none\" | \"ascending\" | \"descending\" | \"other\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuemax",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuemin",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuenow",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuetext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoCapitalize",
-      "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoCorrect",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoFocus",
+      "name": "indicator",
       "type": "boolean",
       "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoSave",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "content",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "contentEditable",
-      "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "contextMenu",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "dangerouslySetInnerHTML",
-      "type": "{ __html: string | TrustedHTML; }",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "datatype",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultChecked",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultValue",
-      "type": "string | number | readonly string[]",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "dir",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "draggable",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "enterKeyHint",
-      "type": "\"search\" | \"enter\" | \"done\" | \"go\" | \"next\" | \"previous\" | \"send\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "exportparts",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "hidden",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inert",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inlist",
-      "type": "any",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inputMode",
-      "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "is",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemID",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemProp",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemRef",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemScope",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemType",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "lang",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "nonce",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAbort",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAbortCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationEnd",
-      "type": "AnimationEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationEndCapture",
-      "type": "AnimationEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationIteration",
-      "type": "AnimationEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationIterationCapture",
-      "type": "AnimationEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationStartCapture",
-      "type": "AnimationEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAuxClick",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAuxClickCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeInput",
-      "type": "InputEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeInputCapture",
-      "type": "InputEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeToggle",
-      "type": "ToggleEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBlur",
-      "type": "FocusEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBlurCapture",
-      "type": "FocusEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlay",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayThrough",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayThroughCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onChange",
-      "type": "ChangeEventHandler<HTMLDivElement, Element>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onChangeCapture",
-      "type": "ChangeEventHandler<HTMLDivElement, Element>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onClick",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onClickCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionEnd",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionEndCapture",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionStart",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionStartCapture",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionUpdate",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionUpdateCapture",
-      "type": "CompositionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onContextMenu",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onContextMenuCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCopy",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCopyCapture",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCut",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCutCapture",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDoubleClick",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDoubleClickCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEndCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEnter",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEnterCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragExit",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragExitCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragLeave",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragLeaveCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragOver",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragOverCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragStartCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDrop",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDropCapture",
-      "type": "DragEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDurationChange",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDurationChangeCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEmptied",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEmptiedCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEncrypted",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEncryptedCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEnded",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEndedCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onError",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onErrorCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onFocus",
-      "type": "FocusEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onFocusCapture",
-      "type": "FocusEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onGotPointerCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onGotPointerCaptureCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInput",
-      "type": "InputEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInputCapture",
-      "type": "InputEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInvalid",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInvalidCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyDown",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyDownCapture",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyPress",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyPressCapture",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyUp",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyUpCapture",
-      "type": "KeyboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoad",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedData",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedDataCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedMetadata",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedMetadataCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadStart",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadStartCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLostPointerCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLostPointerCaptureCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseDown",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseDownCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseEnter",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseLeave",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseMove",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseMoveCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOut",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOutCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOver",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOverCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseUp",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseUpCapture",
-      "type": "MouseEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPaste",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPasteCapture",
-      "type": "ClipboardEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPause",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPauseCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlay",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlayCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlaying",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlayingCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerCancel",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerCancelCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerDownCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerEnter",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerLeave",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerMove",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerMoveCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOut",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOutCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOver",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOverCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerUp",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerUpCapture",
-      "type": "PointerEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onProgress",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onProgressCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onRateChange",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onRateChangeCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onReset",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onResetCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScroll",
-      "type": "UIEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollCapture",
-      "type": "UIEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollEnd",
-      "type": "UIEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollEndCapture",
-      "type": "UIEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeeked",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeekedCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeeking",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeekingCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSelectCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onStalled",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onStalledCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSubmit",
-      "type": "SubmitEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSubmitCapture",
-      "type": "SubmitEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSuspend",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSuspendCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTimeUpdate",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTimeUpdateCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onToggle",
-      "type": "ToggleEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchCancel",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchCancelCapture",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchEnd",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchEndCapture",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchMove",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchMoveCapture",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchStart",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchStartCapture",
-      "type": "TouchEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionCancel",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionCancelCapture",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionEnd",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionEndCapture",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionRun",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionRunCapture",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionStart",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionStartCapture",
-      "type": "TransitionEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onVolumeChange",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onVolumeChangeCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWaiting",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWaitingCapture",
-      "type": "ReactEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWheel",
-      "type": "WheelEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWheelCapture",
-      "type": "WheelEventHandler<HTMLDivElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "part",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popover",
-      "type": "\"\" | \"auto\" | \"manual\" | \"hint\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popoverTarget",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popoverTargetAction",
-      "type": "\"toggle\" | \"show\" | \"hide\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "prefix",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "property",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "radioGroup",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "rel",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "resource",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "results",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "rev",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "role",
-      "type": "AriaRole",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "security",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "slot",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "spellCheck",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "suppressContentEditableWarning",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "suppressHydrationWarning",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "tabIndex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "translate",
-      "type": "\"yes\" | \"no\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "typeof",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "unselectable",
-      "type": "\"off\" | \"on\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "vocab",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "MotionSpan": [
-    {
-      "name": "about",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "accessKey",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-activedescendant",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-atomic",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-autocomplete",
-      "type": "\"list\" | \"none\" | \"inline\" | \"both\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-braillelabel",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-brailleroledescription",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-busy",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-checked",
-      "type": "boolean | \"true\" | \"false\" | \"mixed\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colcount",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colindex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colindextext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-colspan",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-controls",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-current",
-      "type": "boolean | \"time\" | \"step\" | \"true\" | \"false\" | \"page\" | \"location\" | \"date\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-describedby",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-description",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-details",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-disabled",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-dropeffect",
-      "type": "\"link\" | \"none\" | \"copy\" | \"execute\" | \"move\" | \"popup\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-errormessage",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-expanded",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-flowto",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-grabbed",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-haspopup",
-      "type": "boolean | \"dialog\" | \"menu\" | \"true\" | \"false\" | \"grid\" | \"listbox\" | \"tree\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-hidden",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-invalid",
-      "type": "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-keyshortcuts",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-label",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-labelledby",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-level",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-live",
-      "type": "\"off\" | \"assertive\" | \"polite\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-modal",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-multiline",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-multiselectable",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-orientation",
-      "type": "\"horizontal\" | \"vertical\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-owns",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-placeholder",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-posinset",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-pressed",
-      "type": "boolean | \"true\" | \"false\" | \"mixed\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-readonly",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-relevant",
-      "type": "\"text\" | \"additions\" | \"additions removals\" | \"additions text\" | \"all\" | \"removals\" | \"removals additions\" | \"removals text\" | \"text additions\" | \"text removals\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-required",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-roledescription",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowcount",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowindex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowindextext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-rowspan",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-selected",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-setsize",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-sort",
-      "type": "\"none\" | \"ascending\" | \"descending\" | \"other\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuemax",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuemin",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuenow",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "aria-valuetext",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoCapitalize",
-      "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoCorrect",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoFocus",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "autoSave",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "color",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "content",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "contentEditable",
-      "type": "Booleanish | \"inherit\" | \"plaintext-only\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "contextMenu",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "dangerouslySetInnerHTML",
-      "type": "{ __html: string | TrustedHTML; }",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "datatype",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultChecked",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultValue",
-      "type": "string | number | readonly string[]",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "dir",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "draggable",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "enterKeyHint",
-      "type": "\"search\" | \"enter\" | \"done\" | \"go\" | \"next\" | \"previous\" | \"send\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "exportparts",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "hidden",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inert",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inlist",
-      "type": "any",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "inputMode",
-      "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "is",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemID",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemProp",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemRef",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemScope",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "itemType",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "lang",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "nonce",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAbort",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAbortCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationEnd",
-      "type": "AnimationEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationEndCapture",
-      "type": "AnimationEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationIteration",
-      "type": "AnimationEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationIterationCapture",
-      "type": "AnimationEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAnimationStartCapture",
-      "type": "AnimationEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAuxClick",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onAuxClickCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeInput",
-      "type": "InputEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeInputCapture",
-      "type": "InputEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBeforeToggle",
-      "type": "ToggleEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBlur",
-      "type": "FocusEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onBlurCapture",
-      "type": "FocusEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlay",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayThrough",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCanPlayThroughCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onChange",
-      "type": "ChangeEventHandler<HTMLSpanElement, Element>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onChangeCapture",
-      "type": "ChangeEventHandler<HTMLSpanElement, Element>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onClick",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onClickCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionEnd",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionEndCapture",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionStart",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionStartCapture",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionUpdate",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCompositionUpdateCapture",
-      "type": "CompositionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onContextMenu",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onContextMenuCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCopy",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCopyCapture",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCut",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onCutCapture",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDoubleClick",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDoubleClickCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEndCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEnter",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragEnterCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragExit",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragExitCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragLeave",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragLeaveCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragOver",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragOverCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDragStartCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDrop",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDropCapture",
-      "type": "DragEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDurationChange",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onDurationChangeCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEmptied",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEmptiedCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEncrypted",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEncryptedCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEnded",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onEndedCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onError",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onErrorCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onFocus",
-      "type": "FocusEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onFocusCapture",
-      "type": "FocusEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onGotPointerCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onGotPointerCaptureCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInput",
-      "type": "InputEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInputCapture",
-      "type": "InputEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInvalid",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onInvalidCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyDown",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyDownCapture",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyPress",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyPressCapture",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyUp",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onKeyUpCapture",
-      "type": "KeyboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoad",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedData",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedDataCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedMetadata",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadedMetadataCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadStart",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLoadStartCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLostPointerCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onLostPointerCaptureCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseDown",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseDownCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseEnter",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseLeave",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseMove",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseMoveCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOut",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOutCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOver",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseOverCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseUp",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onMouseUpCapture",
-      "type": "MouseEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPaste",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPasteCapture",
-      "type": "ClipboardEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPause",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPauseCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlay",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlayCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlaying",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPlayingCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerCancel",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerCancelCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerDown",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerDownCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerEnter",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerLeave",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerMove",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerMoveCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOut",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOutCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOver",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerOverCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerUp",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onPointerUpCapture",
-      "type": "PointerEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onProgress",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onProgressCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onRateChange",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onRateChangeCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onReset",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onResetCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScroll",
-      "type": "UIEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollCapture",
-      "type": "UIEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollEnd",
-      "type": "UIEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onScrollEndCapture",
-      "type": "UIEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeeked",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeekedCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeeking",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSeekingCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSelect",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSelectCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onStalled",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onStalledCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSubmit",
-      "type": "SubmitEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSubmitCapture",
-      "type": "SubmitEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSuspend",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onSuspendCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTimeUpdate",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTimeUpdateCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onToggle",
-      "type": "ToggleEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchCancel",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchCancelCapture",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchEnd",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchEndCapture",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchMove",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchMoveCapture",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchStart",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTouchStartCapture",
-      "type": "TouchEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionCancel",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionCancelCapture",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionEnd",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionEndCapture",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionRun",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionRunCapture",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionStart",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onTransitionStartCapture",
-      "type": "TransitionEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onVolumeChange",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onVolumeChangeCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWaiting",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWaitingCapture",
-      "type": "ReactEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWheel",
-      "type": "WheelEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onWheelCapture",
-      "type": "WheelEventHandler<HTMLSpanElement>",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "part",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popover",
-      "type": "\"\" | \"auto\" | \"manual\" | \"hint\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popoverTarget",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "popoverTargetAction",
-      "type": "\"toggle\" | \"show\" | \"hide\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "prefix",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "property",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "radioGroup",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "rel",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "resource",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "results",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "rev",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "role",
-      "type": "AriaRole",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "security",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "slot",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "spellCheck",
-      "type": "Booleanish",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "suppressContentEditableWarning",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "suppressHydrationWarning",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "tabIndex",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "translate",
-      "type": "\"yes\" | \"no\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "typeof",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "unselectable",
-      "type": "\"off\" | \"on\"",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "vocab",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
+      "defaultValue": "false",
+      "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined."
     }
   ],
   "IconButton": [
@@ -10771,6 +7973,292 @@
       "description": "Scroll vertically instead of horizontally."
     }
   ],
+  "MetricChart": [
+    {
+      "name": "area",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Wash under the line. Default: on when exactly one series is shown."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "bands",
+      "type": "readonly MetricBand[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data",
+      "type": "readonly MetricPoint[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "expandTitle",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Title of the expanded view (defaults to ariaLabel)."
+    },
+    {
+      "name": "formatX",
+      "type": "((x: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Axis tick labels."
+    },
+    {
+      "name": "formatXFull",
+      "type": "((x: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tooltip header (defaults to formatX)."
+    },
+    {
+      "name": "formatY",
+      "type": "((y: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "Partial<MetricChartLabels>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "live",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Slide the drawn series with the clock between samples (needs `xDomain` = the live window)."
+    },
+    {
+      "name": "markers",
+      "type": "readonly MetricMarker[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxGap",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Break a line where two neighbouring samples are further apart than this (x units)."
+    },
+    {
+      "name": "minSamples",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Below this many samples draw dots only and say so."
+    },
+    {
+      "name": "onScaleChange",
+      "type": "((scale: \"linear\" | \"log\") => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "scale",
+      "type": "\"linear\" | \"log\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled value-axis scale and its change callback. Without them the tool keeps its own state."
+    },
+    {
+      "name": "series",
+      "type": "readonly MetricSeries[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "showLegend",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show the legend (default: when there are two or more series)."
+    },
+    {
+      "name": "smoothed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Start with smoothing on."
+    },
+    {
+      "name": "smoothing",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "EMA weight of the history in [0, 1). The toolbar toggles between 0 and this value when `tools.smooth`."
+    },
+    {
+      "name": "tools",
+      "type": "{ smooth?: boolean; log?: boolean; expand?: boolean | undefined; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "xDomain",
+      "type": "readonly [number, number]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Fixed x window `[min, max]` (a live chart)."
+    },
+    {
+      "name": "xTicks",
+      "type": "readonly number[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Explicit absolute x ticks; default are round times."
+    },
+    {
+      "name": "yMax",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Hold the value axis at least this high (a host with hysteresis passes its stable maximum)."
+    }
+  ],
+  "MetricChartGroup": [
+    {
+      "name": "hoverX",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled hover time and zoom window; each is uncontrolled unless its callback is given."
+    },
+    {
+      "name": "onHoverXChange",
+      "type": "((x: number | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onZoomChange",
+      "type": "((z: readonly [number, number] | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "zoom",
+      "type": "readonly [number, number] | null",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MetricHero": [
+    {
+      "name": "animate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Spring the number toward each new value. Off by default: a value that\nchanges many times a second should show the true reading, not trail it.\nReduced-motion users never get the spring either way."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "decimals",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Decimal places (trailing zeros stripped, as AnimatedNumber)."
+    },
+    {
+      "name": "history",
+      "type": "number[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Caption above the number, e.g. \"Decode speed\". Also the accessible name."
+    },
+    {
+      "name": "labels",
+      "type": "{ live?: string; held?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "State chip text. English defaults: \"Live\" / \"Held\"."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Sparkline axis bounds; default to the data range."
+    },
+    {
+      "name": "state",
+      "type": "\"live\" | \"held\" | \"idle\"",
+      "required": false,
+      "defaultValue": "idle",
+      "description": "`live` — the value is updating now (green pulse dot, pulse stops under\nreduced motion); `held` — the last value kept after the source stopped;\n`idle` — no state indicator (default)."
+    },
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Unit shown beside the number, e.g. \"tok/s\"."
+    },
+    {
+      "name": "value",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The headline value. `null`/`undefined` renders an em dash."
+    }
+  ],
   "ConfirmCloseDialog": [
     {
       "name": "isOpen",
@@ -10792,6 +8280,64 @@
       "required": true,
       "defaultValue": null,
       "description": "Called when user chooses to keep editing"
+    }
+  ],
+  "MotionNumber": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "decimals",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Decimal places (fixed). Default 0."
+    },
+    {
+      "name": "format",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Custom formatter; wins over `decimals`. Digits in its output roll, other characters pop in."
+    },
+    {
+      "name": "grouping",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Group thousands with the locale separator. Default false."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": ""
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string | number",
+      "required": true,
+      "defaultValue": null,
+      "description": "A number, or an already formatted string (digits roll, other characters stay put)."
     }
   ],
   "NavTabs": [
@@ -10891,6 +8437,13 @@
       "description": "Lit color of the normal band. Default `accent`."
     },
     {
+      "name": "trackColor",
+      "type": "string",
+      "required": false,
+      "defaultValue": "var(--bg-elevated)",
+      "description": "Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface."
+    },
+    {
       "name": "value",
       "type": "number",
       "required": true,
@@ -10949,6 +8502,13 @@
       "description": "Show a legend of segments with their values below the bar."
     },
     {
+      "name": "marks",
+      "type": "BarMark[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Markers over the bar (peak, soft/hard limit). Drawn as thin ticks that\nextend slightly past the track; purely decorative for assistive tech, so\nput the meaning in `label` as well."
+    },
+    {
       "name": "segments",
       "type": "BarSegment[]",
       "required": true,
@@ -11005,6 +8565,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Currently selected value (controlled)."
+    },
+    {
+      "name": "variant",
+      "type": "\"pills\" | \"tray\"",
+      "required": false,
+      "defaultValue": "pills",
+      "description": "`\"tray\"` draws the options as ONE recessed track with a raised selected segment, instead of a\nrow of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not\napply: the tray is a single row, and `fill` only stretches it to its container. Reads the\n`--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them."
     },
     {
       "name": "wrap",
@@ -11092,13 +8659,13 @@
       "type": "number",
       "required": false,
       "defaultValue": null,
-      "description": "Lower bound of the value axis. Defaults to the data minimum."
+      "description": "Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum."
     },
     {
       "name": "strokeWidth",
       "type": "number",
       "required": false,
-      "defaultValue": "1.5",
+      "defaultValue": "1.25",
       "description": "Stroke width in viewBox units."
     },
     {
@@ -11114,6 +8681,136 @@
       "required": false,
       "defaultValue": "100",
       "description": "Intrinsic viewBox width; the SVG still scales to its container."
+    }
+  ],
+  "SparklineTip": [
+    {
+      "name": "area",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Fill the area under the line with a vertical gradient of the stroke color."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Explicit CSS color for the stroke (and area fill), overriding `tone`."
+    },
+    {
+      "name": "data",
+      "type": "number[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The series to plot, oldest → newest. Fewer than 2 points renders nothing."
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "28",
+      "description": "Intrinsic viewBox height."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name for the whole graphic, e.g. \"Storage used: 62%\".\nWithout it the element is treated as decoration rather than being\nannounced as an anonymous image — an unnamed `role=\"img\"` tells a screen\nreader there is a picture here and nothing about it."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Upper bound of the value axis. Defaults to the data maximum."
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum."
+    },
+    {
+      "name": "readout",
+      "type": "(value: number, index: number) => string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Reading shown for the sample under the pointer, e.g. `(v, i) => \\`${v} ms\\``. Required: a sparkline with a tooltip says what it reads."
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "1.25",
+      "description": "Stroke width in viewBox units."
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "accent",
+      "description": "Semantic stroke color. Ignored when `color` is set."
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "required": false,
+      "defaultValue": "100",
+      "description": "Intrinsic viewBox width; the SVG still scales to its container."
+    }
+  ],
+  "StackedProgress": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "4",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name."
+    },
+    {
+      "name": "segments",
+      "type": "readonly StackedProgressSegment[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "The whole: the bar is full when the segments add up to it."
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\")."
     }
   ],
   "Switch": [
@@ -11229,11 +8926,25 @@
       "description": ""
     },
     {
+      "name": "baseline",
+      "type": "\"zero\" | \"auto\"",
+      "required": false,
+      "defaultValue": "zero",
+      "description": "Value-axis floor. \"zero\" (default) starts non-negative series at 0 so noise between 19.7 and 19.8\nrenders as a flat line instead of a canyon; \"auto\" zooms to the data range."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "collectingLabel",
+      "type": "((have: number, need: number) => string)",
+      "required": false,
+      "defaultValue": "(have, need) => `Collecting samples (${have}/${need})`",
+      "description": "Caption shown over the idle plot while fewer than `minSamples` samples exist."
     },
     {
       "name": "data",
@@ -11306,6 +9017,13 @@
       "description": "Break a line when adjacent sorted x values differ by more than this value."
     },
     {
+      "name": "minSamples",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line."
+    },
+    {
       "name": "missingValueLabel",
       "type": "string",
       "required": false,
@@ -11334,590 +9052,39 @@
       "description": ""
     },
     {
+      "name": "showReadout",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off."
+    },
+    {
       "name": "unavailableLabel",
       "type": "string",
       "required": false,
       "defaultValue": "No finite values for the visible series",
       "description": ""
-    }
-  ],
-  "StatusIsland": [
-    {
-      "name": "anchorRef",
-      "type": "RefObject<HTMLElement | null>",
-      "required": true,
-      "defaultValue": null,
-      "description": "The trigger the card grows from. Focus returns to it on close; a press on it is not \"outside\"."
     },
     {
-      "name": "className",
-      "type": "string",
+      "name": "xDomain",
+      "type": "readonly [number, number]",
       "required": false,
       "defaultValue": null,
-      "description": ""
+      "description": "Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new\nsample re-scales everything. A host that animates time itself (a live chart that slides with the clock)\npasses the window instead, and points sit at positions that depend on their own time only."
     },
     {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": "Accessible name of the card."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "required": true,
-      "defaultValue": null,
-      "description": "Esc, an outside press, a swipe down, or a nav row asked to close."
-    },
-    {
-      "name": "open",
-      "type": "boolean",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "width",
-      "type": "number",
-      "required": false,
-      "defaultValue": "360",
-      "description": "Card width on wider screens, in px. Default 360."
-    }
-  ],
-  "StatusIslandHeader": [
-    {
-      "name": "action",
-      "type": "ReactNode",
+      "name": "xTicks",
+      "type": "readonly number[]",
       "required": false,
       "defaultValue": null,
-      "description": "One action at the right edge."
+      "description": "Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks."
     },
     {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "indicator",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Leading status dot (already toned by the host)."
-    },
-    {
-      "name": "subtitle",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Second line: version · uptime."
-    },
-    {
-      "name": "tag",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Plain-text tag beside the title (\"VLM\")."
-    },
-    {
-      "name": "title",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "StatusIslandCard": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "data-testid",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "note",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Right-aligned note on the title line (source and age)."
-    },
-    {
-      "name": "title",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Small section title above the content."
-    }
-  ],
-  "StatusIslandMetric": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "label",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Tooltip, e.g. the reason a reading is unknown."
-    },
-    {
-      "name": "unit",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Unit right after the number, smaller and muted, on the same baseline."
-    },
-    {
-      "name": "value",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "The reading; pass an em dash (with `title`) when unknown."
-    }
-  ],
-  "StatusIslandNavRow": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "detail",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Muted detail beside the label (\"2 running\")."
-    },
-    {
-      "name": "href",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "label",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onClick",
-      "type": "(() => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "MediaInspector": [
-    {
-      "name": "activeId",
-      "type": "string | null",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "alt",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "boxes",
-      "type": "readonly MediaBox[]",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "caption",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "One line under the image: size, format, timing."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "labels",
-      "type": "{ preview: ReactNode; result: ReactNode; noBoxes?: ReactNode; }",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onActiveChange",
-      "type": "((id: string | null) => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "result",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "The extracted result (text, table, JSON). Scrolls inside when long."
-    },
-    {
-      "name": "src",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "StatusIslandNavGroup": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "StreamHealth": [
-    {
-      "name": "action",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "The action (a test button), at the right of the header."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "note",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "One sentence under the rows: what the test did, or why it could not run."
-    },
-    {
-      "name": "rows",
-      "type": "readonly StreamHealthRow[]",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "state",
-      "type": "\"idle\" | \"connecting\" | \"open\" | \"closed\" | \"error\"",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "stateLabel",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "The state in words, from the host's dictionary."
-    },
-    {
-      "name": "title",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "TokenConfidence": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "labels",
-      "type": "TokenConfidenceLabels",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "maxTokens",
-      "type": "number",
-      "required": false,
-      "defaultValue": "4000",
-      "description": "Cap on rendered tokens; the rest are summarised only. Default 4000."
-    },
-    {
-      "name": "tokens",
-      "type": "readonly TokenProb[]",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "TraceTimeline": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultExpanded",
-      "type": "string[]",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "defaultView",
-      "type": "\"timeline\" | \"table\"",
-      "required": false,
-      "defaultValue": "timeline",
-      "description": ""
-    },
-    {
-      "name": "duration",
+      "name": "yMax",
       "type": "number",
       "required": false,
       "defaultValue": null,
-      "description": "Axis length. Defaults to the latest span end / marker position."
-    },
-    {
-      "name": "expanded",
-      "type": "string[]",
-      "required": false,
-      "defaultValue": null,
-      "description": "Controlled set of expanded span ids; pair with `onExpandedChange`."
-    },
-    {
-      "name": "formatTime",
-      "type": "((t: number) => string)",
-      "required": false,
-      "defaultValue": "(t: number) => `${Math.round(t * 10) / 10} ms`",
-      "description": "Format a time value for the axis, tooltips and table (default `\"12 ms\"`)."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": "Accessible name of the whole timeline, e.g. \"Request 8f2c timeline\"."
-    },
-    {
-      "name": "labels",
-      "type": "TraceTimelineLabels",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "markers",
-      "type": "TraceMarker[]",
-      "required": false,
-      "defaultValue": "[]",
-      "description": ""
-    },
-    {
-      "name": "onExpandedChange",
-      "type": "((ids: string[]) => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onViewChange",
-      "type": "((view: \"timeline\" | \"table\") => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "spans",
-      "type": "TraceSpan[]",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "tracks",
-      "type": "TraceTrack[]",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "view",
-      "type": "\"timeline\" | \"table\"",
-      "required": false,
-      "defaultValue": null,
-      "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback."
-    }
-  ],
-  "TabsList": [
-    {
-      "name": "indicator",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined."
-    }
-  ],
-  "MetricHero": [
-    {
-      "name": "animate",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Spring the number toward each new value. Off by default: a value that\nchanges many times a second should show the true reading, not trail it.\nReduced-motion users never get the spring either way."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "decimals",
-      "type": "number",
-      "required": false,
-      "defaultValue": "0",
-      "description": "Decimal places (trailing zeros stripped, as AnimatedNumber)."
-    },
-    {
-      "name": "history",
-      "type": "number[]",
-      "required": false,
-      "defaultValue": null,
-      "description": "Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": "Caption above the number, e.g. \"Decode speed\". Also the accessible name."
-    },
-    {
-      "name": "labels",
-      "type": "{ live?: string; held?: string; } | undefined",
-      "required": false,
-      "defaultValue": null,
-      "description": "State chip text. English defaults: \"Live\" / \"Held\"."
-    },
-    {
-      "name": "max",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "min",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": "Sparkline axis bounds; default to the data range."
-    },
-    {
-      "name": "state",
-      "type": "\"live\" | \"held\" | \"idle\"",
-      "required": false,
-      "defaultValue": "idle",
-      "description": "`live` — the value is updating now (green pulse dot, pulse stops under\nreduced motion); `held` — the last value kept after the source stopped;\n`idle` — no state indicator (default)."
-    },
-    {
-      "name": "unit",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Unit shown beside the number, e.g. \"tok/s\"."
-    },
-    {
-      "name": "value",
-      "type": "number | null",
-      "required": false,
-      "defaultValue": null,
-      "description": "The headline value. `null`/`undefined` renders an em dash."
-    }
-  ],
-  "StackedProgress": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "height",
-      "type": "number",
-      "required": false,
-      "defaultValue": "4",
-      "description": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": "Accessible name."
-    },
-    {
-      "name": "segments",
-      "type": "readonly StackedProgressSegment[]",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "total",
-      "type": "number",
-      "required": true,
-      "defaultValue": null,
-      "description": "The whole: the bar is full when the segments add up to it."
-    },
-    {
-      "name": "valueText",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\")."
+      "description": "Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not\nshrink to the data either, so a host can hold a stable \"nice\" maximum and the plot stops rescaling\non every sample."
     }
   ]
 }

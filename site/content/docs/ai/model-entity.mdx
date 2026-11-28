@@ -1,0 +1,31 @@
+import { ModelEntity } from "yunui/ai";
+
+The canonical "model name + id + icon" block. The display name is the title; the machine id is always a click-to-copy `IDBadge` under it, never the title. Pass the icon you already use (`ModelIcon` / `ModelAvatar`); the icon slot has a fixed size from the first paint, so a missing or still-loading icon never shifts the text.
+
+## Import
+
+```tsx
+import { ModelEntity } from "@yuhuanowo/yunui/ai";
+```
+
+## Sizes
+
+Three sizes: `row` (28px icon, compact, for lists), `card` (40px) and `header` (52px icon, large name, `eyebrow` line above; use `as="h1"` on a model page). `badges` sit inline after the name and `meta` is right-aligned. Names and ids truncate in `row` and `card`, and wrap in `header`.
+
+<ComponentPreview
+  title="Sizes"
+  code={`<ModelEntity size="header" as="h1" eyebrow="Anthropic" name="Claude Opus 4.8" id="claude-opus-4-8" icon={<ModelIcon provider="anthropic" developer="anthropic" size={52} rounded />} />
+<ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} meta={<span>256K</span>} />
+<ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
+<ModelEntity size="row" name="Unknown model" id="local/unknown-1" />`}
+>
+  <ModelEntityDemo />
+</ComponentPreview>
+
+## Without an icon
+
+When `icon` is omitted, a neutral rounded tile is rendered (with `fallbackIcon`, default a box glyph), so a row never has an empty icon slot.
+
+## Props
+
+<PropsTable name="ModelEntity" />
