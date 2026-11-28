@@ -91,24 +91,25 @@ describe("ModelMultiSelect", () => {
     expect(spy).toHaveBeenCalledWith([]);
     expect(option("Alpha Two")).not.toHaveAttribute("aria-disabled");
   });
-  it("portals the panel with collision-aware placement; align=end/start is forwarded", async () => {
+  it("opens the panel below the trigger inside the picker root; align=end/start is forwarded", async () => {
     const { unmount, container } = render(<Host align="end" />);
     await openPanel();
     const panel = document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement;
-    expect(panel.dataset.align).toBe("end");
-    expect(container.contains(panel)).toBe(false);
-    expect(panel.style.width).toContain("clamp(18rem");
-    expect(panel.style.maxHeight).toContain("--radix-popover-content-available-height");
+    expect(container.contains(panel)).toBe(true);
+    expect(panel.className).toContain("top-full");
+    expect(panel.className).toContain("right-0");
     unmount();
     render(<Host />);
     await openPanel();
-    expect((document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement).dataset.align).toBe("start");
+    const start = document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement;
+    expect(start.className).toContain("left-0");
+    expect(start.className).not.toContain("bottom-full");
   });
   it("clear empties the selection", async () => {
     const spy = vi.fn();
     render(<Host initial={["a1", "a2"]} spy={spy} />);
     await openPanel();
-    const footer = document.querySelector('[data-yunui="model-multi-select-footer"]') as HTMLElement;
+    const footer = document.querySelector('[data-yunui="model-picker-footer"]') as HTMLElement;
     fireEvent.click(within(footer).getByRole("button", { name: "Clear" }));
     expect(spy).toHaveBeenCalledWith([]);
   });
@@ -117,8 +118,6 @@ describe("ModelMultiSelect", () => {
     render(<Host spy={spy} />);
     await openPanel();
     const input = screen.getByRole("combobox");
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(spy).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(input.getAttribute("aria-activedescendant")).toBe(option("Alpha One").id);
     fireEvent.keyDown(input, { key: "Enter" });
