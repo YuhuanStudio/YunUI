@@ -1181,7 +1181,6 @@ function ModelCard({
 var useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 var WIDE_PANEL_PX = 340;
 var WIDE_TRIGGER_PX = 224;
-var MAX_INLINE_FILTERS = 3;
 function useElementWidth(ref) {
   const [width, setWidth] = useState(0);
   useIsoLayoutEffect(() => {
@@ -1200,7 +1199,7 @@ var rowDomId = (prefix, id) => `${prefix}-opt-${Array.from(id, (char) => char.co
 var PICKER_CONTENT_STYLE = {
   width: "clamp(18rem, var(--radix-popover-trigger-width), 28rem)",
   maxWidth: "calc(100vw - 1rem)",
-  maxHeight: "min(32rem, var(--radix-popover-content-available-height))"
+  maxHeight: "max(14rem, min(26rem, var(--radix-popover-content-available-height)))"
 };
 function PickerPanel({
   options,
@@ -1214,9 +1213,6 @@ function PickerPanel({
   labels: L,
   renderHeader,
   renderFooter,
-  onToggleGroup,
-  groupAllSelected,
-  selectAllLabel,
   footer,
   onBackspaceEmpty,
   resetKey,
@@ -1364,8 +1360,7 @@ function PickerPanel({
   };
   const toggleFilter = (key) => setActiveFilters((p) => p.includes(key) ? p.filter((k) => k !== key) : [...p, key]);
   const hasFilters = !!filters && filters.length > 0;
-  const inlineFilters = hasFilters && filters.length <= MAX_INLINE_FILTERS;
-  const menuFilters = hasFilters && filters.length > MAX_INLINE_FILTERS;
+  const menuFilters = hasFilters;
   const rowProps = (o, isPinned) => ({
     domId: domId(o.id),
     option: o,
@@ -1413,13 +1408,6 @@ function PickerPanel({
       }, title: L.clearSearch, "aria-label": L.clearSearch, className: iconBtn, children: /* @__PURE__ */ jsx(X, { size: 13, "aria-hidden": "true" }) }),
       menuFilters && /* @__PURE__ */ jsx(FilterMenu, { filters, active: activeFilters, onToggle: toggleFilter, onClear: () => setActiveFilters([]), labels: L })
     ] }),
-    inlineFilters && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-1 border-b border-border/60 px-2.5 py-1.5", children: [
-      filters.map((f) => /* @__PURE__ */ jsx(FilterChip, { filter: f, on: activeFilters.includes(f.key), onToggle: () => toggleFilter(f.key) }, f.key)),
-      activeFilters.length > 0 && /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveFilters([]), className: "ml-auto inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
-        /* @__PURE__ */ jsx(X, { size: 11, "aria-hidden": "true" }),
-        L.clearFilters
-      ] })
-    ] }),
     menuFilters && activeFilters.length > 0 && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-1 border-b border-border/60 px-2.5 py-1.5", children: [
       filters.filter((f) => activeFilters.includes(f.key)).map((f) => /* @__PURE__ */ jsx(FilterChip, { filter: f, on: true, onToggle: () => toggleFilter(f.key) }, f.key)),
       /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveFilters([]), className: "ml-auto inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
@@ -1443,24 +1431,7 @@ function PickerPanel({
         pinnedList.map((o) => /* @__PURE__ */ jsx(PickerRow, { ...rowProps(o, true) }, o.id))
       ] }),
       groups.map((g) => /* @__PURE__ */ jsxs("div", { role: "presentation", children: [
-        /* @__PURE__ */ jsx(
-          GroupHeader,
-          {
-            icon: g.icon,
-            label: g.label,
-            count: g.options.length,
-            action: multi && onToggleGroup && g.options.some((o) => !o.disabled) ? /* @__PURE__ */ jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => onToggleGroup(g.options),
-                "aria-label": `${selectAllLabel}: ${g.label}`,
-                className: "rounded-md px-1.5 py-0.5 text-xs font-normal text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                children: groupAllSelected?.(g.options) ? /* @__PURE__ */ jsx(Check, { size: 12, "aria-hidden": "true" }) : selectAllLabel
-              }
-            ) : void 0
-          }
-        ),
+        /* @__PURE__ */ jsx(GroupHeader, { icon: g.icon, label: g.label, count: g.options.length }),
         g.options.map((o) => /* @__PURE__ */ jsx(PickerRow, { ...rowProps(o, false) }, o.id))
       ] }, g.key)),
       filtered.length === 0 && /* @__PURE__ */ jsxs("div", { id: `${listboxId}-empty`, role: "option", "aria-disabled": "true", "aria-selected": "false", className: "flex flex-col items-center gap-2 px-4 py-9 text-center text-muted-foreground", children: [
@@ -1479,12 +1450,11 @@ function PickerPanel({
     ] }) : /* @__PURE__ */ jsx("span", { role: "status", "aria-live": "polite", className: "sr-only", children: L.resultCount(filtered.length) })
   ] });
 }
-function GroupHeader({ icon, label, count, action }) {
-  return /* @__PURE__ */ jsxs("div", { "aria-hidden": action ? void 0 : "true", className: "sticky top-0 z-10 flex h-7 items-center gap-1.5 bg-popover px-3 text-xs font-medium text-muted-foreground", children: [
+function GroupHeader({ icon, label, count }) {
+  return /* @__PURE__ */ jsxs("div", { "aria-hidden": "true", className: "sticky top-0 z-10 flex h-7 items-center gap-1.5 bg-popover px-3 text-xs font-medium text-muted-foreground", children: [
     icon && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex shrink-0 items-center [&>*]:max-h-3.5 [&>*]:max-w-3.5", children: icon }),
     /* @__PURE__ */ jsx("span", { className: "truncate", children: label }),
-    /* @__PURE__ */ jsx("span", { className: "tabular-nums font-normal opacity-70", children: count }),
-    action && /* @__PURE__ */ jsx("span", { className: "ml-auto", children: action })
+    /* @__PURE__ */ jsx("span", { className: "tabular-nums font-normal opacity-70", children: count })
   ] });
 }
 function FilterChip({ filter, on, onToggle }) {
@@ -1606,7 +1576,7 @@ var PickerRow = memo(function PickerRow2({
       className: cn(
         "group relative mx-1 flex items-center gap-1 rounded-lg px-2 transition-colors",
         dead ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-        selected && !multi && "bg-primary/10",
+        selected && "bg-primary/10",
         // Pointer hover and keyboard highlight stay distinct: hover is a light wash,
         // the keyboard row gets a stronger fill plus an inset ring.
         !dead && !active && "hover:bg-foreground/5",
@@ -1623,17 +1593,6 @@ var PickerRow = memo(function PickerRow2({
             "aria-disabled": dead || void 0,
             className: cn("flex min-w-0 flex-1 items-center gap-2.5 py-1.5", wide ? "min-h-8" : "min-h-9"),
             children: [
-              multi && /* @__PURE__ */ jsx(
-                "span",
-                {
-                  "aria-hidden": "true",
-                  className: cn(
-                    "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-                    selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"
-                  ),
-                  children: selected && /* @__PURE__ */ jsx(Check, { size: 11, strokeWidth: 3 })
-                }
-              ),
               option.icon != null && option.icon !== false && /* @__PURE__ */ jsx("span", { className: "inline-flex size-6 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full", children: option.icon }),
               wide ? /* @__PURE__ */ jsxs(Fragment, { children: [
                 nameLine,
@@ -1643,7 +1602,7 @@ var PickerRow = memo(function PickerRow2({
                 detail
               ] }),
               option.meta != null && option.meta !== false && /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-1 text-xs text-muted-foreground", children: option.meta }),
-              !multi && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex size-4 shrink-0 items-center justify-center text-primary", children: selected && /* @__PURE__ */ jsx(Check, { size: 15, strokeWidth: 2.5 }) })
+              /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex size-4 shrink-0 items-center justify-center text-primary", children: selected && /* @__PURE__ */ jsx(Check, { size: 15, strokeWidth: 2.5 }) })
             ]
           }
         ),
@@ -1684,6 +1643,7 @@ function PickerContent({
       align,
       sideOffset: 6,
       collisionPadding: 8,
+      avoidCollisions: false,
       "aria-label": ariaLabel,
       "data-yunui": dataYunui,
       style: PICKER_CONTENT_STYLE,
@@ -1799,7 +1759,6 @@ var DEFAULT_LABELS4 = {
   pin: "Pin",
   unpin: "Unpin",
   selectedCount: (n) => `${n} selected`,
-  selectAll: "Select all",
   clear: "Clear",
   maxReached: "Maximum reached",
   removeChip: (label) => `Remove ${label}`,
@@ -1839,16 +1798,6 @@ function ModelMultiSelect({
     else if (!atMax) onChange([...value, id]);
   };
   const remove = (id) => onChange(value.filter((v) => v !== id));
-  const toggleGroup = (opts) => {
-    const ids = opts.filter((o) => !o.disabled).map((o) => o.id);
-    if (!ids.length) return;
-    if (ids.every((id) => valueSet.has(id))) onChange(value.filter((v) => !ids.includes(v)));
-    else onChange([...value, ...ids.filter((id) => !valueSet.has(id))]);
-  };
-  const groupAllSelected = (opts) => {
-    const ids = opts.filter((o) => !o.disabled).map((o) => o.id);
-    return ids.length > 0 && ids.every((id) => valueSet.has(id));
-  };
   const shown = value.slice(0, Math.max(0, maxChips));
   const hidden = value.slice(shown.length);
   return /* @__PURE__ */ jsx("div", { ref: rootRef, className: cn("relative w-64", className), children: /* @__PURE__ */ jsxs(PopoverPrimitive.Root, { open, onOpenChange: setIsOpen, children: [
@@ -1863,11 +1812,11 @@ function ModelMultiSelect({
           disabled && "pointer-events-none cursor-default opacity-60"
         ),
         children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-1", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden", children: [
             shown.map((id) => {
               const o = byId.get(id);
               const label = o?.label ?? id;
-              return /* @__PURE__ */ jsxs("span", { "data-yunui": "model-multi-select-chip", className: "inline-flex h-6 max-w-full items-center gap-1 rounded-md bg-muted pl-1.5 pr-0.5 text-xs font-medium", children: [
+              return /* @__PURE__ */ jsxs("span", { "data-yunui": "model-multi-select-chip", className: "inline-flex h-6 min-w-0 max-w-full shrink items-center gap-1 rounded-md bg-muted pl-1.5 pr-0.5 text-xs font-medium", children: [
                 o?.icon != null && o.icon !== false && /* @__PURE__ */ jsx("span", { className: "inline-flex size-4 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full", children: o.icon }),
                 /* @__PURE__ */ jsx("span", { className: "min-w-0 max-w-36 truncate", children: label }),
                 /* @__PURE__ */ jsx(
@@ -1942,9 +1891,6 @@ function ModelMultiSelect({
         labels: L,
         renderHeader,
         renderFooter,
-        onToggleGroup: max == null ? toggleGroup : void 0,
-        groupAllSelected,
-        selectAllLabel: L.selectAll,
         footer: {
           status: L.selectedCount(value.length),
           note: atMax ? L.maxReached : void 0,

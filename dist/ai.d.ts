@@ -537,8 +537,6 @@ interface ModelMultiSelectLabels {
     unpin?: string;
     /** Footer count, e.g. `(n) => \`${n} selected\``. */
     selectedCount?: (count: number) => string;
-    /** Group-level "select all" button text (also names the button with the group). */
-    selectAll?: string;
     /** Footer button that clears the whole selection. */
     clear?: string;
     /** Footer note shown when `max` is reached. */
@@ -562,10 +560,9 @@ interface ModelMultiSelectProps {
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
     pinned?: string[];
     onTogglePin?: (id: string) => void;
-    /** Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu. */
+    /** Capability filters: a funnel menu beside the search (a count badge shows how many are on, the active ones list under the search). */
     filters?: ModelSelectFilter[];
-    /** Maximum number of selected models; further rows are disabled once reached and the
-     *  group-level "select all" is hidden. */
+    /** Maximum number of selected models; further rows are disabled once reached. */
     max?: number;
     /** Chips shown in the trigger before the rest collapse into "+N". Defaults to 3. */
     maxChips?: number;
@@ -579,7 +576,7 @@ interface ModelMultiSelectProps {
     disabled?: boolean;
 }
 /** A generic, searchable multi-model picker: removable chips in the trigger and a search-first
- *  popover with checkbox rows, grouped headers, filters, pinning and an optional selection cap. */
+ *  popover with check-mark rows, grouped headers, filters, pinning and an optional selection cap. */
 declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): React.JSX.Element;
 
 /** One labelled spec shown in the card's spec grid. */
