@@ -3,8 +3,8 @@ export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-
 import { TextShimmer } from './chunk-SYNU4I2F.js';
 import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-U3AYETSK.js';
 export { LanguageSwitcher } from './chunk-M2UZHKJT.js';
-import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
+import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
 import { ProviderIcon } from './chunk-NAQOMJRB.js';
 export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-NAQOMJRB.js';
 import { cn } from './chunk-VSS7ASN2.js';
