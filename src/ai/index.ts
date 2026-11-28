@@ -79,8 +79,6 @@ export {
 } from "./selection-actions";
 export { ModelCard, type ModelCardProps } from "./model-card";
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
-export { IDBadge } from "./id-badge";
-export { ModelEntity, type ModelEntityProps, type ModelEntitySize } from "./model-entity";
 export { CapabilitySelector } from "./capability-selector";
 export { CapabilityIcon, isKnownCapability } from "./capability-badge";
 export { ModelTypeIcon, ProviderIconImg } from "./model-icons";
@@ -88,14 +86,10 @@ export { buttonVariants, type ButtonProps } from "./fumadocs-button";
 export {
   ProviderIcon,
   ProviderAvatar,
-  ModelIcon,
-  ModelAvatar,
   getProviderName,
   getIconPath,
   getDeveloperIconPath,
   getModelDeveloperId,
-  getModelIconPath,
-  getDeveloperIdFromBaseModel,
   getProviderIconOptions,
   normalizeProviderId,
   ProviderNames,

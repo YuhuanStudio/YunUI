@@ -1,4 +1,5 @@
-import { ProviderIcon, ProviderAvatar, ModelIcon, ModelAvatar, ModelTypeIcon } from "yunui/ai";
+import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "yunui/ai";
+import { ModelIcon, ModelAvatar } from "yunui/model";
 
 A family of icon components for AI providers and models. Logos are resolved by id from the bundled `/icons` assets, with sensible fallbacks. `ProviderIcon`/`ModelIcon` are flat by default; the `*Avatar` presets are always rounded tiles. `ModelIcon` resolves with a priority of model icon → developer icon → provider icon.
 
@@ -78,7 +79,7 @@ Pass a `provider` id (e.g. `openai`, `anthropic`, `google`, `deepseek`, `mistral
 Resolve an icon file without rendering, for hosts that draw their own tile. Both are exported from `@yuhuanowo/yunui/ai`.
 
 ```tsx
-import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/ai";
+import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/model";
 ```
 
 - `getModelIconPath(developer, ...ids)` returns the icon file for a model from its developer name and/or ids: model-family art first, then the developer's brand tile (for example Cloudflare, Liquid AI, BAAI), and `null` when the library has no art, so the host can draw its own neutral tile. Developer patterns cover, among others, Z-Image / Tongyi (Qwen tile) and Lance / Depth Anything (ByteDance).
