@@ -1,11 +1,11 @@
-import { ModelSelect } from "yunui/ai";
+import { ModelSelect } from "yunui/pickers";
 
 A search-first model picker: the panel opens in a portal (collision-aware, flips above when there is no room) with the search focused and one flat list below, grouped under small sticky headers. It is fully controlled — you own the `value` (and, optionally, the `pinned` list) and update them from `onChange` / `onTogglePin`. Each option is a slot-driven `ModelSelectOption`, so the icons, capability glyphs, badges, and detail rows are host-rendered and stay framework-agnostic.
 
 ## Import
 
 ```tsx
-import { ModelSelect } from "@yuhuanowo/yunui/ai";
+import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## Basic
@@ -15,7 +15,8 @@ Hold the selected id in state and pass it back via `onChange`. Pinning is option
 <ComponentPreview
   title="Basic"
   code={`import { useState } from "react";
-import { ModelSelect, ModelIcon, ProviderIcon, CapabilityIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon, ProviderIcon, CapabilityIcon } from "@yuhuanowo/yunui/ai";
 
 function Example() {
   const [value, setValue] = useState("claude-opus-4-8");

@@ -1,11 +1,11 @@
-import { ModelMultiSelect } from "yunui/ai";
+import { ModelMultiSelect } from "yunui/pickers";
 
 搜尋優先、一次選擇多個模型的選擇器，面板與 `ModelSelect` 相同（portal、避開邊界）。它使用與 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 清單，`onChange` 收到完整的下一個清單。觸發器以可移除的標籤（圖示 + 名稱）與全部清除按鈕顯示已選項，多餘的摺疊為「+N」；切換列時面板保持開啟。
 
 ## 匯入
 
 ```tsx
-import { ModelMultiSelect } from "@yuhuanowo/yunui/ai";
+import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## 基本用法
@@ -15,7 +15,8 @@ import { ModelMultiSelect } from "@yuhuanowo/yunui/ai";
 <ComponentPreview
   title="基本用法"
   code={`import { useState } from "react";
-import { ModelMultiSelect, ModelIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelMultiSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/ai";
 
 function Example() {
   const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);

@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { YunUIProvider, type YunUIAdapters } from "../adapters/context";
 import {
   ModelCard,
-  ModelSelect,
   CapabilitySelector,
   IDBadge,
   ModelTypeIcon,
@@ -16,6 +15,7 @@ import {
   type FooterSection,
   type FooterSocial,
 } from "../ai";
+import { ModelSelect } from "../ai/pickers";
 
 // All AI components read framework deps (Link/Image/useT) from the adapter
 // context. The defaults (plain <a>, plain <img>, identity translator) are
