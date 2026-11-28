@@ -1,9 +1,9 @@
 "use client";
 import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-KZOZVYO3.js';
 import './chunk-AVXIR7ZQ.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-4OQLUJAT.js';
-export { Footer, Navbar } from './chunk-4OQLUJAT.js';
+export { Footer, Navbar } from './chunk-W5LVW3GR.js';
 import './chunk-QW4W6VU5.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { ImageLightbox } from './chunk-E6YEVVRP.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
 import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-LWVFV4E4.js';

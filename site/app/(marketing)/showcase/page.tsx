@@ -120,10 +120,8 @@ import {
   LanguageSwitcher,
   Navbar,
   Footer,
-  ModelCard,
   ModelManagerCard,
   CapabilitySelector,
-  CapabilityIcon,
   ProviderIcon,
   ProviderAvatar,
   ModelTypeIcon,
@@ -134,7 +132,7 @@ import {
   buttonVariants,
 } from "yunui/ai";
 import { ModelSelect, type ModelSelectOption } from "yunui/pickers";
-import { ModelIcon, ModelAvatar, IDBadge } from "yunui/model";
+import { ModelIcon, ModelAvatar, IDBadge, ModelCard, CapabilityIcon } from "yunui/model";
 import {
   CodeBlock,
   CodeDemo,

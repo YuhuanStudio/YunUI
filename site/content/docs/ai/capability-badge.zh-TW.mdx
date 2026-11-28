@@ -1,4 +1,4 @@
-import { CapabilityIcon } from "yunui/ai";
+import { CapabilityIcon } from "yunui/model";
 import { CapabilityBadge } from "yunui/patterns";
 
 用於呈現模型能力的元件，兩者都由 YunUI 共用的能力設定驅動，因此圖示與顏色只定義一次。`CapabilityIcon`（來自 `yunui/ai`）僅是帶顏色的符號，對於未知能力不渲染任何內容。`CapabilityBadge`（來自 `yunui/patterns`）將該符號包裹在帶色調的膠囊中，並透過 `YunUIProvider` 的 `useT` 介接器自動產生標籤——因此你只需傳入 `capability`。
@@ -6,7 +6,7 @@ import { CapabilityBadge } from "yunui/patterns";
 ## 匯入
 
 ```tsx
-import { CapabilityIcon, isKnownCapability } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon, isKnownCapability } from "@yuhuanowo/yunui/model";
 import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 ```
 
@@ -16,7 +16,7 @@ import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 
 <ComponentPreview
   title="能力圖示"
-  code={`import { CapabilityIcon } from "@yuhuanowo/yunui/ai";
+  code={`import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 
 <div className="flex items-center gap-2">
   <CapabilityIcon capability="chat" />
@@ -63,7 +63,7 @@ import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 共用設定涵蓋 LLM（`chat`、`streaming`、`function_calling`、`vision`、`thinking`）、影像（`image_edit`、`negative_prompt`、`seed_control`、`lora`、`guidance_scale`、`strength`、`batch`）以及音訊/影片/3D 能力（`tts`、`stt`、`audio_translation`、`video_generation`、`music_generation`、`threed_generation`、`realtime_voice`）。在渲染前可用 `isKnownCapability(key)` 檢查某個鍵是否能解析為符號——`CapabilityIcon` 對於任何未知鍵都會回傳 `null`。
 
 ```tsx
-import { isKnownCapability } from "@yuhuanowo/yunui/ai";
+import { isKnownCapability } from "@yuhuanowo/yunui/model";
 
 isKnownCapability("vision"); // true
 isKnownCapability("telepathy"); // false

@@ -3,7 +3,7 @@
 // system instead of "one app in a box":
 //   • core primitives  -> "@yuhuanowo/yunui"          (Button, Input, Dialog, …)
 //   • page patterns     -> "@yuhuanowo/yunui/patterns" (StatCard, PageHeader, …)
-//   • app domain (here) -> "@yuhuanowo/yunui/ai"       (ModelCard, ProviderIcon, …)
+//   • app domain (here) -> "@yuhuanowo/yunui/ai"       (ThinkingBlock, ProviderIcon, …)
 // Import these only if you're building an LLM/AI-gateway-shaped product; a
 // generic app should stay on the core + patterns entries.
 // Generic Navbar/Footer are also available from /patterns; their legacy /ai
@@ -77,10 +77,8 @@ export {
     type SelectionActionsLabels,
     type SelectionAction,
 } from "./selection-actions";
-export { ModelCard, type ModelCardProps } from "./model-card";
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
 export { CapabilitySelector } from "./capability-selector";
-export { CapabilityIcon, isKnownCapability } from "./capability-badge";
 export { ModelTypeIcon, ProviderIconImg } from "./model-icons";
 export { buttonVariants, type ButtonProps } from "./fumadocs-button";
 export {

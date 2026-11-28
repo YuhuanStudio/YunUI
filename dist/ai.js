@@ -1,18 +1,16 @@
 "use client";
-import { capabilityIconColor } from './chunk-4OQLUJAT.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-4OQLUJAT.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-W5LVW3GR.js';
 import { TextShimmer } from './chunk-QW4W6VU5.js';
 export { LanguageSwitcher } from './chunk-M2UZHKJT.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { IDBadge, ProviderIcon } from './chunk-CTO4ADLH.js';
-export { PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, normalizeProviderId } from './chunk-CTO4ADLH.js';
+import { ProviderIcon } from './chunk-BRPTRY75.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, normalizeProviderId } from './chunk-BRPTRY75.js';
 import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-LWVFV4E4.js';
 import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
-import './chunk-P6LU2FWV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useState, useId, useRef, useEffect, useCallback, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
-import { MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Image, PauseCircle, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Wrench, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash, ShieldQuestion, Copy } from 'lucide-react';
+import { Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Pencil, Wrench, Image, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { cva } from 'class-variance-authority';
 
@@ -1048,109 +1046,6 @@ function SelectionActions({
     )
   ] }) });
 }
-var CAPABILITY_ICONS = {
-  streaming: { color: capabilityIconColor("streaming"), icon: Waves },
-  vision: { color: capabilityIconColor("vision"), icon: Eye },
-  thinking: { color: capabilityIconColor("thinking"), icon: Brain },
-  function_calling: { color: capabilityIconColor("function_calling"), icon: Code },
-  image_edit: { color: capabilityIconColor("image_edit"), icon: Image },
-  negative_prompt: { color: capabilityIconColor("negative_prompt"), icon: Ban },
-  seed_control: { color: capabilityIconColor("seed_control"), icon: Fingerprint },
-  lora: { color: capabilityIconColor("lora"), icon: Layers },
-  guidance_scale: { color: capabilityIconColor("guidance_scale"), icon: SlidersHorizontal },
-  strength: { color: capabilityIconColor("strength"), icon: SlidersHorizontal },
-  batch: { color: capabilityIconColor("batch"), icon: Waves }
-};
-function ModelCard({
-  name,
-  icon,
-  ids = [],
-  description,
-  capabilities = [],
-  developer,
-  context,
-  tier,
-  price,
-  nonofficial,
-  suspended,
-  labels,
-  onClick,
-  className = ""
-}) {
-  const { Image } = useYunUI();
-  const cardRef = useRef(null);
-  const selectionOnPointerDown = useRef(null);
-  const shownCaps = capabilities.filter((c) => CAPABILITY_ICONS[c]).slice(0, 4);
-  const handleCardPointerDown = () => {
-    selectionOnPointerDown.current = window.getSelection()?.toString() ?? "";
-  };
-  const handleCardClick = (event) => {
-    if (!onClick) return;
-    const target = event.target;
-    if (target instanceof Element && target.closest("button, a, input, select, textarea, label, summary, [contenteditable='true'], [tabindex]:not([tabindex='-1']), [role='button'], [role='link'], [role='menuitem'], [role='checkbox'], [role='radio'], [role='switch'], [role='combobox'], [role='textbox'], [role='slider'], [role='option'], [role='tab'], [role='treeitem'], [data-model-card-interactive]")) return;
-    const selection = window.getSelection();
-    const selectedText = selection?.toString() ?? "";
-    const previousSelection = selectionOnPointerDown.current;
-    selectionOnPointerDown.current = null;
-    if (selectedText && previousSelection !== null && selectedText !== previousSelection && selection?.anchorNode && cardRef.current?.contains(selection.anchorNode)) return;
-    if (selectedText && previousSelection === null && selection?.anchorNode && cardRef.current?.contains(selection.anchorNode)) return;
-    onClick();
-  };
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      ref: cardRef,
-      onPointerDown: handleCardPointerDown,
-      onClick: handleCardClick,
-      className: `card card-interactive p-4 text-left w-full group cursor-pointer flex flex-col relative ${className}`,
-      children: [
-        onClick && /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            "aria-label": name,
-            "data-model-card-action": true,
-            onClick: (event) => {
-              event.stopPropagation();
-              onClick();
-            },
-            className: "absolute inset-0 z-0 rounded-[inherit] border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          }
-        ),
-        /* @__PURE__ */ jsxs("div", { className: onClick ? "relative z-[1] flex flex-1 flex-col" : void 0, children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between mb-3", children: [
-            icon,
-            /* @__PURE__ */ jsx("div", { className: "flex items-center gap-1", children: shownCaps.map((cap) => {
-              const { icon: Icon, color } = CAPABILITY_ICONS[cap];
-              return /* @__PURE__ */ jsx("div", { className: "p-1 rounded-md bg-muted/50", title: cap, children: /* @__PURE__ */ jsx(Icon, { size: 11, className: color }) }, cap);
-            }) })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "mb-2", children: /* @__PURE__ */ jsxs("div", { className: "font-medium text-sm group-hover:text-foreground flex items-center gap-1.5", children: [
-            /* @__PURE__ */ jsx("span", { className: "truncate", children: name }),
-            nonofficial && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap", children: labels?.nonofficial ?? "Unofficial" }),
-            suspended && /* @__PURE__ */ jsxs("span", { className: "shrink-0 inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap", children: [
-              /* @__PURE__ */ jsx(PauseCircle, { size: 10 }),
-              labels?.suspended ?? "Suspended"
-            ] })
-          ] }) }),
-          ids.length > 0 && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5 mb-3", children: ids.map((id, idx) => /* @__PURE__ */ jsx(IDBadge, { text: id }, idx)) }),
-          /* @__PURE__ */ jsx("div", { className: "text-xs text-muted-foreground line-clamp-2 mb-3 min-h-[2.5em]", children: description ?? /* @__PURE__ */ jsx("span", { className: "opacity-40", children: labels?.noDescription ?? "No description" }) }),
-          /* @__PURE__ */ jsxs("div", { className: "mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground pt-3 border-t border-border", children: [
-            /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1.5 min-w-0", children: [
-              developer?.iconUrl && /* @__PURE__ */ jsx("div", { className: "rounded-md overflow-hidden bg-muted", style: { width: 12, height: 12 }, children: /* @__PURE__ */ jsx(Image, { src: developer.iconUrl, alt: developer.label, width: 12, height: 12, className: "object-cover" }) }),
-              developer?.label && /* @__PURE__ */ jsx("span", { className: "truncate min-w-0", children: developer.label })
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-              context && /* @__PURE__ */ jsx("span", { className: "bg-muted px-1.5 py-0.5 rounded-sm font-medium", children: context }),
-              tier && tier !== "free" && /* @__PURE__ */ jsx("span", { className: "bg-warning-soft text-warning px-1.5 py-0.5 rounded-sm font-medium", children: tier }),
-              price != null && /* @__PURE__ */ jsx("span", { className: "font-mono", children: price })
-            ] })
-          ] })
-        ] })
-      ]
-    }
-  );
-}
 function ModelManagerCard({
   icon,
   name,
@@ -1200,133 +1095,6 @@ function ModelManagerCard({
       ]
     }
   );
-}
-var llmCapabilityConfig = [
-  { value: "chat", icon: MessageSquare, iconColor: "text-blue-500", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20" },
-  { value: "streaming", icon: Waves, iconColor: "text-cyan-500", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20" },
-  { value: "function_calling", icon: Code, iconColor: "text-purple-500", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 hover:bg-purple-500/20" },
-  { value: "vision", icon: Eye, iconColor: "text-amber-500", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 hover:bg-amber-500/20" },
-  { value: "thinking", icon: Brain, iconColor: "text-pink-500", color: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/20 hover:bg-pink-500/20" }
-];
-var imageCapabilityConfig = [
-  { value: "image_edit", icon: Pencil, iconColor: "text-orange-500", color: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20 hover:bg-orange-500/20" },
-  { value: "negative_prompt", icon: Ban, iconColor: "text-red-500", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20 hover:bg-red-500/20" },
-  { value: "seed_control", icon: Fingerprint, iconColor: "text-indigo-500", color: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20" },
-  { value: "lora", icon: Layers, iconColor: "text-teal-500", color: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20 hover:bg-teal-500/20" },
-  { value: "guidance_scale", icon: SlidersHorizontal, iconColor: "text-yellow-500", color: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20" },
-  { value: "strength", icon: SlidersHorizontal, iconColor: "text-orange-500", color: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20 hover:bg-orange-500/20" },
-  { value: "batch", icon: Waves, iconColor: "text-cyan-500", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20" }
-];
-var audioCapabilityConfig = [
-  { value: "tts", icon: Mic, iconColor: "text-green-500", color: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20 hover:bg-green-500/20" },
-  { value: "stt", icon: MessageSquare, iconColor: "text-blue-500", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20" },
-  { value: "audio_translation", icon: Waves, iconColor: "text-purple-500", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 hover:bg-purple-500/20" }
-];
-var videoCapabilityConfig = [
-  { value: "video_generation", icon: Video, iconColor: "text-red-500", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20 hover:bg-red-500/20" }
-];
-var musicCapabilityConfig = [
-  { value: "music_generation", icon: Music, iconColor: "text-pink-500", color: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/20 hover:bg-pink-500/20" }
-];
-var threedCapabilityConfig = [
-  { value: "threed_generation", icon: Box, iconColor: "text-indigo-500", color: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20" }
-];
-var realtimeCapabilityConfig = [
-  { value: "realtime_voice", icon: Radio, iconColor: "text-yellow-500", color: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20" }
-];
-function CapabilitySelector({ selected, onChange, disabled = false, size = "md", columns = 4, modelType }) {
-  const t = useYunUI().useT("capabilities");
-  const toggleCapability = (cap) => {
-    if (disabled) return;
-    onChange(
-      selected.includes(cap) ? selected.filter((c) => c !== cap) : [...selected, cap]
-    );
-  };
-  const buildCapabilities = (config) => {
-    return config.map((cap) => ({
-      ...cap,
-      label: t(cap.value)
-    }));
-  };
-  const getCapabilities = () => {
-    switch (modelType) {
-      case "image_generation":
-        return buildCapabilities(imageCapabilityConfig);
-      case "audio":
-      case "tts":
-      case "stt":
-        return buildCapabilities(audioCapabilityConfig);
-      case "video":
-      case "video_generation":
-        return buildCapabilities(videoCapabilityConfig);
-      case "music":
-      case "music_generation":
-        return buildCapabilities(musicCapabilityConfig);
-      case "3d":
-      case "threed":
-      case "threed_generation":
-        return buildCapabilities(threedCapabilityConfig);
-      case "realtime":
-      case "realtime_voice":
-        return buildCapabilities(realtimeCapabilityConfig);
-      default:
-        return buildCapabilities(llmCapabilityConfig);
-    }
-  };
-  const capabilityOptions = getCapabilities();
-  const sizeClasses = size === "sm" ? "p-2.5 text-xs gap-1.5" : "p-3 text-sm gap-2";
-  const iconSize = size === "sm" ? 14 : 16;
-  const gridColsClass = {
-    1: "grid-cols-1",
-    2: "grid-cols-2",
-    3: "grid-cols-2 sm:grid-cols-3",
-    4: "grid-cols-2 sm:grid-cols-4",
-    5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
-    6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-  }[columns] || "grid-cols-2 sm:grid-cols-3";
-  return /* @__PURE__ */ jsx("div", { className: `grid ${gridColsClass} gap-2`, children: capabilityOptions.map((cap) => {
-    const isSelected = selected.includes(cap.value);
-    const Icon = cap.icon;
-    return /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        onClick: () => toggleCapability(cap.value),
-        disabled,
-        "aria-pressed": isSelected,
-        className: `rounded-lg border text-left transition-colors flex items-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${sizeClasses} ${isSelected ? cap.color : "bg-background border-border hover:bg-muted/50"} ${disabled ? "opacity-50 cursor-not-allowed" : ""}`,
-        children: [
-          /* @__PURE__ */ jsx(Icon, { size: iconSize, className: `${isSelected ? "" : cap.iconColor} shrink-0` }),
-          /* @__PURE__ */ jsx("span", { className: "font-medium", children: cap.label })
-        ]
-      },
-      cap.value
-    );
-  }) });
-}
-var CAPABILITY_BY_KEY = Object.fromEntries(
-  [
-    ...llmCapabilityConfig,
-    ...imageCapabilityConfig,
-    ...audioCapabilityConfig,
-    ...videoCapabilityConfig,
-    ...musicCapabilityConfig,
-    ...threedCapabilityConfig,
-    ...realtimeCapabilityConfig
-  ].map((c) => [c.value, c])
-);
-function isKnownCapability(capability) {
-  return capability in CAPABILITY_BY_KEY;
-}
-function CapabilityIcon({
-  capability,
-  size = 14,
-  className
-}) {
-  const cfg = CAPABILITY_BY_KEY[capability];
-  if (!cfg) return null;
-  const Icon = cfg.icon;
-  return /* @__PURE__ */ jsx(Icon, { size, className: cn(cfg.iconColor, "shrink-0", className) });
 }
 function ProviderIconImg({ provider, size = 16 }) {
   return /* @__PURE__ */ jsx(ProviderIcon, { provider, size, rounded: true });
@@ -1755,6 +1523,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, ModelCard, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, isKnownCapability };
+export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, DiffTable, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

@@ -3,7 +3,6 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { YunUIProvider, type YunUIAdapters } from "../adapters/context";
 import {
-  ModelCard,
   CapabilitySelector,
   ModelTypeIcon,
   Navbar,
@@ -15,7 +14,7 @@ import {
   type FooterSocial,
 } from "../ai";
 import { ModelSelect } from "../ai/pickers";
-import { IDBadge } from "../ai/model";
+import { IDBadge, ModelCard } from "../ai/model";
 
 // All AI components read framework deps (Link/Image/useT) from the adapter
 // context. The defaults (plain <a>, plain <img>, identity translator) are
