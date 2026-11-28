@@ -80,8 +80,6 @@ import {
   ApprovalQuestion,
   CapabilitySelector,
   LanguageSwitcher,
-  ModelSelect,
-  ModelMultiSelect,
   ModelEntity,
   getModelIconPath,
   getDeveloperIdFromBaseModel,
@@ -90,7 +88,6 @@ import {
   type AgentTimelineEntry,
   type ApprovalQuestionAnswers,
   type ApprovalQuestionData,
-  type ModelSelectOption,
   ModelManagerCard,
   CapabilityIcon,
   IDBadge,
@@ -100,6 +97,7 @@ import {
   ModelCard,
   type ThinkingBlockStep,
 } from "yunui/ai";
+import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
 import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
 

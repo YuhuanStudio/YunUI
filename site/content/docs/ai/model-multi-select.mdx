@@ -1,11 +1,11 @@
-import { ModelMultiSelect } from "yunui/ai";
+import { ModelMultiSelect } from "yunui/pickers";
 
 A search-first picker for choosing several models at once, with the same portaled panel as `ModelSelect`. It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
 
 ## Import
 
 ```tsx
-import { ModelMultiSelect } from "@yuhuanowo/yunui/ai";
+import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## Basic
@@ -15,7 +15,8 @@ Hold the id list in state. Selected rows show a check mark; there is no per-grou
 <ComponentPreview
   title="Basic"
   code={`import { useState } from "react";
-import { ModelMultiSelect, ModelIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelMultiSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/ai";
 
 function Example() {
   const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);

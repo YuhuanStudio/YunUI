@@ -122,8 +122,6 @@ import {
   Footer,
   ModelCard,
   ModelManagerCard,
-  ModelSelect,
-  type ModelSelectOption,
   CapabilitySelector,
   CapabilityIcon,
   ProviderIcon,
@@ -138,6 +136,7 @@ import {
   getIconPath,
   buttonVariants,
 } from "yunui/ai";
+import { ModelSelect, type ModelSelectOption } from "yunui/pickers";
 import {
   CodeBlock,
   CodeDemo,

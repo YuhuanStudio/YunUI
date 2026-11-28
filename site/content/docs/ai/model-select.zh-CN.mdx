@@ -1,11 +1,11 @@
-import { ModelSelect } from "yunui/ai";
+import { ModelSelect } from "yunui/pickers";
 
 搜索优先的模型选择器：面板以 portal 打开（会避开边界，空间不足时翻到上方），打开即聚焦搜索框，下方是单一平面列表，以小型粘性标题分组。它是完全受控的——由你持有 `value`（以及可选的 `pinned` 列表），并通过 `onChange` / `onTogglePin` 更新它们。每个选项都是基于插槽的 `ModelSelectOption`，因此图标、能力图示、徽章与详情行都由宿主渲染，保持与框架无关。
 
 ## 导入
 
 ```tsx
-import { ModelSelect } from "@yuhuanowo/yunui/ai";
+import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## 基础用法
@@ -15,7 +15,8 @@ import { ModelSelect } from "@yuhuanowo/yunui/ai";
 <ComponentPreview
   title="基础用法"
   code={`import { useState } from "react";
-import { ModelSelect, ModelIcon, ProviderIcon, CapabilityIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon, ProviderIcon, CapabilityIcon } from "@yuhuanowo/yunui/ai";
 
 function Example() {
   const [value, setValue] = useState("claude-opus-4-8");
