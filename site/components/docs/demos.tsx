@@ -83,6 +83,8 @@ import {
   ModelSelect,
   ModelMultiSelect,
   ModelEntity,
+  getModelIconPath,
+  getDeveloperIdFromBaseModel,
   ThinkingBlock,
   type AgentRunState,
   type AgentTimelineEntry,
@@ -885,6 +887,32 @@ export function ModelEntityDemo() {
       <ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} badges={<CapabilityIcon capability="vision" />} meta={<span className="text-xs text-(--text-secondary)">256K</span>} />
       <ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
       <ModelEntity size="row" name="Unknown model" id="local/unknown-1" />
+    </div>
+  );
+}
+
+export function ModelIconHelpersDemo() {
+  const cases: Array<{ call: string; path: string | null }> = [
+    { call: 'getModelIconPath("Tongyi-MAI", "Z-Image-Turbo")', path: getModelIconPath("Tongyi-MAI", "Z-Image-Turbo") },
+    { call: 'getModelIconPath("liquidai", "LFM2-1.2B")', path: getModelIconPath("liquidai", "LFM2-1.2B") },
+    { call: 'getModelIconPath("acme", "unknown-model")', path: getModelIconPath("acme", "unknown-model") },
+  ];
+  const bases = ["mlx-community/Qwen3-4B", "Tongyi-MAI/Z-Image-Turbo"];
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2 text-sm">
+      {cases.map((c) => (
+        <div key={c.call} className="flex items-center gap-3">
+          {c.path ? <img src={c.path} alt="" width={24} height={24} className="shrink-0 rounded" /> : <span className="size-6 shrink-0 rounded bg-(--surface-subtle)" />}
+          <code className="truncate text-xs">{c.call}</code>
+          <span className="ml-auto text-xs text-(--text-secondary)">{c.path ?? "null"}</span>
+        </div>
+      ))}
+      {bases.map((b) => (
+        <div key={b} className="flex items-center gap-3">
+          <code className="truncate text-xs">getDeveloperIdFromBaseModel(&quot;{b}&quot;)</code>
+          <span className="ml-auto text-xs text-(--text-secondary)">{JSON.stringify(getDeveloperIdFromBaseModel(b))}</span>
+        </div>
+      ))}
     </div>
   );
 }
