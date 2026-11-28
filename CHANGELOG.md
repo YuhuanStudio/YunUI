@@ -14,6 +14,8 @@ patch = fixes, anything may change between 0.x releases).
 ### Models (`@yuhuanowo/yunui/ai`)
 - `ModelEntity`: the canonical model name + id + icon block in `row` (28px), `card` (40px) and `header` (52px, `as="h1"`, `eyebrow`) sizes. The id is always a click-to-copy `IDBadge` under the name, never the title; the icon slot has a fixed size from first paint and renders a neutral tile (`fallbackIcon`) when no icon is given, so a row never has an empty slot. `badges` inline after the name, `meta` right-aligned, names truncate in row/card.
 - `ModelMultiSelect`: the multi-value sibling of `ModelSelect` (same `ModelSelectOption`, search, groups, capability filters, pinning). Selection shows as removable chips that collapse into "+N" (`maxChips`); rows carry checkboxes and the panel stays open while toggling; optional `max` cap, group-level select all, Backspace removes the last chip, footer count and clear. Labels via `labels` (`selectedCount`, `removeChip`, `moreCount` are functions).
+- `ModelEntity` `size="header"` uses the new `.heading-entity` scale (28 px, unchanged by compact density) instead of `.heading-lg`, which compact density shrinks to 16 px.
+- `ModelSelect` and `ModelMultiSelect` take `providerLayout="wrap"` to lay the provider tabs out in wrapping lines instead of one scrolling row (no scrollbar, no cut-off tab).
 - `ModelSelect` and `ModelMultiSelect` take `align="end"` to right-align the open panel to the trigger (a picker at the right edge of a clipped side panel; default `"start"`).
 
 ### Agent interaction (studied from Arc's public docs and demos; implementation original)
