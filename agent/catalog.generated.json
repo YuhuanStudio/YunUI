@@ -13753,9 +13753,16 @@
           "route": "/docs/ai/model-multi-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, disabled, }: ModelMultiSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): JSX.Element",
       "props": "ModelMultiSelectProps",
       "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -13989,6 +13996,13 @@
       },
       "propsFields": [
         {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -14100,9 +14114,16 @@
           "route": "/docs/ai/model-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, }: ModelSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): JSX.Element",
       "props": "ModelSelectProps",
       "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`.",
+          "source": "src/ai/model-select.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -14420,6 +14441,13 @@
         }
       },
       "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`.",
+          "source": "src/ai/model-select.tsx"
+        },
         {
           "name": "className",
           "required": false,

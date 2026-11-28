@@ -1263,7 +1263,8 @@ function ModelSelect({
   filters,
   renderFooter,
   renderHeader,
-  filterResetKey
+  filterResetKey,
+  align = "start"
 }) {
   const L = {
     placeholder: "Select a model",
@@ -1460,7 +1461,7 @@ function ModelSelect({
           ref: panelRef,
           "data-yunui": "model-select-panel",
           style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
-          className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
+          className: `absolute z-50 ${align === "end" ? "right-0" : "left-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
           children: [
             renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
             /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50", children: [
@@ -1647,6 +1648,7 @@ function ModelMultiSelect({
   maxChips = 3,
   renderFooter,
   renderHeader,
+  align = "start",
   disabled
 }) {
   const L = mergeLabels(DEFAULT_LABELS3, labels);
@@ -1880,7 +1882,7 @@ function ModelMultiSelect({
         ref: panelRef,
         "data-yunui": "model-multi-select-panel",
         style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
-        className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
+        className: `absolute z-50 ${align === "end" ? "right-0" : "left-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
         children: [
           renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
           /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50", children: [

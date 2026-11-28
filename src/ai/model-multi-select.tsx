@@ -61,6 +61,9 @@ export interface ModelMultiSelectProps {
     renderFooter?: (count: number) => ReactNode;
     /** Rendered at the very top of the open panel, always visible. */
     renderHeader?: () => ReactNode;
+    /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
+     *  clipped side panel). Defaults to `"start"`. */
+    align?: "start" | "end";
     disabled?: boolean;
 }
 
@@ -97,6 +100,7 @@ export function ModelMultiSelect({
     maxChips = 3,
     renderFooter,
     renderHeader,
+    align = "start",
     disabled,
 }: ModelMultiSelectProps) {
     const L = mergeLabels(DEFAULT_LABELS, labels);
@@ -335,7 +339,7 @@ export function ModelMultiSelect({
                     ref={panelRef}
                     data-yunui="model-multi-select-panel"
                     style={{ maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight }}
-                    className={`absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
+                    className={`absolute z-50 ${align === "end" ? "right-0" : "left-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`}
                 >
                     {renderHeader && <div className="p-2.5 border-b border-border/50">{renderHeader()}</div>}
 

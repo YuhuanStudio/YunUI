@@ -509,10 +509,13 @@ interface ModelSelectProps {
      *  set is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over
      *  filter would otherwise empty the new list. */
     filterResetKey?: string | number;
+    /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
+     *  clipped side panel). Defaults to `"start"`. */
+    align?: "start" | "end";
 }
 /** A generic, searchable model picker: provider grouping + provider/capability
  *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
-declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, }: ModelSelectProps): React.JSX.Element;
+declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): React.JSX.Element;
 
 interface ModelMultiSelectLabels {
     placeholder?: string;
@@ -558,11 +561,14 @@ interface ModelMultiSelectProps {
     renderFooter?: (count: number) => ReactNode;
     /** Rendered at the very top of the open panel, always visible. */
     renderHeader?: () => ReactNode;
+    /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
+     *  clipped side panel). Defaults to `"start"`. */
+    align?: "start" | "end";
     disabled?: boolean;
 }
 /** A generic, searchable multi-model picker: chips in the trigger, grouped rows with
  *  checkboxes, capability/provider filters, pinning and an optional selection cap. */
-declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, disabled, }: ModelMultiSelectProps): React.JSX.Element;
+declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): React.JSX.Element;
 
 /** One labelled spec shown in the card's spec grid. */
 interface ModelManagerField {
