@@ -166,7 +166,7 @@ describe("ModelSelect", () => {
     expect(panel).toHaveClass("bg-popover");
     expect(panel?.className).not.toContain("bg-popover/85");
     expect(panel?.className).not.toContain("backdrop-blur");
-    expect(panel?.style.maxHeight).toContain("32rem");
+    expect(panel?.style.maxHeight).toContain("26rem");
 
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
