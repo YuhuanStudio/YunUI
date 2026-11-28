@@ -11,6 +11,11 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Floating alerts and bars
+- `Banner` `floating`: an opaque raised surface with a shadow and a tone stripe, the description on its own line at every width, actions below it. `AlertStack` (patterns) holds floating banners as an overlay (`.alert-stack`: absolute, below the top bar via `top`, no layout space, clicks pass through around the banners). `.float-bar`: the translucent blurred, shadowed surface of a bar that floats over scrolling content.
+- `NotificationItem` `count`: a ×N chip for a grouped row.
+- `NavTabs`: hovering a tab is a text-colour change only (no filled box, no underline), so the only thing that looks selected is the active tab's sliding underline.
+
 ### Models (`@yuhuanowo/yunui/ai`)
 - `getModelIconPath(developer, ...ids)`: the icon file for a model wherever the library has art (model-family icon first, then the developer's brand tile), `null` when none so the host draws its own tile. `getDeveloperIdFromBaseModel(baseModel)`: maps the Hugging Face model-card `base_model` owners to a developer id, skipping re-hosters (`mlx-community`, `unsloth`). New developer patterns: Z-Image / Tongyi resolve to the Qwen tile, Lance / Depth Anything to ByteDance; `liquidai` and `cloudflare` provider map entries.
 - `ModelEntity`: the canonical model name + id + icon block in `row` (28px), `card` (40px) and `header` (52px, `as="h1"`, `eyebrow`) sizes. The id is always a click-to-copy `IDBadge` under the name, never the title; the icon slot has a fixed size from first paint and renders a neutral tile (`fallbackIcon`) when no icon is given, so a row never has an empty slot. `badges` inline after the name, `meta` right-aligned, names truncate in row/card.

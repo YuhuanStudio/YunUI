@@ -2022,10 +2022,35 @@ function Banner({
   dismissible,
   onDismiss,
   dismissLabel,
+  floating,
   className
 }) {
   const t = TONES2[tone];
   const resolvedIcon = icon === void 0 ? t.defaultIcon : icon;
+  if (floating) {
+    return /* @__PURE__ */ jsxs("div", { className: cn("card relative overflow-hidden bg-popover shadow-lg", t.border, className), children: [
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("absolute inset-y-0 left-0 w-1 bg-current", t.icon) }),
+      /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-3 py-3 pl-5 pr-3", children: [
+        resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("mt-0.5 shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
+        /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+          /* @__PURE__ */ jsx("p", { className: "text-sm font-medium text-foreground", children: title }),
+          description && /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: description }),
+          actions && /* @__PURE__ */ jsx("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: actions })
+        ] }),
+        meta != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[10px] text-muted-foreground", children: meta }),
+        dismissible && /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            onClick: onDismiss,
+            "aria-label": dismissLabel,
+            className: cn("-mr-1 shrink-0 rounded-lg p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"),
+            children: /* @__PURE__ */ jsx(X, { size: 14, className: "text-muted-foreground" })
+          }
+        )
+      ] })
+    ] });
+  }
   return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", children: [
     resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
     /* @__PURE__ */ jsxs("div", { className: "min-w-[10rem] flex-1", children: [
@@ -2045,6 +2070,9 @@ function Banner({
       }
     )
   ] }) });
+}
+function AlertStack({ top = 0, className, children }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("alert-stack", className), style: { top }, children });
 }
 function NotificationBell({ count = 0, max = 99, label, icon, onClick, className }) {
   return /* @__PURE__ */ jsxs(
@@ -2070,6 +2098,7 @@ function NotificationItem({
   title,
   body,
   time,
+  count,
   unread,
   href,
   onSelect,
@@ -2082,7 +2111,13 @@ function NotificationItem({
   const inner = /* @__PURE__ */ jsxs(Fragment, { children: [
     icon != null && /* @__PURE__ */ jsx("div", { className: cn("shrink-0 rounded-lg p-1.5", iconClassName ?? "bg-muted"), children: icon }),
     /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
-      /* @__PURE__ */ jsx("p", { className: cn("text-sm leading-snug truncate", unread ? "font-medium" : "text-muted-foreground"), children: title }),
+      /* @__PURE__ */ jsxs("p", { className: cn("text-sm leading-snug truncate", unread ? "font-medium" : "text-muted-foreground"), children: [
+        title,
+        count != null && count > 1 && /* @__PURE__ */ jsxs("span", { className: "ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground", children: [
+          "\xD7",
+          count
+        ] })
+      ] }),
       body && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground mt-0.5 line-clamp-1", children: body })
     ] }),
     time != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 self-center text-[10px] text-muted-foreground", children: time })
@@ -3842,6 +3877,6 @@ function StreamHealth({ title, state, stateLabel, rows, note, action, className 
   ] });
 }
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
+export { AccountLockedCard, ActiveBadge, AlertStack, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
