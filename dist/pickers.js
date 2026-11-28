@@ -276,6 +276,7 @@ function PickerShell({
     option: o,
     selected: selected.has(o.id),
     blocked: isBlocked(o),
+    multi,
     pinned: isPinned,
     isPinnable: !!onTogglePin,
     pinLabel: L.pin,
@@ -436,6 +437,7 @@ var PickerRow = memo(function PickerRow2({
   selected,
   active,
   blocked,
+  multi,
   domId,
   pinned,
   isPinnable,
@@ -491,7 +493,7 @@ var PickerRow = memo(function PickerRow2({
                 option.detail
               ] }),
               option.meta && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-1 shrink-0", children: option.meta }),
-              selected && /* @__PURE__ */ jsx(Check, { size: 15, "aria-hidden": "true", "data-yunui": "model-picker-check", className: "shrink-0 text-foreground" })
+              selected && /* @__PURE__ */ jsx(Check, { size: 15, "aria-hidden": "true", "data-yunui": "model-picker-check", className: cn("text-foreground", multi ? "shrink-0" : "absolute right-3 top-3") })
             ]
           }
         ),
