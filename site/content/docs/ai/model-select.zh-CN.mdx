@@ -1,6 +1,6 @@
 import { ModelSelect } from "yunui/ai";
 
-可搜索、可分组的模型选择器。它是完全受控的——由你持有 `value`（以及可选的 `pinned` 列表），并通过 `onChange` / `onTogglePin` 更新它们。每个选项都是基于插槽的 `ModelSelectOption`，因此图标、能力图示、徽章与详情行都由宿主渲染，保持与框架无关。
+搜索优先的模型选择器：面板以 portal 打开（会避开边界，空间不足时翻到上方），打开即聚焦搜索框，下方是单一平面列表，以小型粘性标题分组。它是完全受控的——由你持有 `value`（以及可选的 `pinned` 列表），并通过 `onChange` / `onTogglePin` 更新它们。每个选项都是基于插槽的 `ModelSelectOption`，因此图标、能力图示、徽章与详情行都由宿主渲染，保持与框架无关。
 
 ## 导入
 
@@ -10,7 +10,7 @@ import { ModelSelect } from "@yuhuanowo/yunui/ai";
 
 ## 基础用法
 
-将选中的 id 保存在 state 中，并通过 `onChange` 回传。固定（pin）是可选的，且以相同方式受控——提供 `pinned` 与 `onTogglePin`。触发器宽度由 `className` 决定（默认为 `w-64`）。
+将选中的 id 保存在 state 中，并通过 `onChange` 回传。固定（pin）是可选的，且以相同方式受控——提供 `pinned` 与 `onTogglePin`。触发器宽度由 `className` 决定（默认为 `w-64`）；面板与触发器同宽，但不小于 18rem、不大于 28rem。行很精简：图标、名称、淡化的 `badges`，然后是 `detail`（机器 id）以淡色等宽字显示在行右侧，面板较窄时改放在名称下方。
 
 <ComponentPreview
   title="基础用法"
@@ -30,7 +30,7 @@ function Example() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.map((c) => <CapabilityIcon key={c} capability={c} />),
-    detail: <span className="font-mono text-xs">{m.id}</span>,
+    detail: m.id,
   }));
 
   return (
@@ -57,19 +57,25 @@ function Example() {
 
 每一项都是一个 `ModelSelectOption`。除了 `id`、`label` 和 `group` 之外，其余都是可选插槽，让宿主可以渲染所需的任何内容：
 
-- `groupLabel` / `groupIcon` —— 该选项所属分组显示的标题与图标。
+- `groupLabel` / `groupIcon` —— 该选项所属分组的粘性标题标签与图标（附选项数量）。
 - `searchText` —— 折入搜索匹配的额外文本（别名、原始 id）。
 - `icon` —— 行首图示，通常是 `<ModelIcon>` 或 `<ProviderIcon>`。
-- `badges` —— 行尾的能力图示（如 `<CapabilityIcon>`）与状态标记。
-- `detail` —— 标签下方的次要行，用于 id、别名或规格。
-- `meta` —— 对齐到行末的最右侧插槽，可放置任意内容。
+- `badges` —— 能力图示（如 `<CapabilityIcon>`）与状态标记，淡化显示在名称之后。
+- `detail` —— 机器 id 或别名的淡色等宽文字：宽面板时靠右对齐，窄面板时位于名称下方；触发器空间足够时也会显示。禁用的选项可用它说明原因。
+- `meta` —— 行末的淡色插槽（上下文长度、最大 token）。
 - `disabled` —— 渲染该选项但禁止选择。
 
 能力图示来自 YunUI 共享的能力配置（`CapabilityIcon`），因此选择器、筛选标签与独立徽章在图标或颜色上不会发生偏差。
 
 ## 筛选与固定
 
-将 `filters` 作为 `ModelSelectFilter[]` 传入——每项包含 `key`、`node`（标签）、可选的 `title` 以及对每个选项运行的 `match` 谓词。`pinned` 与 `onTogglePin` 会在顶部呈现一个固定分组，`renderFooter` 接收可见数量。通过 `labels`（placeholder、search、all、pinned、noResults 等）可覆盖任意内置文案。
+将 `filters` 作为 `ModelSelectFilter[]` 传入——每项包含 `key`、`node`（标签图示）、可选的 `title`（标签文字与无障碍名称）以及对每个选项执行的 `match` 谓词。三个以内的筛选以精简的标签行显示在搜索框下方；超过三个则收进带有启用数量徽标的漏斗按钮，点开是小菜单。启用的筛选可在该行清除（`labels.clearFilters`）。`pinned` 与 `onTogglePin` 会先呈现固定区，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不关闭面板的情况下清除搜索与筛选。通过 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆写任意内置文案。
+
+## 键盘
+
+- 打开即聚焦搜索框，输入永远进搜索框。上 / 下方向键移动高亮（跳过禁用行并滚动到可见）；搜索框为空时 Home / End 跳到第一 / 最后一行；Enter 选择高亮行或第一个结果。
+- Escape 关闭面板并把焦点还给触发器；焦点移出面板（Tab 越过最后一个控件）也会关闭。
+- 列表是 `listbox` 内的 `option` 行，由 `aria-activedescendant` 驱动，并有实时的结果数量播报。
 
 ## 属性
 

@@ -1,6 +1,6 @@
 import { ModelMultiSelect } from "yunui/ai";
 
-可搜索、可分组、一次选择多个模型的选择器。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
+搜索优先、一次选择多个模型的选择器，面板与 `ModelSelect` 相同（portal、避开边界）。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）与全部清除按钮显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
 
 ## 导入
 
@@ -26,7 +26,7 @@ function Example() {
     groupLabel: m.providerLabel,
     searchText: m.id,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
-    detail: <span className="font-mono text-[11px]">{m.id}</span>,
+    detail: m.id,
   }));
   return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
 }`}
@@ -47,9 +47,9 @@ function Example() {
 
 ## 键盘
 
-- 上 / 下方向键移动高亮（跳过禁用行）；Enter 切换高亮行，搜索时无高亮则切换第一个结果。
+- 上 / 下方向键移动高亮（跳过禁用行），搜索框为空时 Home / End 跳到第一 / 最后一行；Enter 切换高亮行，搜索时无高亮则切换第一个结果。
 - 搜索框为空时，空格键切换高亮行；开始输入后空格就是普通空格。
-- 搜索框为空时按 Backspace 移除最后一个标签。Escape 关闭面板并把焦点还给触发器。
+- 搜索框为空时按 Backspace 移除最后一个标签。Escape 关闭面板并把焦点还给触发器；焦点移出面板也会关闭。
 - 所有文案来自 `labels`；`selectedCount`、`removeChip`、`moreCount` 是函数，单复数与语序由你决定。
 
 ## 属性

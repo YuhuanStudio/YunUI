@@ -814,21 +814,15 @@ export function ModelSelectDemo() {
         {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-amber-500 shrink-0" /></span>}
       </>
     ),
-    detail: (
-      <div className="text-xs text-(--text-secondary) flex flex-wrap items-center gap-1.5">
-        <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">{m.id}</span>
-        {(m.aliases ?? []).map((a) => (
-          <span key={a} className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-[11px] text-(--text-secondary)">{a}</span>
-        ))}
-        <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium" title="Context window">{m.context}</span>
-      </div>
-    ),
+    detail: m.id,
+    meta: <span title="Context window">{m.context}</span>,
   }));
   const has = (id: string, cap: ModelSelectDemoCap) =>
     MODEL_SELECT_DEMO_MODELS.find((m) => m.id === id)?.caps.includes(cap) ?? false;
   return (
     <div className="w-full max-w-md">
       <ModelSelect
+        className="w-full"
         options={options}
         value={value}
         onChange={setValue}
@@ -857,12 +851,12 @@ export function ModelMultiSelectDemo() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.includes("vision") ? <CapabilityIcon capability="vision" /> : null,
-    detail: <span className="font-mono text-[11px] text-(--text-secondary)">{m.id}</span>,
-    meta: <span className="text-xs text-(--text-secondary)">{m.context}</span>,
+    detail: m.id,
+    meta: <span>{m.context}</span>,
   }));
   return (
     <div className="w-full max-w-md">
-      <ModelMultiSelect options={options} value={value} onChange={setValue} />
+      <ModelMultiSelect className="w-full" options={options} value={value} onChange={setValue} />
     </div>
   );
 }
@@ -875,11 +869,11 @@ export function ModelMultiSelectMaxDemo() {
     group: m.provider,
     groupLabel: m.providerLabel,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
-    detail: <span className="font-mono text-[11px] text-(--text-secondary)">{m.id}</span>,
+    detail: m.id,
   }));
   return (
     <div className="w-full max-w-md">
-      <ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
+      <ModelMultiSelect className="w-full" options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
     </div>
   );
 }

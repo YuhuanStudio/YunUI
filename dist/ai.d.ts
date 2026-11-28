@@ -448,7 +448,7 @@ interface ModelSelectOption {
     id: string;
     /** Display name (trigger label + primary search corpus). */
     label: string;
-    /** Group key — models are grouped and provider-filtered by this. */
+    /** Group key — models are grouped under sticky headers by this. */
     group: string;
     /** Human label for the group (defaults to `group`). */
     groupLabel?: string;
@@ -456,11 +456,11 @@ interface ModelSelectOption {
     searchText?: string;
     /** Leading model icon (trigger + row). */
     icon?: ReactNode;
-    /** Group/provider icon (filter chip + group header). */
+    /** Group/provider icon (group header). */
     groupIcon?: ReactNode;
-    /** Inline capability glyphs shown after the name. */
+    /** Inline capability glyphs shown (subdued) after the name. */
     badges?: ReactNode;
-    /** Secondary line under the name (ids/aliases/pricing). */
+    /** Muted mono text (machine id / aliases): right-aligned on wide panels, under the name on narrow ones. */
     detail?: ReactNode;
     /** Right-aligned meta chip(s) (context length / max tokens). */
     meta?: ReactNode;
@@ -480,11 +480,16 @@ interface ModelSelectLabels {
     search?: string;
     clearSearch?: string;
     clearFilters?: string;
+    /** Unused since the provider tab strip was removed; still accepted so hosts need not change. */
     all?: string;
+    /** Accessible name of the funnel button that holds the filters when there are more than three. */
+    filters?: string;
     pinned?: string;
     noResults?: string;
     pin?: string;
     unpin?: string;
+    /** Screen-reader result count, e.g. `(n) => \`${n} models\``. */
+    resultCount?: (count: number) => string;
 }
 interface ModelSelectProps {
     options: ModelSelectOption[];
@@ -496,7 +501,7 @@ interface ModelSelectProps {
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
     pinned?: string[];
     onTogglePin?: (id: string) => void;
-    /** Capability filter chips. */
+    /** Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu. */
     filters?: ModelSelectFilter[];
     /** Optional footer bar; receives the current (filtered) result count. */
     renderFooter?: (count: number) => ReactNode;
@@ -504,7 +509,7 @@ interface ModelSelectProps {
      *  when the list is empty (unlike renderFooter, which hides on an empty result set). Use it for
      *  a domain toolbar that must stay reachable, e.g. a browse-mode switch above the picker. */
     renderHeader?: () => ReactNode;
-    /** Bump this to imperatively clear the internal search + provider/capability filters WITHOUT
+    /** Bump this to imperatively clear the internal search + capability filters WITHOUT
      *  remounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option
      *  set is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over
      *  filter would otherwise empty the new list. */
@@ -512,19 +517,20 @@ interface ModelSelectProps {
     /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
-    /** Provider tabs: `"scroll"` (default) keeps one scrolling row, `"wrap"` lets them wrap onto lines (no scrollbar, nothing cut off). */
-    providerLayout?: "scroll" | "wrap";
 }
-/** A generic, searchable model picker: provider grouping + provider/capability
- *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
-declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, providerLayout, }: ModelSelectProps): React.JSX.Element;
+/** A generic, searchable model picker: a search-first popover with one grouped list,
+ *  compact capability filters and a pinned section. Domain-agnostic. */
+declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): React.JSX.Element;
 
 interface ModelMultiSelectLabels {
     placeholder?: string;
     search?: string;
     clearSearch?: string;
     clearFilters?: string;
+    /** Unused since the provider tab strip was removed; still accepted so hosts need not change. */
     all?: string;
+    /** Accessible name of the funnel button that holds the filters when there are more than three. */
+    filters?: string;
     pinned?: string;
     noResults?: string;
     pin?: string;
@@ -541,6 +547,10 @@ interface ModelMultiSelectLabels {
     removeChip?: (label: string) => string;
     /** Text of the collapsed-chips counter, e.g. `(n) => \`+${n}\``. */
     moreCount?: (count: number) => string;
+    /** Accessible name of the trigger's clear-all button. */
+    clearAll?: string;
+    /** Screen-reader result count, e.g. `(n) => \`${n} models\``. */
+    resultCount?: (count: number) => string;
 }
 interface ModelMultiSelectProps {
     options: ModelSelectOption[];
@@ -552,7 +562,7 @@ interface ModelMultiSelectProps {
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
     pinned?: string[];
     onTogglePin?: (id: string) => void;
-    /** Capability filter chips. */
+    /** Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu. */
     filters?: ModelSelectFilter[];
     /** Maximum number of selected models; further rows are disabled once reached and the
      *  group-level "select all" is hidden. */
@@ -566,13 +576,11 @@ interface ModelMultiSelectProps {
     /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
-    /** Provider tabs: `"scroll"` (default) keeps one scrolling row, `"wrap"` lets them wrap onto lines (no scrollbar, nothing cut off). */
-    providerLayout?: "scroll" | "wrap";
     disabled?: boolean;
 }
-/** A generic, searchable multi-model picker: chips in the trigger, grouped rows with
- *  checkboxes, capability/provider filters, pinning and an optional selection cap. */
-declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, providerLayout, disabled, }: ModelMultiSelectProps): React.JSX.Element;
+/** A generic, searchable multi-model picker: removable chips in the trigger and a search-first
+ *  popover with checkbox rows, grouped headers, filters, pinning and an optional selection cap. */
+declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): React.JSX.Element;
 
 /** One labelled spec shown in the card's spec grid. */
 interface ModelManagerField {
