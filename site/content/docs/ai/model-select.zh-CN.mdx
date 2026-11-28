@@ -69,7 +69,7 @@ function Example() {
 
 ## 筛选与固定
 
-将 `filters` 作为 `ModelSelectFilter[]` 传入——每项包含 `key`、`node`（标签图示）、可选的 `title`（标签文字与无障碍名称）以及对每个选项执行的 `match` 谓词。三个以内的筛选以精简的标签行显示在搜索框下方；超过三个则收进带有启用数量徽标的漏斗按钮，点开是小菜单。启用的筛选可在该行清除（`labels.clearFilters`）。`pinned` 与 `onTogglePin` 会先呈现固定区，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不关闭面板的情况下清除搜索与筛选。通过 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆写任意内置文案。
+将 `filters` 作为 `ModelSelectFilter[]` 传入——每项包含 `key`、`node`（标签图示）、可选的 `title`（标签文字与无障碍名称）以及对每个选项执行的 `match` 谓词。筛选统一放在搜索框旁的漏斗按钮里（带启用数量徽标，点开是小菜单），已启用的列在搜索框下方。启用的筛选可在该行清除（`labels.clearFilters`）。`pinned` 与 `onTogglePin` 会先呈现固定区，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不关闭面板的情况下清除搜索与筛选。通过 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆写任意内置文案。
 
 ## 键盘
 

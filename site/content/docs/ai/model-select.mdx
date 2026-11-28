@@ -69,7 +69,7 @@ Capability glyphs come from YunUI's shared capability config (`CapabilityIcon`),
 
 ## Filtering and pinning
 
-Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip glyph), an optional `title` (the chip text and accessible name), and a `match` predicate run against every option. Up to three filters show as a compact chip row under the search; more collapse into a funnel button with an active-count badge that opens a small menu. Active filters can be cleared from the row (`labels.clearFilters`). `pinned` plus `onTogglePin` surface a pinned section first, `renderHeader` / `renderFooter` add host slots, and `filterResetKey` clears search and filters without closing the panel. Override any built-in copy through `labels` (placeholder, search, filters, pinned, noResults, resultCount, …).
+Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip glyph), an optional `title` (the chip text and accessible name), and a `match` predicate run against every option. Filters live in one funnel button beside the search with an active-count badge that opens a small menu; the active ones list under the search. Active filters can be cleared from the row (`labels.clearFilters`). `pinned` plus `onTogglePin` surface a pinned section first, `renderHeader` / `renderFooter` add host slots, and `filterResetKey` clears search and filters without closing the panel. Override any built-in copy through `labels` (placeholder, search, filters, pinned, noResults, resultCount, …).
 
 ## Keyboard
 

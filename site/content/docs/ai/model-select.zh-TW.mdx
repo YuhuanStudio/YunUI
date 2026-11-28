@@ -69,7 +69,7 @@ function Example() {
 
 ## 篩選與釘選
 
-將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤符號）、可選的 `title`（標籤文字與無障礙名稱）以及對每個選項執行的 `match` 述詞。三個以內的篩選以精簡的標籤列顯示在搜尋框下方；超過三個則收進帶有啟用數量徽章的漏斗按鈕，點開是小選單。啟用的篩選可在該列清除（`labels.clearFilters`）。`pinned` 與 `onTogglePin` 會先呈現釘選區，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不關閉面板的情況下清除搜尋與篩選。透過 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆寫任意內建文案。
+將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤符號）、可選的 `title`（標籤文字與無障礙名稱）以及對每個選項執行的 `match` 述詞。篩選統一放在搜尋框旁的漏斗按鈕裡（帶啟用數量徽章，點開是小選單），已啟用的列在搜尋框下方。啟用的篩選可在該列清除（`labels.clearFilters`）。`pinned` 與 `onTogglePin` 會先呈現釘選區，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不關閉面板的情況下清除搜尋與篩選。透過 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆寫任意內建文案。
 
 ## 鍵盤
 
