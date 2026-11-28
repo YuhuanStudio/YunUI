@@ -1490,12 +1490,7 @@ select.input option,
   color: var(--text-primary);
 }
 
-@media (hover: hover) {
-.nav-tab:hover::after {
-  width: 24%;
-  opacity: 0.4;
-}
-}
+/* Hover is a wash only: the underline belongs to the active tab, so a hovered tab never looks selected. */
 
 .nav-tab.active {
   color: var(--text-primary);
