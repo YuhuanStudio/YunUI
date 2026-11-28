@@ -2291,7 +2291,6 @@ function Toaster({
     {
       ...props,
       position,
-      style: { "--normal-bg": "var(--bg-card)", "--normal-text": "var(--text-primary)", "--normal-border": "var(--border-default, var(--border))", ...props.style },
       visibleToasts,
       expand,
       toastOptions: {
@@ -2671,5 +2670,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-VHF5IS3M.js.map
-//# sourceMappingURL=chunk-VHF5IS3M.js.map
+//# sourceMappingURL=chunk-2RTMDUMR.js.map
+//# sourceMappingURL=chunk-2RTMDUMR.js.map
