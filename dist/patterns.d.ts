@@ -698,10 +698,12 @@ interface BannerProps {
     className?: string;
 }
 declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, floating, className, }: BannerProps): React$1.JSX.Element;
-/** The overlay that holds floating banners: absolute inside the nearest positioned ancestor, below the top bar
- *  (`top` is a CSS length, default 0), takes no layout space and passes clicks through around the banners. */
-declare function AlertStack({ top, className, children }: {
+/** The overlay that holds floating banners: absolute inside the nearest positioned ancestor, takes no layout space and
+ *  passes clicks through around the banners. Pin it to an edge with `top` or `bottom` (a CSS length; default top 0);
+ *  a bottom stack grows upward from its edge, so a persistent state does not cover the controls at the top of a page. */
+declare function AlertStack({ top, bottom, className, children }: {
     top?: string | number;
+    bottom?: string | number;
     className?: string;
     children?: ReactNode;
 }): React$1.JSX.Element;

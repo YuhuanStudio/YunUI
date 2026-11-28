@@ -156,11 +156,13 @@ export function Banner({
     );
 }
 
-/** The overlay that holds floating banners: absolute inside the nearest positioned ancestor, below the top bar
- *  (`top` is a CSS length, default 0), takes no layout space and passes clicks through around the banners. */
-export function AlertStack({ top = 0, className, children }: { top?: string | number; className?: string; children?: ReactNode }) {
+/** The overlay that holds floating banners: absolute inside the nearest positioned ancestor, takes no layout space and
+ *  passes clicks through around the banners. Pin it to an edge with `top` or `bottom` (a CSS length; default top 0);
+ *  a bottom stack grows upward from its edge, so a persistent state does not cover the controls at the top of a page. */
+export function AlertStack({ top, bottom, className, children }: { top?: string | number; bottom?: string | number; className?: string; children?: ReactNode }) {
+    const atBottom = bottom != null && top == null;
     return (
-        <div className={cn("alert-stack", className)} style={{ top }}>
+        <div className={cn("alert-stack", atBottom && "is-bottom", className)} style={atBottom ? { bottom } : { top: top ?? 0 }}>
             {children}
         </div>
     );
