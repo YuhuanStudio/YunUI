@@ -1,14 +1,16 @@
 "use client";
-import { capabilityIconColor } from './chunk-DKT75KLO.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-DKT75KLO.js';
-import { TextShimmer } from './chunk-U46MSBJR.js';
+import { capabilityIconColor } from './chunk-WG3DDFWA.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-WG3DDFWA.js';
+import { TextShimmer } from './chunk-SYNU4I2F.js';
+export { LanguageSwitcher } from './chunk-M2UZHKJT.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-LGCOEOHH.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-U3AYETSK.js';
+import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { memo, useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
-import { Check, Pin, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Bot, Globe, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Wrench, Search, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash, ShieldQuestion, Filter } from 'lucide-react';
+import { Check, Pin, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Wrench, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash, ShieldQuestion, Filter } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { cva } from 'class-variance-authority';
@@ -3123,106 +3125,6 @@ var buttonVariants = cva(
     }
   }
 );
-function LanguageSwitcher({
-  locales,
-  currentLocale,
-  onChange,
-  variant = "icon",
-  align = "right",
-  label = "Language",
-  pending = false,
-  className = ""
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef(null);
-  const triggerRef = useRef(null);
-  const panelRef = useRef(null);
-  const id = useId();
-  const panelId = `${id}-language-options`;
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false });
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [isOpen]);
-  const handleLocaleChange = (newLocale) => {
-    if (pending) return;
-    setIsOpen(false);
-    if (newLocale === currentLocale) return;
-    onChange(newLocale);
-  };
-  const currentLabel = locales.find((l) => l.value === currentLocale)?.label ?? currentLocale;
-  return (
-    // inline-flex so the root shrink-wraps the trigger; a block root filled the row and made the
-    // right-0 dropdown anchor to the row's far edge instead of the trigger.
-    /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `relative inline-flex ${className}`, children: [
-      variant === "pill" ? /* @__PURE__ */ jsxs(
-        "button",
-        {
-          ref: triggerRef,
-          type: "button",
-          onClick: () => setIsOpen(!isOpen),
-          className: "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          disabled: pending,
-          "aria-label": `${label}: ${currentLabel}`,
-          "aria-expanded": isOpen,
-          "aria-controls": isOpen ? panelId : void 0,
-          children: [
-            /* @__PURE__ */ jsx(Globe, { size: 14, className: "shrink-0" }),
-            /* @__PURE__ */ jsx("span", { className: "whitespace-nowrap", children: currentLabel })
-          ]
-        }
-      ) : /* @__PURE__ */ jsx(
-        "button",
-        {
-          ref: triggerRef,
-          type: "button",
-          onClick: () => setIsOpen(!isOpen),
-          className: "w-9 h-9 rounded-lg flex items-center justify-center hover:bg-foreground/5 transition-colors disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          disabled: pending,
-          "aria-label": `${label}: ${currentLabel}`,
-          "aria-expanded": isOpen,
-          "aria-controls": isOpen ? panelId : void 0,
-          children: /* @__PURE__ */ jsx(Globe, { className: "h-[1.2rem] w-[1.2rem]" })
-        }
-      ),
-      isOpen && /* @__PURE__ */ jsx(
-        "div",
-        {
-          ref: panelRef,
-          id: panelId,
-          role: "group",
-          "aria-label": label,
-          "aria-busy": pending || void 0,
-          style: { ...align === "left" ? { marginLeft: shift } : { marginRight: -shift }, maxHeight },
-          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`,
-          children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: locales.map((lang) => /* @__PURE__ */ jsx(
-            "button",
-            {
-              type: "button",
-              disabled: pending,
-              "aria-pressed": currentLocale === lang.value,
-              onClick: () => handleLocaleChange(lang.value),
-              className: `dropdown-item w-full text-left !text-[var(--text-secondary)] ${currentLocale === lang.value ? "active" : ""}`,
-              style: currentLocale === lang.value ? { color: "var(--text-primary)" } : void 0,
-              children: /* @__PURE__ */ jsx("span", { className: "flex-1", children: lang.label })
-            },
-            lang.value
-          )) })
-        }
-      )
-    ] })
-  );
-}
 function AccountMenu({
   user,
   items = [],
@@ -3602,6 +3504,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelEntity, ModelIcon, ModelManagerCard, ModelMultiSelect, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, ModelAvatar, ModelCard, ModelEntity, ModelIcon, ModelManagerCard, ModelMultiSelect, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map
