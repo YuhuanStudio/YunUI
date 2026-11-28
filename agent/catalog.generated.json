@@ -9037,7 +9037,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React.JSX.Element",
+      "signature": "({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): JSX.Element",
       "props": "ToasterProps",
       "inheritsExternalProps": true
     },
@@ -18592,54 +18592,6 @@
     },
     {
       "entry": "./patterns",
-      "name": "AlertStack",
-      "kind": "component",
-      "typeOnly": false,
-      "source": "src/patterns/banner.tsx",
-      "declarationFile": "dist/patterns.d.ts",
-      "import": "import { AlertStack } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "The overlay that holds floating banners: absolute inside the nearest positioned ancestor, takes no layout space and\npasses clicks through around the banners. Pin it to an edge with `top` or `bottom` (a CSS length; default top 0);\na bottom stack grows upward from its edge, so a persistent state does not cover the controls at the top of a page.",
-      "docs": {
-        "overview": {
-          "path": "site/content/docs/patterns/index.mdx",
-          "route": "/docs/patterns"
-        }
-      },
-      "signature": "({ top, bottom, className, children }: { top?: string | number; bottom?: string | number; className?: string; children?: ReactNode; }): JSX.Element",
-      "props": "{ top?: string | number; bottom?: string | number; className?: string; children?: ReactNode; }",
-      "propsFields": [
-        {
-          "name": "bottom",
-          "required": false,
-          "type": "string | number | undefined",
-          "description": "",
-          "source": "src/patterns/banner.tsx"
-        },
-        {
-          "name": "children",
-          "required": false,
-          "type": "ReactNode",
-          "description": "",
-          "source": "src/patterns/banner.tsx"
-        },
-        {
-          "name": "className",
-          "required": false,
-          "type": "string | undefined",
-          "description": "",
-          "source": "src/patterns/banner.tsx"
-        },
-        {
-          "name": "top",
-          "required": false,
-          "type": "string | number | undefined",
-          "description": "",
-          "source": "src/patterns/banner.tsx"
-        }
-      ]
-    },
-    {
-      "entry": "./patterns",
       "name": "ArchiveCalendar",
       "kind": "component",
       "typeOnly": false,
@@ -19384,7 +19336,7 @@
           "route": "/docs/patterns/banner"
         }
       },
-      "signature": "({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, floating, className, }: BannerProps): JSX.Element",
+      "signature": "({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, className, }: BannerProps): JSX.Element",
       "props": "BannerProps",
       "propsFields": [
         {
@@ -19420,13 +19372,6 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a dismiss (✕) button.",
-          "source": "src/patterns/banner.tsx"
-        },
-        {
-          "name": "floating",
-          "required": false,
-          "type": "boolean | undefined",
-          "description": "Float over the page: an opaque raised surface with a shadow and a tone stripe, the description on its own\nline at every width (a floating alert has no room to hide its reason). Use inside `AlertStack`.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -19515,13 +19460,6 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a dismiss (✕) button.",
-          "source": "src/patterns/banner.tsx"
-        },
-        {
-          "name": "floating",
-          "required": false,
-          "type": "boolean | undefined",
-          "description": "Float over the page: an opaque raised surface with a shadow and a tone stripe, the description on its own\nline at every width (a floating alert has no room to hide its reason). Use inside `AlertStack`.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -23969,7 +23907,7 @@
           "route": "/docs/patterns"
         }
       },
-      "signature": "({ icon, iconClassName, title, body, time, count, unread, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): JSX.Element",
+      "signature": "({ icon, iconClassName, title, body, time, unread, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): JSX.Element",
       "props": "NotificationItemProps",
       "propsFields": [
         {
@@ -23984,13 +23922,6 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/patterns/notification.tsx"
-        },
-        {
-          "name": "count",
-          "required": false,
-          "type": "number | undefined",
-          "description": "How many times this happened (a grouped row): shown as a ×N chip when above 1.",
           "source": "src/patterns/notification.tsx"
         },
         {
@@ -24093,13 +24024,6 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/patterns/notification.tsx"
-        },
-        {
-          "name": "count",
-          "required": false,
-          "type": "number | undefined",
-          "description": "How many times this happened (a grouped row): shown as a ×N chip when above 1.",
           "source": "src/patterns/notification.tsx"
         },
         {

@@ -1,6 +1,6 @@
 import { ModelSelect } from "yunui/pickers";
 
-搜尋優先的模型選擇器：面板以 portal 開啟（會避開邊界，空間不足時翻到上方），開啟即聚焦搜尋框，下方是單一平面清單，以小型黏性標頭分組。它是完全受控的——由你持有 `value`（以及可選的 `pinned` 清單），並透過 `onChange` / `onTogglePin` 更新它們。每個選項都是以插槽為基礎的 `ModelSelectOption`，因此圖示、能力符號、徽章與詳細列都由宿主渲染，與框架無關。
+可搜尋、可分組的模型選擇器。它是完全受控的——由你持有 `value`（以及可選的 `pinned` 清單），並透過 `onChange` / `onTogglePin` 更新它們。每個選項都是以插槽為基礎的 `ModelSelectOption`，因此圖示、能力符號、徽章與詳細列都由宿主渲染，與框架無關。
 
 ## 匯入
 
@@ -10,7 +10,7 @@ import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 
 ## 基本用法
 
-將選取的 id 保存在 state 中，並透過 `onChange` 回傳。釘選（pin）是可選的，且以相同方式受控——提供 `pinned` 與 `onTogglePin`。觸發器寬度由 `className` 決定（預設為 `w-64`）；面板與觸發器同寬，但不小於 18rem、不大於 28rem。列很精簡：圖示、名稱、淡化的 `badges`，然後是 `detail`（機器 id）以淡色等寬字顯示在列右側，面板較窄時改放在名稱下方。
+將選取的 id 保存在 state 中，並透過 `onChange` 回傳。釘選（pin）是可選的，且以相同方式受控——提供 `pinned` 與 `onTogglePin`。觸發器寬度由 `className` 決定（預設為 `w-64`）。 面板總是在觸發器下方展開，選取的列帶有勾選標記。
 
 <ComponentPreview
   title="基本用法"
@@ -33,7 +33,7 @@ function Example() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.map((c) => <CapabilityIcon key={c} capability={c} />),
-    detail: m.id,
+    detail: <span className="font-mono text-xs">{m.id}</span>,
   }));
 
   return (
@@ -60,25 +60,19 @@ function Example() {
 
 每一項都是一個 `ModelSelectOption`。除了 `id`、`label` 與 `group` 之外，其餘都是可選插槽，讓宿主可以渲染所需的任何內容：
 
-- `groupLabel` / `groupIcon` —— 該選項所屬分組的黏性標頭標籤與圖示（附選項數量）。
+- `groupLabel` / `groupIcon` —— 該選項所屬分組顯示的標題與圖示。
 - `searchText` —— 併入搜尋比對的額外文字（別名、原始 id）。
 - `icon` —— 列首圖示，通常是 `<ModelIcon>` 或 `<ProviderIcon>`。
-- `badges` —— 能力符號（如 `<CapabilityIcon>`）與狀態標記，淡化顯示在名稱之後。
-- `detail` —— 機器 id 或別名的淡色等寬文字：寬面板時靠右對齊，窄面板時位於名稱下方；觸發器空間足夠時也會顯示。停用的選項可用它說明原因。
-- `meta` —— 列末的淡色插槽（上下文長度、最大 token）。
+- `badges` —— 列尾的能力符號（如 `<CapabilityIcon>`）與狀態標記。
+- `detail` —— 標籤下方的次要列，用於 id、別名或規格。
+- `meta` —— 對齊到列末的最右側插槽，可放置任意內容。
 - `disabled` —— 渲染該選項但禁止選取。
 
 能力符號來自 YunUI 共用的能力設定（`CapabilityIcon`），因此選擇器、篩選標籤與獨立徽章在圖示或顏色上不會發生偏差。
 
 ## 篩選與釘選
 
-將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤符號）、可選的 `title`（標籤文字與無障礙名稱）以及對每個選項執行的 `match` 述詞。篩選統一放在搜尋框旁的漏斗按鈕裡（帶啟用數量徽章，點開是小選單），已啟用的列在搜尋框下方。啟用的篩選可在該列清除（`labels.clearFilters`）。`pinned` 與 `onTogglePin` 會先呈現釘選區，`renderHeader` / `renderFooter` 提供宿主插槽，`filterResetKey` 可在不關閉面板的情況下清除搜尋與篩選。透過 `labels`（placeholder、search、filters、pinned、noResults、resultCount 等）可覆寫任意內建文案。
-
-## 鍵盤
-
-- 開啟即聚焦搜尋框，輸入永遠進搜尋框。上 / 下方向鍵移動高亮（跳過停用列並捲動到可見）；搜尋框為空時 Home / End 跳到第一 / 最後一列；Enter 選取高亮列或第一個結果。
-- Escape 關閉面板並把焦點還給觸發器；焦點移出面板（Tab 越過最後一個控制項）也會關閉。
-- 清單是 `listbox` 內的 `option` 列，以 `aria-activedescendant` 驅動，並有即時的結果數量播報。
+將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤）、可選的 `title` 以及對每個選項執行的 `match` 述詞。`pinned` 與 `onTogglePin` 會在頂部呈現一個釘選分組，`renderFooter` 接收可見數量。透過 `labels`（placeholder、search、all、pinned、noResults 等）可覆寫任意內建文案。篩選統一放在搜尋框旁的漏斗按鈕裡（徽章顯示啟用數量），點開是小選單。
 
 ## 屬性
 

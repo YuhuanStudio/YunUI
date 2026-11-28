@@ -76,7 +76,7 @@ export {
 } from "./media-gallery";
 
 // Banner — tinted horizontal banner row (announcements / releases / verification).
-export { Banner, AlertStack, type BannerProps, type BannerTone } from "./banner";
+export { Banner, type BannerProps, type BannerTone } from "./banner";
 
 // Notifications — presentational bell + row + dropdown panel (host owns data).
 export {
