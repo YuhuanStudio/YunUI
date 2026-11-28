@@ -85,6 +85,7 @@ export {
     type ModelSelectFilter,
     type ModelSelectLabels,
 } from "./model-select";
+export { ModelMultiSelect, type ModelMultiSelectProps, type ModelMultiSelectLabels } from "./model-multi-select";
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
 export { IDBadge } from "./id-badge";
 export { ModelEntity, type ModelEntityProps, type ModelEntitySize } from "./model-entity";
