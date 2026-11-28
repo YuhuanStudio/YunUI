@@ -81,7 +81,7 @@ const developerIconMap: Record<string, string> = {
     ibm: "ibm.webp",
     github: "copilot.webp",
     tele: "tele.png",
-    ling: "ling.png",
+    ling: "ling.webp",
     mimo: "mimo.svg",
     pangu: "pangu.svg",
     xiaomi: "xiaomi.png",
