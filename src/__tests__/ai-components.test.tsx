@@ -5,7 +5,6 @@ import { YunUIProvider, type YunUIAdapters } from "../adapters/context";
 import {
   ModelCard,
   CapabilitySelector,
-  IDBadge,
   ModelTypeIcon,
   Navbar,
   Footer,
@@ -16,6 +15,7 @@ import {
   type FooterSocial,
 } from "../ai";
 import { ModelSelect } from "../ai/pickers";
+import { IDBadge } from "../ai/model";
 
 // All AI components read framework deps (Link/Image/useT) from the adapter
 // context. The defaults (plain <a>, plain <img>, identity translator) are

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
+export { P as ProviderAvatar, c as ProviderIcon, d as ProviderNames, e as getDeveloperIconPath, f as getIconPath, h as getModelDeveloperId, i as getProviderIconOptions, j as getProviderName, n as normalizeProviderId } from './provider-icons-DQlaBJjD.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
 
@@ -480,42 +481,6 @@ interface ModelManagerCardProps {
 /** A model-management row as a card (all admin columns, top-to-bottom). */
 declare function ModelManagerCard({ icon, name, nameBadges, ids, selectSlot, actions, fields, capabilities, selected, className, }: ModelManagerCardProps): React.JSX.Element;
 
-/** Click-to-copy mono ID badge (faithful port of Yunxin's IDBadge).
- *  Defaults to subtitle scale (`sm`: 11px, muted, tighter); pass `size="default"`
- *  for the larger 12px variant. */
-declare function IDBadge({ text, truncate, size, }: {
-    text: string;
-    truncate?: boolean;
-    size?: "default" | "sm";
-}): React.JSX.Element;
-
-type ModelEntitySize = "row" | "card" | "header";
-interface ModelEntityProps {
-    /** Display name (the title). */
-    name: ReactNode;
-    /** Machine id, rendered as a click-to-copy mono IDBadge under the name. */
-    id?: string;
-    /** Caller-supplied icon (ModelIcon / ModelAvatar). When absent a neutral tile is rendered. */
-    icon?: ReactNode;
-    /** Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph. */
-    fallbackIcon?: ReactNode;
-    /** Family / developer line above the name. Header size only. */
-    eyebrow?: ReactNode;
-    /** Capability glyphs / Badges shown inline after the name. */
-    badges?: ReactNode;
-    /** Right-aligned content (context length, price, actions). */
-    meta?: ReactNode;
-    /** row: 28px icon, text-sm name. card: 40px icon. header: 52px icon, large name. */
-    size?: ModelEntitySize;
-    /** Element used for the name. Use "h1" for a page header. */
-    as?: "div" | "h1" | "h2" | "h3";
-    /** Truncate the name and id to one line. Defaults to true for row/card, false for header. */
-    truncate?: boolean;
-    className?: string;
-}
-/** A model's name, id and icon as one entity block (row, card or page header). */
-declare function ModelEntity({ name, id, icon, fallbackIcon, eyebrow, badges, meta, size, as, truncate, className, }: ModelEntityProps): React.JSX.Element;
-
 interface CapabilitySelectorProps {
     /** Currently selected capability keys (controlled). */
     selected: string[];
@@ -564,91 +529,6 @@ declare const buttonVariants: (props?: ({
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 /** Variant props for {@link buttonVariants}: `variant`/`color` (primary, outline, ghost, secondary) and `size` (sm, icon, icon-sm, icon-xs). */
 type ButtonProps = VariantProps<typeof buttonVariants>;
-
-/**
- * Resolve a model family to the developer id understood by ModelIcon.
- * Accepts any provider-qualified ids, display names, or owner fields so host
- * apps do not need to maintain parallel model-family regex tables.
- */
-declare function getModelDeveloperId(...identifiers: Array<string | null | undefined>): string;
-/**
- * The developer a model card names: pass the `base_model` value(s) of a Hugging Face model card
- * (`"Tongyi-MAI/Z-Image-Turbo"`, `["yl4579/StyleTTS2-LJSpeech"]`) and get the developer id that
- * {@link getModelDeveloperId} understands, or "" when the owners are not recognised. Re-hosters
- * (mlx-community, unsloth ...) never count as the developer.
- */
-declare function getDeveloperIdFromBaseModel(baseModel: string | readonly string[] | null | undefined): string;
-/**
- * The icon file for a model, from its developer name and/or ids, wherever the library has one: the model-family
- * icons first (/icons/models/), then the brand tile of the developer (/icons/providers/, e.g. Cloudflare, Liquid AI,
- * BAAI). Returns null when the library has no art for that developer; the host then draws its own neutral tile.
- */
-declare function getModelIconPath(developer: string | null | undefined, ...ids: Array<string | null | undefined>): string | null;
-declare function getDeveloperIconPath(developer: string | null | undefined): string | null;
-declare function getProviderIconOptions(): {
-    value: string;
-    label: string;
-}[];
-declare function normalizeProviderId(id: string | null | undefined): string;
-declare function getIconPath(providerId: string | null | undefined): string | null;
-interface ProviderIconProps {
-    /** Provider id; resolved to a built-in icon by name (e.g. "openai", "anthropic"). */
-    provider: string;
-    className?: string;
-    /** Icon size in pixels. @defaultValue 20 */
-    size?: number;
-    /** Render as a rounded avatar tile with a subtle background. */
-    rounded?: boolean;
-    /** Custom icon URL that overrides the built-in lookup (falls back on load error). */
-    iconUrl?: string | null;
-}
-/** Provider logo resolved by id (or a custom `iconUrl`), with a letter/SVG fallback for unknown providers. */
-declare function ProviderIcon({ provider, className, size, rounded, iconUrl, }: ProviderIconProps): React.JSX.Element;
-/** {@link ProviderIcon} preset that is always rounded with a background (avatar style). */
-declare function ProviderAvatar({ provider, size, className, }: {
-    /** Provider id (resolved by name). */
-    provider: string;
-    /** Icon size in pixels. @defaultValue 32 */
-    size?: number;
-    className?: string;
-}): React.JSX.Element;
-declare const ProviderNames: Record<string, string>;
-declare function getProviderName(providerId: string | null | undefined): string;
-interface ModelIconProps {
-    /** Model's own icon URL or `/icons/models/` filename (highest priority). */
-    iconUrl?: string | null;
-    /** Developer/maker id, used to resolve a developer icon (second priority). */
-    developer?: string | null;
-    /** Provider id, used as the final fallback icon. */
-    provider: string;
-    className?: string;
-    /** Icon size in pixels. @defaultValue 20 */
-    size?: number;
-    /** Render as a rounded avatar tile with a subtle background. */
-    rounded?: boolean;
-}
-/**
- * ModelIcon component with priority system:
- * 1. Model's own icon_url (custom URL or path to /icons/models/)
- * 2. Developer's icon (from developerIconMap)
- * 3. Provider's icon (fallback)
- *
- * Uses state to track failures so React re-renders and falls through
- * to the next priority level when an image can't be loaded.
- */
-declare function ModelIcon({ iconUrl, developer, provider, className, size, rounded, }: ModelIconProps): React.JSX.Element;
-/** {@link ModelIcon} preset that is always rounded with a background (avatar style). */
-declare function ModelAvatar({ iconUrl, developer, provider, size, className, }: {
-    /** Model's own icon URL or filename (highest priority). */
-    iconUrl?: string | null;
-    /** Developer id (second priority). */
-    developer?: string | null;
-    /** Provider id (fallback). */
-    provider: string;
-    /** Icon size in pixels. @defaultValue 32 */
-    size?: number;
-    className?: string;
-}): React.JSX.Element;
 
 declare const PROVIDER_ICON_SLUGS: ReadonlySet<string>;
 
@@ -799,4 +679,4 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, ModelAvatar, ModelCard, type ModelCardProps, ModelEntity, type ModelEntityProps, type ModelEntitySize, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, ModelCard, type ModelCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderIconImg, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants, isKnownCapability };

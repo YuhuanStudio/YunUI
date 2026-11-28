@@ -66,6 +66,10 @@
       "types": "./dist/pickers.d.ts",
       "import": "./dist/pickers.js"
     },
+    "./model": {
+      "types": "./dist/model.d.ts",
+      "import": "./dist/model.js"
+    },
     "./language": {
       "types": "./dist/language.d.ts",
       "import": "./dist/language.js"
