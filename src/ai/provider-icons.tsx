@@ -107,7 +107,8 @@ const modelDeveloperPatterns: readonly (readonly [RegExp, string])[] = [
     [/gpt|openai|davinci|chatgpt|text-embedding|dall-?e|whisper|codex|o[134]-/, "openai"],
     [/glm|chatglm|zhipu|z\.?ai/, "zai"],
     [/minimax|hailuo|abab/, "minimax"],
-    [/qwen|qwq|dashscope|alibaba|tongyi/, "qwen"],
+    [/qwen|qwq|dashscope|alibaba|tongyi|z-?image/, "qwen"],
+    [/bytedance|byte-dance|lance|depth-anything|seedream|seed-/, "bytedance"],
     [/deepseek/, "deepseek"],
     [/llama|meta-/, "meta"],
     [/mistral|mixtral|codestral|pixtral|magistral|ministral/, "mistral"],
@@ -141,6 +142,38 @@ export function getModelDeveloperId(
     if (!first) return "";
     const parts = first.split("/").filter(Boolean);
     return parts.at(-1) || first;
+}
+
+/**
+ * The developer a model card names: pass the `base_model` value(s) of a Hugging Face model card
+ * (`"Tongyi-MAI/Z-Image-Turbo"`, `["yl4579/StyleTTS2-LJSpeech"]`) and get the developer id that
+ * {@link getModelDeveloperId} understands, or "" when the owners are not recognised. Re-hosters
+ * (mlx-community, unsloth ...) never count as the developer.
+ */
+export function getDeveloperIdFromBaseModel(baseModel: string | readonly string[] | null | undefined): string {
+    const items = Array.isArray(baseModel) ? baseModel : baseModel ? [baseModel as string] : [];
+    for (const item of items) {
+        const org = item.split("/")[0]?.trim();
+        if (!org || /^(mlx-community|unsloth|collections|spaces|datasets)$/i.test(org)) continue;
+        const id = getModelDeveloperId(org, item);
+        if (getDeveloperIconPath(id) || getIconPath(id)) return id;
+    }
+    return "";
+}
+
+/**
+ * The icon file for a model, from its developer name and/or ids, wherever the library has one: the model-family
+ * icons first (/icons/models/), then the brand tile of the developer (/icons/providers/, e.g. Cloudflare, Liquid AI,
+ * BAAI). Returns null when the library has no art for that developer; the host then draws its own neutral tile.
+ */
+export function getModelIconPath(developer: string | null | undefined, ...ids: Array<string | null | undefined>): string | null {
+    const dev = getModelDeveloperId(developer, ...ids);
+    return (
+        getDeveloperIconPath(dev) ??
+        getIconPath(dev) ??
+        getIconPath(developer) ??
+        null
+    );
 }
 
 // Get icon path for developer (returns full path under /icons/models/).
@@ -184,6 +217,7 @@ const providerIconMap: Record<string, string> = {
     google: "google.webp",
     gemini: "gemini.webp",
     deepseek: "deepseek.webp",
+    liquidai: "liquid.webp",
     mistral: "mistral.webp",
     groq: "groq.webp",
     grok: "grok.webp",

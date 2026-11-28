@@ -102,6 +102,8 @@ export {
   getIconPath,
   getDeveloperIconPath,
   getModelDeveloperId,
+  getModelIconPath,
+  getDeveloperIdFromBaseModel,
   getProviderIconOptions,
   normalizeProviderId,
   ProviderNames,
