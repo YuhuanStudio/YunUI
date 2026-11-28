@@ -8,7 +8,7 @@ import { Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useD
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { memo, useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
-import { Pin, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Search, Bot, Globe, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Wrench, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash, ShieldQuestion } from 'lucide-react';
+import { Pin, Check, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Search, Bot, Globe, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Wrench, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash, ShieldQuestion } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { cva } from 'class-variance-authority';
 
@@ -1617,6 +1617,446 @@ var ModelRow = memo(function ModelRow2({
     }
   );
 });
+var DEFAULT_LABELS3 = {
+  placeholder: "Select models",
+  search: "Search models\u2026",
+  clearSearch: "Clear",
+  clearFilters: "Clear filters",
+  all: "All",
+  pinned: "Pinned",
+  noResults: "No models found",
+  pin: "Pin",
+  unpin: "Unpin",
+  selectedCount: (n) => `${n} selected`,
+  selectAll: "Select all",
+  clear: "Clear",
+  maxReached: "Maximum reached",
+  removeChip: (label) => `Remove ${label}`,
+  moreCount: (n) => `+${n}`
+};
+function ModelMultiSelect({
+  options,
+  value,
+  onChange,
+  className,
+  labels,
+  pinned,
+  onTogglePin,
+  filters,
+  max,
+  maxChips = 3,
+  renderFooter,
+  renderHeader,
+  disabled
+}) {
+  const L = mergeLabels(DEFAULT_LABELS3, labels);
+  const [isOpen, setIsOpen] = useState(false);
+  const instanceId = useId();
+  const listboxId = `yunui-mms-${instanceId}-listbox`;
+  const [search, setSearch] = useState("");
+  const [activeGroup, setActiveGroup] = useState(null);
+  const [activeFilters, setActiveFilters] = useState([]);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const panelRef = useRef(null);
+  const open = isOpen && !disabled;
+  const closeAndRestoreFocus = () => {
+    setIsOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeAndRestoreFocus();
+    };
+    document.addEventListener("keydown", onEscape, true);
+    return () => document.removeEventListener("keydown", onEscape, true);
+  }, [open]);
+  useDismissOnOutside(open, () => setIsOpen(false), rootRef, { escape: false });
+  const { shift, maxHeight, placement } = useAnchoredPosition(open, panelRef);
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, [open]);
+  const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
+  const valueSet = useMemo(() => new Set(value), [value]);
+  const atMax = max != null && value.length >= max;
+  const byId = useMemo(() => {
+    const m = /* @__PURE__ */ new Map();
+    for (const o of options) m.set(o.id, o);
+    return m;
+  }, [options]);
+  const groups = useMemo(() => {
+    const counts = /* @__PURE__ */ Object.create(null);
+    for (const o of options) counts[o.group] = (counts[o.group] || 0) + 1;
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([g]) => g);
+  }, [options]);
+  const groupLabel = useMemo(() => {
+    const m = /* @__PURE__ */ Object.create(null);
+    for (const o of options) if (o.groupLabel) m[o.group] = o.groupLabel;
+    return m;
+  }, [options]);
+  const groupIcon = useMemo(() => {
+    const m = /* @__PURE__ */ Object.create(null);
+    for (const o of options) if (o.groupIcon && !(o.group in m)) m[o.group] = o.groupIcon;
+    return m;
+  }, [options]);
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return options.filter((o) => {
+      if (q) {
+        const hay = `${o.label} ${o.searchText ?? ""} ${o.group}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (activeGroup && o.group !== activeGroup) return false;
+      if (activeFilters.length && filters) {
+        const fs = filters.filter((f) => activeFilters.includes(f.key));
+        if (!fs.every((f) => f.match(o))) return false;
+      }
+      return true;
+    });
+  }, [options, search, activeGroup, activeFilters, filters]);
+  const pinnedList = useMemo(() => filtered.filter((o) => pinnedSet.has(o.id)), [filtered, pinnedSet]);
+  const grouped = useMemo(() => {
+    const acc = /* @__PURE__ */ Object.create(null);
+    for (const o of filtered) {
+      if (pinnedSet.has(o.id)) continue;
+      (acc[o.group] ??= []).push(o);
+    }
+    return acc;
+  }, [filtered, pinnedSet]);
+  const flatOptions = useMemo(() => {
+    const out = [...pinnedList];
+    for (const opts of Object.values(grouped)) out.push(...opts);
+    return out;
+  }, [pinnedList, grouped]);
+  const navigable = useMemo(() => flatOptions.filter((o) => !o.disabled), [flatOptions]);
+  const rowDomId = (id) => `yunui-mms-${instanceId}-opt-${Array.from(id, (c) => c.codePointAt(0).toString(16)).join("-")}`;
+  const toggle = (id) => {
+    const option = byId.get(id);
+    if (!option || option.disabled) return;
+    if (valueSet.has(id)) onChange(value.filter((v) => v !== id));
+    else if (!atMax) onChange([...value, id]);
+  };
+  const remove = (id) => onChange(value.filter((v) => v !== id));
+  const toggleGroup = (opts) => {
+    const ids = opts.filter((o) => !o.disabled).map((o) => o.id);
+    if (!ids.length) return;
+    if (ids.every((id) => valueSet.has(id))) onChange(value.filter((v) => !ids.includes(v)));
+    else onChange([...value, ...ids.filter((id) => !valueSet.has(id))]);
+  };
+  const [activeIndex, setActiveIndex] = useState(-1);
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [open, search, activeGroup, activeFilters]);
+  const clearActiveOnPointer = () => setActiveIndex((i) => i === -1 ? i : -1);
+  const activeId = navigable[activeIndex]?.id;
+  useEffect(() => {
+    if (!open || !activeId || !listRef.current) return;
+    listRef.current.querySelector(`[data-model-id="${CSS.escape(activeId)}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [activeId, open]);
+  const onSearchKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => Math.min(i + 1, navigable.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => i < 0 ? navigable.length - 1 : Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const o = navigable[activeIndex] ?? (search.trim() ? navigable[0] : void 0);
+      if (o) toggle(o.id);
+    } else if (e.key === " " && activeIndex >= 0 && search === "") {
+      e.preventDefault();
+      const o = navigable[activeIndex];
+      if (o) toggle(o.id);
+    } else if (e.key === "Backspace" && search === "" && value.length > 0) {
+      e.preventDefault();
+      onChange(value.slice(0, -1));
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeAndRestoreFocus();
+    }
+  };
+  const onWheel = (e) => {
+    const el = e.currentTarget;
+    const atTop = el.scrollTop <= 1;
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+    if (atTop && e.deltaY < 0 || atBottom && e.deltaY > 0) e.preventDefault();
+  };
+  const panelMaxHeight = maxHeight == null ? "min(32rem, calc(100dvh - 7rem))" : `min(${maxHeight}px, 32rem, calc(100dvh - 7rem))`;
+  const shown = value.slice(0, Math.max(0, maxChips));
+  const hidden = value.slice(shown.length);
+  const rowProps = (o, isPinned) => ({
+    domId: rowDomId(o.id),
+    active: o.id === activeId,
+    option: o,
+    selected: valueSet.has(o.id),
+    blocked: atMax && !valueSet.has(o.id),
+    pinned: isPinned,
+    isPinnable: !!onTogglePin,
+    pinLabel: L.pin,
+    unpinLabel: L.unpin,
+    pinnedLabel: L.pinned,
+    onSelect: () => toggle(o.id),
+    onTogglePin: () => onTogglePin?.(o.id)
+  });
+  return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: cn("relative w-64", className), children: [
+    /* @__PURE__ */ jsxs(
+      "div",
+      {
+        "data-yunui": "model-multi-select-trigger",
+        onClick: () => !disabled && setIsOpen((o) => !o),
+        className: cn(
+          "flex items-center gap-1.5 pl-2 pr-3 py-1.5 min-h-10 bg-card border rounded-xl w-full shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] duration-(--dur-fast) ease-(--ease-standard) focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+          open ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
+          disabled && "opacity-60 pointer-events-none"
+        ),
+        children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex flex-1 min-w-0 flex-wrap items-center gap-1", children: [
+            shown.map((id) => {
+              const o = byId.get(id);
+              const label = o?.label ?? id;
+              return /* @__PURE__ */ jsxs("span", { "data-yunui": "model-multi-select-chip", className: "inline-flex max-w-full items-center gap-1 rounded-lg bg-muted pl-1.5 pr-0.5 py-0.5 text-xs font-medium", children: [
+                o?.icon && /* @__PURE__ */ jsx("span", { className: "inline-flex shrink-0 [&>*]:max-w-5 [&>*]:max-h-5", children: o.icon }),
+                /* @__PURE__ */ jsx("span", { className: "truncate max-w-36", children: label }),
+                /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    type: "button",
+                    disabled,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      remove(id);
+                    },
+                    "aria-label": L.removeChip(label),
+                    className: "inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    children: /* @__PURE__ */ jsx(X, { size: 12, "aria-hidden": "true" })
+                  }
+                )
+              ] }, id);
+            }),
+            hidden.length > 0 && /* @__PURE__ */ jsx(
+              "span",
+              {
+                "data-yunui": "model-multi-select-more",
+                title: hidden.map((id) => byId.get(id)?.label ?? id).join(", "),
+                className: "inline-flex items-center rounded-lg bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-(--text-secondary)",
+                children: L.moreCount(hidden.length)
+              }
+            ),
+            value.length === 0 && /* @__PURE__ */ jsx("span", { className: "px-1 text-sm text-muted-foreground", children: L.placeholder })
+          ] }),
+          /* @__PURE__ */ jsx(
+            "button",
+            {
+              ref: triggerRef,
+              type: "button",
+              disabled,
+              onClick: (e) => {
+                e.stopPropagation();
+                setIsOpen((o) => !o);
+              },
+              "aria-expanded": open,
+              "aria-haspopup": "listbox",
+              "aria-controls": open ? listboxId : void 0,
+              "aria-label": value.length > 0 ? `${L.placeholder} (${L.selectedCount(value.length)})` : L.placeholder,
+              className: "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              children: /* @__PURE__ */ jsx(ChevronDown, { size: 14, className: cn("transition-transform", open && "rotate-180"), "aria-hidden": "true" })
+            }
+          )
+        ]
+      }
+    ),
+    open && /* @__PURE__ */ jsxs(
+      "div",
+      {
+        ref: panelRef,
+        "data-yunui": "model-multi-select-panel",
+        style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
+        className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
+        children: [
+          renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
+          /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50", children: [
+            /* @__PURE__ */ jsxs("div", { className: "relative", children: [
+              /* @__PURE__ */ jsx(Search, { size: 15, className: "absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" }),
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  ref: inputRef,
+                  value: search,
+                  onChange: (e) => setSearch(e.target.value),
+                  onKeyDown: onSearchKeyDown,
+                  placeholder: L.search,
+                  "aria-label": L.search,
+                  role: "combobox",
+                  "aria-expanded": open,
+                  "aria-controls": listboxId,
+                  "aria-activedescendant": activeId != null ? rowDomId(activeId) : void 0,
+                  className: "w-full pl-9 pr-8 py-2 text-base md:text-sm bg-muted/50 border border-transparent rounded-xl outline-none focus:border-ring focus:bg-background transition-colors"
+                }
+              ),
+              search && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setSearch(""), title: L.clearSearch, "aria-label": L.clearSearch, className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 min-w-6 min-h-6 inline-flex items-center justify-center rounded-md hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 13 }) })
+            ] }),
+            filters && filters.length > 0 && /* @__PURE__ */ jsx(HScrollRow, { className: "mt-2", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1 px-2.5 pb-2 w-max", children: [
+              filters.map((f) => {
+                const on = activeFilters.includes(f.key);
+                return /* @__PURE__ */ jsx("button", { type: "button", title: f.title, "aria-label": f.title, "aria-pressed": on, onClick: () => setActiveFilters((p) => p.includes(f.key) ? p.filter((k) => k !== f.key) : [...p, f.key]), className: cn("shrink-0 p-1 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "bg-foreground/10" : "hover:bg-muted"), children: f.node }, f.key);
+              }),
+              activeFilters.length > 0 && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setActiveFilters([]), title: L.clearFilters, "aria-label": L.clearFilters, className: "shrink-0 p-1 min-w-6 min-h-6 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 14 }) })
+            ] }) })
+          ] }),
+          groups.length > 1 && /* @__PURE__ */ jsx("div", { className: "border-b border-border/50", children: /* @__PURE__ */ jsx(HScrollRow, { children: /* @__PURE__ */ jsxs("div", { className: "flex gap-1 px-2.5 pt-2 pb-2.5 w-max", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveGroup(null), "aria-pressed": !activeGroup, className: cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", !activeGroup ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80"), children: [
+              L.all,
+              " (",
+              options.length,
+              ")"
+            ] }),
+            groups.map((g) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveGroup((c) => c === g ? null : g), "aria-pressed": activeGroup === g, className: cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", activeGroup === g ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80"), children: [
+              /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex", children: groupIcon[g] }),
+              groupLabel[g] ?? g
+            ] }, g))
+          ] }) }) }),
+          /* @__PURE__ */ jsxs("div", { ref: listRef, onWheel, onMouseMove: clearActiveOnPointer, className: "flex-1 min-h-0 max-h-96 overflow-y-auto overscroll-contain", children: [
+            /* @__PURE__ */ jsx("div", { id: listboxId, role: "listbox", "aria-multiselectable": "true", "aria-label": L.placeholder, "aria-owns": flatOptions.length ? flatOptions.map((o) => rowDomId(o.id)).join(" ") : `${listboxId}-empty` }),
+            pinnedList.length > 0 && /* @__PURE__ */ jsxs("div", { role: "presentation", className: "px-1.5 py-1.5 border-b border-border/40", children: [
+              /* @__PURE__ */ jsxs("div", { "aria-hidden": "true", className: "text-[10px] font-medium text-(--text-secondary) uppercase tracking-wide px-2 mb-1 flex items-center gap-1", children: [
+                /* @__PURE__ */ jsx(Pin, { size: 9 }),
+                " ",
+                L.pinned
+              ] }),
+              pinnedList.map((o) => /* @__PURE__ */ jsx(MultiRow, { ...rowProps(o, true) }, o.id))
+            ] }),
+            /* @__PURE__ */ jsx("div", { role: "presentation", className: "px-1.5 py-1.5", children: Object.entries(grouped).map(([g, opts]) => {
+              const selectable = opts.filter((o) => !o.disabled);
+              const allOn = selectable.length > 0 && selectable.every((o) => valueSet.has(o.id));
+              return /* @__PURE__ */ jsxs("div", { role: "presentation", className: "mb-3 last:mb-0", children: [
+                /* @__PURE__ */ jsx("div", { role: "presentation", className: "sticky top-0 z-10 pt-1 pb-1.5", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 rounded-xl bg-muted px-3 py-2", children: [
+                  /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex", children: groupIcon[g] }),
+                  /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "text-xs font-semibold text-(--text-secondary)", children: groupLabel[g] ?? g }),
+                  /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "ml-auto shrink-0 min-w-5 text-center text-[10px] font-semibold tabular-nums text-(--text-secondary) bg-foreground/10 px-1.5 py-0.5 rounded-md", children: opts.length }),
+                  max == null && selectable.length > 0 && /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => toggleGroup(opts),
+                      "aria-pressed": allOn,
+                      "aria-label": `${L.selectAll}: ${groupLabel[g] ?? g}`,
+                      className: "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-(--text-secondary) hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      children: L.selectAll
+                    }
+                  )
+                ] }) }),
+                opts.map((o) => /* @__PURE__ */ jsx(MultiRow, { ...rowProps(o, false) }, o.id))
+              ] }, g);
+            }) }),
+            filtered.length === 0 && /* @__PURE__ */ jsxs("div", { id: `${listboxId}-empty`, role: "option", "aria-disabled": "true", "aria-selected": "false", className: "py-12 text-center text-muted-foreground", children: [
+              /* @__PURE__ */ jsx(Sparkles, { size: 28, className: "mx-auto mb-3 opacity-40" }),
+              /* @__PURE__ */ jsx("p", { className: "text-sm", children: L.noResults })
+            ] })
+          ] }),
+          renderFooter && filtered.length > 0 && /* @__PURE__ */ jsx("div", { className: "border-t border-border/50 px-3 py-2 bg-muted/30 text-xs text-(--text-secondary)", children: renderFooter(filtered.length) }),
+          /* @__PURE__ */ jsxs("div", { "data-yunui": "model-multi-select-footer", className: "flex items-center gap-2 border-t border-border/50 px-3 py-2 bg-muted/30 text-xs text-(--text-secondary)", children: [
+            /* @__PURE__ */ jsx("span", { role: "status", "aria-live": "polite", className: "tabular-nums", children: L.selectedCount(value.length) }),
+            atMax && /* @__PURE__ */ jsx("span", { className: "text-(--text-secondary)", children: L.maxReached }),
+            value.length > 0 && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => onChange([]), className: "ml-auto rounded-md px-1.5 py-0.5 font-medium hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: L.clear })
+          ] })
+        ]
+      }
+    )
+  ] });
+}
+var MultiRow = memo(function MultiRow2({
+  option,
+  selected,
+  blocked,
+  active,
+  domId,
+  pinned,
+  isPinnable,
+  onSelect,
+  onTogglePin,
+  pinLabel,
+  unpinLabel,
+  pinnedLabel
+}) {
+  const inert = option.disabled || blocked;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-model-id": option.id,
+      role: "presentation",
+      onClick: inert ? void 0 : onSelect,
+      className: cn(
+        "relative flex items-center gap-3 px-3 py-2.5 rounded-xl group transition-colors",
+        inert ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        selected ? "bg-muted" : !inert && "hover:bg-muted",
+        active && "bg-muted ring-2 ring-ring/40"
+      ),
+      children: [
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            id: domId,
+            role: "option",
+            "aria-selected": selected,
+            "aria-description": `${pinned ? `${pinnedLabel}, ` : ""}${option.groupLabel ?? option.group}`,
+            "aria-disabled": inert || void 0,
+            className: "flex flex-1 min-w-0 items-center gap-3 self-stretch",
+            children: [
+              /* @__PURE__ */ jsx(
+                "span",
+                {
+                  "aria-hidden": "true",
+                  "data-checked": selected ? "" : void 0,
+                  className: cn(
+                    "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+                    selected ? "bg-primary border-primary text-primary-foreground" : "border-border bg-background"
+                  ),
+                  children: selected && /* @__PURE__ */ jsx(Check, { size: 11, strokeWidth: 3 })
+                }
+              ),
+              option.icon,
+              /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
+                /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsx("span", { className: "font-medium truncate", children: option.label }),
+                  option.badges
+                ] }),
+                option.detail
+              ] }),
+              option.meta && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-1 shrink-0", children: option.meta })
+            ]
+          }
+        ),
+        isPinnable && /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": pinned,
+            "aria-describedby": domId,
+            onClick: (e) => {
+              e.stopPropagation();
+              onTogglePin();
+            },
+            className: cn(
+              "p-1.5 rounded-md transition-[color,background-color,opacity] duration-(--dur-fast) ease-(--ease-standard) shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              pinned ? "text-foreground opacity-100 hover:bg-muted/50" : "text-(--text-secondary) hover:text-foreground hover:bg-muted/50"
+            ),
+            "aria-label": pinned ? unpinLabel : pinLabel,
+            children: /* @__PURE__ */ jsx(Pin, { size: 14, className: pinned ? "fill-current" : "" })
+          }
+        )
+      ]
+    }
+  );
+});
 function ModelManagerCard({
   icon,
   name,
@@ -1666,6 +2106,58 @@ function ModelManagerCard({
       ]
     }
   );
+}
+var ICON_BOX = {
+  row: "size-7 rounded-lg",
+  card: "size-10 rounded-xl",
+  header: "size-[52px] rounded-2xl"
+};
+var FALLBACK_GLYPH = { row: 14, card: 18, header: 24 };
+var NAME_CLASS = {
+  row: "text-sm font-medium leading-5",
+  card: "text-sm font-semibold leading-5",
+  header: "heading-lg"
+};
+function ModelEntity({
+  name,
+  id,
+  icon,
+  fallbackIcon,
+  eyebrow,
+  badges,
+  meta,
+  size = "row",
+  as = "div",
+  truncate,
+  className
+}) {
+  const clip = truncate ?? size !== "header";
+  const Name = as;
+  const hasIcon = icon !== void 0 && icon !== null && icon !== false;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "model-entity", "data-size": size, className: cn("flex min-w-0 items-center gap-3", className), children: [
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        "data-yunui": "model-entity-icon",
+        "data-fallback": hasIcon ? void 0 : "",
+        className: cn(
+          "inline-flex shrink-0 items-center justify-center overflow-hidden",
+          ICON_BOX[size],
+          !hasIcon && "bg-muted text-muted-foreground border border-border"
+        ),
+        children: hasIcon ? icon : fallbackIcon ?? /* @__PURE__ */ jsx(Box, { size: FALLBACK_GLYPH[size], "aria-hidden": "true" })
+      }
+    ),
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
+      size === "header" && eyebrow != null && eyebrow !== false && /* @__PURE__ */ jsx("div", { className: "text-xs leading-4 text-(--text-secondary) truncate", children: eyebrow }),
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-1.5", children: [
+        /* @__PURE__ */ jsx(Name, { className: cn("m-0 min-w-0", NAME_CLASS[size], clip ? "truncate" : "break-words"), children: name }),
+        badges != null && badges !== false && /* @__PURE__ */ jsx("span", { className: "inline-flex shrink-0 items-center gap-1", children: badges })
+      ] }),
+      id && /* @__PURE__ */ jsx("div", { className: "flex min-w-0", children: /* @__PURE__ */ jsx(IDBadge, { text: id, truncate: clip, size: size === "header" ? "default" : "sm" }) })
+    ] }),
+    meta != null && meta !== false && /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-1", children: meta })
+  ] });
 }
 var llmCapabilityConfig = [
   { value: "chat", icon: MessageSquare, iconColor: "text-blue-500", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20" },
@@ -3030,7 +3522,7 @@ function AccountMenu({
     )
   ] });
 }
-var DEFAULT_LABELS3 = {
+var DEFAULT_LABELS4 = {
   running: "Running",
   success: "Done",
   error: "Failed",
@@ -3122,7 +3614,7 @@ function ToolCall({
   index = 0,
   className
 }) {
-  const copy = mergeLabels(DEFAULT_LABELS3, labels);
+  const copy = mergeLabels(DEFAULT_LABELS4, labels);
   const baseId = useId();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const controlled = open !== void 0;
@@ -3247,6 +3739,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelIcon, ModelManagerCard, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelEntity, ModelIcon, ModelManagerCard, ModelMultiSelect, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

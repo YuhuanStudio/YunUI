@@ -514,6 +514,56 @@ interface ModelSelectProps {
  *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
 declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, }: ModelSelectProps): React.JSX.Element;
 
+interface ModelMultiSelectLabels {
+    placeholder?: string;
+    search?: string;
+    clearSearch?: string;
+    clearFilters?: string;
+    all?: string;
+    pinned?: string;
+    noResults?: string;
+    pin?: string;
+    unpin?: string;
+    /** Footer count, e.g. `(n) => \`${n} selected\``. */
+    selectedCount?: (count: number) => string;
+    /** Group-level "select all" button text (also names the button with the group). */
+    selectAll?: string;
+    /** Footer button that clears the whole selection. */
+    clear?: string;
+    /** Footer note shown when `max` is reached. */
+    maxReached?: string;
+    /** Accessible name of a chip's remove button. */
+    removeChip?: (label: string) => string;
+    /** Text of the collapsed-chips counter, e.g. `(n) => \`+${n}\``. */
+    moreCount?: (count: number) => string;
+}
+interface ModelMultiSelectProps {
+    options: ModelSelectOption[];
+    /** Selected option ids, in selection order. */
+    value: string[];
+    onChange: (ids: string[]) => void;
+    className?: string;
+    labels?: ModelMultiSelectLabels;
+    /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
+    pinned?: string[];
+    onTogglePin?: (id: string) => void;
+    /** Capability filter chips. */
+    filters?: ModelSelectFilter[];
+    /** Maximum number of selected models; further rows are disabled once reached and the
+     *  group-level "select all" is hidden. */
+    max?: number;
+    /** Chips shown in the trigger before the rest collapse into "+N". Defaults to 3. */
+    maxChips?: number;
+    /** Optional footer content above the count bar; receives the current (filtered) result count. */
+    renderFooter?: (count: number) => ReactNode;
+    /** Rendered at the very top of the open panel, always visible. */
+    renderHeader?: () => ReactNode;
+    disabled?: boolean;
+}
+/** A generic, searchable multi-model picker: chips in the trigger, grouped rows with
+ *  checkboxes, capability/provider filters, pinning and an optional selection cap. */
+declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, disabled, }: ModelMultiSelectProps): React.JSX.Element;
+
 /** One labelled spec shown in the card's spec grid. */
 interface ModelManagerField {
     label: ReactNode;
@@ -558,6 +608,33 @@ declare function IDBadge({ text, truncate, size, }: {
     truncate?: boolean;
     size?: "default" | "sm";
 }): React.JSX.Element;
+
+type ModelEntitySize = "row" | "card" | "header";
+interface ModelEntityProps {
+    /** Display name (the title). */
+    name: ReactNode;
+    /** Machine id, rendered as a click-to-copy mono IDBadge under the name. */
+    id?: string;
+    /** Caller-supplied icon (ModelIcon / ModelAvatar). When absent a neutral tile is rendered. */
+    icon?: ReactNode;
+    /** Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph. */
+    fallbackIcon?: ReactNode;
+    /** Family / developer line above the name. Header size only. */
+    eyebrow?: ReactNode;
+    /** Capability glyphs / Badges shown inline after the name. */
+    badges?: ReactNode;
+    /** Right-aligned content (context length, price, actions). */
+    meta?: ReactNode;
+    /** row: 28px icon, text-sm name. card: 40px icon. header: 52px icon, large name. */
+    size?: ModelEntitySize;
+    /** Element used for the name. Use "h1" for a page header. */
+    as?: "div" | "h1" | "h2" | "h3";
+    /** Truncate the name and id to one line. Defaults to true for row/card, false for header. */
+    truncate?: boolean;
+    className?: string;
+}
+/** A model's name, id and icon as one entity block (row, card or page header). */
+declare function ModelEntity({ name, id, icon, fallbackIcon, eyebrow, badges, meta, size, as, truncate, className, }: ModelEntityProps): React.JSX.Element;
 
 interface CapabilitySelectorProps {
     /** Currently selected capability keys (controlled). */
@@ -856,4 +933,4 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelEntity, type ModelEntityProps, type ModelEntitySize, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelMultiSelect, type ModelMultiSelectLabels, type ModelMultiSelectProps, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
