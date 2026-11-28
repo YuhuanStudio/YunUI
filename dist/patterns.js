@@ -2029,7 +2029,7 @@ function Banner({
   const resolvedIcon = icon === void 0 ? t.defaultIcon : icon;
   if (floating) {
     return /* @__PURE__ */ jsxs("div", { className: cn("card relative overflow-hidden bg-popover shadow-lg", t.border, className), children: [
-      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("absolute inset-y-0 left-0 w-1 bg-current", t.icon) }),
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("absolute inset-y-0 left-0 w-[3px] bg-current", t.icon) }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-3 py-3 pl-5 pr-3", children: [
         resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("mt-0.5 shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
         /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
@@ -2118,7 +2118,7 @@ function NotificationItem({
           count
         ] })
       ] }),
-      body && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground mt-0.5 line-clamp-1", children: body })
+      body && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground mt-0.5 line-clamp-2", children: body })
     ] }),
     time != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 self-center text-[10px] text-muted-foreground", children: time })
   ] });

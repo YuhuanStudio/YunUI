@@ -105,7 +105,7 @@ export function Banner({
     if (floating) {
         return (
             <div className={cn("card relative overflow-hidden bg-popover shadow-lg", t.border, className)}>
-                <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 w-1 bg-current", t.icon)} />
+                <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 w-[3px] bg-current", t.icon)} />
                 <div className="flex items-start gap-3 py-3 pl-5 pr-3">
                     {resolvedIcon != null && <span className={cn("mt-0.5 shrink-0", t.icon)} aria-hidden="true">{resolvedIcon}</span>}
                     <div className="min-w-0 flex-1">
