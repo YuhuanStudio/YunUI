@@ -13742,7 +13742,7 @@
       "source": "src/ai/model-multi-select.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { ModelMultiSelect } from \"@yuhuanowo/yunui/ai\";",
-      "description": "A generic, searchable multi-model picker: chips in the trigger, grouped rows with\ncheckboxes, capability/provider filters, pinning and an optional selection cap.",
+      "description": "A generic, searchable multi-model picker: removable chips in the trigger and a search-first\npopover with checkbox rows, grouped headers, filters, pinning and an optional selection cap.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -13753,7 +13753,7 @@
           "route": "/docs/ai/model-multi-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, providerLayout, disabled, }: ModelMultiSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): JSX.Element",
       "props": "ModelMultiSelectProps",
       "propsFields": [
         {
@@ -13781,7 +13781,7 @@
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filter chips.",
+          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -13834,13 +13834,6 @@
           "source": "src/ai/model-multi-select.tsx"
         },
         {
-          "name": "providerLayout",
-          "required": false,
-          "type": "\"wrap\" | \"scroll\" | undefined",
-          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
-          "source": "src/ai/model-multi-select.tsx"
-        },
-        {
           "name": "renderFooter",
           "required": false,
           "type": "((count: number) => ReactNode) | undefined",
@@ -13883,7 +13876,7 @@
           "name": "all",
           "required": false,
           "type": "string | undefined",
-          "description": "",
+          "description": "Unused since the provider tab strip was removed; still accepted so hosts need not change.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -13891,6 +13884,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Footer button that clears the whole selection.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "clearAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the trigger's clear-all button.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -13905,6 +13905,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the funnel button that holds the filters when there are more than three.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -13954,6 +13961,13 @@
           "required": false,
           "type": "((label: string) => string) | undefined",
           "description": "Accessible name of a chip's remove button.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "resultCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Screen-reader result count, e.g. `(n) => \\`${n} models\\``.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -14027,7 +14041,7 @@
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filter chips.",
+          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -14080,13 +14094,6 @@
           "source": "src/ai/model-multi-select.tsx"
         },
         {
-          "name": "providerLayout",
-          "required": false,
-          "type": "\"wrap\" | \"scroll\" | undefined",
-          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
-          "source": "src/ai/model-multi-select.tsx"
-        },
-        {
           "name": "renderFooter",
           "required": false,
           "type": "((count: number) => ReactNode) | undefined",
@@ -14117,7 +14124,7 @@
       "source": "src/ai/model-select.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { ModelSelect } from \"@yuhuanowo/yunui/ai\";",
-      "description": "A generic, searchable model picker: provider grouping + provider/capability\nfilters + a pinned section + a styled dropdown. Domain-agnostic.",
+      "description": "A generic, searchable model picker: a search-first popover with one grouped list,\ncompact capability filters and a pinned section. Domain-agnostic.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -14128,7 +14135,7 @@
           "route": "/docs/ai/model-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, providerLayout, }: ModelSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): JSX.Element",
       "props": "ModelSelectProps",
       "propsFields": [
         {
@@ -14149,14 +14156,14 @@
           "name": "filterResetKey",
           "required": false,
           "type": "string | number | undefined",
-          "description": "Bump this to imperatively clear the internal search + provider/capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list.",
+          "description": "Bump this to imperatively clear the internal search + capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list.",
           "source": "src/ai/model-select.tsx"
         },
         {
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filter chips.",
+          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14192,13 +14199,6 @@
           "required": false,
           "type": "string[] | undefined",
           "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
-          "source": "src/ai/model-select.tsx"
-        },
-        {
-          "name": "providerLayout",
-          "required": false,
-          "type": "\"wrap\" | \"scroll\" | undefined",
-          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14290,7 +14290,7 @@
           "name": "all",
           "required": false,
           "type": "string | undefined",
-          "description": "",
+          "description": "Unused since the provider tab strip was removed; still accepted so hosts need not change.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14305,6 +14305,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/model-select.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the funnel button that holds the filters when there are more than three.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14333,6 +14340,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/model-select.tsx"
+        },
+        {
+          "name": "resultCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Screen-reader result count, e.g. `(n) => \\`${n} models\\``.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14371,14 +14385,14 @@
           "name": "badges",
           "required": false,
           "type": "ReactNode",
-          "description": "Inline capability glyphs shown after the name.",
+          "description": "Inline capability glyphs shown (subdued) after the name.",
           "source": "src/ai/model-select.tsx"
         },
         {
           "name": "detail",
           "required": false,
           "type": "ReactNode",
-          "description": "Secondary line under the name (ids/aliases/pricing).",
+          "description": "Muted mono text (machine id / aliases): right-aligned on wide panels, under the name on narrow ones.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14392,14 +14406,14 @@
           "name": "group",
           "required": true,
           "type": "string",
-          "description": "Group key — models are grouped and provider-filtered by this.",
+          "description": "Group key — models are grouped under sticky headers by this.",
           "source": "src/ai/model-select.tsx"
         },
         {
           "name": "groupIcon",
           "required": false,
           "type": "ReactNode",
-          "description": "Group/provider icon (filter chip + group header).",
+          "description": "Group/provider icon (group header).",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14480,14 +14494,14 @@
           "name": "filterResetKey",
           "required": false,
           "type": "string | number | undefined",
-          "description": "Bump this to imperatively clear the internal search + provider/capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list.",
+          "description": "Bump this to imperatively clear the internal search + capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list.",
           "source": "src/ai/model-select.tsx"
         },
         {
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filter chips.",
+          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14523,13 +14537,6 @@
           "required": false,
           "type": "string[] | undefined",
           "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
-          "source": "src/ai/model-select.tsx"
-        },
-        {
-          "name": "providerLayout",
-          "required": false,
-          "type": "\"wrap\" | \"scroll\" | undefined",
-          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
           "source": "src/ai/model-select.tsx"
         },
         {

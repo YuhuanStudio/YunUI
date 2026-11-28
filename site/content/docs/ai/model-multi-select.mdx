@@ -1,6 +1,6 @@
 import { ModelMultiSelect } from "yunui/ai";
 
-A searchable, groupable picker for choosing several models at once. It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
+A search-first picker for choosing several models at once, with the same portaled panel as `ModelSelect`. It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
 
 ## Import
 
@@ -26,7 +26,7 @@ function Example() {
     groupLabel: m.providerLabel,
     searchText: m.id,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
-    detail: <span className="font-mono text-[11px]">{m.id}</span>,
+    detail: m.id,
   }));
   return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
 }`}
@@ -47,9 +47,9 @@ Set `max` to cap the selection. Once reached, unselected rows become disabled an
 
 ## Keyboard
 
-- Arrow Up / Down move the highlight (disabled rows are skipped); Enter toggles the highlighted row, or the top result when you are searching.
+- Arrow Up / Down move the highlight (disabled rows are skipped) and Home / End jump to the first / last row while the search is empty; Enter toggles the highlighted row, or the top result when you are searching.
 - Space toggles the highlighted row while the search box is empty; once you type, it is a normal space.
-- Backspace in an empty search removes the last chip. Escape closes the panel and returns focus to the trigger.
+- Backspace in an empty search removes the last chip. Escape closes the panel and returns focus to the trigger; moving focus out of the panel closes it too.
 - Every string comes from `labels`; `selectedCount`, `removeChip` and `moreCount` are functions so plurals and word order are yours.
 
 ## Props

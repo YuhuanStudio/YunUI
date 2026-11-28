@@ -160,8 +160,9 @@ describe("ModelSelect", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /Third/ }));
-    const panel = container.querySelector<HTMLElement>('[data-yunui="model-select-panel"]');
+    const panel = document.querySelector<HTMLElement>('[data-yunui="model-select-panel"]');
     expect(panel).not.toBeNull();
+    expect(container.contains(panel)).toBe(false);
     expect(panel).toHaveClass("bg-popover");
     expect(panel?.className).not.toContain("bg-popover/85");
     expect(panel?.className).not.toContain("backdrop-blur");

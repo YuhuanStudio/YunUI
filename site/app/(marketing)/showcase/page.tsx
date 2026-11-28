@@ -703,25 +703,13 @@ function ModelSelectDemo() {
         {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-warning shrink-0" /></span>}
       </>
     ),
-    detail: (
-      <>
-        <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-          <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">{m.id}</span>
-          {(m.aliases ?? []).map((a) => (
-            <span key={a} className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-[11px] text-muted-foreground/70">{a}</span>
-          ))}
-        </div>
-        {/* Specs line: context window first, then pricing when toggled on. */}
-        <div className="text-[10px] text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-          <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium" title="Context window">{m.context}</span>
-          {showPricing && m.price && (
-            <>
-              <span>In: ${m.price.in}/M</span>
-              <span>Out: ${m.price.out}/M</span>
-            </>
-          )}
-        </div>
-      </>
+    detail: m.id,
+    // Context window first, then pricing when toggled on.
+    meta: (
+      <span title="Context window">
+        {m.context}
+        {showPricing && m.price ? ` · $${m.price.in}/$${m.price.out}` : ""}
+      </span>
     ),
   }));
   const has = (id: string, cap: DemoCap) => DEMO_MODELS.find((m) => m.id === id)?.caps.includes(cap) ?? false;

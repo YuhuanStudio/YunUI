@@ -1,6 +1,6 @@
 import { ModelSelect } from "yunui/ai";
 
-A searchable, groupable model picker. It is fully controlled — you own the `value` (and, optionally, the `pinned` list) and update them from `onChange` / `onTogglePin`. Each option is a slot-driven `ModelSelectOption`, so the icons, capability glyphs, badges, and detail rows are host-rendered and stay framework-agnostic.
+A search-first model picker: the panel opens in a portal (collision-aware, flips above when there is no room) with the search focused and one flat list below, grouped under small sticky headers. It is fully controlled — you own the `value` (and, optionally, the `pinned` list) and update them from `onChange` / `onTogglePin`. Each option is a slot-driven `ModelSelectOption`, so the icons, capability glyphs, badges, and detail rows are host-rendered and stay framework-agnostic.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { ModelSelect } from "@yuhuanowo/yunui/ai";
 
 ## Basic
 
-Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`).
+Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`); the panel is as wide as the trigger, but never narrower than 18rem or wider than 28rem. Rows are compact: icon, name, subdued `badges`, then the `detail` (machine id) in muted mono on the right of the row, or under the name when the panel is narrow.
 
 <ComponentPreview
   title="Basic"
@@ -30,7 +30,7 @@ function Example() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.map((c) => <CapabilityIcon key={c} capability={c} />),
-    detail: <span className="font-mono text-xs">{m.id}</span>,
+    detail: m.id,
   }));
 
   return (
@@ -57,19 +57,25 @@ function Example() {
 
 Every entry is a `ModelSelectOption`. Beyond `id`, `label`, and `group`, the rest are optional slots that let the host render whatever it needs:
 
-- `groupLabel` / `groupIcon` — the heading and icon shown for the option's group.
+- `groupLabel` / `groupIcon` — the label and icon of the option's sticky group header (with the option count).
 - `searchText` — extra text (aliases, the raw id) folded into the search match.
 - `icon` — the leading glyph for the row, typically a `<ModelIcon>` or `<ProviderIcon>`.
-- `badges` — trailing capability glyphs (e.g. `<CapabilityIcon>`) and status markers.
-- `detail` — a secondary line under the label for the id, aliases, or specs.
-- `meta` — a far-right slot for anything aligned to the row's end.
+- `badges` — capability glyphs (e.g. `<CapabilityIcon>`) and status markers, shown subdued right after the name.
+- `detail` — muted mono text for the machine id or aliases: right-aligned on wide panels, under the name on narrow ones; the trigger shows it too when it has room. On a disabled option it can carry the reason.
+- `meta` — a muted slot at the row's end (context length, max tokens).
 - `disabled` — renders the option but blocks selection.
 
 Capability glyphs come from YunUI's shared capability config (`CapabilityIcon`), so the picker, filter chips, and standalone badges can't drift on icon or color.
 
 ## Filtering and pinning
 
-Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip), an optional `title`, and a `match` predicate run against every option. `pinned` plus `onTogglePin` surface a pinned group at the top, and `renderFooter` receives the visible count. Override any built-in copy through `labels` (placeholder, search, all, pinned, noResults, …).
+Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip glyph), an optional `title` (the chip text and accessible name), and a `match` predicate run against every option. Up to three filters show as a compact chip row under the search; more collapse into a funnel button with an active-count badge that opens a small menu. Active filters can be cleared from the row (`labels.clearFilters`). `pinned` plus `onTogglePin` surface a pinned section first, `renderHeader` / `renderFooter` add host slots, and `filterResetKey` clears search and filters without closing the panel. Override any built-in copy through `labels` (placeholder, search, filters, pinned, noResults, resultCount, …).
+
+## Keyboard
+
+- The search is focused on open; typing always goes to it. Arrow Up / Down move the highlight (disabled rows are skipped, the row scrolls into view); Home / End jump to the first / last row while the search is empty; Enter picks the highlighted row, or the top result.
+- Escape closes the panel and returns focus to the trigger; moving focus out of the panel (Tab past its last control) closes it too.
+- The list is a `listbox` of `option` rows driven by `aria-activedescendant`, with a live result count.
 
 ## Props
 

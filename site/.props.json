@@ -851,6 +851,13 @@
   ],
   "ModelMultiSelect": [
     {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "required": false,
+      "defaultValue": "start",
+      "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -869,7 +876,7 @@
       "type": "ModelSelectFilter[]",
       "required": false,
       "defaultValue": null,
-      "description": "Capability filter chips."
+      "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu."
     },
     {
       "name": "labels",
@@ -942,7 +949,186 @@
       "description": "Selected option ids, in selection order."
     }
   ],
+  "PickerPanel": [
+    {
+      "name": "atMax",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Multi only: every unselected row is blocked (the `max` cap)."
+    },
+    {
+      "name": "dataYunui",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filters",
+      "type": "ModelSelectFilter[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "footer",
+      "type": "{ status: string; note?: string; actions?: ReactNode; }",
+      "required": false,
+      "defaultValue": null,
+      "description": "Multi: the persistent footer bar (count + note + actions)."
+    },
+    {
+      "name": "groupAllSelected",
+      "type": "((options: ModelSelectOption[]) => boolean)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "idPrefix",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Unique id prefix per instance, e.g. `yunui-ms-:r1:`."
+    },
+    {
+      "name": "labels",
+      "type": "PickerLabels",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "multi",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onBackspaceEmpty",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Multi: Backspace in an empty search removes the last chip."
+    },
+    {
+      "name": "onEscape",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Escape inside the panel."
+    },
+    {
+      "name": "onPick",
+      "type": "(id: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onToggleGroup",
+      "type": "((options: ModelSelectOption[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Multi: group-level \"select all\" (omit to hide)."
+    },
+    {
+      "name": "onTogglePin",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "ModelSelectOption[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pinned",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderFooter",
+      "type": "((count: number) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderHeader",
+      "type": "(() => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "resetKey",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Bump to clear the search + filters without remounting."
+    },
+    {
+      "name": "selectAllLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "selected",
+      "type": "ReadonlySet<string>",
+      "required": true,
+      "defaultValue": null,
+      "description": "Selected ids (single: at most one)."
+    }
+  ],
+  "PickerContent": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "dataYunui",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "rootRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ModelSelect": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "required": false,
+      "defaultValue": "start",
+      "description": "Which edge of the trigger the open panel aligns to. `\"end\"` right-aligns it (a picker near the right edge of a\nclipped side panel). Defaults to `\"start\"`."
+    },
     {
       "name": "className",
       "type": "string",
@@ -955,14 +1141,14 @@
       "type": "string | number",
       "required": false,
       "defaultValue": null,
-      "description": "Bump this to imperatively clear the internal search + provider/capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list."
+      "description": "Bump this to imperatively clear the internal search + capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list."
     },
     {
       "name": "filters",
       "type": "ModelSelectFilter[]",
       "required": false,
       "defaultValue": null,
-      "description": "Capability filter chips."
+      "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu."
     },
     {
       "name": "labels",

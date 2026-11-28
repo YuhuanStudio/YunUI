@@ -102,25 +102,18 @@ describe("ModelMultiSelect", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select all: Beta" }));
     expect(spy).toHaveBeenLastCalledWith([]);
   });
-  it("align=end right-aligns the open panel to the trigger, start (default) left-aligns it", async () => {
-    const { unmount } = render(<Host align="end" />);
+  it("portals the panel with collision-aware placement; align=end/start is forwarded", async () => {
+    const { unmount, container } = render(<Host align="end" />);
     await openPanel();
-    const panel = screen.getByRole("combobox").closest(".absolute") as HTMLElement;
-    expect(panel.className).toContain("right-0");
-    expect(panel.className).not.toContain("left-0");
+    const panel = document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement;
+    expect(panel.dataset.align).toBe("end");
+    expect(container.contains(panel)).toBe(false);
+    expect(panel.style.width).toContain("clamp(18rem");
+    expect(panel.style.maxHeight).toContain("--radix-popover-content-available-height");
     unmount();
     render(<Host />);
     await openPanel();
-    expect((screen.getByRole("combobox").closest(".absolute") as HTMLElement).className).toContain("left-0");
-  });
-  it("providerLayout=wrap lays the provider tabs out in wrapping lines, default keeps the scrolling row", async () => {
-    const { unmount } = render(<Host providerLayout="wrap" />);
-    await openPanel();
-    expect(screen.getByRole("button", { name: /^All \(/ }).parentElement?.className).toContain("flex-wrap");
-    unmount();
-    render(<Host />);
-    await openPanel();
-    expect(screen.getByRole("button", { name: /^All \(/ }).parentElement?.className).not.toContain("flex-wrap");
+    expect((document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement).dataset.align).toBe("start");
   });
   it("clear empties the selection", async () => {
     const spy = vi.fn();
@@ -182,10 +175,18 @@ describe("ModelMultiSelect", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /Select models/ })[0]);
     expect(screen.queryByRole("combobox")).toBeNull();
   });
-  it("keeps option ids unique across two instances", async () => {
-    const { container } = render(<><Host /><Host /></>);
-    screen.getAllByRole("button", { name: /Select models/ }).forEach((b) => fireEvent.click(b));
-    const ids = Array.from(container.querySelectorAll("[id]"), (e) => e.id);
+  it("keeps option ids unique across two instances (only one panel is open at a time)", async () => {
+    render(<><Host /><Host /></>);
+    const triggers = screen.getAllByRole("button", { name: /Select models/ });
+    fireEvent.click(triggers[0]);
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+    const first = screen.getByRole("combobox").getAttribute("aria-controls");
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
+    fireEvent.click(screen.getAllByRole("button", { name: /Select models/ })[1]);
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+    expect(screen.getByRole("combobox").getAttribute("aria-controls")).not.toBe(first);
+    const ids = Array.from(document.querySelectorAll("[id]"), (e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
