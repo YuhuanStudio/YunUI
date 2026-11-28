@@ -64,6 +64,8 @@ export interface ModelMultiSelectProps {
     /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
+    /** Provider tabs: `"scroll"` (default) keeps one scrolling row, `"wrap"` lets them wrap onto lines (no scrollbar, nothing cut off). */
+    providerLayout?: "scroll" | "wrap";
     disabled?: boolean;
 }
 
@@ -101,6 +103,7 @@ export function ModelMultiSelect({
     renderFooter,
     renderHeader,
     align = "start",
+    providerLayout = "scroll",
     disabled,
 }: ModelMultiSelectProps) {
     const L = mergeLabels(DEFAULT_LABELS, labels);
@@ -388,7 +391,20 @@ export function ModelMultiSelect({
 
                     {groups.length > 1 && (
                         <div className="border-b border-border/50">
-                            <HScrollRow>
+                            {providerLayout === "wrap" ? (
+                                    <div className="flex flex-wrap gap-1 px-2.5 pt-2 pb-2.5">
+                                    <button type="button" onClick={() => setActiveGroup(null)} aria-pressed={!activeGroup} className={cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", !activeGroup ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80")}>
+                                        {L.all} ({options.length})
+                                    </button>
+                                    {groups.map((g) => (
+                                        <button key={g} type="button" onClick={() => setActiveGroup((c) => (c === g ? null : g))} aria-pressed={activeGroup === g} className={cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", activeGroup === g ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80")}>
+                                            <span aria-hidden="true" className="inline-flex">{groupIcon[g]}</span>
+                                            {groupLabel[g] ?? g}
+                                        </button>
+                                    ))}
+                                </div>
+                                ) : (
+                                    <HScrollRow>
                                 <div className="flex gap-1 px-2.5 pt-2 pb-2.5 w-max">
                                     <button type="button" onClick={() => setActiveGroup(null)} aria-pressed={!activeGroup} className={cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", !activeGroup ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80")}>
                                         {L.all} ({options.length})
@@ -401,6 +417,7 @@ export function ModelMultiSelect({
                                     ))}
                                 </div>
                             </HScrollRow>
+                                )}
                         </div>
                     )}
 

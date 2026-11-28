@@ -48,7 +48,7 @@ const FALLBACK_GLYPH: Record<ModelEntitySize, number> = { row: 14, card: 18, hea
 const NAME_CLASS: Record<ModelEntitySize, string> = {
     row: "text-sm font-medium leading-5",
     card: "text-sm font-semibold leading-5",
-    header: "heading-lg",
+    header: "heading-entity",
 };
 
 /** A model's name, id and icon as one entity block (row, card or page header). */

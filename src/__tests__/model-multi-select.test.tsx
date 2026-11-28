@@ -113,6 +113,15 @@ describe("ModelMultiSelect", () => {
     await openPanel();
     expect((screen.getByRole("combobox").closest(".absolute") as HTMLElement).className).toContain("left-0");
   });
+  it("providerLayout=wrap lays the provider tabs out in wrapping lines, default keeps the scrolling row", async () => {
+    const { unmount } = render(<Host providerLayout="wrap" />);
+    await openPanel();
+    expect(screen.getByRole("button", { name: /^All \(/ }).parentElement?.className).toContain("flex-wrap");
+    unmount();
+    render(<Host />);
+    await openPanel();
+    expect(screen.getByRole("button", { name: /^All \(/ }).parentElement?.className).not.toContain("flex-wrap");
+  });
   it("clear empties the selection", async () => {
     const spy = vi.fn();
     render(<Host initial={["a1", "a2"]} spy={spy} />);

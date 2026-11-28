@@ -13753,7 +13753,7 @@
           "route": "/docs/ai/model-multi-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, providerLayout, disabled, }: ModelMultiSelectProps): JSX.Element",
       "props": "ModelMultiSelectProps",
       "propsFields": [
         {
@@ -13831,6 +13831,13 @@
           "required": false,
           "type": "string[] | undefined",
           "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "providerLayout",
+          "required": false,
+          "type": "\"wrap\" | \"scroll\" | undefined",
+          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -14073,6 +14080,13 @@
           "source": "src/ai/model-multi-select.tsx"
         },
         {
+          "name": "providerLayout",
+          "required": false,
+          "type": "\"wrap\" | \"scroll\" | undefined",
+          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
           "name": "renderFooter",
           "required": false,
           "type": "((count: number) => ReactNode) | undefined",
@@ -14114,7 +14128,7 @@
           "route": "/docs/ai/model-select"
         }
       },
-      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): JSX.Element",
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, providerLayout, }: ModelSelectProps): JSX.Element",
       "props": "ModelSelectProps",
       "propsFields": [
         {
@@ -14178,6 +14192,13 @@
           "required": false,
           "type": "string[] | undefined",
           "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
+          "source": "src/ai/model-select.tsx"
+        },
+        {
+          "name": "providerLayout",
+          "required": false,
+          "type": "\"wrap\" | \"scroll\" | undefined",
+          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
           "source": "src/ai/model-select.tsx"
         },
         {
@@ -14502,6 +14523,13 @@
           "required": false,
           "type": "string[] | undefined",
           "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
+          "source": "src/ai/model-select.tsx"
+        },
+        {
+          "name": "providerLayout",
+          "required": false,
+          "type": "\"wrap\" | \"scroll\" | undefined",
+          "description": "Provider tabs: `\"scroll\"` (default) keeps one scrolling row, `\"wrap\"` lets them wrap onto lines (no scrollbar, nothing cut off).",
           "source": "src/ai/model-select.tsx"
         },
         {
