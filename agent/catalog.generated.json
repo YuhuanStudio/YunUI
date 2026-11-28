@@ -13814,7 +13814,7 @@
       "source": "src/ai/model-multi-select.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { ModelMultiSelect } from \"@yuhuanowo/yunui/ai\";",
-      "description": "A generic, searchable multi-model picker: removable chips in the trigger and a search-first\npopover with checkbox rows, grouped headers, filters, pinning and an optional selection cap.",
+      "description": "A generic, searchable multi-model picker: removable chips in the trigger and a search-first\npopover with check-mark rows, grouped headers, filters, pinning and an optional selection cap.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -13853,7 +13853,7 @@
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
+          "description": "Capability filters: a funnel menu beside the search (a count badge shows how many are on, the active ones list under the search).",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -13867,7 +13867,7 @@
           "name": "max",
           "required": false,
           "type": "number | undefined",
-          "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden.",
+          "description": "Maximum number of selected models; further rows are disabled once reached.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -14050,13 +14050,6 @@
           "source": "src/ai/model-multi-select.tsx"
         },
         {
-          "name": "selectAll",
-          "required": false,
-          "type": "string | undefined",
-          "description": "Group-level \"select all\" button text (also names the button with the group).",
-          "source": "src/ai/model-multi-select.tsx"
-        },
-        {
           "name": "selectedCount",
           "required": false,
           "type": "((count: number) => string) | undefined",
@@ -14113,7 +14106,7 @@
           "name": "filters",
           "required": false,
           "type": "ModelSelectFilter[] | undefined",
-          "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu.",
+          "description": "Capability filters: a funnel menu beside the search (a count badge shows how many are on, the active ones list under the search).",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
@@ -14127,7 +14120,7 @@
           "name": "max",
           "required": false,
           "type": "number | undefined",
-          "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden.",
+          "description": "Maximum number of selected models; further rows are disabled once reached.",
           "source": "src/ai/model-multi-select.tsx"
         },
         {
