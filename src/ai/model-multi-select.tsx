@@ -30,8 +30,6 @@ export interface ModelMultiSelectLabels {
     unpin?: string;
     /** Footer count, e.g. `(n) => \`${n} selected\``. */
     selectedCount?: (count: number) => string;
-    /** Group-level "select all" button text (also names the button with the group). */
-    selectAll?: string;
     /** Footer button that clears the whole selection. */
     clear?: string;
     /** Footer note shown when `max` is reached. */
@@ -56,10 +54,9 @@ export interface ModelMultiSelectProps {
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
     pinned?: string[];
     onTogglePin?: (id: string) => void;
-    /** Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu. */
+    /** Capability filters: a funnel menu beside the search (a count badge shows how many are on, the active ones list under the search). */
     filters?: ModelSelectFilter[];
-    /** Maximum number of selected models; further rows are disabled once reached and the
-     *  group-level "select all" is hidden. */
+    /** Maximum number of selected models; further rows are disabled once reached. */
     max?: number;
     /** Chips shown in the trigger before the rest collapse into "+N". Defaults to 3. */
     maxChips?: number;
@@ -85,7 +82,6 @@ const DEFAULT_LABELS: Required<ModelMultiSelectLabels> = {
     pin: "Pin",
     unpin: "Unpin",
     selectedCount: (n) => `${n} selected`,
-    selectAll: "Select all",
     clear: "Clear",
     maxReached: "Maximum reached",
     removeChip: (label) => `Remove ${label}`,
@@ -95,7 +91,7 @@ const DEFAULT_LABELS: Required<ModelMultiSelectLabels> = {
 };
 
 /** A generic, searchable multi-model picker: removable chips in the trigger and a search-first
- *  popover with checkbox rows, grouped headers, filters, pinning and an optional selection cap. */
+ *  popover with check-mark rows, grouped headers, filters, pinning and an optional selection cap. */
 export function ModelMultiSelect({
     options,
     value,
@@ -130,16 +126,6 @@ export function ModelMultiSelect({
         else if (!atMax) onChange([...value, id]);
     };
     const remove = (id: string) => onChange(value.filter((v) => v !== id));
-    const toggleGroup = (opts: ModelSelectOption[]) => {
-        const ids = opts.filter((o) => !o.disabled).map((o) => o.id);
-        if (!ids.length) return;
-        if (ids.every((id) => valueSet.has(id))) onChange(value.filter((v) => !ids.includes(v)));
-        else onChange([...value, ...ids.filter((id) => !valueSet.has(id))]);
-    };
-    const groupAllSelected = (opts: ModelSelectOption[]) => {
-        const ids = opts.filter((o) => !o.disabled).map((o) => o.id);
-        return ids.length > 0 && ids.every((id) => valueSet.has(id));
-    };
 
     const shown = value.slice(0, Math.max(0, maxChips));
     const hidden = value.slice(shown.length);
@@ -157,12 +143,12 @@ export function ModelMultiSelect({
                             disabled && "pointer-events-none cursor-default opacity-60",
                         )}
                     >
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                        <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden">
                             {shown.map((id) => {
                                 const o = byId.get(id);
                                 const label = o?.label ?? id;
                                 return (
-                                    <span key={id} data-yunui="model-multi-select-chip" className="inline-flex h-6 max-w-full items-center gap-1 rounded-md bg-muted pl-1.5 pr-0.5 text-xs font-medium">
+                                    <span key={id} data-yunui="model-multi-select-chip" className="inline-flex h-6 min-w-0 max-w-full shrink items-center gap-1 rounded-md bg-muted pl-1.5 pr-0.5 text-xs font-medium">
                                         {o?.icon != null && o.icon !== false && (
                                             <span className="inline-flex size-4 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{o.icon}</span>
                                         )}
@@ -230,9 +216,6 @@ export function ModelMultiSelect({
                         labels={L}
                         renderHeader={renderHeader}
                         renderFooter={renderFooter}
-                        onToggleGroup={max == null ? toggleGroup : undefined}
-                        groupAllSelected={groupAllSelected}
-                        selectAllLabel={L.selectAll}
                         footer={{
                             status: L.selectedCount(value.length),
                             note: atMax ? L.maxReached : undefined,

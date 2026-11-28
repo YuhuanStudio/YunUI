@@ -78,7 +78,7 @@ describe("ModelMultiSelect", () => {
     fireEvent.change(input, { target: { value: "zzz" } });
     expect(screen.getByRole("option", { name: "No models found" })).toHaveAttribute("aria-disabled", "true");
   });
-  it("enforces max: further rows are blocked, selected can be deselected, group select-all is hidden", async () => {
+  it("enforces max: further rows are blocked, selected can be deselected, and no per-group select-all exists", async () => {
     const spy = vi.fn();
     render(<Host max={1} initial={["a1"]} spy={spy} labels={{ maxReached: "Cap hit" }} />);
     await openPanel();
@@ -90,17 +90,6 @@ describe("ModelMultiSelect", () => {
     fireEvent.click(option("Alpha One"));
     expect(spy).toHaveBeenCalledWith([]);
     expect(option("Alpha Two")).not.toHaveAttribute("aria-disabled");
-  });
-  it("group select-all selects, then clears, only that group's enabled rows", async () => {
-    const spy = vi.fn();
-    render(<Host spy={spy} initial={["b1"]} />);
-    await openPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Select all: Alpha" }));
-    expect(spy).toHaveBeenLastCalledWith(["b1", "a1", "a2"]);
-    fireEvent.click(screen.getByRole("button", { name: "Select all: Alpha" }));
-    expect(spy).toHaveBeenLastCalledWith(["b1"]);
-    fireEvent.click(screen.getByRole("button", { name: "Select all: Beta" }));
-    expect(spy).toHaveBeenLastCalledWith([]);
   });
   it("portals the panel with collision-aware placement; align=end/start is forwarded", async () => {
     const { unmount, container } = render(<Host align="end" />);

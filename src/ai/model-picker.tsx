@@ -31,8 +31,6 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 const WIDE_PANEL_PX = 340;
 /** Triggers narrower than this hide the muted id/detail next to the selected name. */
 const WIDE_TRIGGER_PX = 224;
-/** More filters than this collapse into a funnel menu. */
-const MAX_INLINE_FILTERS = 3;
 
 /** Live width of an element (0 until measured / when ResizeObserver is absent). */
 export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
@@ -77,7 +75,7 @@ const rowDomId = (prefix: string, id: string) =>
 export const PICKER_CONTENT_STYLE = {
     width: "clamp(18rem, var(--radix-popover-trigger-width), 28rem)",
     maxWidth: "calc(100vw - 1rem)",
-    maxHeight: "min(32rem, var(--radix-popover-content-available-height))",
+    maxHeight: "max(14rem, min(26rem, var(--radix-popover-content-available-height)))",
 } as const;
 
 export interface PickerPanelProps {
@@ -94,10 +92,6 @@ export interface PickerPanelProps {
     labels: PickerLabels;
     renderHeader?: () => ReactNode;
     renderFooter?: (count: number) => ReactNode;
-    /** Multi: group-level "select all" (omit to hide). */
-    onToggleGroup?: (options: ModelSelectOption[]) => void;
-    groupAllSelected?: (options: ModelSelectOption[]) => boolean;
-    selectAllLabel?: string;
     /** Multi: the persistent footer bar (count + note + actions). */
     footer?: { status: string; note?: string; actions?: ReactNode };
     /** Multi: Backspace in an empty search removes the last chip. */
@@ -123,9 +117,6 @@ export function PickerPanel({
     labels: L,
     renderHeader,
     renderFooter,
-    onToggleGroup,
-    groupAllSelected,
-    selectAllLabel,
     footer,
     onBackspaceEmpty,
     resetKey,
@@ -284,8 +275,7 @@ export function PickerPanel({
     const toggleFilter = (key: string) =>
         setActiveFilters((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
     const hasFilters = !!filters && filters.length > 0;
-    const inlineFilters = hasFilters && filters.length <= MAX_INLINE_FILTERS;
-    const menuFilters = hasFilters && filters.length > MAX_INLINE_FILTERS;
+    const menuFilters = hasFilters;
 
     const rowProps = (o: ModelSelectOption, isPinned: boolean) => ({
         domId: domId(o.id),
@@ -342,19 +332,6 @@ export function PickerPanel({
                 )}
             </div>
 
-            {inlineFilters && (
-                <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-2.5 py-1.5">
-                    {filters.map((f) => (
-                        <FilterChip key={f.key} filter={f} on={activeFilters.includes(f.key)} onToggle={() => toggleFilter(f.key)} />
-                    ))}
-                    {activeFilters.length > 0 && (
-                        <button type="button" onClick={() => setActiveFilters([])} className="ml-auto inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                            <X size={11} aria-hidden="true" />
-                            {L.clearFilters}
-                        </button>
-                    )}
-                </div>
-            )}
             {menuFilters && activeFilters.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-2.5 py-1.5">
                     {filters.filter((f) => activeFilters.includes(f.key)).map((f) => (
@@ -385,23 +362,7 @@ export function PickerPanel({
                 )}
                 {groups.map((g) => (
                     <div key={g.key} role="presentation">
-                        <GroupHeader
-                            icon={g.icon}
-                            label={g.label}
-                            count={g.options.length}
-                            action={
-                                multi && onToggleGroup && g.options.some((o) => !o.disabled) ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => onToggleGroup(g.options)}
-                                        aria-label={`${selectAllLabel}: ${g.label}`}
-                                        className="rounded-md px-1.5 py-0.5 text-xs font-normal text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    >
-                                        {groupAllSelected?.(g.options) ? <Check size={12} aria-hidden="true" /> : selectAllLabel}
-                                    </button>
-                                ) : undefined
-                            }
-                        />
+                        <GroupHeader icon={g.icon} label={g.label} count={g.options.length} />
                         {g.options.map((o) => <PickerRow key={o.id} {...rowProps(o, false)} />)}
                     </div>
                 ))}
@@ -432,13 +393,12 @@ export function PickerPanel({
     );
 }
 
-function GroupHeader({ icon, label, count, action }: { icon?: ReactNode; label: string; count: number; action?: ReactNode }) {
+function GroupHeader({ icon, label, count }: { icon?: ReactNode; label: string; count: number }) {
     return (
-        <div aria-hidden={action ? undefined : "true"} className="sticky top-0 z-10 flex h-7 items-center gap-1.5 bg-popover px-3 text-xs font-medium text-muted-foreground">
+        <div aria-hidden="true" className="sticky top-0 z-10 flex h-7 items-center gap-1.5 bg-popover px-3 text-xs font-medium text-muted-foreground">
             {icon && <span aria-hidden="true" className="inline-flex shrink-0 items-center [&>*]:max-h-3.5 [&>*]:max-w-3.5">{icon}</span>}
             <span className="truncate">{label}</span>
             <span className="tabular-nums font-normal opacity-70">{count}</span>
-            {action && <span className="ml-auto">{action}</span>}
         </div>
     );
 }
@@ -578,7 +538,7 @@ const PickerRow = memo(function PickerRow({
             className={cn(
                 "group relative mx-1 flex items-center gap-1 rounded-lg px-2 transition-colors",
                 dead ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-                selected && !multi && "bg-primary/10",
+                selected && "bg-primary/10",
                 // Pointer hover and keyboard highlight stay distinct: hover is a light wash,
                 // the keyboard row gets a stronger fill plus an inset ring.
                 !dead && !active && "hover:bg-foreground/5",
@@ -593,17 +553,6 @@ const PickerRow = memo(function PickerRow({
                 aria-disabled={dead || undefined}
                 className={cn("flex min-w-0 flex-1 items-center gap-2.5 py-1.5", wide ? "min-h-8" : "min-h-9")}
             >
-                {multi && (
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-                            selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
-                        )}
-                    >
-                        {selected && <Check size={11} strokeWidth={3} />}
-                    </span>
-                )}
                 {option.icon != null && option.icon !== false && (
                     <span className="inline-flex size-6 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{option.icon}</span>
                 )}
@@ -621,11 +570,9 @@ const PickerRow = memo(function PickerRow({
                 {option.meta != null && option.meta !== false && (
                     <div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">{option.meta}</div>
                 )}
-                {!multi && (
-                    <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary">
-                        {selected && <Check size={15} strokeWidth={2.5} />}
-                    </span>
-                )}
+                <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary">
+                    {selected && <Check size={15} strokeWidth={2.5} />}
+                </span>
             </div>
             {isPinnable && (
                 <button
@@ -668,6 +615,7 @@ export function PickerContent({
                 align={align}
                 sideOffset={6}
                 collisionPadding={8}
+                avoidCollisions={false}
                 aria-label={ariaLabel}
                 data-yunui={dataYunui}
                 style={PICKER_CONTENT_STYLE}

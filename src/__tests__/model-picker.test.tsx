@@ -187,23 +187,22 @@ describe("picker keyboard", () => {
 });
 
 describe("picker filters", () => {
-  it("up to three filters render as a compact chip row; chips toggle and a clear affordance appears", async () => {
+  it("filters live in one funnel menu; toggling shows chips and a clear affordance", async () => {
     render(<Single filters={FILTERS} />);
     await openSingle();
-    const vision = screen.getByRole("button", { name: "Vision" });
+    expect(screen.queryByRole("button", { name: "Vision" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    const vision = await screen.findByRole("button", { name: "Vision" });
     expect(vision).toHaveAttribute("aria-pressed", "false");
-    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
     fireEvent.click(vision);
-    expect(vision).toHaveAttribute("aria-pressed", "true");
     expect(names()).toHaveLength(2);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "qwen" } });
     expect(names()).toHaveLength(1);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Loaded" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Loaded" })[0]);
     expect(names()).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
     expect(names()).toHaveLength(5);
-    expect(screen.getByRole("button", { name: "Vision" })).toHaveAttribute("aria-pressed", "false");
   });
   it("more than three filters collapse into a funnel menu with an active-count badge", async () => {
     render(<Single filters={MANY_FILTERS} labels={{ filters: "Filter", clearFilters: "Reset" }} />);
@@ -226,7 +225,8 @@ describe("picker filters", () => {
     }
     render(<Host />);
     await openSingle();
-    fireEvent.click(screen.getByRole("button", { name: "Vision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Vision" }));
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "qwen" } });
     fireEvent.click(screen.getByRole("button", { name: "reset" }));
     await waitFor(() => expect(names()).toHaveLength(5));
@@ -243,7 +243,7 @@ describe("picker (multi)", () => {
     fireEvent.click(screen.getAllByRole("button", { expanded: false })[0]);
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
   };
-  it("rows carry a checkbox, the listbox is multiselectable, and the footer shows count + clear", async () => {
+  it("rows carry a check mark, the listbox is multiselectable, and the footer shows count + clear", async () => {
     const spy = vi.fn();
     render(<Multi initial={["q1"]} spy={spy} />);
     await open();
