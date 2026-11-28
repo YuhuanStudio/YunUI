@@ -2593,7 +2593,8 @@ var modelDeveloperPatterns = [
   [/gpt|openai|davinci|chatgpt|text-embedding|dall-?e|whisper|codex|o[134]-/, "openai"],
   [/glm|chatglm|zhipu|z\.?ai/, "zai"],
   [/minimax|hailuo|abab/, "minimax"],
-  [/qwen|qwq|dashscope|alibaba|tongyi/, "qwen"],
+  [/qwen|qwq|dashscope|alibaba|tongyi|z-?image/, "qwen"],
+  [/bytedance|byte-dance|lance|depth-anything|seedream|seed-/, "bytedance"],
   [/deepseek/, "deepseek"],
   [/llama|meta-/, "meta"],
   [/mistral|mixtral|codestral|pixtral|magistral|ministral/, "mistral"],
@@ -2619,6 +2620,20 @@ function getModelDeveloperId(...identifiers) {
   if (!first) return "";
   const parts = first.split("/").filter(Boolean);
   return parts.at(-1) || first;
+}
+function getDeveloperIdFromBaseModel(baseModel) {
+  const items = Array.isArray(baseModel) ? baseModel : baseModel ? [baseModel] : [];
+  for (const item of items) {
+    const org = item.split("/")[0]?.trim();
+    if (!org || /^(mlx-community|unsloth|collections|spaces|datasets)$/i.test(org)) continue;
+    const id = getModelDeveloperId(org, item);
+    if (getDeveloperIconPath(id) || getIconPath(id)) return id;
+  }
+  return "";
+}
+function getModelIconPath(developer, ...ids) {
+  const dev = getModelDeveloperId(developer, ...ids);
+  return getDeveloperIconPath(dev) ?? getIconPath(dev) ?? getIconPath(developer) ?? null;
 }
 function getDeveloperIconPath(developer) {
   if (!developer) return null;
@@ -2647,6 +2662,7 @@ var providerIconMap = {
   google: "google.webp",
   gemini: "gemini.webp",
   deepseek: "deepseek.webp",
+  liquidai: "liquid.webp",
   mistral: "mistral.webp",
   groq: "groq.webp",
   grok: "grok.webp",
@@ -3640,6 +3656,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelEntity, ModelIcon, ModelManagerCard, ModelMultiSelect, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelEntity, ModelIcon, ModelManagerCard, ModelMultiSelect, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map
