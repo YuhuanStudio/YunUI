@@ -17,7 +17,8 @@ Hold the selected id in state and pass it back via `onChange`. Pinning is option
   code={`import { useState } from "react";
 import { ModelSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
 import { ModelIcon } from "@yuhuanowo/yunui/model";
-import { ProviderIcon, CapabilityIcon } from "@yuhuanowo/yunui/ai";
+import { ProviderIcon } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 
 function Example() {
   const [value, setValue] = useState("claude-opus-4-8");

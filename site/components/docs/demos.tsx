@@ -86,13 +86,11 @@ import {
   type ApprovalQuestionAnswers,
   type ApprovalQuestionData,
   ModelManagerCard,
-  CapabilityIcon,
   ProviderIcon,
   AccountMenu,
-  ModelCard,
   type ThinkingBlockStep,
 } from "yunui/ai";
-import { ModelEntity, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
+import { ModelEntity, ModelCard, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
 import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
 import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";

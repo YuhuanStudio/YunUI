@@ -1,11 +1,12 @@
-import { ModelCard, ProviderIcon } from "yunui/ai";
+import { ProviderIcon } from "yunui/ai";
+import { ModelCard } from "yunui/model";
 
 A card that summarizes an AI model: a provider/model icon, the display name, capability chips, copyable id badges, a short description, and a footer with the developer, context window, tier, and price. Pass `onClick` to make the whole card a keyboard-activatable button.
 
 ## Import
 
 ```tsx
-import { ModelCard } from "@yuhuanowo/yunui/ai";
+import { ModelCard } from "@yuhuanowo/yunui/model";
 ```
 
 ## Basic
@@ -14,7 +15,8 @@ The `icon` slot is host-rendered — pass a `<ProviderIcon>` (or `<ModelIcon>`) 
 
 <ComponentPreview
   title="Basic"
-  code={`import { ModelCard, ProviderIcon } from "@yuhuanowo/yunui/ai";
+  code={`import { ProviderIcon } from "@yuhuanowo/yunui/ai";
+import { ModelCard } from "@yuhuanowo/yunui/model";
 
 <ModelCard
   name="GPT-4o"
@@ -81,7 +83,7 @@ When `onClick` is provided, the card body selects the model while each ID badge 
 <ComponentPreview
   title="Clickable card and independent copy actions"
   code={`import { useState } from "react";
-import { ModelCard } from "@yuhuanowo/yunui/ai";
+import { ModelCard } from "@yuhuanowo/yunui/model";
 
 function Example() {
   const [selected, setSelected] = useState(false);
