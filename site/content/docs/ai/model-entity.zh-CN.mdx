@@ -1,0 +1,31 @@
+import { ModelEntity } from "yunui/ai";
+
+标准的“模型名称 + id + 图标”区块。显示名称是标题；机器 id 始终以点击复制的 `IDBadge` 显示在其下方，绝不作为标题。传入你已在用的图标（`ModelIcon` / `ModelAvatar`）；图标位从首次绘制起尺寸固定，缺失或加载中的图标不会让文字位移。
+
+## 导入
+
+```tsx
+import { ModelEntity } from "@yuhuanowo/yunui/ai";
+```
+
+## 尺寸
+
+三种尺寸：`row`（28px 图标，紧凑，用于列表）、`card`（40px）与 `header`（52px 图标、大号名称、上方有 `eyebrow` 行；模型页请用 `as="h1"`）。`badges` 紧跟名称，`meta` 靠右。`row` 与 `card` 会截断名称与 id，`header` 则换行。
+
+<ComponentPreview
+  title="尺寸"
+  code={`<ModelEntity size="header" as="h1" eyebrow="Anthropic" name="Claude Opus 4.8" id="claude-opus-4-8" icon={<ModelIcon provider="anthropic" developer="anthropic" size={52} rounded />} />
+<ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} meta={<span>256K</span>} />
+<ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
+<ModelEntity size="row" name="Unknown model" id="local/unknown-1" />`}
+>
+  <ModelEntityDemo />
+</ComponentPreview>
+
+## 没有图标时
+
+省略 `icon` 时会渲染中性的圆角方块（内含 `fallbackIcon`，默认为方盒符号），因此一行永远不会有空的图标位。
+
+## 属性
+
+<PropsTable name="ModelEntity" />

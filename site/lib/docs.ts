@@ -1650,6 +1650,26 @@ export const docs: DocEntry[] = [
     "account menu avatar signed in user session navbar sign out profile dropdown",
   ),
   aiDoc(
+    "model-multi-select",
+    { en: "Model Multi Select", "zh-CN": "模型多选器", "zh-TW": "模型多選器" },
+    {
+      en: "A searchable, groupable multi-model picker with removable chips, an optional selection cap and group select-all.",
+      "zh-CN": "可搜索、可分组的多模型选择器，带可移除的标签、可选的数量上限与分组全选。",
+      "zh-TW": "可搜尋、可分組的多模型選擇器，附可移除的標籤、可選的數量上限與分組全選。",
+    },
+    "model multi select picker chips multiple compare max search filter ai llm",
+  ),
+  aiDoc(
+    "model-entity",
+    { en: "Model Entity", "zh-CN": "模型实体", "zh-TW": "模型實體" },
+    {
+      en: "The canonical model name + id + icon block for rows, cards and page headers.",
+      "zh-CN": "模型名称 + id + 图标的标准区块，用于行、卡片与页面标题。",
+      "zh-TW": "模型名稱 + id + 圖示的標準區塊，用於列、卡片與頁面標題。",
+    },
+    "model entity name id icon avatar header row identity badge",
+  ),
+  aiDoc(
     "id-badge",
     { en: "ID Badge", "zh-CN": "ID 徽章", "zh-TW": "ID 徽章" },
     {
@@ -2047,6 +2067,8 @@ export const groups: DocGroup[] = [
     pages: [
       "ai/model-card",
       "ai/model-select",
+      "ai/model-multi-select",
+      "ai/model-entity",
       "ai/model-manager-card",
       "ai/provider-icon",
       "ai/capability-selector",

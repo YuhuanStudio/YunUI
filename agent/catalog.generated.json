@@ -13239,6 +13239,219 @@
     },
     {
       "entry": "./ai",
+      "name": "ModelEntity",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/model-entity.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ModelEntity } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A model's name, id and icon as one entity block (row, card or page header).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/model-entity.mdx",
+          "route": "/docs/ai/model-entity"
+        }
+      },
+      "signature": "({ name, id, icon, fallbackIcon, eyebrow, badges, meta, size, as, truncate, className, }: ModelEntityProps): JSX.Element",
+      "props": "ModelEntityProps",
+      "propsFields": [
+        {
+          "name": "as",
+          "required": false,
+          "type": "\"div\" | \"h2\" | \"h3\" | \"h1\" | undefined",
+          "description": "Element used for the name. Use \"h1\" for a page header.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "badges",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Capability glyphs / Badges shown inline after the name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "eyebrow",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Family / developer line above the name. Header size only.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "fallbackIcon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Caller-supplied icon (ModelIcon / ModelAvatar). When absent a neutral tile is rendered.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Machine id, rendered as a click-to-copy mono IDBadge under the name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Right-aligned content (context length, price, actions).",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Display name (the title).",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "ModelEntitySize | undefined",
+          "description": "row: 28px icon, text-sm name. card: 40px icon. header: 52px icon, large name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "truncate",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Truncate the name and id to one line. Defaults to true for row/card, false for header.",
+          "source": "src/ai/model-entity.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ModelEntityProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/model-entity.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ModelEntityProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "as",
+          "required": false,
+          "type": "\"div\" | \"h2\" | \"h3\" | \"h1\" | undefined",
+          "description": "Element used for the name. Use \"h1\" for a page header.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "badges",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Capability glyphs / Badges shown inline after the name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "eyebrow",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Family / developer line above the name. Header size only.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "fallbackIcon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Glyph inside the neutral tile when `icon` is absent. Defaults to a box glyph.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Caller-supplied icon (ModelIcon / ModelAvatar). When absent a neutral tile is rendered.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Machine id, rendered as a click-to-copy mono IDBadge under the name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Right-aligned content (context length, price, actions).",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Display name (the title).",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "ModelEntitySize | undefined",
+          "description": "row: 28px icon, text-sm name. card: 40px icon. header: 52px icon, large name.",
+          "source": "src/ai/model-entity.tsx"
+        },
+        {
+          "name": "truncate",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Truncate the name and id to one line. Defaults to true for row/card, false for header.",
+          "source": "src/ai/model-entity.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ModelEntitySize",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/model-entity.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ModelEntitySize } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
       "name": "ModelIcon",
       "kind": "component",
       "typeOnly": false,
@@ -13518,6 +13731,353 @@
           "type": "ReactNode",
           "description": "",
           "source": "src/ai/model-manager-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ModelMultiSelect",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/model-multi-select.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ModelMultiSelect } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A generic, searchable multi-model picker: chips in the trigger, grouped rows with\ncheckboxes, capability/provider filters, pinning and an optional selection cap.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/model-multi-select.mdx",
+          "route": "/docs/ai/model-multi-select"
+        }
+      },
+      "signature": "({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, disabled, }: ModelMultiSelectProps): JSX.Element",
+      "props": "ModelMultiSelectProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "ModelSelectFilter[] | undefined",
+          "description": "Capability filter chips.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ModelMultiSelectLabels | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Chips shown in the trigger before the rest collapse into \"+N\". Defaults to 3.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(ids: string[]) => void",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "ModelSelectOption[]",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "renderFooter",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Optional footer content above the count bar; receives the current (filtered) result count.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "renderHeader",
+          "required": false,
+          "type": "(() => ReactNode) | undefined",
+          "description": "Rendered at the very top of the open panel, always visible.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string[]",
+          "description": "Selected option ids, in selection order.",
+          "source": "src/ai/model-multi-select.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ModelMultiSelectLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/model-multi-select.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ModelMultiSelectLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "all",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "clear",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Footer button that clears the whole selection.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "clearFilters",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "clearSearch",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "maxReached",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Footer note shown when `max` is reached.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "moreCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Text of the collapsed-chips counter, e.g. `(n) => \\`+${n}\\``.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "noResults",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "pin",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "placeholder",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "removeChip",
+          "required": false,
+          "type": "((label: string) => string) | undefined",
+          "description": "Accessible name of a chip's remove button.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "search",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "selectAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Group-level \"select all\" button text (also names the button with the group).",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "selectedCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Footer count, e.g. `(n) => \\`${n} selected\\``.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "unpin",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ModelMultiSelectProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/model-multi-select.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ModelMultiSelectProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "ModelSelectFilter[] | undefined",
+          "description": "Capability filter chips.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ModelMultiSelectLabels | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Chips shown in the trigger before the rest collapse into \"+N\". Defaults to 3.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(ids: string[]) => void",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "ModelSelectOption[]",
+          "description": "",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "Controlled pinned ids. Pass with `onTogglePin` to show the pin column.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "renderFooter",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Optional footer content above the count bar; receives the current (filtered) result count.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "renderHeader",
+          "required": false,
+          "type": "(() => ReactNode) | undefined",
+          "description": "Rendered at the very top of the open panel, always visible.",
+          "source": "src/ai/model-multi-select.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string[]",
+          "description": "Selected option ids, in selection order.",
+          "source": "src/ai/model-multi-select.tsx"
         }
       ]
     },

@@ -11,6 +11,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Models (`@yuhuanowo/yunui/ai`)
+- `ModelEntity`: the canonical model name + id + icon block in `row` (28px), `card` (40px) and `header` (52px, `as="h1"`, `eyebrow`) sizes. The id is always a click-to-copy `IDBadge` under the name, never the title; the icon slot has a fixed size from first paint and renders a neutral tile (`fallbackIcon`) when no icon is given, so a row never has an empty slot. `badges` inline after the name, `meta` right-aligned, names truncate in row/card.
+- `ModelMultiSelect`: the multi-value sibling of `ModelSelect` (same `ModelSelectOption`, search, groups, capability filters, pinning). Selection shows as removable chips that collapse into "+N" (`maxChips`); rows carry checkboxes and the panel stays open while toggling; optional `max` cap, group-level select all, Backspace removes the last chip, footer count and clear. Labels via `labels` (`selectedCount`, `removeChip`, `moreCount` are functions).
+
 ### Agent interaction (studied from Arc's public docs and demos; implementation original)
 - `ToolCall` / `ToolCallGroup` (`@yuhuanowo/yunui/ai`): one tool call row (mark, plain-words title that shimmers while running, quiet summary and duration, status icon that swaps with a drawn check, input and output a click away with copy and show more, inline Allow / Deny when awaiting a decision, reason and Retry on failure) and a group header ("Using 3 tools" with a shimmer, "Used 4 tools" with the failed count) that opens on a decision, folds 450 ms after the last call finishes unless the person touched it, and staggers its rows in 20 ms apart. Presentational: status, text, durations and handlers are host-owned; a polite live region announces status changes.
 - `useStreamReveal` (`@yuhuanowo/yunui/chat`): paces a growing string on a 34 ms frame clock, a few whole words per commit with catch-up, CJK counted per character pair so scripts without spaces are never held; ends (or stops) reveal everything at once.

@@ -81,6 +81,8 @@ import {
   CapabilitySelector,
   LanguageSwitcher,
   ModelSelect,
+  ModelMultiSelect,
+  ModelEntity,
   ThinkingBlock,
   type AgentRunState,
   type AgentTimelineEntry,
@@ -840,6 +842,55 @@ export function ModelSelectDemo() {
         ]}
         renderFooter={(count) => <span>{count} models</span>}
       />
+    </div>
+  );
+}
+
+export function ModelMultiSelectDemo() {
+  const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);
+  const options: ModelSelectOption[] = MODEL_SELECT_DEMO_MODELS.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    searchText: m.id,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
+    groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
+    badges: m.caps.includes("vision") ? <CapabilityIcon capability="vision" /> : null,
+    detail: <span className="font-mono text-[11px] text-(--text-secondary)">{m.id}</span>,
+    meta: <span className="text-xs text-(--text-secondary)">{m.context}</span>,
+  }));
+  return (
+    <div className="w-full max-w-md">
+      <ModelMultiSelect options={options} value={value} onChange={setValue} />
+    </div>
+  );
+}
+
+export function ModelMultiSelectMaxDemo() {
+  const [value, setValue] = useState<string[]>(["gpt-5"]);
+  const options: ModelSelectOption[] = MODEL_SELECT_DEMO_MODELS.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
+    detail: <span className="font-mono text-[11px] text-(--text-secondary)">{m.id}</span>,
+  }));
+  return (
+    <div className="w-full max-w-md">
+      <ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
+    </div>
+  );
+}
+
+export function ModelEntityDemo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ModelEntity size="header" as="h1" eyebrow="Anthropic" name="Claude Opus 4.8" id="claude-opus-4-8" icon={<ModelIcon provider="anthropic" developer="anthropic" size={52} rounded />} />
+      <ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} badges={<CapabilityIcon capability="vision" />} meta={<span className="text-xs text-(--text-secondary)">256K</span>} />
+      <ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
+      <ModelEntity size="row" name="Unknown model" id="local/unknown-1" />
     </div>
   );
 }
