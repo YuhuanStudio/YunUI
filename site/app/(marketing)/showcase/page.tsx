@@ -127,12 +127,11 @@ import {
   ModelTypeIcon,
   ProviderIconImg,
   PROVIDER_ICON_SLUGS,
-  getProviderName,
   getIconPath,
   buttonVariants,
 } from "yunui/ai";
 import { ModelSelect, type ModelSelectOption } from "yunui/pickers";
-import { ModelIcon, ModelAvatar, IDBadge, ModelCard, CapabilityIcon } from "yunui/model";
+import { ModelIcon, ModelAvatar, IDBadge, ModelCard, CapabilityIcon, getProviderName } from "yunui/model";
 import {
   CodeBlock,
   CodeDemo,
