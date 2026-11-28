@@ -1,17 +1,15 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { useId, useMemo, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
-import { PickerContent, PickerPanel, WIDE_TRIGGER_PX, useElementWidth, type PickerLabels } from "./model-picker";
+import { PickerShell, type PickerLabels } from "./model-picker";
 
 // =====================================================
 // MODEL SELECT (generic, domain-agnostic)
 // The searchable / grouped / filterable / pinnable model-picker MACHINERY,
-// extracted so apps don't each re-implement it. A search-first popover (portaled,
-// collision-aware) with one flat list grouped by `group`. The consumer maps its domain
+// extracted so apps don't each re-implement it. The consumer maps its domain
 // model to `ModelSelectOption` (supplying the per-row JSX as `icon`/`badges`/
 // `detail`/`meta`), and owns pinning + capability filters via props. No i18n,
 // no pricing, no app types live here.
@@ -22,7 +20,7 @@ export interface ModelSelectOption {
     id: string;
     /** Display name (trigger label + primary search corpus). */
     label: string;
-    /** Group key — models are grouped under sticky headers by this. */
+    /** Group key — models are grouped and provider-filtered by this. */
     group: string;
     /** Human label for the group (defaults to `group`). */
     groupLabel?: string;
@@ -30,11 +28,11 @@ export interface ModelSelectOption {
     searchText?: string;
     /** Leading model icon (trigger + row). */
     icon?: ReactNode;
-    /** Group/provider icon (group header). */
+    /** Group/provider icon (filter chip + group header). */
     groupIcon?: ReactNode;
-    /** Inline capability glyphs shown (subdued) after the name. */
+    /** Inline capability glyphs shown after the name. */
     badges?: ReactNode;
-    /** Muted mono text (machine id / aliases): right-aligned on wide panels, under the name on narrow ones. */
+    /** Secondary line under the name (ids/aliases/pricing). */
     detail?: ReactNode;
     /** Right-aligned meta chip(s) (context length / max tokens). */
     meta?: ReactNode;
@@ -56,16 +54,13 @@ export interface ModelSelectLabels {
     search?: string;
     clearSearch?: string;
     clearFilters?: string;
-    /** Unused since the provider tab strip was removed; still accepted so hosts need not change. */
     all?: string;
-    /** Accessible name of the funnel button that holds the filters when there are more than three. */
+    /** Accessible name of the funnel button that holds the capability filters. */
     filters?: string;
     pinned?: string;
     noResults?: string;
     pin?: string;
     unpin?: string;
-    /** Screen-reader result count, e.g. `(n) => \`${n} models\``. */
-    resultCount?: (count: number) => string;
 }
 
 export interface ModelSelectProps {
@@ -78,7 +73,7 @@ export interface ModelSelectProps {
     /** Controlled pinned ids. Pass with `onTogglePin` to show the pin column. */
     pinned?: string[];
     onTogglePin?: (id: string) => void;
-    /** Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu. */
+    /** Capability filters, listed in the funnel menu beside the search. */
     filters?: ModelSelectFilter[];
     /** Optional footer bar; receives the current (filtered) result count. */
     renderFooter?: (count: number) => ReactNode;
@@ -86,7 +81,7 @@ export interface ModelSelectProps {
      *  when the list is empty (unlike renderFooter, which hides on an empty result set). Use it for
      *  a domain toolbar that must stay reachable, e.g. a browse-mode switch above the picker. */
     renderHeader?: () => ReactNode;
-    /** Bump this to imperatively clear the internal search + capability filters WITHOUT
+    /** Bump this to imperatively clear the internal search + provider/capability filters WITHOUT
      *  remounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option
      *  set is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over
      *  filter would otherwise empty the new list. */
@@ -107,11 +102,10 @@ const DEFAULT_LABELS: Required<ModelSelectLabels> = {
     noResults: "No models found",
     pin: "Pin",
     unpin: "Unpin",
-    resultCount: (n) => `${n} results`,
 };
 
-/** A generic, searchable model picker: a search-first popover with one grouped list,
- *  compact capability filters and a pinned section. Domain-agnostic. */
+/** A generic, searchable model picker: provider grouping + provider/capability
+ *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
 export function ModelSelect({
     options,
     value,
@@ -127,73 +121,53 @@ export function ModelSelect({
     align = "start",
 }: ModelSelectProps) {
     const L: Required<ModelSelectLabels> = mergeLabels(DEFAULT_LABELS, labels);
-    const [open, setOpen] = useState(false);
     const idPrefix = `yunui-ms-${useId()}`;
-    const rootRef = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const triggerWidth = useElementWidth(rootRef);
     const selected = options.find((o) => o.id === value);
     const selectedSet = useMemo(() => new Set(value ? [value] : []), [value]);
     const pickerLabels: PickerLabels = L;
 
-    const pick = (id: string) => {
-        const option = options.find((o) => o.id === id);
-        if (!option || option.disabled) return;
-        onChange(id);
-        setOpen(false);
-    };
-    const showId = selected?.detail != null && selected.detail !== false && triggerWidth >= WIDE_TRIGGER_PX;
-
     return (
-        // Fixed-width root so the trigger doesn't grow/shrink as the selected
-        // label changes; override the width via `className`.
-        <div ref={rootRef} className={cn("relative w-64", className)}>
-            <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-                <PopoverPrimitive.Trigger asChild>
-                    <button
-                        ref={triggerRef}
-                        type="button"
-                        aria-haspopup="listbox"
-                        className={cn(
-                            "flex h-9 w-full items-center gap-2 rounded-lg border bg-card px-2.5 text-left text-sm outline-none transition-[color,background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard) focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                            open ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
-                        )}
-                    >
-                        {selected ? (
-                            <>
-                                {selected.icon != null && selected.icon !== false && (
-                                    <span className="inline-flex size-5 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{selected.icon}</span>
-                                )}
-                                <span className="min-w-0 truncate font-medium">{selected.label}</span>
-                                {showId && <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{selected.detail}</span>}
-                                {!showId && <span className="flex-1" />}
-                            </>
-                        ) : (
-                            <span className="min-w-0 flex-1 truncate text-muted-foreground">{L.placeholder}</span>
-                        )}
-                        <ChevronDown size={14} aria-hidden="true" className={cn("shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
-                    </button>
-                </PopoverPrimitive.Trigger>
-                <PickerContent align={align} rootRef={rootRef} ariaLabel={L.placeholder} dataYunui="model-select-panel">
-                    <PickerPanel
-                        options={options}
-                        selected={selectedSet}
-                        multi={false}
-                        onPick={pick}
-                        pinned={pinned}
-                        onTogglePin={onTogglePin}
-                        filters={filters}
-                        labels={pickerLabels}
-                        renderHeader={renderHeader}
-                        renderFooter={renderFooter}
-                        resetKey={filterResetKey}
-                        onEscape={() => setOpen(false)}
-                        idPrefix={idPrefix}
-                        dataYunui="model-select-body"
-                    />
-                </PickerContent>
-            </PopoverPrimitive.Root>
-        </div>
+        <PickerShell
+            options={options}
+            selected={selectedSet}
+            multi={false}
+            onPick={onChange}
+            className={className}
+            labels={pickerLabels}
+            pinned={pinned}
+            onTogglePin={onTogglePin}
+            filters={filters}
+            renderHeader={renderHeader}
+            renderFooter={renderFooter}
+            filterResetKey={filterResetKey}
+            align={align}
+            idPrefix={idPrefix}
+            dataYunui="model-select-panel"
+            renderTrigger={({ isOpen, setIsOpen, triggerRef, listboxId }) => (
+                <button
+                    ref={triggerRef}
+                    type="button"
+                    onClick={() => setIsOpen((o) => !o)}
+                    aria-expanded={isOpen}
+                    aria-haspopup="listbox"
+                    aria-controls={isOpen ? listboxId : undefined}
+                    className={cn(
+                        "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
+                    )}
+                >
+                    {selected ? (
+                        <>
+                            {selected.icon}
+                            <span className="flex-1 truncate text-sm font-medium">{selected.label}</span>
+                        </>
+                    ) : (
+                        <span className="flex-1 text-sm text-muted-foreground">{L.placeholder}</span>
+                    )}
+                    <ChevronDown size={14} className={cn("text-muted-foreground transition-transform shrink-0", isOpen && "rotate-180")} />
+                </button>
+            )}
+        />
     );
 }
 

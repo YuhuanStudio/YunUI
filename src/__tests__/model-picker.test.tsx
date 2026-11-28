@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ModelSelect, type ModelSelectFilter, type ModelSelectOption, type ModelSelectProps } from "../ai/model-select";
-import { ModelMultiSelect } from "../ai/model-multi-select";
 
 const OPTIONS: ModelSelectOption[] = [
   { id: "q1", label: "Qwen Alpha", group: "qwen", groupLabel: "Qwen", icon: <i data-testid="ic-q1" />, detail: "qwen-alpha-27b", badges: <b>vis</b>, meta: <em>32K</em> },
@@ -24,7 +23,7 @@ const MANY_FILTERS: ModelSelectFilter[] = [
 
 function Single(props: Partial<ModelSelectProps> & { spy?: (id: string) => void }) {
   const { spy, ...rest } = props;
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(props.value ?? "");
   return <ModelSelect options={OPTIONS} value={value} onChange={(id) => { setValue(id); spy?.(id); }} {...rest} />;
 }
 const openSingle = async () => {
@@ -33,81 +32,53 @@ const openSingle = async () => {
 };
 const names = () => screen.getAllByRole("option").map((o) => o.textContent);
 
-describe("picker panel (single)", () => {
-  it("opens through a portal with the search focused, and a flat list under group headers with counts", async () => {
+describe("ModelSelect (original look plus check mark, funnel, opens below)", () => {
+  it("opens below the trigger with the search focused, provider tabs, sticky group bars with counts and two-line rows", async () => {
     const { container } = render(<Single />);
     await openSingle();
     const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
-    expect(container.contains(panel)).toBe(false);
-    expect(within(panel).getByText("Qwen")).toBeInTheDocument();
-    expect(within(panel).getByText("Google")).toBeInTheDocument();
-    // header count sits next to the label
-    expect(within(panel).getByText("Qwen").nextElementSibling).toHaveTextContent("2");
-    // no provider tab strip, no horizontal scroll container
-    expect(within(panel).queryByRole("button", { name: /^All/ })).toBeNull();
-    expect(panel.querySelector(".overflow-x-auto")).toBeNull();
+    expect(container.contains(panel)).toBe(true);
+    expect(panel.className).toContain("top-full");
+    expect(panel.className).not.toContain("bottom-full");
+    expect(within(panel).getByRole("button", { name: /^All \(5\)/ })).toBeInTheDocument();
+    expect(within(panel).getByText("Qwen", { selector: "span.text-xs" }).nextElementSibling).toHaveTextContent("2");
     expect(screen.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable");
   });
-  it("selects on click, closes, and returns focus to the trigger", async () => {
+  it("selects on click, closes and returns focus to the trigger", async () => {
     const spy = vi.fn();
     render(<Single spy={spy} />);
     await openSingle();
-    fireEvent.click(screen.getByRole("option", { name: /Gemma One/ }));
-    expect(spy).toHaveBeenCalledWith("g1");
-    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
-    await waitFor(() => expect(screen.getByRole("button", { name: /Gemma One/ })).toHaveFocus());
+    fireEvent.click(screen.getByRole("option", { name: /Qwen Beta/ }));
+    expect(spy).toHaveBeenCalledWith("q2");
+    expect(screen.queryByRole("combobox")).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Qwen Beta/ })).toHaveFocus());
   });
-  it("trigger shows icon, name and the muted id, and marks the selected row with aria-selected", async () => {
-    render(<ModelSelect options={OPTIONS} value="q1" onChange={vi.fn()} />);
-    const trigger = screen.getByRole("button", { name: /Qwen Alpha/ });
-    expect(within(trigger).getByTestId("ic-q1")).toBeInTheDocument();
-    fireEvent.click(trigger);
-    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
-    expect(screen.getByRole("option", { name: /Qwen Alpha/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("option", { name: /Qwen Beta/ })).toHaveAttribute("aria-selected", "false");
+  it("marks the selected row with a check mark next to its selection bar", async () => {
+    render(<Single value="q1" />);
+    fireEvent.click(screen.getByRole("button", { name: /Qwen Alpha/ }));
+    await waitFor(() => expect(screen.getByRole("combobox")).toBeInTheDocument());
+    const row = screen.getByRole("option", { name: /Qwen Alpha/ });
+    expect(row).toHaveAttribute("aria-selected", "true");
+    expect(row.querySelector('[data-yunui="model-picker-check"]')).not.toBeNull();
+    expect(screen.getByRole("option", { name: /Qwen Beta/ }).querySelector('[data-yunui="model-picker-check"]')).toBeNull();
   });
-  it("searches label, searchText and group; shows the empty message and keeps header/footer slots", async () => {
-    render(<Single labels={{ noResults: "Nothing here" }} renderHeader={() => <span>HEAD</span>} renderFooter={(n) => <span>{n} models</span>} />);
-    await openSingle();
-    const input = screen.getByRole("combobox");
-    expect(screen.getByText("5 models")).toBeInTheDocument();
-    fireEvent.change(input, { target: { value: "gemma-1" } });
-    expect(names()).toHaveLength(1);
-    fireEvent.change(input, { target: { value: "openai" } });
-    expect(names()).toHaveLength(1);
-    fireEvent.change(input, { target: { value: "zzz" } });
-    expect(screen.getByRole("option", { name: "Nothing here" })).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText("HEAD")).toBeInTheDocument();
-    expect(screen.queryByText(/models$/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(names()).toHaveLength(5);
-  });
-  it("renders detail on the right when wide and under the name when the panel is narrow", async () => {
-    const original = Element.prototype.getBoundingClientRect;
-    Element.prototype.getBoundingClientRect = function () {
-      return { width: this instanceof HTMLElement && this.dataset.yunui === "model-select-body" ? 300 : 500, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect;
-    };
-    try {
-      render(<Single />);
-      await openSingle();
-      const detail = screen.getByText("qwen-alpha-27b");
-      expect(detail.className).not.toContain("ml-auto");
-      expect(detail.className).toContain("w-full");
-    } finally {
-      Element.prototype.getBoundingClientRect = original;
-    }
-  });
-  it("renders detail inline (ml-auto) on a wide panel", async () => {
+  it("provider tabs narrow the list", async () => {
     render(<Single />);
     await openSingle();
-    expect(screen.getByText("qwen-alpha-27b").className).toContain("ml-auto");
+    fireEvent.click(screen.getByRole("button", { name: /Google/ }));
+    expect(names().every((n) => /Gemma/.test(n ?? ""))).toBe(true);
   });
-  it("pinned section comes first and its rows leave their group", async () => {
-    render(<Single pinned={["o1"]} onTogglePin={vi.fn()} />);
+  it("searches label, searchText and group; shows the empty message and keeps header/footer slots", async () => {
+    render(<Single renderHeader={() => <i>HDR</i>} renderFooter={(n) => <i>{`count ${n}`}</i>} />);
     await openSingle();
-    expect(names()[0]).toContain("Open One");
-    expect(screen.getByText("Pinned")).toBeInTheDocument();
-    expect(screen.queryByText("OpenAI")).toBeNull();
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "gemma-1" } });
+    expect(names()).toHaveLength(1);
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(screen.getByText("No models found")).toBeInTheDocument();
+    expect(screen.getByText("HDR")).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "" } });
+    expect(screen.getByText("count 5")).toBeInTheDocument();
   });
   it("disabled rows are dimmed and never selected", async () => {
     const spy = vi.fn();
@@ -115,180 +86,49 @@ describe("picker panel (single)", () => {
     await openSingle();
     const dead = screen.getByRole("option", { name: /Gemma Offline/ });
     expect(dead).toHaveAttribute("aria-disabled", "true");
-    expect(dead).toHaveTextContent("not downloaded");
-    expect(dead.parentElement?.className).toContain("opacity-50");
     fireEvent.click(dead);
     expect(spy).not.toHaveBeenCalled();
   });
-  it("exposes combobox, listbox and option roles and a live result count", async () => {
-    render(<Single labels={{ resultCount: (n) => `${n} found` }} />);
-    await openSingle();
-    expect(screen.getByRole("combobox")).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
-    expect(screen.getAllByRole("option")).toHaveLength(5);
-    expect(screen.getByRole("status")).toHaveTextContent("5 found");
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "qwen" } });
-    expect(screen.getByRole("status")).toHaveTextContent("2 found");
-  });
-});
-
-describe("picker keyboard", () => {
-  it("ArrowUp/Down skip disabled rows, Home/End jump, Enter selects", async () => {
-    const spy = vi.fn();
-    render(<Single spy={spy} />);
-    await openSingle();
-    const input = screen.getByRole("combobox");
-    const active = () => document.getElementById(input.getAttribute("aria-activedescendant")!)?.textContent;
-    fireEvent.keyDown(input, { key: "End" });
-    expect(active()).toContain("Open One");
-    fireEvent.keyDown(input, { key: "ArrowUp" });
-    expect(active()).toContain("Gemma One");
-    fireEvent.keyDown(input, { key: "ArrowUp" });
-    expect(active()).toContain("Qwen Beta");
-    fireEvent.keyDown(input, { key: "Home" });
-    expect(active()).toContain("Qwen Alpha");
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(active()).toContain("Gemma One");
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(active()).toContain("Open One");
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(spy).toHaveBeenCalledWith("o1");
-  });
-  it("Home/End stay caret keys while the search has text; Enter picks the top result", async () => {
-    const spy = vi.fn();
-    render(<Single spy={spy} />);
-    await openSingle();
-    const input = screen.getByRole("combobox");
-    fireEvent.change(input, { target: { value: "qwen" } });
-    expect(fireEvent.keyDown(input, { key: "End" })).toBe(true);
-    expect(input.getAttribute("aria-activedescendant")).toBeNull();
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(spy).toHaveBeenCalledWith("q1");
-  });
-  it("Escape closes and returns focus to the trigger", async () => {
+  it("Escape closes and returns focus to the trigger; the trigger toggles", async () => {
     render(<Single />);
     await openSingle();
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
-    await waitFor(() => expect(screen.getByRole("button", { name: "Select a model" })).toHaveFocus());
+    expect(screen.queryByRole("combobox")).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Select a model/ })).toHaveFocus());
   });
-  it("closes when focus leaves the panel (Tab out)", async () => {
-    render(<><Single /><button>after</button></>);
+  it("arrow keys skip disabled rows and Enter selects", async () => {
+    const spy = vi.fn();
+    render(<Single spy={spy} />);
     await openSingle();
-    screen.getByRole("button", { name: "after" }).focus();
-    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
-  });
-  it("clicking the trigger again closes the panel", async () => {
-    render(<Single />);
-    await openSingle();
-    fireEvent.click(screen.getByRole("button", { name: "Select a model" }));
-    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
+    const input = screen.getByRole("combobox");
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: /Open One/ }).id);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(spy).toHaveBeenCalledWith("o1");
   });
 });
 
 describe("picker filters", () => {
-  it("filters live in one funnel menu; toggling shows chips and a clear affordance", async () => {
+  it("the capability filters live behind a funnel button beside the search, with a count and a clear row", async () => {
     render(<Single filters={FILTERS} />);
     await openSingle();
+    // no chip row under the search
     expect(screen.queryByRole("button", { name: "Vision" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Filters" }));
-    const vision = await screen.findByRole("button", { name: "Vision" });
-    expect(vision).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(vision);
+    fireEvent.click(await screen.findByRole("button", { name: "Vision" }));
     expect(names()).toHaveLength(2);
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "qwen" } });
-    expect(names()).toHaveLength(1);
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "Loaded" })[0]);
-    expect(names()).toHaveLength(2);
-    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
-    expect(names()).toHaveLength(5);
-  });
-  it("more than three filters collapse into a funnel menu with an active-count badge", async () => {
-    render(<Single filters={MANY_FILTERS} labels={{ filters: "Filter", clearFilters: "Reset" }} />);
-    await openSingle();
-    expect(screen.queryByRole("button", { name: "Vision" })).toBeNull();
-    const funnel = screen.getByRole("button", { name: "Filter" });
-    fireEvent.click(funnel);
-    const menuItem = await screen.findByRole("button", { name: /Fourth/ });
-    fireEvent.click(menuItem);
-    expect(names()).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Filter (1)" })).toHaveTextContent("1");
-    // the active filter is also shown as a chip with a reset
-    fireEvent.click(screen.getAllByRole("button", { name: "Reset" })[0]);
+    expect(screen.getByRole("button", { name: "Filters (1)" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(names()).toHaveLength(5);
   });
   it("filterResetKey clears search and filters without closing the panel", async () => {
-    function Host() {
-      const [key, setKey] = useState(0);
-      return <><button onClick={() => setKey((k) => k + 1)}>reset</button><Single filters={FILTERS} filterResetKey={key} /></>;
-    }
-    render(<Host />);
-    await openSingle();
-    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Vision" }));
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "qwen" } });
-    fireEvent.click(screen.getByRole("button", { name: "reset" }));
-    await waitFor(() => expect(names()).toHaveLength(5));
-    expect(screen.getByRole("combobox")).toHaveValue("");
-  });
-});
-
-describe("picker (multi)", () => {
-  function Multi(props: { initial?: string[]; max?: number; spy?: (ids: string[]) => void }) {
-    const [value, setValue] = useState<string[]>(props.initial ?? []);
-    return <ModelMultiSelect options={OPTIONS} value={value} max={props.max} onChange={(ids) => { setValue(ids); props.spy?.(ids); }} />;
-  }
-  const open = async () => {
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[0]);
+    const { rerender } = render(<ModelSelect options={OPTIONS} value="" onChange={vi.fn()} filters={FILTERS} filterResetKey="a" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select a model/ }));
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
-  };
-  it("rows carry a check mark, the listbox is multiselectable, and the footer shows count + clear", async () => {
-    const spy = vi.fn();
-    render(<Multi initial={["q1"]} spy={spy} />);
-    await open();
-    expect(screen.getByRole("listbox")).toHaveAttribute("aria-multiselectable", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("1 selected");
-    const footer = document.querySelector('[data-yunui="model-multi-select-footer"]') as HTMLElement;
-    fireEvent.click(within(footer).getByRole("button", { name: "Clear" }));
-    expect(spy).toHaveBeenLastCalledWith([]);
-  });
-  it("Space toggles only while the search is empty; Home/End navigate", async () => {
-    const spy = vi.fn();
-    render(<Multi spy={spy} />);
-    await open();
-    const input = screen.getByRole("combobox");
-    fireEvent.keyDown(input, { key: "End" });
-    fireEvent.keyDown(input, { key: " " });
-    expect(spy).toHaveBeenLastCalledWith(["o1"]);
-    fireEvent.keyDown(input, { key: "Home" });
-    fireEvent.keyDown(input, { key: " " });
-    expect(spy).toHaveBeenLastCalledWith(["o1", "q1"]);
-    fireEvent.change(input, { target: { value: "q" } });
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(fireEvent.keyDown(input, { key: " " })).toBe(true);
-  });
-  it("max shows the note, blocks further rows and skips them with the keyboard", async () => {
-    render(<Multi max={1} initial={["q1"]} />);
-    await open();
-    expect(screen.getByRole("option", { name: /Qwen Beta/ })).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText("Maximum reached")).toBeInTheDocument();
-    const input = screen.getByRole("combobox");
-    fireEvent.keyDown(input, { key: "End" });
-    expect(document.getElementById(input.getAttribute("aria-activedescendant")!)).toHaveTextContent("Qwen Alpha");
-  });
-  it("the trigger has a clear-all button and removable chips", () => {
-    const spy = vi.fn();
-    render(<Multi initial={["q1", "g1"]} spy={spy} />);
-    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
-    expect(spy).toHaveBeenLastCalledWith([]);
-    expect(screen.queryByRole("button", { name: "Clear all" })).toBeNull();
-  });
-  it("typing goes to the search and Backspace on empty removes the last chip", async () => {
-    const spy = vi.fn();
-    render(<Multi initial={["q1", "g1"]} spy={spy} />);
-    await open();
-    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Backspace" });
-    expect(spy).toHaveBeenLastCalledWith(["q1"]);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "gemma" } });
+    expect(names()).toHaveLength(2);
+    rerender(<ModelSelect options={OPTIONS} value="" onChange={vi.fn()} filters={FILTERS} filterResetKey="b" />);
+    expect(screen.getByRole("combobox")).toHaveValue("");
+    expect(names()).toHaveLength(5);
   });
 });

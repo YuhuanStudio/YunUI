@@ -1,429 +1,460 @@
 "use client";
 
-import {
-    memo,
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-    type KeyboardEvent as ReactKeyboardEvent,
-    type ReactNode,
-    type RefObject,
-} from "react";
+import { useState, useMemo, useRef, useEffect, useId, memo, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Check, Filter, Pin, Search, X } from "lucide-react";
+import { Search, Pin, X, Sparkles, Check, Filter } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { useDismissOnOutside } from "../lib/hooks";
+import { HScrollRow } from "./h-scroll-row";
 import type { ModelSelectFilter, ModelSelectOption } from "./model-select";
 
 // =====================================================
-// MODEL PICKER (internal)
-// The shared engine behind ModelSelect and ModelMultiSelect: a search-first
-// popover panel (one flat list grouped by `group` with sticky headers, a compact
-// filter row or funnel menu, keyboard navigation, combobox/listbox ARIA) and the
-// Radix popover shell that portals it. Not part of the public API.
+// MODEL PICKER SHELL
+// The panel machinery shared by ModelSelect and ModelMultiSelect: an absolutely
+// positioned popover under the trigger with a search box (funnel for the capability
+// filters), the provider tab strip, a pinned section, grouped two-line rows with a
+// selection bar and check mark, combobox/listbox keyboard navigation and an optional
+// footer. The look is ModelSelect's original one; the two wrappers only supply the trigger.
 // =====================================================
 
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-/** Panel widths below this stack `detail` under the name instead of right-aligning it. */
-const WIDE_PANEL_PX = 340;
-/** Triggers narrower than this hide the muted id/detail next to the selected name. */
-const WIDE_TRIGGER_PX = 224;
-
-/** Live width of an element (0 until measured / when ResizeObserver is absent). */
-export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
-    const [width, setWidth] = useState(0);
-    useIsoLayoutEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const read = () => setWidth(Math.round(el.getBoundingClientRect().width));
-        read();
-        if (typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(read);
-        ro.observe(el);
-        return () => ro.disconnect();
-    });
-    return width;
-}
-
 export interface PickerLabels {
+    placeholder: string;
     search: string;
     clearSearch: string;
     clearFilters: string;
+    all: string;
     filters: string;
     pinned: string;
     noResults: string;
     pin: string;
     unpin: string;
-    placeholder: string;
-    resultCount: (count: number) => string;
 }
 
-interface PickerGroup {
-    key: string;
-    label: string;
-    icon: ReactNode;
-    options: ModelSelectOption[];
+export interface PickerTriggerContext {
+    isOpen: boolean;
+    setIsOpen: (open: boolean | ((open: boolean) => boolean)) => void;
+    triggerRef: RefObject<HTMLButtonElement | null>;
+    listboxId: string;
 }
 
-const rowDomId = (prefix: string, id: string) =>
-    `${prefix}-opt-${Array.from(id, (char) => char.codePointAt(0)!.toString(16)).join("-")}`;
-
-/** Props of the popover shell (Radix content styling + collision-aware placement). */
-export const PICKER_CONTENT_STYLE = {
-    width: "clamp(18rem, var(--radix-popover-trigger-width), 28rem)",
-    maxWidth: "calc(100vw - 1rem)",
-    maxHeight: "max(14rem, min(26rem, var(--radix-popover-content-available-height)))",
-} as const;
-
-export interface PickerPanelProps {
+export interface PickerShellProps {
     options: ModelSelectOption[];
-    /** Selected ids (single: at most one). */
     selected: ReadonlySet<string>;
     multi: boolean;
-    /** Multi only: every unselected row is blocked (the `max` cap). */
+    /** Multi only: the selection cap is reached, unselected rows are blocked. */
     atMax?: boolean;
+    /** Single: choose and close. Multi: toggle and stay open. */
     onPick: (id: string) => void;
+    className?: string;
+    labels: PickerLabels;
     pinned?: string[];
     onTogglePin?: (id: string) => void;
     filters?: ModelSelectFilter[];
-    labels: PickerLabels;
     renderHeader?: () => ReactNode;
     renderFooter?: (count: number) => ReactNode;
-    /** Multi: the persistent footer bar (count + note + actions). */
+    /** Multi: a count + actions bar under the list. */
     footer?: { status: string; note?: string; actions?: ReactNode };
-    /** Multi: Backspace in an empty search removes the last chip. */
+    filterResetKey?: string | number;
+    align?: "start" | "end";
+    disabled?: boolean;
     onBackspaceEmpty?: () => void;
-    /** Bump to clear the search + filters without remounting. */
-    resetKey?: string | number;
-    /** Escape inside the panel. */
-    onEscape: () => void;
-    /** Unique id prefix per instance, e.g. `yunui-ms-:r1:`. */
     idPrefix: string;
     dataYunui: string;
+    renderTrigger: (ctx: PickerTriggerContext) => ReactNode;
 }
 
-export function PickerPanel({
+export function PickerShell({
     options,
     selected,
     multi,
     atMax,
     onPick,
+    className,
+    labels: L,
     pinned,
     onTogglePin,
     filters,
-    labels: L,
     renderHeader,
     renderFooter,
     footer,
+    filterResetKey,
+    align = "start",
+    disabled,
     onBackspaceEmpty,
-    resetKey,
-    onEscape,
     idPrefix,
     dataYunui,
-}: PickerPanelProps) {
+    renderTrigger,
+}: PickerShellProps) {
+    const [isOpenState, setIsOpen] = useState(false);
+    const isOpen = isOpenState && !disabled;
+    const instanceId = useId();
     const listboxId = `${idPrefix}-listbox`;
-    const inputRef = useRef<HTMLInputElement>(null);
-    const listRef = useRef<HTMLDivElement>(null);
-    const panelRef = useRef<HTMLDivElement>(null);
     const [search, setSearch] = useState("");
+    const [activeGroup, setActiveGroup] = useState<string | null>(null);
     const [activeFilters, setActiveFilters] = useState<string[]>([]);
-    const [activeIndex, setActiveIndex] = useState(-1);
-    const panelWidth = useElementWidth(panelRef);
-    const wide = panelWidth === 0 || panelWidth >= WIDE_PANEL_PX;
-    const domId = useCallback((id: string) => rowDomId(idPrefix, id), [idPrefix]);
-
+    // Clear search + provider/capability filters when the consumer bumps filterResetKey (e.g. a
+    // browse-mode switch swapped the whole option set). Done as an effect, not a remount, so the
+    // open panel keeps its position/focus and never flashes an empty "no results" from a stale filter.
     useEffect(() => {
         setSearch("");
         setActiveFilters([]);
-    }, [resetKey]);
-
-    // Search-first: focus the input at once, then bring the selection into view.
+        setActiveGroup(null);
+    }, [filterResetKey]);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
-        inputRef.current?.focus({ preventScroll: true });
-        const t = setTimeout(() => {
-            const first = options.find((o) => selected.has(o.id));
-            if (first && listRef.current) {
-                listRef.current
-                    .querySelector<HTMLElement>(`[data-model-id="${CSS.escape(first.id)}"]`)
-                    ?.scrollIntoView({ block: "nearest" });
-            }
-        }, 50);
-        return () => clearTimeout(t);
-        // Mount-only on purpose: later selection changes must not scroll the list.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
-
-    const filtered = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        const active = filters?.filter((f) => activeFilters.includes(f.key)) ?? [];
-        return options.filter((o) => {
-            if (q && !`${o.label} ${o.searchText ?? ""} ${o.group}`.toLowerCase().includes(q)) return false;
-            return active.every((f) => f.match(o));
-        });
-    }, [options, search, activeFilters, filters]);
-
-    const { pinnedList, groups } = useMemo(() => {
-        const pinnedOut: ModelSelectOption[] = [];
-        const map = new Map<string, PickerGroup>();
-        for (const o of filtered) {
-            if (pinnedSet.has(o.id)) { pinnedOut.push(o); continue; }
-            let g = map.get(o.group);
-            if (!g) {
-                g = { key: o.group, label: o.groupLabel ?? o.group, icon: o.groupIcon, options: [] };
-                map.set(o.group, g);
-            }
-            if (o.groupLabel) g.label = o.groupLabel;
-            if (o.groupIcon && !g.icon) g.icon = o.groupIcon;
-            g.options.push(o);
-        }
-        return { pinnedList: pinnedOut, groups: [...map.values()] };
-    }, [filtered, pinnedSet]);
-
-    const flat = useMemo(() => [...pinnedList, ...groups.flatMap((g) => g.options)], [pinnedList, groups]);
-    const navigable = useMemo(
-        () => flat.filter((o) => !o.disabled && !(multi && atMax && !selected.has(o.id))),
-        [flat, multi, atMax, selected],
-    );
-
-    // -1 = no keyboard highlight yet: it only appears once the user arrows, so it never
-    // sits on the top row by default or fights the pointer hover.
-    useEffect(() => { setActiveIndex(-1); }, [search, activeFilters, navigable.length]);
-    const activeId = navigable[activeIndex]?.id;
-    useEffect(() => {
-        if (!activeId || !listRef.current) return;
-        listRef.current
-            .querySelector<HTMLElement>(`[data-model-id="${CSS.escape(activeId)}"]`)
-            ?.scrollIntoView({ block: "nearest" });
-    }, [activeId]);
-
-    // Keep keyboard focus on a pin button across the regroup its own toggle causes.
+        if (!isOpen) return;
+        const onEscape = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            // A filter menu open inside the panel closes first.
+            if ((event.target as HTMLElement | null)?.closest?.("[data-yunui=model-picker-filter-menu]")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setIsOpen(false);
+            requestAnimationFrame(() => triggerRef.current?.focus());
+        };
+        document.addEventListener("keydown", onEscape, true);
+        return () => document.removeEventListener("keydown", onEscape, true);
+    }, [isOpen]);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
     const pinFocusRef = useRef<{ id: string; source: HTMLButtonElement } | null>(null);
+    const rowDomId = (id: string) => `${idPrefix}-${instanceId}-opt-${Array.from(id, (char) => char.codePointAt(0)!.toString(16)).join("-")}`;
     useEffect(() => {
         const request = pinFocusRef.current;
         if (!request) return;
+        if (!isOpen) { pinFocusRef.current = null; return; }
         if (request.source.isConnected) return;
         pinFocusRef.current = null;
         if (document.activeElement === document.body) {
-            listRef.current?.querySelector<HTMLButtonElement>(`button[data-pin-id="${domId(request.id)}"]`)?.focus();
+            listRef.current?.querySelector<HTMLButtonElement>(`button[data-pin-id="${rowDomId(request.id)}"]`)?.focus();
         }
-    }, [pinned, domId]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pinned, isOpen]);
     const togglePin = (id: string, source: HTMLButtonElement) => {
         pinFocusRef.current = document.activeElement === source ? { id, source } : null;
         onTogglePin?.(id);
     };
+    // Keep the floating panel inside the viewport (the Radix dropdowns flip/shift
+    // on their own; this hand-rolled one needs explicit collision handling).
+    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+    const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
 
-    const move = (to: (i: number, n: number) => number) => {
-        if (!navigable.length) return;
-        setActiveIndex((i) => to(i, navigable.length));
-    };
-    const onSearchKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-        switch (e.key) {
-            case "ArrowDown":
-                e.preventDefault();
-                move((i, n) => Math.min(i + 1, n - 1));
-                break;
-            case "ArrowUp":
-                e.preventDefault();
-                move((i, n) => (i < 0 ? n - 1 : Math.max(i - 1, 0)));
-                break;
-            case "PageDown":
-                e.preventDefault();
-                move((i, n) => Math.min(Math.max(i, 0) + 8, n - 1));
-                break;
-            case "PageUp":
-                e.preventDefault();
-                move((i) => Math.max(i - 8, 0));
-                break;
-            case "Home":
-                if (search === "") { e.preventDefault(); move(() => 0); }
-                break;
-            case "End":
-                if (search === "") { e.preventDefault(); move((_, n) => n - 1); }
-                break;
-            case "Enter": {
-                e.preventDefault();
-                // Single: no highlight -> the top result. Multi: only while searching, so a stray
-                // Enter on a fresh panel never toggles a row.
-                const o = navigable[activeIndex] ?? (!multi || search.trim() ? navigable[0] : undefined);
-                if (o) onPick(o.id);
-                break;
+    // Escape is handled separately above (it also restores focus to the trigger).
+    useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false });
+
+    // On open: focus the search and bring the first selected row into view.
+    const firstSelected = useMemo(() => [...selected][0], [selected]);
+    useEffect(() => {
+        if (!isOpen) return;
+        const t = setTimeout(() => {
+            inputRef.current?.focus();
+            if (firstSelected && listRef.current) {
+                const el = listRef.current.querySelector<HTMLElement>(`[data-model-id="${CSS.escape(firstSelected)}"]`);
+                // Do not centre a selection that is already visible. On compact
+                // screens that needlessly moves the first row under the sticky
+                // group header, leaving a clipped half-row at the top edge.
+                el?.scrollIntoView({ block: "nearest" });
             }
-            case " ":
-                // Multi: Space toggles the highlighted row while the search is empty; once text
-                // is typed it stays a space character.
-                if (multi && activeIndex >= 0 && search === "") {
-                    e.preventDefault();
-                    const o = navigable[activeIndex];
-                    if (o) onPick(o.id);
-                }
-                break;
-            case "Backspace":
-                if (multi && search === "" && onBackspaceEmpty) { e.preventDefault(); onBackspaceEmpty(); }
-                break;
-            case "Escape":
-                e.preventDefault();
-                onEscape();
-                break;
+        }, 50);
+        return () => clearTimeout(t);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
+
+    // Providers (groups) sorted by descending count.
+    const groups = useMemo(() => {
+        const counts: Record<string, number> = Object.create(null);
+        for (const o of options) counts[o.group] = (counts[o.group] || 0) + 1;
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([g]) => g);
+    }, [options]);
+    const groupLabel = useMemo(() => {
+        const m: Record<string, string> = Object.create(null);
+        for (const o of options) if (o.groupLabel) m[o.group] = o.groupLabel;
+        return m;
+    }, [options]);
+    const groupIcon = useMemo(() => {
+        const m: Record<string, ReactNode> = Object.create(null);
+        for (const o of options) if (o.groupIcon && !(o.group in m)) m[o.group] = o.groupIcon;
+        return m;
+    }, [options]);
+
+    const filtered = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return options.filter((o) => {
+            if (q) {
+                const hay = `${o.label} ${o.searchText ?? ""} ${o.group}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            if (activeGroup && o.group !== activeGroup) return false;
+            if (activeFilters.length && filters) {
+                const fs = filters.filter((f) => activeFilters.includes(f.key));
+                if (!fs.every((f) => f.match(o))) return false;
+            }
+            return true;
+        });
+    }, [options, search, activeGroup, activeFilters, filters]);
+
+    const pinnedList = useMemo(() => filtered.filter((o) => pinnedSet.has(o.id)), [filtered, pinnedSet]);
+    const grouped = useMemo(() => {
+        const acc: Record<string, ModelSelectOption[]> = Object.create(null);
+        for (const o of filtered) {
+            if (pinnedSet.has(o.id)) continue;
+            (acc[o.group] ??= []).push(o);
+        }
+        return acc;
+    }, [filtered, pinnedSet]);
+
+    const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+        const el = e.currentTarget;
+        const atTop = el.scrollTop <= 1;
+        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+        if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) e.preventDefault();
+    };
+
+    const closeAndRestoreFocus = () => {
+        setIsOpen(false);
+        requestAnimationFrame(() => triggerRef.current?.focus());
+    };
+    // The panel always opens below the trigger; a top-side measurement of the hook is not used.
+    const panelMaxHeight = maxHeight == null || placement === "top"
+        ? "min(32rem, calc(100dvh - 7rem))"
+        : `min(${maxHeight}px, 32rem, calc(100dvh - 7rem))`;
+
+    // Keyboard navigation (combobox + listbox a11y): the search input keeps DOM
+    // focus and drives a highlighted row via aria-activedescendant, so Arrow keys
+    // move through results and Enter selects — without tabbing through every row.
+    const flatOptions = useMemo(() => {
+        const out: ModelSelectOption[] = [...pinnedList];
+        for (const opts of Object.values(grouped)) out.push(...opts);
+        return out;
+    }, [pinnedList, grouped]);
+    const isBlocked = (o: ModelSelectOption) => !!o.disabled || (multi && !!atMax && !selected.has(o.id));
+    const enabledOptions = useMemo(
+        () => flatOptions.filter((o) => !o.disabled && !(multi && atMax && !selected.has(o.id))),
+        [flatOptions, multi, atMax, selected],
+    );
+    const select = (id: string) => {
+        const option = options.find((item) => item.id === id);
+        if (!option || isBlocked(option)) return;
+        onPick(id);
+        if (!multi) closeAndRestoreFocus();
+    };
+    // -1 = no keyboard highlight yet. The ring only appears once the user
+    // actually arrow-keys, so it never sits on the top row by default or fights
+    // the mouse hover state.
+    const [activeIndex, setActiveIndex] = useState(-1);
+    // Reset the highlight whenever the visible set changes or the panel opens.
+    // (keyed by the ids so toggling a row in a multi picker keeps the highlight where it is)
+    const enabledKey = enabledOptions.map((o) => o.id).join("\u0000");
+    useEffect(() => { setActiveIndex(-1); }, [isOpen, search, activeGroup, activeFilters, enabledKey]);
+    // Pointer use cedes the highlight back to hover (avoids a stuck ring +
+    // hover fill showing at once).
+    const clearActiveOnPointer = () => setActiveIndex((i) => (i === -1 ? i : -1));
+    // Keep the highlighted row scrolled into view.
+    useEffect(() => {
+        const id = enabledOptions[activeIndex]?.id;
+        if (!isOpen || !id || !listRef.current) return;
+        listRef.current
+            .querySelector<HTMLElement>(`[data-model-id="${CSS.escape(id)}"]`)
+            ?.scrollIntoView({ block: "nearest" });
+    }, [activeIndex, isOpen, enabledOptions]);
+    const activeId = enabledOptions[activeIndex]?.id;
+    const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActiveIndex((i) => Math.min(i + 1, enabledOptions.length - 1));
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            // From "no selection" (-1), Up jumps to the last row.
+            setActiveIndex((i) => (i < 0 ? enabledOptions.length - 1 : Math.max(i - 1, 0)));
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            // No row highlighted yet → Enter takes the top result (classic combobox).
+            const o = enabledOptions[activeIndex] ?? enabledOptions[0];
+            if (o) select(o.id);
+        } else if (e.key === " " && !search && activeIndex >= 0) {
+            e.preventDefault();
+            const o = enabledOptions[activeIndex];
+            if (o) select(o.id);
+        } else if (e.key === "Backspace" && !search && onBackspaceEmpty) {
+            onBackspaceEmpty();
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            closeAndRestoreFocus();
         }
     };
 
     const toggleFilter = (key: string) =>
         setActiveFilters((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
     const hasFilters = !!filters && filters.length > 0;
-    const menuFilters = hasFilters;
 
     const rowProps = (o: ModelSelectOption, isPinned: boolean) => ({
-        domId: domId(o.id),
-        option: o,
+        domId: rowDomId(o.id),
         active: o.id === activeId,
+        option: o,
         selected: selected.has(o.id),
-        blocked: !!multi && !!atMax && !selected.has(o.id),
-        multi,
-        wide,
+        blocked: isBlocked(o),
         pinned: isPinned,
         isPinnable: !!onTogglePin,
         pinLabel: L.pin,
         unpinLabel: L.unpin,
         pinnedLabel: L.pinned,
-        onSelect: () => onPick(o.id),
+        onSelect: () => select(o.id),
         onTogglePin: (source: HTMLButtonElement) => togglePin(o.id, source),
     });
 
-    const iconBtn =
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
     return (
-        <div ref={panelRef} data-yunui={dataYunui} className="flex min-h-0 flex-1 flex-col">
-            {renderHeader && <div className="border-b border-border/60 p-2">{renderHeader()}</div>}
+        // Fixed-width root so the trigger doesn't grow/shrink as the selected
+        // label changes; override the width via `className`.
+        <div ref={rootRef} className={cn("relative w-64", className)}>
+            {renderTrigger({ isOpen, setIsOpen, triggerRef, listboxId })}
 
-            {/* Search-first: a borderless input line, Raycast style. */}
-            <div className="flex items-center gap-2 border-b border-border/60 px-3">
-                <Search size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-                <input
-                    ref={inputRef}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={onSearchKeyDown}
-                    placeholder={L.search}
-                    aria-label={L.search}
-                    role="combobox"
-                    aria-expanded="true"
-                    aria-haspopup="listbox"
-                    aria-autocomplete="list"
-                    aria-controls={listboxId}
-                    aria-activedescendant={activeId != null ? domId(activeId) : undefined}
-                    autoComplete="off"
-                    spellCheck={false}
-                    // 16px on mobile: iOS Safari zooms the page when a focused input is under 16px.
-                    className="h-11 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
-                />
-                {search && (
-                    <button type="button" onClick={() => { setSearch(""); inputRef.current?.focus(); }} title={L.clearSearch} aria-label={L.clearSearch} className={iconBtn}>
-                        <X size={13} aria-hidden="true" />
-                    </button>
-                )}
-                {menuFilters && (
-                    <FilterMenu filters={filters} active={activeFilters} onToggle={toggleFilter} onClear={() => setActiveFilters([])} labels={L} />
-                )}
-            </div>
-
-            {menuFilters && activeFilters.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-2.5 py-1.5">
-                    {filters.filter((f) => activeFilters.includes(f.key)).map((f) => (
-                        <FilterChip key={f.key} filter={f} on onToggle={() => toggleFilter(f.key)} />
-                    ))}
-                    <button type="button" onClick={() => setActiveFilters([])} className="ml-auto inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <X size={11} aria-hidden="true" />
-                        {L.clearFilters}
-                    </button>
-                </div>
-            )}
-
-            <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-1">
-                {/* The accessible listbox owns only option nodes. Pin buttons and group controls stay
-                    outside that composite, while the visual rows share one scroll container. */}
+            {isOpen && (
                 <div
-                    id={listboxId}
-                    role="listbox"
-                    aria-label={L.placeholder}
-                    aria-multiselectable={multi || undefined}
-                    aria-owns={flat.length ? flat.map((o) => domId(o.id)).join(" ") : `${listboxId}-empty`}
-                />
-                {pinnedList.length > 0 && (
-                    <div role="presentation">
-                        <GroupHeader icon={<Pin size={11} aria-hidden="true" />} label={L.pinned} count={pinnedList.length} />
-                        {pinnedList.map((o) => <PickerRow key={o.id} {...rowProps(o, true)} />)}
-                    </div>
-                )}
-                {groups.map((g) => (
-                    <div key={g.key} role="presentation">
-                        <GroupHeader icon={g.icon} label={g.label} count={g.options.length} />
-                        {g.options.map((o) => <PickerRow key={o.id} {...rowProps(o, false)} />)}
-                    </div>
-                ))}
-                {filtered.length === 0 && (
-                    <div id={`${listboxId}-empty`} role="option" aria-disabled="true" aria-selected="false" className="flex flex-col items-center gap-2 px-4 py-9 text-center text-muted-foreground">
-                        <Search size={20} aria-hidden="true" className="opacity-40" />
-                        <p className="text-sm">{L.noResults}</p>
-                    </div>
-                )}
-            </div>
+                    ref={panelRef}
+                    /* CSS enter animation (yunui-pop-in), no exit: a reliable enter
+                       animation on mount, and an immediate unmount on close
+                       (no exit delay → close is synchronous). Fixed width so
+                       the panel never reflows as you search/filter. */
+                    /* w-96 (= 24rem) is a CORE utility — always generated, so the
+                       panel can't fall back to a full-bleed width the way an
+                       arbitrary `w-[24rem]` did when the consuming app's JIT scan
+                       missed it. The small-screen cap is an inline style (not an
+                       arbitrary class) so it can't silently fail to generate.
+                       `marginLeft`/`maxHeight` come from useAnchoredPosition so
+                       the panel never spills off the right/bottom of the screen —
+                       margin (not transform) so it doesn't fight the open
+                       animation; height paired with the flex-1 scroll list below. */
+                    data-yunui={dataYunui}
+                    style={{ maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight }}
+                    className={cn(
+                        "absolute z-50 top-full mt-2 origin-top w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden",
+                        align === "end" ? "right-0" : "left-0",
+                    )}
+                >
+                    {/* Consumer header (e.g. a browse-mode switch) — pinned to the top of the
+                        panel, always visible even when the list below is empty. */}
+                    {renderHeader && (
+                        <div className="p-2.5 border-b border-border/50">{renderHeader()}</div>
+                    )}
 
-            {renderFooter && filtered.length > 0 && (
-                <div className="border-t border-border/60 px-3 py-2 text-xs text-muted-foreground">{renderFooter(filtered.length)}</div>
-            )}
-            {footer ? (
-                <div data-yunui="model-multi-select-footer" className="flex items-center gap-2 border-t border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-                    <span role="status" aria-live="polite" className="tabular-nums">
-                        {footer.status}
-                        <span className="sr-only">{`, ${L.resultCount(filtered.length)}`}</span>
-                    </span>
-                    {footer.note && <span className="min-w-0 flex-1 truncate text-warning">{footer.note}</span>}
-                    {footer.actions && <span className="ml-auto flex shrink-0 items-center gap-1">{footer.actions}</span>}
+                    {/* Search + the capability filter funnel */}
+                    <div className="p-2.5 border-b border-border/50 flex items-center gap-1.5">
+                        <div className="relative flex-1 min-w-0">
+                            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                            <input
+                                ref={inputRef}
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                onKeyDown={onSearchKeyDown}
+                                placeholder={L.search}
+                                aria-label={L.search}
+                                role="combobox"
+                                aria-expanded={isOpen}
+                                aria-controls={listboxId}
+                                aria-activedescendant={activeId != null ? rowDomId(activeId) : undefined}
+                                // 16px on mobile: iOS Safari zooms the whole page when a focused input
+                                // is under 16px, and this one opens inside a dropdown, so the zoom
+                                // lands mid-interaction.
+                                className="w-full pl-9 pr-8 py-2 text-base md:text-sm bg-muted/50 border border-transparent rounded-xl outline-none focus:border-ring focus:bg-background transition-colors"
+                            />
+                            {search && (
+                                <button type="button" onClick={() => setSearch("")} title={L.clearSearch} aria-label={L.clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 min-w-6 min-h-6 inline-flex items-center justify-center rounded-md hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                    <X size={13} />
+                                </button>
+                            )}
+                        </div>
+                        {hasFilters && (
+                            <FilterMenu filters={filters} active={activeFilters} onToggle={toggleFilter} onClear={() => setActiveFilters([])} labels={L} />
+                        )}
+                    </div>
+
+                    {/* Provider filter */}
+                    {groups.length > 1 && (
+                        <div className="border-b border-border/50">
+                            <HScrollRow>
+                                <div className="flex gap-1 px-2.5 pt-2 pb-2.5 w-max">
+                                    <button type="button" onClick={() => setActiveGroup(null)} aria-pressed={!activeGroup} className={cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", !activeGroup ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80")}>
+                                        {L.all} ({options.length})
+                                    </button>
+                                    {groups.map((g) => (
+                                        <button key={g} type="button" onClick={() => setActiveGroup((c) => (c === g ? null : g))} aria-pressed={activeGroup === g} className={cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", activeGroup === g ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80")}>
+                                            <span aria-hidden="true" className="inline-flex">{groupIcon[g]}</span>
+                                            {groupLabel[g] ?? g}
+                                        </button>
+                                    ))}
+                                </div>
+                            </HScrollRow>
+                        </div>
+                    )}
+
+                    {/* List */}
+                    <div ref={listRef} onWheel={onWheel} onMouseMove={clearActiveOnPointer} className="flex-1 min-h-0 max-h-96 overflow-y-auto overscroll-contain">
+                        {/* The accessible listbox owns only option nodes. Pin buttons
+                            remain outside that composite, although the visual rows share
+                            one scroll container. This preserves the existing appearance. */}
+                        <div id={listboxId} role="listbox" aria-multiselectable={multi || undefined} aria-label={L.placeholder} aria-owns={flatOptions.length ? flatOptions.map((option) => rowDomId(option.id)).join(" ") : `${listboxId}-empty`} />
+                        {pinnedList.length > 0 && (
+                            <div role="presentation" className="px-1.5 py-1.5 border-b border-border/40">
+                                <div aria-hidden="true" className="text-[10px] font-medium text-(--text-secondary) uppercase tracking-wide px-2 mb-1 flex items-center gap-1">
+                                    <Pin size={9} /> {L.pinned}
+                                </div>
+                                {pinnedList.map((o) => (
+                                    <PickerRow key={o.id} {...rowProps(o, true)} />
+                                ))}
+                            </div>
+                        )}
+                        <div role="presentation" className="px-1.5 py-1.5">
+                            {Object.entries(grouped).map(([g, opts]) => (
+                                <div key={g} role="presentation" className="mb-3 last:mb-0">
+                                    {/* Sticky group header styled as a rounded bar that echoes the
+                                        model rows (rounded-xl, same gutter) — a deliberate on-brand
+                                        label, not a square full-bleed band. SOLID muted fill (no
+                                        backdrop-blur): a per-header blur layer stacked on the panel's
+                                        blur was 5 backdrop-filters deep, which makes hover/scroll
+                                        stutter (esp. Safari). The solid fill occludes rows on its own. */}
+                                    <div aria-hidden="true" className="sticky top-0 z-10 pt-1 pb-1.5">
+                                        <div className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2">
+                                            {groupIcon[g]}
+                                            <span className="text-xs font-semibold text-(--text-secondary)">{groupLabel[g] ?? g}</span>
+                                            <span className="ml-auto shrink-0 min-w-5 text-center text-[10px] font-semibold tabular-nums text-(--text-secondary) bg-foreground/10 px-1.5 py-0.5 rounded-md">{opts.length}</span>
+                                        </div>
+                                    </div>
+                                    {opts.map((o) => (
+                                        <PickerRow key={o.id} {...rowProps(o, false)} />
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        {filtered.length === 0 && (
+                            <div id={`${listboxId}-empty`} role="option" aria-disabled="true" aria-selected="false" className="py-12 text-center text-muted-foreground">
+                                <Sparkles size={28} className="mx-auto mb-3 opacity-40" />
+                                <p className="text-sm">{L.noResults}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {renderFooter && filtered.length > 0 && (
+                        <div className="border-t border-border/50 px-3 py-2 bg-muted/30 text-xs text-(--text-secondary)">
+                            {renderFooter(filtered.length)}
+                        </div>
+                    )}
+                    {footer && (
+                        <div data-yunui="model-picker-footer" className="border-t border-border/50 px-3 py-2 bg-muted/30 text-xs text-(--text-secondary) flex items-center gap-2">
+                            <span role="status" className="tabular-nums">{footer.status}</span>
+                            {footer.note && <span className="text-muted-foreground">{footer.note}</span>}
+                            <span className="ml-auto">{footer.actions}</span>
+                        </div>
+                    )}
                 </div>
-            ) : (
-                <span role="status" aria-live="polite" className="sr-only">{L.resultCount(filtered.length)}</span>
             )}
         </div>
     );
 }
 
-function GroupHeader({ icon, label, count }: { icon?: ReactNode; label: string; count: number }) {
-    return (
-        <div aria-hidden="true" className="sticky top-0 z-10 flex h-7 items-center gap-1.5 bg-popover px-3 text-xs font-medium text-muted-foreground">
-            {icon && <span aria-hidden="true" className="inline-flex shrink-0 items-center [&>*]:max-h-3.5 [&>*]:max-w-3.5">{icon}</span>}
-            <span className="truncate">{label}</span>
-            <span className="tabular-nums font-normal opacity-70">{count}</span>
-        </div>
-    );
-}
-
-function FilterChip({ filter, on, onToggle }: { filter: ModelSelectFilter; on: boolean; onToggle: () => void }) {
-    return (
-        <button
-            type="button"
-            title={filter.title}
-            aria-label={filter.title}
-            aria-pressed={on}
-            onClick={onToggle}
-            className={cn(
-                "inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-1.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                on
-                    ? "border-primary/40 bg-primary/10 text-foreground"
-                    : "border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-            )}
-        >
-            <span className="inline-flex items-center [&>*]:max-h-3.5">{filter.node}</span>
-            {filter.title && <span aria-hidden="true">{filter.title}</span>}
-        </button>
-    );
-}
-
+/** The funnel button beside the search: a small menu of the capability filters (a count shows how many are on). */
 function FilterMenu({
     filters,
     active,
@@ -445,11 +476,11 @@ function FilterMenu({
                     title={L.filters}
                     aria-label={active.length ? `${L.filters} (${active.length})` : L.filters}
                     className={cn(
-                        "relative inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-foreground/10 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        active.length ? "text-foreground" : "text-muted-foreground",
+                        "relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active.length ? "text-foreground bg-foreground/10" : "text-muted-foreground",
                     )}
                 >
-                    <Filter size={14} aria-hidden="true" />
+                    <Filter size={15} aria-hidden="true" />
                     {active.length > 0 && (
                         <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 inline-flex min-w-3.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium leading-3.5 text-primary-foreground tabular-nums">
                             {active.length}
@@ -473,7 +504,7 @@ function FilterMenu({
                                 type="button"
                                 aria-pressed={on}
                                 onClick={() => onToggle(f.key)}
-                                className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm outline-none transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
+                                className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <span className="inline-flex size-4 shrink-0 items-center justify-center [&>*]:max-h-4 [&>*]:max-w-4">{f.node}</span>
                                 <span className="min-w-0 flex-1 truncate">{f.title ?? f.key}</span>
@@ -482,7 +513,7 @@ function FilterMenu({
                         );
                     })}
                     {active.length > 0 && (
-                        <button type="button" onClick={onClear} className="mt-1 flex h-8 w-full items-center gap-2 rounded-lg border-t border-border/60 px-2 text-left text-xs text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                        <button type="button" onClick={onClear} className="mt-1 flex h-8 w-full items-center gap-2 rounded-lg border-t border-border/60 px-2 text-left text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                             <X size={12} aria-hidden="true" />
                             {L.clearFilters}
                         </button>
@@ -496,53 +527,48 @@ function FilterMenu({
 interface PickerRowProps {
     option: ModelSelectOption;
     selected: boolean;
-    active: boolean;
+    /** Keyboard-highlighted row (aria-activedescendant target). */
+    active?: boolean;
+    /** Multi: the selection cap is reached and this row is not selected. */
     blocked: boolean;
-    multi: boolean;
-    wide: boolean;
-    domId: string;
+    domId?: string;
     pinned: boolean;
     isPinnable: boolean;
+    onSelect: () => void;
+    onTogglePin: (source: HTMLButtonElement) => void;
     pinLabel: string;
     unpinLabel: string;
     pinnedLabel: string;
-    onSelect: () => void;
-    onTogglePin: (source: HTMLButtonElement) => void;
 }
 
 const PickerRow = memo(function PickerRow({
-    option, selected, active, blocked, multi, wide, domId, pinned, isPinnable, pinLabel, unpinLabel, pinnedLabel, onSelect, onTogglePin,
+    option,
+    selected,
+    active,
+    blocked,
+    domId,
+    pinned,
+    isPinnable,
+    onSelect,
+    onTogglePin,
+    pinLabel,
+    unpinLabel,
+    pinnedLabel,
 }: PickerRowProps) {
-    const dead = option.disabled || blocked;
-    const detail = option.detail != null && option.detail !== false ? (
-        <div
-            // The name keeps its width first: the detail gives way 4x faster when the row is tight.
-            style={wide ? { flexShrink: 4 } : undefined}
-            className={cn("min-w-0 truncate font-mono text-xs text-muted-foreground", wide ? "ml-auto max-w-[55%] text-right" : "w-full")}
-        >{option.detail}</div>
-    ) : null;
-    const nameLine = (
-        <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-medium">{option.label}</span>
-            {option.badges != null && option.badges !== false && (
-                <span className="inline-flex shrink-0 items-center gap-1 opacity-60">{option.badges}</span>
-            )}
-        </div>
-    );
+    const dead = !!option.disabled || blocked;
     return (
         <div
             data-model-id={option.id}
             role="presentation"
             onClick={dead ? undefined : onSelect}
-            style={{ scrollMarginTop: "1.75rem" }}
             className={cn(
-                "group relative mx-1 flex items-center gap-1 rounded-lg px-2 transition-colors",
-                dead ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-                selected && "bg-primary/10",
-                // Pointer hover and keyboard highlight stay distinct: hover is a light wash,
-                // the keyboard row gets a stronger fill plus an inset ring.
-                !dead && !active && "hover:bg-foreground/5",
-                active && "bg-foreground/10 ring-1 ring-inset ring-ring/60",
+                "relative flex items-center gap-3 px-3 py-2.5 rounded-xl group transition-colors",
+                dead ? "cursor-default opacity-50" : "cursor-pointer",
+                // A clear gray fill on both states (selected solid, hover lighter)
+                // — the bar's opacity then tells selected from merely-hovered.
+                selected ? "bg-muted" : !dead && "hover:bg-muted",
+                // keyboard highlight (arrow-key navigation)
+                active && "bg-muted ring-2 ring-ring/40",
             )}
         >
             <div
@@ -551,28 +577,32 @@ const PickerRow = memo(function PickerRow({
                 aria-selected={selected}
                 aria-description={`${pinned ? `${pinnedLabel}, ` : ""}${option.groupLabel ?? option.group}`}
                 aria-disabled={dead || undefined}
-                className={cn("flex min-w-0 flex-1 items-center gap-2.5 py-1.5", wide ? "min-h-8" : "min-h-9")}
+                className="flex flex-1 min-w-0 items-center gap-3 self-stretch"
             >
-                {option.icon != null && option.icon !== false && (
-                    <span className="inline-flex size-6 shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{option.icon}</span>
-                )}
-                {wide ? (
-                    <>
-                        {nameLine}
-                        {detail}
-                    </>
-                ) : (
-                    <div className="flex min-w-0 flex-1 flex-col">
-                        {nameLine}
-                        {detail}
+                {/* Left bar — YunUI's selection signature, mirroring the Sidebar nav
+                    item: a faint full-height bar slides in on hover, and a solid bar
+                    marks the selected row. */}
+                <div
+                    // 5px inset (Tailwind's 1.25 step isn't core; inline keeps it from
+                    // being dropped by a consumer's JIT scan of dist).
+                    style={{ left: "5px" }}
+                    className={cn(
+                        "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-[opacity,transform] duration-(--dur-fast) ease-(--ease-standard) -translate-y-1/2",
+                        selected
+                            ? "opacity-100 translate-x-0"
+                            : "opacity-0 -translate-x-1.5 group-hover:opacity-50 group-hover:translate-x-0",
+                    )}
+                />
+                {option.icon}
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                        <span className="font-medium truncate">{option.label}</span>
+                        {option.badges}
                     </div>
-                )}
-                {option.meta != null && option.meta !== false && (
-                    <div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">{option.meta}</div>
-                )}
-                <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary">
-                    {selected && <Check size={15} strokeWidth={2.5} />}
-                </span>
+                    {option.detail}
+                </div>
+                {option.meta && <div className="flex items-center gap-1 shrink-0">{option.meta}</div>}
+                {selected && <Check size={15} aria-hidden="true" data-yunui="model-picker-check" className="shrink-0 text-foreground" />}
             </div>
             {isPinnable && (
                 <button
@@ -580,57 +610,16 @@ const PickerRow = memo(function PickerRow({
                     data-pin-id={domId}
                     aria-pressed={pinned}
                     aria-describedby={domId}
-                    aria-label={pinned ? unpinLabel : pinLabel}
                     onClick={(e) => { e.stopPropagation(); onTogglePin(e.currentTarget); }}
                     className={cn(
-                        "inline-flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-[color,background-color,opacity] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring hover:bg-foreground/10 hover:text-foreground",
-                        pinned ? "text-foreground opacity-100" : "text-muted-foreground opacity-0 group-hover:opacity-100 max-lg:opacity-60",
+                        "p-1.5 rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        pinned ? "text-foreground opacity-100 hover:bg-muted/50" : "text-(--text-secondary) hover:text-foreground hover:bg-muted/50",
                     )}
+                    aria-label={pinned ? unpinLabel : pinLabel}
                 >
-                    <Pin size={13} aria-hidden="true" className={pinned ? "fill-current" : ""} />
+                    <Pin size={14} className={pinned ? "fill-current" : ""} />
                 </button>
             )}
         </div>
     );
 });
-
-/** Radix content wrapper shared by both pickers. */
-export function PickerContent({
-    align,
-    rootRef,
-    ariaLabel,
-    dataYunui,
-    children,
-}: {
-    align: "start" | "end";
-    rootRef: RefObject<HTMLElement | null>;
-    ariaLabel: string;
-    dataYunui: string;
-    children: ReactNode;
-}) {
-    return (
-        <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Content
-                side="bottom"
-                align={align}
-                sideOffset={6}
-                collisionPadding={8}
-                avoidCollisions={false}
-                aria-label={ariaLabel}
-                data-yunui={dataYunui}
-                style={PICKER_CONTENT_STYLE}
-                onOpenAutoFocus={(e) => e.preventDefault()}
-                onInteractOutside={(e) => {
-                    // A press on the picker's own trigger/chips is handled by the trigger itself.
-                    const t = e.target as Node | null;
-                    if (t && rootRef.current?.contains(t)) e.preventDefault();
-                }}
-                className="yunui-pop-in z-50 flex origin-(--radix-popover-content-transform-origin) flex-col overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-lg shadow-black/5 outline-none"
-            >
-                {children}
-            </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-    );
-}
-
-export { WIDE_TRIGGER_PX };

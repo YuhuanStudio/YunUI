@@ -48,12 +48,6 @@ describe("ModelEntity", () => {
     expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
     expect(screen.queryByText("Alibaba")).toBeNull();
   });
-  it("the header name uses the entity hero scale, not the density-shrunk heading-lg", () => {
-    render(<ModelEntity name="Gemma" as="h1" size="header" />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1.className).toContain("heading-entity");
-    expect(h1.className).not.toContain("heading-lg");
-  });
   it("truncates by default for row and card but not header", () => {
     const cls = (size: "row" | "card" | "header", truncate?: boolean) => {
       const { container, unmount } = render(<ModelEntity name="Name" size={size} truncate={truncate} />);
