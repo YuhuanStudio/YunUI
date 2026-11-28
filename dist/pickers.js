@@ -669,7 +669,7 @@ function ModelMultiSelect({
           "data-yunui": "model-multi-select-trigger",
           onClick: () => !disabled && setIsOpen((o) => !o),
           className: cn(
-            "flex items-center gap-2 px-3 py-2 min-h-[2.75rem] bg-card border rounded-xl text-sm w-full cursor-pointer shadow-sm hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard) focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+            "flex items-center gap-2 px-3 py-2 min-h-[2.875rem] bg-card border rounded-xl text-sm w-full cursor-pointer shadow-sm hover:shadow-md transition-[color,background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard) focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
             isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
             disabled && "pointer-events-none cursor-default opacity-60"
           ),
