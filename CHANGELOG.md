@@ -12,6 +12,7 @@ patch = fixes, anything may change between 0.x releases).
 ## [Unreleased]
 
 ### Floating alerts and bars
+- `@yuhuanowo/yunui/language`: `LanguageSwitcher` as its own entry, so a host that shows it on every page does not load the whole AI entry (the console's shared first load carried ~20 KB gzip of pickers and model blocks for it).
 - `Banner` `floating`: an opaque raised surface with a shadow and a tone stripe, the description on its own line at every width, actions below it. `AlertStack` (patterns) holds floating banners as an overlay (`.alert-stack`: absolute, right-aligned at most 28 rem wide, below the top bar via `top`, no layout space, clicks pass through around the banners). `.float-bar`: the translucent blurred, shadowed surface of a bar that floats over scrolling content.
 - `NotificationItem` `count`: a ×N chip for a grouped row; the body wraps to two lines (the what-to-do half of a sentence was cut off).
 - `NavTabs`: hovering a tab is a text-colour change only (no filled box, no underline), so the only thing that looks selected is the active tab's sliding underline.

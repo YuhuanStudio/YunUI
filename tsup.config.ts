@@ -7,6 +7,8 @@ export default defineConfig({
     adapters: "src/adapters/index.ts",
     patterns: "src/patterns/index.ts",
     ai: "src/ai/index.ts",
+    // The language picker alone: a host that shows it on every page imports it without the rest of the AI entry.
+    language: "src/ai/language-switcher.tsx",
     content: "src/content/index.ts",
     code: "src/content/code.ts",
     chat: "src/chat/index.ts",
