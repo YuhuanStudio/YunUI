@@ -1,5 +1,5 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React2 from 'react';
@@ -35,11 +35,11 @@ function ThemeToggle({ variant = "icon", align = "right", className = "" }) {
   const containerRef = React2.useRef(null);
   const triggerRef = React2.useRef(null);
   const panelRef = React2.useRef(null);
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+  const insideRefs = React2.useMemo(() => [panelRef], []);
   React2.useEffect(() => {
     setMounted(true);
   }, []);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false });
+  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs });
   React2.useEffect(() => {
     if (!isOpen) return;
     const onKey = (e) => {
@@ -97,11 +97,12 @@ function ThemeToggle({ variant = "icon", align = "right", className = "" }) {
       }
     ),
     isOpen && /* @__PURE__ */ jsx(
-      "div",
+      FloatingPanel,
       {
         ref: panelRef,
-        style: { marginLeft: shift, maxHeight },
-        className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`,
+        anchorRef: containerRef,
+        align: align === "left" ? "start" : "end",
+        className: "z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop",
         children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: themes.map((themeItem) => /* @__PURE__ */ jsxs(
           "button",
           {
@@ -123,5 +124,5 @@ function ThemeToggle({ variant = "icon", align = "right", className = "" }) {
 }
 
 export { TextShimmer, ThemeToggle };
-//# sourceMappingURL=chunk-SYNU4I2F.js.map
-//# sourceMappingURL=chunk-SYNU4I2F.js.map
+//# sourceMappingURL=chunk-PBADGA4H.js.map
+//# sourceMappingURL=chunk-PBADGA4H.js.map

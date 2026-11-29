@@ -3688,6 +3688,260 @@
     },
     {
       "entry": ".",
+      "name": "FloatingOptions",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/lib/floating-panel.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { FloatingOptions } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "Which anchor edge the panel lines up with. `\"end\"` hangs the panel's right edge\non the anchor's right edge.",
+          "source": "src/lib/floating-panel.tsx",
+          "default": "\"start\""
+        },
+        {
+          "name": "gutter",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Minimum distance (px) kept to every viewport edge.",
+          "source": "src/lib/floating-panel.tsx",
+          "default": "8"
+        },
+        {
+          "name": "matchWidth",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Follow the anchor's width instead of the panel's own width.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Gap (px) between the anchor and the panel.",
+          "source": "src/lib/floating-panel.tsx",
+          "default": "8"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "FloatingPanel",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/lib/floating-panel.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { FloatingPanel } from \"@yuhuanowo/yunui\";",
+      "description": "A dropdown panel that floats: rendered into `document.body` with `position: fixed`\n(never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.\nMount it only while the dropdown is open. The panel is outside the trigger's DOM,\nso pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still\nbubble to the trigger's component tree, so key handlers on the wrapper keep working.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: FloatingPanelProps & RefAttributes<HTMLDivElement>): ReactNode",
+      "props": "FloatingPanelProps & RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "anchorRef",
+          "required": true,
+          "type": "RefObject<HTMLElement | null>",
+          "description": "The element the panel hangs from (usually the trigger's wrapper).",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "gutter",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "matchWidth",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "maxHeightLimit",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A CSS length the height never exceeds, combined with the room left on the chosen side.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "FloatingPanelProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/lib/floating-panel.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { FloatingPanelProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "anchorRef",
+          "required": true,
+          "type": "RefObject<HTMLElement | null>",
+          "description": "The element the panel hangs from (usually the trigger's wrapper).",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "gutter",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "matchWidth",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "maxHeightLimit",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A CSS length the height never exceeds, combined with the room left on the chosen side.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "offset",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "FloatingPosition",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/lib/floating-panel.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { FloatingPosition } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "bottom",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Distance from the viewport bottom (px) when it opens above the anchor.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "left",
+          "required": true,
+          "type": "number",
+          "description": "Viewport x of the panel's left edge (px).",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "maxHeight",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Height cap (px): the room left on the chosen side. Undefined when the content fits.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "maxWidth",
+          "required": true,
+          "type": "number",
+          "description": "Width cap (px): the viewport minus the gutters.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "placement",
+          "required": true,
+          "type": "\"top\" | \"bottom\"",
+          "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "top",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Viewport y of the panel's top edge (px) when it opens below the anchor.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Exact width (px) when the panel is asked to follow the anchor's width.",
+          "source": "src/lib/floating-panel.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Gauge",
       "kind": "component",
       "typeOnly": false,
@@ -9709,6 +9963,23 @@
         }
       },
       "signature": "(onEscape: () => void, enabled?: boolean): void"
+    },
+    {
+      "entry": ".",
+      "name": "useFloatingPosition",
+      "kind": "hook",
+      "typeOnly": false,
+      "source": "src/lib/floating-panel.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { useFloatingPosition } from \"@yuhuanowo/yunui\";",
+      "description": "Viewport placement for a panel that is portaled to `document.body` and positioned\nwith `position: fixed`, so no ancestor's `overflow` or `transform` can clip it.\nOpens below the anchor and lines up with its `align` edge, flips above when the\nroom below is smaller than the content and the room above is larger, shifts\nsideways to stay `gutter` px inside the viewport, and caps its width and height to\nwhat is left. Follows scroll, resize and size changes of the anchor and the panel.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(open: boolean, anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, opts?: FloatingOptions): FloatingPosition"
     },
     {
       "entry": ".",

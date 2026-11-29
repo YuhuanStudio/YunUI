@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, useId, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useId, useMemo, type KeyboardEvent } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useYunUI } from "../adapters/context";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
 
 export interface SelectOption {
@@ -79,7 +79,7 @@ export function CustomSelect({
     const triggerRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+    const insideRefs = useMemo(() => [panelRef], []);
     const baseId = useId();
     const listboxId = `${baseId}-listbox`;
     const optionId = (i: number) => `${baseId}-opt-${i}`;
@@ -126,7 +126,7 @@ export function CustomSelect({
             setSearchQuery("");
         },
         containerRef,
-        { escape: false },
+        { escape: false, extraRefs: insideRefs },
     );
 
     useEffect(() => {
@@ -257,11 +257,12 @@ export function CustomSelect({
 
             {/* Dropdown */}
             {isOpen && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
-                    style={{ marginLeft: shift, maxHeight }}
+                    anchorRef={containerRef}
+                    matchWidth
                     className={`
-                    absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"}
+                    z-50
                     rounded-2xl border border-border
                     bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
@@ -370,8 +371,8 @@ export function CustomSelect({
                                 <Loader2 size={16} aria-hidden className="animate-spin" />
                             </div>
                         )}
-                    </div>
                 </div>
+                </FloatingPanel>
             )}
         </div>
     );

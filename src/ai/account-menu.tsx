@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ElementType, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
 import { CircleUserRound, LogOut } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { useDismissOnOutside } from "../lib/hooks";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 
 export interface AccountMenuUser {
     /** Display name. Falls back to `fallbackName` when absent. */
@@ -78,14 +78,14 @@ export function AccountMenu({
     const ref = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    const { shift, maxHeight, placement } = useAnchoredPosition(open, menuRef);
+    const insideRefs = useMemo(() => [menuRef], []);
     const menuId = `${useId()}-account-menu`;
 
     const signInLabel = labels?.signIn ?? "Sign in";
     const signOutLabel = labels?.signOut ?? "Sign out";
     const fallbackName = labels?.fallbackName ?? "Account";
 
-    useDismissOnOutside(open, () => setOpen(false), ref, { escape: false });
+    useDismissOnOutside(open, () => setOpen(false), ref, { escape: false, extraRefs: insideRefs });
 
     const identityKey = user == null
         ? String(user)
@@ -175,12 +175,13 @@ export function AccountMenu({
             </button>
 
             {open && (
-                <div
+                <FloatingPanel
                     id={menuId}
                     ref={menuRef}
+                    anchorRef={ref}
+                    align="end"
                     role="menu"
-                    style={{ marginRight: -shift, maxHeight }}
-                    className={`absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5`}
+                    className="z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5"
                 >
                     <div className="border-b border-border px-3 py-2.5">
                         <p className="truncate text-sm font-medium">{name}</p>
@@ -237,7 +238,7 @@ export function AccountMenu({
                             {signOutLabel}
                         </button>
                     )}
-                </div>
+                </FloatingPanel>
             )}
         </div>
     );

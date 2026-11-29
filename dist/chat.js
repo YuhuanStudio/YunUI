@@ -1,7 +1,7 @@
 "use client";
-import { Avatar, AvatarFallback, Badge } from './chunk-U3AYETSK.js';
+import { Avatar, AvatarFallback, Badge } from './chunk-VMPTFLQJ.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { useAnchoredPosition } from './chunk-Z3FXPJNU.js';
+import { FloatingPanel } from './chunk-TZ45UG75.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
@@ -254,6 +254,7 @@ function ChatComposer({
   const rootRef = useRef(null);
   const modelTriggerRef = useRef(null);
   const modelMenuRef = useRef(null);
+  const modelAnchorRef = useRef(null);
   const modelOptionRefs = useRef({});
   const pendingSelectionRef = useRef(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -296,7 +297,6 @@ function ChatComposer({
     return Array.from(groups.values());
   }, [modelItemsResolved]);
   const [activeModelId, setActiveModelId] = useState(null);
-  const { shift: modelMenuShift, maxHeight: modelMenuMaxHeight, maxWidth: modelMenuMaxWidth, placement: modelMenuPlacement } = useAnchoredPosition(menu === "models", modelMenuRef, { gutter: 8, minHeight: 160, maxWidth: 256 });
   const menuLabels = {
     prompt: labels?.prompt ?? DEFAULT_MENU_LABELS.prompt,
     sources: labels?.sources ?? DEFAULT_MENU_LABELS.sources,
@@ -362,7 +362,7 @@ function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event) => {
-      if (!rootRef.current?.contains(event.target)) {
+      if (!rootRef.current?.contains(event.target) && !modelMenuRef.current?.contains(event.target)) {
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -585,17 +585,17 @@ function ChatComposer({
         ] })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
-        modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { className: "relative", children: [
+        modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { ref: modelAnchorRef, className: "relative", children: [
           /* @__PURE__ */ jsxs("button", { ref: modelTriggerRef, "data-model-trigger": true, type: "button", disabled, "aria-expanded": menu === "models", "aria-controls": menu === "models" ? modelListId : void 0, "aria-haspopup": modelItems.length ? "listbox" : void 0, "aria-label": menuLabels.model, onClick: () => openMenu("models"), onKeyDown: onModelTriggerKeyDown, className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground"), children: [
             selectedModels?.label ?? menuLabels.model,
             /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
           ] }),
-          menu === "models" && /* @__PURE__ */ jsx("div", { ref: modelMenuRef, id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
+          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
               setExplicitMenu(null);
               setDismissed(true);
             }
-          }, style: { marginLeft: modelMenuShift, maxHeight: Math.min(modelMenuMaxHeight ?? 288, 288), maxWidth: modelMenuMaxWidth }, className: cn("absolute left-0 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", modelMenuPlacement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"), children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
+          }, className: "z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
             group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground", children: group.label }),
             group.items.map(renderModelOption)
           ] }, group.key || "ungrouped")) })

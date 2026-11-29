@@ -1,6 +1,6 @@
 "use client";
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { memo, useId, useMemo, useState, useEffect, useRef } from 'react';
 import { Check, Pin, ChevronDown, X, Search, Sparkles, Filter } from 'lucide-react';
@@ -153,9 +153,9 @@ function PickerShell({
     pinFocusRef.current = document.activeElement === source ? { id, source } : null;
     onTogglePin?.(id);
   };
-  const { shift, maxHeight, maxWidth, placement } = useAnchoredPosition(isOpen, panelRef);
+  const insideRefs = useMemo(() => [panelRef], []);
   const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false });
+  useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false, extraRefs: insideRefs });
   const firstSelected = useMemo(() => [...selected][0], [selected]);
   useEffect(() => {
     if (!isOpen) return;
@@ -217,7 +217,6 @@ function PickerShell({
     setIsOpen(false);
     requestAnimationFrame(() => triggerRef.current?.focus());
   };
-  const panelMaxHeight = maxHeight == null || placement === "top" ? "min(32rem, calc(100dvh - 7rem))" : `min(${maxHeight}px, 32rem, calc(100dvh - 7rem))`;
   const flatOptions = useMemo(() => {
     const out = [...pinnedList];
     for (const opts of Object.values(grouped)) out.push(...opts);
@@ -290,15 +289,14 @@ function PickerShell({
     /* @__PURE__ */ jsxs("div", { ref: rootRef, className: cn("relative w-64", className), children: [
       renderTrigger({ isOpen, setIsOpen, triggerRef, listboxId }),
       isOpen && /* @__PURE__ */ jsxs(
-        "div",
+        FloatingPanel,
         {
           ref: panelRef,
+          anchorRef: rootRef,
+          align: align === "end" ? "end" : "start",
+          maxHeightLimit: "min(32rem, calc(100dvh - 7rem))",
           "data-yunui": dataYunui,
-          style: { maxWidth: maxWidth == null ? "calc(100vw - 1rem)" : `min(${maxWidth}px, calc(100vw - 1rem))`, marginLeft: shift, maxHeight: panelMaxHeight },
-          className: cn(
-            "absolute z-50 top-full mt-2 origin-top w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden",
-            align === "end" ? "right-0" : "left-0"
-          ),
+          className: "z-50 w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden",
           children: [
             renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
             /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50 flex items-center gap-1.5", children: [
