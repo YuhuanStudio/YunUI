@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomSelect } from "../primitives/custom-select";
@@ -219,5 +219,26 @@ describe("floating dropdown panels", () => {
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
     await user.tab({ shift: true });
     expect(screen.getByRole("button", { name: /Xray/ })).toHaveFocus();
+  });
+
+  it("a focus sentinel at each end of the panel catches engines whose Tab order skips buttons", async () => {
+    viewport(1000, 800);
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) { return this.parentElement; });
+    const { container } = render(
+      <div>
+        <button>before</button>
+        <ModelSelect options={OPTIONS} value="a" onChange={() => {}} />
+        <button>after</button>
+      </div>,
+    );
+    (container.querySelector(".relative") as HTMLElement).getBoundingClientRect = () => rect(40, 100, 256);
+    fireEvent.click(screen.getByRole("button", { name: /Alpha/ }));
+    const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
+    const sentinels = panel.querySelectorAll<HTMLElement>("[data-yunui-focus-sentinel]");
+    expect(sentinels).toHaveLength(2);
+    act(() => sentinels[1].focus());
+    expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
+    act(() => sentinels[0].focus());
+    expect(screen.getByRole("button", { name: /Alpha/ })).toHaveFocus();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 import { forwardRef, useRef, useCallback, useState, useLayoutEffect, useEffect, useReducer } from 'react';
 import { createPortal } from 'react-dom';
-import { jsx } from 'react/jsx-runtime';
+import { jsxs, jsx } from 'react/jsx-runtime';
 
 // src/lib/hooks.ts
 function useEscapeKey(onEscape, enabled = true) {
@@ -218,9 +218,10 @@ function anchorOutOfView(anchor, a, view) {
 var FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function tabbables(root) {
   return Array.from(root.querySelectorAll(FOCUSABLE)).filter(
-    (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed"
+    (el) => !el.hasAttribute("data-yunui-focus-sentinel") && (el.offsetParent !== null || getComputedStyle(el).position === "fixed")
   );
 }
+var SENTINEL_STYLE = { position: "absolute", width: 0, height: 0, overflow: "hidden", outline: "none" };
 function viewportSize() {
   const root = document.documentElement;
   return {
@@ -307,27 +308,32 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
     else if (forwardedRef) forwardedRef.current = node;
   }, [forwardedRef]);
   const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+  const focusBefore = () => {
+    const anchor = anchorRef.current;
+    const target = anchor && tabbables(anchor).pop();
+    if (target) target.focus();
+    return !!target;
+  };
+  const focusAfter = () => {
+    const panel = panelRef.current;
+    const anchor = anchorRef.current;
+    if (!panel || !anchor) return false;
+    const target = tabbables(document.body).find(
+      (el) => !panel.contains(el) && !anchor.contains(el) && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    );
+    if (target) target.focus();
+    return !!target;
+  };
   const handleKeyDown = (event) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || event.key !== "Tab") return;
     const panel = panelRef.current;
-    const anchor = anchorRef.current;
-    if (!panel || !anchor) return;
+    if (!panel) return;
     const inside = tabbables(panel);
     if (inside.length === 0) return;
     const active = document.activeElement;
-    let target;
-    if (event.shiftKey && (tabExits || active === inside[0])) {
-      target = tabbables(anchor).pop();
-    } else if (!event.shiftKey && (tabExits || active === inside[inside.length - 1])) {
-      target = tabbables(document.body).find(
-        (el) => !panel.contains(el) && !anchor.contains(el) && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-      );
-    }
-    if (target) {
-      event.preventDefault();
-      target.focus();
-    }
+    const handed = event.shiftKey ? (tabExits || active === inside[0]) && focusBefore() : (tabExits || active === inside[inside.length - 1]) && focusAfter();
+    if (handed) event.preventDefault();
   };
   if (typeof document === "undefined") return null;
   const maxHeight = pos.maxHeight == null ? maxHeightLimit : maxHeightLimit ? `min(${pos.maxHeight}px, ${maxHeightLimit})` : pos.maxHeight;
@@ -346,11 +352,15 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
     ...style
   };
   return createPortal(
-    /* @__PURE__ */ jsx("div", { ref: setRef, "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children }),
+    /* @__PURE__ */ jsxs("div", { ref: setRef, "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children: [
+      /* @__PURE__ */ jsx("span", { tabIndex: 0, "aria-hidden": "true", "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusBefore }),
+      children,
+      /* @__PURE__ */ jsx("span", { tabIndex: 0, "aria-hidden": "true", "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusAfter })
+    ] }),
     document.body
   );
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-ICCXW2CF.js.map
-//# sourceMappingURL=chunk-ICCXW2CF.js.map
+//# sourceMappingURL=chunk-Z6WXDNBJ.js.map
+//# sourceMappingURL=chunk-Z6WXDNBJ.js.map

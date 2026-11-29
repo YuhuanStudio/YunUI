@@ -73,9 +73,12 @@ const FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input
 
 function tabbables(root: ParentNode): HTMLElement[] {
     return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed",
+        (el) => !el.hasAttribute("data-yunui-focus-sentinel")
+            && (el.offsetParent !== null || getComputedStyle(el).position === "fixed"),
     );
 }
+
+const SENTINEL_STYLE: CSSProperties = { position: "absolute", width: 0, height: 0, overflow: "hidden", outline: "none" };
 
 function viewportSize() {
     const root = document.documentElement;
@@ -228,30 +231,39 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
     const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
 
     // The panel is the last child of <body>, so the browser's Tab order no longer runs trigger ->
-    // panel -> next control. Hand focus across the two ends by hand: Shift+Tab on the panel's first
-    // control returns to the trigger, Tab on its last goes to the control after the trigger.
+    // panel -> next control. Hand focus across the two ends by hand: backwards goes to the trigger,
+    // forwards to the control after the trigger. Done on the key (the panel's first / last control, or
+    // any control for `tabExits`) and by two focus sentinels at the ends of the panel, for engines
+    // whose Tab order skips buttons (WebKit) and would otherwise run straight off the panel's end.
+    const focusBefore = () => {
+        const anchor = anchorRef.current;
+        const target = anchor && tabbables(anchor).pop();
+        if (target) target.focus();
+        return !!target;
+    };
+    const focusAfter = () => {
+        const panel = panelRef.current;
+        const anchor = anchorRef.current;
+        if (!panel || !anchor) return false;
+        const target = tabbables(document.body).find(
+            (el) => !panel.contains(el) && !anchor.contains(el)
+                && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        );
+        if (target) target.focus();
+        return !!target;
+    };
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.key !== "Tab") return;
         const panel = panelRef.current;
-        const anchor = anchorRef.current;
-        if (!panel || !anchor) return;
+        if (!panel) return;
         const inside = tabbables(panel);
         if (inside.length === 0) return;
         const active = document.activeElement;
-        let target: HTMLElement | undefined;
-        if (event.shiftKey && (tabExits || active === inside[0])) {
-            target = tabbables(anchor).pop();
-        } else if (!event.shiftKey && (tabExits || active === inside[inside.length - 1])) {
-            target = tabbables(document.body).find(
-                (el) => !panel.contains(el) && !anchor.contains(el)
-                    && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-            );
-        }
-        if (target) {
-            event.preventDefault();
-            target.focus();
-        }
+        const handed = event.shiftKey
+            ? (tabExits || active === inside[0]) && focusBefore()
+            : (tabExits || active === inside[inside.length - 1]) && focusAfter();
+        if (handed) event.preventDefault();
     };
     if (typeof document === "undefined") return null;
 
@@ -274,7 +286,9 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
     };
     return createPortal(
         <div ref={setRef} data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
+            <span tabIndex={0} aria-hidden="true" data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusBefore} />
             {children}
+            <span tabIndex={0} aria-hidden="true" data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusAfter} />
         </div>,
         document.body,
     );
