@@ -4,7 +4,7 @@ import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AtSign, ArrowUp, Check, ChevronDown, Command as CommandIcon, Square, X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -181,6 +181,7 @@ export function ChatComposer({
   const rootRef = useRef<HTMLDivElement>(null);
   const modelTriggerRef = useRef<HTMLButtonElement>(null);
   const modelMenuRef = useRef<HTMLDivElement>(null);
+  const modelAnchorRef = useRef<HTMLDivElement>(null);
   const modelOptionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingSelectionRef = useRef<{ value: string; previousValue: string; start: number; end: number } | null>(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -228,8 +229,6 @@ export function ChatComposer({
     return Array.from(groups.values());
   }, [modelItemsResolved]);
   const [activeModelId, setActiveModelId] = useState<string | null>(null);
-  const { shift: modelMenuShift, maxHeight: modelMenuMaxHeight, maxWidth: modelMenuMaxWidth, placement: modelMenuPlacement } =
-    useAnchoredPosition(menu === "models", modelMenuRef, { gutter: 8, minHeight: 160, maxWidth: 256 });
   const menuLabels = {
     prompt: labels?.prompt ?? DEFAULT_MENU_LABELS.prompt,
     sources: labels?.sources ?? DEFAULT_MENU_LABELS.sources,
@@ -293,7 +292,7 @@ export function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      if (!rootRef.current?.contains(event.target as Node) && !modelMenuRef.current?.contains(event.target as Node)) {
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -530,19 +529,19 @@ export function ChatComposer({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {modelItems !== undefined && (
-            <div className="relative">
+            <div ref={modelAnchorRef} className="relative">
               <button ref={modelTriggerRef} data-model-trigger type="button" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground")}>
                 {selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
               </button>
               {menu === "models" && (
-                <div ref={modelMenuRef} id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} style={{ marginLeft: modelMenuShift, maxHeight: Math.min(modelMenuMaxHeight ?? 288, 288), maxWidth: modelMenuMaxWidth }} className={cn("absolute left-0 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", modelMenuPlacement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top")}>
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
                   {modelItems.length === 0 ? <div className="px-3 py-2 text-xs text-muted-foreground">{menuLabels.noModels}</div> : groupedModels.map((group) => (
                     <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
                       {group.label && <div className="px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{group.label}</div>}
                       {group.items.map(renderModelOption)}
                     </div>
                   ))}
-                </div>
+                </FloatingPanel>
               )}
             </div>
           )}

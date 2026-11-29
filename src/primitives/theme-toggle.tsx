@@ -4,7 +4,7 @@ import * as React from "react"
 import { Moon, Sun, Monitor, Droplet } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useYunUI } from "../adapters/context"
-import { useAnchoredPosition } from "../lib/use-anchored-position"
+import { FloatingPanel } from "../lib/floating-panel"
 import { useDismissOnOutside } from "../lib/hooks";
 
 interface ThemeToggleProps {
@@ -25,14 +25,14 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
     const containerRef = React.useRef<HTMLDivElement>(null)
     const triggerRef = React.useRef<HTMLButtonElement>(null)
     const panelRef = React.useRef<HTMLDivElement>(null)
-    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef)
+    const insideRefs = React.useMemo(() => [panelRef], [])
 
     React.useEffect(() => {
         setMounted(true)
     }, [])
 
     // Escape is handled separately below (it also restores focus to the trigger).
-    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false })
+    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs })
 
     // Close on Escape + restore focus to the trigger. Document-level (not a
     // container onKeyDown): WebKit/Safari on macOS doesn't focus a <button> on
@@ -109,10 +109,11 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
 
             {/* Dropdown */}
             {isOpen && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
-                    style={{ marginLeft: shift, maxHeight }}
-                    className={`absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`}
+                    anchorRef={containerRef}
+                    align={align === "left" ? "start" : "end"}
+                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop"
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {themes.map((themeItem) => (
@@ -131,7 +132,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                             </button>
                         ))}
                     </div>
-                </div>
+                </FloatingPanel>
             )}
         </div>
     )

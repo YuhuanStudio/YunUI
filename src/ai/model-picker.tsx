@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect, useId, memo, type ReactNode, type
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Search, Pin, X, Sparkles, Check, Filter } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
 import { HScrollRow } from "./h-scroll-row";
 import type { ModelSelectFilter, ModelSelectOption } from "./model-select";
@@ -137,13 +137,13 @@ export function PickerShell({
         pinFocusRef.current = document.activeElement === source ? { id, source } : null;
         onTogglePin?.(id);
     };
-    // Keep the floating panel inside the viewport (the Radix dropdowns flip/shift
-    // on their own; this hand-rolled one needs explicit collision handling).
-    const { shift, maxHeight, maxWidth, placement } = useAnchoredPosition(isOpen, panelRef);
+    // The panel is a FloatingPanel (portaled to body, fixed to the trigger rect), so a clipping
+    // ancestor cannot cut it; a press inside it is not an outside press.
+    const insideRefs = useMemo(() => [panelRef], []);
     const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
 
     // Escape is handled separately above (it also restores focus to the trigger).
-    useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false });
+    useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false, extraRefs: insideRefs });
 
     // On open: focus the search and bring the first selected row into view.
     const firstSelected = useMemo(() => [...selected][0], [selected]);
@@ -217,10 +217,6 @@ export function PickerShell({
         setIsOpen(false);
         requestAnimationFrame(() => triggerRef.current?.focus());
     };
-    // The panel always opens below the trigger; a top-side measurement of the hook is not used.
-    const panelMaxHeight = maxHeight == null || placement === "top"
-        ? "min(32rem, calc(100dvh - 7rem))"
-        : `min(${maxHeight}px, 32rem, calc(100dvh - 7rem))`;
 
     // Keyboard navigation (combobox + listbox a11y): the search input keeps DOM
     // focus and drives a highlighted row via aria-activedescendant, so Arrow keys
@@ -312,27 +308,13 @@ export function PickerShell({
             {renderTrigger({ isOpen, setIsOpen, triggerRef, listboxId })}
 
             {isOpen && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
-                    /* CSS enter animation (yunui-pop-in), no exit: a reliable enter
-                       animation on mount, and an immediate unmount on close
-                       (no exit delay → close is synchronous). Fixed width so
-                       the panel never reflows as you search/filter. */
-                    /* w-96 (= 24rem) is a CORE utility — always generated, so the
-                       panel can't fall back to a full-bleed width the way an
-                       arbitrary `w-[24rem]` did when the consuming app's JIT scan
-                       missed it. The small-screen cap is an inline style (not an
-                       arbitrary class) so it can't silently fail to generate.
-                       `marginLeft`/`maxHeight` come from useAnchoredPosition so
-                       the panel never spills off the right/bottom of the screen —
-                       margin (not transform) so it doesn't fight the open
-                       animation; height paired with the flex-1 scroll list below. */
+                    anchorRef={rootRef}
+                    align={align === "end" ? "end" : "start"}
+                    maxHeightLimit="min(32rem, calc(100dvh - 7rem))"
                     data-yunui={dataYunui}
-                    style={{ maxWidth: maxWidth == null ? "calc(100vw - 1rem)" : `min(${maxWidth}px, calc(100vw - 1rem))`, marginLeft: shift, maxHeight: panelMaxHeight }}
-                    className={cn(
-                        "absolute z-50 top-full mt-2 origin-top w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden",
-                        align === "end" ? "right-0" : "left-0",
-                    )}
+                    className="z-50 w-96 max-w-[calc(100vw-1rem)] yunui-pop-in flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden"
                 >
                     {/* Consumer header (e.g. a browse-mode switch) — pinned to the top of the
                         panel, always visible even when the list below is empty. */}
@@ -448,7 +430,7 @@ export function PickerShell({
                             <span className="ml-auto">{footer.actions}</span>
                         </div>
                     )}
-                </div>
+                </FloatingPanel>
             )}
         </div>
     );

@@ -37,9 +37,11 @@ describe("ModelSelect (original look plus check mark, funnel, opens below)", () 
     const { container } = render(<Single />);
     await openSingle();
     const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
-    expect(container.contains(panel)).toBe(true);
-    expect(panel.className).toContain("top-full");
-    expect(panel.className).not.toContain("bottom-full");
+    // The panel floats: portaled to body, fixed to the trigger, below by default.
+    expect(container.contains(panel)).toBe(false);
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel.style.position).toBe("fixed");
+    expect(panel.dataset.placement).toBe("bottom");
     expect(within(panel).getByRole("button", { name: /^All \(5\)/ })).toBeInTheDocument();
     expect(within(panel).getByText("Qwen", { selector: "span.text-xs" }).nextElementSibling).toHaveTextContent("2");
     expect(screen.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable");

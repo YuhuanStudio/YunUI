@@ -1,9 +1,9 @@
 "use client";
-import { useScrollableTabStop, useFocusTrap, useEscapeKey, useBodyScrollLock, useModalBehavior, useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
+import { useScrollableTabStop, useFocusTrap, useEscapeKey, useBodyScrollLock, useModalBehavior, useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React7 from 'react';
-import { forwardRef, useRef, useCallback, useEffect, useState, useId } from 'react';
+import { forwardRef, useRef, useCallback, useEffect, useState, useId, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Check, ChevronDown, ChevronUp, ChevronsUpDown, ChevronLeft, ChevronRight, Loader2, AlertCircle, EyeOff, Eye, Plus, Search, X, CheckCircle2, CheckCircle, Info, RefreshCw, Trash2, AlertTriangle } from 'lucide-react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -494,7 +494,7 @@ function Combobox({
   const containerRef = useRef(null);
   const inputRef = useRef(null);
   const panelRef = useRef(null);
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+  const insideRefs = useMemo(() => [panelRef], []);
   const listboxId = useId();
   const optionId = (i) => `${listboxId}-opt-${i}`;
   const selectedOption = options.find((o) => o.value === value);
@@ -509,7 +509,7 @@ function Combobox({
       setInputValue(selectedDisplayValue);
     },
     containerRef,
-    { escape: false }
+    { escape: false, extraRefs: insideRefs }
   );
   useEffect(() => {
     setHighlighted(-1);
@@ -646,11 +646,12 @@ function Combobox({
       )
     ] }),
     isOpen && !disabled && /* @__PURE__ */ jsx(
-      "div",
+      FloatingPanel,
       {
         ref: panelRef,
-        style: { marginLeft: shift, maxHeight },
-        className: `absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col motion-pop`,
+        anchorRef: containerRef,
+        matchWidth: true,
+        className: `z-50 p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col motion-pop`,
         children: /* @__PURE__ */ jsx("div", { className: "flex-1 min-h-0 max-h-60 overflow-y-auto", role: "listbox", id: listboxId, children: filteredOptions.length === 0 && !canCreateNew ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-sm text-muted-foreground", children: t("noResults") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
           filteredOptions.map((option, i) => {
             const isSelected = option.value === value;
@@ -2636,5 +2637,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem };
-//# sourceMappingURL=chunk-U3AYETSK.js.map
-//# sourceMappingURL=chunk-U3AYETSK.js.map
+//# sourceMappingURL=chunk-VMPTFLQJ.js.map
+//# sourceMappingURL=chunk-VMPTFLQJ.js.map

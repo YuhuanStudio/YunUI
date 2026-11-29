@@ -1,5 +1,7 @@
 "use client";
-import { useRef, useCallback, useEffect, useReducer, useState, useLayoutEffect } from 'react';
+import { forwardRef, useRef, useCallback, useState, useLayoutEffect, useEffect, useReducer } from 'react';
+import { createPortal } from 'react-dom';
+import { jsx } from 'react/jsx-runtime';
 
 // src/lib/hooks.ts
 function useEscapeKey(onEscape, enabled = true) {
@@ -196,74 +198,55 @@ function usePresence(open, exitMs = 160) {
   return { present, shown: shown && open };
 }
 var useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-var CLIPPING_OVERFLOW = /^(auto|scroll|hidden|clip|overlay)$/;
-function getClippingAncestors(element) {
-  const ancestors = [];
-  for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
-    if (ancestor === document.body || ancestor === document.documentElement) continue;
-    const style = window.getComputedStyle(ancestor);
-    if (CLIPPING_OVERFLOW.test(style.overflowX || style.overflow) || CLIPPING_OVERFLOW.test(style.overflowY || style.overflow)) {
-      ancestors.push(ancestor);
-    }
-  }
-  return ancestors;
-}
-function getClippingBounds(element) {
-  const bounds = {
-    top: 0,
-    right: window.innerWidth,
-    bottom: window.innerHeight,
-    left: 0
+var INITIAL = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
+function viewportSize() {
+  const root = document.documentElement;
+  return {
+    width: root.clientWidth || window.innerWidth,
+    height: root.clientHeight || window.innerHeight
   };
-  for (const ancestor of getClippingAncestors(element)) {
-    const style = window.getComputedStyle(ancestor);
-    const clipsX = CLIPPING_OVERFLOW.test(style.overflowX || style.overflow);
-    const clipsY = CLIPPING_OVERFLOW.test(style.overflowY || style.overflow);
-    const rect = ancestor.getBoundingClientRect();
-    if (clipsX) {
-      bounds.left = Math.max(bounds.left, rect.left);
-      bounds.right = Math.min(bounds.right, rect.right);
-    }
-    if (clipsY) {
-      bounds.top = Math.max(bounds.top, rect.top);
-      bounds.bottom = Math.min(bounds.bottom, rect.bottom);
-    }
-  }
-  return bounds;
 }
-function useAnchoredPosition(open, panelRef, opts) {
+function useFloatingPosition(open, anchorRef, panelRef, opts) {
+  const align = opts?.align ?? "start";
   const gutter = opts?.gutter ?? 8;
-  const minHeight = opts?.minHeight ?? 160;
-  const [pos, setPos] = useState({ shift: 0, maxHeight: void 0, maxWidth: void 0, placement: "bottom" });
+  const offset = opts?.offset ?? 8;
+  const matchWidth = opts?.matchWidth ?? false;
+  const [pos, setPos] = useState(INITIAL);
+  const placementRef = useRef("bottom");
   useIsoLayoutEffect(() => {
     if (!open) {
-      setPos({ shift: 0, maxHeight: void 0, maxWidth: void 0, placement: "bottom" });
+      placementRef.current = "bottom";
+      setPos(INITIAL);
       return;
     }
+    const anchor = anchorRef.current;
     const el = panelRef.current;
-    const parent = el?.offsetParent;
-    if (!el || !parent) return;
+    if (!anchor || !el) return;
     const compute = () => {
-      const parentRect = parent.getBoundingClientRect();
-      const bounds = getClippingBounds(el);
-      const availableWidth = Math.max(0, bounds.right - bounds.left - gutter * 2);
-      const maxWidth = opts?.maxWidth === void 0 ? void 0 : Math.min(opts.maxWidth, availableWidth);
-      const naturalWidth = maxWidth === void 0 ? el.offsetWidth : Math.min(el.offsetWidth, maxWidth);
-      const appliedShift = (Number.parseFloat(el.style.marginLeft) || 0) - (Number.parseFloat(el.style.marginRight) || 0);
-      const naturalLeft = parentRect.left + el.offsetLeft - appliedShift;
-      const naturalRight = naturalLeft + naturalWidth;
-      let dx = 0;
-      if (naturalRight > bounds.right - gutter) dx = bounds.right - gutter - naturalRight;
-      if (naturalLeft + dx < bounds.left + gutter) dx = bounds.left + gutter - naturalLeft;
-      dx = Math.round(dx);
-      const belowSpace = Math.max(0, Math.floor(bounds.bottom - parentRect.bottom - gutter));
-      const aboveSpace = Math.max(0, Math.floor(parentRect.top - bounds.top - gutter));
-      const naturalHeight = el.scrollHeight;
-      const preferredHeight = Math.min(naturalHeight, minHeight);
-      const placement = belowSpace >= preferredHeight || belowSpace >= aboveSpace ? "bottom" : "top";
-      const side = placement === "bottom" ? belowSpace : aboveSpace;
-      const maxHeight = naturalHeight > side ? side : void 0;
-      setPos((current) => current.shift === dx && current.maxHeight === maxHeight && current.maxWidth === maxWidth && current.placement === placement ? current : { shift: dx, maxHeight, maxWidth, placement });
+      const a = anchor.getBoundingClientRect();
+      const view = viewportSize();
+      const maxWidth = Math.max(0, view.width - gutter * 2);
+      const width = matchWidth ? Math.min(a.width, maxWidth) : Math.min(el.offsetWidth, maxWidth);
+      let left = align === "end" ? a.right - width : a.left;
+      left = Math.max(gutter, Math.min(left, view.width - gutter - width));
+      left = Math.round(left);
+      const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
+      const above = Math.max(0, Math.floor(a.top - offset - gutter));
+      const natural = el.scrollHeight;
+      const fits = (room2) => room2 >= natural;
+      const placement = placementRef.current === "top" ? fits(above) || above >= below ? "top" : "bottom" : fits(below) || below >= above ? "bottom" : "top";
+      placementRef.current = placement;
+      const room = placement === "bottom" ? below : above;
+      const maxHeight = natural > room ? room : void 0;
+      const next = {
+        left,
+        maxWidth,
+        maxHeight,
+        placement,
+        width: matchWidth ? width : void 0,
+        ...placement === "bottom" ? { top: Math.round(a.bottom + offset) } : { bottom: Math.round(view.height - a.top + offset) }
+      };
+      setPos((cur) => cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth && cur.width === next.width && cur.placement === next.placement ? cur : next);
     };
     let frame = 0;
     const scheduleMeasure = () => {
@@ -275,22 +258,50 @@ function useAnchoredPosition(open, panelRef, opts) {
     };
     compute();
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
-    if (resizeObserver) {
-      const observed = /* @__PURE__ */ new Set([el, parent, ...getClippingAncestors(el)]);
-      observed.forEach((element) => resizeObserver.observe(element));
-    }
+    resizeObserver?.observe(el);
+    resizeObserver?.observe(anchor);
     window.addEventListener("resize", compute);
     window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", compute);
       window.removeEventListener("scroll", scheduleMeasure, true);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
-  }, [open, gutter, minHeight, opts?.maxWidth, panelRef]);
+  }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);
   return pos;
 }
+var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, style, children, ...rest }, forwardedRef) {
+  const panelRef = useRef(null);
+  const setRef = useCallback((node) => {
+    panelRef.current = node;
+    if (typeof forwardedRef === "function") forwardedRef(node);
+    else if (forwardedRef) forwardedRef.current = node;
+  }, [forwardedRef]);
+  const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+  if (typeof document === "undefined") return null;
+  const maxHeight = pos.maxHeight == null ? maxHeightLimit : maxHeightLimit ? `min(${pos.maxHeight}px, ${maxHeightLimit})` : pos.maxHeight;
+  const floating = {
+    position: "fixed",
+    left: pos.left,
+    top: pos.top,
+    bottom: pos.bottom,
+    maxWidth: pos.maxWidth || void 0,
+    width: pos.width,
+    maxHeight,
+    transformOrigin: pos.placement === "top" ? "bottom" : "top",
+    // A modal dialog sets `pointer-events: none` on body; the panel is its own layer.
+    pointerEvents: "auto",
+    ...style
+  };
+  return createPortal(
+    /* @__PURE__ */ jsx("div", { ref: setRef, "data-placement": pos.placement, style: floating, ...rest, children }),
+    document.body
+  );
+});
 
-export { useAnchoredPosition, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-Z3FXPJNU.js.map
-//# sourceMappingURL=chunk-Z3FXPJNU.js.map
+export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
+//# sourceMappingURL=chunk-TZ45UG75.js.map
+//# sourceMappingURL=chunk-TZ45UG75.js.map

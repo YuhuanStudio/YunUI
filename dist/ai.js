@@ -1,15 +1,15 @@
 "use client";
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-PSWEUWQZ.js';
-import { TextShimmer } from './chunk-SYNU4I2F.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-U3AYETSK.js';
-export { LanguageSwitcher } from './chunk-M2UZHKJT.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-TWLNIOUJ.js';
+import { TextShimmer } from './chunk-PBADGA4H.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-VMPTFLQJ.js';
+export { LanguageSwitcher } from './chunk-DTH2QT5Z.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
 import { ProviderIcon } from './chunk-NAQOMJRB.js';
 export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-NAQOMJRB.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
-import { useState, useId, useRef, useEffect, useCallback, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
+import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
 import { Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Pencil, Wrench, Image, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { cva } from 'class-variance-authority';
@@ -1157,12 +1157,12 @@ function AccountMenu({
   const ref = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
-  const { shift, maxHeight, placement } = useAnchoredPosition(open, menuRef);
+  const insideRefs = useMemo(() => [menuRef], []);
   const menuId = `${useId()}-account-menu`;
   const signInLabel = labels?.signIn ?? "Sign in";
   const signOutLabel = labels?.signOut ?? "Sign out";
   const fallbackName = labels?.fallbackName ?? "Account";
-  useDismissOnOutside(open, () => setOpen(false), ref, { escape: false });
+  useDismissOnOutside(open, () => setOpen(false), ref, { escape: false, extraRefs: insideRefs });
   const identityKey = user == null ? String(user) : JSON.stringify([user.name ?? "", user.email ?? "", user.avatarUrl ?? ""]);
   useEffect(() => setOpen(false), [identityKey]);
   useEffect(() => {
@@ -1241,13 +1241,14 @@ function AccountMenu({
       }
     ),
     open && /* @__PURE__ */ jsxs(
-      "div",
+      FloatingPanel,
       {
         id: menuId,
         ref: menuRef,
+        anchorRef: ref,
+        align: "end",
         role: "menu",
-        style: { marginRight: -shift, maxHeight },
-        className: `absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5`,
+        className: "z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5",
         children: [
           /* @__PURE__ */ jsxs("div", { className: "border-b border-border px-3 py-2.5", children: [
             /* @__PURE__ */ jsx("p", { className: "truncate text-sm font-medium", children: name }),

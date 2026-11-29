@@ -91,19 +91,30 @@ describe("ModelMultiSelect", () => {
     expect(spy).toHaveBeenCalledWith([]);
     expect(option("Alpha Two")).not.toHaveAttribute("aria-disabled");
   });
-  it("opens the panel below the trigger inside the picker root; align=end/start is forwarded", async () => {
+  it("opens the panel below the trigger as a floating layer; align=end/start lines up with the trigger edge", async () => {
+    const rect = (left: number, right: number) => () => ({ x: left, y: 100, top: 100, bottom: 140, left, right, width: right - left, height: 40, toJSON: () => ({}) });
+    const widthSpy = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(384);
+    const viewport = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
     const { unmount, container } = render(<Host align="end" />);
+    const root = () => container.querySelector(".relative") as HTMLElement;
+    root().getBoundingClientRect = rect(500, 756);
     await openPanel();
     const panel = document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement;
-    expect(container.contains(panel)).toBe(true);
-    expect(panel.className).toContain("top-full");
-    expect(panel.className).toContain("right-0");
+    expect(container.contains(panel)).toBe(false);
+    expect(panel.style.position).toBe("fixed");
+    expect(panel.dataset.placement).toBe("bottom");
+    fireEvent(window, new Event("resize"));
+    // end: the panel's right edge sits on the trigger's right edge.
+    await waitFor(() => expect(panel.style.left).toBe(`${756 - 384}px`));
     unmount();
-    render(<Host />);
+    const second = render(<Host />);
+    (second.container.querySelector(".relative") as HTMLElement).getBoundingClientRect = rect(500, 756);
     await openPanel();
     const start = document.querySelector('[data-yunui="model-multi-select-panel"]') as HTMLElement;
-    expect(start.className).toContain("left-0");
-    expect(start.className).not.toContain("bottom-full");
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(start.style.left).toBe("500px"));
+    widthSpy.mockRestore();
+    viewport.mockRestore();
   });
   it("clear empties the selection", async () => {
     const spy = vi.fn();

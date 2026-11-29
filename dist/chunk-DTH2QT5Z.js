@@ -1,7 +1,7 @@
 "use client";
-import { useAnchoredPosition, useDismissOnOutside } from './chunk-Z3FXPJNU.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
 import { Globe } from 'lucide-react';
-import { useState, useRef, useId, useEffect } from 'react';
+import { useState, useRef, useId, useMemo, useEffect } from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
 function LanguageSwitcher({
@@ -20,8 +20,8 @@ function LanguageSwitcher({
   const panelRef = useRef(null);
   const id = useId();
   const panelId = `${id}-language-options`;
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false });
+  const insideRefs = useMemo(() => [panelRef], []);
+  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs });
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e) => {
@@ -77,15 +77,16 @@ function LanguageSwitcher({
         }
       ),
       isOpen && /* @__PURE__ */ jsx(
-        "div",
+        FloatingPanel,
         {
           ref: panelRef,
+          anchorRef: containerRef,
+          align: align === "left" ? "start" : "end",
           id: panelId,
           role: "group",
           "aria-label": label,
           "aria-busy": pending || void 0,
-          style: { ...align === "left" ? { marginLeft: shift } : { marginRight: -shift }, maxHeight },
-          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`,
+          className: "z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop",
           children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: locales.map((lang) => /* @__PURE__ */ jsx(
             "button",
             {
@@ -107,5 +108,5 @@ function LanguageSwitcher({
 var language_switcher_default = LanguageSwitcher;
 
 export { LanguageSwitcher, language_switcher_default };
-//# sourceMappingURL=chunk-M2UZHKJT.js.map
-//# sourceMappingURL=chunk-M2UZHKJT.js.map
+//# sourceMappingURL=chunk-DTH2QT5Z.js.map
+//# sourceMappingURL=chunk-DTH2QT5Z.js.map

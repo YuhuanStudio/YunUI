@@ -103,6 +103,8 @@ export {
 // apps hit the same viewport-collision problem this solves, and were otherwise
 // left to re-derive it (or ship panels that run off the bottom of a phone).
 export { useAnchoredPosition } from "./lib/use-anchored-position";
+// A dropdown layer that floats: portaled to body, fixed to the anchor, flips and shifts inside the window.
+export { FloatingPanel, useFloatingPosition, type FloatingPanelProps, type FloatingPosition, type FloatingOptions } from "./lib/floating-panel";
 
 // Runtime theming (drives the design-token system via data-* attributes)
 export {

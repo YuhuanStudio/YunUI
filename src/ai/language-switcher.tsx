@@ -1,8 +1,8 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { useState, useRef, useEffect, useId } from "react";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { useState, useRef, useEffect, useId, useMemo } from "react";
+import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
 
 export interface LanguageOption {
@@ -48,10 +48,10 @@ export function LanguageSwitcher({
     const panelRef = useRef<HTMLDivElement>(null);
     const id = useId();
     const panelId = `${id}-language-options`;
-    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+    const insideRefs = useMemo(() => [panelRef], []);
 
     // Escape is handled separately below (it also restores focus to the trigger).
-    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false });
+    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs });
 
     // Close on Escape + restore focus to the trigger. A document-level listener
     // (not a container onKeyDown) because WebKit/Safari on macOS doesn't focus a
@@ -115,14 +115,15 @@ export function LanguageSwitcher({
 
             {/* Dropdown */}
             {isOpen && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
+                    anchorRef={containerRef}
+                    align={align === "left" ? "start" : "end"}
                     id={panelId}
                     role="group"
                     aria-label={label}
                     aria-busy={pending || undefined}
-                    style={{ ...(align === "left" ? { marginLeft: shift } : { marginRight: -shift }), maxHeight }}
-                    className={`absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop`}
+                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop"
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {locales.map((lang) => (
@@ -141,7 +142,7 @@ export function LanguageSwitcher({
                             </button>
                         ))}
                     </div>
-                </div>
+                </FloatingPanel>
             )}
         </div>
     );
