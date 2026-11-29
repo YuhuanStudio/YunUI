@@ -27,7 +27,7 @@ afterEach(() => vi.restoreAllMocks());
 function SidePanel({ onChange = () => {} }: { onChange?: (id: string) => void }) {
   const [value, setValue] = useState("a");
   return (
-    <div data-testid="clip" style={{ width: 300, overflow: "hidden auto" }}>
+    <div data-testid="clip" style={{ width: 300, overflowX: "hidden", overflowY: "auto" }}>
       <div data-testid="outside-click-target">outside</div>
       <ModelSelect align="end" options={OPTIONS} value={value} onChange={(id) => { setValue(id); onChange(id); }} />
     </div>
@@ -152,5 +152,72 @@ describe("floating dropdown panels", () => {
     fireEvent.click(screen.getByText("close"));
     expect(screen.queryByText("panel")).toBeNull();
     expect(remove.mock.calls.some(([type]) => type === "resize")).toBe(true);
+  });
+
+  it("measures the natural height without its own cap, so a capped panel keeps its cap instead of flickering", async () => {
+    viewport(1000, 600, 384, 480);
+    let reported = 480;
+    // A capped flex column reports its capped height; only the uncapped read sees the natural one.
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.style.maxHeight ? Math.min(reported, Number.parseFloat(this.style.maxHeight) || reported) : reported;
+    });
+    const { container } = render(<SidePanel />);
+    (container.querySelector(".relative") as HTMLElement).getBoundingClientRect = () => rect(300, 400, 256);
+    fireEvent.click(screen.getByRole("button", { name: /Alpha/ }));
+    const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
+    const seen: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      fireEvent(window, new Event("resize"));
+      seen.push(`${panel.dataset.placement}|${panel.style.maxHeight}`);
+    }
+    // Below there are 600 - 440 - 16 = 144 px, above 400 - 16 = 384: it flips and stays flipped, capped at 384.
+    expect(new Set(seen).size).toBe(1);
+    expect(panel.dataset.placement).toBe("top");
+    expect(panel.style.maxHeight).toContain("384px");
+  });
+
+  it("hides the panel while its trigger is scrolled out of the box that shows it, and shows it again", async () => {
+    viewport(1000, 800);
+    render(<SidePanel />);
+    const clip = screen.getByTestId("clip");
+    clip.getBoundingClientRect = () => rect(0, 100, 300, 300);
+    const root = clip.querySelector(".relative") as HTMLElement;
+    root.getBoundingClientRect = () => rect(10, 150, 256);
+    fireEvent.click(screen.getByRole("button", { name: /Alpha/ }));
+    const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
+    fireEvent(window, new Event("resize"));
+    expect(panel.style.visibility).toBe("");
+    root.getBoundingClientRect = () => rect(10, 20, 256); // scrolled above the clip box
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(panel.style.visibility).toBe("hidden"));
+    root.getBoundingClientRect = () => rect(10, 150, 256);
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(panel.style.visibility).toBe(""));
+  });
+
+  it("Tab and Shift+Tab leave the panel for the controls around the trigger, not the end of the document", async () => {
+    viewport(1000, 800);
+    // jsdom has no layout: say every element is rendered.
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) { return this.parentElement; });
+    const user = userEvent.setup();
+    const { container } = render(
+      <div>
+        <button>before</button>
+        <CustomSelect options={[{ value: "x", label: "Xray" }, { value: "y", label: "Yankee" }]} value="x" onChange={() => {}} searchable />
+        <button>after</button>
+      </div>,
+    );
+    (container.querySelector(".relative") as HTMLElement).getBoundingClientRect = () => rect(40, 100, 180);
+    await user.click(screen.getByRole("button", { name: /Xray/ }));
+    const search = screen.getByRole("combobox");
+    await waitFor(() => expect(search).toHaveFocus());
+    // The panel's last tabbable is the search box (options are not tab stops): Tab goes to the control after the trigger.
+    await user.tab();
+    expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
+    // and back: Shift+Tab on the panel's first control returns to the trigger.
+    await user.click(screen.getByRole("button", { name: /Xray/ }));
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: /Xray/ })).toHaveFocus();
   });
 });

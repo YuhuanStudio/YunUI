@@ -1,5 +1,5 @@
 "use client";
-export { LanguageSwitcher, language_switcher_default as default } from './chunk-DTH2QT5Z.js';
-import './chunk-TZ45UG75.js';
+export { LanguageSwitcher, language_switcher_default as default } from './chunk-NTWWW7KY.js';
+import './chunk-ICCXW2CF.js';
 //# sourceMappingURL=language.js.map
 //# sourceMappingURL=language.js.map

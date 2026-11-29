@@ -9,6 +9,7 @@ import {
     useState,
     type CSSProperties,
     type HTMLAttributes,
+    type KeyboardEvent,
     type ReactNode,
     type RefObject,
 } from "react";
@@ -31,6 +32,8 @@ export interface FloatingPosition {
     /** Exact width (px) when the panel is asked to follow the anchor's width. */
     width?: number;
     placement: "top" | "bottom";
+    /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
+    hidden?: boolean;
 }
 
 export interface FloatingOptions {
@@ -46,6 +49,33 @@ export interface FloatingOptions {
 }
 
 const INITIAL: FloatingPosition = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
+
+const CLIPS = /(auto|scroll|hidden|clip|overlay)/;
+
+/** True when the anchor is entirely outside the viewport or outside a scroll / clipping ancestor. */
+function anchorOutOfView(anchor: HTMLElement, a: DOMRect, view: { width: number; height: number }) {
+    if (a.width === 0 && a.height === 0) return false; // not laid out
+    let left = 0, top = 0, right = view.width, bottom = view.height;
+    for (let p = anchor.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const style = getComputedStyle(p);
+        if (!CLIPS.test(style.overflowX + style.overflowY)) continue;
+        const r = p.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue; // not laid out (display: none, or no layout engine)
+        left = Math.max(left, r.left);
+        top = Math.max(top, r.top);
+        right = Math.min(right, r.right);
+        bottom = Math.min(bottom, r.bottom);
+    }
+    return a.bottom <= top || a.top >= bottom || a.right <= left || a.left >= right;
+}
+
+const FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+function tabbables(root: ParentNode): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed",
+    );
+}
 
 function viewportSize() {
     const root = document.documentElement;
@@ -98,7 +128,13 @@ export function useFloatingPosition(
 
             const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
             const above = Math.max(0, Math.floor(a.top - offset - gutter));
+            // The natural height, measured without the cap this hook applied last time: a
+            // capped flex column reports its capped height, which would read as "fits" and
+            // drop the cap on the next frame (a flicker between capped and uncapped).
+            const appliedCap = el.style.maxHeight;
+            el.style.maxHeight = "";
             const natural = el.scrollHeight;
+            el.style.maxHeight = appliedCap;
             // Keep the side the panel already took while it still suits, so filtering a
             // list (which shrinks the content) does not make the panel jump across the anchor.
             const fits = (room: number) => room >= natural;
@@ -115,6 +151,7 @@ export function useFloatingPosition(
                 maxHeight,
                 placement,
                 width: matchWidth ? width : undefined,
+                hidden: anchorOutOfView(anchor, a, view) || undefined,
                 ...(placement === "bottom"
                     ? { top: Math.round(a.bottom + offset) }
                     : { bottom: Math.round(view.height - a.top + offset) }),
@@ -122,7 +159,7 @@ export function useFloatingPosition(
             setPos((cur) => (
                 cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom
                 && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth
-                && cur.width === next.width && cur.placement === next.placement
+                && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden
                     ? cur
                     : next
             ));
@@ -165,6 +202,9 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
     matchWidth?: boolean;
     /** A CSS length the height never exceeds, combined with the room left on the chosen side. */
     maxHeightLimit?: string;
+    /** Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select
+     *  that closes on Tab). By default only the first and last control of the panel hand focus across. */
+    tabExits?: boolean;
     children?: ReactNode;
 }
 
@@ -176,7 +216,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
  */
 export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(function FloatingPanel(
-    { anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, style, children, ...rest },
+    { anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
     forwardedRef,
 ) {
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -186,6 +226,33 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         else if (forwardedRef) forwardedRef.current = node;
     }, [forwardedRef]);
     const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+
+    // The panel is the last child of <body>, so the browser's Tab order no longer runs trigger ->
+    // panel -> next control. Hand focus across the two ends by hand: Shift+Tab on the panel's first
+    // control returns to the trigger, Tab on its last goes to the control after the trigger.
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || event.key !== "Tab") return;
+        const panel = panelRef.current;
+        const anchor = anchorRef.current;
+        if (!panel || !anchor) return;
+        const inside = tabbables(panel);
+        if (inside.length === 0) return;
+        const active = document.activeElement;
+        let target: HTMLElement | undefined;
+        if (event.shiftKey && (tabExits || active === inside[0])) {
+            target = tabbables(anchor).pop();
+        } else if (!event.shiftKey && (tabExits || active === inside[inside.length - 1])) {
+            target = tabbables(document.body).find(
+                (el) => !panel.contains(el) && !anchor.contains(el)
+                    && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+            );
+        }
+        if (target) {
+            event.preventDefault();
+            target.focus();
+        }
+    };
     if (typeof document === "undefined") return null;
 
     const maxHeight = pos.maxHeight == null
@@ -201,11 +268,12 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         maxHeight,
         transformOrigin: pos.placement === "top" ? "bottom" : "top",
         // A modal dialog sets `pointer-events: none` on body; the panel is its own layer.
-        pointerEvents: "auto",
+        pointerEvents: pos.hidden ? "none" : "auto",
+        visibility: pos.hidden ? "hidden" : undefined,
         ...style,
     };
     return createPortal(
-        <div ref={setRef} data-placement={pos.placement} style={floating} {...rest}>
+        <div ref={setRef} data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
             {children}
         </div>,
         document.body,
