@@ -261,6 +261,7 @@ export function CustomSelect({
                     ref={panelRef}
                     anchorRef={containerRef}
                     matchWidth
+                    tabExits
                     className={`
                     z-50
                     rounded-2xl border border-border

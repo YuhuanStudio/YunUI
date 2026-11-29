@@ -1,5 +1,5 @@
 "use client";
-import { useDismissOnOutside, FloatingPanel } from './chunk-TZ45UG75.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-ICCXW2CF.js';
 import { Globe } from 'lucide-react';
 import { useState, useRef, useId, useMemo, useEffect } from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
@@ -108,5 +108,5 @@ function LanguageSwitcher({
 var language_switcher_default = LanguageSwitcher;
 
 export { LanguageSwitcher, language_switcher_default };
-//# sourceMappingURL=chunk-DTH2QT5Z.js.map
-//# sourceMappingURL=chunk-DTH2QT5Z.js.map
+//# sourceMappingURL=chunk-NTWWW7KY.js.map
+//# sourceMappingURL=chunk-NTWWW7KY.js.map

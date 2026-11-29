@@ -199,6 +199,28 @@ function usePresence(open, exitMs = 160) {
 }
 var useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 var INITIAL = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
+var CLIPS = /(auto|scroll|hidden|clip|overlay)/;
+function anchorOutOfView(anchor, a, view) {
+  if (a.width === 0 && a.height === 0) return false;
+  let left = 0, top = 0, right = view.width, bottom = view.height;
+  for (let p = anchor.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const style = getComputedStyle(p);
+    if (!CLIPS.test(style.overflowX + style.overflowY)) continue;
+    const r = p.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    left = Math.max(left, r.left);
+    top = Math.max(top, r.top);
+    right = Math.min(right, r.right);
+    bottom = Math.min(bottom, r.bottom);
+  }
+  return a.bottom <= top || a.top >= bottom || a.right <= left || a.left >= right;
+}
+var FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function tabbables(root) {
+  return Array.from(root.querySelectorAll(FOCUSABLE)).filter(
+    (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed"
+  );
+}
 function viewportSize() {
   const root = document.documentElement;
   return {
@@ -232,7 +254,10 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
       left = Math.round(left);
       const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
       const above = Math.max(0, Math.floor(a.top - offset - gutter));
+      const appliedCap = el.style.maxHeight;
+      el.style.maxHeight = "";
       const natural = el.scrollHeight;
+      el.style.maxHeight = appliedCap;
       const fits = (room2) => room2 >= natural;
       const placement = placementRef.current === "top" ? fits(above) || above >= below ? "top" : "bottom" : fits(below) || below >= above ? "bottom" : "top";
       placementRef.current = placement;
@@ -244,9 +269,10 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
         maxHeight,
         placement,
         width: matchWidth ? width : void 0,
+        hidden: anchorOutOfView(anchor, a, view) || void 0,
         ...placement === "bottom" ? { top: Math.round(a.bottom + offset) } : { bottom: Math.round(view.height - a.top + offset) }
       };
-      setPos((cur) => cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth && cur.width === next.width && cur.placement === next.placement ? cur : next);
+      setPos((cur) => cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden ? cur : next);
     };
     let frame = 0;
     const scheduleMeasure = () => {
@@ -273,7 +299,7 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
   }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);
   return pos;
 }
-var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, style, children, ...rest }, forwardedRef) {
+var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest }, forwardedRef) {
   const panelRef = useRef(null);
   const setRef = useCallback((node) => {
     panelRef.current = node;
@@ -281,6 +307,28 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
     else if (forwardedRef) forwardedRef.current = node;
   }, [forwardedRef]);
   const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+  const handleKeyDown = (event) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.key !== "Tab") return;
+    const panel = panelRef.current;
+    const anchor = anchorRef.current;
+    if (!panel || !anchor) return;
+    const inside = tabbables(panel);
+    if (inside.length === 0) return;
+    const active = document.activeElement;
+    let target;
+    if (event.shiftKey && (tabExits || active === inside[0])) {
+      target = tabbables(anchor).pop();
+    } else if (!event.shiftKey && (tabExits || active === inside[inside.length - 1])) {
+      target = tabbables(document.body).find(
+        (el) => !panel.contains(el) && !anchor.contains(el) && (anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+      );
+    }
+    if (target) {
+      event.preventDefault();
+      target.focus();
+    }
+  };
   if (typeof document === "undefined") return null;
   const maxHeight = pos.maxHeight == null ? maxHeightLimit : maxHeightLimit ? `min(${pos.maxHeight}px, ${maxHeightLimit})` : pos.maxHeight;
   const floating = {
@@ -293,15 +341,16 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
     maxHeight,
     transformOrigin: pos.placement === "top" ? "bottom" : "top",
     // A modal dialog sets `pointer-events: none` on body; the panel is its own layer.
-    pointerEvents: "auto",
+    pointerEvents: pos.hidden ? "none" : "auto",
+    visibility: pos.hidden ? "hidden" : void 0,
     ...style
   };
   return createPortal(
-    /* @__PURE__ */ jsx("div", { ref: setRef, "data-placement": pos.placement, style: floating, ...rest, children }),
+    /* @__PURE__ */ jsx("div", { ref: setRef, "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children }),
     document.body
   );
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-TZ45UG75.js.map
-//# sourceMappingURL=chunk-TZ45UG75.js.map
+//# sourceMappingURL=chunk-ICCXW2CF.js.map
+//# sourceMappingURL=chunk-ICCXW2CF.js.map

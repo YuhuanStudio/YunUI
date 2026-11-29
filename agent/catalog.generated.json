@@ -3801,6 +3801,13 @@
           "type": "number | undefined",
           "description": "",
           "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "tabExits",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across.",
+          "source": "src/lib/floating-panel.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -3869,6 +3876,13 @@
           "type": "number | undefined",
           "description": "",
           "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "tabExits",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across.",
+          "source": "src/lib/floating-panel.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -3894,6 +3908,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Distance from the viewport bottom (px) when it opens above the anchor.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "hidden",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor).",
           "source": "src/lib/floating-panel.tsx"
         },
         {

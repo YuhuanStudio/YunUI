@@ -1815,6 +1815,8 @@ interface FloatingPosition {
     /** Exact width (px) when the panel is asked to follow the anchor's width. */
     width?: number;
     placement: "top" | "bottom";
+    /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
+    hidden?: boolean;
 }
 interface FloatingOptions {
     /** Which anchor edge the panel lines up with. `"end"` hangs the panel's right edge
@@ -1845,6 +1847,9 @@ interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
     matchWidth?: boolean;
     /** A CSS length the height never exceeds, combined with the room left on the chosen side. */
     maxHeightLimit?: string;
+    /** Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select
+     *  that closes on Tab). By default only the first and last control of the panel hand focus across. */
+    tabExits?: boolean;
     children?: ReactNode;
 }
 /**
