@@ -12,6 +12,7 @@ export * from "./primitives/index";
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, type SegmentedOption } from "./primitives/segmented-select";
 export { Toolbar, type ToolbarProps } from "./primitives/toolbar";
+export { ToolbarItem, type ToolbarItemProps } from "./primitives/toolbar-item";
 export { ChoiceCard, type ChoiceCardProps } from "./primitives/choice-card";
 export { PaletteSwatches, type PaletteSwatchesProps } from "./primitives/palette-swatches";
 export { NavTabs, type NavTab } from "./primitives/nav-tabs";

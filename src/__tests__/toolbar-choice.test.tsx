@@ -99,3 +99,21 @@ describe("PaletteSwatches", () => {
     expect(pick).toHaveBeenLastCalledWith("red");
   });
 });
+
+import { ToolbarItem } from "../index";
+
+describe("ToolbarItem", () => {
+  it("icon-only items are named by label; segments show it as text", () => {
+    render(
+      <Toolbar label="Bar">
+        <ToolbarItem label="Tasks" icon={<svg />} pressed />
+        <ToolbarItem label="Focus" icon={<svg />} showLabel />
+        <ToolbarItem label="Start" emphasis showLabel />
+      </Toolbar>,
+    );
+    expect(screen.getByRole("button", { name: "Tasks" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Focus" })).toHaveTextContent("Focus");
+    expect(screen.getByRole("button", { name: "Focus" })).not.toHaveAttribute("aria-pressed");
+    expect(screen.getByRole("button", { name: "Start" }).className).toMatch(/bg-foreground/);
+  });
+});

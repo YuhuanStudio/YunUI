@@ -1179,7 +1179,7 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"sm\" | \"md\" | \"icon\" | \"lg\" | undefined",
+          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | undefined",
           "description": "Size: `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
           "source": "src/primitives/index.tsx"
         },
@@ -7084,7 +7084,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"right\" | \"center\" | undefined",
           "description": "",
           "source": "src/primitives/table.tsx"
         },
@@ -7449,7 +7449,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined",
+          "type": "\"left\" | \"right\" | \"center\" | undefined",
           "description": "",
           "source": "src/primitives/table.tsx"
         },
@@ -7973,6 +7973,130 @@
           "type": "\"floating\" | \"inline\" | undefined",
           "description": "`floating` (default) is the Navbar surface — translucent background, blur,\nhairline border, full-round pill — for controls that sit over media or a\ncanvas. `inline` drops the surface for toolbars inside a card or header.",
           "source": "src/primitives/toolbar.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ToolbarItem",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/toolbar-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ToolbarItem } from \"@yuhuanowo/yunui\";",
+      "description": "The control that lives inside a `Toolbar`: a 36px full-round item — icon-only\nwith a tooltip, or icon + label as a segment. Every item in a bar shares the\nsame height, radius and states, so mixed bars (tools, modes, a primary\naction) read as one object.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: ToolbarItemProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "ToolbarItemProps & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "emphasis",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The one primary action of a toolbar (Start, Sign up): a solid foreground\npill, the same treatment as the Navbar's call to action.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Leading icon (16–18px Lucide icons fit).",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name; shown as text when `showLabel`, otherwise as a tooltip.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "pressed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Toggle / current state — the held hover surface, plus `aria-pressed`.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "showLabel",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the label as text next to the icon (a segment) instead of icon-only.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "tooltipSide",
+          "required": false,
+          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "description": "Tooltip side for icon-only items.",
+          "source": "src/primitives/toolbar-item.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ToolbarItemProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/toolbar-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ToolbarItemProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "emphasis",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The one primary action of a toolbar (Start, Sign up): a solid foreground\npill, the same treatment as the Navbar's call to action.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Leading icon (16–18px Lucide icons fit).",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name; shown as text when `showLabel`, otherwise as a tooltip.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "pressed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Toggle / current state — the held hover surface, plus `aria-pressed`.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "showLabel",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the label as text next to the icon (a segment) instead of icon-only.",
+          "source": "src/primitives/toolbar-item.tsx"
+        },
+        {
+          "name": "tooltipSide",
+          "required": false,
+          "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+          "description": "Tooltip side for icon-only items.",
+          "source": "src/primitives/toolbar-item.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -10791,7 +10915,7 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"sm\" | \"icon\" | \"icon-sm\" | \"icon-xs\" | null | undefined",
+          "type": "\"icon\" | \"sm\" | \"icon-sm\" | \"icon-xs\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },
@@ -22618,7 +22742,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | undefined",
+          "type": "\"left\" | \"center\" | undefined",
           "description": "Horizontal alignment.",
           "source": "src/patterns/section-heading.tsx",
           "default": "\"center\""
@@ -22681,7 +22805,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | undefined",
+          "type": "\"left\" | \"center\" | undefined",
           "description": "Horizontal alignment.",
           "source": "src/patterns/section-heading.tsx",
           "default": "\"center\""
