@@ -17,6 +17,8 @@ import {
   Switch,
   CustomSelect,
   SegmentedSelect,
+  Toolbar,
+  ChoiceCard,
   Combobox,
   Slider,
   Select,
@@ -251,6 +253,9 @@ import {
   Clock,
   Square,
   FileCode,
+  ListChecks,
+  AudioLines,
+  Music2,
 } from "lucide-react";
 
 // ---- layout helpers -------------------------------------------------------
@@ -267,6 +272,41 @@ function Section({ id, title, description, children }: { id: string; title: stri
 
 // documented example: framed live preview (dotted backdrop) with
 // an optional Preview / Code tab toggle.
+function ToolbarDemo() {
+  const [open, setOpen] = useState<string | null>("tasks");
+  const tools = [
+    { id: "tasks", label: "Tasks", icon: ListChecks },
+    { id: "sounds", label: "Sounds", icon: AudioLines },
+    { id: "music", label: "Music", icon: Music2 },
+    { id: "scenes", label: "Scenes", icon: ImageIcon },
+  ];
+  return (
+    <div className="relative flex h-40 w-full max-w-md items-end justify-center overflow-hidden rounded-xl bg-[linear-gradient(160deg,#1e293b,#334155_45%,#c2410c)] p-4">
+      <Toolbar label="Room tools">
+        {tools.map((x) => (
+          <IconButton key={x.id} label={x.label} icon={<x.icon className="h-4 w-4" />} pressed={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded-full" />
+        ))}
+      </Toolbar>
+    </div>
+  );
+}
+
+function ChoiceCardDemo() {
+  const [pick, setPick] = useState("dusk");
+  const options = [
+    { id: "dawn", title: "Dawn", note: "Soft and bright", bg: "linear-gradient(160deg,#fde68a,#fca5a5)" },
+    { id: "dusk", title: "Dusk", note: "Warm, low light", bg: "linear-gradient(160deg,#312e81,#c2410c)" },
+    { id: "night", title: "Night", note: "Quiet and dark", bg: "linear-gradient(160deg,#020617,#1e3a8a)" },
+  ];
+  return (
+    <div className="grid w-full max-w-lg grid-cols-3 gap-3 max-sm:grid-cols-1">
+      {options.map((o) => (
+        <ChoiceCard key={o.id} title={o.title} description={o.note} selected={pick === o.id} onClick={() => setPick(o.id)} media={<span className="block aspect-video" style={{ background: o.bg }} />} />
+      ))}
+    </div>
+  );
+}
+
 function Demo({ title, description, code, children }: { title: string; description?: string; code?: string; children: ReactNode }) {
   const t = useTranslations("showcase");
   const [view, setView] = useState<"preview" | "code">("preview");
@@ -1167,6 +1207,12 @@ export default function Showcase() {
           <IconButton icon={<Heart className="w-4 h-4" />} label={t("demos.iconButton.like")} />
           <IconButton icon={<Settings className="w-4 h-4" />} label={t("demos.iconButton.settings")} />
           <ShinyButton>{t("demos.iconButton.shiny")}</ShinyButton>
+        </Demo>
+        <Demo title="Toolbar" description="A floating group of controls for media and canvases — the Navbar surface, one Tab stop, arrow keys between items. IconButton `pressed` marks the open tool.">
+          <ToolbarDemo />
+        </Demo>
+        <Demo title="ChoiceCard" description="Pick by preview: backgrounds, themes, fonts. A real toggle button; the choice takes the foreground outline used by SegmentedSelect.">
+          <ChoiceCardDemo />
         </Demo>
       </Section>
 

@@ -89,11 +89,10 @@ export function BarChart({
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      <div className="relative min-w-0 overflow-x-auto border-b border-border/60 pb-2" style={{ height }}>
-        <span aria-hidden="true" className="absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground">{valueText(max, formatValue)}</span>
-        <span aria-hidden="true" className="absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground">0</span>
-        <span aria-hidden="true" className="absolute bottom-8 left-7 top-8 border-l border-border/60" />
-        <div className="flex h-full min-w-0 items-end gap-3 px-2 pl-10 pt-5">
+      {/* Every bar carries its own value label, so there is no separate y-axis:
+          a fixed-width axis gutter collided with long formatted values. */}
+      <div className="relative min-w-0 overflow-x-auto" style={{ height }}>
+        <div className="flex h-full min-w-0 items-end gap-3 px-2">
         {data.map((datum, index) => {
           const value = values[index];
           const unavailable = value === null;
@@ -102,9 +101,10 @@ export function BarChart({
           const text = unavailable ? unavailableLabel : valueText(value, formatValue);
           const label = `${datum.label}: ${text}`;
           return (
-            <div key={`${datum.id}:${index}`} className="group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2">
+            <div key={`${datum.id}:${index}`} className="group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-1.5">
               <span className="max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground">{text}</span>
-              <div className="flex h-full w-full min-h-0 items-end justify-center">
+              {/* flex-1 (not h-full): the value and axis labels share the column height */}
+              <div className="flex min-h-0 w-full flex-1 items-end justify-center border-b border-border/60">
                 <div
                   role={onSelect ? "button" : "img"}
                   aria-label={label}
