@@ -1563,11 +1563,16 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
     icon: React.ReactNode;
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
+    /**
+     * Toggle state for buttons that open a panel or switch something on. Sets
+     * `aria-pressed` and holds the hover surface so the active tool reads at a glance.
+     */
+    pressed?: boolean;
 }
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, ...props }, ref) => {
+    ({ className, icon, label, pressed, ...props }, ref) => {
         return (
             <TooltipProvider delayDuration={300}>
                 <Tooltip>
@@ -1576,9 +1581,11 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                             ref={ref}
                             type={props.type ?? "button"}
                             aria-label={label}
+                            aria-pressed={pressed}
                             className={cn(
                                 "p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
                                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                pressed && "bg-muted text-foreground",
                                 className
                             )}
                             {...props}

@@ -1507,6 +1507,102 @@
     },
     {
       "entry": ".",
+      "name": "ChoiceCard",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/choice-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ChoiceCard } from \"@yuhuanowo/yunui\";",
+      "description": "A selectable card for visual choices — a background, a theme, a font — where\nthe option is best judged by its preview. It is a real button: Space/Enter\nselect it, and the selected card takes the full-strength foreground outline\n(the same language as SegmentedSelect and `.btn-primary`).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: ChoiceCardProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "ChoiceCardProps & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Optional secondary line (credit, note, size…).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "media",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Preview shown edge-to-edge at the top — an image, a swatch, a sample.",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Whether this option is the current choice (sets `aria-pressed`).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "Option name.",
+          "source": "src/primitives/choice-card.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ChoiceCardProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/choice-card.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ChoiceCardProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Optional secondary line (credit, note, size…).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "media",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Preview shown edge-to-edge at the top — an image, a swatch, a sample.",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Whether this option is the current choice (sets `aria-pressed`).",
+          "source": "src/primitives/choice-card.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "Option name.",
+          "source": "src/primitives/choice-card.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "Collapsible",
       "kind": "component",
       "typeOnly": false,
@@ -4090,6 +4186,13 @@
           "required": true,
           "type": "string",
           "description": "Accessible label, also shown as the hover tooltip.",
+          "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "pressed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Toggle state for buttons that open a panel or switch something on. Sets\n`aria-pressed` and holds the hover surface so the active tool reads at a glance.",
           "source": "src/primitives/index.tsx"
         }
       ],
@@ -7694,6 +7797,88 @@
       },
       "signature": "({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): JSX.Element",
       "props": "ToasterProps",
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "Toolbar",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/toolbar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Toolbar } from \"@yuhuanowo/yunui\";",
+      "description": "A row (or column) of related controls — usually `IconButton`s — with the\nWAI-ARIA toolbar pattern: one Tab stop, arrow keys move between controls,\nHome/End jump to the ends.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: ToolbarProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "ToolbarProps & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name for the group of controls (required: a toolbar is a landmark-like group).",
+          "source": "src/primitives/toolbar.tsx"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined",
+          "description": "Layout direction. Arrow keys follow it.",
+          "source": "src/primitives/toolbar.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"floating\" | \"inline\" | undefined",
+          "description": "`floating` (default) is the Navbar surface — translucent background, blur,\nhairline border, full-round pill — for controls that sit over media or a\ncanvas. `inline` drops the surface for toolbars inside a card or header.",
+          "source": "src/primitives/toolbar.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ToolbarProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/toolbar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ToolbarProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name for the group of controls (required: a toolbar is a landmark-like group).",
+          "source": "src/primitives/toolbar.tsx"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined",
+          "description": "Layout direction. Arrow keys follow it.",
+          "source": "src/primitives/toolbar.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"floating\" | \"inline\" | undefined",
+          "description": "`floating` (default) is the Navbar surface — translucent background, blur,\nhairline border, full-round pill — for controls that sit over media or a\ncanvas. `inline` drops the surface for toolbars inside a card or header.",
+          "source": "src/primitives/toolbar.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -19394,7 +19579,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"pill\" | \"inline\" | undefined",
+          "type": "\"inline\" | \"pill\" | undefined",
           "description": "",
           "source": "src/patterns/badges.tsx"
         }
@@ -23339,7 +23524,7 @@
         {
           "name": "layout",
           "required": false,
-          "type": "\"fixed\" | \"inline\" | undefined",
+          "type": "\"inline\" | \"fixed\" | undefined",
           "description": "Fixed application rail or an in-flow shell owned by the host layout.",
           "source": "src/patterns/sidebar.tsx"
         },
@@ -23546,7 +23731,7 @@
         {
           "name": "layout",
           "required": false,
-          "type": "\"fixed\" | \"inline\" | undefined",
+          "type": "\"inline\" | \"fixed\" | undefined",
           "description": "Fixed application rail or an in-flow shell owned by the host layout.",
           "source": "src/patterns/sidebar.tsx"
         },

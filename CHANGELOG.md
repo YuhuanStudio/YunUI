@@ -11,6 +11,17 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Floating controls and visual choices (from Nook)
+- Added `Toolbar`: a floating (Navbar surface) or inline group of controls with
+  the WAI-ARIA toolbar keyboard pattern — one Tab stop, arrows, Home/End.
+- Added `ChoiceCard`: a selectable card for choices judged by their preview
+  (backgrounds, themes, fonts); a real toggle button with the SegmentedSelect
+  selected outline.
+- `IconButton` gains `pressed` (sets `aria-pressed`, holds the hover surface).
+- Fixed `BarChart` clipping its category labels at small heights and its
+  y-axis maximum colliding with long formatted values; per-bar values replace
+  the redundant axis.
+
 ### Analytics primitives
 - Added reusable `TimeSeriesChart`, `BarChart`, `DonutChart` and `Heatmap` core
   exports, developed for Yunshu's engine console. Data and aggregation remain

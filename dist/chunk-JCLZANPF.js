@@ -1,7 +1,7 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ALP6SDRA.js';
+import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ME6UZB4K.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
-import * as React3 from 'react';
+import * as React5 from 'react';
 import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -321,6 +321,69 @@ function SegmentedSelect({
     );
   }) });
 }
+var Toolbar = React5.forwardRef(
+  ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
+    const onKey = (e) => {
+      onKeyDown?.(e);
+      if (e.defaultPrevented) return;
+      const next = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
+      const prev = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
+      if (![next, prev, "Home", "End"].includes(e.key)) return;
+      const items = Array.from(
+        e.currentTarget.querySelectorAll("button:not([disabled]), [role=button]:not([aria-disabled=true]), a[href]")
+      );
+      const at = items.indexOf(document.activeElement);
+      if (at < 0) return;
+      e.preventDefault();
+      const to = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (at + (e.key === next ? 1 : -1) + items.length) % items.length;
+      items[to]?.focus();
+    };
+    return /* @__PURE__ */ jsx(
+      "div",
+      {
+        ref,
+        role: "toolbar",
+        "aria-label": label,
+        "aria-orientation": orientation,
+        onKeyDown: onKey,
+        className: cn(
+          "flex items-center gap-0.5",
+          orientation === "vertical" && "flex-col",
+          variant === "floating" && "rounded-full border border-border bg-background/80 p-1 shadow-md backdrop-blur-xl",
+          className
+        ),
+        ...props,
+        children
+      }
+    );
+  }
+);
+Toolbar.displayName = "Toolbar";
+var ChoiceCard = React5.forwardRef(
+  ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
+    "button",
+    {
+      ref,
+      type: type ?? "button",
+      "aria-pressed": selected,
+      className: cn(
+        "card card-interactive group block w-full overflow-hidden p-0 text-left outline-none",
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        selected && "border-foreground",
+        className
+      ),
+      ...props,
+      children: [
+        media != null && /* @__PURE__ */ jsx("span", { className: "block overflow-hidden bg-muted/50 [&>img]:block [&>img]:w-full", children: media }),
+        /* @__PURE__ */ jsxs("span", { className: "block px-3 py-2", children: [
+          /* @__PURE__ */ jsx("span", { className: "block truncate text-sm font-medium text-foreground", children: title }),
+          description != null && /* @__PURE__ */ jsx("span", { className: "mt-0.5 block truncate text-xs text-muted-foreground", children: description })
+        ] })
+      ]
+    }
+  )
+);
+ChoiceCard.displayName = "ChoiceCard";
 function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
   const { Link } = useYunUI();
   return /* @__PURE__ */ jsx("div", { className, children: /* @__PURE__ */ jsx("nav", { className: "flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain", "aria-label": ariaLabel, children: tabs.map((tab) => {
@@ -484,7 +547,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
-var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React5.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -501,7 +564,7 @@ var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffse
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 var PopoverClose2 = PopoverPrimitive.PopoverClose;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -515,7 +578,7 @@ var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React3.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React5.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -1504,51 +1567,46 @@ function BarChart({
   if (data.length === 0) {
     return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("flex items-center justify-center text-sm text-muted-foreground", className), style: { height }, children: emptyLabel });
   }
-  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsxs("div", { className: "relative min-w-0 overflow-x-auto border-b border-border/60 pb-2", style: { height }, children: [
-    /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground", children: valueText(max, formatValue) }),
-    /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground", children: "0" }),
-    /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-7 top-8 border-l border-border/60" }),
-    /* @__PURE__ */ jsx("div", { className: "flex h-full min-w-0 items-end gap-3 px-2 pl-10 pt-5", children: data.map((datum, index) => {
-      const value = values[index];
-      const unavailable = value === null;
-      const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
-      const color = datum.color ?? TONE_COLOR2[datum.tone ?? "accent"];
-      const text = unavailable ? unavailableLabel : valueText(value, formatValue);
-      const label = `${datum.label}: ${text}`;
-      return /* @__PURE__ */ jsxs("div", { className: "group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2", children: [
-        /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", children: text }),
-        /* @__PURE__ */ jsx("div", { className: "flex h-full w-full min-h-0 items-end justify-center", children: /* @__PURE__ */ jsx(
-          "div",
-          {
-            role: onSelect ? "button" : "img",
-            "aria-label": label,
-            "aria-disabled": onSelect ? unavailable || void 0 : void 0,
-            tabIndex: 0,
-            onClick: (event) => {
-              if (unavailable) return;
-              event.currentTarget.focus({ preventScroll: true });
-              onSelect?.(datum);
-            },
-            onKeyDown: (event) => {
-              if (onSelect && (event.key === "Enter" || event.key === " ")) {
-                event.preventDefault();
-                if (!unavailable) onSelect(datum);
-              }
-            },
-            className: cn(
-              "relative flex w-full max-w-12 justify-center rounded-t-md outline-none transition-[height,opacity] focus-visible:ring-2 focus-visible:ring-accent-solid-strong focus-visible:ring-offset-2",
-              unavailable ? "min-h-1 border border-dashed border-border bg-muted/50" : value === 0 ? "h-px" : "",
-              onSelect && !unavailable && "cursor-pointer hover:opacity-80",
-              onSelect && unavailable && "cursor-not-allowed"
-            ),
-            style: unavailable ? { height: "5%" } : { height: value === 0 ? "1px" : `${Math.max(percent, 2)}%`, backgroundColor: color },
-            title: label
-          }
-        ) }),
-        /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs text-foreground", children: datum.label })
-      ] }, `${datum.id}:${index}`);
-    }) })
-  ] }) });
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsx("div", { className: "relative min-w-0 overflow-x-auto", style: { height }, children: /* @__PURE__ */ jsx("div", { className: "flex h-full min-w-0 items-end gap-3 px-2", children: data.map((datum, index) => {
+    const value = values[index];
+    const unavailable = value === null;
+    const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
+    const color = datum.color ?? TONE_COLOR2[datum.tone ?? "accent"];
+    const text = unavailable ? unavailableLabel : valueText(value, formatValue);
+    const label = `${datum.label}: ${text}`;
+    return /* @__PURE__ */ jsxs("div", { className: "group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-1.5", children: [
+      /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", children: text }),
+      /* @__PURE__ */ jsx("div", { className: "flex min-h-0 w-full flex-1 items-end justify-center border-b border-border/60", children: /* @__PURE__ */ jsx(
+        "div",
+        {
+          role: onSelect ? "button" : "img",
+          "aria-label": label,
+          "aria-disabled": onSelect ? unavailable || void 0 : void 0,
+          tabIndex: 0,
+          onClick: (event) => {
+            if (unavailable) return;
+            event.currentTarget.focus({ preventScroll: true });
+            onSelect?.(datum);
+          },
+          onKeyDown: (event) => {
+            if (onSelect && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              if (!unavailable) onSelect(datum);
+            }
+          },
+          className: cn(
+            "relative flex w-full max-w-12 justify-center rounded-t-md outline-none transition-[height,opacity] focus-visible:ring-2 focus-visible:ring-accent-solid-strong focus-visible:ring-offset-2",
+            unavailable ? "min-h-1 border border-dashed border-border bg-muted/50" : value === 0 ? "h-px" : "",
+            onSelect && !unavailable && "cursor-pointer hover:opacity-80",
+            onSelect && unavailable && "cursor-not-allowed"
+          ),
+          style: unavailable ? { height: "5%" } : { height: value === 0 ? "1px" : `${Math.max(percent, 2)}%`, backgroundColor: color },
+          title: label
+        }
+      ) }),
+      /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs text-foreground", children: datum.label })
+    ] }, `${datum.id}:${index}`);
+  }) }) }) });
 }
 function DonutChart({
   data,
@@ -1852,8 +1910,8 @@ function readTheme(el) {
 }
 var STORAGE_KEY = "yunui-theme";
 function useYunUITheme(defaults = {}) {
-  const [theme, setTheme] = React3.useState(defaults);
-  React3.useEffect(() => {
+  const [theme, setTheme] = React5.useState(defaults);
+  React5.useEffect(() => {
     let stored = {};
     try {
       stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -1863,7 +1921,7 @@ function useYunUITheme(defaults = {}) {
     setTheme(merged);
     applyTheme(merged);
   }, []);
-  const update = React3.useCallback((patch) => {
+  const update = React5.useCallback((patch) => {
     setTheme((prev) => {
       const next = { ...prev, ...patch };
       applyTheme(next);
@@ -2086,6 +2144,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-JRBTDW5P.js.map
-//# sourceMappingURL=chunk-JRBTDW5P.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-JCLZANPF.js.map
+//# sourceMappingURL=chunk-JCLZANPF.js.map
