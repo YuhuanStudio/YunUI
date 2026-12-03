@@ -81,3 +81,21 @@ describe("BarChart layout", () => {
     expect(container.textContent).not.toMatch(/^0/);
   });
 });
+
+import { PaletteSwatches } from "../index";
+
+describe("PaletteSwatches", () => {
+  it("is a radio group; arrows move and select", () => {
+    const pick = vi.fn();
+    render(<PaletteSwatches label="Accent" value="blue" onChange={pick} palettes={["red", "blue", "green"]} names={{ blue: "Blue" }} />);
+    expect(screen.getByRole("radiogroup", { name: "Accent" })).toBeInTheDocument();
+    const blue = screen.getByRole("radio", { name: "Blue" });
+    expect(blue).toHaveAttribute("aria-checked", "true");
+    expect(blue).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("radio", { name: "red" })).toHaveAttribute("tabindex", "-1");
+    fireEvent.keyDown(blue, { key: "ArrowRight" });
+    expect(pick).toHaveBeenLastCalledWith("green");
+    fireEvent.keyDown(blue, { key: "ArrowLeft" });
+    expect(pick).toHaveBeenLastCalledWith("red");
+  });
+});

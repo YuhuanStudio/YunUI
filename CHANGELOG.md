@@ -17,6 +17,8 @@ patch = fixes, anything may change between 0.x releases).
 - Added `ChoiceCard`: a selectable card for choices judged by their preview
   (backgrounds, themes, fonts); a real toggle button with the SegmentedSelect
   selected outline.
+- Added `PaletteSwatches`: the showcase's palette picker as a public radio
+  group (arrow keys, foreground ring), for accent/brand choices in apps.
 - `IconButton` gains `pressed` (sets `aria-pressed`, holds the hover surface).
 - Fixed `BarChart` clipping its category labels at small heights and its
   y-axis maximum colliding with long formatted values; per-bar values replace
