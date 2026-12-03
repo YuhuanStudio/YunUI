@@ -1179,14 +1179,14 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | undefined",
+          "type": "\"sm\" | \"md\" | \"icon\" | \"lg\" | undefined",
           "description": "Size: `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
           "source": "src/primitives/index.tsx"
         },
         {
           "name": "variant",
           "required": false,
-          "type": "\"default\" | \"accent\" | \"brand\" | \"red\" | \"amber\" | \"secondary\" | \"outline\" | \"destructive\" | \"primary\" | \"ghost\" | undefined",
+          "type": "\"red\" | \"amber\" | \"default\" | \"accent\" | \"brand\" | \"secondary\" | \"outline\" | \"destructive\" | \"primary\" | \"ghost\" | undefined",
           "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.",
           "source": "src/primitives/index.tsx",
           "default": "\"default\""
@@ -5013,6 +5013,142 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "PaletteSwatches",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/palette-swatches.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { PaletteSwatches } from \"@yuhuanowo/yunui\";",
+      "description": "A row of round color swatches for picking one of YunUI's runtime palettes —\nthe same control the showcase uses for live theming. A radio group: arrow keys\nmove and select, the chosen swatch takes the foreground ring.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "({ value, onChange, palettes, label, names, size, className }: PaletteSwatchesProps): React.JSX.Element",
+      "props": "PaletteSwatchesProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name for the group, e.g. \"Accent color\".",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "names",
+          "required": false,
+          "type": "Partial<Record<YunUIPalette, string>> | undefined",
+          "description": "Per-swatch names for assistive tech; defaults to the palette id.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(palette: YunUIPalette) => void",
+          "description": "Called with the palette the reader picked.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "palettes",
+          "required": false,
+          "type": "readonly YunUIPalette[] | undefined",
+          "description": "Which palettes to offer (defaults to all 24).",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "Swatch diameter.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "YunUIPalette | null | undefined",
+          "description": "The selected palette.",
+          "source": "src/primitives/palette-swatches.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PaletteSwatchesProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/palette-swatches.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PaletteSwatchesProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name for the group, e.g. \"Accent color\".",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "names",
+          "required": false,
+          "type": "Partial<Record<YunUIPalette, string>> | undefined",
+          "description": "Per-swatch names for assistive tech; defaults to the palette id.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(palette: YunUIPalette) => void",
+          "description": "Called with the palette the reader picked.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "palettes",
+          "required": false,
+          "type": "readonly YunUIPalette[] | undefined",
+          "description": "Which palettes to offer (defaults to all 24).",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "Swatch diameter.",
+          "source": "src/primitives/palette-swatches.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "YunUIPalette | null | undefined",
+          "description": "The selected palette.",
+          "source": "src/primitives/palette-swatches.tsx"
+        }
+      ]
     },
     {
       "entry": ".",
@@ -10655,7 +10791,7 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"icon-sm\" | \"icon-xs\" | null | undefined",
+          "type": "\"sm\" | \"icon\" | \"icon-sm\" | \"icon-xs\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },

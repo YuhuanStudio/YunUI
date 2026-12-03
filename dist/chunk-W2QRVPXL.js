@@ -1,7 +1,7 @@
 "use client";
 import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ME6UZB4K.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
-import * as React5 from 'react';
+import * as React3 from 'react';
 import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -321,7 +321,7 @@ function SegmentedSelect({
     );
   }) });
 }
-var Toolbar = React5.forwardRef(
+var Toolbar = React3.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
       onKeyDown?.(e);
@@ -359,7 +359,7 @@ var Toolbar = React5.forwardRef(
   }
 );
 Toolbar.displayName = "Toolbar";
-var ChoiceCard = React5.forwardRef(
+var ChoiceCard = React3.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -384,6 +384,145 @@ var ChoiceCard = React5.forwardRef(
   )
 );
 ChoiceCard.displayName = "ChoiceCard";
+var YUNUI_PALETTES = [
+  "gray",
+  "sand",
+  "slate",
+  "mint",
+  "rose",
+  "dusk",
+  "red",
+  "orange",
+  "amber",
+  "yellow",
+  "lime",
+  "moss",
+  "green",
+  "emerald",
+  "teal",
+  "aqua",
+  "cyan",
+  "blue",
+  "indigo",
+  "violet",
+  "plum",
+  "magenta",
+  "fuchsia",
+  "pink"
+];
+var YUNUI_THEME_PRESETS = {
+  aurora: { label: "Aurora", brand: "blue", accent: "violet", neutral: "slate" },
+  sunset: { label: "Sunset", brand: "orange", accent: "pink", neutral: "sand" },
+  forest: { label: "Forest", brand: "green", accent: "lime", neutral: "gray" },
+  ocean: { label: "Ocean", brand: "cyan", accent: "teal", neutral: "slate" },
+  grape: { label: "Grape", brand: "violet", accent: "magenta", neutral: "dusk" },
+  ember: { label: "Ember", brand: "red", accent: "amber", neutral: "sand" },
+  lagoon: { label: "Lagoon", brand: "teal", accent: "emerald", neutral: "mint" },
+  blossom: { label: "Blossom", brand: "pink", accent: "fuchsia", neutral: "rose" },
+  royal: { label: "Royal", brand: "indigo", accent: "blue", neutral: "slate" },
+  citrus: { label: "Citrus", brand: "lime", accent: "yellow", neutral: "sand" },
+  orchid: { label: "Orchid", brand: "plum", accent: "violet", neutral: "dusk" },
+  mono: { label: "Mono", brand: "gray", accent: "gray", neutral: "gray" }
+};
+var ATTR = {
+  brand: "data-brand",
+  accent: "data-accent",
+  neutral: "data-neutral",
+  solid: "data-solid",
+  surface: "data-surface",
+  theme: "data-theme",
+  accentSource: "data-accent-source"
+};
+function resolveTarget(el) {
+  if (el) return el;
+  return typeof document !== "undefined" ? document.documentElement : null;
+}
+function applyTheme(theme, el) {
+  const target = resolveTarget(el);
+  if (!target) return;
+  for (const key of Object.keys(theme)) {
+    const value = theme[key];
+    const attr = ATTR[key];
+    if (!attr) continue;
+    if (value == null) target.removeAttribute(attr);
+    else target.setAttribute(attr, value);
+  }
+}
+function readTheme(el) {
+  const target = resolveTarget(el);
+  const out = {};
+  if (!target) return out;
+  for (const key of Object.keys(ATTR)) {
+    const v = target.getAttribute(ATTR[key]);
+    if (v != null) out[key] = v;
+  }
+  return out;
+}
+var STORAGE_KEY = "yunui-theme";
+function useYunUITheme(defaults = {}) {
+  const [theme, setTheme] = React3.useState(defaults);
+  React3.useEffect(() => {
+    let stored = {};
+    try {
+      stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+    }
+    const merged = { ...defaults, ...stored };
+    setTheme(merged);
+    applyTheme(merged);
+  }, []);
+  const update = React3.useCallback((patch) => {
+    setTheme((prev) => {
+      const next = { ...prev, ...patch };
+      applyTheme(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+      }
+      return next;
+    });
+  }, []);
+  return [theme, update];
+}
+function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }) {
+  const refs = React3.useRef([]);
+  const current = Math.max(0, palettes.findIndex((p) => p === value));
+  const move = (to) => {
+    const i = (to + palettes.length) % palettes.length;
+    onChange(palettes[i]);
+    refs.current[i]?.focus();
+  };
+  return /* @__PURE__ */ jsx("div", { role: "radiogroup", "aria-label": label, className: cn("flex flex-wrap gap-2", className), children: palettes.map((p, i) => {
+    const on = p === value;
+    return /* @__PURE__ */ jsx(
+      "button",
+      {
+        ref: (el) => {
+          refs.current[i] = el;
+        },
+        type: "button",
+        role: "radio",
+        "aria-checked": on,
+        "aria-label": names?.[p] ?? p,
+        title: names?.[p] ?? p,
+        tabIndex: i === current ? 0 : -1,
+        onClick: () => onChange(p),
+        onKeyDown: (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") e.preventDefault(), move(i + 1);
+          if (e.key === "ArrowLeft" || e.key === "ArrowUp") e.preventDefault(), move(i - 1);
+        },
+        className: cn(
+          "shrink-0 rounded-full border-2 transition-transform duration-150 outline-none hover:scale-110",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          size === "sm" ? "size-5" : "size-6",
+          on ? "scale-110 border-foreground" : "border-border"
+        ),
+        style: { background: `var(--scheme-${p}-600)` }
+      },
+      p
+    );
+  }) });
+}
 function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
   const { Link } = useYunUI();
   return /* @__PURE__ */ jsx("div", { className, children: /* @__PURE__ */ jsx("nav", { className: "flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain", "aria-label": ariaLabel, children: tabs.map((tab) => {
@@ -547,7 +686,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
-var PopoverContent = React5.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -564,7 +703,7 @@ var PopoverContent = React5.forwardRef(({ className, align = "center", sideOffse
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 var PopoverClose2 = PopoverPrimitive.PopoverClose;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -578,7 +717,7 @@ var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React5.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React3.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -1834,106 +1973,6 @@ var toast = {
     });
   }
 };
-var YUNUI_PALETTES = [
-  "gray",
-  "sand",
-  "slate",
-  "mint",
-  "rose",
-  "dusk",
-  "red",
-  "orange",
-  "amber",
-  "yellow",
-  "lime",
-  "moss",
-  "green",
-  "emerald",
-  "teal",
-  "aqua",
-  "cyan",
-  "blue",
-  "indigo",
-  "violet",
-  "plum",
-  "magenta",
-  "fuchsia",
-  "pink"
-];
-var YUNUI_THEME_PRESETS = {
-  aurora: { label: "Aurora", brand: "blue", accent: "violet", neutral: "slate" },
-  sunset: { label: "Sunset", brand: "orange", accent: "pink", neutral: "sand" },
-  forest: { label: "Forest", brand: "green", accent: "lime", neutral: "gray" },
-  ocean: { label: "Ocean", brand: "cyan", accent: "teal", neutral: "slate" },
-  grape: { label: "Grape", brand: "violet", accent: "magenta", neutral: "dusk" },
-  ember: { label: "Ember", brand: "red", accent: "amber", neutral: "sand" },
-  lagoon: { label: "Lagoon", brand: "teal", accent: "emerald", neutral: "mint" },
-  blossom: { label: "Blossom", brand: "pink", accent: "fuchsia", neutral: "rose" },
-  royal: { label: "Royal", brand: "indigo", accent: "blue", neutral: "slate" },
-  citrus: { label: "Citrus", brand: "lime", accent: "yellow", neutral: "sand" },
-  orchid: { label: "Orchid", brand: "plum", accent: "violet", neutral: "dusk" },
-  mono: { label: "Mono", brand: "gray", accent: "gray", neutral: "gray" }
-};
-var ATTR = {
-  brand: "data-brand",
-  accent: "data-accent",
-  neutral: "data-neutral",
-  solid: "data-solid",
-  surface: "data-surface",
-  theme: "data-theme",
-  accentSource: "data-accent-source"
-};
-function resolveTarget(el) {
-  if (el) return el;
-  return typeof document !== "undefined" ? document.documentElement : null;
-}
-function applyTheme(theme, el) {
-  const target = resolveTarget(el);
-  if (!target) return;
-  for (const key of Object.keys(theme)) {
-    const value = theme[key];
-    const attr = ATTR[key];
-    if (!attr) continue;
-    if (value == null) target.removeAttribute(attr);
-    else target.setAttribute(attr, value);
-  }
-}
-function readTheme(el) {
-  const target = resolveTarget(el);
-  const out = {};
-  if (!target) return out;
-  for (const key of Object.keys(ATTR)) {
-    const v = target.getAttribute(ATTR[key]);
-    if (v != null) out[key] = v;
-  }
-  return out;
-}
-var STORAGE_KEY = "yunui-theme";
-function useYunUITheme(defaults = {}) {
-  const [theme, setTheme] = React5.useState(defaults);
-  React5.useEffect(() => {
-    let stored = {};
-    try {
-      stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    } catch {
-    }
-    const merged = { ...defaults, ...stored };
-    setTheme(merged);
-    applyTheme(merged);
-  }, []);
-  const update = React5.useCallback((patch) => {
-    setTheme((prev) => {
-      const next = { ...prev, ...patch };
-      applyTheme(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-      }
-      return next;
-    });
-  }, []);
-  return [theme, update];
-}
 function CommandPalette({
   open,
   onClose,
@@ -2144,6 +2183,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-JCLZANPF.js.map
-//# sourceMappingURL=chunk-JCLZANPF.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-W2QRVPXL.js.map
+//# sourceMappingURL=chunk-W2QRVPXL.js.map

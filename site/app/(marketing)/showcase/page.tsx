@@ -91,8 +91,9 @@ import {
   RegenerateConfirmModal,
   toast,
   useYunUITheme,
-  YUNUI_PALETTES,
   YUNUI_THEME_PRESETS,
+  PaletteSwatches,
+  type YunUIPalette,
   Accordion,
   AccordionItem,
   AccordionTrigger,
@@ -916,20 +917,7 @@ function ThemeControls() {
 
       {/* Full 24-palette brand picker (fine control). */}
       {brandOn && (
-        <div className="flex flex-wrap gap-2">
-          {YUNUI_PALETTES.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => setTheme({ brand: p })}
-              title={p}
-              aria-label={p}
-              aria-pressed={active === p}
-              className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${active === p ? "border-foreground scale-110" : "border-border"}`}
-              style={{ background: `var(--scheme-${p}-600)` }}
-            />
-          ))}
-        </div>
+        <PaletteSwatches label="Brand palette" value={active as YunUIPalette} onChange={(p) => setTheme({ brand: p })} />
       )}
     </div>
   );
