@@ -14,6 +14,9 @@ patch = fixes, anything may change between 0.x releases).
 ### Floating controls and visual choices (from Nook)
 - Added `Toolbar`: a floating (Navbar surface) or inline group of controls with
   the WAI-ARIA toolbar keyboard pattern — one Tab stop, arrows, Home/End.
+- Added `ToolbarItem`: the 36px full-round item for `Toolbar` — icon-only with a
+  tooltip, a labelled segment, `pressed`, or the one `emphasis` action. Floating
+  toolbars sit at the 44px control height.
 - Added `ChoiceCard`: a selectable card for choices judged by their preview
   (backgrounds, themes, fonts); a real toggle button with the SegmentedSelect
   selected outline.

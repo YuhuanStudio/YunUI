@@ -1,7 +1,7 @@
 "use client";
-import { cn, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ME6UZB4K.js';
+import { cn, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ME6UZB4K.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
-import * as React3 from 'react';
+import * as React4 from 'react';
 import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -321,7 +321,7 @@ function SegmentedSelect({
     );
   }) });
 }
-var Toolbar = React3.forwardRef(
+var Toolbar = React4.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
       onKeyDown?.(e);
@@ -349,7 +349,9 @@ var Toolbar = React3.forwardRef(
         className: cn(
           "flex items-center gap-0.5",
           orientation === "vertical" && "flex-col",
-          variant === "floating" && "rounded-full border border-border bg-background/80 p-1 shadow-md backdrop-blur-xl",
+          // 4px + 36px items + 4px = 44px: the house control height for floating bars
+          variant === "floating" && "h-11 rounded-full border border-border bg-background/80 px-1 shadow-md backdrop-blur-xl",
+          variant === "floating" && orientation === "vertical" && "h-auto w-11 px-0 py-1",
           className
         ),
         ...props,
@@ -359,7 +361,40 @@ var Toolbar = React3.forwardRef(
   }
 );
 Toolbar.displayName = "Toolbar";
-var ChoiceCard = React3.forwardRef(
+var ToolbarItem = React4.forwardRef(
+  ({ icon, label, showLabel = false, pressed, emphasis = false, tooltipSide = "top", className, type, children, ...props }, ref) => {
+    const button = /* @__PURE__ */ jsxs(
+      "button",
+      {
+        ref,
+        type: type ?? "button",
+        "aria-label": showLabel ? void 0 : label,
+        "aria-pressed": pressed,
+        className: cn(
+          "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap outline-none transition-colors duration-150",
+          "focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+          showLabel || children ? "px-3.5" : "w-9",
+          emphasis ? "bg-foreground text-background hover:bg-foreground/90" : pressed ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          "[&_svg]:size-[18px] [&_svg]:shrink-0",
+          className
+        ),
+        ...props,
+        children: [
+          icon,
+          showLabel && /* @__PURE__ */ jsx("span", { children: label }),
+          children
+        ]
+      }
+    );
+    if (showLabel || children) return button;
+    return /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 300, children: /* @__PURE__ */ jsxs(Tooltip, { children: [
+      /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: button }),
+      /* @__PURE__ */ jsx(TooltipContent, { side: tooltipSide, children: label })
+    ] }) });
+  }
+);
+ToolbarItem.displayName = "ToolbarItem";
+var ChoiceCard = React4.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -460,8 +495,8 @@ function readTheme(el) {
 }
 var STORAGE_KEY = "yunui-theme";
 function useYunUITheme(defaults = {}) {
-  const [theme, setTheme] = React3.useState(defaults);
-  React3.useEffect(() => {
+  const [theme, setTheme] = React4.useState(defaults);
+  React4.useEffect(() => {
     let stored = {};
     try {
       stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -471,7 +506,7 @@ function useYunUITheme(defaults = {}) {
     setTheme(merged);
     applyTheme(merged);
   }, []);
-  const update = React3.useCallback((patch) => {
+  const update = React4.useCallback((patch) => {
     setTheme((prev) => {
       const next = { ...prev, ...patch };
       applyTheme(next);
@@ -485,7 +520,7 @@ function useYunUITheme(defaults = {}) {
   return [theme, update];
 }
 function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }) {
-  const refs = React3.useRef([]);
+  const refs = React4.useRef([]);
   const current = Math.max(0, palettes.findIndex((p) => p === value));
   const move = (to) => {
     const i = (to + palettes.length) % palettes.length;
@@ -686,7 +721,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
-var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React4.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -703,7 +738,7 @@ var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffse
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 var PopoverClose2 = PopoverPrimitive.PopoverClose;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React4.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -717,7 +752,7 @@ var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React3.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React4.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -2183,6 +2218,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-W2QRVPXL.js.map
-//# sourceMappingURL=chunk-W2QRVPXL.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-PX3A56HP.js.map
+//# sourceMappingURL=chunk-PX3A56HP.js.map

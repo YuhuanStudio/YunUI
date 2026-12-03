@@ -18,6 +18,7 @@ import {
   CustomSelect,
   SegmentedSelect,
   Toolbar,
+  ToolbarItem,
   ChoiceCard,
   Combobox,
   Slider,
@@ -275,18 +276,29 @@ function Section({ id, title, description, children }: { id: string; title: stri
 // an optional Preview / Code tab toggle.
 function ToolbarDemo() {
   const [open, setOpen] = useState<string | null>("tasks");
+  const [mode, setMode] = useState("focus");
   const tools = [
     { id: "tasks", label: "Tasks", icon: ListChecks },
     { id: "sounds", label: "Sounds", icon: AudioLines },
     { id: "music", label: "Music", icon: Music2 },
     { id: "scenes", label: "Scenes", icon: ImageIcon },
   ];
+  const modes = [
+    { id: "clock", label: "Clock", icon: Clock },
+    { id: "focus", label: "Focus", icon: Activity },
+  ];
   return (
-    <div className="relative flex h-40 w-full max-w-md items-end justify-center overflow-hidden rounded-xl bg-[linear-gradient(160deg,#1e293b,#334155_45%,#c2410c)] p-4">
+    <div className="relative flex h-44 w-full max-w-xl flex-col items-center justify-end gap-2 overflow-hidden rounded-xl bg-[linear-gradient(160deg,#1e293b,#334155_45%,#c2410c)] p-4 sm:flex-row sm:items-end sm:justify-between">
       <Toolbar label="Room tools">
         {tools.map((x) => (
-          <IconButton key={x.id} label={x.label} icon={<x.icon className="h-4 w-4" />} pressed={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded-full" />
+          <ToolbarItem key={x.id} label={x.label} icon={<x.icon />} pressed={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} />
         ))}
+      </Toolbar>
+      <Toolbar label="Mode">
+        {modes.map((m) => (
+          <ToolbarItem key={m.id} label={m.label} icon={<m.icon />} showLabel pressed={mode === m.id} onClick={() => setMode(m.id)} />
+        ))}
+        <ToolbarItem label="Start" emphasis showLabel />
       </Toolbar>
     </div>
   );
@@ -1196,7 +1208,7 @@ export default function Showcase() {
           <IconButton icon={<Settings className="w-4 h-4" />} label={t("demos.iconButton.settings")} />
           <ShinyButton>{t("demos.iconButton.shiny")}</ShinyButton>
         </Demo>
-        <Demo title="Toolbar" description="A floating group of controls for media and canvases — the Navbar surface, one Tab stop, arrow keys between items. IconButton `pressed` marks the open tool.">
+        <Demo title="Toolbar" description="A floating group of controls for media and canvases — the Navbar surface at the 44px control height, one Tab stop, arrow keys between items. ToolbarItem is its 36px round item: icon-only with a tooltip, a labelled segment, or the one emphasised action.">
           <ToolbarDemo />
         </Demo>
         <Demo title="ChoiceCard" description="Pick by preview: backgrounds, themes, fonts. A real toggle button; the choice takes the foreground outline used by SegmentedSelect.">
