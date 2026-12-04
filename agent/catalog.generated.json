@@ -8323,8 +8323,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
-      "props": "React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; } & React.RefAttributes<HTMLTableCellElement>",
+      "signature": "(props: React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; uppercase?: boolean; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
+      "props": "React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; uppercase?: boolean; } & React.RefAttributes<HTMLTableCellElement>",
       "propsFields": [
         {
           "name": "align",
@@ -8345,6 +8345,13 @@
           "required": false,
           "type": "false | \"desc\" | \"asc\" | undefined",
           "description": "",
+          "source": "src/primitives/table.tsx"
+        },
+        {
+          "name": "uppercase",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare.",
           "source": "src/primitives/table.tsx"
         }
       ],
@@ -8697,8 +8704,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
-      "props": "React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; } & React.RefAttributes<HTMLTableCellElement>",
+      "signature": "(props: React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; uppercase?: boolean; } & React.RefAttributes<HTMLTableCellElement>): React.ReactNode",
+      "props": "React.ThHTMLAttributes<HTMLTableCellElement> & { onSort?: () => void; sortDirection?: \"asc\" | \"desc\" | false; align?: \"left\" | \"right\" | \"center\"; uppercase?: boolean; } & React.RefAttributes<HTMLTableCellElement>",
       "propsFields": [
         {
           "name": "align",
@@ -8719,6 +8726,13 @@
           "required": false,
           "type": "false | \"desc\" | \"asc\" | undefined",
           "description": "",
+          "source": "src/primitives/table.tsx"
+        },
+        {
+          "name": "uppercase",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare.",
           "source": "src/primitives/table.tsx"
         }
       ],

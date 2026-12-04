@@ -1035,12 +1035,14 @@ var TableRow = React7.forwardRef(({ className, ...props }, ref) => /* @__PURE__ 
   }
 ));
 TableRow.displayName = "TableRow";
-var TableHead = React7.forwardRef(({ className, onSort, sortDirection, align = "left", children, ...props }, ref) => {
+var TableHead = React7.forwardRef(({ className, onSort, sortDirection, align = "left", uppercase = true, children, ...props }, ref) => {
   const alignClass = align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+  const caseClass = uppercase ? "text-[11px] font-medium uppercase tracking-wider" : "text-xs font-normal normal-case tracking-normal";
   const head = cn(
     // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
     // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-    "yunui-th h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
+    "yunui-th h-10 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
+    caseClass,
     alignClass,
     className
   );
@@ -1062,7 +1064,8 @@ var TableHead = React7.forwardRef(({ className, onSort, sortDirection, align = "
           type: "button",
           onClick: onSort,
           className: cn(
-            "inline-flex w-full items-center gap-1 uppercase tracking-wider transition-colors hover:text-foreground",
+            "inline-flex w-full items-center gap-1 transition-colors hover:text-foreground",
+            uppercase ? "uppercase tracking-wider" : "normal-case tracking-normal",
             justify
           ),
           children: [
@@ -2665,5 +2668,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Chip, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem };
-//# sourceMappingURL=chunk-GDFWGS7N.js.map
-//# sourceMappingURL=chunk-GDFWGS7N.js.map
+//# sourceMappingURL=chunk-2PHGKT42.js.map
+//# sourceMappingURL=chunk-2PHGKT42.js.map

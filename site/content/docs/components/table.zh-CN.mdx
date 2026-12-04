@@ -102,6 +102,43 @@ import {
   <TableSortDemo />
 </ComponentPreview>
 
+## 表头大小写
+
+表头默认大写并加宽字距。`uppercase={false}` 得到普通大小写的表头，与模型对比表一致。
+
+<ComponentPreview
+  title="普通大小写表头"
+  code={`<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead uppercase={false}>Model</TableHead>
+      <TableHead uppercase={false}>Context</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>Qwen3.5-9B</TableCell>
+      <TableCell>128K</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`}
+>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead uppercase={false}>Model</TableHead>
+        <TableHead uppercase={false}>Context</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Qwen3.5-9B</TableCell>
+        <TableCell>128K</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</ComponentPreview>
+
 ## 属性 — Table
 
 <PropsTable name="Table" />

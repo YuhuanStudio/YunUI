@@ -135,14 +135,20 @@ export const TableHead = React.forwardRef<
         onSort?: () => void;
         sortDirection?: "asc" | "desc" | false;
         align?: "left" | "right" | "center";
+        /** `true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare. */
+        uppercase?: boolean;
     }
->(({ className, onSort, sortDirection, align = "left", children, ...props }, ref) => {
+>(({ className, onSort, sortDirection, align = "left", uppercase = true, children, ...props }, ref) => {
     const alignClass =
         align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+    const caseClass = uppercase
+        ? "text-[11px] font-medium uppercase tracking-wider"
+        : "text-xs font-normal normal-case tracking-normal";
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
         // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-        "yunui-th h-10 whitespace-nowrap px-4 align-middle text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "yunui-th h-10 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        caseClass,
         alignClass,
         className
     );
@@ -170,7 +176,8 @@ export const TableHead = React.forwardRef<
                 type="button"
                 onClick={onSort}
                 className={cn(
-                    "inline-flex w-full items-center gap-1 uppercase tracking-wider transition-colors hover:text-foreground",
+                    "inline-flex w-full items-center gap-1 transition-colors hover:text-foreground",
+                    uppercase ? "uppercase tracking-wider" : "normal-case tracking-normal",
                     justify
                 )}
             >
