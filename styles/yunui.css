@@ -3878,6 +3878,29 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   }
 }
 
+/* =====================================================
+   HIT AREA (explicit 24 px minimum on both axes)
+   A control whose own box is smaller than 24 px (an 11 px close glyph, a 16 px switch) gets an
+   invisible ::after centred on it, grown to 24 px per axis, at every pointer type. The TOUCH TARGETS
+   block above is the generic coarse-pointer / phone enlargement (height only, 8 px). This utility is
+   the explicit per-component guarantee for the case where that block does not run (desktop pointers
+   wider than 639 px). Both rules are unlayered; :where() in the TOUCH TARGETS block has zero
+   specificity, so `.hit-area::after` wins where both apply. No layout change: the element's box is
+   untouched and the ::after is absolutely positioned.
+   ===================================================== */
+.hit-area {
+  position: relative;
+}
+.hit-area::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  transform: translate(-50%, -50%);
+}
+
 /* =====================================================================================
    Analytics charts (MetricChart, ColumnChart, Sparkline readout).
    Categorical slots are the validated dataviz palette (scripts/validate_palette: adjacent

@@ -78,3 +78,15 @@ its icon colour and its badge classes, so a capability is the same colour in
 
 The classes are written out in full on purpose. `text-${hue}-500` would compile
 to nothing — Tailwind scans source text and never sees the interpolated result.
+
+## Hit area
+
+```tsx
+<button className="hit-area ...">×</button>
+```
+
+`hit-area` is a CSS class (`styles/yunui.css`), not a component. It gives a small
+control an invisible `::after` that is at least 24 × 24 px on both axes, centred on
+the control, and it changes nothing in the layout. Use it when a control is
+visually smaller than 24 px (an 11 px close glyph, a 16 px switch). `IconButton size="xs"` already carries it. The phone and coarse-pointer enlargement in the same
+stylesheet only grows height and is a separate, generic rule.
