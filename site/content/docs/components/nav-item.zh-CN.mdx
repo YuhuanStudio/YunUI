@@ -31,6 +31,23 @@ import { NavItem } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 嵌套层级
+
+`depth` 设置嵌套层级（0 为顶层，默认值）。每一级增加一步 `--nav-indent` 左侧内边距。
+
+<ComponentPreview
+  title="三级嵌套"
+  code={`<NavItem label="Guides" expanded />
+<NavItem label="Getting started" depth={1} />
+<NavItem label="Install" depth={2} active />`}
+>
+  <div className="w-56 flex flex-col gap-1">
+    <NavItem label="Guides" expanded />
+    <NavItem label="Getting started" depth={1} />
+    <NavItem label="Install" depth={2} active />
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="NavItem" />

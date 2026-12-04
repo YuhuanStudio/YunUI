@@ -36,13 +36,24 @@ import { Button } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="尺寸"
-  code={`<Button size="sm">Small</Button>
+  code={`<Button size="xs">Extra small</Button>
+<Button size="sm">Small</Button>
 <Button size="md">Medium</Button>
 <Button size="lg">Large</Button>`}
 >
+  <Button size="xs">Extra small</Button>
   <Button size="sm">Small</Button>
   <Button size="md">Medium</Button>
   <Button size="lg">Large</Button>
+</ComponentPreview>
+
+`size="xs"` 为 11px 文字与紧凑行高，适用于提示胶囊等高密度界面。与 `variant="link"` 组合时为无内边距的 xs 文字操作。
+
+<ComponentPreview
+  title="xs 文字操作"
+  code={`<Button variant="link" size="xs">Dismiss</Button>`}
+>
+  <Button variant="link" size="xs">Dismiss</Button>
 </ComponentPreview>
 
 ## 状态

@@ -36,13 +36,24 @@ import { Button } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="Sizes"
-  code={`<Button size="sm">Small</Button>
+  code={`<Button size="xs">Extra small</Button>
+<Button size="sm">Small</Button>
 <Button size="md">Medium</Button>
 <Button size="lg">Large</Button>`}
 >
+  <Button size="xs">Extra small</Button>
   <Button size="sm">Small</Button>
   <Button size="md">Medium</Button>
   <Button size="lg">Large</Button>
+</ComponentPreview>
+
+`size="xs"` is 11px text with a compact line box, for dense surfaces such as an alert capsule. Combined with `variant="link"` it is an xs link action with no padding.
+
+<ComponentPreview
+  title="xs link action"
+  code={`<Button variant="link" size="xs">Dismiss</Button>`}
+>
+  <Button variant="link" size="xs">Dismiss</Button>
 </ComponentPreview>
 
 ## States
