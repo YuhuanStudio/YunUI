@@ -15,6 +15,7 @@ patch = fixes, anything may change between 0.x releases).
 - `Button` takes `variant="link"`: a text action with no fill, no padding, `leading-none` and an underline on hover (`.btn-link`); `asChild` works for trigger children.
 - `IconButton` takes `size="xs" | "sm" | "md"` (`md`, the default, is the existing padded button; `sm` a 32 px box; `xs` an 11 px hit area) and `tooltip?: boolean` (default `true`; `false` renders the bare button).
 - `TableHead` takes `uppercase?: boolean` (default `true`, the uppercase tracked label; `false` gives a normal-case header, `text-xs font-normal`, as in the model comparison tables), including on a sortable header's button.
+- `SelectTrigger` takes `size?: "md" | "sm"` (`md`, the default, is the 40 px trigger; `sm` a 32 px compact trigger).
 - New `NavItem` (`src/primitives/nav-item.tsx`): a `.nav-item` sidebar row as a button (action, or disclosure with `expanded` and a `chevron` slot) or a Link (`href`, `active`). Full-width, left-aligned.
 - New `Chip`: an interactive pressed pill for filters (`pressed`, `aria-pressed`, `asChild`). `Badge` and `Tag` stay static: their tokens and shape are unchanged.
 

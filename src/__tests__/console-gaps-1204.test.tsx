@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Button, IconButton, Chip, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../primitives";
 import { NavItem } from "../primitives/nav-item";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../primitives";
 
 describe("Button variant=link", () => {
   it("maps variant link to the .btn-link text-action class", () => {
@@ -75,6 +76,39 @@ describe("Chip", () => {
     const el = screen.getByRole("button", { name: "Pinned" });
     expect(el).toHaveClass("rounded-full");
     expect(el).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("SelectTrigger size", () => {
+  it("defaults to the 40 px md trigger", () => {
+    render(
+      <Select defaultValue="a">
+        <SelectTrigger aria-label="Default">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+    );
+    expect(screen.getByRole("combobox", { name: "Default" })).toHaveClass("h-10");
+  });
+
+  it("size sm is the 32 px compact trigger and keeps aria-expanded", () => {
+    render(
+      <Select defaultValue="a">
+        <SelectTrigger size="sm" aria-label="Compact">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+    );
+    const trigger = screen.getByRole("combobox", { name: "Compact" });
+    expect(trigger).toHaveClass("h-8");
+    expect(trigger).not.toHaveClass("h-10");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });
 

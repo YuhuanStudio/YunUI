@@ -1103,12 +1103,16 @@ export const SelectGroup = SelectPrimitive.Group;
 /** Button that opens the select dropdown and shows the current value. */
 export const SelectTrigger = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Trigger>,
-    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+        /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+        size?: "md" | "sm";
+    }
+>(({ className, children, size = "md", ...props }, ref) => (
     <SelectPrimitive.Trigger
         ref={ref}
         className={cn(
-            "flex h-10 w-full items-center justify-between rounded-xl border border-border bg-card px-3 text-sm",
+            "flex w-full items-center justify-between rounded-xl border border-border bg-card px-3 text-sm",
+            size === "sm" ? "h-8" : "h-10",
             "placeholder:text-muted-foreground",
             "focus:outline-none focus:ring-2 focus:ring-ring/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
