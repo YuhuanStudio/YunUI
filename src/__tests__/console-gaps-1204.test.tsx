@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Button, IconButton, Chip, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../primitives";
 import { NavItem } from "../primitives/nav-item";
+import { ListItem } from "../primitives/list-item";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../primitives";
 
 describe("Button variant=link", () => {
@@ -76,6 +77,41 @@ describe("Chip", () => {
     const el = screen.getByRole("button", { name: "Pinned" });
     expect(el).toHaveClass("rounded-full");
     expect(el).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("ListItem", () => {
+  it("is a full-width, left-aligned dropdown-item button", () => {
+    render(<ListItem>Result one</ListItem>);
+    const btn = screen.getByRole("button", { name: "Result one" });
+    expect(btn).toHaveClass("dropdown-item", "w-full", "text-left", "hover:bg-muted");
+    expect(btn).toHaveAttribute("type", "button");
+  });
+
+  it("works inside an li of a divide-y list", () => {
+    render(
+      <ul className="divide-y">
+        <li>
+          <ListItem>Alpha</ListItem>
+        </li>
+        <li>
+          <ListItem>Beta</ListItem>
+        </li>
+      </ul>
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Beta" }).closest("li")).not.toBeNull();
+  });
+
+  it("asChild puts the row styling on a link", () => {
+    render(
+      <ListItem asChild>
+        <a href="/doc/1">Doc 1</a>
+      </ListItem>
+    );
+    const link = screen.getByRole("link", { name: "Doc 1" });
+    expect(link).toHaveClass("dropdown-item", "w-full");
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 

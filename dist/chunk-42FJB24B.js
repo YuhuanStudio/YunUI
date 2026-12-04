@@ -4,7 +4,7 @@ import { Spinner, ScrollFade } from './chunk-O5LZFSAE.js';
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-Z6WXDNBJ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
-import * as React3 from 'react';
+import * as React from 'react';
 import { forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -609,6 +609,18 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
     }
   );
 }
+var ListItem = React.forwardRef(
+  ({ className, asChild, children, ...props }, ref) => {
+    const classes = cn("dropdown-item w-full justify-start text-left hover:bg-muted", className);
+    if (asChild && React.isValidElement(children)) {
+      return React.cloneElement(children, {
+        className: cn(classes, children.props.className)
+      });
+    }
+    return /* @__PURE__ */ jsx("button", { ref, type: "button", className: classes, ...props, children });
+  }
+);
+ListItem.displayName = "ListItem";
 function EmptyValue({ label, why, className, ...rest }) {
   const description = why ?? (typeof label === "string" ? label : void 0);
   return /* @__PURE__ */ jsx(
@@ -767,7 +779,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
-var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -784,7 +796,7 @@ var PopoverContent = React3.forwardRef(({ className, align = "center", sideOffse
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 var PopoverClose2 = PopoverPrimitive.PopoverClose;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -798,7 +810,7 @@ var ScrollArea = React3.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React3.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -2550,8 +2562,8 @@ function readTheme(el) {
 }
 var STORAGE_KEY = "yunui-theme";
 function useYunUITheme(defaults = {}) {
-  const [theme, setTheme] = React3.useState(defaults);
-  React3.useEffect(() => {
+  const [theme, setTheme] = React.useState(defaults);
+  React.useEffect(() => {
     let stored = {};
     try {
       stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -2561,7 +2573,7 @@ function useYunUITheme(defaults = {}) {
     setTheme(merged);
     applyTheme(merged);
   }, []);
-  const update = React3.useCallback((patch) => {
+  const update = React.useCallback((patch) => {
     setTheme((prev) => {
       const next = { ...prev, ...patch };
       applyTheme(next);
@@ -2790,6 +2802,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-GRQKSGAF.js.map
-//# sourceMappingURL=chunk-GRQKSGAF.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-42FJB24B.js.map
+//# sourceMappingURL=chunk-42FJB24B.js.map
