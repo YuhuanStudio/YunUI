@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { StatusPill, StatusPillBar } from "../patterns/status-pill";
 
@@ -60,5 +60,34 @@ describe("StatusPill", () => {
         expect(item.className).not.toContain("border");
         expect(item.hasAttribute("data-flat")).toBe(true);
         expect(screen.getByText("0%").className).not.toContain("font-mono");
+    });
+    it("forwards extra props (data-testid, onClick, aria-*) to the root li", () => {
+        const onClick = vi.fn();
+        render(
+            <StatusPillBar>
+                <StatusPill label="Engine" data-testid="engine-pill" aria-label="Engine status" onClick={onClick} />
+            </StatusPillBar>
+        );
+        const item = screen.getByTestId("engine-pill");
+        expect(item.tagName).toBe("LI");
+        expect(item.getAttribute("aria-label")).toBe("Engine status");
+        fireEvent.click(item);
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+    it("asChild renders the child as the root with the pill classes and content", () => {
+        const onClick = vi.fn();
+        render(
+            <StatusPill asChild label="Engine" value="ready" tone="success">
+                <button type="button" onClick={onClick}>ignored child text</button>
+            </StatusPill>
+        );
+        const btn = screen.getByRole("button", { name: /Engine/ });
+        expect(btn.tagName).toBe("BUTTON");
+        expect(btn.className).toContain("rounded-full");
+        expect(btn.className).toContain("border-border");
+        expect(btn.getAttribute("data-tone")).toBe("success");
+        expect(screen.queryByText("ignored child text")).toBeNull();
+        fireEvent.click(btn);
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

@@ -26,6 +26,21 @@ import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
   <StatusPillDemo />
 </ComponentPreview>
 
+## As a button
+
+`asChild` makes the pill's root the single child element, so the pill can be a `<button>`. The child receives the pill classes, data attributes and any extra props (`onClick`, `aria-*`, `data-*`); the pill's dot, label and value render inside it.
+
+<ComponentPreview
+  title="As a button"
+  code={`<StatusPill asChild label="Engine" value="ready" tone="success">
+  <button type="button" onClick={openEngine} />
+</StatusPill>`}
+>
+  <StatusPill asChild label="Engine" value="ready" tone="success">
+    <button type="button" />
+  </StatusPill>
+</ComponentPreview>
+
 ## Props
 
 ### StatusPill
