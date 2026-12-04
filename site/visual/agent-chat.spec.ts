@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import axe from "axe-core";
 
 const themes = ["light", "dark", "true-black"] as const;
@@ -52,6 +52,19 @@ async function collectAxeViolations(page: Page, selector: string, label: string)
 // background-image gradient, which axe reports as incomplete rather than as a failure,
 // so the composited fill of a ghost button is checked here. Self-contained: Playwright
 // serialises it into the page.
+// After mouse.down, the ghost must be :active and its colour transition must finish
+// before the colour is read: reading during the transition returns the start colour.
+// Throws with the ghost's name if the press did not land on it.
+async function assertPressLanded(ghost: Locator, label: string, restingColor?: string) {
+  const active = await ghost.evaluate((el) => el.matches(":active"));
+  if (!active) throw new Error(`press did not land on ${label}: the ghost is not :active after mouse.down`);
+  await ghost.evaluate((el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished)));
+  if (restingColor !== undefined) {
+    const color = await ghost.evaluate((el) => getComputedStyle(el).color);
+    if (color === restingColor) throw new Error(`pressed colour did not apply to ${label}: still the resting ${restingColor}`);
+  }
+}
+
 function ghostFillContrast(el: Element) {
   const parse = (value: string) => {
     const match = value.match(/rgba?\(([^)]+)\)/);
@@ -405,6 +418,7 @@ test.describe("Agent Chat host-controlled interactions", () => {
           const hovered = await ghost.evaluate(ghostFillContrast);
           if (hovered.ratio < 4.5) fillFailures.push({ label: `${label} hover`, ...hovered });
           await page.mouse.down();
+          await assertPressLanded(ghost, label);
           allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} pressed`));
           const pressed = await ghost.evaluate(ghostFillContrast);
           if (pressed.ratio < 4.5) fillFailures.push({ label: `${label} pressed`, ...pressed });
@@ -441,7 +455,9 @@ test.describe("Agent Chat host-controlled interactions", () => {
             const label = `ChatDemo ${state} ghost ${index} · ${theme} no-hover pressed`;
             expect(await page.evaluate(() => matchMedia("(hover: hover)").matches), "hover media is off").toBe(false);
             await ghost.hover();
+            const resting = await ghost.evaluate((el) => getComputedStyle(el).color);
             await page.mouse.down();
+            await assertPressLanded(ghost, label, resting);
             allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', label));
             const pressed = await ghost.evaluate(ghostFillContrast);
             if (pressed.ratio < 4.5) fillFailures.push({ label, ...pressed });
