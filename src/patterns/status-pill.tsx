@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { cloneElement, isValidElement, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
 
@@ -24,7 +24,7 @@ const toneColor: Record<StatusPillTone, string> = {
     info: "var(--info)",
 };
 
-export interface StatusPillProps {
+export interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** The pill's word ("Engine", "TTFT"). Keep it to one or two words. */
     label: ReactNode;
     /** Optional measured value, set in the monospaced face with tabular digits. */
@@ -43,21 +43,37 @@ export interface StatusPillProps {
      * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
      */
     flat?: boolean;
+    /**
+     * Render the single child element as the pill's root instead of an `<li>`, so the pill can be
+     * a button. The child gets the pill classes, data attributes and props; the pill's content
+     * (dot, label, value) replaces the child's children.
+     */
+    asChild?: boolean;
     className?: string;
 }
 
-export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }: StatusPillProps) {
+export function StatusPill({
+    label,
+    value,
+    valueMinCh,
+    tone = "neutral",
+    dot = true,
+    icon,
+    help,
+    flat = false,
+    asChild = false,
+    className,
+    children,
+    ...rest
+}: StatusPillProps) {
     const color = toneColor[tone];
-    const pill = (
-        <li
-            data-tone={tone}
-            data-flat={flat ? "" : undefined}
-            className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-                flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
-                className
-            )}
-        >
+    const rootClass = cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+        flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
+        className
+    );
+    const content = (
+        <>
             {icon != null ? (
                 <span aria-hidden className="inline-flex shrink-0 items-center [&>svg]:size-[11px]" style={{ color }}>
                     {icon}
@@ -75,6 +91,21 @@ export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = t
                 </span>
             )}
             {help != null && <span className="sr-only">{help}</span>}
+        </>
+    );
+    // asChild: the single child element becomes the root, merged like Button's asChild.
+    const child = asChild && isValidElement<{ className?: string; children?: ReactNode }>(children) ? children : null;
+    const pill = child ? (
+        cloneElement(child, {
+            ...rest,
+            "data-tone": tone,
+            "data-flat": flat ? "" : undefined,
+            className: cn(rootClass, child.props.className),
+            children: content,
+        } as Record<string, unknown>)
+    ) : (
+        <li {...rest} data-tone={tone} data-flat={flat ? "" : undefined} className={rootClass}>
+            {content}
         </li>
     );
     if (help == null) return pill;
