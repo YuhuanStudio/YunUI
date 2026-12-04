@@ -730,7 +730,10 @@ declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.Sel
 /** Groups related SelectItems together. */
 declare const SelectGroup: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Button that opens the select dropdown and shows the current value. */
-declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
+    /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+    size?: "md" | "sm";
+} & React$1.RefAttributes<HTMLButtonElement>>;
 /** Portalled, animated dropdown panel holding the SelectItems. */
 declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** A selectable option in the dropdown (shows a check when selected). */

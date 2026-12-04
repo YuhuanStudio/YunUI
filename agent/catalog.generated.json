@@ -7323,8 +7323,17 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Omit<SelectPrimitive.SelectTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
-      "props": "Omit<SelectPrimitive.SelectTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Omit<SelectPrimitive.SelectTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & { size?: \"md\" | \"sm\"; } & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<SelectPrimitive.SelectTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & { size?: \"md\" | \"sm\"; } & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars.",
+          "source": "src/primitives/index.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {

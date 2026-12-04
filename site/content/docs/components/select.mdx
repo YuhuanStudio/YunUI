@@ -41,6 +41,33 @@ import {
   </Select>
 </ComponentPreview>
 
+## Compact
+
+Use `size="sm"` for a 32 px trigger in dense toolbars. The default `md` is 40 px.
+
+<ComponentPreview
+  title="Compact"
+  code={`<Select defaultValue="next">
+  <SelectTrigger size="sm" className="w-48">
+    <SelectValue placeholder="Pick a framework" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="next">Next.js</SelectItem>
+    <SelectItem value="remix">Remix</SelectItem>
+  </SelectContent>
+</Select>`}
+>
+  <Select defaultValue="next">
+    <SelectTrigger size="sm" className="w-48">
+      <SelectValue placeholder="Pick a framework" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="next">Next.js</SelectItem>
+      <SelectItem value="remix">Remix</SelectItem>
+    </SelectContent>
+  </Select>
+</ComponentPreview>
+
 ## Parts
 
 | Part | Role |
