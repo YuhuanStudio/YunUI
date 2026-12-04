@@ -578,7 +578,7 @@ const PickerRow = memo(function PickerRow({
                 {option.icon}
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                        <span className="font-medium truncate">{option.label}</span>
+                        <span className="min-w-0 font-medium break-words">{option.label}</span>
                         {option.badges}
                     </div>
                     {option.detail}
