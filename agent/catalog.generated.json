@@ -4526,6 +4526,22 @@
           "type": "string",
           "description": "Accessible label, also shown as the hover tooltip.",
           "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"xs\" | undefined",
+          "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px hit area around an 11 px glyph, for inline close buttons.",
+          "source": "src/primitives/index.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "tooltip",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Show the hover/focus tooltip with `label`. Pass `false` when the label is enough.",
+          "source": "src/primitives/index.tsx",
+          "default": "true"
         }
       ],
       "inheritsExternalProps": true

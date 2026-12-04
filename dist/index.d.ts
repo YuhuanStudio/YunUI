@@ -868,6 +868,14 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
     icon: React$1.ReactNode;
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
+    /**
+     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
+     * docs navigation. `xs` is an 11 px hit area around an 11 px glyph, for inline close buttons.
+     * @defaultValue "md"
+     */
+    size?: "xs" | "sm" | "md";
+    /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
+    tooltip?: boolean;
 }
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;

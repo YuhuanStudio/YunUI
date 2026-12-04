@@ -2312,24 +2312,32 @@ var staggerItem = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 }
 };
+var iconButtonSizes = {
+  md: "p-2",
+  sm: "h-8 w-8 p-0 inline-flex items-center justify-center",
+  xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center"
+};
 var IconButton = React7.forwardRef(
-  ({ className, icon, label, ...props }, ref) => {
+  ({ className, icon, label, size = "md", tooltip = true, ...props }, ref) => {
+    const button = /* @__PURE__ */ jsx(
+      "button",
+      {
+        ref,
+        type: props.type ?? "button",
+        "aria-label": label,
+        className: cn(
+          iconButtonSizes[size],
+          "rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className
+        ),
+        ...props,
+        children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: icon })
+      }
+    );
+    if (!tooltip) return button;
     return /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 300, children: /* @__PURE__ */ jsxs(Tooltip, { children: [
-      /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx(
-        "button",
-        {
-          ref,
-          type: props.type ?? "button",
-          "aria-label": label,
-          className: cn(
-            "p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            className
-          ),
-          ...props,
-          children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: icon })
-        }
-      ) }),
+      /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: button }),
       /* @__PURE__ */ jsx(TooltipContent, { children: label })
     ] }) });
   }
@@ -2638,5 +2646,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem };
-//# sourceMappingURL=chunk-5XFV5LWN.js.map
-//# sourceMappingURL=chunk-5XFV5LWN.js.map
+//# sourceMappingURL=chunk-5WU55PGA.js.map
+//# sourceMappingURL=chunk-5WU55PGA.js.map
