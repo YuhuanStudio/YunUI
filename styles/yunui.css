@@ -837,9 +837,16 @@ summary {
 
 @media (hover: hover) {
 .btn-ghost:hover {
-  color: #09090b;
+  color: var(--text-primary);
   background: rgba(0, 0, 0, 0.04);
 }
+}
+
+/* Pressed: .btn:active tints the fill (4% over the surface) but the resting
+   colour stayed, so #71717a sat on it at 4.03:1 on bg-elevated. The text takes
+   --text-primary here, as on hover: 15.9:1 or better on every pressed fill. */
+.btn-ghost:active:not(:disabled) {
+  color: var(--text-primary);
 }
 
 /* Link - text action: no fill, no padding, underline on hover (Button variant="link") */
@@ -1011,7 +1018,7 @@ summary {
 @media (hover: hover) {
 .dark .btn-ghost:hover,
 .true-black .btn-ghost:hover {
-  color: #fafafa;
+  color: var(--text-primary);
   background: rgba(255, 255, 255, 0.08);
 }
 }
