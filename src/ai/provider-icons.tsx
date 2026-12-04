@@ -195,13 +195,23 @@ function getDeveloperIconFile(developer: string): string | null {
         return developerIconMap[normalized];
     }
 
-    // Partial match: the input must CONTAIN a known key of >=3 chars; prefer the
-    // longest match. Avoids false positives like "ai" -> openai or "x" -> grok
-    // that the old bidirectional substring check produced.
+    // Partial match on whole name tokens: a key of >=3 chars must start a token (letter run or
+    // digit run, so "qwen2.5" reads as "qwen"), or a run of up to four adjacent tokens ("deep seek").
+    // "inkling" is one token and does not match "ling"; the longest key wins.
+    const runs: string[] = [];
+    const tokens = developer.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
+    for (let i = 0; i < tokens.length; i++) {
+        let run = "";
+        for (let j = i; j < tokens.length && j < i + 4; j++) {
+            run += tokens[j];
+            runs.push(run);
+        }
+    }
     let best: { key: string; file: string } | null = null;
     for (const [key, file] of Object.entries(developerIconMap)) {
-        if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-            best = { key, file };
+        const bare = key.replace(/[^a-z0-9]/g, "");
+        if (bare.length >= 3 && runs.some((r) => r.startsWith(bare)) && (!best || bare.length > best.key.length)) {
+            best = { key: bare, file };
         }
     }
     if (best) return best.file;
