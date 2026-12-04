@@ -876,7 +876,7 @@
       "type": "ModelSelectFilter[]",
       "required": false,
       "defaultValue": null,
-      "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu."
+      "description": "Capability filters, listed in the funnel menu beside the search."
     },
     {
       "name": "labels",
@@ -890,7 +890,7 @@
       "type": "number",
       "required": false,
       "defaultValue": null,
-      "description": "Maximum number of selected models; further rows are disabled once reached and the\ngroup-level \"select all\" is hidden."
+      "description": "Maximum number of selected models; further rows are disabled once reached."
     },
     {
       "name": "maxChips",
@@ -949,18 +949,46 @@
       "description": "Selected option ids, in selection order."
     }
   ],
-  "PickerPanel": [
+  "PickerShell": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "required": false,
+      "defaultValue": "start",
+      "description": ""
+    },
     {
       "name": "atMax",
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Multi only: every unselected row is blocked (the `max` cap)."
+      "description": "Multi only: the selection cap is reached, unselected rows are blocked."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     },
     {
       "name": "dataYunui",
       "type": "string",
       "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filterResetKey",
+      "type": "string | number",
+      "required": false,
       "defaultValue": null,
       "description": ""
     },
@@ -976,21 +1004,14 @@
       "type": "{ status: string; note?: string; actions?: ReactNode; }",
       "required": false,
       "defaultValue": null,
-      "description": "Multi: the persistent footer bar (count + note + actions)."
-    },
-    {
-      "name": "groupAllSelected",
-      "type": "((options: ModelSelectOption[]) => boolean)",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
+      "description": "Multi: a count + actions bar under the list."
     },
     {
       "name": "idPrefix",
       "type": "string",
       "required": true,
       "defaultValue": null,
-      "description": "Unique id prefix per instance, e.g. `yunui-ms-:r1:`."
+      "description": ""
     },
     {
       "name": "labels",
@@ -1011,28 +1032,14 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Multi: Backspace in an empty search removes the last chip."
-    },
-    {
-      "name": "onEscape",
-      "type": "() => void",
-      "required": true,
-      "defaultValue": null,
-      "description": "Escape inside the panel."
+      "description": ""
     },
     {
       "name": "onPick",
       "type": "(id: string) => void",
       "required": true,
       "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "onToggleGroup",
-      "type": "((options: ModelSelectOption[]) => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": "Multi: group-level \"select all\" (omit to hide)."
+      "description": "Single: choose and close. Multi: toggle and stay open."
     },
     {
       "name": "onTogglePin",
@@ -1070,52 +1077,15 @@
       "description": ""
     },
     {
-      "name": "resetKey",
-      "type": "string | number",
-      "required": false,
-      "defaultValue": null,
-      "description": "Bump to clear the search + filters without remounting."
-    },
-    {
-      "name": "selectAllLabel",
-      "type": "string",
-      "required": false,
+      "name": "renderTrigger",
+      "type": "(ctx: PickerTriggerContext) => ReactNode",
+      "required": true,
       "defaultValue": null,
       "description": ""
     },
     {
       "name": "selected",
       "type": "ReadonlySet<string>",
-      "required": true,
-      "defaultValue": null,
-      "description": "Selected ids (single: at most one)."
-    }
-  ],
-  "PickerContent": [
-    {
-      "name": "align",
-      "type": "\"start\" | \"end\"",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "ariaLabel",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "dataYunui",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "rootRef",
-      "type": "RefObject<HTMLElement | null>",
       "required": true,
       "defaultValue": null,
       "description": ""
@@ -1141,14 +1111,14 @@
       "type": "string | number",
       "required": false,
       "defaultValue": null,
-      "description": "Bump this to imperatively clear the internal search + capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list."
+      "description": "Bump this to imperatively clear the internal search + provider/capability filters WITHOUT\nremounting the panel (so it stays open and doesn't lose scroll/focus). Use it when the option\nset is swapped out from under the filters — e.g. toggling a browse mode — where a carried-over\nfilter would otherwise empty the new list."
     },
     {
       "name": "filters",
       "type": "ModelSelectFilter[]",
       "required": false,
       "defaultValue": null,
-      "description": "Capability filters: up to three show as a compact chip row under the search, more collapse into a funnel menu."
+      "description": "Capability filters, listed in the funnel menu beside the search."
     },
     {
       "name": "labels",
@@ -2703,6 +2673,57 @@
       "required": false,
       "defaultValue": "true",
       "description": "Click the diagram to open a full-screen zoomable view."
+    }
+  ],
+  "FloatingPanel": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "anchorRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": "The element the panel hangs from (usually the trigger's wrapper)."
+    },
+    {
+      "name": "gutter",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "matchWidth",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxHeightLimit",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "A CSS length the height never exceeds, combined with the room left on the chosen side."
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tabExits",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across."
     }
   ],
   "AccountLockedCard": [
@@ -7512,10 +7533,10 @@
     },
     {
       "name": "variant",
-      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\"",
+      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"link\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\"",
       "required": false,
       "defaultValue": "default",
-      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`."
+      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`."
     }
   ],
   "Input": [
@@ -7656,6 +7677,22 @@
       "description": "Add a hover lift (border + shadow transition)."
     }
   ],
+  "Chip": [
+    {
+      "name": "asChild",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger)."
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Pressed (selected) state of a filter chip. Rendered as `aria-pressed`."
+    }
+  ],
   "DialogContent": [
     {
       "name": "closeLabel",
@@ -7663,6 +7700,15 @@
       "required": false,
       "defaultValue": null,
       "description": "Accessible name for the built-in close button. The library ships no\ncopy of its own; the English default only keeps it usable untranslated."
+    }
+  ],
+  "SelectTrigger": [
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars."
     }
   ],
   "Slider": [
@@ -7713,6 +7759,20 @@
       "required": true,
       "defaultValue": null,
       "description": "Accessible label, also shown as the hover tooltip."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"xs\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px hit area around an 11 px glyph, for inline close buttons."
+    },
+    {
+      "name": "tooltip",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Show the hover/focus tooltip with `label`. Pass `false` when the label is enough."
     }
   ],
   "DropdownMenuSubTrigger": [
@@ -8069,6 +8129,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "uppercase",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare."
     }
   ],
   "TableCell": [
@@ -8136,6 +8203,15 @@
       "required": true,
       "defaultValue": null,
       "description": "Total number of pages."
+    }
+  ],
+  "ListItem": [
+    {
+      "name": "asChild",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the single child element with the row styling instead of a <button> (e.g. a routing link)."
     }
   ],
   "Marquee": [
@@ -8540,6 +8616,64 @@
       "required": true,
       "defaultValue": null,
       "description": "A number, or an already formatted string (digits roll, other characters stay put)."
+    }
+  ],
+  "NavItem": [
+    {
+      "name": "active",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Marks the current item (`.nav-item.active`; `aria-current=\"page\"` in link mode)."
+    },
+    {
+      "name": "chevron",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row."
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "When set, the item renders as a route Link instead of a button."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional leading icon."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The row's text."
+    },
+    {
+      "name": "onClick",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Button-mode click handler. Ignored when `href` is set."
     }
   ],
   "NavTabs": [
