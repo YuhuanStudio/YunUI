@@ -12605,7 +12605,7 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"icon-sm\" | \"icon-xs\" | null | undefined",
+          "type": "FumadocsButtonSize | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },
@@ -13371,6 +13371,23 @@
           "source": "src/ai/footer.tsx"
         }
       ]
+    },
+    {
+      "entry": "./ai",
+      "name": "FumadocsButtonSize",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/fumadocs-button.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { FumadocsButtonSize } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": "./ai",
@@ -15527,7 +15544,7 @@
           "route": "/docs"
         }
       },
-      "signature": "(props?: (ConfigVariants<{ variant: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-secondary-foreground\"; readonly outline: \"border border-border hover:bg-accent hover:text-accent-foreground\"; readonly ghost: \"hover:bg-accent hover:text-accent-foreground\"; readonly secondary: \"border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground\"; }; color: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-secondary-foreground\"; readonly outline: \"border border-border hover:bg-accent hover:text-accent-foreground\"; readonly ghost: \"hover:bg-accent hover:text-accent-foreground\"; readonly secondary: \"border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground\"; }; size: { sm: string; icon: string; 'icon-sm': string; 'icon-xs': string; }; }> & ClassProp) | undefined): string"
+      "signature": "(props?: (ConfigVariants<{ variant: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-secondary-foreground\"; readonly outline: \"border border-border hover:bg-accent hover:text-accent-foreground\"; readonly ghost: \"hover:bg-accent hover:text-accent-foreground\"; readonly secondary: \"border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground\"; }; color: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-secondary disabled:text-secondary-foreground\"; readonly outline: \"border border-border hover:bg-accent hover:text-accent-foreground\"; readonly ghost: \"hover:bg-accent hover:text-accent-foreground\"; readonly secondary: \"border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground\"; }; size: Record<FumadocsButtonSize, string>; }> & ClassProp) | undefined): string"
     },
     {
       "entry": "./ai",

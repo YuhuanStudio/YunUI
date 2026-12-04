@@ -80,7 +80,7 @@ export {
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
 export { CapabilitySelector } from "./capability-selector";
 export { ModelTypeIcon, ProviderIconImg } from "./model-icons";
-export { buttonVariants, type ButtonProps } from "./fumadocs-button";
+export { buttonVariants, type ButtonProps, type FumadocsButtonSize } from "./fumadocs-button";
 export {
   ProviderIcon,
   ProviderAvatar,
