@@ -767,6 +767,48 @@ export function Tag({ className, children, onRemove, removeLabel, ...props }: Ta
 // STATUS INDICATOR
 // =====================================================
 
+// =====================================================
+// CHIP
+// =====================================================
+
+interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
+    pressed?: boolean;
+    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
+    asChild?: boolean;
+}
+
+/**
+ * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
+ * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
+ */
+export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
+    ({ className, pressed = false, asChild, children, ...props }, ref) => {
+        const classes = cn(
+            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            pressed ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/80 hover:text-foreground",
+            className
+        );
+
+        // asChild: merge the chip styling and aria-pressed onto the provided child (e.g. a popover trigger).
+        if (asChild && React.isValidElement<{ className?: string }>(children)) {
+            return React.cloneElement(children, {
+                className: cn(classes, children.props.className),
+                "aria-pressed": pressed,
+            } as React.HTMLAttributes<HTMLElement>);
+        }
+
+        return (
+            <button ref={ref} type="button" aria-pressed={pressed} className={classes} {...props}>
+                {children}
+            </button>
+        );
+    }
+);
+Chip.displayName = "Chip";
+
 interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
     status?: "online" | "offline" | "busy" | "away" | "neutral";
     /** Add a pulsing halo to signal "live". */

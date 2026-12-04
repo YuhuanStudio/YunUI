@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Button, IconButton } from "../primitives";
+import { Button, IconButton, Chip } from "../primitives";
 
 describe("Button variant=link", () => {
   it("maps variant link to the .btn-link text-action class", () => {
@@ -44,5 +44,35 @@ describe("IconButton size and tooltip", () => {
     const btn = screen.getByRole("button", { name: "Like" });
     expect(btn).not.toHaveAttribute("data-state");
     expect(btn).toHaveClass("p-2");
+  });
+});
+
+describe("Chip", () => {
+  it("is a button with aria-pressed reflecting the pressed prop", () => {
+    const { unmount } = render(<Chip pressed>Local</Chip>);
+    expect(screen.getByRole("button", { name: "Local" })).toHaveAttribute("aria-pressed", "true");
+    unmount();
+    render(<Chip>Cloud</Chip>);
+    expect(screen.getByRole("button", { name: "Cloud" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("uses the pill shape and the primary fill only when pressed", () => {
+    const { unmount } = render(<Chip pressed>On</Chip>);
+    const on = screen.getByRole("button", { name: "On" });
+    expect(on).toHaveClass("rounded-full", "text-xs", "bg-primary");
+    unmount();
+    render(<Chip>Off</Chip>);
+    expect(screen.getByRole("button", { name: "Off" })).not.toHaveClass("bg-primary");
+  });
+
+  it("asChild puts the chip classes and aria-pressed on the child", () => {
+    render(
+      <Chip asChild pressed>
+        <span role="button" tabIndex={0}>Pinned</span>
+      </Chip>
+    );
+    const el = screen.getByRole("button", { name: "Pinned" });
+    expect(el).toHaveClass("rounded-full");
+    expect(el).toHaveAttribute("aria-pressed", "true");
   });
 });

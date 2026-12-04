@@ -1567,6 +1567,46 @@
     },
     {
       "entry": ".",
+      "name": "Chip",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/index.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Chip } from \"@yuhuanowo/yunui\";",
+      "description": "Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a\nbutton with a pressed state; it reuses Badge's `text-xs` size and colour tokens.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/chip.mdx",
+          "route": "/docs/components/chip"
+        }
+      },
+      "signature": "(props: ChipProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "ChipProps & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "asChild",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger).",
+          "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "pressed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Pressed (selected) state of a filter chip. Rendered as `aria-pressed`.",
+          "source": "src/primitives/index.tsx",
+          "default": "false"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "Collapsible",
       "kind": "component",
       "typeOnly": false,
