@@ -63,7 +63,7 @@ import {
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -94,7 +94,7 @@ import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getD
 import { ModelCard } from "yunui/model-card";
 import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
-import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
+import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
 
 export function StatCardDemo() {
   return (
@@ -168,6 +168,27 @@ export function ChipDemo() {
           {o.label}
         </Chip>
       ))}
+    </div>
+  );
+}
+
+export function NavItemDemo() {
+  const [open, setOpen] = useState(true);
+  const [active, setActive] = useState("intro");
+  return (
+    <div className="w-56 flex flex-col gap-1">
+      <NavItem
+        label="Guides"
+        expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        chevron={<ChevronDown className="h-3.5 w-3.5 opacity-60" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }} />}
+      />
+      {open && (
+        <div className="ml-3 flex flex-col gap-1">
+          <NavItem label="Introduction" active={active === "intro"} onClick={() => setActive("intro")} />
+          <NavItem label="Installation" active={active === "install"} onClick={() => setActive("install")} />
+        </div>
+      )}
     </div>
   );
 }

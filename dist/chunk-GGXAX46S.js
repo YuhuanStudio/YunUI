@@ -585,6 +585,30 @@ function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
     })
   ] }) });
 }
+function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, className }) {
+  const { Link } = useYunUI();
+  const cls = cn("nav-item w-full text-left", active && "active", className);
+  const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { className: "nav-state-indicator", "data-active": active ? "true" : "false", "aria-hidden": "true" }),
+    icon,
+    /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: label }),
+    chevron && /* @__PURE__ */ jsx("span", { className: "ml-auto flex shrink-0 items-center", children: chevron })
+  ] });
+  if (href) {
+    return /* @__PURE__ */ jsx(Link, { href, className: cls, "aria-current": active ? "page" : void 0, "aria-expanded": expanded, children: content });
+  }
+  return /* @__PURE__ */ jsx(
+    "button",
+    {
+      type: "button",
+      onClick,
+      className: cls,
+      "aria-current": active ? "true" : void 0,
+      "aria-expanded": expanded,
+      children: content
+    }
+  );
+}
 function EmptyValue({ label, why, className, ...rest }) {
   const description = why ?? (typeof label === "string" ? label : void 0);
   return /* @__PURE__ */ jsx(
@@ -2766,6 +2790,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-MUVQNVLJ.js.map
-//# sourceMappingURL=chunk-MUVQNVLJ.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-GGXAX46S.js.map
+//# sourceMappingURL=chunk-GGXAX46S.js.map

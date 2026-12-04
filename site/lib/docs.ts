@@ -509,6 +509,16 @@ export const docs: DocEntry[] = [
     "chip filter pill toggle pressed aria-pressed badge",
   ),
   comp(
+    "nav-item",
+    { en: "Nav Item", "zh-CN": "导航项", "zh-TW": "導覽項" },
+    {
+      en: "Sidebar navigation row as a button (action or disclosure) or a link, with an expanded chevron slot.",
+      "zh-CN": "侧边栏导航行，可为按钮（操作或折叠）或链接，带 expanded 与 chevron 插槽。",
+      "zh-TW": "側邊欄導覽列，可為按鈕（操作或折疊）或連結，帶 expanded 與 chevron 插槽。",
+    },
+    "nav item sidebar navigation row expanded disclosure folder link tree",
+  ),
+  comp(
     "empty-value",
     { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
     {

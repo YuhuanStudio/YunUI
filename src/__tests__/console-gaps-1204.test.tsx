@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { Button, IconButton, Chip, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../primitives";
+import { NavItem } from "../primitives/nav-item";
 
 describe("Button variant=link", () => {
   it("maps variant link to the .btn-link text-action class", () => {
@@ -74,6 +75,32 @@ describe("Chip", () => {
     const el = screen.getByRole("button", { name: "Pinned" });
     expect(el).toHaveClass("rounded-full");
     expect(el).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("NavItem", () => {
+  it("renders a button with the .nav-item class and fires onClick", () => {
+    const onClick = vi.fn();
+    render(<NavItem label="Models" onClick={onClick} />);
+    const btn = screen.getByRole("button", { name: "Models" });
+    expect(btn).toHaveClass("nav-item");
+    fireEvent.click(btn);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("expanded sets aria-expanded and the chevron slot renders at the end", () => {
+    render(<NavItem label="Guides" expanded chevron={<span data-testid="chev" />} />);
+    const btn = screen.getByRole("button", { name: "Guides" });
+    expect(btn).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByTestId("chev")).toBeInTheDocument();
+  });
+
+  it("href renders a link with the active page marker", () => {
+    render(<NavItem label="Chat" href="/chat" active />);
+    const link = screen.getByRole("link", { name: "Chat" });
+    expect(link).toHaveAttribute("href", "/chat");
+    expect(link).toHaveClass("nav-item", "active");
+    expect(link).toHaveAttribute("aria-current", "page");
   });
 });
 

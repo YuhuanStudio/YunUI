@@ -5465,6 +5465,160 @@
     },
     {
       "entry": ".",
+      "name": "NavItem",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/nav-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { NavItem } from \"@yuhuanowo/yunui\";",
+      "description": "A sidebar navigation row built on the `.nav-item` class. It is a button (in-page action or\ndisclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus\nand active indicator as the sidebar. `NavTabs` is the horizontal counterpart.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/nav-item.mdx",
+          "route": "/docs/components/nav-item"
+        }
+      },
+      "signature": "({ label, icon, href, onClick, active, expanded, chevron, className }: NavItemProps): JSX.Element",
+      "props": "NavItemProps",
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Marks the current item (`.nav-item.active`; `aria-current=\"page\"` in link mode).",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "chevron",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string | undefined",
+          "description": "When set, the item renders as a route Link instead of a button.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Optional leading icon.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The row's text.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Button-mode click handler. Ignored when `href` is set.",
+          "source": "src/primitives/nav-item.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "NavItemProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/nav-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { NavItemProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Marks the current item (`.nav-item.active`; `aria-current=\"page\"` in link mode).",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "chevron",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "expanded",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "For a disclosure row (a folder). Sets `aria-expanded` on the control.\nOmit it for a plain navigation row.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string | undefined",
+          "description": "When set, the item renders as a route Link instead of a button.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Optional leading icon.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The row's text.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "onClick",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Button-mode click handler. Ignored when `href` is set.",
+          "source": "src/primitives/nav-item.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "NavTab",
       "kind": "type",
       "typeOnly": true,
