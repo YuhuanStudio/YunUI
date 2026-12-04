@@ -1,15 +1,20 @@
 "use client";
-import './chunk-JRBTDW5P.js';
-import { capabilityBadgeColor, capabilityIconColor } from './chunk-7HKJHDJL.js';
-export { Footer, Navbar } from './chunk-7HKJHDJL.js';
-import './chunk-QA5K76X3.js';
-import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, ImageLightbox, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-7ODIO7IG.js';
+import { ImageLightbox } from './chunk-OM7B4O6K.js';
+import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-SQZL5BZZ.js';
+import './chunk-AVXIR7ZQ.js';
+export { Footer, Navbar } from './chunk-YKUQ7GCJ.js';
+import './chunk-ASPPAL7E.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-7SDH2HAF.js';
+import { useEscapeKey, useBodyScrollLock, useFocusTrap } from './chunk-Z6WXDNBJ.js';
+import { cn } from './chunk-VSS7ASN2.js';
+import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
-import { cn, Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './chunk-ALP6SDRA.js';
-import { useYunUI } from './chunk-3RT24MSH.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
-import React, { useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
+import React, { createContext, useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect, useContext } from 'react';
 import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 function BackgroundEffects() {
   return /* @__PURE__ */ jsx("div", { className: "absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-(--bg-base)", children: /* @__PURE__ */ jsx(
@@ -341,7 +346,7 @@ function CodeBlock({
         "aria-label": codeRegionLabel,
         onKeyDown: handleCodeKeyDown,
         className: cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-(--bg-base) px-2 py-2 font-mono text-sm leading-[1.5] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", showLineNumbers && "code-with-line-numbers"),
-        children: /* @__PURE__ */ jsx("code", { className: "font-mono text-(--text-primary)", dangerouslySetInnerHTML: { __html: highlightedHtml } })
+        children: /* @__PURE__ */ jsx("code", { className: "block font-mono text-(--text-primary)", dangerouslySetInnerHTML: { __html: highlightedHtml } })
       }
     ),
     foldable && /* @__PURE__ */ jsx(
@@ -420,7 +425,7 @@ function FAQ({ items, defaultOpenIndex = 0 }) {
     "div",
     {
       className: cn(
-        "glass-card overflow-hidden transition-all duration-300",
+        "glass-card overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
         openIndex === i ? "bg-card/60 ring-1 ring-(--accent-muted)" : "hover:bg-card/50"
       ),
       children: [
@@ -432,20 +437,11 @@ function FAQ({ items, defaultOpenIndex = 0 }) {
             className: "w-full flex items-center justify-between p-6 text-left gap-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-[inherit]",
             children: [
               /* @__PURE__ */ jsx("span", { className: "font-semibold text-foreground flex-1 min-w-0", children: faq.question }),
-              /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground transition-transform duration-300 shrink-0", openIndex === i ? "rotate-45" : ""), children: /* @__PURE__ */ jsx(Plus, { className: "w-5 h-5" }) })
+              /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) shrink-0", openIndex === i ? "rotate-45" : ""), children: /* @__PURE__ */ jsx(Plus, { className: "w-5 h-5" }) })
             ]
           }
         ),
-        /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: cn(
-              "px-6 text-muted-foreground text-sm leading-relaxed overflow-hidden transition-all duration-300",
-              openIndex === i ? "max-h-60 pb-6 opacity-100" : "max-h-0 opacity-0"
-            ),
-            children: faq.answer
-          }
-        )
+        /* @__PURE__ */ jsx("div", { className: "motion-collapse", "data-open": openIndex === i, inert: openIndex !== i, children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("div", { className: "px-6 pb-6 text-muted-foreground text-sm leading-relaxed", children: faq.answer }) }) })
       ]
     },
     i
@@ -550,7 +546,7 @@ function BlogCard({
       {
         src: coverImage,
         alt: title,
-        className: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        className: "w-full h-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105"
       }
     ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full flex items-center justify-center text-muted-foreground/30", children: /* @__PURE__ */ jsx("svg", { className: "w-12 h-12", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24", children: /* @__PURE__ */ jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 1.5, d: "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" }) }) }) }),
     /* @__PURE__ */ jsxs("div", { className: "p-5 flex flex-col flex-grow", children: [
@@ -727,7 +723,7 @@ function ReadingProgress({
   const backToTopLabel = labels?.backToTop ?? "Back to top";
   useEffect(() => {
     let frame = 0;
-    const measure = () => {
+    const measure2 = () => {
       frame = 0;
       const scrolled = window.scrollY;
       const reach = document.documentElement.scrollHeight - window.innerHeight;
@@ -735,9 +731,9 @@ function ReadingProgress({
       setShow(scrolled > threshold);
     };
     const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
+      if (!frame) frame = window.requestAnimationFrame(measure2);
     };
-    measure();
+    measure2();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -762,7 +758,7 @@ function ReadingProgress({
         // dropdowns): translucent popover + backdrop blur, hairline border, the
         // house shadow and focus ring. House colour classes bridge to the token
         // system through @theme.
-        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover/85 backdrop-blur-2xl text-muted-foreground shadow-lg shadow-black/5 transition-all duration-300 ease-out " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
+        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " + (interactive ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " : "pointer-events-none ") + (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") + className
       ),
       children: [
         bar && /* @__PURE__ */ jsxs(
@@ -792,7 +788,7 @@ function ReadingProgress({
                   fill: "none",
                   strokeWidth: "2.5",
                   strokeLinecap: "round",
-                  className: "transition-[stroke-dashoffset] duration-150 ease-out",
+                  className: "transition-[stroke-dashoffset] duration-(--dur-fast) ease-out",
                   style: { stroke: "var(--accent)" },
                   strokeDasharray: RING_CIRCUMFERENCE,
                   strokeDashoffset: RING_CIRCUMFERENCE * (1 - progress / 100)
@@ -801,7 +797,7 @@ function ReadingProgress({
             ]
           }
         ),
-        backToTop && /* @__PURE__ */ jsx(ArrowUp, { size: 17, strokeWidth: 2, className: "relative transition-transform duration-200 group-hover:-translate-y-0.5" })
+        backToTop && /* @__PURE__ */ jsx(ArrowUp, { size: 17, strokeWidth: 2, className: "relative transition-transform duration-(--dur-base) group-hover:-translate-y-0.5" })
       ]
     }
   );
@@ -904,6 +900,7 @@ function Sidebar({
   onToggleCollapse,
   onNavigate,
   footer,
+  footerItems,
   closeLabel = "Close",
   loading = false,
   scrollStorageKey = "yunui-sidebar-scroll",
@@ -916,12 +913,40 @@ function Sidebar({
 }) {
   const { Link, Image } = useYunUI();
   const navRef = useRef(null);
+  const navPill = useSlidingPill(".nav-item.active", [currentPath, loading]);
+  const footerPill = useSlidingPill(".nav-item.active", [currentPath, loading]);
+  const Outer = role === "navigation" ? "nav" : "aside";
+  const Inner = role === "navigation" ? "div" : "nav";
+  const renderItem = (item) => {
+    const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
+    const Icon = item.icon;
+    const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx(NavStateIndicator, { active }),
+      Icon && /* @__PURE__ */ jsx(Icon, { size: 18, strokeWidth: 1.75, className: "shrink-0" }),
+      /* @__PURE__ */ jsx("span", { className: "flex-1 min-w-0 truncate", children: item.label })
+    ] });
+    const className2 = `nav-item ${active ? "active" : ""}`;
+    return onNavigate ? /* @__PURE__ */ jsx(
+      "a",
+      {
+        href: item.href,
+        onClick: (e) => {
+          e.preventDefault();
+          onNavigate(item.href);
+          onClose?.();
+        },
+        className: className2,
+        children: content
+      },
+      item.href
+    ) : /* @__PURE__ */ jsx(Link, { href: item.href, onClick: () => onClose?.(), className: className2, children: content }, item.href);
+  };
   const strongestMatch = useMemo(
     () => sections.reduce(
       (best, section) => section.items.reduce((inner, item) => Math.max(inner, matchStrength(item, currentPath, homeHref)), best),
-      -1
+      (footerItems ?? []).reduce((best, item) => Math.max(best, matchStrength(item, currentPath, homeHref)), -1)
     ),
-    [sections, currentPath, homeHref]
+    [sections, footerItems, currentPath, homeHref]
   );
   useEffect(() => {
     const nav = navRef.current;
@@ -946,25 +971,25 @@ function Sidebar({
     layout === "fixed" && isOpen && /* @__PURE__ */ jsx(
       "div",
       {
-        className: "fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden",
+        className: "fixed inset-0 bg-black/20 z-40 lg:hidden",
         onClick: onClose,
         "aria-hidden": "true"
       }
     ),
     /* @__PURE__ */ jsxs(
-      "aside",
+      Outer,
       {
-        role,
+        role: role === "navigation" ? void 0 : role,
         "aria-label": ariaLabel,
         className: cn(
-          "min-w-64 w-64 bg-(--bg-base) border-r border-(--border-hairline) flex flex-col",
-          layout === "fixed" ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out" : "relative z-0 h-full min-w-0 w-full",
+          "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
+          layout === "fixed" ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)" : "relative z-0 h-full min-w-0 w-full",
           layout === "fixed" && (isOpen ? "translate-x-0" : collapsed ? "-translate-x-full" : "-translate-x-full lg:translate-x-0"),
           className
         ),
         children: [
           header !== void 0 ? header : /* @__PURE__ */ jsx("div", { className: "py-3 px-3 shrink-0", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center py-2 pl-0 pr-1 gap-2", children: [
-            /* @__PURE__ */ jsxs(Link, { href: homeHref, className: "flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-200", children: [
+            /* @__PURE__ */ jsxs(Link, { href: homeHref, className: "flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-(--dur-base)", children: [
               /* @__PURE__ */ jsx(Image, { src: logoSrc, alt: appName, width: 36, height: 36, className: "shrink-0" }),
               /* @__PURE__ */ jsx("span", { className: "font-semibold text-[18px] truncate", children: appName })
             ] }),
@@ -982,33 +1007,27 @@ function Sidebar({
             ] }),
             onClose && /* @__PURE__ */ jsx(IconButton, { icon: /* @__PURE__ */ jsx(X, { size: 20 }), label: closeLabel, onClick: onClose, className: "lg:hidden" })
           ] }) }),
-          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsx("nav", { ref: navRef, className: "flex-1 overflow-y-auto py-3 px-3", children: loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2 animate-pulse", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "h-9 rounded-lg bg-foreground/5" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
-            section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
-            section.items.map((item) => {
-              const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
-              const Icon = item.icon;
-              const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx(NavStateIndicator, { active }),
-                Icon && /* @__PURE__ */ jsx(Icon, { size: 18, strokeWidth: 1.75, className: "shrink-0" }),
-                /* @__PURE__ */ jsx("span", { className: "flex-1 min-w-0 truncate", children: item.label })
-              ] });
-              const className2 = `nav-item ${active ? "active" : ""}`;
-              return onNavigate ? /* @__PURE__ */ jsx(
-                "a",
-                {
-                  href: item.href,
-                  onClick: (e) => {
-                    e.preventDefault();
-                    onNavigate(item.href);
-                    onClose?.();
-                  },
-                  className: className2,
-                  children: content
-                },
-                item.href
-              ) : /* @__PURE__ */ jsx(Link, { href: item.href, onClick: () => onClose?.(), className: className2, children: content }, item.href);
-            })
-          ] }, i)) }),
+          children != null ? /* @__PURE__ */ jsx("div", { className: "flex min-h-0 flex-1 flex-col", children }) : /* @__PURE__ */ jsxs(
+            Inner,
+            {
+              ref: (node) => {
+                navRef.current = node;
+                navPill.containerRef.current = node;
+              },
+              className: "relative flex-1 overflow-y-auto py-3 px-3",
+              children: [
+                /* @__PURE__ */ jsx("span", { ref: navPill.pillRef, "aria-hidden": "true", className: "yunui-slider-pill is-nav-bg", "data-ready": "false" }),
+                loading ? /* @__PURE__ */ jsx("div", { className: "space-y-2", children: Array.from({ length: 5 }).map((_, i) => /* @__PURE__ */ jsx("div", { className: "skeleton h-9 rounded-lg" }, i)) }) : sections.map((section, i) => /* @__PURE__ */ jsxs("div", { className: i > 0 ? "mt-4" : "", children: [
+                  section.title && /* @__PURE__ */ jsx("div", { className: "nav-section", children: section.title }),
+                  section.items.map(renderItem)
+                ] }, i))
+              ]
+            }
+          ),
+          footerItems && footerItems.length > 0 && !loading && children == null && /* @__PURE__ */ jsxs("div", { ref: footerPill.containerRef, className: "relative shrink-0 px-3 pb-1", children: [
+            /* @__PURE__ */ jsx("span", { ref: footerPill.pillRef, "aria-hidden": "true", className: "yunui-slider-pill is-nav-bg", "data-ready": "false" }),
+            footerItems.map(renderItem)
+          ] }),
           footer && /* @__PURE__ */ jsx("div", { className: "p-3 shrink-0", children: footer })
         ]
       }
@@ -1096,26 +1115,35 @@ var TONES = {
   red: SEMANTIC_TONES.error,
   purple: SEMANTIC_TONES.accent
 };
-function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }) {
+function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }) {
   const toneCfg = tone ? TONES[tone] : void 0;
   const showTopRow = Boolean(Icon || trend);
   const surface = compact ? "card p-4" : "stat-card p-5";
-  const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between mb-4", children: [
-    Icon ? /* @__PURE__ */ jsx("div", { className: "w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
-    trend && /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-1 text-xs font-medium", trend.positive ? "text-success" : "text-error"), children: [
-      trend.positive ? /* @__PURE__ */ jsx(ArrowUpRight, { size: 14 }) : /* @__PURE__ */ jsx(ArrowDownRight, { size: 14 }),
-      Math.abs(trend.value).toFixed(1),
-      "%"
-    ] })
+  const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "yunui-stat-toprow flex items-start justify-between mb-4", children: [
+    Icon ? /* @__PURE__ */ jsx("div", { className: "yunui-stat-icon w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
+    trend && /* @__PURE__ */ jsxs(
+      "div",
+      {
+        className: cn(
+          "flex items-center gap-1 text-xs font-medium",
+          trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error"
+        ),
+        children: [
+          (trend.direction ?? (trend.positive ? "up" : "down")) === "up" ? /* @__PURE__ */ jsx(ArrowUpRight, { size: 14 }) : /* @__PURE__ */ jsx(ArrowDownRight, { size: 14 }),
+          trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`
+        ]
+      }
+    )
   ] }) : null;
   const mutedInk = toneCfg ? "text-foreground/75" : "text-muted-foreground";
+  const value = typeof rawValue === "string" || typeof rawValue === "number" ? /* @__PURE__ */ jsx(MotionNumber, { value: rawValue }) : rawValue;
   if (inline) {
     return /* @__PURE__ */ jsxs("div", { className: cn("card p-4", toneCfg?.card, className), children: [
       /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-2 text-sm", mutedInk), children: [
         Icon && /* @__PURE__ */ jsx(Icon, { size: 18 }),
         /* @__PURE__ */ jsx("span", { children: label })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground"), children: value })
+      /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground"), children: value })
     ] });
   }
   if (valueFirst) {
@@ -1126,9 +1154,9 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
         style: delay ? { animationDelay: `${delay}ms` } : void 0,
         children: [
           topRow,
-          /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold mb-1", toneCfg?.value), children: value }),
+          /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold mb-1", toneCfg?.value), children: value }),
           /* @__PURE__ */ jsx("div", { className: cn("text-sm", mutedInk), children: label }),
-          subtext && /* @__PURE__ */ jsx("div", { className: cn("text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground"), children: subtext })
+          subtext && /* @__PURE__ */ jsx("div", { title: typeof subtext === "string" ? subtext : void 0, className: cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground"), children: subtext })
         ]
       }
     );
@@ -1141,8 +1169,8 @@ function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay = 0, i
       children: [
         topRow,
         /* @__PURE__ */ jsx("div", { className: "text-label mb-1", children: label }),
-        /* @__PURE__ */ jsx("div", { className: cn("text-2xl font-semibold tracking-tight", toneCfg?.value), children: value }),
-        subtext && /* @__PURE__ */ jsx("div", { className: "text-caption mt-1", children: subtext })
+        /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value), children: value }),
+        subtext && /* @__PURE__ */ jsx("div", { title: typeof subtext === "string" ? subtext : void 0, className: "yunui-stat-sub text-caption mt-1", children: subtext })
       ]
     }
   );
@@ -1160,7 +1188,7 @@ function FellowsBanner({
     Link,
     {
       href,
-      className: `card p-5 flex flex-col gap-4 sm:flex-row sm:items-center border-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent hover:border-primary/40 transition-all group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`,
+      className: `card p-5 flex flex-col gap-4 sm:flex-row sm:items-center border-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent hover:border-primary/40 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`,
       children: [
         /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-4 flex-1 min-w-0", children: [
           /* @__PURE__ */ jsx("div", { className: "p-3 bg-primary/10 rounded-xl shrink-0", children: /* @__PURE__ */ jsx(GraduationCap, { className: "w-6 h-6 text-primary" }) }),
@@ -1497,7 +1525,7 @@ function MetricBar({ icon, label, value, percentage, color, className }) {
           "aria-valuenow": Math.max(0, Math.min(100, percentage)),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          className: "h-full rounded-full transition-all duration-300",
+          className: "yunui-bar-fill h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-standard)",
           style: { width: `${Math.max(0, Math.min(100, percentage))}%`, backgroundColor: color }
         }
       ) })
@@ -1641,7 +1669,7 @@ function MediaBody({
       item.progress !== void 0 && item.progress > 0 && /* @__PURE__ */ jsx("div", { className: "mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted-foreground/20", children: /* @__PURE__ */ jsx(
         "div",
         {
-          className: "h-full bg-primary transition-all duration-300",
+          className: "h-full bg-primary transition-[width] duration-(--dur-slow) ease-(--ease-standard)",
           style: { width: `${Math.min(item.progress, 95)}%` }
         }
       ) })
@@ -1716,7 +1744,7 @@ function MediaCard({
     ] })
   ] });
   const overlayBtn = "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-md ring-1 ring-border backdrop-blur transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40";
-  const actions = (onDownload || onDelete) && (view === "grid" ? /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-all group-hover:bg-foreground/30 group-hover:opacity-100", children: [
+  const actions = (onDownload || onDelete) && (view === "grid" ? /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group-hover:bg-foreground/30 group-hover:opacity-100", children: [
     onDownload && /* @__PURE__ */ jsx(
       "button",
       {
@@ -1999,14 +2027,14 @@ function Banner({
 }) {
   const t = TONES2[tone];
   const resolvedIcon = icon === void 0 ? t.defaultIcon : icon;
-  return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3 px-4 py-2.5", children: [
+  return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", children: [
     resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
-    /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-[10rem] flex-1", children: [
       /* @__PURE__ */ jsx("span", { className: cn("text-sm font-medium", t.text), children: title }),
       description && /* @__PURE__ */ jsx("span", { className: cn("text-sm ml-2 hidden sm:inline opacity-70", t.text), children: description })
     ] }),
     meta != null && /* @__PURE__ */ jsx("span", { className: "text-[10px] text-muted-foreground shrink-0", children: meta }),
-    actions && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-2 shrink-0", children: actions }),
+    actions && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-2 max-sm:w-full sm:shrink-0", children: actions }),
     dismissible && /* @__PURE__ */ jsx(
       "button",
       {
@@ -2073,7 +2101,7 @@ function NotificationItem({
           e.preventDefault();
           onDismiss?.();
         },
-        className: "absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-muted transition-all outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
+        className: "absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-muted transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
         children: /* @__PURE__ */ jsx(Trash2, { size: 12, className: "text-muted-foreground/40 hover:text-error" })
       }
     )
@@ -2096,7 +2124,7 @@ function NotificationPanel({
     "div",
     {
       className: cn(
-        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl shadow-lg shadow-black/5",
+        "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
         className
       ),
       children: [
@@ -2119,14 +2147,26 @@ function NotificationPanel({
     }
   );
 }
-function SettingRow({ title, description, control, className }) {
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center justify-between gap-4 py-3 border-b border-border last:border-0", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-      /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: title }),
-      description && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word", children: description })
-    ] }),
-    control != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: control })
-  ] });
+function SettingRow({ title, description, control, stack = true, divider = true, className }) {
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-stack": stack ? "sm" : "never",
+      className: cn(
+        "flex gap-4",
+        divider ? "py-3 border-b border-border last:border-0" : "py-3.5",
+        stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+          /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: title }),
+          description && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word", children: description })
+        ] }),
+        control != null && /* @__PURE__ */ jsx("div", { className: cn(stack ? "min-w-0 sm:shrink-0" : "shrink-0"), children: control })
+      ]
+    }
+  );
 }
 function SettingsShell({
   header,
@@ -2316,8 +2356,8 @@ function AvatarUploader({
         ),
         src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          /* @__PURE__ */ jsx("img", { src, alt: "", className: "w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-all" })
-        ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-all", style: { fontSize: size * 0.36 }, children: fallback }),
+          /* @__PURE__ */ jsx("img", { src, alt: "", className: "w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" })
+        ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)", style: { fontSize: size * 0.36 }, children: fallback }),
         /* @__PURE__ */ jsx("div", { className: "absolute inset-0 rounded-full bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center", children: uploading ? /* @__PURE__ */ jsx(Loader2, { size: Math.round(size / 3), className: "text-pure-white animate-spin" }) : /* @__PURE__ */ jsx(Camera, { size: Math.round(size / 3), className: "text-pure-white" }) })
       ]
     }
@@ -2396,7 +2436,7 @@ function FeatureCard({
     {
       className: cn(
         "group relative h-full overflow-hidden rounded-2xl border border-border bg-card/50 p-8 shadow-sm backdrop-blur-xl",
-        "transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+        "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:shadow-xl",
         delay != null && "animate-enter",
         className
       ),
@@ -2414,11 +2454,11 @@ function FeatureCard({
           "div",
           {
             "aria-hidden": true,
-            className: "pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className: "pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-(--dur-slow) group-hover:opacity-100"
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "relative", children: [
-          icon && /* @__PURE__ */ jsx("div", { className: "feature-icon mb-5 transition-transform duration-200 group-hover:scale-105", children: icon }),
+          icon && /* @__PURE__ */ jsx("div", { className: "feature-icon mb-5 transition-transform duration-(--dur-base) group-hover:scale-105", children: icon }),
           /* @__PURE__ */ jsx("h3", { className: "heading-md mb-3", children: title }),
           description != null && /* @__PURE__ */ jsx("p", { className: "text-body leading-relaxed", children: description }),
           children
@@ -2445,7 +2485,7 @@ function MembershipCard({
         "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-[20px]",
         "bg-foreground/80 backdrop-blur-2xl border border-background/15 text-background",
         "shadow-2xl overflow-hidden select-none animate-enter",
-        "transition-transform duration-300 hover:-translate-y-1",
+        "transition-transform duration-(--dur-slow) hover:-translate-y-1",
         className
       ),
       ...props,
@@ -2778,7 +2818,7 @@ function DashboardPage({
 }
 function SectionRow({ title, action, className, ...props }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("mb-4 flex items-center justify-between gap-3", className), ...props, children: [
-    /* @__PURE__ */ jsx("h2", { className: "text-sm font-semibold text-foreground", children: title }),
+    /* @__PURE__ */ jsx("h2", { className: "yunui-section-title text-sm font-semibold text-foreground", children: title }),
     action
   ] });
 }
@@ -2924,7 +2964,885 @@ function ArchiveCalendar({
     ] }, `${year}-${month}`);
   }) });
 }
+var toneColor = {
+  neutral: "var(--text-secondary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  danger: "var(--error)",
+  info: "var(--info)"
+};
+function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }) {
+  const color = toneColor[tone];
+  const pill = /* @__PURE__ */ jsxs(
+    "li",
+    {
+      "data-tone": tone,
+      "data-flat": flat ? "" : void 0,
+      className: cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+        flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
+        className
+      ),
+      children: [
+        icon != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "inline-flex shrink-0 items-center [&>svg]:size-[11px]", style: { color }, children: icon }) : dot ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: color } }) : null,
+        /* @__PURE__ */ jsx("span", { style: { color: tone === "neutral" ? "var(--text-secondary)" : color }, children: label }),
+        value != null && /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
+            style: { color: tone === "neutral" ? flat ? "var(--text-secondary)" : "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
+            children: value
+          }
+        ),
+        help != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: help })
+      ]
+    }
+  );
+  if (help == null) return pill;
+  return /* @__PURE__ */ jsxs(Tooltip, { children: [
+    /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: pill }),
+    /* @__PURE__ */ jsx(TooltipContent, { className: "max-w-xs whitespace-normal", children: help })
+  ] });
+}
+function StatusPillBar({ ariaLabel, live = false, children, className }) {
+  const items = Array.isArray(children) ? children.flat(Infinity).filter(Boolean) : children;
+  if (items == null || items === false || Array.isArray(items) && items.length === 0) return null;
+  return /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 300, children: /* @__PURE__ */ jsx(
+    "ul",
+    {
+      "aria-label": ariaLabel,
+      role: live ? "status" : void 0,
+      className: cn("m-0 flex list-none flex-wrap items-center gap-2 px-6 pb-3 pt-1", className),
+      children
+    }
+  ) });
+}
+var PHONE_MAX = 639;
+var GAP = 8;
+var MARGIN = 12;
+var DISMISS_PX = 64;
+function measure(anchor, width) {
+  if (!anchor || typeof window === "undefined") return null;
+  const rect = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const phone = vw <= PHONE_MAX;
+  const cardWidth = phone ? vw - MARGIN * 2 : Math.min(width, vw - MARGIN * 2);
+  const left = phone ? MARGIN : Math.min(Math.max(MARGIN, rect.left), vw - cardWidth - MARGIN);
+  const bottom = Math.max(MARGIN, vh - rect.top + GAP);
+  const maxHeight = Math.max(160, Math.min(vh * 0.7, vh - bottom - MARGIN));
+  const originX = Math.min(Math.max(rect.left + rect.width / 2 - left, 0), cardWidth);
+  return { phone, left, width: phone ? null : cardWidth, bottom, maxHeight, originX };
+}
+function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, className }) {
+  const [mounted, setMounted] = useState(false);
+  const [present, setPresent] = useState(open);
+  const [shown, setShown] = useState(false);
+  const [place, setPlace] = useState(null);
+  const [drag, setDrag] = useState(0);
+  const panelRef = useRef(null);
+  const dragRef = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => setPlace(measure(anchorRef.current, width));
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open, anchorRef, width]);
+  useEffect(() => {
+    if (open) {
+      setPresent(true);
+      const id2 = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(id2);
+    }
+    setShown(false);
+    setDrag(0);
+    const id = window.setTimeout(() => setPresent(false), 150);
+    return () => window.clearTimeout(id);
+  }, [open]);
+  useEffect(() => {
+    if (wasOpen.current && !open) anchorRef.current?.focus?.();
+    wasOpen.current = open;
+  }, [open, anchorRef]);
+  useEscapeKey(onClose, open);
+  useBodyScrollLock(open && !!place?.phone, { pin: true });
+  useEffect(() => {
+    if (!open || !place?.phone) return;
+    const onMove = (event) => {
+      if (!event.cancelable) return;
+      const target = event.target;
+      const inScroller = !!target && !!panelRef.current?.querySelector("[data-yunui=scroll-fade]")?.contains(target);
+      if (dragRef.current || !inScroller) event.preventDefault();
+    };
+    document.addEventListener("touchmove", onMove, { passive: false, capture: true });
+    return () => document.removeEventListener("touchmove", onMove, true);
+  }, [open, place?.phone]);
+  useFocusTrap(panelRef, open && mounted && present && place !== null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event) => {
+      const target = event.target;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (anchorRef.current?.contains(target)) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [open, onClose, anchorRef]);
+  const down = useCallback((event) => {
+    if (!event.target.closest("[data-island-drag]")) return;
+    dragRef.current = { id: event.pointerId, y: event.clientY };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }, []);
+  const move = useCallback((event) => {
+    const d = dragRef.current;
+    if (!d || d.id !== event.pointerId) return;
+    setDrag(Math.max(0, event.clientY - d.y));
+  }, []);
+  const up = useCallback(
+    (event) => {
+      const d = dragRef.current;
+      if (!d || d.id !== event.pointerId) return;
+      dragRef.current = null;
+      const dy = event.clientY - d.y;
+      if (dy > DISMISS_PX) onClose();
+      else setDrag(0);
+    },
+    [onClose]
+  );
+  if (!mounted || !present || !place) return null;
+  const style = {
+    left: place.left,
+    bottom: place.bottom,
+    width: place.width ?? void 0,
+    right: place.phone ? MARGIN : void 0,
+    maxHeight: place.maxHeight,
+    transformOrigin: `${place.originX}px 100%`,
+    zIndex: 60
+  };
+  const visible = shown && open;
+  const inner = drag > 0 ? { transform: `translateY(${drag}px)`, transition: "none", opacity: Math.max(0.4, 1 - drag / 240) } : {};
+  return createPortal(
+    /* @__PURE__ */ jsxs(Fragment, { children: [
+      place.phone && /* @__PURE__ */ jsx(
+        "div",
+        {
+          "aria-hidden": true,
+          "data-yunui": "status-island-scrim",
+          className: cn(
+            "fixed inset-0 touch-none bg-black/25 transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
+            visible ? "opacity-100" : "opacity-0"
+          ),
+          style: { zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        "div",
+        {
+          ref: panelRef,
+          role: "dialog",
+          "aria-modal": "false",
+          "aria-label": label,
+          tabIndex: -1,
+          "data-yunui": "status-island",
+          "data-state": visible ? "open" : "closed",
+          "data-placement": place.phone ? "phone" : "desktop",
+          onPointerDown: down,
+          onPointerMove: move,
+          onPointerUp: up,
+          onPointerCancel: up,
+          className: "fixed touch-pan-y overscroll-contain outline-none",
+          style,
+          children: /* @__PURE__ */ jsxs(
+            "div",
+            {
+              className: cn(
+                "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
+                visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                className
+              ),
+              style: { ...inner, maxHeight: place.maxHeight },
+              children: [
+                place.phone && /* @__PURE__ */ jsx("div", { "data-island-drag": true, className: "flex shrink-0 touch-none justify-center pb-0.5 pt-2", "aria-hidden": true, children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full bg-border" }) }),
+                /* @__PURE__ */ jsx(ScrollFade, { className: "flex min-h-0 flex-1 flex-col gap-2 overscroll-contain p-2.5", children })
+              ]
+            }
+          )
+        }
+      )
+    ] }),
+    document.body
+  );
+}
+function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-island-drag": true, className: cn("flex touch-none items-center gap-3 px-2 pb-0.5 pt-1.5", className), children: [
+    indicator != null && /* @__PURE__ */ jsx("span", { className: "inline-flex shrink-0 items-center", children: indicator }),
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-baseline gap-2", children: [
+        /* @__PURE__ */ jsx("span", { className: "truncate text-base font-semibold text-foreground", children: title }),
+        tag != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs text-muted-foreground", children: tag })
+      ] }),
+      subtitle != null && /* @__PURE__ */ jsx("div", { className: "truncate text-xs tabular-nums text-muted-foreground", children: subtitle })
+    ] }),
+    action != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
+  ] });
+}
+function StatusIslandCard({ title, note, children, className, ...rest }) {
+  return /* @__PURE__ */ jsxs("section", { className: cn("rounded-2xl bg-(--bg-elevated) px-3.5 py-3", className), "data-island-card": "", ...rest, children: [
+    (title != null || note != null) && /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-baseline justify-between gap-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 text-xs font-medium text-muted-foreground", children: title }),
+      note != null && /* @__PURE__ */ jsx("span", { className: "truncate text-xs tabular-nums text-muted-foreground", children: note })
+    ] }),
+    children
+  ] });
+}
+function StatusIslandMetric({ label, value, unit, title, className }) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-baseline justify-between gap-3 py-0.5 text-[13px]", className), title, children: [
+    /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: label }),
+    /* @__PURE__ */ jsxs("span", { className: "tabular-nums text-foreground", children: [
+      value,
+      unit != null && /* @__PURE__ */ jsx("span", { "data-slot": "unit", className: "text-xs text-muted-foreground", children: unit })
+    ] })
+  ] });
+}
+var GroupContext = createContext(false);
+function StatusIslandNavGroup({ children, className }) {
+  return /* @__PURE__ */ jsx(GroupContext.Provider, { value: true, children: /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-island-group": "",
+      className: cn("overflow-hidden rounded-2xl bg-(--bg-elevated) [&>*+*]:border-t [&>*+*]:border-(--border-hairline)", className),
+      children
+    }
+  ) });
+}
+function StatusIslandNavRow({ label, detail, href, onClick, className }) {
+  const grouped = useContext(GroupContext);
+  const body = /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-semibold text-foreground", children: label }),
+    detail != null && /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground", children: detail }),
+    /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, size: 14, className: "ml-auto shrink-0 text-muted-foreground" })
+  ] });
+  const cls = cn(
+    "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+    grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
+    className
+  );
+  if (href != null)
+    return /* @__PURE__ */ jsx("a", { href, className: cls, onClick, children: body });
+  return /* @__PURE__ */ jsx("button", { type: "button", className: cls, onClick, children: body });
+}
+function DisclosureCard({
+  title,
+  summary,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+  className,
+  children
+}) {
+  const [internal, setInternal] = useState(defaultOpen);
+  const isOpen = open ?? internal;
+  const setOpen = (next) => {
+    if (open === void 0) setInternal(next);
+    onOpenChange?.(next);
+  };
+  return /* @__PURE__ */ jsxs(
+    Collapsible,
+    {
+      open: isOpen,
+      onOpenChange: setOpen,
+      "data-yunui": "disclosure-card",
+      "data-state": isOpen ? "open" : "closed",
+      className: cn("rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-3", className),
+      children: [
+        /* @__PURE__ */ jsx(CollapsibleTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: "flex w-full cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+            children: [
+              /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs font-medium text-(--text-primary)", children: title }),
+              !isOpen && summary != null ? /* @__PURE__ */ jsx("span", { "data-slot": "summary", className: "min-w-0 flex-1 truncate text-[0.8125rem] leading-snug text-(--text-tertiary)", children: summary }) : /* @__PURE__ */ jsx("span", { className: "flex-1" }),
+              /* @__PURE__ */ jsx(
+                ChevronDown,
+                {
+                  "aria-hidden": "true",
+                  size: 10,
+                  strokeWidth: 2.5,
+                  className: cn(
+                    "shrink-0 text-(--text-muted) transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
+                    !isOpen && "-rotate-90"
+                  )
+                }
+              )
+            ]
+          }
+        ) }),
+        /* @__PURE__ */ jsx(CollapsibleContent, { children: /* @__PURE__ */ jsx("div", { className: "pt-3", children }) })
+      ]
+    }
+  );
+}
+var TONE_COLOR = {
+  neutral: "var(--text-primary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)"
+};
+var clampStyle = (lines) => ({
+  display: "-webkit-box",
+  WebkitBoxOrient: "vertical",
+  WebkitLineClamp: Math.max(1, Math.floor(lines)),
+  overflow: "hidden"
+});
+function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, className }) {
+  const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : void 0);
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "detail-row", "data-tone": tone, className: cn("flex items-baseline gap-3", className), children: [
+    /* @__PURE__ */ jsx("dt", { className: "shrink-0 whitespace-nowrap text-[0.8125rem] leading-snug text-(--text-tertiary)", children: label }),
+    /* @__PURE__ */ jsx(
+      "dd",
+      {
+        title: fullText,
+        className: cn(
+          "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
+          mono && "font-mono font-medium tabular-nums"
+        ),
+        style: { ...clampStyle(maxLines), color: TONE_COLOR[tone] },
+        children: value
+      }
+    )
+  ] });
+}
+function DetailList({ children, ariaLabel, className }) {
+  return /* @__PURE__ */ jsx("dl", { "data-yunui": "detail-list", "aria-label": ariaLabel, className: cn("m-0 flex flex-col gap-2", className), children });
+}
+function Figure({ label, value, unit, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "figure", className: cn("flex min-w-0 flex-col gap-0.5", className), children: [
+    /* @__PURE__ */ jsx("span", { className: "text-[0.8125rem] leading-snug text-(--text-tertiary)", children: label }),
+    /* @__PURE__ */ jsxs("span", { className: "flex items-baseline gap-1", children: [
+      /* @__PURE__ */ jsx("span", { className: "font-mono text-sm font-medium leading-tight tabular-nums text-(--text-primary)", children: value }),
+      unit != null ? /* @__PURE__ */ jsx("span", { className: "yunui-fine-print text-[11px] text-(--text-tertiary)", children: unit }) : null
+    ] })
+  ] });
+}
+function WorkspaceLayout({
+  list,
+  detail,
+  detailWidth = 360,
+  stackDetail = false,
+  scroll = false,
+  detailLabel,
+  className
+}) {
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "workspace-layout",
+      className: cn("flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-row", scroll && "xl:h-full", className),
+      style: { "--workspace-detail-width": `${detailWidth}px` },
+      children: [
+        /* @__PURE__ */ jsx("div", { "data-slot": "list", className: cn("min-w-0 xl:flex-1", scroll && "xl:min-h-0 xl:overflow-y-auto"), children: list }),
+        /* @__PURE__ */ jsx(
+          "aside",
+          {
+            "data-slot": "detail",
+            "aria-label": detailLabel,
+            className: cn(
+              "min-w-0 xl:block xl:w-(--workspace-detail-width) xl:shrink-0",
+              stackDetail ? "block" : "hidden",
+              scroll && "xl:min-h-0 xl:overflow-y-auto"
+            ),
+            children: detail
+          }
+        )
+      ]
+    }
+  );
+}
+function GroupLabel({ title, description, action, as: Title = "h3", className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "group-label", className: cn("flex items-end justify-between gap-3 px-1 pb-2", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ jsx(Title, { className: "text-label m-0", children: title }),
+      description != null ? /* @__PURE__ */ jsx("p", { className: "m-0 mt-0.5 text-[0.8125rem] leading-snug text-(--text-tertiary)", children: description }) : null
+    ] }),
+    action != null ? /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action }) : null
+  ] });
+}
+var TERMINATORS = /* @__PURE__ */ new Set([".", "!", "?", "\u3002", "\uFF01", "\uFF1F"]);
+function collapseRepeatedMessage(fullText) {
+  const trimmed = fullText.trim();
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return trimmed;
+  const prefix = new Array(words.length).fill(0);
+  let matched = 0;
+  for (let index = 1; index < words.length; index += 1) {
+    while (matched > 0 && words[index] !== words[matched]) matched = prefix[matched - 1];
+    if (words[index] === words[matched]) matched += 1;
+    prefix[index] = matched;
+  }
+  const period = words.length - prefix[words.length - 1];
+  if (period >= words.length || words.length % period !== 0) return trimmed;
+  const last = words[period - 1];
+  if (!TERMINATORS.has(last[last.length - 1])) return trimmed;
+  return words.slice(0, period).join(" ");
+}
+function boundedMessage(fullText, maximumLines = 3) {
+  return {
+    text: collapseRepeatedMessage(fullText),
+    title: fullText,
+    style: {
+      display: "-webkit-box",
+      WebkitBoxOrient: "vertical",
+      WebkitLineClamp: Math.max(1, Math.floor(maximumLines)),
+      overflow: "hidden",
+      overflowWrap: "anywhere"
+    }
+  };
+}
+function BoundedText({ text, maxLines = 3, as: Tag = "p", className }) {
+  const bounded = boundedMessage(text, maxLines);
+  return /* @__PURE__ */ jsx(Tag, { "data-yunui": "bounded-text", title: bounded.title, style: bounded.style, className: cn("m-0 min-w-0", className), children: bounded.text });
+}
+var BASE = "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-accent-subtle";
+var FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-(--border-strong) focus-visible:ring-offset-0";
+function HoverRow(props) {
+  if (typeof props.onClick === "function") {
+    const { className: className2, type = "button", ...rest2 } = props;
+    return /* @__PURE__ */ jsx("button", { type, "data-yunui": "hover-row", className: cn(BASE, FOCUS, "cursor-pointer", className2), ...rest2 });
+  }
+  const { className, ...rest } = props;
+  return /* @__PURE__ */ jsx("div", { "data-yunui": "hover-row", className: cn(BASE, className), ...rest });
+}
+var TONE_VAR = {
+  accent: "var(--color-accent)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  info: "var(--info)",
+  neutral: "var(--color-muted-foreground)"
+};
+var defaultFormat = (t) => `${Math.round(t * 10) / 10} ms`;
+var spanColor = (s) => s.color ?? TONE_VAR[s.tone ?? "accent"];
+var markerColor = (m) => m.color ?? (m.tone ? TONE_VAR[m.tone] : "var(--color-foreground)");
+var TICKS = 4;
+function TraceTimeline({
+  tracks,
+  spans,
+  markers = [],
+  duration,
+  formatTime = defaultFormat,
+  label,
+  labels,
+  expanded: expandedProp,
+  defaultExpanded,
+  onExpandedChange,
+  view: viewProp,
+  defaultView = "timeline",
+  onViewChange,
+  className
+}) {
+  const uid = useId();
+  const [expandedState, setExpandedState] = useState(defaultExpanded ?? []);
+  const expanded = expandedProp ?? expandedState;
+  const [viewState, setViewState] = useState(defaultView);
+  const view = viewProp ?? viewState;
+  const finite = (n) => n != null && Number.isFinite(n);
+  const validSpans = useMemo(
+    () => spans.filter((s) => finite(s.start) && (s.end == null || finite(s.end))),
+    [spans]
+  );
+  const axis = useMemo(() => {
+    if (finite(duration) && duration > 0) return duration;
+    let max = 0;
+    for (const s of validSpans) max = Math.max(max, s.end ?? s.start);
+    for (const m of markers) if (finite(m.at)) max = Math.max(max, m.at);
+    return max || 1;
+  }, [duration, validSpans, markers]);
+  const byTrack = useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const t of tracks) map.set(t.id, []);
+    for (const s of validSpans) map.get(s.track)?.push(s);
+    for (const list of map.values()) list.sort((a, b) => a.start - b.start);
+    return map;
+  }, [tracks, validSpans]);
+  const [active, setActive] = useState(null);
+  const refs = useRef(/* @__PURE__ */ new Map());
+  const firstId = useMemo(() => {
+    for (const t of tracks) {
+      const first = byTrack.get(t.id)?.[0];
+      if (first) return first.id;
+    }
+    return null;
+  }, [tracks, byTrack]);
+  const tabbable = active && validSpans.some((s) => s.id === active) ? active : firstId;
+  const setExpanded = useCallback(
+    (next) => {
+      if (expandedProp === void 0) setExpandedState(next);
+      onExpandedChange?.(next);
+    },
+    [expandedProp, onExpandedChange]
+  );
+  const toggle = (span) => {
+    if (span.detail == null) return;
+    setExpanded(expanded.includes(span.id) ? expanded.filter((id) => id !== span.id) : [...expanded, span.id]);
+  };
+  const focusSpan = (id) => {
+    if (!id) return;
+    setActive(id);
+    refs.current.get(id)?.focus();
+  };
+  const onKeyDown = (e, span) => {
+    const row = byTrack.get(span.track) ?? [];
+    const i = row.findIndex((s) => s.id === span.id);
+    const trackIdx = tracks.findIndex((t) => t.id === span.track);
+    const neighbour = (dir) => {
+      for (let k = trackIdx + dir; k >= 0 && k < tracks.length; k += dir) {
+        const list = byTrack.get(tracks[k].id) ?? [];
+        if (!list.length) continue;
+        return list.reduce(
+          (best, s) => Math.abs(s.start - span.start) < Math.abs(best.start - span.start) ? s : best
+        );
+      }
+      return void 0;
+    };
+    let target;
+    if (e.key === "ArrowRight") target = row[i + 1];
+    else if (e.key === "ArrowLeft") target = row[i - 1];
+    else if (e.key === "Home") target = row[0];
+    else if (e.key === "End") target = row[row.length - 1];
+    else if (e.key === "ArrowDown") target = neighbour(1);
+    else if (e.key === "ArrowUp") target = neighbour(-1);
+    else return;
+    e.preventDefault();
+    focusSpan(target?.id);
+  };
+  const setView = (v) => {
+    if (viewProp === void 0) setViewState(v);
+    onViewChange?.(v);
+  };
+  const L = {
+    view: labels?.view ?? "View",
+    timeline: labels?.timeline ?? "Timeline",
+    table: labels?.table ?? "Table",
+    track: labels?.track ?? "Track",
+    span: labels?.span ?? "Span",
+    start: labels?.start ?? "Start",
+    end: labels?.end ?? "End",
+    duration: labels?.duration ?? "Duration",
+    marker: labels?.marker ?? "Marker",
+    running: labels?.running ?? "running",
+    expand: labels?.expand ?? "Press Enter to show details"
+  };
+  const pct = (t) => Math.min(100, Math.max(0, t / axis * 100));
+  const spanEnd = (s) => s.end ?? axis;
+  const rowLabel = (id) => tracks.find((t) => t.id === id)?.label;
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-2", className), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx("div", { className: "flex items-center justify-end", children: /* @__PURE__ */ jsx("div", { role: "group", "aria-label": L.view, className: "inline-flex rounded-lg bg-muted p-0.5 text-xs", children: ["timeline", "table"].map((v) => /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": view === v,
+        onClick: () => setView(v),
+        className: cn(
+          "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          view === v && "bg-background text-foreground shadow-sm"
+        ),
+        children: L[v]
+      },
+      v
+    )) }) }),
+    view === "table" ? /* @__PURE__ */ jsxs(Table, { children: [
+      /* @__PURE__ */ jsx(TableHeader, { children: /* @__PURE__ */ jsxs(TableRow, { children: [
+        /* @__PURE__ */ jsx(TableHead, { children: L.track }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.span }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.start }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.end }),
+        /* @__PURE__ */ jsx(TableHead, { children: L.duration })
+      ] }) }),
+      /* @__PURE__ */ jsxs(TableBody, { children: [
+        tracks.flatMap(
+          (t) => (byTrack.get(t.id) ?? []).map((s) => /* @__PURE__ */ jsxs(TableRow, { children: [
+            /* @__PURE__ */ jsx(TableCell, { children: t.label }),
+            /* @__PURE__ */ jsx(TableCell, { children: s.label }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: formatTime(s.start) }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: s.end == null ? L.running : formatTime(s.end) }),
+            /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: s.end == null ? "\u2014" : formatTime(s.end - s.start) })
+          ] }, s.id))
+        ),
+        markers.filter((m) => finite(m.at)).map((m) => /* @__PURE__ */ jsxs(TableRow, { children: [
+          /* @__PURE__ */ jsx(TableCell, { children: m.track ? rowLabel(m.track) : "\u2014" }),
+          /* @__PURE__ */ jsxs(TableCell, { children: [
+            L.marker,
+            ": ",
+            m.label
+          ] }),
+          /* @__PURE__ */ jsx(TableCell, { className: "tabular-nums", children: formatTime(m.at) }),
+          /* @__PURE__ */ jsx(TableCell, { children: "\u2014" }),
+          /* @__PURE__ */ jsx(TableCell, { children: "\u2014" })
+        ] }, `m-${m.id}`))
+      ] })
+    ] }) : /* @__PURE__ */ jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs("div", { className: "min-w-[32rem]", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex items-end gap-3 pb-1", children: [
+        /* @__PURE__ */ jsx("div", { className: "w-24 shrink-0" }),
+        /* @__PURE__ */ jsx("div", { className: "yunui-fine-print relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground", "aria-hidden": true, children: Array.from({ length: TICKS + 1 }, (_, i) => /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn(
+              "absolute top-0",
+              i === 0 ? "" : i === TICKS ? "-translate-x-full" : "-translate-x-1/2"
+            ),
+            style: { left: `${i / TICKS * 100}%` },
+            children: formatTime(axis * i / TICKS)
+          },
+          i
+        )) })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "flex flex-col", children: tracks.map((t) => {
+        const row = byTrack.get(t.id) ?? [];
+        const open = row.filter((s) => s.detail != null && expanded.includes(s.id));
+        return /* @__PURE__ */ jsxs("div", { className: "border-t border-border/60 py-1.5", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ jsx("div", { className: "w-24 shrink-0 truncate text-xs font-medium text-muted-foreground", children: t.label }),
+            /* @__PURE__ */ jsxs("div", { className: "relative h-7 flex-1 rounded-md bg-muted/40", children: [
+              markers.filter((m) => finite(m.at) && (!m.track || m.track === t.id)).map((m) => /* @__PURE__ */ jsx(
+                "span",
+                {
+                  "data-trace-marker": m.id,
+                  title: `${m.label} \xB7 ${formatTime(m.at)}`,
+                  className: "pointer-events-auto absolute inset-y-0 z-10 w-px",
+                  style: { left: `${pct(m.at)}%`, backgroundColor: markerColor(m) },
+                  children: /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      "aria-hidden": true,
+                      className: "absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45",
+                      style: { backgroundColor: markerColor(m) }
+                    }
+                  )
+                },
+                m.id
+              )),
+              row.map((s) => {
+                const left = pct(s.start);
+                const width = Math.max(pct(spanEnd(s)) - left, 0.4);
+                const c = spanColor(s);
+                const isOpen = open.includes(s);
+                const expandable = s.detail != null;
+                const name = `${s.label}, ${formatTime(s.start)} \u2013 ${s.end == null ? L.running : formatTime(s.end)}${s.end == null ? "" : ` (${formatTime(s.end - s.start)})`}`;
+                return /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    ref: (el) => {
+                      if (el) refs.current.set(s.id, el);
+                      else refs.current.delete(s.id);
+                    },
+                    type: "button",
+                    "data-trace-span": s.id,
+                    "data-open-ended": s.end == null ? "" : void 0,
+                    tabIndex: tabbable === s.id ? 0 : -1,
+                    "aria-label": name,
+                    "aria-description": expandable ? L.expand : void 0,
+                    "aria-expanded": expandable ? isOpen : void 0,
+                    "aria-controls": expandable && isOpen ? `${uid}-${s.id}` : void 0,
+                    title: name,
+                    onFocus: () => setActive(s.id),
+                    onClick: () => toggle(s),
+                    onKeyDown: (e) => onKeyDown(e, s),
+                    className: cn(
+                      "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      s.end == null && "border-r border-dashed",
+                      expandable ? "cursor-pointer" : "cursor-default"
+                    ),
+                    style: {
+                      left: `${left}%`,
+                      width: `${width}%`,
+                      borderColor: c,
+                      backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 34 : 20}%, transparent)`
+                    },
+                    children: /* @__PURE__ */ jsx("span", { className: "truncate", children: s.label })
+                  },
+                  s.id
+                );
+              })
+            ] })
+          ] }),
+          open.map((s) => /* @__PURE__ */ jsxs(
+            "div",
+            {
+              id: `${uid}-${s.id}`,
+              role: "region",
+              "aria-label": s.label,
+              className: "mt-1.5 ml-27 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground",
+              children: [
+                /* @__PURE__ */ jsxs("div", { className: "mb-1 flex items-center gap-2 font-medium text-foreground", children: [
+                  /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      "aria-hidden": true,
+                      className: "h-2 w-2 shrink-0 rounded-full",
+                      style: { backgroundColor: spanColor(s) }
+                    }
+                  ),
+                  s.label,
+                  /* @__PURE__ */ jsxs("span", { className: "font-normal tabular-nums text-muted-foreground", children: [
+                    formatTime(s.start),
+                    " \u2013",
+                    " ",
+                    s.end == null ? L.running : formatTime(s.end)
+                  ] })
+                ] }),
+                s.detail
+              ]
+            },
+            s.id
+          ))
+        ] }, t.id);
+      }) })
+    ] }) }),
+    view === "timeline" && markers.some((m) => finite(m.at)) && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-x-4 gap-y-1", children: markers.filter((m) => finite(m.at)).map((m) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+      /* @__PURE__ */ jsx(
+        "span",
+        {
+          "aria-hidden": true,
+          className: "h-1.5 w-1.5 shrink-0 rotate-45",
+          style: { backgroundColor: markerColor(m) }
+        }
+      ),
+      /* @__PURE__ */ jsx("span", { children: m.label }),
+      /* @__PURE__ */ jsx("span", { className: "font-medium tabular-nums text-foreground/80", children: formatTime(m.at) })
+    ] }, m.id)) })
+  ] });
+}
+var probability = (logprob) => Number.isFinite(logprob) ? Math.min(1, Math.max(0, Math.exp(logprob))) : 0;
+function confidenceBand(logprob) {
+  const p = probability(logprob);
+  return p >= 0.9 ? "high" : p >= 0.5 ? "medium" : p >= 0.2 ? "low" : "veryLow";
+}
+function summarizeConfidence(tokens, lowestCount = 3) {
+  if (tokens.length === 0) return { count: 0, meanProbability: null, below50: 0, lowest: [] };
+  let sum = 0;
+  let below = 0;
+  for (const t of tokens) {
+    const p = probability(t.logprob);
+    sum += p;
+    if (p < 0.5) below += 1;
+  }
+  const lowest = tokens.map((t, i) => [i, t.logprob]).sort((a, b) => a[1] - b[1]).slice(0, lowestCount).map(([i]) => i);
+  return { count: tokens.length, meanProbability: sum / tokens.length, below50: below, lowest };
+}
+var BAND_STYLE = {
+  high: void 0,
+  medium: "underline decoration-(--border-strong) decoration-dotted underline-offset-4",
+  low: "bg-[color-mix(in_srgb,var(--warning)_20%,transparent)]",
+  veryLow: "bg-[color-mix(in_srgb,var(--error)_26%,transparent)]"
+};
+function TokenConfidence({ tokens, labels, maxTokens = 4e3, className }) {
+  const shown = tokens.slice(0, maxTokens);
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "token-confidence", className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 text-base font-semibold", children: labels.title }),
+      /* @__PURE__ */ jsx("p", { className: "m-0 text-xs tabular-nums text-muted-foreground", children: labels.summary })
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "m-0 whitespace-pre-wrap break-words text-[13px] leading-7", "data-testid": "token-confidence-text", children: shown.map((t, i) => {
+      const band = confidenceBand(t.logprob);
+      const p = probability(t.logprob);
+      return /* @__PURE__ */ jsx(
+        "span",
+        {
+          "data-band": band,
+          title: labels.describe(t, p),
+          className: cn("rounded-sm", BAND_STYLE[band]),
+          children: t.token
+        },
+        i
+      );
+    }) }),
+    /* @__PURE__ */ jsx("ul", { className: "m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground", children: ["high", "medium", "low", "veryLow"].map((band) => /* @__PURE__ */ jsxs("li", { className: "inline-flex items-center gap-1.5", children: [
+      /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: cn("inline-block size-3 rounded-sm border border-border", BAND_STYLE[band]) }),
+      labels.legend[band]
+    ] }, band)) }),
+    labels.note != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: labels.note })
+  ] });
+}
+function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }) {
+  const hasBoxes = !!boxes && boxes.length > 0;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "media-inspector", className: cn("grid gap-3 sm:grid-cols-2", className), children: [
+    /* @__PURE__ */ jsxs("section", { className: "min-w-0 rounded-2xl bg-(--bg-elevated) p-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 mb-2 text-xs font-medium text-muted-foreground", children: labels.preview }),
+      /* @__PURE__ */ jsxs("div", { className: "relative mx-auto w-fit max-w-full overflow-hidden rounded-lg", children: [
+        /* @__PURE__ */ jsx("img", { src, alt, className: "block max-h-80 max-w-full object-contain" }),
+        hasBoxes && boxes.map((b) => /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            "aria-label": b.label ?? b.id,
+            "data-active": activeId === b.id ? "" : void 0,
+            onMouseEnter: () => onActiveChange?.(b.id),
+            onMouseLeave: () => onActiveChange?.(null),
+            onFocus: () => onActiveChange?.(b.id),
+            onBlur: () => onActiveChange?.(null),
+            className: cn(
+              "absolute rounded-sm border border-(--border-strong) bg-transparent p-0 outline-none transition-colors duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-(--color-accent)",
+              activeId === b.id && "bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
+            ),
+            style: { left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }
+          },
+          b.id
+        ))
+      ] }),
+      caption != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs tabular-nums text-muted-foreground", children: caption })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "min-w-0 rounded-2xl bg-(--bg-elevated) p-3", children: [
+      /* @__PURE__ */ jsx("h3", { className: "m-0 mb-2 text-xs font-medium text-muted-foreground", children: labels.result }),
+      /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto text-[13px] leading-6", children: result }),
+      !hasBoxes && labels.noBoxes != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: labels.noBoxes })
+    ] })
+  ] });
+}
+var DOT = {
+  idle: "var(--text-muted)",
+  connecting: "var(--warning)",
+  open: "var(--success)",
+  closed: "var(--text-muted)",
+  error: "var(--error)"
+};
+function StreamHealth({ title, state, stateLabel, rows, note, action, className }) {
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "stream-health", "data-state": state, className: cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "mb-2 flex items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsx("h3", { className: "m-0 text-base font-semibold", children: title }),
+        /* @__PURE__ */ jsxs("p", { className: "m-0 flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: DOT[state] } }),
+          stateLabel
+        ] })
+      ] }),
+      action != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
+    ] }),
+    /* @__PURE__ */ jsx("dl", { className: "m-0 grid gap-y-1", children: rows.map((r, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-baseline justify-between gap-3 text-[13px]", children: [
+      /* @__PURE__ */ jsxs("dt", { className: "text-muted-foreground", children: [
+        r.label,
+        r.source != null && /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-xs opacity-70", children: r.source })
+      ] }),
+      /* @__PURE__ */ jsxs("dd", { className: "m-0 tabular-nums", title: r.value == null ? r.unknownTitle : void 0, children: [
+        r.value == null ? "\u2014" : r.value,
+        r.value != null && r.unit != null && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground", children: r.unit })
+      ] })
+    ] }, i)) }),
+    note != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: note })
+  ] });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, HeroAccent, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, TableState, ViewOptions };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map

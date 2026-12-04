@@ -483,7 +483,7 @@ var PickerRow = memo(function PickerRow2({
               option.icon,
               /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
                 /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
-                  /* @__PURE__ */ jsx("span", { className: "font-medium truncate", children: option.label }),
+                  /* @__PURE__ */ jsx("span", { className: "min-w-0 font-medium break-words", children: option.label }),
                   option.badges
                 ] }),
                 option.detail

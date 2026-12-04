@@ -7102,7 +7102,7 @@
           "route": "/docs/components/segmented-select"
         }
       },
-      "signature": "<T = string>({ options, value, onChange, className, disabled, wrap, fill, variant, }: SegmentedSelectProps<T>): JSX.Element",
+      "signature": "<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): JSX.Element",
       "props": "SegmentedSelectProps<T>",
       "propsFields": [
         {
@@ -7146,14 +7146,6 @@
           "type": "T",
           "description": "Currently selected value (controlled).",
           "source": "src/primitives/segmented-select.tsx"
-        },
-        {
-          "name": "variant",
-          "required": false,
-          "type": "\"pills\" | \"tray\" | undefined",
-          "description": "`\"tray\"` draws the options as ONE recessed track with a raised selected segment, instead of a\nrow of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not\napply: the tray is a single row, and `fill` only stretches it to its container. Reads the\n`--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them.",
-          "source": "src/primitives/segmented-select.tsx",
-          "default": "\"pills\""
         },
         {
           "name": "wrap",
