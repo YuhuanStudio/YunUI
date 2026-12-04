@@ -151,7 +151,7 @@ import {
     { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "渲染 <tbody>；各行之间以细微的边框分隔。" },
     { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "渲染 <tfoot>；一条柔和的汇总行带状区域。" },
     { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "渲染 <tr>，带分隔线和悬停高亮。" },
-    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "列标题单元格 <th>：左对齐、大写、柔和、小号。" },
+    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "列标题单元格 <th>：左对齐、柔和、小号。默认大写并加字距；`uppercase={false}` 为正常大小写与字距，如 ModelCompare。" },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "标准数据单元格 <td>。" },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "渲染在表格下方的标题；柔和的辅助文本。" },
   ]}

@@ -151,7 +151,7 @@ The sub-components forward the props of their underlying table elements (`<thead
     { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tbody>; rows are divided by subtle borders." },
     { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tfoot>; a muted summary-row band." },
     { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a divider and hover highlight." },
-    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, uppercase, muted, small." },
+    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, muted, small. Uppercase and tracked by default; `uppercase={false}` gives normal case and tracking, as in ModelCompare." },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "Standard data cell <td>." },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "Caption rendered below the table; muted helper text." },
   ]}
