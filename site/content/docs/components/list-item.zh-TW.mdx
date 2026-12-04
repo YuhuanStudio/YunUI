@@ -1,0 +1,51 @@
+import { ListItem } from "yunui";
+
+用於搜尋結果、選擇列表等結果列表的全寬、靠左對齊可選列，採用 `.dropdown-item` 樣式。把每一列放進 `divide-y` 列表的 `<li>` 中。使用 `asChild` 可把連結樣式化為一列。
+
+## 匯入
+
+```tsx
+import { ListItem } from "@yuhuanowo/yunui";
+```
+
+## 列表中使用
+
+<ComponentPreview
+  title="結果列表"
+  code={`<ul className="divide-y rounded-xl border">
+  <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
+  <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
+  <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
+</ul>`}
+>
+  <ul className="divide-y rounded-xl border">
+    <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
+    <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
+    <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
+  </ul>
+</ComponentPreview>
+
+## asChild
+
+<ComponentPreview
+  title="作為連結"
+  code={`<ul className="divide-y rounded-xl border">
+  <li>
+    <ListItem asChild>
+      <a href="/docs/button">Button</a>
+    </ListItem>
+  </li>
+</ul>`}
+>
+  <ul className="divide-y rounded-xl border">
+    <li>
+      <ListItem asChild>
+        <a href="/docs/button">Button</a>
+      </ListItem>
+    </li>
+  </ul>
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="ListItem" />

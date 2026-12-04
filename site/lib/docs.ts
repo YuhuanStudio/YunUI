@@ -519,6 +519,16 @@ export const docs: DocEntry[] = [
     "nav item sidebar navigation row expanded disclosure folder link tree",
   ),
   comp(
+    "list-item",
+    { en: "List Item", "zh-CN": "列表项", "zh-TW": "列表項" },
+    {
+      en: "Full-width, left-aligned selectable row for result lists, as a button or an asChild link.",
+      "zh-CN": "用于结果列表的全宽、左对齐可选行，可作为按钮或 asChild 链接。",
+      "zh-TW": "用於結果列表的全寬、靠左對齊可選列，可作為按鈕或 asChild 連結。",
+    },
+    "list item row result search hit pick dropdown option select",
+  ),
+  comp(
     "empty-value",
     { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
     {

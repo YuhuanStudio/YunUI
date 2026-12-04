@@ -1,7 +1,7 @@
 "use client";
 import { ImageLightbox } from './chunk-OM7B4O6K.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-GRQKSGAF.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-42FJB24B.js';
 import './chunk-AVXIR7ZQ.js';
 export { Footer, Navbar } from './chunk-YKUQ7GCJ.js';
 import './chunk-ASPPAL7E.js';

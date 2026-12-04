@@ -4805,6 +4805,64 @@
     },
     {
       "entry": ".",
+      "name": "ListItem",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/list-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ListItem } from \"@yuhuanowo/yunui\";",
+      "description": "A full-width, left-aligned selectable row on the `.dropdown-item` style, for result lists\n(search hits, pick lists). Put it inside an `<li>` in a `divide-y` list.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/list-item.mdx",
+          "route": "/docs/components/list-item"
+        }
+      },
+      "signature": "(props: ListItemProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "ListItemProps & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "asChild",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the single child element with the row styling instead of a <button> (e.g. a routing link).",
+          "source": "src/primitives/list-item.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "ListItemProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/list-item.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { ListItemProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "asChild",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the single child element with the row styling instead of a <button> (e.g. a routing link).",
+          "source": "src/primitives/list-item.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "Marquee",
       "kind": "component",
       "typeOnly": false,
