@@ -12,6 +12,7 @@ export * from "./primitives/index";
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, type SegmentedOption } from "./primitives/segmented-select";
 export { NavTabs, type NavTab } from "./primitives/nav-tabs";
+export { NavItem, type NavItemProps } from "./primitives/nav-item";
 export { EmptyValue, type EmptyValueProps } from "./primitives/empty-value";
 export { ShinyButton } from "./primitives/shiny-button";
 export { TextShimmer, type TextShimmerProps } from "./primitives/text-shimmer";

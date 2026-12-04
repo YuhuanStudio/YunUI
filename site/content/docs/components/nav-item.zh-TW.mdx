@@ -1,0 +1,36 @@
+import { NavItem } from "yunui";
+
+基於 `.nav-item` 類別的側邊欄導覽列。它渲染為按鈕（頁內操作，或帶 `expanded` 的折疊切換）或連結（設定 `href` 時），與側邊欄的懸停、焦點和作用中指示器一致。`NavTabs` 是其水平版本。
+
+## 匯入
+
+```tsx
+import { NavItem } from "@yuhuanowo/yunui";
+```
+
+## 折疊
+
+`expanded` 會在資料夾列上設定 `aria-expanded`。`chevron` 插槽位於右側邊緣。
+
+<ComponentPreview title="資料夾切換">
+  <NavItemDemo />
+</ComponentPreview>
+
+## 連結模式
+
+傳入 `href` 即渲染為路由連結。`active` 會以 `aria-current="page"` 標記目前頁面。
+
+<ComponentPreview
+  title="連結模式"
+  code={`<NavItem label="Chat" href="/chat" active />
+<NavItem label="Models" href="/models" />`}
+>
+  <div className="w-56 flex flex-col gap-1">
+    <NavItem label="Chat" href="/chat" active />
+    <NavItem label="Models" href="/models" />
+  </div>
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="NavItem" />

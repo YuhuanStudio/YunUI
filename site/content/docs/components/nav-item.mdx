@@ -1,0 +1,36 @@
+import { NavItem } from "yunui";
+
+A sidebar navigation row built on the `.nav-item` class. It renders a button (an in-page action, or a disclosure toggle with `expanded`) or a link (when `href` is set), with the same hover, focus and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
+
+## Import
+
+```tsx
+import { NavItem } from "@yuhuanowo/yunui";
+```
+
+## Disclosure
+
+`expanded` sets `aria-expanded` on a folder row. The `chevron` slot sits at the right edge.
+
+<ComponentPreview title="Folder toggle">
+  <NavItemDemo />
+</ComponentPreview>
+
+## Link mode
+
+Pass `href` to render a route link. `active` marks the current page with `aria-current="page"`.
+
+<ComponentPreview
+  title="Link mode"
+  code={`<NavItem label="Chat" href="/chat" active />
+<NavItem label="Models" href="/models" />`}
+>
+  <div className="w-56 flex flex-col gap-1">
+    <NavItem label="Chat" href="/chat" active />
+    <NavItem label="Models" href="/models" />
+  </div>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="NavItem" />
