@@ -156,7 +156,7 @@ test.describe("Agent Chat host-controlled interactions", () => {
 
     await demo.getByRole("button", { name: "Select a model" }).click();
     await saveDemoScreenshot(page, '[data-testid="chat-demo-root"]', testInfo, `model-menu-${testInfo.project.name}.png`);
-    await demo.getByRole("option", { name: "Fast model" }).click();
+    await page.getByRole("option", { name: "Fast model" }).click();
     await expect(demo.getByTestId("chat-demo-host-event")).toContainText("Host selected model id: host-fast.");
     await expect(demo.locator("[data-model-trigger]")).toContainText("Fast model");
   });
