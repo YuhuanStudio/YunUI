@@ -76,15 +76,22 @@ for (const theme of ["light", "dark"] as const) {
       const rect = element.getBoundingClientRect();
       return { bounds, menu: { left: rect.left, right: rect.right, width: rect.width } };
     });
+    // The model menu is a portaled floating panel (since a1bf745), so it is no longer
+    // clipped by the 270px host window: it must sit inside the viewport and not be wider
+    // than its own cap. The cap is `w-64` (16rem) on the menu in src/chat/chat-composer.tsx,
+    // so it is read as 16rem from the rendered root font size.
+    const menuCap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 16);
     await expect.poll(async () => {
       const geometry = await readGeometry();
-      return geometry.menu.left >= geometry.bounds.left + 7
-        && geometry.menu.right <= geometry.bounds.right - 7
-        && geometry.menu.width <= 254;
+      return geometry.menu.left >= geometry.bounds.left
+        && geometry.menu.right <= geometry.bounds.right
+        && geometry.menu.width <= menuCap + 1;
     }, { timeout: 3_000 }).toBe(true);
     const geometry = await readGeometry();
-    expect(geometry.menu.left).toBeGreaterThanOrEqual(geometry.bounds.left + 7);
-    expect(geometry.menu.right).toBeLessThanOrEqual(geometry.bounds.right - 7);
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    expect(geometry.menu.left).toBeGreaterThanOrEqual(0);
+    expect(geometry.menu.right).toBeLessThanOrEqual(viewportWidth);
+    expect(geometry.menu.width).toBeLessThanOrEqual(menuCap + 1);
 
     const first = menu.getByRole("option", { name: "Reasoning model" });
     await expect(first).toBeFocused();
