@@ -1,18 +1,18 @@
 "use client";
 import { ImageLightbox } from './chunk-OM7B4O6K.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-SQZL5BZZ.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-TMTXJFNN.js';
 import './chunk-AVXIR7ZQ.js';
 export { Footer, Navbar } from './chunk-YKUQ7GCJ.js';
 import './chunk-ASPPAL7E.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-7SDH2HAF.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-I2DAKAD5.js';
 import { useEscapeKey, useBodyScrollLock, useFocusTrap } from './chunk-Z6WXDNBJ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
-import React, { createContext, useState, useRef, useId, useMemo, useEffect, useCallback, useLayoutEffect, useContext } from 'react';
+import React, { createContext, useState, useRef, useId, useMemo, useEffect, useCallback, isValidElement, cloneElement, useLayoutEffect, useContext } from 'react';
 import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -2971,33 +2971,47 @@ var toneColor = {
   danger: "var(--error)",
   info: "var(--info)"
 };
-function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }) {
+function StatusPill({
+  label,
+  value,
+  valueMinCh,
+  tone = "neutral",
+  dot = true,
+  icon,
+  help,
+  flat = false,
+  asChild = false,
+  className,
+  children,
+  ...rest
+}) {
   const color = toneColor[tone];
-  const pill = /* @__PURE__ */ jsxs(
-    "li",
-    {
-      "data-tone": tone,
-      "data-flat": flat ? "" : void 0,
-      className: cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-        flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
-        className
-      ),
-      children: [
-        icon != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "inline-flex shrink-0 items-center [&>svg]:size-[11px]", style: { color }, children: icon }) : dot ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: color } }) : null,
-        /* @__PURE__ */ jsx("span", { style: { color: tone === "neutral" ? "var(--text-secondary)" : color }, children: label }),
-        value != null && /* @__PURE__ */ jsx(
-          "span",
-          {
-            className: cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
-            style: { color: tone === "neutral" ? flat ? "var(--text-secondary)" : "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
-            children: value
-          }
-        ),
-        help != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: help })
-      ]
-    }
+  const rootClass = cn(
+    "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+    flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
+    className
   );
+  const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+    icon != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "inline-flex shrink-0 items-center [&>svg]:size-[11px]", style: { color }, children: icon }) : dot ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "size-1.5 shrink-0 rounded-full", style: { backgroundColor: color } }) : null,
+    /* @__PURE__ */ jsx("span", { style: { color: tone === "neutral" ? "var(--text-secondary)" : color }, children: label }),
+    value != null && /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left"),
+        style: { color: tone === "neutral" ? flat ? "var(--text-secondary)" : "var(--text-primary)" : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : void 0 },
+        children: value
+      }
+    ),
+    help != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: help })
+  ] });
+  const child = asChild && isValidElement(children) ? children : null;
+  const pill = child ? cloneElement(child, {
+    ...rest,
+    "data-tone": tone,
+    "data-flat": flat ? "" : void 0,
+    className: cn(rootClass, child.props.className),
+    children: content
+  }) : /* @__PURE__ */ jsx("li", { ...rest, "data-tone": tone, "data-flat": flat ? "" : void 0, className: rootClass, children: content });
   if (help == null) return pill;
   return /* @__PURE__ */ jsxs(Tooltip, { children: [
     /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: pill }),

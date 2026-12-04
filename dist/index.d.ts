@@ -509,8 +509,8 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
      * @defaultValue "default"
      */
     variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
-    /** Size: `sm`, `md` (default), `lg`, or `icon` (square 40×40). */
-    size?: "sm" | "md" | "lg" | "icon";
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40). */
+    size?: "xs" | "sm" | "md" | "lg" | "icon";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
     /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
@@ -1083,6 +1083,11 @@ interface NavItemProps {
     expanded?: boolean;
     /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. */
     chevron?: ReactNode;
+    /**
+     * Nesting level of a row in a tree (0 = top level, the default). Each level adds one
+     * `--nav-indent` step of left padding through the `.nav-item` token.
+     */
+    depth?: number;
     className?: string;
 }
 /**
@@ -1090,7 +1095,7 @@ interface NavItemProps {
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
  * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
  */
-declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, className }: NavItemProps): React$1.JSX.Element;
+declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, depth, className }: NavItemProps): React$1.JSX.Element;
 
 interface ListItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Render the single child element with the row styling instead of a <button> (e.g. a routing link). */

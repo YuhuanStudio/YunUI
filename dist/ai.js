@@ -1,7 +1,7 @@
 "use client";
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-YKUQ7GCJ.js';
 import { TextShimmer } from './chunk-ASPPAL7E.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-7SDH2HAF.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-I2DAKAD5.js';
 export { LanguageSwitcher } from './chunk-VYVFMNM7.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { useDismissOnOutside, FloatingPanel } from './chunk-Z6WXDNBJ.js';
