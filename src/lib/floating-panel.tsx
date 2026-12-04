@@ -286,9 +286,9 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
     };
     return createPortal(
         <div ref={setRef} data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
-            <span tabIndex={0} aria-hidden="true" data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusBefore} />
+            <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusBefore} />
             {children}
-            <span tabIndex={0} aria-hidden="true" data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusAfter} />
+            <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusAfter} />
         </div>,
         document.body,
     );

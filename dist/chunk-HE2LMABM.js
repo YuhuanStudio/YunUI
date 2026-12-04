@@ -353,14 +353,14 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
   };
   return createPortal(
     /* @__PURE__ */ jsxs("div", { ref: setRef, "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children: [
-      /* @__PURE__ */ jsx("span", { tabIndex: 0, "aria-hidden": "true", "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusBefore }),
+      /* @__PURE__ */ jsx("span", { tabIndex: 0, "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusBefore }),
       children,
-      /* @__PURE__ */ jsx("span", { tabIndex: 0, "aria-hidden": "true", "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusAfter })
+      /* @__PURE__ */ jsx("span", { tabIndex: 0, "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusAfter })
     ] }),
     document.body
   );
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-Z6WXDNBJ.js.map
-//# sourceMappingURL=chunk-Z6WXDNBJ.js.map
+//# sourceMappingURL=chunk-HE2LMABM.js.map
+//# sourceMappingURL=chunk-HE2LMABM.js.map

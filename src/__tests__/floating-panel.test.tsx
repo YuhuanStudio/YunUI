@@ -236,6 +236,8 @@ describe("floating dropdown panels", () => {
     const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
     const sentinels = panel.querySelectorAll<HTMLElement>("[data-yunui-focus-sentinel]");
     expect(sentinels).toHaveLength(2);
+    // Focusable content must not sit under aria-hidden (axe aria-hidden-focus).
+    sentinels.forEach(sentinel => expect(sentinel).not.toHaveAttribute("aria-hidden"));
     act(() => sentinels[1].focus());
     expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
     act(() => sentinels[0].focus());
