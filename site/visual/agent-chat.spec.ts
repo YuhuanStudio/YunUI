@@ -48,6 +48,51 @@ async function collectAxeViolations(page: Page, selector: string, label: string)
   return violations.map((violation) => ({ label, ...violation }));
 }
 
+// axe's colour-contrast rule reads background-color only. The .btn:active tint is a
+// background-image gradient, which axe reports as incomplete rather than as a failure,
+// so the composited fill of a ghost button is checked here. Self-contained: Playwright
+// serialises it into the page.
+function ghostFillContrast(el: Element) {
+  const parse = (value: string) => {
+    const match = value.match(/rgba?\(([^)]+)\)/);
+    if (!match) return null;
+    const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+  };
+  type Rgba = { r: number; g: number; b: number; a: number };
+  const over = (top: Rgba, bottom: { r: number; g: number; b: number }) => ({
+    r: top.r * top.a + bottom.r * (1 - top.a),
+    g: top.g * top.a + bottom.g * (1 - top.a),
+    b: top.b * top.a + bottom.b * (1 - top.a),
+  });
+  const luminance = (c: { r: number; g: number; b: number }) => {
+    const [r, g, b] = [c.r, c.g, c.b].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  let surface = { r: 255, g: 255, b: 255 };
+  for (let node: Element | null = el.parentElement; node; node = node.parentElement) {
+    const bg = parse(getComputedStyle(node).backgroundColor);
+    if (bg && bg.a === 1) {
+      surface = bg;
+      break;
+    }
+  }
+  const style = getComputedStyle(el);
+  const layered = over(parse(style.backgroundColor) ?? { r: 0, g: 0, b: 0, a: 0 }, surface);
+  const gradient = parse(style.backgroundImage);
+  const fill = gradient ? over(gradient, layered) : layered;
+  const text = parse(style.color);
+  if (!text) throw new Error(`unparsed text colour ${style.color}`);
+  const lText = luminance(text);
+  const lFill = luminance(fill);
+  const ratio = (Math.max(lText, lFill) + 0.05) / (Math.min(lText, lFill) + 0.05);
+  const show = (c: { r: number; g: number; b: number }) => `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+  return { text: style.color, fill: show(fill), ratio: Math.round(ratio * 100) / 100 };
+}
+
 async function axeWithin(page: Page, selector: string, label: string) {
   expect(await collectAxeViolations(page, selector, label), `${label} scoped axe violations`).toEqual([]);
 }
@@ -337,4 +382,78 @@ test.describe("Agent Chat host-controlled interactions", () => {
     allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', "open model menu"));
     expect(allViolations, "all scoped ChatDemo axe states").toEqual([]);
   });
+
+  // Every ghost button in every runtime state, scanned while the pointer is on it,
+  // while it is pressed, and while it has keyboard focus. The pointer is not moved
+  // away until the three scans of that button are done.
+  for (const theme of themes) {
+    test(`ChatDemo ghost buttons are AA-clean under pointer hover, press and keyboard focus · ${theme}`, async ({ page }) => {
+      await openRoute(page, "/docs/chat", theme, 1440, 1000);
+      const demo = page.getByTestId("chat-demo-root");
+      const allViolations: Awaited<ReturnType<typeof collectAxeViolations>> = [];
+      const fillFailures: Array<{ label: string; text: string; fill: string; ratio: number }> = [];
+      for (const state of agentStates) {
+        await setAgentState(page, state);
+        const ghosts = demo.locator(".btn-ghost:visible:not(:disabled)");
+        const count = await ghosts.count();
+        expect(count, `ghost buttons in ${state}`).toBeGreaterThan(0);
+        for (let index = 0; index < count; index += 1) {
+          const ghost = ghosts.nth(index);
+          const label = `ChatDemo ${state} ghost ${index} · ${theme}`;
+          await ghost.hover();
+          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} hover`));
+          const hovered = await ghost.evaluate(ghostFillContrast);
+          if (hovered.ratio < 4.5) fillFailures.push({ label: `${label} hover`, ...hovered });
+          await page.mouse.down();
+          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} pressed`));
+          const pressed = await ghost.evaluate(ghostFillContrast);
+          if (pressed.ratio < 4.5) fillFailures.push({ label: `${label} pressed`, ...pressed });
+          await page.mouse.move(0, 0);
+          await page.mouse.up();
+          await ghost.focus();
+          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} focus`));
+        }
+      }
+      expect(allViolations, `ghost button axe states · ${theme}`).toEqual([]);
+      expect(fillFailures, `ghost hover and pressed fills under 4.5:1 · ${theme}`).toEqual([]);
+    });
+  }
+
+  // On a device without hover the .btn-ghost:hover rule is not applied, so a press is the
+  // only state that changes a ghost button. Each ghost is pressed in a mobile context
+  // (hover: none) and its fill checked.
+  for (const theme of themes) {
+    test(`ChatDemo ghost buttons keep AA text while pressed on a no-hover device · ${theme}`, async ({ browser }, testInfo) => {
+      // A mobile context is the reliable way to get (hover: none) in both engines.
+      const context = await browser.newContext({ isMobile: true, hasTouch: true });
+      const page = await context.newPage();
+      try {
+        await openRoute(page, "/docs/chat", theme, 1440, 1000);
+        const demo = page.getByTestId("chat-demo-root");
+        const allViolations: Awaited<ReturnType<typeof collectAxeViolations>> = [];
+        const fillFailures: Array<{ label: string; text: string; fill: string; ratio: number }> = [];
+        for (const state of agentStates) {
+          await setAgentState(page, state);
+          const ghosts = demo.locator(".btn-ghost:visible:not(:disabled)");
+          const count = await ghosts.count();
+          for (let index = 0; index < count; index += 1) {
+            const ghost = ghosts.nth(index);
+            const label = `ChatDemo ${state} ghost ${index} · ${theme} no-hover pressed`;
+            expect(await page.evaluate(() => matchMedia("(hover: hover)").matches), "hover media is off").toBe(false);
+            await ghost.hover();
+            await page.mouse.down();
+            allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', label));
+            const pressed = await ghost.evaluate(ghostFillContrast);
+            if (pressed.ratio < 4.5) fillFailures.push({ label, ...pressed });
+            await page.mouse.move(0, 0);
+            await page.mouse.up();
+          }
+        }
+        expect(allViolations, `no-hover pressed axe states · ${theme}`).toEqual([]);
+        expect(fillFailures, `no-hover pressed fills under 4.5:1 · ${theme}`).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 });
