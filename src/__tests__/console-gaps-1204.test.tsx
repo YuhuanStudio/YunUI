@@ -29,12 +29,23 @@ describe("IconButton size and tooltip", () => {
     expect(screen.getByRole("button", { name: "Close" })).toHaveClass("p-2");
   });
 
-  it("size sm is a 32 px box and size xs an 11 px hit area", () => {
+  it("size sm is a 32 px box and size xs an 11 px glyph box", () => {
     const { unmount } = render(<IconButton icon={<svg />} label="Docs" size="sm" />);
     expect(screen.getByRole("button", { name: "Docs" })).toHaveClass("h-8", "w-8");
     unmount();
     render(<IconButton icon={<svg />} label="Dismiss" size="xs" />);
     expect(screen.getByRole("button", { name: "Dismiss" })).toHaveClass("h-[11px]", "w-[11px]");
+  });
+
+  it("size xs carries the hit-area utility (24 px hit target); sm and md do not", () => {
+    const { unmount } = render(<IconButton icon={<svg />} label="Dismiss" size="xs" />);
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveClass("hit-area");
+    unmount();
+    const { unmount: unmountSm } = render(<IconButton icon={<svg />} label="Docs" size="sm" />);
+    expect(screen.getByRole("button", { name: "Docs" })).not.toHaveClass("hit-area");
+    unmountSm();
+    render(<IconButton icon={<svg />} label="Like" size="md" />);
+    expect(screen.getByRole("button", { name: "Like" })).not.toHaveClass("hit-area");
   });
 
   it("tooltip defaults to on: the trigger carries the tooltip state", () => {

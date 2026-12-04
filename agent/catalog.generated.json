@@ -4571,7 +4571,7 @@
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | \"xs\" | undefined",
-          "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px hit area around an 11 px glyph, for inline close buttons.",
+          "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.",
           "source": "src/primitives/index.tsx",
           "default": "\"md\""
         },
