@@ -12,6 +12,9 @@ export * from "./primitives/index";
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, type SegmentedOption } from "./primitives/segmented-select";
 export { NavTabs, type NavTab } from "./primitives/nav-tabs";
+export { NavItem, type NavItemProps } from "./primitives/nav-item";
+export { ListItem, type ListItemProps } from "./primitives/list-item";
+export { EmptyValue, type EmptyValueProps } from "./primitives/empty-value";
 export { ShinyButton } from "./primitives/shiny-button";
 export { TextShimmer, type TextShimmerProps } from "./primitives/text-shimmer";
 export { Marquee } from "./primitives/marquee";
@@ -35,14 +38,31 @@ export { ThemeToggle } from "./primitives/theme-toggle";
 export { ScrollArea, ScrollBar } from "./primitives/scroll-area";
 export { Switch, type SwitchProps } from "./primitives/switch";
 export { AnimatedNumber, type AnimatedNumberProps } from "./primitives/animated-number";
+export { MotionNumber, type MotionNumberProps } from "./primitives/motion-number";
+export { useViewTransition, runViewTransition, type ViewTransitionKind } from "./lib/view-transition";
+export { useSlidingPill } from "./lib/use-sliding-pill";
+export { MetricHero, type MetricHeroProps, type MetricHeroState } from "./primitives/metric-hero";
+export { StackedProgress, stackedFractions, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone } from "./primitives/stacked-progress";
 export { Sparkline, type SparklineProps, type SparklineTone } from "./primitives/sparkline";
 export { Gauge, type GaugeProps, type GaugeTone } from "./primitives/gauge";
 export {
   SegmentedBar,
   type SegmentedBarProps,
   type BarSegment,
+  type BarMark,
   type SegmentTone,
 } from "./primitives/segmented-bar";
+export {
+  SegmentMeter,
+  meterPosition,
+  segmentBand,
+  type SegmentMeterProps,
+  type SegmentMeterTone,
+  type SegmentMeterCurve,
+  type SegmentBand,
+} from "./primitives/segment-meter";
+export { ScrollFade, SCROLL_FADE_DEPTH, hasMoreBelow, type ScrollFadeProps } from "./primitives/scroll-fade";
+export { balancedBreaks } from "./lib/balanced-breaks";
 export { FileDropzone, type FileDropzoneProps } from "./primitives/file-dropzone";
 export {
   AreaChart,
@@ -67,7 +87,8 @@ export {
   type DonutChartProps,
   type HeatmapProps,
 } from "./primitives/distribution-charts";
-export { Toaster, toast } from "./primitives/toast";
+export { MetricChartGroup, useMetricGroup, type MetricChartGroupProps } from "./primitives/metric-group";
+export { Toaster, toast, type ToastAction, type ToastOptions } from "./primitives/toast";
 
 // Utilities
 export { cn } from "./lib/cn";
@@ -76,6 +97,7 @@ export {
   useDismissOnOutside,
   useBodyScrollLock,
   useModalBehavior,
+  usePresence,
   useFocusTrap,
   useScrollableTabStop,
 } from "./lib/hooks";
@@ -83,6 +105,8 @@ export {
 // apps hit the same viewport-collision problem this solves, and were otherwise
 // left to re-derive it (or ship panels that run off the bottom of a phone).
 export { useAnchoredPosition } from "./lib/use-anchored-position";
+// A dropdown layer that floats: portaled to body, fixed to the anchor, flips and shifts inside the window.
+export { FloatingPanel, useFloatingPosition, type FloatingPanelProps, type FloatingPosition, type FloatingOptions } from "./lib/floating-panel";
 
 // Runtime theming (drives the design-token system via data-* attributes)
 export {

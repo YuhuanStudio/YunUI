@@ -28,7 +28,7 @@ export function FAQ({ items, defaultOpenIndex = 0 }: FAQProps) {
                 <div
                     key={i}
                     className={cn(
-                        "glass-card overflow-hidden transition-all duration-300",
+                        "glass-card overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
                         openIndex === i ? "bg-card/60 ring-1 ring-(--accent-muted)" : "hover:bg-card/50"
                     )}
                 >
@@ -38,18 +38,15 @@ export function FAQ({ items, defaultOpenIndex = 0 }: FAQProps) {
                         className="w-full flex items-center justify-between p-6 text-left gap-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-[inherit]"
                     >
                         <span className="font-semibold text-foreground flex-1 min-w-0">{faq.question}</span>
-                        <span className={cn("text-muted-foreground transition-transform duration-300 shrink-0", openIndex === i ? "rotate-45" : "")}>
+                        <span className={cn("text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) shrink-0", openIndex === i ? "rotate-45" : "")}>
                             <PlusIcon className="w-5 h-5" />
                         </span>
                     </button>
 
-                    <div
-                        className={cn(
-                            "px-6 text-muted-foreground text-sm leading-relaxed overflow-hidden transition-all duration-300",
-                            openIndex === i ? "max-h-60 pb-6 opacity-100" : "max-h-0 opacity-0"
-                        )}
-                    >
-                        {faq.answer}
+                    <div className="motion-collapse" data-open={openIndex === i} inert={openIndex !== i}>
+                        <div>
+                            <div className="px-6 pb-6 text-muted-foreground text-sm leading-relaxed">{faq.answer}</div>
+                        </div>
                     </div>
                 </div>
             ))}

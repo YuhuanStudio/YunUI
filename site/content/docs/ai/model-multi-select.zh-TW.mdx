@@ -1,0 +1,58 @@
+import { ModelMultiSelect } from "yunui/pickers";
+
+一次選擇多個模型的選擇器，面板與 `ModelSelect` 相同（在觸發器下方展開）。它使用與 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 清單，`onChange` 收到完整的下一個清單。觸發器以可移除的標籤（圖示 + 名稱）與全部清除按鈕顯示已選項，多餘的摺疊為「+N」；切換列時面板保持開啟。
+
+## 匯入
+
+```tsx
+import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
+```
+
+## 基本用法
+
+用 state 保存 id 清單。已選的列顯示勾選標記；沒有分組「全選」。頁尾顯示數量與清除按鈕。
+
+<ComponentPreview
+  title="基本用法"
+  code={`import { useState } from "react";
+import { ModelMultiSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/model";
+
+function Example() {
+  const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);
+  const options: ModelSelectOption[] = models.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    searchText: m.id,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
+    detail: <div className="mt-0.5 font-mono text-[11px] text-(--text-secondary)">{m.id}</div>,
+  }));
+  return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
+}`}
+>
+  <ModelMultiSelectDemo />
+</ComponentPreview>
+
+## 數量上限
+
+設定 `max` 限制可選數量。達到上限後，未選列被停用，頁尾顯示 `labels.maxReached`；已選項仍可移除。
+
+<ComponentPreview
+  title="數量上限"
+  code={`<ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />`}
+>
+  <ModelMultiSelectMaxDemo />
+</ComponentPreview>
+
+## 鍵盤
+
+- 上 / 下方向鍵移動高亮（跳過停用列），搜尋框為空時 Home / End 跳到第一 / 最後一列；Enter 切換高亮列，搜尋時無高亮則切換第一個結果。
+- 搜尋框為空時，空白鍵切換高亮列；開始輸入後空白鍵就是一般空格。
+- 搜尋框為空時按 Backspace 移除最後一個標籤。Escape 關閉面板並把焦點還給觸發器；焦點移出面板也會關閉。
+- 所有文案來自 `labels`；`selectedCount`、`removeChip`、`moreCount` 是函式，單複數與語序由你決定。
+
+## 屬性
+
+<PropsTable name="ModelMultiSelect" />

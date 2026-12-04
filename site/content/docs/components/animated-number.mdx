@@ -45,6 +45,10 @@ Set `decimals` for fractional values; trailing zeros are stripped.
   </span>
 </ComponentPreview>
 
+## Polled values
+
+The spring runs on mount. A later change springs only when it arrives at least `settleMs` (default 5000) after the previous one; faster updates, such as a polled metric, jump straight to the new value so digits are never mid-flight. The figures are tabular, so the width stays constant.
+
 ## Props
 
 <PropsTable name="AnimatedNumber" />

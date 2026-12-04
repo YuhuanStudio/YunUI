@@ -40,6 +40,14 @@ import { BarChart, DonutChart, Heatmap, TimeSeriesChart } from "yunui";
 
 <PropsTable name="TimeSeriesChart" />
 
+## 闲置样式
+
+当没有事情发生时（例如引擎没有请求），传入 `idle`：绘图区以 35% 不透明度显示，并在高度的三分之一与三分之二处画两条淡色细线。安静的图表会看起来像留有余量，而不是坏掉或空白。座标轴、图例与键盘行为不变，默认关闭。对应 YunDesign `SpectrumView` 的闲置样式。
+
+<ComponentPreview title="运作中与闲置">
+  <TimeSeriesIdleDemo />
+</ComponentPreview>
+
 ## 分布图表
 
 `BarChart` 用于比较非负类别。每条数据需要稳定的 `id`；`0` 会显示为有效的零高度数值，`null` 使用 `unavailableLabel`。`data` 为空时显示 `emptyLabel`。

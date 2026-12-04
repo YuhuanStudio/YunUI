@@ -69,7 +69,7 @@ export function ChatAttachment({
             aria-valuenow={boundedProgress}
           >
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-150"
+              className="h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)"
               style={{ width: `${boundedProgress}%` }}
             />
           </div>

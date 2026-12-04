@@ -34,6 +34,14 @@ const [value, setValue] = useState("grid");
   <SegmentedSelectDemo />
 </ComponentPreview>
 
+## 换行：`wrap` 与 `fill`
+
+在窄栏中，六个选项若每行放得下五个，会把最后一个孤零零留在第二行，看起来像出错。`wrap` 会把一列分成**均衡的行**（三加三），且绝不比默认换行用更多行。`fill` 进一步让同一行的每个选项平分宽度，两侧切齐，看起来像刻意画的格状控制项；`fill` 隐含 `wrap`。宽度由选项的隐形副本量测，因此拉伸不会回馈到断行。两者皆为选用，默认结构不变。对应 YunDesign 的 `YunWrap(balanced:fills:)`。
+
+<ComponentPreview title="默认、wrap、wrap + fill">
+  <SegmentedSelectWrapDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="SegmentedSelect" />

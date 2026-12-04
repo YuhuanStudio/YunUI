@@ -1,0 +1,61 @@
+import { StatusIsland, StatusIslandHeader, StatusIslandCard, StatusIslandMetric, StatusIslandNavRow } from "yunui/patterns";
+
+**从状态胶囊原位展开的浮动卡片**，参照 YunAudio 菜单栏面板与 iOS 灵动岛的展开布局。它不是抽屉：不遮挡也不压暗页面，高度随内容（上限 70vh，内部滚动），以 150 ms 的透明度与缩放从触发点长出，并遵守减少动态效果。
+
+组件负责定位（桌面锚定在触发点上方靠左，手机为左右各 12 px 的卡片）、Esc 与点击外部关闭、把焦点还给触发点的焦点陷阱，以及手机上下滑关闭（拖动握把或标题行）。打开状态与内容由使用方决定，由分组卡片组成：标题行、带 `StatusIslandMetric` 的 `StatusIslandCard`、`SegmentMeter` 或 `Sparkline`，以及带箭头的 `StatusIslandNavRow`。没有内容可说的卡片就不渲染。
+
+## Import
+
+```tsx
+import {
+  StatusIsland,
+  StatusIslandHeader,
+  StatusIslandCard,
+  StatusIslandMetric,
+  StatusIslandNavRow,
+  StatusIslandNavGroup,
+} from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="StatusIsland"
+  code={`const ref = useRef<HTMLButtonElement>(null);
+const [open, setOpen] = useState(false);
+
+<button ref={ref} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+  Running · Qwen3.8-27B
+</button>
+<StatusIsland open={open} onClose={() => setOpen(false)} anchorRef={ref} label="Engine status">
+  <StatusIslandHeader title="Qwen3.8-27B" tag="VLM" subtitle="0.1.4 · up 3 h" />
+  <StatusIslandCard title="Now" note="Decode">
+    <StatusIslandMetric label="Throughput" value="80.4" unit=" tok/s" />
+  </StatusIslandCard>
+  <StatusIslandNavRow label="Requests" detail="2 running" href="#requests" />
+</StatusIsland>`}
+>
+  <StatusIslandDemo />
+</ComponentPreview>
+
+## Props
+
+### StatusIsland
+
+<PropsTable name="StatusIsland" />
+
+### StatusIslandHeader
+
+<PropsTable name="StatusIslandHeader" />
+
+### StatusIslandCard
+
+<PropsTable name="StatusIslandCard" />
+
+### StatusIslandMetric
+
+<PropsTable name="StatusIslandMetric" />
+
+### StatusIslandNavRow
+
+<PropsTable name="StatusIslandNavRow" />

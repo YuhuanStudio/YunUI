@@ -2357,3 +2357,44 @@
   --color-surface: var(--surface-background);
   --color-surface-border: var(--surface-border);
 }
+
+/* ---------------------------------------------------------------------
+ * MOTION — one family of curves and durations for every component.
+ * UI feedback 80-120 ms, enters 200 ms, large surfaces 280 ms; exits ~30%
+ * faster than enters. Animate only opacity / transform / filter (and
+ * grid-template-rows for disclosure). Reduced motion zeroes offset, blur and
+ * scale, so every enter keeps only its (short) opacity change.
+ * ------------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A critically damped spring sampled as linear(): reaches its end without overshoot, so a
+     panel, a height or a thumb never shows a state that is not true. */
+  --ease-spring: linear(0, 0.078, 0.234, 0.4, 0.547, 0.667, 0.76, 0.83, 0.881, 0.917, 0.943, 0.961, 0.974, 0.982, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 0.999, 0.999, 1, 1, 1);
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --dur-spring: 420ms;
+  --dur-roll: 180ms;
+  --dur-settle: 360ms;
+  --enter-offset: 6px;
+  --enter-blur: 4px;
+  --pop-scale: 0.96;
+  /* Tailwind's bare transition-* utilities (transition-colors, transition-opacity, …) */
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --enter-offset: 0px;
+    --enter-blur: 0px;
+    --pop-scale: 1;
+    --dur-base: 100ms;
+    --dur-slow: 120ms;
+    --dur-spring: 120ms;
+  }
+}

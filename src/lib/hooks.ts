@@ -77,8 +77,49 @@ export function useEscapeKey(
 // Module-level counter for nested modal support
 let scrollLockCount = 0;
 let originalOverflow = "";
+/** What the touch-device lock changed, so the last unlock puts everything back. */
+let touchLock: { scrollY: number; position: string; top: string; width: string; overscroll: string } | null = null;
 
-export function useBodyScrollLock(locked: boolean = true): void {
+const isTouchDevice = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+
+/**
+ * iOS Safari ignores `overflow: hidden` on the body, so a locked page still scrolls under a touch and
+ * rubber-bands or pulls to refresh. On touch devices the body is pinned (`position: fixed` at the current
+ * scroll offset) and the root stops overscroll; the offset is restored on unlock. Desktop keeps the plain
+ * overflow lock (a fixed body would shift the layout by the scrollbar width).
+ */
+function applyLock(pin: boolean) {
+    originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (!pin && !isTouchDevice()) return;
+    touchLock = {
+        scrollY: window.scrollY,
+        position: document.body.style.position,
+        top: document.body.style.top,
+        width: document.body.style.width,
+        overscroll: document.documentElement.style.overscrollBehavior,
+    };
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${touchLock.scrollY}px`;
+    document.body.style.width = "100%";
+    document.documentElement.style.overscrollBehavior = "none";
+}
+
+function releaseLock() {
+    document.body.style.overflow = originalOverflow;
+    originalOverflow = "";
+    if (!touchLock) return;
+    const saved = touchLock;
+    touchLock = null;
+    document.body.style.position = saved.position;
+    document.body.style.top = saved.top;
+    document.body.style.width = saved.width;
+    document.documentElement.style.overscrollBehavior = saved.overscroll;
+    window.scrollTo(0, saved.scrollY);
+}
+
+export function useBodyScrollLock(locked: boolean = true, options: { pin?: boolean } = {}): void {
+    const pin = options.pin ?? false;
     // Use ref to track if this specific instance has contributed to the lock
     const hasLockedRef = useRef(false);
 
@@ -90,10 +131,7 @@ export function useBodyScrollLock(locked: boolean = true): void {
                 hasLockedRef.current = false;
 
                 // Only restore when ALL locks are released
-                if (scrollLockCount === 0) {
-                    document.body.style.overflow = originalOverflow;
-                    originalOverflow = "";
-                }
+                if (scrollLockCount === 0) releaseLock();
             }
             return;
         }
@@ -101,11 +139,8 @@ export function useBodyScrollLock(locked: boolean = true): void {
         // Only increment if this instance hasn't already locked
         if (!hasLockedRef.current) {
             // Store original overflow only on first lock
-            if (scrollLockCount === 0) {
-                originalOverflow = document.body.style.overflow;
-            }
+            if (scrollLockCount === 0) applyLock(pin);
             scrollLockCount++;
-            document.body.style.overflow = "hidden";
             hasLockedRef.current = true;
         }
 
@@ -116,10 +151,7 @@ export function useBodyScrollLock(locked: boolean = true): void {
                 hasLockedRef.current = false;
 
                 // Only restore when ALL locks are released
-                if (scrollLockCount === 0) {
-                    document.body.style.overflow = originalOverflow;
-                    originalOverflow = "";
-                }
+                if (scrollLockCount === 0) releaseLock();
             }
         };
     }, [locked]);
@@ -350,4 +382,34 @@ export function useScrollableTabStop(
     }, [ref, axis]);
 
     return overflowing ? 0 : undefined;
+}
+
+/**
+ * Presence without a motion library: `present` keeps a floating panel mounted while its exit
+ * transition runs, `shown` drives the CSS (opacity / transform) so it enters one frame after mount
+ * and leaves before it unmounts. Under reduced motion it mounts and unmounts at once.
+ */
+export function usePresence(open: boolean, exitMs = 160): { present: boolean; shown: boolean } {
+    const [present, setPresent] = useState(open);
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (open) {
+            setPresent(true);
+            if (reduced) {
+                setShown(true);
+                return;
+            }
+            const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+            return () => cancelAnimationFrame(id);
+        }
+        setShown(false);
+        if (reduced) {
+            setPresent(false);
+            return;
+        }
+        const id = window.setTimeout(() => setPresent(false), exitMs);
+        return () => window.clearTimeout(id);
+    }, [open, exitMs]);
+    return { present, shown: shown && open };
 }

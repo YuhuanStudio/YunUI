@@ -100,16 +100,16 @@ export function Banner({
 
     return (
         <div className={cn("card", t.bg, t.border, className)}>
-            <div className="flex items-center gap-3 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
                 {resolvedIcon != null && <span className={cn("shrink-0", t.icon)} aria-hidden="true">{resolvedIcon}</span>}
-                <div className="flex-1 min-w-0">
+                <div className="min-w-[10rem] flex-1">
                     <span className={cn("text-sm font-medium", t.text)}>{title}</span>
                     {description && (
                         <span className={cn("text-sm ml-2 hidden sm:inline opacity-70", t.text)}>{description}</span>
                     )}
                 </div>
                 {meta != null && <span className="text-[10px] text-muted-foreground shrink-0">{meta}</span>}
-                {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+                {actions && <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:shrink-0">{actions}</div>}
                 {dismissible && (
                     <button
                         type="button"

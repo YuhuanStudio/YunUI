@@ -102,6 +102,43 @@ import {
   <TableSortDemo />
 </ComponentPreview>
 
+## 表頭大小寫
+
+表頭預設大寫並加寬字距。`uppercase={false}` 會得到一般大小寫的表頭，與模型比較表一致。
+
+<ComponentPreview
+  title="一般大小寫表頭"
+  code={`<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead uppercase={false}>Model</TableHead>
+      <TableHead uppercase={false}>Context</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>Qwen3.5-9B</TableCell>
+      <TableCell>128K</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`}
+>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead uppercase={false}>Model</TableHead>
+        <TableHead uppercase={false}>Context</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Qwen3.5-9B</TableCell>
+        <TableCell>128K</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</ComponentPreview>
+
 ## 屬性 — Table
 
 <PropsTable name="Table" />
@@ -114,7 +151,7 @@ import {
     { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "渲染 <tbody>；各列之間以細微的邊框分隔。" },
     { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "渲染 <tfoot>；一條柔和的彙總列帶狀區域。" },
     { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "渲染 <tr>，帶分隔線和懸停強調。" },
-    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "欄標題儲存格 <th>：靠左對齊、大寫、柔和、小號。" },
+    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "欄標題儲存格 <th>：靠左對齊、柔和、小號。預設大寫並加字距；`uppercase={false}` 為正常大小寫與字距，如 ModelCompare。" },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "標準資料儲存格 <td>。" },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "渲染在表格下方的標題；柔和的輔助文字。" },
   ]}

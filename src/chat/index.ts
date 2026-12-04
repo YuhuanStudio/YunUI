@@ -58,3 +58,9 @@ export {
   type ContextCardsLabels,
   type ContextChunk,
 } from "./chat-context-cards";
+
+export {
+  useStreamReveal,
+  nextRevealEnd,
+  type StreamRevealOptions,
+} from "./use-stream-reveal";

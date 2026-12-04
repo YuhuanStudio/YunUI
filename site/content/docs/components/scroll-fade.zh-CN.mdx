@@ -1,0 +1,24 @@
+import { ScrollFade } from "yunui";
+
+**只在下方还有内容时才淡出底部**的卷动区域，对应 YunDesign 的 `YunScrollFade`。深度固定为 22 px，绝不使用高度比例：提示是常数，只有它所提示的内容会变。卷到底后淡出消失，最后一列不会永远被淡化。卷轴不受影响，淡出只是额外提示。不使用组件时，也可用 `.scroll-fade` 类别加上 `data-more="true"`，并以 `--scroll-fade-depth` 设定深度。
+
+## 导入
+
+```tsx
+import { ScrollFade } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview
+  title="ScrollFade"
+  code={`<ScrollFade className="h-40" aria-label="Models" tabIndex={0}>
+  {rows}
+</ScrollFade>`}
+>
+  <ScrollFadeDemo />
+</ComponentPreview>
+
+## 属性
+
+<PropsTable name="ScrollFade" />

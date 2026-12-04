@@ -14,7 +14,6 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
-import { motion } from "framer-motion";
 import {
     Check,
     ChevronDown,
@@ -60,7 +59,7 @@ export { cn };
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
      * @defaultValue "default"
      */
     variant?:
@@ -68,6 +67,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         | "primary"
         | "secondary"
         | "ghost"
+        | /** Text action: no fill, no padding, underline on hover. */ "link"
         | "accent"
         | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand"
         | "outline"
@@ -91,6 +91,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             primary: "btn-primary",
             secondary: "btn-secondary",
             ghost: "btn-ghost",
+            link: "btn-link hit-area",
             accent: "btn-accent",
             brand: "btn-brand",
             outline: "btn-outline",
@@ -181,8 +182,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                     />
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -226,8 +227,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                     {...props}
                 />
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -291,8 +292,8 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
                     </button>
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -381,8 +382,8 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                     </button>
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 text-xs text-error flex items-center gap-1">
-                        <AlertCircle aria-hidden="true" className="w-3 h-3" />
+                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
+                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
                         {error}
                     </p>
                 )}
@@ -550,7 +551,7 @@ export const CardTitle = React.forwardRef<
     HTMLHeadingElement,
     React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />
+    <h3 ref={ref} className={cn("yunui-card-title text-lg font-semibold leading-none tracking-tight", className)} {...props} />
 ));
 CardTitle.displayName = "CardTitle";
 
@@ -666,7 +667,7 @@ export function Separator({
 // =====================================================
 
 interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-    variant?: "info" | "success" | "warning" | "error" | "accent";
+    variant?: "info" | "success" | "warning" | "error" | "accent" | "neutral";
     /** Optional bold title above the body. */
     title?: React.ReactNode;
     /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
@@ -677,12 +678,24 @@ interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">
 export function Alert({ className, variant = "info", title, icon, children, ...props }: AlertProps) {
     // Token-driven semantic tints (.bg-*-soft / .text-* / .border-*-soft helpers
     // in yunui.css) so Alert matches Badge and the status dots across all themes.
+    // Calm tint: a 6% wash of the signal colour on the page surface, body text in the page ink, and the
+    // signal colour only on the icon and the title. (The 10% wash with coloured body text read as a poster.)
     const styles = {
-        info: "bg-info-soft text-info border-info-soft",
-        success: "bg-success-soft text-success border-success-soft",
-        warning: "bg-warning-soft text-warning border-warning-soft",
-        error: "bg-error-soft text-error border-error-soft",
-        accent: "bg-accent-soft text-accent border-accent-soft",
+        info: "bg-[color-mix(in_srgb,var(--info)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--info)_22%,var(--border-default,var(--border)))]",
+        success: "bg-[color-mix(in_srgb,var(--success)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--success)_22%,var(--border-default,var(--border)))]",
+        warning: "bg-[color-mix(in_srgb,var(--warning)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--warning)_22%,var(--border-default,var(--border)))]",
+        error: "bg-[color-mix(in_srgb,var(--error)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--error)_22%,var(--border-default,var(--border)))]",
+        accent: "bg-accent-soft border-accent-soft",
+        // Quiet notice: the surface and text of the page, for states that are information, not a signal.
+        neutral: "bg-muted border-border",
+    };
+    const signal = {
+        info: "text-info",
+        success: "text-success",
+        warning: "text-warning",
+        error: "text-error",
+        accent: "text-accent",
+        neutral: "text-foreground",
     };
     const defaultIcon = {
         info: <Info className="h-4 w-4" />,
@@ -690,6 +703,7 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
         warning: <AlertTriangle className="h-4 w-4" />,
         error: <AlertCircle className="h-4 w-4" />,
         accent: <AlertCircle className="h-4 w-4" />,
+        neutral: <Info className="h-4 w-4 text-muted-foreground" />,
     };
     const resolvedIcon = icon === undefined ? defaultIcon[variant] : icon;
     // Urgent variants assert; info/success are polite status messages.
@@ -697,16 +711,16 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
     return (
         <div
             role={role}
-            className={cn("flex gap-3 rounded-xl border border-border p-3 text-sm", styles[variant], className)}
+            className={cn("flex gap-3 rounded-xl border p-3 text-sm text-foreground", styles[variant], className)}
             {...props}
         >
             {resolvedIcon && (
-                <span aria-hidden="true" className="mt-0.5 shrink-0">
+                <span aria-hidden="true" className={cn("mt-0.5 shrink-0", signal[variant])}>
                     {resolvedIcon}
                 </span>
             )}
             <div className="min-w-0 flex-1">
-                {title && <p className="font-medium">{title}</p>}
+                {title && <p className={cn("font-medium", signal[variant])}>{title}</p>}
                 {children && <div className={cn(title && "mt-0.5", "opacity-90")}>{children}</div>}
             </div>
         </div>
@@ -752,6 +766,48 @@ export function Tag({ className, children, onRemove, removeLabel, ...props }: Ta
 // =====================================================
 // STATUS INDICATOR
 // =====================================================
+
+// =====================================================
+// CHIP
+// =====================================================
+
+interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
+    pressed?: boolean;
+    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
+    asChild?: boolean;
+}
+
+/**
+ * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
+ * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
+ */
+export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
+    ({ className, pressed = false, asChild, children, ...props }, ref) => {
+        const classes = cn(
+            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            pressed ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/80 hover:text-foreground",
+            className
+        );
+
+        // asChild: merge the chip styling and aria-pressed onto the provided child (e.g. a popover trigger).
+        if (asChild && React.isValidElement<{ className?: string }>(children)) {
+            return React.cloneElement(children, {
+                className: cn(classes, children.props.className),
+                "aria-pressed": pressed,
+            } as React.HTMLAttributes<HTMLElement>);
+        }
+
+        return (
+            <button ref={ref} type="button" aria-pressed={pressed} className={classes} {...props}>
+                {children}
+            </button>
+        );
+    }
+);
+Chip.displayName = "Chip";
 
 interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
     status?: "online" | "offline" | "busy" | "away" | "neutral";
@@ -943,7 +999,7 @@ export const DialogOverlay = React.forwardRef<
     <DialogPrimitive.Overlay
         ref={ref}
         className={cn(
-            "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm",
+            "fixed inset-0 z-50 bg-black/40",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             className
@@ -971,11 +1027,7 @@ export const DialogContent = React.forwardRef<
                 // Dialogs may be nested above another modal. Keep the content
                 // surface opaque so labels and controls below never bleed through.
                 "bg-background border border-border rounded-2xl shadow-2xl p-6",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-                "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-                "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                "yunui-dialog-motion",
                 className
             )}
             {...props}
@@ -1051,12 +1103,16 @@ export const SelectGroup = SelectPrimitive.Group;
 /** Button that opens the select dropdown and shows the current value. */
 export const SelectTrigger = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Trigger>,
-    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+        /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+        size?: "md" | "sm";
+    }
+>(({ className, children, size = "md", ...props }, ref) => (
     <SelectPrimitive.Trigger
         ref={ref}
         className={cn(
-            "flex h-10 w-full items-center justify-between rounded-xl border border-border bg-card px-3 text-sm",
+            "flex w-full items-center justify-between rounded-xl border border-border bg-card px-3 text-sm",
+            size === "sm" ? "h-8" : "h-10",
             "placeholder:text-muted-foreground",
             "focus:outline-none focus:ring-2 focus:ring-ring/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
@@ -1083,9 +1139,7 @@ export const SelectContent = React.forwardRef<
             position={position}
             className={cn(
                 "relative z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+                "motion-pop",
                 position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
                 className
             )}
@@ -1219,12 +1273,20 @@ Slider.displayName = SliderPrimitive.Root.displayName;
 // PROGRESS
 // =====================================================
 
-/** Horizontal progress bar; `value` is the percent complete (0–100). */
+/**
+ * Horizontal progress bar; `value` is the percent complete (0–100). Set
+ * `indeterminate` when the amount of work is unknown (waiting on a queue,
+ * loading a model): the bar slides, the root drops `aria-valuenow` and gains
+ * `aria-busy`. Under `prefers-reduced-motion` the slide stops and a static
+ * half-strength bar is shown instead.
+ */
 export const Progress = React.forwardRef<
     React.ComponentRef<typeof ProgressPrimitive.Root>,
     React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> & {
-        /** Percent complete, 0–100. */
+        /** Percent complete, 0–100. Ignored while `indeterminate`. */
         value?: number;
+        /** Unknown duration: animated sliding bar, no percentage announced. */
+        indeterminate?: boolean;
         /**
          * Accessible name, e.g. "Upload progress". Radix gives the root
          * `role="progressbar"`, and a progressbar with no name is announced as
@@ -1232,17 +1294,25 @@ export const Progress = React.forwardRef<
          */
         label?: string;
     }
->(({ className, value, label, ...props }, ref) => (
+>(({ className, value, indeterminate = false, label, ...props }, ref) => (
     <ProgressPrimitive.Root
         ref={ref}
         aria-label={label}
-        className={cn("relative h-2 w-full overflow-hidden rounded-full bg-muted", className)}
+        aria-busy={indeterminate ? true : undefined}
+        value={indeterminate ? null : value}
+        className={cn("yunui-progress relative h-2 w-full overflow-hidden rounded-full bg-muted", className)}
         {...props}
     >
-        <ProgressPrimitive.Indicator
-            className="h-full w-full flex-1 bg-foreground transition-all duration-300 yunui-accent-bg"
-            style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-        />
+        {indeterminate ? (
+            <ProgressPrimitive.Indicator
+                className="yunui-progress-indeterminate h-full w-2/5 rounded-full bg-foreground yunui-accent-bg"
+            />
+        ) : (
+            <ProgressPrimitive.Indicator
+                className="h-full w-full flex-1 bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg"
+                style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+            />
+        )}
     </ProgressPrimitive.Root>
 ));
 Progress.displayName = ProgressPrimitive.Root.displayName;
@@ -1254,23 +1324,82 @@ Progress.displayName = ProgressPrimitive.Root.displayName;
 /** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
 export const Tabs = TabsPrimitive.Root;
 
+type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
+    /**
+     * Draw a raised indicator behind the active trigger that slides to the next one (0.15 s
+     * ease-out, none on first paint, instant under reduced motion). The active trigger then
+     * needs no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.
+     */
+    indicator?: boolean;
+};
+
 /** Horizontal container holding the TabsTriggers. */
-export const TabsList = React.forwardRef<
-    React.ComponentRef<typeof TabsPrimitive.List>,
-    React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-    <TabsPrimitive.List
-        ref={ref}
-        className={cn(
-            // max-w-full: inline-flex sizes to content, so without it a long tab
-            // strip grows past its parent and drags the page sideways on narrow
-            // screens instead of engaging its own overflow-x-auto.
-            "inline-flex h-11 max-w-full items-center justify-center rounded-xl bg-muted p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
-            className
-        )}
-        {...props}
-    />
-));
+export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive.List>, TabsListProps>(
+    ({ className, indicator = false, children, ...props }, forwarded) => {
+        const innerRef = React.useRef<HTMLDivElement | null>(null);
+        const [box, setBox] = React.useState<{ x: number; w: number; h: number; y: number } | null>(null);
+        const [armed, setArmed] = React.useState(false);
+        const setRef = React.useCallback(
+            (node: HTMLDivElement | null) => {
+                innerRef.current = node;
+                if (typeof forwarded === "function") forwarded(node);
+                else if (forwarded) (forwarded as React.MutableRefObject<HTMLDivElement | null>).current = node;
+            },
+            [forwarded]
+        );
+        React.useLayoutEffect(() => {
+            if (!indicator) return;
+            const list = innerRef.current;
+            if (!list) return;
+            const measure = () => {
+                const el = list.querySelector<HTMLElement>('[data-state="active"]');
+                setBox(el ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null);
+            };
+            measure();
+            const mo = new MutationObserver(measure);
+            mo.observe(list, { attributes: true, attributeFilter: ["data-state"], subtree: true, childList: true });
+            const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+            ro?.observe(list);
+            return () => {
+                mo.disconnect();
+                ro?.disconnect();
+            };
+        }, [indicator]);
+        React.useEffect(() => {
+            if (box && !armed) {
+                const id = requestAnimationFrame(() => setArmed(true));
+                return () => cancelAnimationFrame(id);
+            }
+        }, [box, armed]);
+        return (
+            <TabsPrimitive.List
+                ref={setRef}
+                className={cn(
+                    // max-w-full: inline-flex sizes to content, so without it a long tab
+                    // strip grows past its parent and drags the page sideways on narrow
+                    // screens instead of engaging its own overflow-x-auto.
+                    "inline-flex h-11 max-w-full items-center justify-center rounded-xl bg-muted p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
+                    indicator && "relative",
+                    className
+                )}
+                {...props}
+            >
+                {indicator && box && (
+                    <span
+                        aria-hidden
+                        data-yunui="tabs-indicator"
+                        className={cn(
+                            "pointer-events-none absolute left-0 top-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
+                            armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
+                        )}
+                        style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
+                    />
+                )}
+                {children}
+            </TabsPrimitive.List>
+        );
+    }
+);
 TabsList.displayName = TabsPrimitive.List.displayName;
 
 /** Clickable tab that activates its matching TabsContent. */
@@ -1281,7 +1410,7 @@ export const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all",
+            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             "disabled:pointer-events-none disabled:opacity-50",
             "data-[state=active]:bg-card data-[state=active]:shadow-sm",
@@ -1289,7 +1418,7 @@ export const TabsTrigger = React.forwardRef<
             // is intentionally subtle and can fall just below WCAG AA on that
             // tinted surface, so tabs use a stronger foreground blend.
             "data-[state=inactive]:text-foreground/70 data-[state=inactive]:hover:text-foreground",
-            "yunui-tab-trigger",
+            "yunui-tab-trigger relative z-10",
             className
         )}
         {...props}
@@ -1419,7 +1548,7 @@ export const TooltipContent = React.forwardRef<
             collisionPadding={collisionPadding}
             className={cn(
                 "z-50 overflow-hidden rounded-lg bg-foreground px-3 py-1.5 text-xs text-background shadow-lg",
-                "animate-in fade-in-0 zoom-in-95",
+                "motion-pop",
                 className
             )}
             {...props}
@@ -1432,11 +1561,11 @@ TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 // SKELETON
 // =====================================================
 
-/** Pulsing placeholder block for loading states; size it via `className`. */
+/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn("animate-pulse rounded-lg bg-muted", className)}
+            className={cn("skeleton rounded-lg", className)}
             {...props}
         />
     );
@@ -1509,20 +1638,46 @@ export function PageLoader({ title, subtitle, className, ...props }: PageLoaderP
 interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React.ReactNode;
-    /** Heading text. */
+    /** Heading text. In the `inline` size this is the message itself. */
     title: string;
     /** Supporting text below the title. */
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React.ReactNode;
+    /**
+     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
+     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
+     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
+     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     */
+    size?: "default" | "inline";
+    className?: string;
 }
 
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, size = "default", className }: EmptyStateProps) {
+    if (size === "inline") {
+        return (
+            <div
+                data-yunui="empty-state"
+                data-size="inline"
+                className={cn("mx-auto flex max-w-[260px] flex-col items-center gap-3 py-6 text-center", className)}
+            >
+                {icon && (
+                    <div aria-hidden="true" className="text-(--text-muted) [&_svg]:size-[26px] [&_svg]:stroke-[1.25]">
+                        {icon}
+                    </div>
+                )}
+                <p className="m-0 text-[0.8125rem] leading-snug text-(--text-tertiary)">{title}</p>
+                {description && <p className="m-0 -mt-1.5 text-[11px] leading-snug text-(--text-tertiary)">{description}</p>}
+                {action}
+            </div>
+        );
+    }
     return (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
+        <div className={cn("flex flex-col items-center justify-center py-12 text-center", className)}>
             {icon && <div className="text-4xl mb-4">{icon}</div>}
-            <h3 className="text-lg font-medium mb-1">{title}</h3>
+            <h3 className="yunui-card-title text-lg font-medium mb-1">{title}</h3>
             {description && <p className="text-sm text-muted-foreground mb-4 max-w-sm">{description}</p>}
             {action}
         </div>
@@ -1533,8 +1688,6 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
 // MOTION COMPONENTS
 // =====================================================
 
-export const MotionDiv = motion.div;
-export const MotionSpan = motion.span;
 
 export const fadeIn = {
     initial: { opacity: 0, y: 10 },
@@ -1563,29 +1716,46 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
     icon: React.ReactNode;
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
+    /**
+     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
+     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
+     * @defaultValue "md"
+     */
+    size?: "xs" | "sm" | "md";
+    /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
+    tooltip?: boolean;
 }
+
+const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
+    md: "p-2",
+    sm: "h-8 w-8 p-0 inline-flex items-center justify-center",
+    xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center hit-area",
+};
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, ...props }, ref) => {
+    ({ className, icon, label, size = "md", tooltip = true, ...props }, ref) => {
+        const button = (
+            <button
+                ref={ref}
+                type={props.type ?? "button"}
+                aria-label={label}
+                className={cn(
+                    iconButtonSizes[size],
+                    "rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    className
+                )}
+                {...props}
+            >
+                <span aria-hidden="true">{icon}</span>
+            </button>
+        );
+        if (!tooltip) return button;
         return (
             <TooltipProvider delayDuration={300}>
                 <Tooltip>
-                    <TooltipTrigger asChild>
-                        <button
-                            ref={ref}
-                            type={props.type ?? "button"}
-                            aria-label={label}
-                            className={cn(
-                                "p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
-                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                className
-                            )}
-                            {...props}
-                        >
-                            <span aria-hidden="true">{icon}</span>
-                        </button>
-                    </TooltipTrigger>
+                    <TooltipTrigger asChild>{button}</TooltipTrigger>
                     <TooltipContent>{label}</TooltipContent>
                 </Tooltip>
             </TooltipProvider>
@@ -1669,7 +1839,7 @@ export const DropdownMenuSubContent = React.forwardRef<
     <DropdownMenuPrimitive.SubContent
         ref={ref}
         className={cn(
-            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl p-1 text-popover-foreground shadow-lg shadow-black/5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+            "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5 motion-pop",
             className
         )}
         {...props}
@@ -1688,7 +1858,7 @@ export const DropdownMenuContent = React.forwardRef<
             sideOffset={sideOffset}
             className={cn(
                 "z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/5",
-                "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                "motion-pop",
                 className
             )}
             {...props}

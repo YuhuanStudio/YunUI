@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, useId, type ReactNode } from "react";
+import { useState, useRef, useEffect, useId, useMemo, type ReactNode } from "react";
 import { X, ChevronDown } from "lucide-react";
 import { useYunUI } from "../adapters/context";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
 
 export interface ComboboxOption {
@@ -74,7 +74,7 @@ export function Combobox({
     const containerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+    const insideRefs = useMemo(() => [panelRef], []);
     const listboxId = useId();
     const optionId = (i: number) => `${listboxId}-opt-${i}`;
     const selectedOption = options.find(o => o.value === value);
@@ -94,7 +94,7 @@ export function Combobox({
             setInputValue(selectedDisplayValue);
         },
         containerRef,
-        { escape: false },
+        { escape: false, extraRefs: insideRefs },
     );
 
     // Reset the keyboard highlight when the list changes or the panel closes —
@@ -218,7 +218,7 @@ export function Combobox({
                         rounded-xl border border-(--border-default) bg-(--bg-elevated)
                         hover:border-(--border-strong) hover:bg-(--bg-hover)
                         focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary
-                        truncate transition-all duration-200
+                        truncate transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                         text-base md:text-sm
                         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                         ${selectedIconPath ? "pl-10 pr-20" : "px-3 pr-20"}
@@ -253,10 +253,11 @@ export function Combobox({
 
             {/* Dropdown */}
             {isOpen && !disabled && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
-                    style={{ marginLeft: shift, maxHeight }}
-                    className={`absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col animate-in fade-in-0 zoom-in-95 duration-200`}
+                    anchorRef={containerRef}
+                    matchWidth
+                    className={`z-50 p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col motion-pop`}
                 >
                     <div className="flex-1 min-h-0 max-h-60 overflow-y-auto" role="listbox" id={listboxId}>
                         {filteredOptions.length === 0 && !canCreateNew ? (
@@ -310,8 +311,8 @@ export function Combobox({
                                 )}
                             </>
                         )}
-                    </div>
                 </div>
+                </FloatingPanel>
             )}
         </div>
     );

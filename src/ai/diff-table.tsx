@@ -69,7 +69,7 @@ function IncludedMark({ included, tone }: { included: boolean; tone: "error" | "
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150",
+        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-(--dur-fast)",
         included
           ? tone === "error" ? "bg-(--error) text-[var(--bg-base)]" : "bg-(--success) text-[var(--bg-base)]"
           : "bg-muted text-muted-foreground shadow-[0_0_0_1px_var(--border-default)]",
@@ -153,12 +153,12 @@ export function DiffTable({
           }
         } : undefined}
         className={cn(
-          "border-b border-border transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           tint,
           interactive && "cursor-pointer hover:brightness-[0.985]",
         )}
       >
-        <td className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-200", cellTone)}>
+        <td className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone)}>
           {row.primary}
         </td>
         <td className="px-3 @max-[320px]/diff:px-2 py-2.5">
@@ -168,7 +168,7 @@ export function DiffTable({
           </span>
         </td>
         <td
-          className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-200", cellTone, included && removed && "line-through")}
+          className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through")}
           style={included && removed ? { textDecorationColor: "color-mix(in srgb, var(--error) 50%, transparent)" } : undefined}
         >
           <span className="flex items-center justify-between gap-2">

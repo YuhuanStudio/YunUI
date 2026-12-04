@@ -1,0 +1,450 @@
+"use client";
+
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { cn } from "../lib/cn";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../primitives/table";
+import type { SegmentTone } from "../primitives/segmented-bar";
+
+// =====================================================
+// TRACE TIMELINE
+// A time-proportional waterfall: parallel tracks on one shared time axis, with
+// labelled spans (queue / prefill / decode / verify …) and point markers
+// (first token, cache hit, cancel). Unlike AgentTimeline (ordered agent steps,
+// no time scale) the x position and width here ARE the time.
+// Presentation only — the host supplies spans and a time unit (default ms).
+// =====================================================
+
+/** Semantic color role → design-token CSS variable (same map as SegmentedBar). */
+const TONE_VAR: Record<SegmentTone, string> = {
+  accent: "var(--color-accent)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  info: "var(--info)",
+  neutral: "var(--color-muted-foreground)",
+};
+
+export interface TraceTrack {
+  id: string;
+  /** Row heading, e.g. "Request 3" or "GPU". */
+  label: ReactNode;
+}
+
+export interface TraceSpan {
+  id: string;
+  /** `TraceTrack.id` this span is drawn on. */
+  track: string;
+  /** Start on the time axis (same unit as `duration`, ms by default). */
+  start: number;
+  /** End. Omit for a span still in progress: it runs to the axis end. */
+  end?: number;
+  /** Phase name drawn inside the span and used as its accessible name. */
+  label: string;
+  tone?: SegmentTone;
+  /** Explicit CSS color, overriding `tone`. */
+  color?: string;
+  /** Expanded-row content. A span without detail is not expandable. */
+  detail?: ReactNode;
+}
+
+export interface TraceMarker {
+  id: string;
+  /** Position on the time axis. */
+  at: number;
+  label: string;
+  tone?: SegmentTone;
+  color?: string;
+  /** Optional track to attach the marker to; omit for a full-height line. */
+  track?: string;
+}
+
+export interface TraceTimelineLabels {
+  /** Heading of the timeline/table view switch group. */
+  view?: string;
+  timeline?: string;
+  table?: string;
+  /** Table column headings. */
+  track?: string;
+  span?: string;
+  start?: string;
+  end?: string;
+  duration?: string;
+  marker?: string;
+  /** Appended to a span that has no `end` yet. */
+  running?: string;
+  /** Spoken hint for an expandable span. */
+  expand?: string;
+}
+
+export interface TraceTimelineProps {
+  tracks: TraceTrack[];
+  spans: TraceSpan[];
+  markers?: TraceMarker[];
+  /** Axis length. Defaults to the latest span end / marker position. */
+  duration?: number;
+  /** Format a time value for the axis, tooltips and table (default `"12 ms"`). */
+  formatTime?: (t: number) => string;
+  /** Accessible name of the whole timeline, e.g. "Request 8f2c timeline". */
+  label: string;
+  labels?: TraceTimelineLabels;
+  /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
+  expanded?: string[];
+  defaultExpanded?: string[];
+  onExpandedChange?: (ids: string[]) => void;
+  /** `"timeline"` (default) or the accessible `"table"` fallback. */
+  view?: "timeline" | "table";
+  defaultView?: "timeline" | "table";
+  onViewChange?: (view: "timeline" | "table") => void;
+  className?: string;
+}
+
+const defaultFormat = (t: number) => `${Math.round(t * 10) / 10} ms`;
+
+const spanColor = (s: TraceSpan) => s.color ?? TONE_VAR[s.tone ?? "accent"];
+const markerColor = (m: TraceMarker) => m.color ?? (m.tone ? TONE_VAR[m.tone] : "var(--color-foreground)");
+
+const TICKS = 4;
+
+/**
+ * Parallel-track, time-proportional waterfall with expandable spans, point
+ * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
+ * Space to expand) and a real `<table>` fallback view.
+ */
+export function TraceTimeline({
+  tracks,
+  spans,
+  markers = [],
+  duration,
+  formatTime = defaultFormat,
+  label,
+  labels,
+  expanded: expandedProp,
+  defaultExpanded,
+  onExpandedChange,
+  view: viewProp,
+  defaultView = "timeline",
+  onViewChange,
+  className,
+}: TraceTimelineProps) {
+  const uid = useId();
+  const [expandedState, setExpandedState] = useState<string[]>(defaultExpanded ?? []);
+  const expanded = expandedProp ?? expandedState;
+  const [viewState, setViewState] = useState(defaultView);
+  const view = viewProp ?? viewState;
+
+  const finite = (n: number | undefined): n is number => n != null && Number.isFinite(n);
+  const validSpans = useMemo(
+    () => spans.filter((s) => finite(s.start) && (s.end == null || finite(s.end))),
+    [spans],
+  );
+  const axis = useMemo(() => {
+    if (finite(duration) && duration > 0) return duration;
+    let max = 0;
+    for (const s of validSpans) max = Math.max(max, s.end ?? s.start);
+    for (const m of markers) if (finite(m.at)) max = Math.max(max, m.at);
+    return max || 1;
+  }, [duration, validSpans, markers]);
+
+  const byTrack = useMemo(() => {
+    const map = new Map<string, TraceSpan[]>();
+    for (const t of tracks) map.set(t.id, []);
+    for (const s of validSpans) map.get(s.track)?.push(s);
+    for (const list of map.values()) list.sort((a, b) => a.start - b.start);
+    return map;
+  }, [tracks, validSpans]);
+
+  const [active, setActive] = useState<string | null>(null);
+  const refs = useRef(new Map<string, HTMLButtonElement>());
+  const firstId = useMemo(() => {
+    for (const t of tracks) {
+      const first = byTrack.get(t.id)?.[0];
+      if (first) return first.id;
+    }
+    return null;
+  }, [tracks, byTrack]);
+  const tabbable = active && validSpans.some((s) => s.id === active) ? active : firstId;
+
+  const setExpanded = useCallback(
+    (next: string[]) => {
+      if (expandedProp === undefined) setExpandedState(next);
+      onExpandedChange?.(next);
+    },
+    [expandedProp, onExpandedChange],
+  );
+
+  const toggle = (span: TraceSpan) => {
+    if (span.detail == null) return;
+    setExpanded(expanded.includes(span.id) ? expanded.filter((id) => id !== span.id) : [...expanded, span.id]);
+  };
+
+  const focusSpan = (id: string | undefined) => {
+    if (!id) return;
+    setActive(id);
+    refs.current.get(id)?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, span: TraceSpan) => {
+    const row = byTrack.get(span.track) ?? [];
+    const i = row.findIndex((s) => s.id === span.id);
+    const trackIdx = tracks.findIndex((t) => t.id === span.track);
+    const neighbour = (dir: 1 | -1) => {
+      for (let k = trackIdx + dir; k >= 0 && k < tracks.length; k += dir) {
+        const list = byTrack.get(tracks[k].id) ?? [];
+        if (!list.length) continue;
+        // Nearest in time to the current span's start.
+        return list.reduce((best, s) =>
+          Math.abs(s.start - span.start) < Math.abs(best.start - span.start) ? s : best,
+        );
+      }
+      return undefined;
+    };
+    let target: TraceSpan | undefined;
+    if (e.key === "ArrowRight") target = row[i + 1];
+    else if (e.key === "ArrowLeft") target = row[i - 1];
+    else if (e.key === "Home") target = row[0];
+    else if (e.key === "End") target = row[row.length - 1];
+    else if (e.key === "ArrowDown") target = neighbour(1);
+    else if (e.key === "ArrowUp") target = neighbour(-1);
+    else return;
+    e.preventDefault();
+    focusSpan(target?.id);
+  };
+
+  const setView = (v: "timeline" | "table") => {
+    if (viewProp === undefined) setViewState(v);
+    onViewChange?.(v);
+  };
+
+  const L = {
+    view: labels?.view ?? "View",
+    timeline: labels?.timeline ?? "Timeline",
+    table: labels?.table ?? "Table",
+    track: labels?.track ?? "Track",
+    span: labels?.span ?? "Span",
+    start: labels?.start ?? "Start",
+    end: labels?.end ?? "End",
+    duration: labels?.duration ?? "Duration",
+    marker: labels?.marker ?? "Marker",
+    running: labels?.running ?? "running",
+    expand: labels?.expand ?? "Press Enter to show details",
+  };
+
+  const pct = (t: number) => Math.min(100, Math.max(0, (t / axis) * 100));
+  const spanEnd = (s: TraceSpan) => s.end ?? axis;
+  const rowLabel = (id: string) => tracks.find((t) => t.id === id)?.label;
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)} role="group" aria-label={label}>
+      <div className="flex items-center justify-end">
+        <div role="group" aria-label={L.view} className="inline-flex rounded-lg bg-muted p-0.5 text-xs">
+          {(["timeline", "table"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={cn(
+                "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                view === v && "bg-background text-foreground shadow-sm",
+              )}
+            >
+              {L[v]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {view === "table" ? (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{L.track}</TableHead>
+              <TableHead>{L.span}</TableHead>
+              <TableHead>{L.start}</TableHead>
+              <TableHead>{L.end}</TableHead>
+              <TableHead>{L.duration}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {tracks.flatMap((t) =>
+              (byTrack.get(t.id) ?? []).map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell>{t.label}</TableCell>
+                  <TableCell>{s.label}</TableCell>
+                  <TableCell className="tabular-nums">{formatTime(s.start)}</TableCell>
+                  <TableCell className="tabular-nums">{s.end == null ? L.running : formatTime(s.end)}</TableCell>
+                  <TableCell className="tabular-nums">
+                    {s.end == null ? "—" : formatTime(s.end - s.start)}
+                  </TableCell>
+                </TableRow>
+              )),
+            )}
+            {markers
+              .filter((m) => finite(m.at))
+              .map((m) => (
+                <TableRow key={`m-${m.id}`}>
+                  <TableCell>{m.track ? rowLabel(m.track) : "—"}</TableCell>
+                  <TableCell>
+                    {L.marker}: {m.label}
+                  </TableCell>
+                  <TableCell className="tabular-nums">{formatTime(m.at)}</TableCell>
+                  <TableCell>—</TableCell>
+                  <TableCell>—</TableCell>
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      ) : (
+        <div className="overflow-x-auto">
+          <div className="min-w-[32rem]">
+            {/* time axis */}
+            <div className="flex items-end gap-3 pb-1">
+              <div className="w-24 shrink-0" />
+              <div className="yunui-fine-print relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground" aria-hidden>
+                {Array.from({ length: TICKS + 1 }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "absolute top-0",
+                      i === 0 ? "" : i === TICKS ? "-translate-x-full" : "-translate-x-1/2",
+                    )}
+                    style={{ left: `${(i / TICKS) * 100}%` }}
+                  >
+                    {formatTime((axis * i) / TICKS)}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col">
+              {tracks.map((t) => {
+                const row = byTrack.get(t.id) ?? [];
+                const open = row.filter((s) => s.detail != null && expanded.includes(s.id));
+                return (
+                  <div key={t.id} className="border-t border-border/60 py-1.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
+                        {t.label}
+                      </div>
+                      <div className="relative h-7 flex-1 rounded-md bg-muted/40">
+                        {markers
+                          .filter((m) => finite(m.at) && (!m.track || m.track === t.id))
+                          .map((m) => (
+                            <span
+                              key={m.id}
+                              data-trace-marker={m.id}
+                              title={`${m.label} · ${formatTime(m.at)}`}
+                              className="pointer-events-auto absolute inset-y-0 z-10 w-px"
+                              style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}
+                            >
+                              <span
+                                aria-hidden
+                                className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45"
+                                style={{ backgroundColor: markerColor(m) }}
+                              />
+                            </span>
+                          ))}
+                        {row.map((s) => {
+                          const left = pct(s.start);
+                          const width = Math.max(pct(spanEnd(s)) - left, 0.4);
+                          const c = spanColor(s);
+                          const isOpen = open.includes(s);
+                          const expandable = s.detail != null;
+                          const name = `${s.label}, ${formatTime(s.start)} – ${
+                            s.end == null ? L.running : formatTime(s.end)
+                          }${s.end == null ? "" : ` (${formatTime(s.end - s.start)})`}`;
+                          return (
+                            <button
+                              key={s.id}
+                              ref={(el) => {
+                                if (el) refs.current.set(s.id, el);
+                                else refs.current.delete(s.id);
+                              }}
+                              type="button"
+                              data-trace-span={s.id}
+                              data-open-ended={s.end == null ? "" : undefined}
+                              tabIndex={tabbable === s.id ? 0 : -1}
+                              aria-label={name}
+                              aria-description={expandable ? L.expand : undefined}
+                              aria-expanded={expandable ? isOpen : undefined}
+                              aria-controls={expandable && isOpen ? `${uid}-${s.id}` : undefined}
+                              title={name}
+                              onFocus={() => setActive(s.id)}
+                              onClick={() => toggle(s)}
+                              onKeyDown={(e) => onKeyDown(e, s)}
+                              className={cn(
+                                "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                s.end == null && "border-r border-dashed",
+                                expandable ? "cursor-pointer" : "cursor-default",
+                              )}
+                              style={{
+                                left: `${left}%`,
+                                width: `${width}%`,
+                                borderColor: c,
+                                backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 34 : 20}%, transparent)`,
+                              }}
+                            >
+                              <span className="truncate">{s.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    {open.map((s) => (
+                      <div
+                        key={s.id}
+                        id={`${uid}-${s.id}`}
+                        role="region"
+                        aria-label={s.label}
+                        className="mt-1.5 ml-27 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+                      >
+                        <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
+                          <span
+                            aria-hidden
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: spanColor(s) }}
+                          />
+                          {s.label}
+                          <span className="font-normal tabular-nums text-muted-foreground">
+                            {formatTime(s.start)} –{" "}
+                            {s.end == null ? L.running : formatTime(s.end)}
+                          </span>
+                        </div>
+                        {s.detail}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+      {view === "timeline" && markers.some((m) => finite(m.at)) && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {markers
+            .filter((m) => finite(m.at))
+            .map((m) => (
+              <div key={m.id} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="h-1.5 w-1.5 shrink-0 rotate-45"
+                  style={{ backgroundColor: markerColor(m) }}
+                />
+                <span>{m.label}</span>
+                <span className="font-medium tabular-nums text-foreground/80">{formatTime(m.at)}</span>
+              </div>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}

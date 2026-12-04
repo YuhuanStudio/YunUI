@@ -1,0 +1,117 @@
+"use client";
+
+import { type ReactNode } from "react";
+import { cn } from "../lib/cn";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+
+// =====================================================
+// STATUS PILL / STATUS PILL BAR
+// Ported in spirit from YunDesign's `YunStatusPill` (YunAudio, Pocket3-Controller).
+// A pill is a small capsule: optional dot, a label, an optional mono value. Tone is
+// carried by the dot and the text, never by a saturated fill, so a row of pills
+// does not turn into a traffic light. The bar is a wrapping row of chips — not a
+// second panel — and a pill with nothing to say is simply not rendered by the host.
+// Two words per pill; the full sentence goes in `help` (tooltip + screen readers).
+// =====================================================
+
+export type StatusPillTone = "neutral" | "success" | "warning" | "danger" | "info";
+
+const toneColor: Record<StatusPillTone, string> = {
+    neutral: "var(--text-secondary)",
+    success: "var(--success)",
+    warning: "var(--warning)",
+    danger: "var(--error)",
+    info: "var(--info)",
+};
+
+export interface StatusPillProps {
+    /** The pill's word ("Engine", "TTFT"). Keep it to one or two words. */
+    label: ReactNode;
+    /** Optional measured value, set in the monospaced face with tabular digits. */
+    value?: ReactNode;
+    tone?: StatusPillTone;
+    /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
+    valueMinCh?: number;
+    /** Leading status dot in the tone colour. Default true. */
+    dot?: boolean;
+    /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
+    icon?: ReactNode;
+    /** The sentence behind the two words: shown as a tooltip and read by assistive tech. */
+    help?: ReactNode;
+    /**
+     * Flat reading: no capsule border or fill, the value in the body face with tabular digits
+     * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
+     */
+    flat?: boolean;
+    className?: string;
+}
+
+export function StatusPill({ label, value, valueMinCh, tone = "neutral", dot = true, icon, help, flat = false, className }: StatusPillProps) {
+    const color = toneColor[tone];
+    const pill = (
+        <li
+            data-tone={tone}
+            data-flat={flat ? "" : undefined}
+            className={cn(
+                "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
+                flat ? "text-xs" : "rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px] yunui-fine-print",
+                className
+            )}
+        >
+            {icon != null ? (
+                <span aria-hidden className="inline-flex shrink-0 items-center [&>svg]:size-[11px]" style={{ color }}>
+                    {icon}
+                </span>
+            ) : dot ? (
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+            ) : null}
+            <span style={{ color: tone === "neutral" ? "var(--text-secondary)" : color }}>{label}</span>
+            {value != null && (
+                <span
+                    className={cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
+                    style={{ color: tone === "neutral" ? (flat ? "var(--text-secondary)" : "var(--text-primary)") : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
+                >
+                    {value}
+                </span>
+            )}
+            {help != null && <span className="sr-only">{help}</span>}
+        </li>
+    );
+    if (help == null) return pill;
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{pill}</TooltipTrigger>
+            <TooltipContent className="max-w-xs whitespace-normal">{help}</TooltipContent>
+        </Tooltip>
+    );
+}
+
+export interface StatusPillBarProps {
+    /** Accessible name of the band ("Last request"). */
+    ariaLabel?: string;
+    /** Announce changes politely (role="status"). Leave off for fast-changing readings. */
+    live?: boolean;
+    children?: ReactNode;
+    className?: string;
+}
+
+/**
+ * The wrapping bottom band. Renders nothing at all when it has no children, so a
+ * band with nothing to say leaves no gap. Gaps are 8px, 4px above and 12px below
+ * (YunAudio's statusBandTopPadding / BottomPadding) unless `className` overrides.
+ */
+export function StatusPillBar({ ariaLabel, live = false, children, className }: StatusPillBarProps) {
+    const items = Array.isArray(children) ? children.flat(Infinity).filter(Boolean) : children;
+    if (items == null || items === false || (Array.isArray(items) && items.length === 0)) return null;
+    return (
+        <TooltipProvider delayDuration={300}>
+            <ul
+                aria-label={ariaLabel}
+                role={live ? "status" : undefined}
+                className={cn("m-0 flex list-none flex-wrap items-center gap-2 px-6 pb-3 pt-1", className)}
+            >
+                {children}
+            </ul>
+        </TooltipProvider>
+    );
+}

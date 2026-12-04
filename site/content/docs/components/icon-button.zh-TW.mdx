@@ -1,5 +1,5 @@
 import { IconButton } from "yunui";
-import { Heart, Settings, Trash2 } from "lucide-react";
+import { Heart, Settings, Trash2, X } from "lucide-react";
 
 一個帶有內建工具提示的純圖示按鈕。必填的 `label` 同時充當無障礙名稱和工具提示文字，因此純圖示操作對螢幕閱讀器和鍵盤使用者依然可用。所有原生 `<button>` 屬性（如 `onClick` 和 `disabled`）都會透傳。
 
@@ -24,6 +24,34 @@ import { IconButton } from "@yuhuanowo/yunui";
     <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" />
     <IconButton icon={<Trash2 className="w-4 h-4" />} label="Delete" />
   </div>
+</ComponentPreview>
+
+## 尺寸
+
+`size="sm"` 為 32 px 方框，適合緊湊工具列；`size="xs"` 為 24 px 點擊區，圍繞 11 px 視覺圖示，適合行內關閉按鈕。額外的點擊區由 `hit-area` 工具類提供，不改變版面。預設 `md` 保持原有的 8 px 內距。
+
+<ComponentPreview
+  title="尺寸"
+  code={`<IconButton icon={<X className="w-3 h-3" />} label="Dismiss" size="xs" />
+<IconButton icon={<Settings className="w-4 h-4" />} label="Settings" size="sm" />
+<IconButton icon={<Settings className="w-4 h-4" />} label="Settings" size="md" />`}
+>
+  <div className="flex items-center gap-2">
+    <IconButton icon={<X className="w-3 h-3" />} label="Dismiss" size="xs" />
+    <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" size="sm" />
+    <IconButton icon={<Settings className="w-4 h-4" />} label="Settings" size="md" />
+  </div>
+</ComponentPreview>
+
+## 無提示
+
+`tooltip={false}` 會移除提示框包裹，`label` 仍作為無障礙名稱。
+
+<ComponentPreview
+  title="無提示"
+  code={`<IconButton icon={<Heart className="w-4 h-4" />} label="Like" tooltip={false} />`}
+>
+  <IconButton icon={<Heart className="w-4 h-4" />} label="Like" tooltip={false} />
 </ComponentPreview>
 
 ## 停用

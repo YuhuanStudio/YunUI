@@ -40,6 +40,14 @@ The chart group supports pointer exploration and, when data is available, keyboa
 
 <PropsTable name="TimeSeriesChart" />
 
+## Idle treatment
+
+Pass `idle` while nothing is happening (an engine with no requests, say) to draw the plot at 35% opacity with two faint hairline rules at one third and two thirds of its height. The quiet chart then reads as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged, and the default is off. After the idle spectrum in YunDesign's `SpectrumView`.
+
+<ComponentPreview title="Active and idle">
+  <TimeSeriesIdleDemo />
+</ComponentPreview>
+
 ## Distribution charts
 
 `BarChart` compares nonnegative categories. Give each datum a stable `id`; `0` renders as a valid zero-height value, while `null` renders with `unavailableLabel`. When `data` is empty, it renders `emptyLabel`.
@@ -105,6 +113,12 @@ When `onSelect` is provided, legend entries are buttons that return the selected
 The grid supports arrow-key movement and Home/End within a row. With `onSelect`, activation reports row and column indices; the host can resolve those indices against its original labels/data. Missing matrix cells are unavailable, not zero. The chart does not bin or aggregate timestamps into columns.
 
 <PropsTable name="Heatmap" />
+
+## MetricChart, ColumnChart and SparklineTip (`@yuhuanowo/yunui/charts`)
+
+`MetricChart` is the monitoring line chart: hairline grid, sparse round ticks, one tooltip that lists every series sorted by value, and a synchronized crosshair. Wrap charts in `MetricChartGroup` (exported from the main entry, so a page can wrap without loading the chart code) and every chart reads the same moment; drag on a plot to zoom all of them, double-click to reset. Legend: hover highlights a series, click isolates it, Shift-click hides it. Opt-in tools: EMA smoothing (the raw line stays faintly behind), log value axis, expand to a full view. `markers` draw event hairlines (an engine restart), `bands` draw threshold backgrounds, and a series `band` draws a min/max spread. Missing values and holes wider than `maxGap` are gaps; a line is never drawn across them. A live chart (`live` + `xDomain`) slides with the clock and holds still while it is read. Colors are the `--chart-1..8` tokens (validated light and dark); pass your own `color` to override.
+
+`ColumnChart` draws thin columns (at most 24 px, rounded at the data end) with a tooltip and optional marker lines; `SparklineTip` adds a pointer and keyboard readout to a sparkline. All strings come from the `labels` prop.
 
 ## Host data contract
 

@@ -6,6 +6,7 @@ import { IconButton } from "../index";
 import { useYunUI } from "../adapters/context";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { cn } from "../lib/cn";
+import { useSlidingPill } from "../lib/use-sliding-pill";
 
 export interface SidebarNavItem {
     /** Link text. */
@@ -50,6 +51,8 @@ export interface SidebarProps {
      * omitted, items navigate via the injected Link adapter.
      */
     onNavigate?: (href: string) => void;
+    /** Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`. */
+    footerItems?: SidebarNavItem[];
     /** Bottom-pinned slot (balance card, user card, etc.). */
     footer?: ReactNode;
     /** Accessible label for the close/collapse buttons. @defaultValue "Close" */
@@ -103,6 +106,7 @@ export function Sidebar({
     onToggleCollapse,
     onNavigate,
     footer,
+    footerItems,
     closeLabel = "Close",
     loading = false,
     scrollStorageKey = "yunui-sidebar-scroll",
@@ -115,111 +119,14 @@ export function Sidebar({
 }: SidebarProps) {
     const { Link, Image } = useYunUI();
     const navRef = useRef<HTMLElement>(null);
+    // One selection pill slides between items (the nav and the footer list each carry one).
+    const navPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
+    const footerPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
+    // A navigation sidebar is one <nav> landmark (no aside+role, no nested nav).
+    const Outer = (role === "navigation" ? "nav" : "aside") as "aside";
+    const Inner = (role === "navigation" ? "div" : "nav") as "nav";
 
-    // The whole nav decides together: only the item with the longest matching prefix lights up,
-    // so a section root does not stay highlighted alongside the child page you are actually on.
-    const strongestMatch = useMemo(
-        () =>
-            sections.reduce(
-                (best, section) =>
-                    section.items.reduce((inner, item) => Math.max(inner, matchStrength(item, currentPath, homeHref)), best),
-                -1,
-            ),
-        [sections, currentPath, homeHref],
-    );
-
-    // Persist + restore the nav scroll position across navigations (Yunxin parity).
-    useEffect(() => {
-        const nav = navRef.current;
-        if (!nav) return;
-        const saved = sessionStorage.getItem(scrollStorageKey);
-        if (saved) nav.scrollTop = parseInt(saved, 10);
-        // Persist at most once per frame: a synchronous sessionStorage write on
-        // every scroll event is wasteful on a list that scrolls fast.
-        let frame = 0;
-        const onScroll = () => {
-            if (frame) return;
-            frame = requestAnimationFrame(() => {
-                frame = 0;
-                sessionStorage.setItem(scrollStorageKey, String(nav.scrollTop));
-            });
-        };
-        nav.addEventListener("scroll", onScroll, { passive: true });
-        return () => {
-            if (frame) cancelAnimationFrame(frame);
-            nav.removeEventListener("scroll", onScroll);
-        };
-    }, [scrollStorageKey]);
-
-    return (
-        <>
-            {/* Mobile overlay */}
-            {layout === "fixed" && isOpen && (
-                <div
-                    className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
-                    onClick={onClose}
-                    aria-hidden="true"
-                />
-            )}
-
-            <aside
-                role={role}
-                aria-label={ariaLabel}
-                className={cn(
-                    "min-w-64 w-64 bg-(--bg-base) border-r border-(--border-hairline) flex flex-col",
-                    layout === "fixed"
-                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-200 ease-in-out"
-                        : "relative z-0 h-full min-w-0 w-full",
-                    layout === "fixed" && (
-                        isOpen
-                            ? "translate-x-0"
-                            : collapsed
-                                ? "-translate-x-full"
-                                : "-translate-x-full lg:translate-x-0"
-                    ),
-                    className,
-                )}
-            >
-                {/* Logo */}
-                {header !== undefined ? header : <div className="py-3 px-3 shrink-0">
-                    <div className="flex items-center py-2 pl-0 pr-1 gap-2">
-                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-200">
-                            <Image src={logoSrc} alt={appName} width={36} height={36} className="shrink-0" />
-                            <span className="font-semibold text-[18px] truncate">{appName}</span>
-                        </Link>
-                        {onToggleCollapse && (
-                            <>
-                                <div className="h-4 w-px bg-(--border-hairline) shrink-0" />
-                                <button
-                                    onClick={onToggleCollapse}
-                                    className="hidden lg:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                                    aria-label={closeLabel}
-                                >
-                                    <PanelLeftClose size={18} />
-                                </button>
-                            </>
-                        )}
-                        {onClose && (
-                            <IconButton icon={<X size={20} />} label={closeLabel} onClick={onClose} className="lg:hidden" />
-                        )}
-                    </div>
-                </div>}
-
-                {/* Navigation */}
-                {children != null ? (
-                    <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-                ) : <nav ref={navRef} className="flex-1 overflow-y-auto py-3 px-3">
-                    {loading ? (
-                        <div className="space-y-2 animate-pulse">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                                <div key={i} className="h-9 rounded-lg bg-foreground/5" />
-                            ))}
-                        </div>
-                    ) : (
-                    sections.map((section, i) => (
-                        <div key={i} className={i > 0 ? "mt-4" : ""}>
-                            {section.title && <div className="nav-section">{section.title}</div>}
-                            {section.items.map((item) => {
+    const renderItem = (item: SidebarNavItem) => {
                                 const active =
                                     strongestMatch >= 0 &&
                                     matchStrength(item, currentPath, homeHref) === strongestMatch;
@@ -250,14 +157,132 @@ export function Sidebar({
                                         {content}
                                     </Link>
                                 );
-                            })}
+    };
+
+    // The whole nav decides together: only the item with the longest matching prefix lights up,
+    // so a section root does not stay highlighted alongside the child page you are actually on.
+    const strongestMatch = useMemo(
+        () =>
+            sections.reduce(
+                (best, section) =>
+                    section.items.reduce((inner, item) => Math.max(inner, matchStrength(item, currentPath, homeHref)), best),
+                (footerItems ?? []).reduce((best, item) => Math.max(best, matchStrength(item, currentPath, homeHref)), -1),
+            ),
+        [sections, footerItems, currentPath, homeHref],
+    );
+
+    // Persist + restore the nav scroll position across navigations (Yunxin parity).
+    useEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return;
+        const saved = sessionStorage.getItem(scrollStorageKey);
+        if (saved) nav.scrollTop = parseInt(saved, 10);
+        // Persist at most once per frame: a synchronous sessionStorage write on
+        // every scroll event is wasteful on a list that scrolls fast.
+        let frame = 0;
+        const onScroll = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                sessionStorage.setItem(scrollStorageKey, String(nav.scrollTop));
+            });
+        };
+        nav.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            if (frame) cancelAnimationFrame(frame);
+            nav.removeEventListener("scroll", onScroll);
+        };
+    }, [scrollStorageKey]);
+
+    return (
+        <>
+            {/* Mobile overlay */}
+            {layout === "fixed" && isOpen && (
+                <div
+                    className="fixed inset-0 bg-black/20 z-40 lg:hidden"
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
+            )}
+
+            <Outer
+                role={role === "navigation" ? undefined : role}
+                aria-label={ariaLabel}
+                className={cn(
+                    "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
+                    layout === "fixed"
+                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)"
+                        : "relative z-0 h-full min-w-0 w-full",
+                    layout === "fixed" && (
+                        isOpen
+                            ? "translate-x-0"
+                            : collapsed
+                                ? "-translate-x-full"
+                                : "-translate-x-full lg:translate-x-0"
+                    ),
+                    className,
+                )}
+            >
+                {/* Logo */}
+                {header !== undefined ? header : <div className="py-3 px-3 shrink-0">
+                    <div className="flex items-center py-2 pl-0 pr-1 gap-2">
+                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-(--dur-base)">
+                            <Image src={logoSrc} alt={appName} width={36} height={36} className="shrink-0" />
+                            <span className="font-semibold text-[18px] truncate">{appName}</span>
+                        </Link>
+                        {onToggleCollapse && (
+                            <>
+                                <div className="h-4 w-px bg-(--border-hairline) shrink-0" />
+                                <button
+                                    onClick={onToggleCollapse}
+                                    className="hidden lg:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                    aria-label={closeLabel}
+                                >
+                                    <PanelLeftClose size={18} />
+                                </button>
+                            </>
+                        )}
+                        {onClose && (
+                            <IconButton icon={<X size={20} />} label={closeLabel} onClick={onClose} className="lg:hidden" />
+                        )}
+                    </div>
+                </div>}
+
+                {/* Navigation */}
+                {children != null ? (
+                    <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+                ) : <Inner
+                    ref={(node: HTMLElement | null) => {
+                        (navRef as { current: HTMLElement | null }).current = node;
+                        (navPill.containerRef as { current: HTMLElement | null }).current = node;
+                    }}
+                    className="relative flex-1 overflow-y-auto py-3 px-3"
+                >
+                    <span ref={navPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
+                    {loading ? (
+                        <div className="space-y-2">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                                <div key={i} className="skeleton h-9 rounded-lg" />
+                            ))}
+                        </div>
+                    ) : (
+                    sections.map((section, i) => (
+                        <div key={i} className={i > 0 ? "mt-4" : ""}>
+                            {section.title && <div className="nav-section">{section.title}</div>}
+                            {section.items.map(renderItem)}
                         </div>
                     )))}
-                </nav>}
+                </Inner>}
 
                 {/* Footer slot */}
+                {footerItems && footerItems.length > 0 && !loading && children == null && (
+                    <div ref={footerPill.containerRef} className="relative shrink-0 px-3 pb-1">
+                        <span ref={footerPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
+                        {footerItems.map(renderItem)}
+                    </div>
+                )}
                 {footer && <div className="p-3 shrink-0">{footer}</div>}
-            </aside>
+            </Outer>
         </>
     );
 }

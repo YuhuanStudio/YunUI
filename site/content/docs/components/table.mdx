@@ -102,6 +102,43 @@ Pass `onSort` to a `TableHead` to make it a sort control: the label becomes a bu
   <TableSortDemo />
 </ComponentPreview>
 
+## Header case
+
+Headers are uppercase and tracked by default. `uppercase={false}` gives a normal-case header, as in the model comparison tables.
+
+<ComponentPreview
+  title="Normal-case header"
+  code={`<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead uppercase={false}>Model</TableHead>
+      <TableHead uppercase={false}>Context</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>Qwen3.5-9B</TableCell>
+      <TableCell>128K</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`}
+>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead uppercase={false}>Model</TableHead>
+        <TableHead uppercase={false}>Context</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Qwen3.5-9B</TableCell>
+        <TableCell>128K</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</ComponentPreview>
+
 ## Props — Table
 
 <PropsTable name="Table" />
@@ -114,7 +151,7 @@ The sub-components forward the props of their underlying table elements (`<thead
     { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tbody>; rows are divided by subtle borders." },
     { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tfoot>; a muted summary-row band." },
     { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a divider and hover highlight." },
-    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, uppercase, muted, small." },
+    { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, muted, small. Uppercase and tracked by default; `uppercase={false}` gives normal case and tracking, as in ModelCompare." },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "Standard data cell <td>." },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "Caption rendered below the table; muted helper text." },
   ]}

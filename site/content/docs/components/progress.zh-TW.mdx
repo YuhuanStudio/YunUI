@@ -36,6 +36,19 @@ import { Progress } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 不確定進度
+
+當工作量未知（排隊等待、載入模型）時，設定 `indeterminate`。進度條會滑動，根元素宣告 `aria-busy="true"` 且不帶 `aria-valuenow`。在 `prefers-reduced-motion` 下停止滑動，改為靜態的半強度條。
+
+<ComponentPreview
+  title="Indeterminate"
+  code={`<Progress indeterminate label="Loading model" />`}
+>
+  <div className="w-full max-w-sm">
+    <Progress indeterminate label="Loading model" />
+  </div>
+</ComponentPreview>
+
 ## 屬性
 
 `Progress` 包裝了 Radix Progress 根元素，因此接受所有 Radix Progress 屬性以及 `className`。最常設定的屬性：
@@ -43,6 +56,7 @@ import { Progress } from "@yuhuanowo/yunui";
 <PropsTable
   rows={[
     { name: "value", type: "number", defaultValue: "0", description: "完成百分比，0–100。已填滿的指示條會動畫過渡到該寬度。" },
+    { name: "indeterminate", type: "boolean", defaultValue: "false", description: "不確定時長：滑動動畫、aria-busy、不顯示百分比。會忽略 `value`。" },
     { name: "className", type: "string", description: "軌道的額外類名（例如用於變更高度或背景）。" },
   ]}
 />

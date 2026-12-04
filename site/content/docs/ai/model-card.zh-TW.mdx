@@ -1,11 +1,12 @@
-import { ModelCard, ProviderIcon } from "yunui/ai";
+import { ProviderIcon } from "yunui/ai";
+import { ModelCard } from "yunui/model-card";
 
 用於概覽某個 AI 模型的卡片：提供商/模型圖示、顯示名稱、能力標籤、可複製的 id 徽章、簡短描述，以及包含開發者、上下文視窗、等級與價格的頁尾。傳入 `onClick` 可讓整張卡片成為可用鍵盤啟用的按鈕。
 
 ## 匯入
 
 ```tsx
-import { ModelCard } from "@yuhuanowo/yunui/ai";
+import { ModelCard } from "@yuhuanowo/yunui/model-card";
 ```
 
 ## 基礎用法
@@ -14,7 +15,8 @@ import { ModelCard } from "@yuhuanowo/yunui/ai";
 
 <ComponentPreview
   title="基礎用法"
-  code={`import { ModelCard, ProviderIcon } from "@yuhuanowo/yunui/ai";
+  code={`import { ProviderIcon } from "@yuhuanowo/yunui/ai";
+import { ModelCard } from "@yuhuanowo/yunui/model-card";
 
 <ModelCard
   name="GPT-4o"

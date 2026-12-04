@@ -1,0 +1,28 @@
+import { SegmentMeter } from "yunui";
+
+A **segmented level meter** with a warning and danger headroom band at the top and an optional peak-hold marker, after YunDesign's `YunLevelMeter`. The unlit cells use `--bg-elevated`, lit cells the tone (accent by default), and the top segments `--warning` and `--error`, so the headroom hues finally mean "about to clip" or "about to swap". `role="meter"` with `aria-valuetext` carries the reading for assistive tech. Redraws only when a prop changes.
+
+## Import
+
+```tsx
+import { SegmentMeter } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview
+  title="SegmentMeter"
+  code={`<SegmentMeter label="Metal memory" value={0.46} hold={0.62} valueText="29.4 / 64 GB" />`}
+>
+  <SegmentMeterDemo />
+</ComponentPreview>
+
+## Curves
+
+`curve` maps the `0..1` value to a bar position. `linear` is right for memory, queue depth and fill ratios, and is the default. `broadcast` treats the value as an amplitude: the top 20 dB take half the bar and the 40 dB below take the other half, so a healthy -11 dBFS signal does not look like it is about to clip. `log` is a straight dB scale from -60 to 0 and over-corrects; it is there for comparison. Do not apply a decibel curve to something that is not a decibel quantity.
+
+`warnAt` and `dangerAt` (0.9 and 0.96 by default) are bar positions; a segment is in a band when its upper edge is past the threshold, which on the default 24 segments gives two warning segments and one danger segment, as in YunDesign. Pass `null` to switch a band off.
+
+## Props
+
+<PropsTable name="SegmentMeter" />

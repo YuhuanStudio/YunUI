@@ -1,0 +1,23 @@
+import { BoundedText } from "yunui/patterns";
+
+避免状态或错误消息成为任意大小版面输入的辅助工具，对应 YunDesign 的 `YunMessagePresentation` 与 `yunBoundedMessage`。`collapseRepeatedMessage(text)` 只在**整段字词序列完全重复**且重复单位以 `. ! ? 。 ！ ？` 结尾时才收合；不同消息绝不合并。`boundedMessage(text, maxLines = 3)` 回传 `{ text, title, style }`：收合后文字、供 tooltip 使用的完整原文，以及尾端截断的行数限制。`BoundedText` 一并套用。完整答案永远保留在 tooltip。
+
+## 导入
+
+```tsx
+import { BoundedText, boundedMessage, collapseRepeatedMessage } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview
+  title="BoundedText"
+  code={`<BoundedText text="Audio device not found. Audio device not found. Audio device not found." />
+<BoundedText text={longError} maxLines={2} />`}
+>
+  <BoundedTextDemo />
+</ComponentPreview>
+
+## 属性
+
+<PropsTable name="BoundedText" />

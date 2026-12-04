@@ -1,36 +1,6 @@
 import * as React from 'react';
-
-interface CodeBlockEditPayload {
-    code: string;
-    language: string;
-    filename: string;
-}
-interface CodeBlockProps {
-    children: string;
-    language?: string;
-    showLineNumbers?: boolean;
-    highlightLines?: number[];
-    filename?: string;
-    className?: string;
-    /**
-     * When provided, an "Edit" button appears in the header and calls this with
-     * the code payload (e.g. to open it in an editor/workspace). Hidden if unset.
-     */
-    onEdit?: (payload: CodeBlockEditPayload) => void;
-}
-/**
- * Syntax-highlighted code block powered by Shiki (accurate, VS Code-grade
- * highlighting for common application and LLM output languages). Shiki core,
- * the selected grammar, and the selected theme load on demand. Supports line
- * numbers, highlighted lines, a filename header, copy, and an optional edit
- * action. Unknown fence labels degrade to escaped plaintext.
- */
-declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, onEdit, }: CodeBlockProps): React.JSX.Element;
-/** Inline code (`` `code` ``) — used by the markdown renderer. */
-declare function InlineCode({ children, className, }: {
-    children: React.ReactNode;
-    className?: string;
-}): React.JSX.Element;
+import { CodeBlockEditPayload } from './code.js';
+export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
 
 interface MarkdownRendererProps {
     content: string;
@@ -61,6 +31,12 @@ interface MarkdownRendererProps {
         children: React.ReactNode;
         isExternal: boolean;
     }) => React.ReactNode | undefined;
+    /**
+     * The answer is still arriving: text that is new since the last render fades in
+     * (opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.
+     * Text already on screen, and the first render, never animate.
+     */
+    streaming?: boolean;
 }
 /**
  * Full markdown renderer: GFM (tables, task lists, strikethrough), math (KaTeX),
@@ -68,7 +44,7 @@ interface MarkdownRendererProps {
  * and lazy, zoomable images. Requires `katex/dist/katex.min.css` and the YunUI
  * content styles to be imported by the host app.
  */
-declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, }: MarkdownRendererProps): React.JSX.Element;
+declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, onCodeEdit, renderLink, streaming, }: MarkdownRendererProps): React.JSX.Element;
 
 type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "success";
 interface CalloutBlockProps {
@@ -185,4 +161,4 @@ interface InlineCitationProps {
  */
 declare function InlineCitation({ label, title, meta, description, icon, onOpen, className, }: InlineCitationProps): React.JSX.Element;
 
-export { BlockMath, CalloutBlock, type CalloutBlockProps, type CalloutType, CodeBlock, type CodeBlockEditPayload, type CodeBlockProps, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineCode, InlineMath, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps, parseCalloutType };
+export { BlockMath, CalloutBlock, type CalloutBlockProps, type CalloutType, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps, parseCalloutType };

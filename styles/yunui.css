@@ -584,8 +584,10 @@ summary {
   border-radius: 3px;
 }
 
+@media (hover: hover) {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-strong);
+}
 }
 
 /* =====================================================
@@ -613,13 +615,19 @@ summary {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  transition: all 0.2s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .glass-card:hover {
   background: var(--bg-glass-hover);
   border-color: var(--border-default);
   box-shadow: var(--shadow-md);
+}
 }
 
 .glass-dark {
@@ -646,12 +654,18 @@ summary {
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   box-shadow: var(--shadow-xs);
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .card:hover {
   border-color: var(--border-default);
   box-shadow: var(--shadow-sm);
+}
 }
 
 .card-interactive {
@@ -663,9 +677,11 @@ summary {
   outline-offset: 2px;
 }
 
+@media (hover: hover) {
 .card-interactive:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
+}
 }
 
 /* Lay a card out as a column so its footer can pin to the bottom. In a grid the
@@ -760,7 +776,13 @@ summary {
   font-size: 0.875rem;
   border-radius: 14px;
   padding: 0.625rem 1.125rem;
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   cursor: pointer;
   outline: none;
   border: 1px solid;
@@ -783,9 +805,11 @@ summary {
   background: rgba(9, 9, 11, 0.04);
 }
 
+@media (hover: hover) {
 .btn-primary:hover {
   background: rgba(9, 9, 11, 0.08);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
 }
 
 /* Secondary - gray outline */
@@ -795,10 +819,12 @@ summary {
   background: rgba(0, 0, 0, 0.02);
 }
 
+@media (hover: hover) {
 .btn-secondary:hover {
   color: #09090b;
   background: rgba(0, 0, 0, 0.04);
   border-color: #a1a1aa;
+}
 }
 
 /* Ghost - minimal, no border */
@@ -809,9 +835,29 @@ summary {
   background: transparent;
 }
 
+@media (hover: hover) {
 .btn-ghost:hover {
   color: #09090b;
   background: rgba(0, 0, 0, 0.04);
+}
+}
+
+/* Link - text action: no fill, no padding, underline on hover (Button variant="link") */
+.btn-link {
+  color: var(--text-primary);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  line-height: 1;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+.btn-link:hover {
+  text-decoration: underline;
+  background: transparent;
+}
 }
 
 /* Accent - colored outline */
@@ -821,8 +867,10 @@ summary {
   background: rgba(24, 24, 27, 0.04);
 }
 
+@media (hover: hover) {
 .btn-accent:hover {
   background: rgba(24, 24, 27, 0.08);
+}
 }
 
 /* Brand - solid fill driven by the runtime-themeable token system. Re-themes
@@ -834,8 +882,10 @@ summary {
   background: var(--brand-solid-strong);
 }
 
+@media (hover: hover) {
 .btn-brand:hover {
   background: var(--brand-solid-medium);
+}
 }
 
 /* Outline - minimal border */
@@ -845,9 +895,11 @@ summary {
   background: transparent;
 }
 
+@media (hover: hover) {
 .btn-outline:hover {
   background: rgba(0, 0, 0, 0.03);
   border-color: #d4d4d8;
+}
 }
 
 /* Amber - warning */
@@ -857,8 +909,10 @@ summary {
   background: rgba(245, 158, 11, 0.08);
 }
 
+@media (hover: hover) {
 .btn-amber:hover {
   background: rgba(245, 158, 11, 0.15);
+}
 }
 
 /* Red - danger */
@@ -868,8 +922,10 @@ summary {
   background: rgba(239, 68, 68, 0.08);
 }
 
+@media (hover: hover) {
 .btn-red:hover {
   background: rgba(239, 68, 68, 0.15);
+}
 }
 
 /* Sizes */
@@ -903,10 +959,12 @@ summary {
   background: rgba(250, 250, 250, 0.06);
 }
 
+@media (hover: hover) {
 .dark .btn-primary:hover,
 .true-black .btn-primary:hover {
   background: rgba(250, 250, 250, 0.12);
   box-shadow: 0 1px 2px rgba(255, 255, 255, 0.05);
+}
 }
 
 .dark .btn-secondary,
@@ -916,11 +974,13 @@ summary {
   background: rgba(255, 255, 255, 0.03);
 }
 
+@media (hover: hover) {
 .dark .btn-secondary:hover,
 .true-black .btn-secondary:hover {
   color: #fafafa;
   background: rgba(255, 255, 255, 0.08);
   border-color: #71717a;
+}
 }
 
 /* The resting state was missing while the hover below existed, so a ghost
@@ -935,10 +995,12 @@ summary {
   color: #85858e;
 }
 
+@media (hover: hover) {
 .dark .btn-ghost:hover,
 .true-black .btn-ghost:hover {
   color: #fafafa;
   background: rgba(255, 255, 255, 0.08);
+}
 }
 
 .dark .btn-accent,
@@ -948,9 +1010,11 @@ summary {
   background: rgba(255, 255, 255, 0.05);
 }
 
+@media (hover: hover) {
 .dark .btn-accent:hover,
 .true-black .btn-accent:hover {
   background: rgba(255, 255, 255, 0.1);
+}
 }
 
 .dark .btn-outline,
@@ -959,10 +1023,12 @@ summary {
   border-color: #52525b;
 }
 
+@media (hover: hover) {
 .dark .btn-outline:hover,
 .true-black .btn-outline:hover {
   background: rgba(255, 255, 255, 0.05);
   border-color: #71717a;
+}
 }
 
 .dark .btn-amber,
@@ -972,9 +1038,11 @@ summary {
   background: rgba(251, 191, 36, 0.12);
 }
 
+@media (hover: hover) {
 .dark .btn-amber:hover,
 .true-black .btn-amber:hover {
   background: rgba(251, 191, 36, 0.2);
+}
 }
 
 .dark .btn-red,
@@ -984,9 +1052,11 @@ summary {
   background: rgba(248, 113, 113, 0.12);
 }
 
+@media (hover: hover) {
 .dark .btn-red:hover,
 .true-black .btn-red:hover {
   background: rgba(248, 113, 113, 0.2);
+}
 }
 
 /* =====================================================
@@ -1001,10 +1071,12 @@ summary {
   border-color: var(--brand-alpha-strong);
   background: var(--brand-alpha-weak);
 }
+@media (hover: hover) {
 [data-accent-source="brand"] .btn-primary:hover,
 [data-accent-source="brand"] .btn-accent:hover {
   background: var(--brand-alpha-medium);
   border-color: var(--brand-solid-strong);
+}
 }
 
 /* =====================================================
@@ -1132,7 +1204,13 @@ select.input option,
   font-size: 0.875rem;
   color: var(--text-primary);
   outline: none;
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
 }
 
 .input::placeholder {
@@ -1255,7 +1333,13 @@ select.input option,
   font-weight: 500;
   color: var(--text-tertiary);
   border-radius: 12px;
-  transition: all 0.12s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -1274,13 +1358,15 @@ select.input option,
   height: 16px;
   background: var(--text-primary);
   border-radius: 2px;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
   opacity: 0;
 }
 
+@media (hover: hover) {
 .nav-item:hover {
   color: var(--text-primary);
   background: rgba(0, 0, 0, 0.03);
+}
 }
 
 .nav-item:focus-visible {
@@ -1289,9 +1375,11 @@ select.input option,
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .nav-item:hover > .nav-state-indicator {
   transform: translateY(-50%) translateX(0);
   opacity: 0.3;
+}
 }
 
 .nav-item.active {
@@ -1314,12 +1402,35 @@ select.input option,
 }
 
 .nav-state-indicator[data-running="true"] {
-  animation: yunui-nav-state-running 1.2s ease-in-out infinite;
+  animation: yunui-nav-state-running 1.6s var(--ease-standard) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nav-state-indicator[data-running="true"] {
     animation: none;
+  }
+}
+
+/* Progress — indeterminate: a 40% bar sliding across the track. Reduced motion
+   stops the slide and shows a static half-strength bar (still no percentage). */
+@keyframes yunui-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.yunui-progress-indeterminate {
+  animation: yunui-progress-indeterminate 1.4s var(--ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-progress-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
   }
 }
 
@@ -1351,7 +1462,7 @@ select.input option,
   color: var(--text-tertiary);
   background: transparent;
   border-radius: 12px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1370,15 +1481,17 @@ select.input option,
   background: var(--text-primary);
   border-radius: 9999px;
   opacity: 0;
-  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: width var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
 }
 
 /* 匡 — soft filled rounded box appears ONLY on hover (like the sidebar). The
    active tab itself just brightens + bolds its text and shows the bar, with no
    persistent background. */
+@media (hover: hover) {
 .nav-tab:hover {
   color: var(--text-primary);
   background: var(--accent-subtle);
+}
 }
 
 .nav-tab:focus-visible {
@@ -1387,9 +1500,11 @@ select.input option,
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .nav-tab:hover::after {
   width: 24%;
   opacity: 0.4;
+}
 }
 
 .nav-tab.active {
@@ -1404,9 +1519,11 @@ select.input option,
 
 /* When the active tab is also hovered, keep its bar full-size (not the faint
    hover width). */
+@media (hover: hover) {
 .nav-tab.active:hover::after {
   width: 40%;
   opacity: 1;
+}
 }
 
 /* =====================================================
@@ -1445,19 +1562,21 @@ select.input option,
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -1466,15 +1585,36 @@ select.input option,
   }
 }
 
+/* Mount-only enter for floating panels (a CSS replacement for a motion-library fade). */
+.yunui-pop-in {
+  animation: fadeInScale var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-pop-in {
+    animation: none;
+  }
+}
+
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(calc(var(--enter-offset) * -1));
   }
 
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@keyframes yunui-skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
   }
 }
 
@@ -1490,21 +1630,23 @@ select.input option,
 
 .animate-enter {
   opacity: 0;
-  animation: fadeIn 0.3s ease forwards;
+  animation: fadeIn var(--dur-base) var(--ease-out) forwards;
 }
 
 .animate-fade {
-  animation: fadeInScale 0.2s ease forwards;
+  animation: fadeInScale var(--dur-base) var(--ease-out) forwards;
 }
 
 .animate-slide {
-  animation: slideIn 0.2s ease forwards;
+  animation: slideIn var(--dur-base) var(--ease-out) forwards;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.04) 25%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.04) 75%);
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 7%, transparent) 50%, transparent 100%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  background-repeat: no-repeat;
+  animation: yunui-skeleton-sweep 1.6s linear infinite;
   border-radius: 6px;
 }
 
@@ -1555,11 +1697,13 @@ select.input option,
 }
 
 .hover-lift {
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-fast) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .hover-lift:hover {
   transform: translateY(-2px);
+}
 }
 
 ::selection {
@@ -1640,12 +1784,16 @@ select.input option,
 }
 
 /* Hover states for interactive elements */
+@media (hover: hover) {
 .hover-surface:hover {
   background-color: var(--accent-subtle);
 }
+}
 
+@media (hover: hover) {
 .hover-surface-strong:hover {
   background-color: var(--accent-muted);
+}
 }
 
 /* Scrollbar dark mode */
@@ -1654,22 +1802,28 @@ select.input option,
   background: rgba(255, 255, 255, 0.15);
 }
 
+@media (hover: hover) {
 .dark ::-webkit-scrollbar-thumb:hover,
 .true-black ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
+}
 
 /* Navigation dark mode fixes */
+@media (hover: hover) {
 .dark .nav-item:hover,
 .true-black .nav-item:hover {
   background: var(--accent-subtle);
   color: var(--text-primary);
 }
+}
 
+@media (hover: hover) {
 .dark .nav-item:hover > .nav-state-indicator,
 .true-black .nav-item:hover > .nav-state-indicator {
   background: var(--text-primary);
   opacity: 0.4;
+}
 }
 
 .dark .nav-item.active,
@@ -1698,7 +1852,13 @@ select.input option,
   font-weight: 500;
   color: var(--text-tertiary);
   border-radius: 12px;
-  transition: all 0.12s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-instant) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -1712,24 +1872,29 @@ select.input option,
   height: 16px;
   background: var(--text-primary);
   border-radius: 2px;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
   opacity: 0;
 }
 
+@media (hover: hover) {
 .dropdown-item:hover {
   color: var(--text-primary);
   background: rgba(0, 0, 0, 0.03);
 }
+}
 
+/* A highlighted menu row is a filled row, not a ringed one: the ring read as a second control inside the menu. */
 .dropdown-item:focus-visible {
-  outline: 2px solid var(--border-strong);
-  outline-offset: -2px;
+  outline: none;
+  background: var(--bg-hover, rgba(0, 0, 0, 0.05));
   color: var(--text-primary);
 }
 
+@media (hover: hover) {
 .dropdown-item:hover::before {
   transform: translateY(-50%) translateX(0);
   opacity: 0.3;
+}
 }
 
 .dropdown-item.active {
@@ -1743,16 +1908,20 @@ select.input option,
   height: 18px;
 }
 
+@media (hover: hover) {
 .dark .dropdown-item:hover,
 .true-black .dropdown-item:hover {
   background: var(--accent-subtle);
   color: var(--text-primary);
 }
+}
 
+@media (hover: hover) {
 .dark .dropdown-item:hover::before,
 .true-black .dropdown-item:hover::before {
   background: var(--text-primary);
   opacity: 0.4;
+}
 }
 
 .dark .dropdown-item.active,
@@ -1836,10 +2005,12 @@ select.input option,
   border-color: var(--border-default);
 }
 
+@media (hover: hover) {
 .dark .glass-card:hover {
   background: rgba(30, 30, 35, 0.5);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-lg);
+}
 }
 
 .true-black .glass-card {
@@ -1847,10 +2018,12 @@ select.input option,
   border-color: var(--border-default);
 }
 
+@media (hover: hover) {
 .true-black .glass-card:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-lg);
+}
 }
 
 /* Code inline dark mode */
@@ -1868,7 +2041,7 @@ select.input option,
 /* Toggle switch component */
 .toggle-track {
   background-color: var(--accent-muted);
-  transition: background-color 0.2s ease;
+  transition: background-color var(--dur-base) var(--ease-standard);
 }
 
 .toggle-track.active {
@@ -1881,13 +2054,17 @@ select.input option,
 }
 
 /* Table rows hover */
+@media (hover: hover) {
 .table-row-hover:hover {
   background-color: var(--accent-subtle);
 }
+}
 
+@media (hover: hover) {
 .dark .table-row-hover:hover,
 .true-black .table-row-hover:hover {
   background-color: rgba(255, 255, 255, 0.03);
+}
 }
 
 /* Tabs */
@@ -1900,8 +2077,10 @@ select.input option,
   background-color: transparent;
 }
 
+@media (hover: hover) {
 .tab-inactive:hover {
   background-color: var(--accent-subtle);
+}
 }
 
 /* Empty state */
@@ -2106,7 +2285,7 @@ select.input option,
 
 /* Animated badge */
 .badge-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pulse 2.4s var(--ease-standard) infinite;
 }
 
 @keyframes pulse {
@@ -2187,7 +2366,7 @@ select.input option,
 
 /* Floating animation - defined above at line 945 */
 .animate-float {
-  animation: float 6s ease-in-out infinite;
+  animation: none; /* decorative loop retired: motion only explains a change */
 }
 
 /* Grid pattern background */
@@ -2286,17 +2465,19 @@ html {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 .fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
+  animation: fadeInUp var(--dur-base) var(--ease-out) forwards;
   opacity: 0;
 }
 
@@ -2304,7 +2485,7 @@ html {
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -2314,7 +2495,7 @@ html {
 }
 
 .scale-in {
-  animation: scaleIn 0.4s ease-out forwards;
+  animation: scaleIn var(--dur-base) var(--ease-out) forwards;
   opacity: 0;
 }
 
@@ -2322,25 +2503,31 @@ html {
 .btn-shimmer {
   background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-primary) 40%, rgba(255, 255, 255, 0.3) 50%, var(--text-primary) 60%, var(--text-primary) 100%);
   background-size: 200% 100%;
-  animation: shimmer 3s infinite;
+  animation: none;
 }
 
 /* Glow on hover */
 .glow-hover {
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  transition: box-shadow var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .glow-hover:hover {
   box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
 }
+}
 
+@media (hover: hover) {
 .dark .glow-hover:hover {
   box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
 }
+}
 
+@media (hover: hover) {
 .true-black .glow-hover:hover {
   box-shadow: 0 0 30px rgba(212, 212, 216, 0.08);
+}
 }
 
 /* Gradient text animated */
@@ -2362,7 +2549,7 @@ html {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: gradientShift 5s ease infinite;
+  animation: none;
 }
 
 /* Border glow */
@@ -2378,17 +2565,19 @@ html {
   padding: 2px;
   background: linear-gradient(135deg, var(--accent-muted), var(--accent-subtle), var(--accent-muted));
   background-size: 200% 200%;
-  animation: gradientShift 4s ease infinite;
+  animation: none;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .border-glow:hover::before {
   opacity: 1;
+}
 }
 
 /* Spotlight effect */
@@ -2419,12 +2608,14 @@ html {
       rgba(255, 255, 255, 0.05) 50%,
       rgba(255, 255, 255, 0) 100%);
   transform: rotate(45deg);
-  transition: all 0.5s ease;
+  transition: opacity var(--dur-slow) var(--ease-standard);
   opacity: 0;
 }
 
+@media (hover: hover) {
 .spotlight-card:hover::after {
-  animation: spotlight 1.5s ease;
+  animation: spotlight var(--dur-slow) var(--ease-standard);
+}
 }
 
 /* Typing cursor animation */
@@ -2443,7 +2634,7 @@ html {
 
 .typing-cursor::after {
   content: '|';
-  animation: blink 1s infinite;
+  animation: blink 1.2s var(--ease-standard) infinite;
   margin-left: 2px;
 }
 
@@ -2460,11 +2651,13 @@ html {
   width: 0;
   height: 2px;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: width var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .underline-animated:hover::after {
   width: 100%;
+}
 }
 
 /* Marquee — seamless infinite scroll for the <Marquee> component.
@@ -2499,25 +2692,27 @@ html {
 /* Reveal on scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.6s ease;
+  transform: translateY(var(--enter-offset));
+  filter: blur(var(--enter-blur));
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out);
 }
 
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+  filter: blur(0);
 }
 
 /* Magnetic button effect */
 .magnetic {
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-base) var(--ease-standard);
 }
 
 /* Counter animation */
 @keyframes countUp {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(var(--pop-scale));
   }
 
   to {
@@ -2527,7 +2722,7 @@ html {
 }
 
 .counter-animate {
-  animation: countUp 0.6s ease-out forwards;
+  animation: countUp var(--dur-base) var(--ease-out) forwards;
 }
 
 /* Glassmorphism card enhanced */
@@ -2540,15 +2735,21 @@ html {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: all 0.3s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
 }
 
+@media (hover: hover) {
 .glass-card-enhanced:hover {
   background: rgba(255, 255, 255, 0.8);
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transform: translateY(-4px);
+}
 }
 
 .dark .glass-card-enhanced {
@@ -2559,11 +2760,13 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
+@media (hover: hover) {
 .dark .glass-card-enhanced:hover {
   background: rgba(30, 30, 35, 0.7);
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
 }
 
 .true-black .glass-card-enhanced {
@@ -2574,11 +2777,13 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+@media (hover: hover) {
 .true-black .glass-card-enhanced:hover {
   background: rgba(255, 255, 255, 0.05);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 }
 
 /* Noise texture overlay */
@@ -2616,7 +2821,7 @@ html {
   height: 4px;
   background: var(--accent-muted);
   border-radius: 50%;
-  animation: twinkle 3s ease-in-out infinite;
+  animation: none;
 }
 
 .particle:nth-child(1) {
@@ -2660,16 +2865,16 @@ html {
 
 /* Streaming cursor animation */
 @keyframes streaming-cursor {
-  0%, 50% {
-    opacity: 1;
+  0%, 100% {
+    opacity: 0.9;
   }
-  51%, 100% {
-    opacity: 0;
+  50% {
+    opacity: 0.25;
   }
 }
 
 .streaming-cursor {
-  animation: streaming-cursor 1s infinite;
+  animation: streaming-cursor 1.2s var(--ease-standard) infinite;
 }
 
 /* =====================================================
@@ -2679,16 +2884,16 @@ html {
 @keyframes typewriter-fade-in {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    filter: blur(1.5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 .typewriter-text {
-  animation: typewriter-fade-in 0.1s ease-out;
+  animation: typewriter-fade-in var(--dur-fast) var(--ease-out);
 }
 
 /* =====================================================
@@ -2721,7 +2926,7 @@ html {
 /* Ensure modals always render at the root level */
 @media (prefers-reduced-motion: no-preference) {
   .modal-content {
-    animation: fadeInScale 0.2s ease-out;
+    animation: fadeInScale var(--dur-base) var(--ease-out);
   }
 }
 
@@ -2756,7 +2961,7 @@ html {
 .bg-brand-sheen {
   background-image: linear-gradient(110deg, var(--brand-solid-strong), var(--accent-solid-strong), var(--brand-solid-strong));
   background-size: 200% 100%;
-  animation: yunui-sheen 6s linear infinite;
+  animation: none;
 }
 @keyframes yunui-sheen {
   to {
@@ -2800,7 +3005,7 @@ html {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity 180ms ease-out;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .yunui-text-shimmer__sweep {
@@ -2854,6 +3059,22 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The motion utilities keep a short opacity change (<= 120 ms): the tokens
+     zero their offset, blur and scale under this media query. */
+  .motion-enter,
+  .motion-exit,
+  .motion-pop,
+  .motion-collapse,
+  .yunui-fade-in {
+    animation-duration: var(--dur-fast) !important;
+    transition-duration: var(--dur-fast) !important;
+  }
+  /* A number swaps instantly: no roll, no blur, no width glide. */
+  .yunui-mn,
+  .yunui-mn-strip {
+    transition: none !important;
+    filter: none !important;
   }
 }
 
@@ -2953,4 +3174,1101 @@ html {
   --color-fd-accent-foreground: #d4d4d8;
   --color-fd-ring: #404040;
   --color-fd-overlay: rgba(0, 0, 0, 0.7);
+}
+
+/* =====================================================
+   Scroll fade (opt-in; after YunDesign's YunScrollFade)
+   A bottom fade of a constant depth, shown only while more content is below.
+   Apply `.scroll-fade` to a scroller and toggle `data-more="true"` (the ScrollFade
+   component does both). Nothing here touches existing classes.
+   ===================================================== */
+
+.scroll-fade[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+}
+
+/* =====================================================
+   Default look, from YunDesign: window tier, flat cards, solid switch,
+   press step, thin progress. Values are YunDesign's (Tokens.swift
+   windowBackground, Theme.swift yunSurface, Controls.swift YunToggleStyle /
+   YunButtonStyle / YunFader). Card edges stay on --border-hairline, exactly
+   as YunDesign's flat yunSurface draws them.
+   ===================================================== */
+:root {
+  --bg-window: #f7f7f8;
+}
+:root.dark,
+:root[data-theme="dark"] {
+  --bg-window: #0b0b0d;
+}
+/* True black keeps the OLED page at pure #000: no separate window tier. */
+:root.true-black,
+:root[data-theme="true-black"] {
+  --bg-window: var(--bg-base);
+}
+
+/* window: a page tier one step off the card fill. */
+body,
+.bg-background.h-dvh,
+.bg-background.min-h-dvh,
+.bg-background.min-h-screen {
+  background-color: var(--bg-window);
+}
+
+/* flat: border-only cards, no hover shadow, no backdrop blur. */
+.card {
+  box-shadow: none;
+}
+@media (hover: hover) {
+.card:hover,
+.card-interactive:hover {
+  box-shadow: none;
+}
+}
+.card {
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+.stat-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* switch: solid-filled on state, knob takes the page colour. */
+.yunui-switch[aria-checked="true"] {
+  background-color: var(--color-primary);
+}
+.yunui-switch[aria-checked="true"].border-\(--success\) {
+  background-color: var(--success);
+}
+.yunui-switch[aria-checked="true"].border-\(--warning\) {
+  background-color: var(--warning);
+}
+.yunui-switch[aria-checked="true"].border-\(--error\) {
+  background-color: var(--error);
+}
+.yunui-switch[aria-checked="true"] .yunui-switch-thumb {
+  background-color: var(--bg-base);
+}
+
+/* press: YunDesign's third step (rest, hover, pressed): a tint. */
+.btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.05));
+}
+:root.dark .btn:active:not(:disabled),
+:root[data-theme="dark"] .btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06));
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+/* thin: YunFader's 4pt track, applied to Progress only. The Slider keeps its
+   8px track and 20px thumb (a 12px thumb is too small a target). */
+.yunui-progress {
+  height: 4px;
+}
+
+/* =====================================================
+   APP DENSITY (opt-in): data-yunui-density="compact"
+   A calm, compact type scale for application consoles, derived from YunDesign
+   (title 15 / body 13 / label 12 / caption 11 / mono 11) and widened to the web
+   where Chinese text needs more room (caption and mono 12, never below).
+   Set the attribute on <html> (or any wrapper). Nothing changes without it, so
+   marketing and docs surfaces keep the default scale.
+
+     page title   20 / 1.3  600      section title 14 / 1.4  600
+     body, table  13 / 1.55 400      label         12 / 1.5  500
+     caption      12 / 1.5  400      mono          use text-xs font-medium
+     stat value   22 / 1.2  600 tabular      hero  28 / 1.15 600 tabular
+
+   Unlayered on purpose: it must beat the utilities layer, which is where
+   Tailwind's text-sm and friends live. The Tailwind size ramp is remapped
+   through its own theme variables, so every component that uses text-xs,
+   text-sm and so on follows the scale without a per-component edit.
+   ===================================================== */
+[data-yunui-density="compact"] {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 1.75rem;
+  --text-4xl--line-height: 1.15;
+  --yunui-density-pad-x: 0.75rem;
+  --yunui-density-pad-y: 0.5rem;
+}
+
+[data-yunui-density="compact"] .heading-xl {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+[data-yunui-density="compact"] .heading-lg {
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+[data-yunui-density="compact"] .heading-md,
+[data-yunui-density="compact"] .yunui-section-title,
+[data-yunui-density="compact"] .yunui-card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+[data-yunui-density="compact"] .text-body {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+[data-yunui-density="compact"] .text-caption {
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+/* Label: sentence case, no tracking. Uppercase tracking at 11px is hard to read
+   and meaningless for CJK. Keeps the tertiary ink; the faintest step is never used for text. */
+[data-yunui-density="compact"] .text-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-yunui-density="compact"] .yunui-stat-value {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+[data-yunui-density="compact"] .yunui-hero-value {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+[data-yunui-density="compact"] .yunui-table {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+[data-yunui-density="compact"] .yunui-table .yunui-th {
+  height: 2.25rem;
+  padding-inline: var(--yunui-density-pad-x);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-yunui-density="compact"] .yunui-table .yunui-th button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-yunui-density="compact"] .yunui-table .yunui-td {
+  padding: var(--yunui-density-pad-y) var(--yunui-density-pad-x);
+}
+/* StatCard: a 28px icon tile and a tighter top row, so four tiles read as a
+   calm strip rather than four posters. */
+[data-yunui-density="compact"] .yunui-stat-toprow {
+  margin-bottom: 0.5rem;
+}
+[data-yunui-density="compact"] .yunui-stat-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+[data-yunui-density="compact"] .yunui-stat-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* Numeric slots inside chart text: reserve the width of a typical reading so a
+   digit more or less never changes how a legend or readout row wraps. */
+[data-yunui-density="compact"] .yunui-legend-value {
+  display: inline-block;
+  min-width: 8ch;
+}
+[data-yunui-density="compact"] .yunui-readout-value {
+  display: inline-block;
+  min-width: 6ch;
+}
+/* The hard-coded 10 and 11px arbitrary sizes used across components become 12. */
+[data-yunui-density="compact"] .text-\[10px\],
+[data-yunui-density="compact"] .text-\[11px\],
+[data-yunui-density="compact"] .text-\[0\.6875rem\] {
+  font-size: 0.75rem;
+}
+/* Sidebar section labels: sentence case at 12, not 10px capitals. */
+[data-yunui-density="compact"] .nav-section {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-yunui-density="compact"] .badge,
+[data-yunui-density="compact"] .yunui-table-responsive td::before {
+  font-size: 0.75rem;
+}
+/* Code viewports (Shiki and the lightweight highlighter) are hard-coded at 14px
+   in the platform monospace. Compact density sets them to 13px in the library's
+   own monospace, the same face as every other mono run. */
+[data-yunui-density="compact"] .yunui-code-scroll,
+[data-yunui-density="compact"] .shiki-wrapper code {
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 0.8125rem;
+}
+/* Bars fed by a polled value do not slide to each new width. */
+[data-yunui-density="compact"] .yunui-bar-fill {
+  transition: none;
+}
+/* One line, ellipsis (full text in the title): a longer sentence never makes a
+   tile taller than its neighbours, which would move everything below it. */
+[data-yunui-density="compact"] .yunui-stat-sub {
+  min-height: 1.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Fine print (pills, chart legend and readout, detail units, trace labels) is
+   hard-coded at 10 to 11px by default; the density scale lifts it to 12. Chart
+   axis ticks stay one step smaller at 11 so five of them still fit. */
+[data-yunui-density="compact"] .yunui-fine-print {
+  font-size: 0.75rem;
+}
+[data-yunui-density="compact"] text[data-axis] {
+  font-size: 11px;
+}
+/* Motion: nothing moves for more than 150 ms, and only opacity or colour. */
+[data-yunui-density="compact"] .animate-enter {
+  opacity: 1;
+  animation: yunui-density-fade var(--dur-fast) var(--ease-out) backwards;
+}
+[data-yunui-density="compact"] .yunui-progress > * {
+  transition-duration: var(--dur-fast);
+}
+@keyframes yunui-density-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-yunui-density="compact"] .animate-enter {
+    animation: none;
+  }
+}
+
+/* Numeric slots never change width: Geist and JetBrains Mono both carry tabular
+   figures. Opt in with .yunui-num (any element) or use it implicitly through the
+   stat value classes. */
+.yunui-num,
+.yunui-stat-value,
+.yunui-hero-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================
+   MOTION, after YunDesign (Tokens.swift Motion): hover 0.12 s; press, selection and popover open
+   0.15 s; disclosure/expand and toggles 0.18 s; always ease-out. Only opacity, colour and the one
+   element a gesture moves ever animate: no springs, no layout movement, nothing loops except the
+   skeleton shimmer. `prefers-reduced-motion` turns every one of them into an instant change.
+   ===================================================== */
+:root {
+  /* legacy names, now aliases of the motion tokens in tokens.css */
+  --duration-hover: var(--dur-fast);
+  --duration-press: var(--dur-fast);
+  --duration-expand: var(--dur-base);
+}
+
+/* Buttons: three steps (rest, hover +2%, pressed +4%) on the tokens above. */
+.btn {
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+@media (hover: hover) {
+.btn:hover:not(:disabled):not(:active) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.02));
+}
+}
+.btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.04));
+}
+@media (hover: hover) {
+:root.dark .btn:hover:not(:disabled):not(:active),
+:root[data-theme="dark"] .btn:hover:not(:disabled):not(:active) {
+  background-image: linear-gradient(rgb(255 255 255 / 0.02), rgb(255 255 255 / 0.02));
+}
+}
+:root.dark .btn:active:not(:disabled),
+:root[data-theme="dark"] .btn:active:not(:disabled) {
+  background-image: linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.04));
+}
+
+/* Disclosure / collapsible: the content animates its height (Radix publishes the measured height). */
+@keyframes yunui-collapse-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+@keyframes yunui-collapse-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+.animate-fd-collapsible-down {
+  animation: yunui-collapse-down var(--dur-base) var(--ease-out);
+}
+.animate-fd-collapsible-up {
+  animation: yunui-collapse-up var(--dur-fast) var(--ease-in);
+}
+
+/* Mount-only fades: a route's content, and a row that arrives after the list was first shown.
+   Opacity only, so nothing moves. */
+@keyframes yunui-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
+  }
+}
+.yunui-fade-in {
+  animation: yunui-fade-in var(--dur-base) var(--ease-out) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yunui-fade-in,
+  .animate-fd-collapsible-down,
+  .animate-fd-collapsible-up {
+    animation: none;
+  }
+}
+
+/* =====================================================
+   MOTION UTILITIES (tokens: tokens.css). Enter = opacity + a few px + a little blur;
+   exit = opacity only and ~30% faster; popovers grow from their trigger side.
+   ===================================================== */
+@layer components {
+  @keyframes yunui-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--enter-offset));
+      filter: blur(var(--enter-blur));
+    }
+  }
+  @keyframes yunui-exit {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes yunui-pop {
+    from {
+      opacity: 0;
+      transform: scale(var(--pop-scale));
+    }
+  }
+  .motion-enter {
+    animation: yunui-enter var(--dur-base) var(--ease-out) backwards;
+  }
+  .motion-exit {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  /* Origin-aware: Radix publishes the transform origin of whichever primitive it is. */
+  .motion-pop {
+    transform-origin: var(
+      --radix-popover-content-transform-origin,
+      var(
+        --radix-dropdown-menu-content-transform-origin,
+        var(--radix-select-content-transform-origin, var(--radix-tooltip-content-transform-origin, var(--motion-origin, center)))
+      )
+    );
+  }
+  .motion-pop:not([data-state="closed"]) {
+    animation: yunui-pop var(--dur-fast) var(--ease-out) backwards;
+  }
+  .motion-pop[data-state="closed"] {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  /* Disclosure: grid rows 0fr -> 1fr, so the height animates without measuring it. */
+  .motion-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-standard),
+      opacity var(--dur-base) var(--ease-standard);
+  }
+  .motion-collapse > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .motion-collapse:is([data-open="true"], [data-state="open"]) {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .motion-press {
+    transition: transform var(--dur-instant) var(--ease-standard);
+  }
+  .motion-press:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  /* Centered dialog: grows from the middle (its centring uses the separate `translate` property). */
+  .yunui-dialog-motion {
+    transform-origin: center;
+  }
+  .yunui-dialog-motion[data-state="open"] {
+    animation: yunui-enter-pop var(--dur-base) var(--ease-out) backwards;
+  }
+  .yunui-dialog-motion[data-state="closed"] {
+    animation: yunui-exit var(--dur-instant) var(--ease-in) forwards;
+  }
+  @keyframes yunui-enter-pop {
+    from {
+      opacity: 0;
+      transform: scale(var(--pop-scale)) translateY(var(--enter-offset));
+      filter: blur(var(--enter-blur));
+    }
+  }
+  /* Radix accordion body: rows keyframe so Presence waits for the close to finish. */
+  .yunui-rows-motion[data-state="open"] {
+    animation: yunui-rows-open var(--dur-base) var(--ease-out);
+  }
+  .yunui-rows-motion[data-state="closed"] {
+    animation: yunui-rows-close var(--dur-fast) var(--ease-in) forwards;
+  }
+  @keyframes yunui-rows-open {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  @keyframes yunui-rows-close {
+    to {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  /* Radix / tw-animate enter and exit speeds come from one place. */
+  .animate-in {
+    --tw-duration: var(--dur-base);
+    --tw-ease: var(--ease-out);
+  }
+  .animate-out {
+    --tw-duration: var(--dur-instant);
+    --tw-ease: var(--ease-in);
+  }
+  /* A sliding selection pill (see useSlidingIndicator): one element moves between items. */
+  .yunui-slider-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+    width: var(--pill-w, 0px);
+    height: var(--pill-h, 0px);
+    opacity: var(--pill-o, 0);
+    transition:
+      transform var(--dur-slow) var(--ease-standard),
+      width var(--dur-slow) var(--ease-standard),
+      height var(--dur-slow) var(--ease-standard),
+      opacity var(--dur-fast) var(--ease-standard);
+  }
+  .yunui-slider-pill[data-ready="false"] {
+    transition: none;
+  }
+  .yunui-slider-pill.is-nav-bg {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+  .yunui-slider-pill.is-nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0.34rem;
+    width: 40%;
+    height: 2.5px;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: var(--text-primary);
+  }
+  [data-accent-source="brand"] .yunui-slider-pill.is-nav-underline::after {
+    background: var(--brand-solid-strong);
+  }
+  /* The pill carries the active underline; the tab's own bar stays off. */
+  .yunui-nav-tabs-slide .nav-tab.active::after {
+    opacity: 0;
+    width: 0;
+  }
+  /* MotionNumber: one column of digits per place, rolled by translating the strip. */
+  .yunui-mn {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    transition: width var(--dur-slow) var(--ease-standard);
+  }
+  .yunui-mn-col {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    height: 1lh;
+    vertical-align: bottom;
+  }
+  .yunui-mn-col:has(.yunui-mn-strip[data-rolling="true"]) {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
+  }
+  .yunui-mn-strip {
+    display: block;
+    transform: translateY(calc(var(--mn-digit, 0) * -1lh));
+    transition:
+      transform var(--dur-slow) var(--ease-out),
+      filter var(--dur-slow) var(--ease-out);
+  }
+  .yunui-mn-strip[data-rolling="true"] {
+    filter: blur(1.5px);
+  }
+  .yunui-mn-strip::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    display: block;
+    white-space: pre;
+    line-height: inherit;
+    text-align: center;
+  }
+  .yunui-mn-glyph {
+    display: inline-block;
+    white-space: pre;
+  }
+  .yunui-mn-glyph::before {
+    content: attr(data-c);
+  }
+  /* Streaming Markdown: the tail span restarts one of two identical keyframes per commit. */
+  .yunui-chunk-a {
+    animation: yunui-chunk-in var(--dur-fast) var(--ease-out) backwards;
+  }
+  .yunui-chunk-b {
+    animation: yunui-chunk-in-b var(--dur-fast) var(--ease-out) backwards;
+  }
+  @keyframes yunui-chunk-in-b {
+    from {
+      opacity: 0;
+      filter: blur(1.5px);
+    }
+  }
+  [data-yunui-streaming="true"] > .leading-relaxed:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    border-radius: 9999px;
+    background: var(--text-primary);
+    animation: streaming-cursor 1.2s var(--ease-standard) infinite;
+  }
+  /* Streaming text: each newly arrived chunk fades in; the caret breathes. */
+  .yunui-chunk-in {
+    animation: yunui-chunk-in var(--dur-fast) var(--ease-out) backwards;
+  }
+  @keyframes yunui-chunk-in {
+    from {
+      opacity: 0;
+      filter: blur(1.5px);
+    }
+  }
+}
+
+/* View transitions (document.startViewTransition via useViewTransition). The helper sets
+   html[data-yunui-vt] for the duration; without the API the change is just instant. */
+html[data-yunui-vt="theme"] *,
+html[data-yunui-vt="theme"] *::before,
+html[data-yunui-vt="theme"] *::after {
+  transition: none !important;
+}
+html[data-yunui-vt]::view-transition-group(root),
+html[data-yunui-vt]::view-transition-group(yunui-page) {
+  animation-duration: 0s;
+}
+/* Theme: the whole page cross-fades once. */
+html[data-yunui-vt="theme"]::view-transition-old(root),
+html[data-yunui-vt="theme"]::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-standard);
+  mix-blend-mode: normal;
+}
+html[data-yunui-vt="theme"]::view-transition-old(root) {
+  animation-name: yunui-vt-fade-out;
+}
+/* Page: only the element marked .yunui-vt-page changes (fast fade-out, soft entrance); chrome and
+   live data around it keep running. */
+html[data-yunui-vt="page"] .yunui-vt-page {
+  view-transition-name: yunui-page;
+}
+html[data-yunui-vt="page"]::view-transition-old(root),
+html[data-yunui-vt="page"]::view-transition-new(root) {
+  animation: none;
+}
+html[data-yunui-vt="page"]::view-transition-old(yunui-page) {
+  animation: yunui-vt-fade-out var(--dur-fast) var(--ease-in) both;
+}
+html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
+  animation: yunui-vt-in var(--dur-base) var(--ease-out) both;
+}
+@keyframes yunui-vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes yunui-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-offset));
+    filter: blur(var(--enter-blur));
+  }
+}
+
+/* =====================================================
+   TOUCH TARGETS
+   On a phone a 28px segment or a 16px switch is hard to hit. The target grows to about 44px without moving
+   anything: an invisible ::after reaches 8px past the control above and below (the sides are left alone, so
+   neighbours in a row never steal each other's taps). Controls that are positioned by the host (absolute,
+   fixed, sticky) and ones that clip their own overflow keep their size.
+   ===================================================== */
+@media (pointer: coarse), (max-width: 639px) {
+  :where(button, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], summary):not(
+      .absolute,
+      .fixed,
+      .sticky,
+      .overflow-hidden,
+      [data-no-tap-target]
+    ) {
+    position: relative;
+  }
+  :where(button, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], summary):not(
+      .absolute,
+      .fixed,
+      .sticky,
+      .overflow-hidden,
+      [data-no-tap-target]
+    )::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  /* A 16px switch, box or summary needs more room than a 28px button to reach 44px. */
+  :where([role="switch"], [role="checkbox"], [role="radio"], summary):not(.absolute, .fixed, .sticky, .overflow-hidden, [data-no-tap-target])::after {
+    inset: -14px -6px;
+  }
+}
+
+/* =====================================================
+   HIT AREA (explicit 24 px minimum on both axes)
+   A control whose own box is smaller than 24 px (an 11 px close glyph, a 16 px switch) gets an
+   invisible ::after centred on it, grown to 24 px per axis, at every pointer type. The TOUCH TARGETS
+   block above is the generic coarse-pointer / phone enlargement (height only, 8 px). This utility is
+   the explicit per-component guarantee for the case where that block does not run (desktop pointers
+   wider than 639 px). Both rules are unlayered; :where() in the TOUCH TARGETS block has zero
+   specificity, so `.hit-area::after` wins where both apply. No layout change: the element's box is
+   untouched and the ::after is absolutely positioned.
+   ===================================================== */
+.hit-area {
+  position: relative;
+}
+.hit-area::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  transform: translate(-50%, -50%);
+}
+
+/* =====================================================================================
+   Analytics charts (MetricChart, ColumnChart, Sparkline readout).
+   Categorical slots are the validated dataviz palette (scripts/validate_palette: adjacent
+   pairs, light and dark); the order is the color-blind-safety mechanism, never reorder.
+   Chrome (grid, axis, ink) is one step off the surface and recessive.
+   ===================================================================================== */
+:root {
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --chart-7: #6250d6;
+  --chart-8: #e34948;
+  --chart-muted: #898781;
+  --chart-surface: var(--bg-card, #fff);
+  --chart-grid: color-mix(in srgb, var(--text-primary, #09090b) 8%, transparent);
+  --chart-axis: color-mix(in srgb, var(--text-primary, #09090b) 18%, transparent);
+  --chart-ink: var(--text-tertiary, #6b6b73);
+  --chart-marker: color-mix(in srgb, var(--text-primary, #09090b) 38%, transparent);
+}
+.dark,
+[data-theme="dark"],
+.true-black,
+[data-theme="true-black"] {
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #008300;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+  --chart-muted: #898781;
+  --chart-grid: color-mix(in srgb, var(--text-primary, #fafafa) 9%, transparent);
+  --chart-axis: color-mix(in srgb, var(--text-primary, #fafafa) 20%, transparent);
+  --chart-marker: color-mix(in srgb, var(--text-primary, #fafafa) 40%, transparent);
+}
+.yunui-metric {
+  position: relative;
+  min-width: 0;
+}
+.yunui-metric[data-live] [data-live-layer],
+.yunui-metric[data-live] [data-live-axis] {
+  transform: translateX(calc(var(--live-shift, 0) * -1px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-metric[data-live] [data-live-layer],
+  .yunui-metric[data-live] [data-live-axis] {
+    transform: none;
+  }
+}
+.yunui-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+.yunui-metric-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yunui-metric-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #52525b);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+}
+.yunui-metric-legend-item[data-off] {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .yunui-metric-legend-item:hover {
+    background: var(--bg-hover, rgba(127, 127, 127, 0.1));
+    color: var(--text-primary, inherit);
+  }
+}
+.yunui-metric-legend-item:focus-visible,
+.yunui-metric-tool:focus-visible {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: 1px;
+}
+.yunui-metric-key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex: none;
+}
+.yunui-metric-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--text-tertiary, #6b6b73);
+}
+.yunui-metric-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 16px;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+.yunui-metric-tool-text {
+  padding: 0 6px;
+}
+.yunui-metric-tool[aria-pressed="true"] {
+  color: var(--text-primary, inherit);
+  background: var(--accent-muted, rgba(127, 127, 127, 0.16));
+}
+@media (hover: hover) {
+  .yunui-metric-tool:hover {
+    color: var(--text-primary, inherit);
+    background: var(--bg-hover, rgba(127, 127, 127, 0.1));
+  }
+}
+.yunui-metric-plot {
+  position: relative;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.yunui-metric-plot:focus-visible {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.yunui-metric-empty {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-tertiary, #6b6b73);
+  pointer-events: none;
+}
+.yunui-metric-tip {
+  position: absolute;
+  z-index: 5;
+  min-width: 132px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.25));
+  background: var(--bg-elevated, var(--chart-surface));
+  box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.12));
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 16px;
+  animation: yunui-metric-tip-in var(--dur-instant) var(--ease-standard) both;
+}
+@keyframes yunui-metric-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.yunui-metric-tip-head {
+  margin-bottom: 4px;
+  color: var(--text-tertiary, #6b6b73);
+  font-size: 12px;
+}
+.yunui-metric-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 0;
+  opacity: 0.86;
+}
+.yunui-metric-tip-row[data-focus] {
+  opacity: 1;
+}
+.yunui-metric-tip-value {
+  min-width: 3.5ch;
+  font-weight: 600;
+  color: var(--text-primary, inherit);
+  font-variant-numeric: tabular-nums;
+}
+.yunui-metric-tip-label {
+  color: var(--text-secondary, #52525b);
+}
+.yunui-metric-tip-raw {
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--text-tertiary, #6b6b73);
+  font-size: 12px;
+}
+.yunui-metric-tip-marker {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.25));
+  color: var(--text-secondary, #52525b);
+}
+.yunui-metric-empty > span {
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--chart-surface);
+}
+.yunui-metric-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.yunui-column-bar {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yunui-metric-tip {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Agent interaction motion — shared by ToolCall, ThinkingBlock,
+ * AgentRunStatus, ChatMessageList and the composer. Everything animates
+ * transform / opacity (and grid rows for height) on the critically damped
+ * spring or short eases; the global reduced-motion reset above makes each of
+ * them an instant change while keeping the end state.
+ * ------------------------------------------------------------------- */
+
+/* Height disclosure: the panel follows its content on the spring, no overshoot. */
+.yunui-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-spring) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-exit);
+}
+.yunui-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-spring) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-out);
+}
+.yunui-disclosure > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A label that changes: the new one settles in from 2px below over 160ms. */
+.yunui-swap-in {
+  animation: yunui-swap-in var(--dur-base) var(--ease-out) backwards;
+}
+@keyframes yunui-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* A live activity line: the old text leaves upward, the new one rolls in from below. */
+.yunui-roll {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.yunui-roll > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.yunui-roll-in {
+  animation: yunui-roll-in var(--dur-roll) var(--ease-out) backwards;
+}
+.yunui-roll-out {
+  pointer-events: none;
+  animation: yunui-roll-out var(--dur-roll) var(--ease-exit) forwards;
+}
+@keyframes yunui-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+@keyframes yunui-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+
+/* Rows of an opened group settle in 20ms apart (--i), 6px of travel. */
+.yunui-stagger-in {
+  animation: yunui-stagger-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+@keyframes yunui-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Status icons trade places with a quick scale and fade. */
+.yunui-icon-swap {
+  display: inline-flex;
+  animation: yunui-icon-swap var(--dur-base) var(--ease-out) backwards;
+}
+@keyframes yunui-icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* A success check draws its stroke once. */
+.yunui-check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: yunui-check-draw var(--dur-slow) var(--ease-out) backwards;
+}
+@keyframes yunui-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* Composer progress ring: a thin arc fills with the reply, set via --p (0..1). */
+.yunui-progress-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(var(--primary, currentColor) calc(var(--p, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+/* Text shimmer settles to solid text when work stops instead of snapping. */
+.yunui-text-shimmer {
+  transition: color var(--dur-settle) var(--ease-standard);
+}
+.yunui-text-shimmer[data-active="false"] {
+  color: var(--yunui-text-shimmer-settled, var(--text-primary));
 }
