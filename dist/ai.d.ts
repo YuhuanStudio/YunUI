@@ -476,7 +476,7 @@ declare function ModelTypeIcon({ type, size }: {
 declare const buttonVariants: (props?: ({
     variant?: "primary" | "secondary" | "ghost" | "outline" | null | undefined;
     color?: "primary" | "secondary" | "ghost" | "outline" | null | undefined;
-    size?: "sm" | "icon" | "icon-sm" | "icon-xs" | null | undefined;
+    size?: "icon" | "sm" | "icon-sm" | "icon-xs" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 /** Variant props for {@link buttonVariants}: `variant`/`color` (primary, outline, ghost, secondary) and `size` (sm, icon, icon-sm, icon-xs). */
 type ButtonProps = VariantProps<typeof buttonVariants>;

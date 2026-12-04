@@ -1297,7 +1297,7 @@ var Button = React7.forwardRef(
       primary: "btn-primary",
       secondary: "btn-secondary",
       ghost: "btn-ghost",
-      link: "btn-link",
+      link: "btn-link hit-area",
       accent: "btn-accent",
       brand: "btn-brand",
       outline: "btn-outline",
@@ -2338,7 +2338,7 @@ var staggerItem = {
 var iconButtonSizes = {
   md: "p-2",
   sm: "h-8 w-8 p-0 inline-flex items-center justify-center",
-  xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center"
+  xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center hit-area"
 };
 var IconButton = React7.forwardRef(
   ({ className, icon, label, size = "md", tooltip = true, ...props }, ref) => {
@@ -2669,5 +2669,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Chip, Column, Combobox, ConfirmModal, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, fadeIn, hasMoreBelow, staggerContainer, staggerItem };
-//# sourceMappingURL=chunk-O5LZFSAE.js.map
-//# sourceMappingURL=chunk-O5LZFSAE.js.map
+//# sourceMappingURL=chunk-7SDH2HAF.js.map
+//# sourceMappingURL=chunk-7SDH2HAF.js.map

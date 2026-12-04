@@ -91,7 +91,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             primary: "btn-primary",
             secondary: "btn-secondary",
             ghost: "btn-ghost",
-            link: "btn-link",
+            link: "btn-link hit-area",
             accent: "btn-accent",
             brand: "btn-brand",
             outline: "btn-outline",

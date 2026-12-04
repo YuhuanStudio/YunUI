@@ -13,6 +13,11 @@ describe("Button variant=link", () => {
     expect(btn).not.toHaveClass("btn-primary");
   });
 
+  it("the link text action carries hit-area: its 14 px text box is under the 24 px minimum", () => {
+    render(<Button variant="link">Details</Button>);
+    expect(screen.getByRole("button", { name: "Details" })).toHaveClass("hit-area");
+  });
+
   it("asChild keeps the link styling on a trigger child (AlertCapsule text action)", () => {
     render(
       <Button asChild variant="link">

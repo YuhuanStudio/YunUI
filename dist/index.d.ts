@@ -886,7 +886,7 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
     label: string;
     /**
      * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
-     * docs navigation. `xs` is an 11 px hit area around an 11 px glyph, for inline close buttons.
+     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md";
