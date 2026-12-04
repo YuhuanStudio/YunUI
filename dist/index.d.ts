@@ -1028,19 +1028,11 @@ interface SegmentedSelectProps<T = string> {
      * control reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`.
      */
     fill?: boolean;
-    /**
-     * `"tray"` draws the options as ONE recessed track with a raised selected segment, instead of a
-     * row of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not
-     * apply: the tray is a single row, and `fill` only stretches it to its container. Reads the
-     * `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them.
-     * @defaultValue "pills"
-     */
-    variant?: "pills" | "tray";
 }
 /** Inline segmented control — a row of buttons where one option is active at a time.
  *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use".
  *  `wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in. */
-declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, variant, }: SegmentedSelectProps<T>): React$1.JSX.Element;
+declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): React$1.JSX.Element;
 
 interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
