@@ -31,6 +31,23 @@ import { NavItem } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 巢狀層級
+
+`depth` 設定巢狀層級（0 為頂層，預設值）。每一層增加一段 `--nav-indent` 左側內距。
+
+<ComponentPreview
+  title="三層巢狀"
+  code={`<NavItem label="Guides" expanded />
+<NavItem label="Getting started" depth={1} />
+<NavItem label="Install" depth={2} active />`}
+>
+  <div className="w-56 flex flex-col gap-1">
+    <NavItem label="Guides" expanded />
+    <NavItem label="Getting started" depth={1} />
+    <NavItem label="Install" depth={2} active />
+  </div>
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="NavItem" />

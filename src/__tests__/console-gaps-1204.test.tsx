@@ -5,6 +5,21 @@ import { NavItem } from "../primitives/nav-item";
 import { ListItem } from "../primitives/list-item";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../primitives";
 
+describe("Button size=xs", () => {
+  it("size xs maps to the .btn-xs 11px class and not to sm or lg", () => {
+    render(<Button size="xs">Retry</Button>);
+    const btn = screen.getByRole("button", { name: "Retry" });
+    expect(btn).toHaveClass("btn", "btn-xs");
+    expect(btn).not.toHaveClass("btn-sm", "btn-lg");
+  });
+
+  it("xs link action keeps the link class and the hit-area utility", () => {
+    render(<Button variant="link" size="xs">Dismiss</Button>);
+    const btn = screen.getByRole("button", { name: "Dismiss" });
+    expect(btn).toHaveClass("btn-link", "btn-xs", "hit-area");
+  });
+});
+
 describe("Button variant=link", () => {
   it("maps variant link to the .btn-link text-action class", () => {
     render(<Button variant="link">Details</Button>);
@@ -187,6 +202,16 @@ describe("NavItem", () => {
     expect(link).toHaveAttribute("href", "/chat");
     expect(link).toHaveClass("nav-item", "active");
     expect(link).toHaveAttribute("aria-current", "page");
+  });
+
+  it("depth 0 adds no indent variable; depth 2 sets --nav-depth to 2", () => {
+    const { rerender } = render(<NavItem label="Top" depth={0} />);
+    const top = screen.getByRole("button", { name: "Top" });
+    expect(top.style.getPropertyValue("--nav-depth")).toBe("");
+    rerender(<NavItem label="Deep" depth={2} />);
+    const deep = screen.getByRole("button", { name: "Deep" });
+    expect(deep.style.getPropertyValue("--nav-depth")).toBe("2");
+    expect(deep).toHaveClass("nav-item");
   });
 });
 

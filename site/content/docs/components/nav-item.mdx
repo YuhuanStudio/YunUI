@@ -31,6 +31,23 @@ Pass `href` to render a route link. `active` marks the current page with `aria-c
   </div>
 </ComponentPreview>
 
+## Nested rows
+
+`depth` sets the nesting level (0 is the top level, the default). Each level adds one `--nav-indent` step of left padding.
+
+<ComponentPreview
+  title="Three levels"
+  code={`<NavItem label="Guides" expanded />
+<NavItem label="Getting started" depth={1} />
+<NavItem label="Install" depth={2} active />`}
+>
+  <div className="w-56 flex flex-col gap-1">
+    <NavItem label="Guides" expanded />
+    <NavItem label="Getting started" depth={1} />
+    <NavItem label="Install" depth={2} active />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="NavItem" />
