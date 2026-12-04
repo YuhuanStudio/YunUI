@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Button, IconButton, Chip } from "../primitives";
+import { Button, IconButton, Chip, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../primitives";
 
 describe("Button variant=link", () => {
   it("maps variant link to the .btn-link text-action class", () => {
@@ -74,5 +74,56 @@ describe("Chip", () => {
     const el = screen.getByRole("button", { name: "Pinned" });
     expect(el).toHaveClass("rounded-full");
     expect(el).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("TableHead uppercase", () => {
+  it("is uppercase and tracked by default", () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>
+    );
+    const th = screen.getByRole("columnheader", { name: "Name" });
+    expect(th).toHaveClass("uppercase", "tracking-wider");
+  });
+
+  it("uppercase={false} is normal case, normal tracking, font-normal", () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead uppercase={false}>Model</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>x</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const th = screen.getByRole("columnheader", { name: "Model" });
+    expect(th).not.toHaveClass("uppercase", "tracking-wider");
+    expect(th).toHaveClass("normal-case", "tracking-normal", "font-normal");
+  });
+
+  it("uppercase={false} also applies to a sortable header's button", () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead uppercase={false} onSort={() => {}} sortDirection="asc">Model</TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>
+    );
+    const btn = screen.getByRole("button", { name: "Model" });
+    expect(btn).toHaveClass("normal-case");
+    expect(btn).not.toHaveClass("uppercase");
   });
 });

@@ -405,6 +405,8 @@ declare const TableHead: React$1.ForwardRefExoticComponent<React$1.ThHTMLAttribu
     onSort?: () => void;
     sortDirection?: "asc" | "desc" | false;
     align?: "left" | "right" | "center";
+    /** `true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare. */
+    uppercase?: boolean;
 } & React$1.RefAttributes<HTMLTableCellElement>>;
 /** Standard data cell (`<td>`). */
 declare const TableCell: React$1.ForwardRefExoticComponent<React$1.TdHTMLAttributes<HTMLTableCellElement> & {

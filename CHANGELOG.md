@@ -14,6 +14,7 @@ patch = fixes, anything may change between 0.x releases).
 ### Console gap components
 - `Button` takes `variant="link"`: a text action with no fill, no padding, `leading-none` and an underline on hover (`.btn-link`); `asChild` works for trigger children.
 - `IconButton` takes `size="xs" | "sm" | "md"` (`md`, the default, is the existing padded button; `sm` a 32 px box; `xs` an 11 px hit area) and `tooltip?: boolean` (default `true`; `false` renders the bare button).
+- `TableHead` takes `uppercase?: boolean` (default `true`, the uppercase tracked label; `false` gives a normal-case header, `text-xs font-normal`, as in the model comparison tables), including on a sortable header's button.
 - New `Chip`: an interactive pressed pill for filters (`pressed`, `aria-pressed`, `asChild`). `Badge` and `Tag` stay static: their tokens and shape are unchanged.
 
 ### Floating dropdown panels
