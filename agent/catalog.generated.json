@@ -1239,8 +1239,8 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | undefined",
-          "description": "Size: `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
+          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
+          "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
           "source": "src/primitives/index.tsx"
         },
         {
@@ -5540,7 +5540,7 @@
           "route": "/docs/components/nav-item"
         }
       },
-      "signature": "({ label, icon, href, onClick, active, expanded, chevron, className }: NavItemProps): JSX.Element",
+      "signature": "({ label, icon, href, onClick, active, expanded, chevron, depth, className }: NavItemProps): JSX.Element",
       "props": "NavItemProps",
       "propsFields": [
         {
@@ -5562,6 +5562,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "depth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Nesting level of a row in a tree (0 = top level, the default). Each level adds one\n`--nav-indent` step of left padding through the `.nav-item` token.",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -5636,6 +5643,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "depth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Nesting level of a row in a tree (0 = top level, the default). Each level adds one\n`--nav-indent` step of left padding through the `.nav-item` token.",
           "source": "src/primitives/nav-item.tsx"
         },
         {
@@ -27770,9 +27784,16 @@
           "route": "/docs/patterns/status-pill"
         }
       },
-      "signature": "({ label, value, valueMinCh, tone, dot, icon, help, flat, className }: StatusPillProps): JSX.Element",
+      "signature": "({ label, value, valueMinCh, tone, dot, icon, help, flat, asChild, className, children, ...rest }: StatusPillProps): JSX.Element",
       "props": "StatusPillProps",
       "propsFields": [
+        {
+          "name": "asChild",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the single child element as the pill's root instead of an `<li>`, so the pill can be\na button. The child gets the pill classes, data attributes and props; the pill's content\n(dot, label, value) replaces the child's children.",
+          "source": "src/patterns/status-pill.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -27836,7 +27857,8 @@
           "description": "Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill.",
           "source": "src/patterns/status-pill.tsx"
         }
-      ]
+      ],
+      "inheritsExternalProps": true
     },
     {
       "entry": "./patterns",
@@ -27949,6 +27971,13 @@
       },
       "propsFields": [
         {
+          "name": "asChild",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Render the single child element as the pill's root instead of an `<li>`, so the pill can be\na button. The child gets the pill classes, data attributes and props; the pill's content\n(dot, label, value) replaces the child's children.",
+          "source": "src/patterns/status-pill.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -28011,7 +28040,8 @@
           "description": "Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill.",
           "source": "src/patterns/status-pill.tsx"
         }
-      ]
+      ],
+      "inheritsExternalProps": true
     },
     {
       "entry": "./patterns",

@@ -1,6 +1,6 @@
 "use client";
 import { Sparkline, monotonePath } from './chunk-AVXIR7ZQ.js';
-import { Spinner, ScrollFade } from './chunk-7SDH2HAF.js';
+import { Spinner, ScrollFade } from './chunk-I2DAKAD5.js';
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-Z6WXDNBJ.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
@@ -491,9 +491,10 @@ function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }) {
     })
   ] }) });
 }
-function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, className }) {
+function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, className }) {
   const { Link } = useYunUI();
   const cls = cn("nav-item w-full text-left", active && "active", className);
+  const style = depth > 0 ? { "--nav-depth": depth } : void 0;
   const content = /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("span", { className: "nav-state-indicator", "data-active": active ? "true" : "false", "aria-hidden": "true" }),
     icon,
@@ -501,7 +502,7 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
     chevron && /* @__PURE__ */ jsx("span", { className: "ml-auto flex shrink-0 items-center", children: chevron })
   ] });
   if (href) {
-    return /* @__PURE__ */ jsx(Link, { href, className: cls, "aria-current": active ? "page" : void 0, "aria-expanded": expanded, children: content });
+    return /* @__PURE__ */ jsx(Link, { href, className: cls, style, "aria-current": active ? "page" : void 0, "aria-expanded": expanded, children: content });
   }
   return /* @__PURE__ */ jsx(
     "button",
@@ -509,6 +510,7 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
       type: "button",
       onClick,
       className: cls,
+      style,
       "aria-current": active ? "true" : void 0,
       "aria-expanded": expanded,
       children: content
@@ -2709,5 +2711,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-SQZL5BZZ.js.map
-//# sourceMappingURL=chunk-SQZL5BZZ.js.map
+//# sourceMappingURL=chunk-TMTXJFNN.js.map
+//# sourceMappingURL=chunk-TMTXJFNN.js.map

@@ -1254,7 +1254,7 @@ interface ArchiveCalendarProps {
 declare function ArchiveCalendar({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
 type StatusPillTone = "neutral" | "success" | "warning" | "danger" | "info";
-interface StatusPillProps {
+interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** The pill's word ("Engine", "TTFT"). Keep it to one or two words. */
     label: ReactNode;
     /** Optional measured value, set in the monospaced face with tabular digits. */
@@ -1273,9 +1273,15 @@ interface StatusPillProps {
      * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
      */
     flat?: boolean;
+    /**
+     * Render the single child element as the pill's root instead of an `<li>`, so the pill can be
+     * a button. The child gets the pill classes, data attributes and props; the pill's content
+     * (dot, label, value) replaces the child's children.
+     */
+    asChild?: boolean;
     className?: string;
 }
-declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat, className }: StatusPillProps): React$1.JSX.Element;
+declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
 interface StatusPillBarProps {
     /** Accessible name of the band ("Last request"). */
     ariaLabel?: string;
