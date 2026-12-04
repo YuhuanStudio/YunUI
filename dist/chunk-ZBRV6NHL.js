@@ -616,10 +616,20 @@ function getDeveloperIconFile(developer) {
   if (developerIconMap[normalized]) {
     return developerIconMap[normalized];
   }
+  const runs = [];
+  const tokens = developer.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
+  for (let i = 0; i < tokens.length; i++) {
+    let run = "";
+    for (let j = i; j < tokens.length && j < i + 4; j++) {
+      run += tokens[j];
+      runs.push(run);
+    }
+  }
   let best = null;
   for (const [key, file] of Object.entries(developerIconMap)) {
-    if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-      best = { key, file };
+    const bare = key.replace(/[^a-z0-9]/g, "");
+    if (bare.length >= 3 && runs.some((r) => r.startsWith(bare)) && (!best || bare.length > best.key.length)) {
+      best = { key: bare, file };
     }
   }
   if (best) return best.file;
@@ -1101,5 +1111,5 @@ function ModelAvatar({
 }
 
 export { CapabilitySelector, ModelAvatar, ModelIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, audioCapabilityConfig, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, imageCapabilityConfig, llmCapabilityConfig, musicCapabilityConfig, normalizeProviderId, realtimeCapabilityConfig, threedCapabilityConfig, videoCapabilityConfig };
-//# sourceMappingURL=chunk-NAQOMJRB.js.map
-//# sourceMappingURL=chunk-NAQOMJRB.js.map
+//# sourceMappingURL=chunk-ZBRV6NHL.js.map
+//# sourceMappingURL=chunk-ZBRV6NHL.js.map

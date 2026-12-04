@@ -1,7 +1,24 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import { YunUIProvider } from "../adapters/context";
-import { ProviderIcon } from "../ai/provider-icons";
+import { ProviderIcon, getDeveloperIconPath } from "../ai/provider-icons";
+
+describe("developer icon lookup matches whole name tokens", () => {
+  it("inkling does not resolve to Ling (one token, not a substring of ling)", () => {
+    expect(getDeveloperIconPath("inkling")).toBeNull();
+    expect(getDeveloperIconPath("Inkling-2-Mini")).toBeNull();
+  });
+
+  it("Ling and ling-1t resolve to the Ling icon", () => {
+    expect(getDeveloperIconPath("Ling")).toBe("/icons/models/ling.webp");
+    expect(getDeveloperIconPath("ling-1t")).toBe("/icons/models/ling.webp");
+  });
+
+  it("existing mappings still resolve through their token: qwen2.5 and mistralai", () => {
+    expect(getDeveloperIconPath("qwen2.5-7b")).toBe("/icons/models/qwen.webp");
+    expect(getDeveloperIconPath("mistralai")).toBe("/icons/models/mistral.webp");
+  });
+});
 
 describe("ProviderIcon — iconBasePath", () => {
   it("resolves built-in icons from the bundled jsDelivr CDN by default", () => {

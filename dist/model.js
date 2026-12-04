@@ -1,6 +1,6 @@
 "use client";
-import { llmCapabilityConfig, imageCapabilityConfig, audioCapabilityConfig, videoCapabilityConfig, musicCapabilityConfig, threedCapabilityConfig, realtimeCapabilityConfig } from './chunk-NAQOMJRB.js';
-export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-NAQOMJRB.js';
+import { llmCapabilityConfig, imageCapabilityConfig, audioCapabilityConfig, videoCapabilityConfig, musicCapabilityConfig, threedCapabilityConfig, realtimeCapabilityConfig } from './chunk-ZBRV6NHL.js';
+export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-ZBRV6NHL.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { IDBadge } from './chunk-SXWMKFKM.js';
 export { IDBadge } from './chunk-SXWMKFKM.js';

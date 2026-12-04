@@ -5,8 +5,8 @@ import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-O5L
 export { LanguageSwitcher } from './chunk-VYVFMNM7.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { useDismissOnOutside, FloatingPanel } from './chunk-Z6WXDNBJ.js';
-import { ProviderIcon } from './chunk-NAQOMJRB.js';
-export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-NAQOMJRB.js';
+import { ProviderIcon } from './chunk-ZBRV6NHL.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ZBRV6NHL.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
