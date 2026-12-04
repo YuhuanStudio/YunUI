@@ -8903,13 +8903,6 @@
       "description": "Currently selected value (controlled)."
     },
     {
-      "name": "variant",
-      "type": "\"pills\" | \"tray\"",
-      "required": false,
-      "defaultValue": "pills",
-      "description": "`\"tray\"` draws the options as ONE recessed track with a raised selected segment, instead of a\nrow of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not\napply: the tray is a single row, and `fill` only stretches it to its container. Reads the\n`--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them."
-    },
-    {
       "name": "wrap",
       "type": "boolean",
       "required": false,
