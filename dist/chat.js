@@ -1,7 +1,7 @@
 "use client";
-import { Avatar, AvatarFallback, Badge } from './chunk-I2DAKAD5.js';
+import { Avatar, AvatarFallback, Badge } from './chunk-6SI7VD7P.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { FloatingPanel } from './chunk-Z6WXDNBJ.js';
+import { FloatingPanel } from './chunk-HE2LMABM.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
