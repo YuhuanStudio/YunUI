@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@yuhuanowo/yunui",
-  "version": "0.2.18",
+  "version": "0.2.19",
   "generator": "scripts/gen-agent-catalog.mjs",
   "generatedFrom": [
     {

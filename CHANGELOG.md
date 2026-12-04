@@ -11,6 +11,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-04
+
 ### Console gap components
 - `Button` takes `variant="link"`: a text action with no fill, no padding, `leading-none` and an underline on hover (`.btn-link`); `asChild` works for trigger children.
 - `IconButton` takes `size="xs" | "sm" | "md"` (`md`, the default, is the existing padded button; `sm` a 32 px box; `xs` an 11 px glyph with a 24 px hit area) and `tooltip?: boolean` (default `true`; `false` renders the bare button).
@@ -1520,7 +1522,8 @@ props remain supported; no package split or broad component refactor is included
 - tsup build → ESM + `.d.ts`, code-split shared adapter context, `"use client"`
   preserved, deps externalized at Yunxin's exact versions.
 
-[Unreleased]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.18...HEAD
+[Unreleased]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.19...HEAD
+[0.2.19]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.18...v0.2.19
 [0.2.18]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.17...v0.2.18
 [0.2.17]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/YuhuanStudio/YunUI/compare/v0.2.15...v0.2.16
