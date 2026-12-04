@@ -499,6 +499,16 @@ export const docs: DocEntry[] = [
     "badge pill status label tag variant success warning error info",
   ),
   comp(
+    "chip",
+    { en: "Chip", "zh-CN": "筛选标签", "zh-TW": "篩選標籤" },
+    {
+      en: "Interactive pressed pill for filters and toggles, with aria-pressed and asChild slotting.",
+      "zh-CN": "用于筛选和切换的可按下胶囊，带 aria-pressed 与 asChild 插槽。",
+      "zh-TW": "用於篩選和切換的可按下膠囊，帶 aria-pressed 與 asChild 插槽。",
+    },
+    "chip filter pill toggle pressed aria-pressed badge",
+  ),
+  comp(
     "empty-value",
     { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
     {

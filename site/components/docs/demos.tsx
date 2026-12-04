@@ -63,7 +63,7 @@ import {
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -151,6 +151,24 @@ export function NavTabsDemo() {
         { key: "settings", label: "Settings" },
       ]}
     />
+  );
+}
+
+export function ChipDemo() {
+  const [model, setModel] = useState("all");
+  const options = [
+    { key: "all", label: "All" },
+    { key: "local", label: "Local" },
+    { key: "cloud", label: "Cloud" },
+  ];
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <Chip key={o.key} pressed={model === o.key} onClick={() => setModel(o.key)}>
+          {o.label}
+        </Chip>
+      ))}
+    </div>
   );
 }
 
