@@ -203,35 +203,30 @@ describe("FAQ", () => {
 
   it("opens the first item by default (expanded panel)", () => {
     render(<FAQ items={items} />);
-    const firstAnswerPanel = screen.getByText("A component library.");
-    expect(firstAnswerPanel.className).toContain("max-h-60");
-    expect(firstAnswerPanel.className).toContain("opacity-100");
+    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
+    expect(firstAnswerPanel.dataset.open).toBe("true");
   });
 
   it("toggles an item open and closed on click", async () => {
     const user = userEvent.setup();
     render(<FAQ items={items} defaultOpenIndex={null} />);
 
-    const secondAnswerPanel = screen.getByText("Yes, Apache-2.0.");
-    expect(secondAnswerPanel.className).toContain("max-h-0");
-    expect(secondAnswerPanel.className).toContain("opacity-0");
+    const secondAnswerPanel = screen.getByText("Yes, Apache-2.0.").closest(".motion-collapse") as HTMLElement;
+    expect(secondAnswerPanel.dataset.open).toBe("false");
 
     const secondButton = screen.getByRole("button", { name: /Is it free\?/ });
 
     await user.click(secondButton);
-    expect(secondAnswerPanel.className).toContain("max-h-60");
-    expect(secondAnswerPanel.className).toContain("opacity-100");
+    expect(secondAnswerPanel.dataset.open).toBe("true");
 
     await user.click(secondButton);
-    expect(secondAnswerPanel.className).toContain("max-h-0");
-    expect(secondAnswerPanel.className).toContain("opacity-0");
+    expect(secondAnswerPanel.dataset.open).toBe("false");
   });
 
   it("supports defaultOpenIndex=null (all collapsed initially)", () => {
     render(<FAQ items={items} defaultOpenIndex={null} />);
-    const firstAnswerPanel = screen.getByText("A component library.");
-    expect(firstAnswerPanel.className).toContain("max-h-0");
-    expect(firstAnswerPanel.className).toContain("opacity-0");
+    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
+    expect(firstAnswerPanel.dataset.open).toBe("false");
   });
 });
 

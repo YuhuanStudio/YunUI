@@ -95,7 +95,7 @@ export function Gauge({
           strokeWidth={thickness}
           strokeLinecap="round"
           strokeDasharray={`${dash} ${c}`}
-          className="transition-[stroke-dasharray] duration-500 ease-out"
+          className="transition-[stroke-dasharray] duration-(--dur-slow) ease-out"
           transform={counterClockwise ? `scale(1,-1) translate(0,${-size})` : undefined}
         />
       </svg>

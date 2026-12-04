@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, CircleAlert, Clock3, Loader2, Sparkles, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
@@ -31,6 +31,11 @@ export interface ThinkingBlockLabels {
 export interface ThinkingBlockProps {
     content: string;
     isStreaming?: boolean;
+    /**
+     * Title once thinking has finished, e.g. "Thought for 4s". The host computes it from
+     * its own timestamps; when it is set the live title settles into it with one crossfade.
+     */
+    doneLabel?: string;
     defaultOpen?: boolean;
     /** Controlled disclosure state. Without `onOpenChange`, the trigger is read-only. */
     open?: boolean;
@@ -54,6 +59,7 @@ export interface ThinkingBlockProps {
 export function ThinkingBlock({
     content,
     isStreaming = false,
+    doneLabel,
     defaultOpen = false,
     open,
     onOpenChange,
@@ -88,6 +94,15 @@ export function ThinkingBlock({
         pending: labels?.pending ?? fallback("pending", "Pending"),
     };
 
+    // The title swaps once, when streaming ends; finished history never replays it.
+    const wasStreaming = useRef(isStreaming);
+    const [justFinished, setJustFinished] = useState(false);
+    useEffect(() => {
+        if (wasStreaming.current && !isStreaming) setJustFinished(true);
+        if (isStreaming) setJustFinished(false);
+        wasStreaming.current = isStreaming;
+    }, [isStreaming]);
+
     const requestOpen = () => {
         if (!canToggle) return;
         const next = !isOpen;
@@ -120,13 +135,14 @@ export function ThinkingBlock({
                 disabled={!canToggle}
                 aria-expanded={isOpen}
                 aria-controls={contentId}
+                aria-label={doneLabel && !isStreaming ? `${copy.title}: ${doneLabel}` : undefined}
                 className="group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
             >
                 <Sparkles aria-hidden className={cn("h-3.5 w-3.5 shrink-0", isStreaming ? "text-primary" : "text-muted-foreground")} />
                 {isStreaming ? (
                     <TextShimmer text={copy.title} role="status" className="min-w-0 truncate font-medium text-foreground" />
                 ) : (
-                    <span className="min-w-0 truncate font-medium text-foreground">{copy.title}</span>
+                    <span key={doneLabel ?? copy.title} className={cn("min-w-0 truncate font-medium text-foreground", justFinished && "yunui-swap-in")}>{doneLabel ?? copy.title}</span>
                 )}
                 {isStreaming ? <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse" /> : null}
                 <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} />
@@ -136,10 +152,8 @@ export function ThinkingBlock({
                 id={contentId}
                 aria-hidden={!isOpen}
                 inert={!isOpen}
-                className={cn(
-                    "grid min-w-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
-                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-                )}
+                data-open={isOpen}
+                className="yunui-disclosure min-w-0"
             >
                 <div className="min-h-0 overflow-hidden">
                     {steps.length ? (

@@ -145,3 +145,82 @@ export { SectionNav, type SectionNavProps, type SectionNavItem } from "./section
 
 // Archive calendar — month grid of days that have content (upstreamed from YunNEWS).
 export { ArchiveCalendar, type ArchiveCalendarProps } from "./archive-calendar";
+
+// Capsule status chips and their wrapping bottom band (after YunDesign's YunStatusPill).
+export {
+    StatusPill,
+    StatusPillBar,
+    type StatusPillProps,
+    type StatusPillBarProps,
+    type StatusPillTone,
+} from "./status-pill";
+
+// Floating status card that opens in place from a status pill (after YunAudio's menu-bar panel).
+export {
+    StatusIsland,
+    StatusIslandHeader,
+    StatusIslandCard,
+    StatusIslandMetric,
+    StatusIslandNavRow,
+    StatusIslandNavGroup,
+    type StatusIslandProps,
+    type StatusIslandHeaderProps,
+    type StatusIslandCardProps,
+    type StatusIslandMetricProps,
+    type StatusIslandNavRowProps,
+} from "./status-island";
+
+// Ports from YunDesign (YunAudio): collapsible card with a collapsed-only summary,
+// caption/value rows, master-detail layout, bounded messages and responsive list rows.
+export { DisclosureCard, type DisclosureCardProps } from "./disclosure-card";
+export {
+    DetailRow,
+    DetailList,
+    Figure,
+    type DetailRowProps,
+    type DetailListProps,
+    type FigureProps,
+    type DetailTone,
+} from "./detail-row";
+export {
+    WorkspaceLayout,
+    GroupLabel,
+    type WorkspaceLayoutProps,
+    type GroupLabelProps,
+} from "./workspace-layout";
+export {
+    BoundedText,
+    boundedMessage,
+    collapseRepeatedMessage,
+    type BoundedTextProps,
+    type BoundedMessage,
+} from "./bounded-message";
+export { HoverRow, type HoverRowProps } from "./hover-row";
+export {
+  TraceTimeline,
+  type TraceTimelineProps,
+  type TraceTimelineLabels,
+  type TraceTrack,
+  type TraceSpan,
+  type TraceMarker,
+} from "./trace-timeline";
+
+// A reply shaded token by token by the probability the model gave each chosen token (logprobs).
+export {
+    TokenConfidence,
+    confidenceBand,
+    probability,
+    summarizeConfidence,
+    type TokenProb,
+    type TokenAlternative,
+    type ConfidenceBand,
+    type ConfidenceSummary,
+    type TokenConfidenceProps,
+    type TokenConfidenceLabels,
+} from "./token-confidence";
+
+// An input image beside what the model read from it; optional boxes link the two.
+export { MediaInspector, type MediaInspectorProps, type MediaBox } from "./media-inspector";
+
+// One live stream's state and the few numbers that say whether it is healthy.
+export { StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState } from "./stream-health";

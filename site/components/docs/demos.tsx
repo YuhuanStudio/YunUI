@@ -10,7 +10,7 @@
  * Keep such demos here; they're registered globally in `mdx-components.tsx`, so
  * every .mdx page can use `<SwitchDemo />` etc. without importing them.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ConversationUnitsDemo } from "./conversation-units";
 import {
   StatCard,
@@ -25,6 +25,24 @@ import {
   FeatureLockedState,
   SessionItem,
   MetricBar,
+  StatusPill,
+  StatusPillBar,
+  StatusIsland,
+  StatusIslandHeader,
+  StatusIslandCard,
+  StatusIslandMetric,
+  StatusIslandNavRow,
+  TokenConfidence,
+  MediaInspector,
+  StreamHealth,
+  DisclosureCard,
+  DetailRow,
+  DetailList,
+  Figure,
+  WorkspaceLayout,
+  GroupLabel,
+  BoundedText,
+  HoverRow,
   NotificationBell,
   NotificationItem,
   NotificationPanel,
@@ -41,10 +59,11 @@ import {
   SettingsShell,
   StatGrid,
   ArchiveCalendar,
+  TraceTimeline,
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -61,24 +80,21 @@ import {
   ApprovalQuestion,
   CapabilitySelector,
   LanguageSwitcher,
-  ModelSelect,
   ThinkingBlock,
   type AgentRunState,
   type AgentTimelineEntry,
   type ApprovalQuestionAnswers,
   type ApprovalQuestionData,
-  type ModelSelectOption,
   ModelManagerCard,
-  CapabilityIcon,
-  IDBadge,
-  ModelIcon,
   ProviderIcon,
   AccountMenu,
-  ModelCard,
   type ThinkingBlockStep,
 } from "yunui/ai";
+import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
+import { ModelCard } from "yunui/model-card";
+import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
-import { Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard } from "lucide-react";
+import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
 
 export function StatCardDemo() {
   return (
@@ -135,6 +151,45 @@ export function NavTabsDemo() {
         { key: "settings", label: "Settings" },
       ]}
     />
+  );
+}
+
+export function ChipDemo() {
+  const [model, setModel] = useState("all");
+  const options = [
+    { key: "all", label: "All" },
+    { key: "local", label: "Local" },
+    { key: "cloud", label: "Cloud" },
+  ];
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <Chip key={o.key} pressed={model === o.key} onClick={() => setModel(o.key)}>
+          {o.label}
+        </Chip>
+      ))}
+    </div>
+  );
+}
+
+export function NavItemDemo() {
+  const [open, setOpen] = useState(true);
+  const [active, setActive] = useState("intro");
+  return (
+    <div className="w-56 flex flex-col gap-1">
+      <NavItem
+        label="Guides"
+        expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        chevron={<ChevronDown className="h-3.5 w-3.5 opacity-60" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }} />}
+      />
+      {open && (
+        <div className="ml-3 flex flex-col gap-1">
+          <NavItem label="Introduction" active={active === "intro"} onClick={() => setActive("intro")} />
+          <NavItem label="Installation" active={active === "install"} onClick={() => setActive("install")} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -821,6 +876,81 @@ export function ModelSelectDemo() {
         ]}
         renderFooter={(count) => <span>{count} models</span>}
       />
+    </div>
+  );
+}
+
+export function ModelMultiSelectDemo() {
+  const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);
+  const options: ModelSelectOption[] = MODEL_SELECT_DEMO_MODELS.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    searchText: m.id,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
+    groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
+    badges: m.caps.includes("vision") ? <CapabilityIcon capability="vision" /> : null,
+    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
+    meta: <span className="text-xs text-(--text-secondary)">{m.context}</span>,
+  }));
+  return (
+    <div className="w-full max-w-md">
+      <ModelMultiSelect options={options} value={value} onChange={setValue} />
+    </div>
+  );
+}
+
+export function ModelMultiSelectMaxDemo() {
+  const [value, setValue] = useState<string[]>(["gpt-5"]);
+  const options: ModelSelectOption[] = MODEL_SELECT_DEMO_MODELS.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
+    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
+  }));
+  return (
+    <div className="w-full max-w-md">
+      <ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />
+    </div>
+  );
+}
+
+export function ModelEntityDemo() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ModelEntity size="header" as="h1" eyebrow="Anthropic" name="Claude Opus 4.8" id="claude-opus-4-8" icon={<ModelIcon provider="anthropic" developer="anthropic" size={52} rounded />} />
+      <ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} badges={<CapabilityIcon capability="vision" />} meta={<span className="text-xs text-(--text-secondary)">256K</span>} />
+      <ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
+      <ModelEntity size="row" name="Unknown model" id="local/unknown-1" />
+    </div>
+  );
+}
+
+export function ModelIconHelpersDemo() {
+  const cases: Array<{ call: string; path: string | null }> = [
+    { call: 'getModelIconPath("Tongyi-MAI", "Z-Image-Turbo")', path: getModelIconPath("Tongyi-MAI", "Z-Image-Turbo") },
+    { call: 'getModelIconPath("liquidai", "LFM2-1.2B")', path: getModelIconPath("liquidai", "LFM2-1.2B") },
+    { call: 'getModelIconPath("acme", "unknown-model")', path: getModelIconPath("acme", "unknown-model") },
+  ];
+  const bases = ["mlx-community/Qwen3-4B", "Tongyi-MAI/Z-Image-Turbo"];
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2 text-sm">
+      {cases.map((c) => (
+        <div key={c.call} className="flex items-center gap-3">
+          {c.path ? <img src={c.path} alt="" width={24} height={24} className="shrink-0 rounded" /> : <span className="size-6 shrink-0 rounded bg-(--surface-subtle)" />}
+          <code className="truncate text-xs">{c.call}</code>
+          <span className="ml-auto text-xs text-(--text-secondary)">{c.path ?? "null"}</span>
+        </div>
+      ))}
+      {bases.map((b) => (
+        <div key={b} className="flex items-center gap-3">
+          <code className="truncate text-xs">getDeveloperIdFromBaseModel(&quot;{b}&quot;)</code>
+          <span className="ml-auto text-xs text-(--text-secondary)">{JSON.stringify(getDeveloperIdFromBaseModel(b))}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1801,5 +1931,342 @@ export function SearchInputSizesDemo() {
       <SearchInput value={a} onChange={setA} placeholder="Default (md)" />
       <SearchInput value={b} onChange={setB} size="sm" placeholder="Compact (sm)" />
     </div>
+  );
+}
+
+export function StatusIslandDemo() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="flex h-64 w-full items-end">
+      <button
+        ref={ref}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px]"
+      >
+        <span className="size-1.5 rounded-full" style={{ backgroundColor: "var(--success)" }} />
+        Running · Qwen3.8-27B
+      </button>
+      <StatusIsland open={open} onClose={() => setOpen(false)} anchorRef={ref} label="Engine status">
+        <StatusIslandHeader
+          indicator={<span className="size-2 rounded-full" style={{ backgroundColor: "var(--success)" }} />}
+          title="Qwen3.8-27B"
+          tag="VLM"
+          subtitle="0.1.4 · up 3 h 12 min"
+          action={<button type="button" className="rounded-full border border-border px-3 py-1 text-xs">Overview</button>}
+        />
+        <StatusIslandCard title="Now" note="Decode">
+          <StatusIslandMetric label="Throughput" value="80.4" unit=" tok/s" />
+          <StatusIslandMetric label="Active / queued" value="2 / 0" />
+        </StatusIslandCard>
+        <StatusIslandCard title="Memory">
+          <SegmentMeter value={0.34} label="Metal memory" valueText="23.2 / 137.4 GB" tone="neutral" />
+        </StatusIslandCard>
+        <StatusIslandNavRow label="Requests" detail="2 running" href="#requests" />
+        <StatusIslandNavRow label="Models" href="#models" />
+      </StatusIsland>
+    </div>
+  );
+}
+
+export function TokenConfidenceDemo() {
+  const lp = (p: number) => Math.log(p);
+  const tokens = [
+    { token: "The ", logprob: lp(0.98) },
+    { token: "capital ", logprob: lp(0.95) },
+    { token: "of ", logprob: lp(0.99) },
+    { token: "Australia ", logprob: lp(0.97) },
+    { token: "is ", logprob: lp(0.99) },
+    { token: "Sydney", logprob: lp(0.34), alternatives: [{ token: "Canberra", logprob: lp(0.58) }] },
+    { token: ".", logprob: lp(0.9) },
+  ];
+  return (
+    <TokenConfidence
+      tokens={tokens}
+      labels={{
+        title: "Token confidence",
+        summary: "7 tokens · mean 87% · 1 under 50%",
+        legend: { high: "90% or more", medium: "50 to 90%", low: "20 to 50%", veryLow: "under 20%" },
+        describe: (t, p) => `${t.token.trim()} ${Math.round(p * 100)}%`,
+        note: "How sure the model was at each step, not whether the answer is right.",
+      }}
+    />
+  );
+}
+
+export function MediaInspectorDemo() {
+  const [active, setActive] = useState<string | null>(null);
+  const svg = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='160'><rect width='320' height='160' fill='#e4e4e7'/><text x='20' y='60' font-size='22' fill='#18181b'>INVOICE 0042</text><text x='20' y='110' font-size='22' fill='#18181b'>Total 128.00</text></svg>");
+  return (
+    <MediaInspector
+      src={svg}
+      alt="Sample invoice"
+      result={<p className="m-0">INVOICE 0042<br />Total 128.00</p>}
+      boxes={[
+        { id: "l1", x: 0.05, y: 0.25, w: 0.5, h: 0.22, label: "Line 1" },
+        { id: "l2", x: 0.05, y: 0.6, w: 0.5, h: 0.22, label: "Line 2" },
+      ]}
+      activeId={active}
+      onActiveChange={setActive}
+      labels={{ preview: "Input", result: "Text", noBoxes: "The engine returned text only." }}
+      caption="320 × 160 · PNG"
+    />
+  );
+}
+
+export function StreamHealthDemo() {
+  return (
+    <StreamHealth
+      title="Realtime"
+      state="open"
+      stateLabel="Connected"
+      rows={[
+        { label: "Connect", value: "38", unit: "ms", source: "browser" },
+        { label: "First event", value: "112", unit: "ms", source: "browser" },
+        { label: "Buffer", value: null, unknownTitle: "The engine does not report buffer depth." },
+      ]}
+      note="Measured by this browser, not by the server."
+    />
+  );
+}
+
+export function StatusPillDemo() {
+  return (
+    <StatusPillBar ariaLabel="Last request" className="px-0">
+      <StatusPill label="Running" tone="success" />
+      <StatusPill label="TTFT" value="182 ms" />
+      <StatusPill label="Decode" value="80.4 tok/s" />
+      <StatusPill label="Prefill" value="1,240 tok/s" />
+      <StatusPill label="Cached" value="3,968 / 4,096" />
+      <StatusPill label="MTP" value="87%" tone="info" help="Speculative decode accepted 87% of drafted tokens." />
+      <StatusPill label="Clipping" tone="danger" help="Clipped 3 times. Lower the input level." />
+    </StatusPillBar>
+  );
+}
+
+export function SegmentMeterDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Metal memory</span>
+        <SegmentMeter label="Metal memory" value={0.46} hold={0.62} valueText="29.4 / 64 GB" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Near the limit</span>
+        <SegmentMeter label="Near the limit" value={0.99} hold={1} valueText="63.4 / 64 GB" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[0.8125rem] text-(--text-tertiary)">Input level (broadcast curve, amplitude 0.28 = -11 dB)</span>
+        <SegmentMeter label="Input level" value={0.28} hold={0.5} curve="broadcast" valueText="-11 dBFS" />
+      </div>
+    </div>
+  );
+}
+
+export function TimeSeriesIdleDemo() {
+  const data = Array.from({ length: 24 }, (_, i) => ({ x: i, values: { tps: i < 12 ? 40 + ((i * 7) % 13) : 0 } }));
+  const series = [{ key: "tps", label: "Decode tok/s" }];
+  return (
+    <div className="grid w-[44rem] max-w-full gap-6 md:grid-cols-2">
+      <TimeSeriesChart data={data.slice(0, 12)} series={series} ariaLabel="Active" height={170} />
+      <TimeSeriesChart data={data.slice(12)} series={series} ariaLabel="Idle" height={170} idle />
+    </div>
+  );
+}
+
+export function ScrollFadeDemo() {
+  return (
+    <ScrollFade className="h-40 w-[24rem] max-w-full rounded-xl border border-(--border-hairline) bg-(--bg-card) p-2" aria-label="Models" tabIndex={0}>
+      {Array.from({ length: 14 }, (_, i) => (
+        <HoverRow key={i}>
+          <span className="text-sm">Model {i + 1}</span>
+        </HoverRow>
+      ))}
+    </ScrollFade>
+  );
+}
+
+export function SegmentedSelectWrapDemo() {
+  const [value, setValue] = useState("all");
+  const options = ["all", "queued", "prefill", "decode", "done", "failed"].map((v) => ({ value: v, label: v }));
+  return (
+    <div className="flex w-[44rem] max-w-full flex-wrap gap-6">
+      {[
+        ["Default", {}],
+        ["wrap", { wrap: true }],
+        ["wrap + fill", { fill: true }],
+      ].map(([title, extra]) => (
+        <div key={title as string} className="flex flex-col gap-2">
+          <span className="text-[0.8125rem] text-(--text-tertiary)">{title as string} (narrow column)</span>
+          <div className="w-[300px] max-w-full">
+            <SegmentedSelect value={value} onChange={setValue} options={options} {...(extra as object)} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DisclosureCardDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-2">
+      <DisclosureCard title="Devices" summary="MacBook Pro mic to YunAudio">
+        <DetailList>
+          <DetailRow label="Input" value="MacBook Pro Microphone" />
+          <DetailRow label="Output" value="YunAudio" />
+        </DetailList>
+      </DisclosureCard>
+      <DisclosureCard title="Processing" summary="7 on" defaultOpen>
+        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Seven stages are active.</p>
+      </DisclosureCard>
+      <DisclosureCard title="Echo cancellation" summary="off">
+        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Turn on when using speakers.</p>
+      </DisclosureCard>
+    </div>
+  );
+}
+
+export function DetailListDemo() {
+  return (
+    <div className="flex w-[28rem] max-w-full flex-col gap-4 rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+      <div className="flex gap-6">
+        <Figure label="Decode" value="80.4" unit="tok/s" />
+        <Figure label="TTFT" value="182" unit="ms" />
+        <Figure label="Cached" value="3,968" unit="tok" />
+      </div>
+      <DetailList ariaLabel="Request">
+        <DetailRow label="Request" value="req_01J9ZK3Q7N" />
+        <DetailRow label="Model" value="Qwen3.8-27B-MTP-4bit" />
+        <DetailRow label="Finish" value="stop" tone="success" />
+        <DetailRow label="Error" tone="error" value="Metal command buffer 0x000e0a1c failed: insufficient memory to complete the operation on the active device, retry with a smaller batch or a shorter prompt." />
+      </DetailList>
+    </div>
+  );
+}
+
+export function WorkspaceLayoutDemo() {
+  return (
+    <div className="w-[46rem] max-w-full">
+      <WorkspaceLayout
+        detailWidth={280}
+        detailLabel="Inspector"
+        stackDetail
+        list={
+          <div>
+            <GroupLabel title="Requests" description="Newest first" action={<Button size="sm" variant="ghost">Refresh</Button>} />
+            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-2">
+              {["req_01", "req_02", "req_03"].map((id) => (
+                <HoverRow key={id} onClick={() => {}}>
+                  <span className="font-mono text-[11px]">{id}</span>
+                </HoverRow>
+              ))}
+            </div>
+          </div>
+        }
+        detail={
+          <div>
+            <GroupLabel title="Inspector" />
+            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+              <DetailList>
+                <DetailRow label="Model" value="Qwen3.8-27B" />
+                <DetailRow label="TTFT" value="182 ms" />
+              </DetailList>
+            </div>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+export function BoundedTextDemo() {
+  const repeated = "Audio device not found. Audio device not found. Audio device not found. Audio device not found.";
+  const long = "The engine could not allocate the KV cache for this request because the unified memory pool is exhausted and nothing could be evicted without cancelling a running request, which this call is not allowed to do.";
+  return (
+    <div className="flex w-[24rem] max-w-full flex-col gap-3 text-[0.8125rem] text-(--text-tertiary)">
+      <BoundedText text={repeated} />
+      <BoundedText text={long} maxLines={2} />
+    </div>
+  );
+}
+
+export function HoverRowDemo() {
+  return (
+    <div className="w-[16rem] max-w-full">
+      {["Qwen3.8-27B", "Qwen3.5-9B", "Qwen3.5-0.8B"].map((m) => (
+        <HoverRow key={m} onClick={() => {}}>
+          <span className="text-sm">{m}</span>
+        </HoverRow>
+      ))}
+    </div>
+  );
+}
+
+export function EmptyStateInlineDemo() {
+  return (
+    <div className="w-[24rem] max-w-full rounded-[20px] border border-(--border-hairline) bg-(--bg-card)">
+      <EmptyState size="inline" icon={<Inbox />} title="No requests yet" description="Send one from the Playground." />
+    </div>
+  );
+}
+
+export function SegmentedBarMarksDemo() {
+  return (
+    <SegmentedBar
+      className="w-72"
+      total={64}
+      legend
+      label="Memory: 34 of 64 GB, peak 48 GB, hard limit 56 GB"
+      formatValue={(v) => v + " GB"}
+      segments={[
+        { value: 22, tone: "accent", label: "Active" },
+        { value: 12, tone: "info", label: "Cache" },
+      ]}
+      marks={[
+        { value: 48, label: "Peak", tone: "warning" },
+        { value: 56, label: "Hard limit", tone: "error" },
+      ]}
+    />
+  );
+}
+
+export function TraceTimelineDemo() {
+  return (
+    <TraceTimeline
+      label="Request 8f2c timeline"
+      className="w-full"
+      formatTime={(t) => `${Math.round(t)} ms`}
+      tracks={[
+        { id: "q", label: "Queue" },
+        { id: "gpu", label: "GPU" },
+        { id: "spec", label: "Draft" },
+      ]}
+      spans={[
+        { id: "queue", track: "q", start: 0, end: 38, label: "queue", tone: "neutral" },
+        {
+          id: "prefill",
+          track: "gpu",
+          start: 38,
+          end: 190,
+          label: "prefill",
+          tone: "info",
+          detail: <p>4,096 prompt tokens, 3,072 served from the prefix cache.</p>,
+        },
+        { id: "decode", track: "gpu", start: 190, end: 760, label: "decode", tone: "success" },
+        { id: "draft", track: "spec", start: 190, end: 640, label: "draft", tone: "accent" },
+        {
+          id: "verify",
+          track: "spec",
+          start: 640,
+          label: "verify",
+          tone: "warning",
+          detail: <p>Block of 6; still running.</p>,
+        },
+      ]}
+      markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+    />
   );
 }

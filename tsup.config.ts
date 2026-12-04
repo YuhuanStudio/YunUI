@@ -7,8 +7,19 @@ export default defineConfig({
     adapters: "src/adapters/index.ts",
     patterns: "src/patterns/index.ts",
     ai: "src/ai/index.ts",
+    // The language picker alone: a host that shows it on every page imports it without the rest of the AI entry.
+    language: "src/ai/language-switcher.tsx",
+    // The model pickers (ModelSelect, ModelMultiSelect): large, and a page that only shows model names should not load them.
+    pickers: "src/ai/pickers.ts",
+    // Model name + id + icon blocks: tiny, shown on nearly every page of a model-aware host.
+    model: "src/ai/model.ts",
+    // The model card: a models page loads it, a page that only shows model names does not.
+    "model-card": "src/ai/model-card-entry.ts",
     content: "src/content/index.ts",
+    code: "src/content/code.ts",
     chat: "src/chat/index.ts",
+    motion: "src/motion.ts",
+    charts: "src/charts.ts",
   },
   format: ["esm"],
   dts: true,

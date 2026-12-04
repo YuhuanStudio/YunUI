@@ -41,6 +41,33 @@ import {
   </Select>
 </ComponentPreview>
 
+## Compact
+
+Use `size="sm"` for a 32 px trigger in dense toolbars. The default `md` is 40 px.
+
+<ComponentPreview
+  title="Compact"
+  code={`<Select defaultValue="next">
+  <SelectTrigger size="sm" className="w-48">
+    <SelectValue placeholder="Pick a framework" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="next">Next.js</SelectItem>
+    <SelectItem value="remix">Remix</SelectItem>
+  </SelectContent>
+</Select>`}
+>
+  <Select defaultValue="next">
+    <SelectTrigger size="sm" className="w-48">
+      <SelectValue placeholder="Pick a framework" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="next">Next.js</SelectItem>
+      <SelectItem value="remix">Remix</SelectItem>
+    </SelectContent>
+  </Select>
+</ComponentPreview>
+
 ## Parts
 
 | Part | Role |
@@ -55,3 +82,9 @@ import {
 | `SelectScrollUpButton` / `SelectScrollDownButton` | The chevrons that appear at the panel's edges when the list is taller than the panel. `SelectContent` renders both for you — export them only if you compose the panel yourself. |
 
 `Select` re-exports Radix `Select` parts with design-system styling. See the [Radix Select docs](https://www.radix-ui.com/primitives/docs/components/select) for the complete prop reference, including `SelectGroup`.
+
+## Props
+
+<PropsTable name="SelectTrigger" />
+
+`SelectTrigger` also forwards the props of the underlying Radix trigger button.

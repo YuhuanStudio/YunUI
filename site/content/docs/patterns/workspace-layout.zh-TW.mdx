@@ -1,0 +1,32 @@
+import { WorkspaceLayout, GroupLabel } from "yunui/patterns";
+
+**WorkspaceLayout** 是 YunAudio 三欄視窗的主從版型：彈性清單加固定寬度的檢視欄（預設 360 px）、`gap-4`，**欄間不畫線**，因為卡片本身已有邊界，貫穿卡片版面的線會讓畫面像線框稿。`xl` 以上檢視欄固定；以下則隱藏，讓使用端以 `Sheet` 開啟，或用 `stackDetail` 疊在清單下方。`scroll` 讓各欄獨立捲動（可搭配 `ScrollFade`）。**GroupLabel** 把區段標題放在卡片上方而非卡片內，沿用既有 `.text-label` 樣式，可選說明與右側動作。
+
+## 匯入
+
+```tsx
+import { WorkspaceLayout, GroupLabel } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview
+  title="WorkspaceLayout and GroupLabel"
+  code={`<WorkspaceLayout
+  detailWidth={360}
+  list={<><GroupLabel title="Requests" action={<Button size="sm" variant="ghost">Refresh</Button>} /><Card>...</Card></>}
+  detail={<Card>...</Card>}
+/>`}
+>
+  <WorkspaceLayoutDemo />
+</ComponentPreview>
+
+## 屬性
+
+### WorkspaceLayout
+
+<PropsTable name="WorkspaceLayout" />
+
+### GroupLabel
+
+<PropsTable name="GroupLabel" />

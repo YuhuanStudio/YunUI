@@ -57,10 +57,21 @@ export function ToastDemo() {
 
 | 方法 | 签名 | 描述 |
 | --- | --- | --- |
-| `toast.success` | `(message, description?)` | 带勾选图标的绿色成功提示。 |
-| `toast.error` | `(message, description?)` | 带警告图标的红色错误提示。 |
-| `toast.info` | `(message, description?)` | 蓝色信息提示。 |
-| `toast.warning` | `(message, description?)` | 琥珀色警告提示。 |
+| `toast.success` | `(message, description?, options?)` | 带勾选图标的绿色成功提示。 |
+| `toast.error` | `(message, description?, options?)` | 带警告图标的红色错误提示。 |
+| `toast.info` | `(message, description?, options?)` | 蓝色信息提示。 |
+| `toast.warning` | `(message, description?, options?)` | 琥珀色警告提示。 |
 | `toast.loading` | `(message)` | 加载中提示；返回一个稍后可用于关闭的 id。 |
 | `toast.promise` | `(promise, { loading, success, error })` | 随 promise 的生命周期驱动一条提示。 |
 | `toast.dismiss` | `(id?)` | 关闭指定的 toast，或全部关闭。 |
+
+## Action
+
+`options.action` adds one button to the toast (for example Undo); the toast closes after it runs. `options.duration` (ms) and `options.id` are also accepted.
+
+```tsx
+toast.info("對話已清除", undefined, {
+  action: { label: "復原", onClick: restoreChat },
+  duration: 8000,
+});
+```

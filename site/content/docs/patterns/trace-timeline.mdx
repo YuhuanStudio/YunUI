@@ -1,0 +1,43 @@
+import { TraceTimeline } from "yunui/patterns";
+
+A time-proportional waterfall for one request (or several): parallel **tracks** on one shared time axis, **spans** whose position and width are the time (queue / prefill / decode / verify), point **markers** (first token, cache hit) and expandable rows. It is not [AgentTimeline](/docs/ai/agent-timeline), whose rows are ordered steps without a time scale. Data, clock and phase names are host-owned; the component only draws them.
+
+## Import
+
+```tsx
+import { TraceTimeline } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+Click or press Enter on a span with `detail` to expand it. A span without `end` is still running and extends to the axis end. Use the **Table** switch for the accessible fallback.
+
+<ComponentPreview
+  title="TraceTimeline"
+  code={`<TraceTimeline
+  label="Request 8f2c timeline"
+  tracks={[{ id: "q", label: "Queue" }, { id: "gpu", label: "GPU" }]}
+  spans={[
+    { id: "queue", track: "q", start: 0, end: 38, label: "queue", tone: "neutral" },
+    { id: "prefill", track: "gpu", start: 38, end: 190, label: "prefill", tone: "info", detail: <p>4,096 prompt tokens</p> },
+    { id: "decode", track: "gpu", start: 190, label: "decode", tone: "success" },
+  ]}
+  markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+  formatTime={(t) => t + " ms"}
+/>`}
+>
+  <TraceTimelineDemo />
+</ComponentPreview>
+
+## Keyboard and accessibility
+
+- One tab stop for the whole chart (roving tabindex). **Left / Right** move between spans in a track, **Up / Down** move to the nearest-in-time span of the adjacent track, **Home / End** jump to the first / last span of the track.
+- **Enter / Space** toggles a span that has `detail` (`aria-expanded`; the panel is a labelled region).
+- Every span is a button named "phase, start – end (duration)", so the chart reads without seeing it.
+- The **Table** view (`view`, `defaultView`, `onViewChange`) renders the same spans and markers as a real `<table>`.
+- Color is never the only signal: each span carries its label and times. Nothing animates, so reduced motion needs no special handling.
+- All strings are replaceable through `labels`; time formatting through `formatTime`.
+
+## Props
+
+<PropsTable name="TraceTimeline" />

@@ -57,10 +57,21 @@ export function ToastDemo() {
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `toast.success` | `(message, description?)` | Green success toast with a check icon. |
-| `toast.error` | `(message, description?)` | Red error toast with an alert icon. |
-| `toast.info` | `(message, description?)` | Blue informational toast. |
-| `toast.warning` | `(message, description?)` | Amber warning toast. |
+| `toast.success` | `(message, description?, options?)` | Green success toast with a check icon. |
+| `toast.error` | `(message, description?, options?)` | Red error toast with an alert icon. |
+| `toast.info` | `(message, description?, options?)` | Blue informational toast. |
+| `toast.warning` | `(message, description?, options?)` | Amber warning toast. |
 | `toast.loading` | `(message)` | Spinner toast; returns an id you can later dismiss. |
 | `toast.promise` | `(promise, { loading, success, error })` | Drives a toast through a promise's lifecycle. |
 | `toast.dismiss` | `(id?)` | Dismisses a specific toast, or all of them. |
+
+## Action
+
+Pass `options.action` for one button on the toast, for example an undo. The toast closes after the action runs. `options.duration` (ms) and `options.id` (replace a toast instead of stacking) are also accepted.
+
+```tsx
+toast.info("Chat cleared", undefined, {
+  action: { label: "Undo", onClick: restoreChat },
+  duration: 8000,
+});
+```

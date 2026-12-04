@@ -1,6 +1,5 @@
-import * as framer_motion from 'framer-motion';
 import * as React$1 from 'react';
-import { ReactNode, ButtonHTMLAttributes, RefObject } from 'react';
+import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, RefObject } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
@@ -13,6 +12,8 @@ import { LucideIcon } from 'lucide-react';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+export { M as MetricChartGroup, a as MetricChartGroupProps, c as Sparkline, d as SparklineProps, e as SparklineTone, u as useMetricGroup } from './sparkline-vy5ec5C6.js';
+export { B as BarMark, a as BarSegment, S as SegmentTone, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
 import { ToasterProps } from 'sonner';
 import { ClassValue } from 'clsx';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
@@ -151,10 +152,17 @@ interface SheetProps {
     /** Hide on large screens (`lg`+) — for mobile-only drawers (e.g. a sidebar
      *  that's permanent on desktop). @defaultValue false (shows on all sizes). */
     mobileOnly?: boolean;
+    /** Optional secondary line under the title (12px, muted). */
+    description?: string;
+    /** Sticky footer actions, pinned under the scrolling body. */
+    footer?: React.ReactNode;
 }
-/** Slide-in panel from the right with a backdrop. By default it shows on every
- *  screen size; set `mobileOnly` to hide it on `lg`+ (a mobile-only drawer). */
-declare function Sheet({ open, onClose, children, title, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
+/** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
+ *  a grabber that closes on swipe-down; from `sm` up it is an inset side card on the
+ *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
+ *  the body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under
+ *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
+declare function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
 
 interface CheckboxProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "checked" | "onChange" | "type" | "role" | "disabled" | "id" | "className"> {
     /** Whether the box is checked. `"indeterminate"` shows a dash — for a
@@ -246,9 +254,9 @@ declare const AccordionItem: React$1.ForwardRefExoticComponent<Omit<AccordionPri
 /** Clickable header that toggles its section; shows a chevron that rotates when open. */
 declare const AccordionTrigger: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 /**
- * Collapsible panel body. Animates its height open/closed by transitioning the
- * `grid-template-rows` `0fr` → `1fr` track, driven by Radix's
- * `data-state` attribute. Self-contained (no external keyframes required).
+ * Collapsible panel body. Animates its height open/closed with a keyframe on the
+ * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
+ * transition: Radix unmounts the closed content as soon as no animation is running.
  */
 declare const AccordionContent: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
@@ -397,6 +405,8 @@ declare const TableHead: React$1.ForwardRefExoticComponent<React$1.ThHTMLAttribu
     onSort?: () => void;
     sortDirection?: "asc" | "desc" | false;
     align?: "left" | "right" | "center";
+    /** `true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare. */
+    uppercase?: boolean;
 } & React$1.RefAttributes<HTMLTableCellElement>>;
 /** Standard data cell (`<td>`). */
 declare const TableCell: React$1.ForwardRefExoticComponent<React$1.TdHTMLAttributes<HTMLTableCellElement> & {
@@ -495,10 +505,10 @@ declare const Pagination: React$1.ForwardRefExoticComponent<PaginationProps & Re
 
 interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
      * @defaultValue "default"
      */
-    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
+    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
     /** Size: `sm`, `md` (default), `lg`, or `icon` (square 40×40). */
     size?: "sm" | "md" | "lg" | "icon";
     /** Show a spinner before the children and disable the button while busy. */
@@ -605,7 +615,7 @@ interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
 /** A thin divider line. Horizontal by default; set `orientation="vertical"` inside a flex row. */
 declare function Separator({ className, orientation, decorative, ...props }: SeparatorProps): React$1.JSX.Element;
 interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title"> {
-    variant?: "info" | "success" | "warning" | "error" | "accent";
+    variant?: "info" | "success" | "warning" | "error" | "accent" | "neutral";
     /** Optional bold title above the body. */
     title?: React$1.ReactNode;
     /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
@@ -621,6 +631,17 @@ interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
 }
 /** A small label, optionally removable. Use `Badge` for non-interactive status text. */
 declare function Tag({ className, children, onRemove, removeLabel, ...props }: TagProps): React$1.JSX.Element;
+interface ChipProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
+    pressed?: boolean;
+    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
+    asChild?: boolean;
+}
+/**
+ * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
+ * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
+ */
+declare const Chip: React$1.ForwardRefExoticComponent<ChipProps & React$1.RefAttributes<HTMLButtonElement>>;
 interface StatusIndicatorProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     status?: "online" | "offline" | "busy" | "away" | "neutral";
     /** Add a pulsing halo to signal "live". */
@@ -709,7 +730,10 @@ declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.Sel
 /** Groups related SelectItems together. */
 declare const SelectGroup: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Button that opens the select dropdown and shows the current value. */
-declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
+    /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+    size?: "md" | "sm";
+} & React$1.RefAttributes<HTMLButtonElement>>;
 /** Portalled, animated dropdown panel holding the SelectItems. */
 declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** A selectable option in the dropdown (shows a check when selected). */
@@ -731,10 +755,18 @@ declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.Sli
      */
     label?: string;
 } & React$1.RefAttributes<HTMLSpanElement>>;
-/** Horizontal progress bar; `value` is the percent complete (0–100). */
+/**
+ * Horizontal progress bar; `value` is the percent complete (0–100). Set
+ * `indeterminate` when the amount of work is unknown (waiting on a queue,
+ * loading a model): the bar slides, the root drops `aria-valuenow` and gains
+ * `aria-busy`. Under `prefers-reduced-motion` the slide stops and a static
+ * half-strength bar is shown instead.
+ */
 declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive.ProgressProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Percent complete, 0–100. */
+    /** Percent complete, 0–100. Ignored while `indeterminate`. */
     value?: number;
+    /** Unknown duration: animated sliding bar, no percentage announced. */
+    indeterminate?: boolean;
     /**
      * Accessible name, e.g. "Upload progress". Radix gives the root
      * `role="progressbar"`, and a progressbar with no name is announced as
@@ -745,7 +777,14 @@ declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive
 /** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
 declare const Tabs: React$1.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>>;
 /** Horizontal container holding the TabsTriggers. */
-declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /**
+     * Draw a raised indicator behind the active trigger that slides to the next one (0.15 s
+     * ease-out, none on first paint, instant under reduced motion). The active trigger then
+     * needs no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.
+     */
+    indicator?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
 /** Clickable tab that activates its matching TabsContent. */
 declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 /** Panel shown when its matching TabsTrigger is active. */
@@ -770,7 +809,7 @@ declare const Tooltip: React$1.FC<TooltipPrimitive.TooltipProps>;
 declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
 /** The floating tooltip bubble. */
 declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Pulsing placeholder block for loading states; size it via `className`. */
+/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
 declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
 interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
     /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
@@ -789,17 +828,23 @@ declare function PageLoader({ title, subtitle, className, ...props }: PageLoader
 interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React$1.ReactNode;
-    /** Heading text. */
+    /** Heading text. In the `inline` size this is the message itself. */
     title: string;
     /** Supporting text below the title. */
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React$1.ReactNode;
+    /**
+     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
+     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
+     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
+     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     */
+    size?: "default" | "inline";
+    className?: string;
 }
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-declare function EmptyState({ icon, title, description, action }: EmptyStateProps): React$1.JSX.Element;
-declare const MotionDiv: framer_motion.ForwardRefComponent<HTMLDivElement, framer_motion.HTMLMotionProps<"div">>;
-declare const MotionSpan: framer_motion.ForwardRefComponent<HTMLSpanElement, framer_motion.HTMLMotionProps<"span">>;
+declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
 declare const fadeIn: {
     initial: {
         opacity: number;
@@ -839,6 +884,14 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
     icon: React$1.ReactNode;
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
+    /**
+     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
+     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
+     * @defaultValue "md"
+     */
+    size?: "xs" | "sm" | "md";
+    /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
+    tooltip?: boolean;
 }
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
@@ -964,10 +1017,30 @@ interface SegmentedSelectProps<T = string> {
     className?: string;
     /** Disable interaction and dim the control. */
     disabled?: boolean;
+    /**
+     * Break the row into balanced lines instead of letting the last one run short (six options that
+     * fit five per line go three and three, never five and one). Never uses more lines than the
+     * default wrap. After YunDesign's `YunWrap(balanced:)`.
+     */
+    wrap?: boolean;
+    /**
+     * Give every option on a line an equal share of the width so both edges are flush and a wrapped
+     * control reads as a grid drawn on purpose. Implies `wrap`. After YunDesign's `YunWrap(fills:)`.
+     */
+    fill?: boolean;
+    /**
+     * `"tray"` draws the options as ONE recessed track with a raised selected segment, instead of a
+     * row of separately bordered buttons (the YunDesign segmented control). `wrap` and `fill` do not
+     * apply: the tray is a single row, and `fill` only stretches it to its container. Reads the
+     * `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens when the host defines them.
+     * @defaultValue "pills"
+     */
+    variant?: "pills" | "tray";
 }
 /** Inline segmented control — a row of buttons where one option is active at a time.
- *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use". */
-declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, }: SegmentedSelectProps<T>): React$1.JSX.Element;
+ *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use".
+ *  `wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in. */
+declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, variant, }: SegmentedSelectProps<T>): React$1.JSX.Element;
 
 interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
@@ -999,6 +1072,56 @@ interface NavTabsProps {
  * with `TabsList`/`TabsTrigger`/`TabsContent`).
  */
 declare function NavTabs({ tabs, activeKey, onChange, className, ariaLabel }: NavTabsProps): React$1.JSX.Element;
+
+interface NavItemProps {
+    /** The row's text. */
+    label: ReactNode;
+    /** Optional leading icon. */
+    icon?: ReactNode;
+    /** When set, the item renders as a route Link instead of a button. */
+    href?: string;
+    /** Button-mode click handler. Ignored when `href` is set. */
+    onClick?: () => void;
+    /** Marks the current item (`.nav-item.active`; `aria-current="page"` in link mode). */
+    active?: boolean;
+    /**
+     * For a disclosure row (a folder). Sets `aria-expanded` on the control.
+     * Omit it for a plain navigation row.
+     */
+    expanded?: boolean;
+    /** Trailing slot, e.g. a chevron that turns with `expanded`. Pushed to the right edge. */
+    chevron?: ReactNode;
+    className?: string;
+}
+/**
+ * A sidebar navigation row built on the `.nav-item` class. It is a button (in-page action or
+ * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
+ * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
+ */
+declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, className }: NavItemProps): React$1.JSX.Element;
+
+interface ListItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Render the single child element with the row styling instead of a <button> (e.g. a routing link). */
+    asChild?: boolean;
+}
+/**
+ * A full-width, left-aligned selectable row on the `.dropdown-item` style, for result lists
+ * (search hits, pick lists). Put it inside an `<li>` in a `divide-y` list.
+ */
+declare const ListItem: React$1.ForwardRefExoticComponent<ListItemProps & React$1.RefAttributes<HTMLButtonElement>>;
+
+interface EmptyValueProps extends Omit<HTMLAttributes<HTMLSpanElement>, "title"> {
+    /** The short reason shown in place of the number ("No cold prefill yet"). Never a bare dash. */
+    label: ReactNode;
+    /** Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string. */
+    why?: string;
+}
+/**
+ * A value that has nothing to show yet, and says why. Use it in a stat, table cell or readout instead of "-":
+ * `label` is the reason in a few words, `why` the full sentence (tooltip + accessible description). Muted,
+ * normal weight, so it never reads as data.
+ */
+declare function EmptyValue({ label, why, className, ...rest }: EmptyValueProps): React$1.JSX.Element;
 
 /** CTA button with an animated shimmer sweep and a trailing arrow; renders a Link when `href` is set. */
 declare function ShinyButton({ children, className, href, onClick, }: {
@@ -1128,47 +1251,144 @@ interface AnimatedNumberProps {
      * `NODE_ENV === "test"` escape hatch. Pass an explicit boolean to override.
      */
     immediate?: boolean;
+    /**
+     * Minimum time, in ms, between two value changes for the spring to run on the
+     * second one. A value that updates faster than this (a polled metric) jumps
+     * straight to its new value instead of springing, so digits never keep
+     * moving. The first run on mount always springs. Default 5000; pass 0 to
+     * always spring.
+     */
+    settleMs?: number;
 }
 /**
- * A number that springs from 0 up to `value` on mount / when `value` changes.
+ * A number that springs from 0 up to `value` on mount. Later changes spring only when
+ * they are at least `settleMs` apart; faster (polled) updates jump, so the digits are never
+ * mid-flight. Tabular figures keep the width constant while it runs.
  * Starts at 0 on both server and client, so it is SSR-hydration safe.
  */
-declare function AnimatedNumber({ value, suffix, decimals, immediate, }: AnimatedNumberProps): React$1.JSX.Element;
+declare function AnimatedNumber({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
 
-type SparklineTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
-interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "color"> {
-    /** The series to plot, oldest → newest. Fewer than 2 points renders nothing. */
-    data: number[];
-    /** Intrinsic viewBox width; the SVG still scales to its container. */
-    width?: number;
-    /** Intrinsic viewBox height. */
-    height?: number;
-    /** Semantic stroke color. Ignored when `color` is set. */
-    tone?: SparklineTone;
-    /** Explicit CSS color for the stroke (and area fill), overriding `tone`. */
-    color?: string;
-    /** Stroke width in viewBox units. */
-    strokeWidth?: number;
-    /** Fill the area under the line with a vertical gradient of the stroke color. */
-    area?: boolean;
-    /** Lower bound of the value axis. Defaults to the data minimum. */
-    min?: number;
-    /** Upper bound of the value axis. Defaults to the data maximum. */
-    max?: number;
-    /**
-     * Accessible name for the whole graphic, e.g. "Storage used: 62%".
-     * Without it the element is treated as decoration rather than being
-     * announced as an anonymous image — an unnamed `role="img"` tells a screen
-     * reader there is a picture here and nothing about it.
-     */
-    label?: string;
+interface MotionNumberProps {
+    /** A number, or an already formatted string (digits roll, other characters stay put). */
+    value: number | string;
+    /** Decimal places (fixed). Default 0. */
+    decimals?: number;
+    prefix?: string;
+    suffix?: string;
+    /** Custom formatter; wins over `decimals`. Digits in its output roll, other characters pop in. */
+    format?: (value: number) => string;
+    /** Group thousands with the locale separator. Default false. */
+    grouping?: boolean;
+    locale?: string;
     className?: string;
 }
 /**
- * A minimal inline line chart. Give it a rolling window of numbers and it draws
- * a smooth, container-width sparkline; set `area` for a gradient fill.
+ * A number whose changing digits roll vertically (with a short blur), in tabular figures; the box
+ * width animates when the digit count changes. The first paint is static (no entrance), and under
+ * reduced motion a change is an instant swap. Use it for metrics that change discretely (counters,
+ * totals). Readings that tick continuously at 1-4 Hz should glide with a tween instead.
+ * The only text in the DOM is the formatted string (visually hidden); the digit strips and the other
+ * characters are drawn with CSS content, so `textContent` and screen readers see the value once.
  */
-declare function Sparkline({ data, width, height, tone, color, strokeWidth, area, min, max, label, className, ...props }: SparklineProps): React$1.JSX.Element;
+declare function MotionNumber({ value, decimals, prefix, suffix, format, grouping, locale, className }: MotionNumberProps): React$1.JSX.Element;
+
+type ViewTransitionKind = "page" | "theme";
+/**
+ * Run a synchronous DOM-changing `update` (typically a React state change) inside
+ * `document.startViewTransition` where it exists, so the old and new states cross-fade
+ * (`page`: outgoing 120 ms, incoming does the soft entrance; `theme`: plain cross-fade with every
+ * element transition switched off for the duration, so nothing flashes). Without the API, or
+ * under `prefers-reduced-motion`, `update` simply runs. `flushSync` makes React commit inside the
+ * snapshot callback. Resolves when the transition has finished.
+ */
+declare function runViewTransition(update: () => void, kind?: ViewTransitionKind): Promise<void>;
+/** `const { start } = useViewTransition(); start(() => setTheme("dark"), "theme")`. */
+declare function useViewTransition(): {
+    start: (update: () => void, kind?: ViewTransitionKind) => Promise<void>;
+};
+
+/**
+ * One element that slides between the items of a group (nav, tabs, segmented control)
+ * instead of each item toggling its own background.
+ *
+ * Render `<span ref={pillRef} className="yunui-slider-pill" aria-hidden />` as the first child of the
+ * `position: relative` container that `containerRef` points at. The hook finds the active item with
+ * `selector`, writes its box into CSS variables (`--pill-x/y/w/h`, `--pill-o`) and the stylesheet
+ * animates transform + size with the motion tokens. The first placement and any container resize
+ * are instant (`data-ready="false"`), so nothing slides in from 0,0 on mount.
+ * Only transform / size / opacity change; no React state, so no re-render per move.
+ */
+declare function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[]): {
+    containerRef: RefObject<C | null>;
+    pillRef: RefObject<P | null>;
+};
+
+type MetricHeroState = "live" | "held" | "idle";
+interface MetricHeroProps {
+    /** The headline value. `null`/`undefined` renders an em dash. */
+    value?: number | null;
+    /** Unit shown beside the number, e.g. "tok/s". */
+    unit?: ReactNode;
+    /** Caption above the number, e.g. "Decode speed". Also the accessible name. */
+    label: string;
+    /**
+     * `live` — the value is updating now (green pulse dot, pulse stops under
+     * reduced motion); `held` — the last value kept after the source stopped;
+     * `idle` — no state indicator (default).
+     */
+    state?: MetricHeroState;
+    /** Decimal places (trailing zeros stripped, as AnimatedNumber). */
+    decimals?: number;
+    /** Rolling window drawn as a Sparkline to the right. Fewer than 2 points hides it. */
+    history?: number[];
+    /** Sparkline axis bounds; default to the data range. */
+    min?: number;
+    max?: number;
+    /**
+     * Spring the number toward each new value. Off by default: a value that
+     * changes many times a second should show the true reading, not trail it.
+     * Reduced-motion users never get the spring either way.
+     */
+    animate?: boolean;
+    /** State chip text. English defaults: "Live" / "Held". */
+    labels?: {
+        live?: string;
+        held?: string;
+    };
+    className?: string;
+}
+/**
+ * A big tabular number with unit, live/held state and optional sparkline. The
+ * number is announced once as "label: value unit" (state included) via a hidden
+ * summary; the animated digits themselves are hidden from assistive tech so a
+ * fast-updating value never floods a screen reader.
+ */
+declare function MetricHero({ value, unit, label, state, decimals, history, min, max, animate, labels, className, }: MetricHeroProps): React$1.JSX.Element;
+
+type StackedProgressTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
+interface StackedProgressSegment {
+    /** Size in the same unit as `total` (tokens, bytes). Negative or non-finite counts as 0. */
+    value: number;
+    tone: StackedProgressTone;
+    /** What this segment is ("Cache hit"); shown in the tooltip. */
+    label?: string;
+}
+interface StackedProgressProps {
+    segments: readonly StackedProgressSegment[];
+    /** The whole: the bar is full when the segments add up to it. */
+    total: number;
+    /** Accessible name. */
+    label: string;
+    /** Human reading for assistive tech and the tooltip ("12,000 of 48,000 tokens"). */
+    valueText?: string;
+    height?: number;
+    className?: string;
+}
+/** Each segment's width as a fraction of the total; their sum never passes 1. */
+declare function stackedFractions(segments: readonly {
+    value: number;
+}[], total: number): number[];
+declare function StackedProgress({ segments, total, label, valueText, height, className }: StackedProgressProps): React$1.JSX.Element;
 
 type GaugeTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 interface GaugeProps {
@@ -1199,42 +1419,89 @@ interface GaugeProps {
  */
 declare function Gauge({ value, size, thickness, tone, color, label, ariaLabel, counterClockwise, className, }: GaugeProps): React$1.JSX.Element;
 
-type SegmentTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
-interface BarSegment {
-    /** Segment magnitude, in the same unit as `total`. */
+type SegmentMeterTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
+/**
+ * How a `0..1` value maps to a position on the bar.
+ *
+ * - `linear` - position equals value. Right for memory, queue depth, fill ratios.
+ * - `log` - a straight decibel scale from -60 dB to 0 dB. Overcorrects: a healthy -11 dB
+ *   signal lands at 82% and looks like it is about to clip.
+ * - `broadcast` - the value is an amplitude; the top 20 dB take half the bar and the 40 dB
+ *   below take the other half, as in YunDesign's level meter.
+ */
+type SegmentMeterCurve = "linear" | "log" | "broadcast";
+/** Maps an amplitude-like value in `0..1` to a bar position in `0..1` along the chosen curve. */
+declare function meterPosition(value: number, curve?: SegmentMeterCurve): number;
+type SegmentBand = "tone" | "warning" | "danger";
+/**
+ * The band a segment belongs to. A segment is in a headroom band when its upper edge is past the
+ * threshold, so the defaults (0.9, 0.96) on 24 segments give segments 21 and 22 warning and 23 danger,
+ * the same split as YunDesign. Pass `warnAt`/`dangerAt` as `null` to turn a band off.
+ */
+declare function segmentBand(index: number, segments: number, warnAt: number | null, dangerAt: number | null): SegmentBand;
+interface SegmentMeterProps {
+    /** Current value, `0..1` (clamped). Mapped through `curve`. */
     value: number;
-    /** Semantic color. Ignored when `color` is set. */
-    tone?: SegmentTone;
-    /** Explicit CSS color, overriding `tone`. */
-    color?: string;
-    /** Legend label and segment title (tooltip). */
-    label?: ReactNode;
-}
-interface SegmentedBarProps {
-    /** The segments, drawn left → right. */
-    segments: BarSegment[];
-    /** Axis total. Defaults to the sum of segment values; the remainder shows as track. */
-    total?: number;
-    /** Bar thickness in px. */
-    height?: number;
-    /** Show a legend of segments with their values below the bar. */
-    legend?: boolean;
-    /** Format a segment value for the legend (e.g. bytes → "1.2 GB"). */
-    formatValue?: (value: number) => ReactNode;
-    /**
-     * Accessible name for the whole graphic, e.g. "Storage used: 62%".
-     * Without it the element is treated as decoration rather than being
-     * announced as an anonymous image — an unnamed `role="img"` tells a screen
-     * reader there is a picture here and nothing about it.
-     */
-    label?: string;
+    /** Peak-hold value, `0..1`. Drawn as the lit color at 45% opacity on the segment it reaches, when that segment is not lit. */
+    hold?: number;
+    /** Number of segments. Default 24. */
+    segments?: number;
+    /** Value to position mapping. Default `linear`; `broadcast` is for audio amplitude only. */
+    curve?: SegmentMeterCurve;
+    /** Bar position above which segments use the warning hue. Default 0.9; `null` disables. */
+    warnAt?: number | null;
+    /** Bar position above which segments use the danger hue. Default 0.96; `null` disables. */
+    dangerAt?: number | null;
+    /** Lit color of the normal band. Default `accent`. */
+    tone?: SegmentMeterTone;
+    /** Accessible name of the meter. */
+    label: string;
+    /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
+    valueText?: string;
+    /** Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface. */
+    trackColor?: string;
     className?: string;
 }
 /**
- * A proportional multi-segment bar. Give it segments and (optionally) a `total`;
- * each segment takes a slice of the width, with any leftover shown as track.
+ * Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.
+ * Unlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.
  */
-declare function SegmentedBar({ segments, total, height, legend, formatValue, label, className, }: SegmentedBarProps): React$1.JSX.Element;
+declare function SegmentMeter({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, trackColor, className, }: SegmentMeterProps): React$1.JSX.Element;
+
+/** Default fade depth in CSS pixels. Shallow enough never to cover a whole row (rows are 28px and up). */
+declare const SCROLL_FADE_DEPTH = 22;
+/** True while the scroller can still scroll down. `tolerance` absorbs sub-pixel rounding. */
+declare function hasMoreBelow(metrics: {
+    scrollTop: number;
+    clientHeight: number;
+    scrollHeight: number;
+}, tolerance?: number): boolean;
+interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
+    /** Fade depth in pixels. Default 22; keep it a constant, not a percentage. */
+    depth?: number;
+}
+/**
+ * A vertically scrolling region that fades its bottom edge only while more content is below.
+ * Give it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.
+ */
+declare const ScrollFade: React$1.ForwardRefExoticComponent<ScrollFadeProps & React$1.RefAttributes<HTMLDivElement>>;
+
+/**
+ * Where lines break in a wrapping row, as a pure function of the item widths.
+ * After YunDesign's `YunWrap.breaks` (YunAudio).
+ *
+ * Greedy packing is right for a row of pills that happens to be long. It is wrong for a tab bar:
+ * six tabs across a column that fits five leave one alone on a second line, which reads as a
+ * mistake. Balanced, the same six go three and three and it reads as deliberate. Balancing never
+ * uses more lines than greedy packing would: the point is the shape of the wrap, not more wrapping.
+ *
+ * @param widths natural width of each item
+ * @param maxWidth space available to one line
+ * @param spacing distance between neighbouring items
+ * @param balanced spread the items evenly over as many lines as greedy packing used
+ * @returns the item indices assigned to each line
+ */
+declare function balancedBreaks(widths: readonly number[], maxWidth: number, spacing: number, balanced: boolean): number[][];
 
 interface FileDropzoneProps {
     /** Called with the selected/dropped files (already filtered to a File[]). */
@@ -1333,12 +1600,43 @@ interface TimeSeriesChartProps {
     maxGap?: number;
     /** Controlled selection; without `onActiveXChange`, a supplied value is read-only. */
     activeX?: number | null;
+    /** Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off. */
+    showReadout?: boolean;
     onActiveXChange?: (value: number | null) => void;
     showLegend?: boolean;
+    /**
+     * Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two
+     * faint hairline rules at one third and two thirds of its height, so the quiet chart still reads
+     * as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.
+     */
+    idle?: boolean;
+    /**
+     * Value-axis floor. "zero" (default) starts non-negative series at 0 so noise between 19.7 and 19.8
+     * renders as a flat line instead of a canyon; "auto" zooms to the data range.
+     */
+    baseline?: "zero" | "auto";
+    /**
+     * Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new
+     * sample re-scales everything. A host that animates time itself (a live chart that slides with the clock)
+     * passes the window instead, and points sit at positions that depend on their own time only.
+     */
+    xDomain?: readonly [number, number];
+    /** Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks. */
+    xTicks?: readonly number[];
+    /**
+     * Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not
+     * shrink to the data either, so a host can hold a stable "nice" maximum and the plot stops rescaling
+     * on every sample.
+     */
+    yMax?: number;
+    /** Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line. */
+    minSamples?: number;
+    /** Caption shown over the idle plot while fewer than `minSamples` samples exist. */
+    collectingLabel?: (have: number, need: number) => string;
     className?: string;
 }
 /** Responsive, dependency-free multi-series time chart for arbitrary numeric x data. */
-declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, onActiveXChange, showLegend, className, }: TimeSeriesChartProps): React$1.JSX.Element;
+declare function TimeSeriesChart({ data, series, ariaLabel, emptyLabel, unavailableLabel, hiddenLabel, missingValueLabel, legendLabel, keyboardHint, height, formatX, formatY, maxGap, activeX, showReadout, onActiveXChange, showLegend, idle: idleProp, baseline, xDomain, xTicks, yMax, minSamples, collectingLabel, className, }: TimeSeriesChartProps): React$1.JSX.Element;
 
 /** Semantic roles used by the distribution charts. */
 type ChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
@@ -1363,6 +1661,11 @@ interface BarChartProps {
     className?: string;
 }
 interface DonutChartProps extends Omit<BarChartProps, "height"> {
+    /**
+     * Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per
+     * datum. Explicit `color` values still win. Use when slice identity is carried by the legend.
+     */
+    monochrome?: boolean;
     center?: ReactNode;
     size?: number;
 }
@@ -1378,19 +1681,36 @@ interface HeatmapProps {
     onSelect?: (rowIndex: number, columnIndex: number) => void;
     className?: string;
 }
-/** A vertical, horizontally scrollable comparison of nonnegative values. */
+/**
+ * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
+ * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
+ * every bar keeps its aria-label and title.
+ */
 declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
-declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
+declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
 declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, className, }: HeatmapProps): React$1.JSX.Element;
 
 declare function Toaster({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React$1.JSX.Element;
+/** A button inside the toast, e.g. "Undo". The toast closes after `onClick` runs. */
+interface ToastAction {
+    label: string;
+    onClick: () => void;
+}
+interface ToastOptions {
+    /** One action button on the right of the toast. */
+    action?: ToastAction;
+    /** Milliseconds before it closes; `Infinity` keeps it until dismissed. */
+    duration?: number;
+    /** Reuse an id to replace a toast instead of stacking a new one. */
+    id?: string | number;
+}
 declare const toast: {
-    success: (message: string, description?: string) => void;
-    error: (message: string, description?: string) => void;
-    info: (message: string, description?: string) => void;
-    warning: (message: string, description?: string) => void;
+    success: (message: string, description?: string, options?: ToastOptions) => void;
+    error: (message: string, description?: string, options?: ToastOptions) => void;
+    info: (message: string, description?: string, options?: ToastOptions) => void;
+    warning: (message: string, description?: string, options?: ToastOptions) => void;
     loading: (message: string) => string | number;
     dismiss: (id?: string | number) => void;
     promise: <T>(promise: Promise<T>, messages: {
@@ -1427,7 +1747,9 @@ declare const toast: {
  * ```
  */
 declare function useEscapeKey(onEscape: () => void, enabled?: boolean): void;
-declare function useBodyScrollLock(locked?: boolean): void;
+declare function useBodyScrollLock(locked?: boolean, options?: {
+    pin?: boolean;
+}): void;
 /**
  * Combined hook for modal behavior: Escape key + body scroll lock
  *
@@ -1500,6 +1822,15 @@ declare function useDismissOnOutside(open: boolean, onDismiss: () => void, ref: 
  * ```
  */
 declare function useScrollableTabStop(ref: RefObject<HTMLElement | null>, axis?: "x" | "y"): 0 | undefined;
+/**
+ * Presence without a motion library: `present` keeps a floating panel mounted while its exit
+ * transition runs, `shown` drives the CSS (opacity / transform) so it enters one frame after mount
+ * and leaves before it unmounts. Under reduced motion it mounts and unmounts at once.
+ */
+declare function usePresence(open: boolean, exitMs?: number): {
+    present: boolean;
+    shown: boolean;
+};
 
 interface AnchoredPosition {
     /** Horizontal nudge (px) to keep the panel on-screen. Apply as `marginLeft`
@@ -1530,6 +1861,66 @@ declare function useAnchoredPosition(open: boolean, panelRef: React.RefObject<HT
     minHeight?: number;
     maxWidth?: number;
 }): AnchoredPosition;
+
+interface FloatingPosition {
+    /** Viewport x of the panel's left edge (px). */
+    left: number;
+    /** Viewport y of the panel's top edge (px) when it opens below the anchor. */
+    top?: number;
+    /** Distance from the viewport bottom (px) when it opens above the anchor. */
+    bottom?: number;
+    /** Height cap (px): the room left on the chosen side. Undefined when the content fits. */
+    maxHeight?: number;
+    /** Width cap (px): the viewport minus the gutters. */
+    maxWidth: number;
+    /** Exact width (px) when the panel is asked to follow the anchor's width. */
+    width?: number;
+    placement: "top" | "bottom";
+    /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
+    hidden?: boolean;
+}
+interface FloatingOptions {
+    /** Which anchor edge the panel lines up with. `"end"` hangs the panel's right edge
+     *  on the anchor's right edge. @defaultValue "start" */
+    align?: "start" | "end";
+    /** Minimum distance (px) kept to every viewport edge. @defaultValue 8 */
+    gutter?: number;
+    /** Gap (px) between the anchor and the panel. @defaultValue 8 */
+    offset?: number;
+    /** Follow the anchor's width instead of the panel's own width. */
+    matchWidth?: boolean;
+}
+/**
+ * Viewport placement for a panel that is portaled to `document.body` and positioned
+ * with `position: fixed`, so no ancestor's `overflow` or `transform` can clip it.
+ * Opens below the anchor and lines up with its `align` edge, flips above when the
+ * room below is smaller than the content and the room above is larger, shifts
+ * sideways to stay `gutter` px inside the viewport, and caps its width and height to
+ * what is left. Follows scroll, resize and size changes of the anchor and the panel.
+ */
+declare function useFloatingPosition(open: boolean, anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, opts?: FloatingOptions): FloatingPosition;
+interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    /** The element the panel hangs from (usually the trigger's wrapper). */
+    anchorRef: RefObject<HTMLElement | null>;
+    align?: "start" | "end";
+    gutter?: number;
+    offset?: number;
+    matchWidth?: boolean;
+    /** A CSS length the height never exceeds, combined with the room left on the chosen side. */
+    maxHeightLimit?: string;
+    /** Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select
+     *  that closes on Tab). By default only the first and last control of the panel hand focus across. */
+    tabExits?: boolean;
+    children?: ReactNode;
+}
+/**
+ * A dropdown panel that floats: rendered into `document.body` with `position: fixed`
+ * (never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.
+ * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
+ * so pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still
+ * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
+ */
+declare const FloatingPanel: React$1.ForwardRefExoticComponent<FloatingPanelProps & React$1.RefAttributes<HTMLDivElement>>;
 
 /**
  * Runtime theming for YunUI's token system.
@@ -1744,4 +2135,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

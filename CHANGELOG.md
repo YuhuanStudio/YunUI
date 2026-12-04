@@ -11,6 +11,122 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Console gap components
+- `Button` takes `variant="link"`: a text action with no fill, no padding, `leading-none` and an underline on hover (`.btn-link`); `asChild` works for trigger children.
+- `IconButton` takes `size="xs" | "sm" | "md"` (`md`, the default, is the existing padded button; `sm` a 32 px box; `xs` an 11 px glyph with a 24 px hit area) and `tooltip?: boolean` (default `true`; `false` renders the bare button).
+- `TableHead` takes `uppercase?: boolean` (default `true`, the uppercase tracked label; `false` gives a normal-case header, `text-xs font-normal`, as in the model comparison tables), including on a sortable header's button.
+- New `ListItem` (`src/primitives/list-item.tsx`): a full-width, left-aligned `.dropdown-item` row as a button or `asChild` child, for result lists inside `<li>` / `divide-y`.
+- `SelectTrigger` takes `size?: "md" | "sm"` (`md`, the default, is the 40 px trigger; `sm` a 32 px compact trigger).
+- New `NavItem` (`src/primitives/nav-item.tsx`): a `.nav-item` sidebar row as a button (action, or disclosure with `expanded` and a `chevron` slot) or a Link (`href`, `active`). Full-width, left-aligned.
+- New `.hit-area` CSS utility (`styles/yunui.css`): an invisible `::after` at least 24 × 24 px on both axes, centred on a small control, no layout change. `IconButton size="xs"` uses it.
+- New `Chip`: an interactive pressed pill for filters (`pressed`, `aria-pressed`, `asChild`). `Badge` and `Tag` stay static: their tokens and shape are unchanged.
+
+### Floating dropdown panels
+- `ModelSelect`, `ModelMultiSelect`, `CustomSelect`, `Combobox`, `ThemeToggle`, `LanguageSwitcher`, `AccountMenu` and the `ChatComposer` model menu now render their panel in a layer of its own: portaled to `document.body`, `position: fixed` to the trigger's rect, so no ancestor's `overflow` (or `transform`) can clip it. Before, the panel sat inside the trigger's DOM and `useAnchoredPosition` could only shift it within the nearest clipping box, so a 24 rem `ModelSelect` inside a 300 px scrolling side panel ran off the window edge. The panel opens below the trigger lined up with its `align` edge, flips above when it does not fit below and there is more room above (and keeps that side while a filter shrinks it), shifts sideways to stay 8 px inside the window, caps its width at the window minus 16 px and its height at the room on the chosen side, follows scroll, resize and size changes, and hides while its trigger is scrolled out of the box that shows it. The natural height is measured without the cap the panel applied last time, so a capped panel does not flicker between capped and uncapped. Because the panel is now the last child of `<body>`, Tab and Shift+Tab hand focus across by hand, with a focus sentinel at each end of the panel for engines whose Tab order skips buttons (WebKit) (Shift+Tab on the first control returns to the trigger, Tab on the last goes to the control after it; `CustomSelect`, which closes on Tab, exits from any control). Not covered: a picker inside a Radix modal `Dialog` (its outside-pointer and scroll lock would treat the portaled panel as outside). Panel classes, radius, border, shadow, width and the `yunui-pop-in` / `motion-pop` animation are unchanged; the focus, keyboard, Escape and `aria-controls` behaviour is unchanged, and a press inside the portaled panel is not an outside press (it joins `useDismissOnOutside` through `extraRefs`).
+- New exports `FloatingPanel` and `useFloatingPosition` for hosts with their own dropdowns. A `ModelSelect` panel that was a DOM child of the trigger root is now a child of `<body>`: a host selector that reached it through the root, and the `useAnchoredPosition` return values of these components, no longer apply (`useAnchoredPosition` itself stays exported).
+
+### Console entries
+- Icons: `@lobehub/icons-static-avatar` 2.11.0 and `@lobehub/icons-static-svg` 1.106.0, `pnpm icons:sync` applied (50 new provider avatars, 359 slugs). The lobe set has no Hexgrad (Kokoro), Laya / convaiinnovations or OpenJev art; hosts draw a monogram tile for those, never an invented mark.
+- Breaking: `ModelCard` moved from `@yuhuanowo/yunui/ai` to `@yuhuanowo/yunui/model-card` (its own entry: only a models page loads it); `ModelEntity`, `CapabilityIcon`, `isKnownCapability`, `IDBadge`, `ModelIcon`, `ModelAvatar`, `getModelIconPath`, `getModelDeveloperId`, `getProviderName` and `getDeveloperIdFromBaseModel` moved from `@yuhuanowo/yunui/ai` to the new `@yuhuanowo/yunui/model` entry (no re-export). Importing any one name from `/ai` loads the whole AI module (~13 KB gzip: cards, thinking block, tool calls); the console's Requests, Models and Playground first loads were 305-315 KB because model names pulled it in. `ProviderIcon`, `ProviderAvatar`, `ModelTypeIcon` and the chat blocks (`ThinkingBlock`, `AgentRunStatus`, `ToolCall`, ...) stay in `/ai`.
+- Breaking: `ModelSelect`, `ModelMultiSelect` and their prop / option / filter / label types moved from `@yuhuanowo/yunui/ai` to `@yuhuanowo/yunui/pickers` (no re-export). The pickers are large; a page that only shows model names (`ModelEntity`, `ModelCard`) no longer loads them.
+- `@yuhuanowo/yunui/language`: `LanguageSwitcher` as its own entry, so a host that shows it on every page does not load the whole AI entry (the console's shared first load carried ~20 KB gzip of pickers and model blocks for it).
+
+- Fix: the developer icon lookup matches whole name tokens instead of substrings, so `inkling` (and `kling`, `bling`) no longer shows the Ling icon, and `flexai` / `vertexai` no longer show Grok; `Ling`, `ling-1t`, `qwen2.5-7b` and `mistralai` resolve as before, and `Z.ai` / `zero-one` now resolve to their own icons.
+
+### Models (`@yuhuanowo/yunui/ai`)
+- `getModelIconPath(developer, ...ids)`: the icon file for a model wherever the library has art (model-family icon first, then the developer's brand tile), `null` when none so the host draws its own tile. `getDeveloperIdFromBaseModel(baseModel)`: maps the Hugging Face model-card `base_model` owners to a developer id, skipping re-hosters (`mlx-community`, `unsloth`). New developer patterns: Z-Image / Tongyi resolve to the Qwen tile, Lance / Depth Anything to ByteDance; `liquidai` and `cloudflare` provider map entries.
+- `ModelEntity`: the canonical model name + id + icon block in `row` (28px), `card` (40px) and `header` (52px, `as="h1"`, `eyebrow`) sizes. The id is always a click-to-copy `IDBadge` under the name, never the title; the icon slot has a fixed size from first paint and renders a neutral tile (`fallbackIcon`) when no icon is given, so a row never has an empty slot. `badges` inline after the name, `meta` right-aligned, names truncate in row/card.
+- `ModelSelect` keeps its original look. Added on it: a check mark on the selected row, the capability filters behind one funnel button beside the search (a count shows how many are on; no chip row), and a panel that opens below the trigger (it flips above only when it does not fit, see "Floating dropdown panels"). `align` (`start` | `end`) right-aligns the panel to the trigger. `ModelMultiSelect`: the multi-value sibling in the same style (raised trigger with removable chips collapsing into "+N", two-line check-mark rows, a count and clear footer, optional `max` cap, Backspace removes the last chip).
+
+### Core (`@yuhuanowo/yunui`)
+- `EmptyValue`: a muted, normal-weight value that states why it is empty (`label`, `why` as tooltip and accessible description) instead of a bare dash in stats, cells and readouts.
+
+### Agent interaction (studied from Arc's public docs and demos; implementation original)
+- `ToolCall` / `ToolCallGroup` (`@yuhuanowo/yunui/ai`): one tool call row (mark, plain-words title that shimmers while running, quiet summary and duration, status icon that swaps with a drawn check, input and output a click away with copy and show more, inline Allow / Deny when awaiting a decision, reason and Retry on failure) and a group header ("Using 3 tools" with a shimmer, "Used 4 tools" with the failed count) that opens on a decision, folds 450 ms after the last call finishes unless the person touched it, and staggers its rows in 20 ms apart. Presentational: status, text, durations and handlers are host-owned; a polite live region announces status changes.
+- `useStreamReveal` (`@yuhuanowo/yunui/chat`): paces a growing string on a 34 ms frame clock, a few whole words per commit with catch-up, CJK counted per character pair so scripts without spaces are never held; ends (or stops) reveal everything at once.
+- `ChatMessageList` follows new content on a soft lerp (instead of jumping a line at a time), releases when the person scrolls up and shows a "Jump to latest" pill (`jumpToLatestLabel`).
+- `ThinkingBlock` `doneLabel` (host-computed "Thought for 4 s") replaces the live title with one crossfade; disclosure height follows the spring. `AgentRunStatus` rolls a new activity in from below (old one leaves upward) and shows a host-reported `elapsed`.
+- `ChatComposer`: send and stop are one button whose arrow lifts out while the stop square scales in; optional `progress` draws a thin ring around it.
+- Tokens: `--ease-spring` (a critically damped spring sampled as `linear()`), `--ease-exit`, `--ease-in-out`, `--dur-spring`, `--dur-roll`, `--dur-settle`; `TextShimmer` settles to solid text when work stops.
+
+### Analytics charts (`@yuhuanowo/yunui/charts`)
+- `MetricChart`: the live/recorded metrics line chart. Hairline grid, sparse round ticks, one tooltip listing every series sorted with line keys (values first), end dots ringed in the surface color. Inside a `MetricChartGroup` every chart shares one crosshair time and one drag-to-zoom window (double-click or the reset button restores). Legend hover highlights a series and dims the rest, click isolates, shift-click hides. Optional EMA smoothing with the raw series faint behind, log value axis, min/max band, threshold bands, event markers, expand to a full view. Missing data is a gap: a line is never drawn across a null or a hole wider than `maxGap`. A live chart (`live` + `xDomain`) slides with the clock without a React render per frame and holds still while it is being read.
+- `ColumnChart` (thin rounded columns with tooltip, marker lines) and `SparklineTip` (a sparkline with a pointer/keyboard readout).
+- `--chart-1..8` categorical tokens (the validated palette, light and dark) plus `--chart-grid/axis/ink/marker/muted/surface`.
+
+### Motion system
+- Motion tokens (`--ease-out/standard/in`, `--dur-instant/fast/base/slow`, `--enter-offset`, `--enter-blur`, `--pop-scale`), generated into `tokens.css`; Tailwind's bare `transition-*` utilities now default to `--dur-fast` / `--ease-standard`.
+- Every `transition: all` / `transition-all` is gone: explicit properties and tokens throughout; decorative infinite loops (float, gradient shift, twinkle, sheen, shimmer button) are static; entrances are opacity + 6 px + 4 px blur in 200 ms instead of 8-30 px in 300-600 ms.
+- Utilities `.motion-enter`, `.motion-exit`, `.motion-pop` (origin-aware), `.motion-collapse` (grid rows), `.motion-press`; Radix popover, menu, select, tooltip and dialog grow from their trigger side and exit on opacity only.
+- New `MotionNumber` (per-digit roll with a short blur, tabular, animated width), `useViewTransition()` / `runViewTransition()` (page and theme cross-fades), `useSlidingPill()` (one selection pill that slides; used by `Sidebar` and `NavTabs`).
+- Skeleton is a low-contrast linear sweep; `StreamingText` fades new chunks in and has a soft caret; accordion and FAQ animate height through grid rows.
+- Reduced motion keeps only a short opacity change.
+
+### Changed
+- Sheet: bottom card with grabber and swipe-to-close on phones, inset floating card from `sm`; new `description` and sticky `footer` props; 0.18 s ease-out.
+- Popover, Modal, confirm dialogs, DropdownMenu, CustomSelect, Notification panels are opaque; scrims no longer blur.
+
+### Main entry no longer ships Framer Motion
+- `Sheet` slides with CSS transitions and keeps the exit transition through a presence flag; `AnimatedNumber` counts up with `requestAnimationFrame` (same props, same `shouldSpring` rule). `MotionDiv` / `MotionSpan` moved to the `@yuhuanowo/yunui/motion` entry. An app that does not use them saves about 39 KB gzip on every route.
+
+### Toast action and CodeBlock defaultExpanded
+- Added an action slot to `toast.success/error/info/warning`: a third argument `{ action: { label, onClick }, duration?, id? }` renders one button on the toast (for example Undo). Exported the `ToastAction` and `ToastOptions` types.
+- Added `CodeBlock` `defaultExpanded` (content entry): a block longer than 16 lines renders fully on first paint instead of folded behind "Show all". The disclosure remains.
+
+### App density and calm motion
+- Added opt-in app density: `data-yunui-density="compact"` on `<html>` or a wrapper applies a compact type scale derived from YunDesign (page title 20/600, section title 14/600, body and table 13/400 at 1.55, label and caption 12, stat value 22/600 tabular). It remaps the Tailwind `text-xs` to `text-3xl` theme variables and restyles `PageHeader`, `SectionRow`, `CardTitle`, `StatCard` values, `Table` headers and cells, `.text-label` (sentence case) and `.text-caption`. Without the attribute nothing changes.
+- Added the hook classes `yunui-section-title`, `yunui-card-title`, `yunui-stat-value`, `yunui-hero-value`, `yunui-table`, `yunui-th`, `yunui-td` and `yunui-num` (tabular figures). `StatCard` values are now tabular in every density.
+- Changed `AnimatedNumber`: it springs on mount, and a later change springs only when it arrives `settleMs` (default 5000) after the previous one, so a polled value jumps instead of springing forever. It renders tabular figures.
+- Changed density motion: `animate-enter` becomes a 150 ms opacity fade and the determinate `Progress` fill uses 150 ms; both stop under `prefers-reduced-motion`.
+- Under compact density the `StatCard` icon tile is 28px and its top row margin 8px (hooks `yunui-stat-icon`, `yunui-stat-toprow`).
+- `StatCard` subtext is one line with an ellipsis under compact density (full text in the `title`), so a longer sentence never makes a tile taller than its neighbours.
+- Under compact density `SegmentedBar` and `MetricBar` fills no longer transition their width on each update (hook `yunui-bar-fill`).
+- Under compact density the hard-coded `text-[10px]`, `text-[11px]` and `text-[0.6875rem]` classes, `.badge` and the sidebar `.nav-section` (sentence case) render at 12px, and the `SegmentedBar` legend value and `TimeSeriesChart` readout value reserve 8ch and 6ch (hooks `yunui-legend-value`, `yunui-readout-value`).
+- Under compact density code viewports (`.yunui-code-scroll`, Shiki) are 13px in the library monospace instead of 14px platform monospace.
+- Fixed `CodeBlock` (patterns) rendering every line on one row: the `<code>` is now `display: block`, so the `table-row` lines stack.
+- `StatCard` subtext reserves one line (`min-height: 1.5em`) under compact density, so a sub-line appearing or disappearing never moves the tile.
+- Added `valueMinCh` to `StatusPill`: a reserved numeric slot (left-aligned, so the label and value stay together) so a changing reading never resizes the pill.
+- Added the `yunui-fine-print` hook: the 10 to 11px fine print of `StatusPill`, `TimeSeriesChart` legend and readout, `DetailRow` units and `TraceTimeline` labels becomes 12px under compact density (chart axis ticks 11px).
+- Verified by test that `TimeSeriesChart` and `Sparkline` do not re-animate lines or areas on data updates.
+
+### Default look, from YunDesign
+- Changed the default look: window tier (`--bg-window` #f7f7f8 / #0b0b0d behind cards), flat cards (no shadow, no `.stat-card` blur, hairline edge as in YunDesign's flat `yunSurface`), solid-filled `Switch` on state, a tint step on `.btn:active` (none under reduced motion), and a thin 4px `Progress`. From YunDesign. The `Slider` is unchanged (a 12px thumb is too small a target).
+- Changed `Sidebar` to sit on the window tier (`--bg-window`) instead of `--bg-base`.
+- Added the `--bg-window` token and the `yunui-switch`, `yunui-switch-thumb`, `yunui-progress` hook classes.
+
+### YunDesign ports
+Opt-in and additive: no token, default variant or existing class changes. After YunDesign (Swift) in YunAudio.
+- Added `SegmentMeter` (core): segmented meter with a warning/danger headroom band, peak-hold marker and `linear`/`log`/`broadcast` curves; `role="meter"`. Plus `meterPosition` and `segmentBand` helpers.
+- Added `idle` to `TimeSeriesChart`: 35% opacity and two faint hairline rules at thirds. Default off.
+- Added `ScrollFade` (core), the `.scroll-fade` class and `--scroll-fade-depth`: a constant-depth bottom fade shown only while more content is below.
+- Added `wrap` (balanced line breaks) and `fill` (equal-share lines) to `SegmentedSelect`, and the pure `balancedBreaks`. Default markup unchanged.
+- Added `DisclosureCard` (patterns): collapsible card whose summary is shown only while collapsed.
+- Added `DetailRow`, `DetailList` and `Figure` (patterns).
+- Added `WorkspaceLayout` (fixed inspector column, no rules between columns) and `GroupLabel` (patterns).
+- Added `BoundedText`, `boundedMessage` and `collapseRepeatedMessage` (patterns): collapse an exact repeated sentence, clamp lines, full text in the tooltip.
+- Added `HoverRow` (patterns) and `size="inline"` for `EmptyState`.
+
+### Status pills
+- Added `StatusPill` and `StatusPillBar` (patterns): capsule status chips with optional dot, label, mono value, tone and tooltip help, in a wrapping bottom band that renders nothing when empty. Mirrors YunDesign's `YunStatusPill` as used in YunAudio and Pocket3-Controller, mapped to YunUI's monochrome tokens.
+
+### Console feedback (from building the Yunshu inference console)
+- `Progress` gains `indeterminate`: sliding bar, `aria-busy`, no `aria-valuenow`;
+  static half-strength bar under `prefers-reduced-motion`.
+- `GenerationStats` gains `ttftMs`, `cachedTokens`, `promptTokens` chips (labels
+  `ttft` / `cached` / `prompt`) and rounds millisecond values for display
+  (`144.89999…` now prints `145 ms`).
+- `SegmentedBar` gains `marks` (`{ value, label?, tone? }`) for a peak or a
+  soft/hard limit; labelled marks also appear in the legend.
+- Icons: the jsDelivr default is unchanged (zero-setup, decided in 0.2.2); added
+  `yunui icons <dest>` to copy the bundled set for offline / local-first apps and
+  documented it (README, `iconBasePath` JSDoc, utilities page). Corrected the stale
+  "assets are not bundled" line in the utilities docs.
+- New `TraceTimeline` (`/patterns`): time-proportional parallel tracks with labelled
+  spans, markers, expandable rows, roving-tabindex keyboard navigation and a real
+  table fallback view. New `MetricHero` (core): big tabular number + unit +
+  live/held state + optional sparkline. Both are drafts pending owner design
+  approval (see `research/console-feedback/PROPOSALS.md`); three-language docs and tests included.
+
 ### Analytics primitives
 - Added reusable `TimeSeriesChart`, `BarChart`, `DonutChart` and `Heatmap` core
   exports, developed for Yunshu's engine console. Data and aggregation remain

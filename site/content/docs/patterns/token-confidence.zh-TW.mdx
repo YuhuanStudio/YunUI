@@ -1,0 +1,19 @@
+import { TokenConfidence, confidenceBand, summarizeConfidence } from "yunui/patterns";
+
+把回覆逐個詞元排開，依模型對所選詞元給的機率（OpenAI `logprobs` 欄位）著色。它顯示模型每一步有多確定，**不代表答案是否正確**：自信的錯答與猶豫的正解都存在，所以元件不會把數字換算成品質分數。四個機率級距（90%、50%、20%），每個詞元的提示文字由使用端撰寫，摘要行也由使用端組出。
+
+## Import
+
+```tsx
+import { TokenConfidence, confidenceBand, summarizeConfidence } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="TokenConfidence" code={`// see the demo source in the YunUI repository`}>
+  <TokenConfidenceDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="TokenConfidence" />

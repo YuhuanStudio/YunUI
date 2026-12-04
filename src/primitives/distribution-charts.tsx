@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 /** Semantic roles used by the distribution charts. */
@@ -29,6 +29,11 @@ export interface BarChartProps {
 }
 
 export interface DonutChartProps extends Omit<BarChartProps, "height"> {
+  /**
+   * Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per
+   * datum. Explicit `color` values still win. Use when slice identity is carried by the legend.
+   */
+  monochrome?: boolean;
   center?: ReactNode;
   size?: number;
 }
@@ -64,10 +69,23 @@ const TONE_TEXT: Record<ChartTone, string> = {
   neutral: "var(--neutral-on-solid-strong)",
 };
 
+/** Ink ramp for monochrome charts: index 0 is the strongest step. */
+const monoColor = (index: number) =>
+  `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
+
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);
 
-/** A vertical, horizontally scrollable comparison of nonnegative values. */
+/** Width a bar column needs to carry its own value and label text. */
+const BAR_SLOT_PX = 56;
+/** Chart chrome beside the bars (axis gutter and padding). */
+const BAR_GUTTER_PX = 56;
+
+/**
+ * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
+ * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
+ * every bar keeps its aria-label and title.
+ */
 export function BarChart({
   data,
   ariaLabel,
@@ -82,6 +100,21 @@ export function BarChart({
     typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null,
   );
   const max = Math.max(0, ...values.filter((value): value is number => value !== null));
+  const scroller = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length === 0]);
+  // Unmeasured (first paint, jsdom) keeps the roomy layout.
+  const room = width > 0 ? Math.max(1, width - BAR_GUTTER_PX) : Number.POSITIVE_INFINITY;
+  const fits = data.length * BAR_SLOT_PX <= room;
+  const every = fits ? 1 : Math.max(1, Math.ceil((data.length * BAR_SLOT_PX) / room));
 
   if (data.length === 0) {
     return <div role="img" aria-label={ariaLabel} className={cn("flex items-center justify-center text-sm text-muted-foreground", className)} style={{ height }}>{emptyLabel}</div>;
@@ -89,11 +122,11 @@ export function BarChart({
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      <div className="relative min-w-0 overflow-x-auto border-b border-border/60 pb-2" style={{ height }}>
+      <div ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0 border-b border-border/60 pb-2", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
         <span aria-hidden="true" className="absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground">{valueText(max, formatValue)}</span>
         <span aria-hidden="true" className="absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground">0</span>
         <span aria-hidden="true" className="absolute bottom-8 left-7 top-8 border-l border-border/60" />
-        <div className="flex h-full min-w-0 items-end gap-3 px-2 pl-10 pt-5">
+        <div className={cn("flex h-full min-w-0 items-end px-2 pl-10 pt-5", fits ? "gap-3" : "gap-1")}>
         {data.map((datum, index) => {
           const value = values[index];
           const unavailable = value === null;
@@ -102,9 +135,9 @@ export function BarChart({
           const text = unavailable ? unavailableLabel : valueText(value, formatValue);
           const label = `${datum.label}: ${text}`;
           return (
-            <div key={`${datum.id}:${index}`} className="group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-2">
-              <span className="max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground">{text}</span>
-              <div className="flex h-full w-full min-h-0 items-end justify-center">
+            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end gap-2", fits ? "min-w-14" : "min-w-0")}>
+              <span className={cn("max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", index % every !== 0 && "invisible")}>{text}</span>
+              <div className="flex min-h-0 w-full flex-1 items-end justify-center">
                 <div
                   role={onSelect ? "button" : "img"}
                   aria-label={label}
@@ -131,7 +164,7 @@ export function BarChart({
                   title={label}
                 />
               </div>
-              <span className="max-w-28 truncate text-center text-xs text-foreground">{datum.label}</span>
+              <span className={cn("max-w-28 truncate text-center text-xs text-foreground", index % every !== 0 && "invisible")}>{datum.label}</span>
             </div>
           );
         })}
@@ -149,6 +182,7 @@ export function DonutChart({
   emptyLabel = "No data",
   unavailableLabel = "Unavailable",
   center,
+  monochrome = false,
   size = 208,
   onSelect,
   className,
@@ -165,7 +199,7 @@ export function DonutChart({
     const start = (cursor / total) * 100;
     cursor += value;
     const end = (cursor / total) * 100;
-    return [`${datum.color ?? TONE_COLOR[datum.tone ?? "accent"]} ${start}% ${end}%`];
+    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"])} ${start}% ${end}%`];
   });
   const ring = total > 0
     ? `conic-gradient(${stops.join(", ")})`
@@ -184,7 +218,7 @@ export function DonutChart({
           const available = value !== null;
           const percent = available && total > 0 ? (value / total) * 100 : null;
           const content = <>
-            <span className="mt-1 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: available ? datum.color ?? TONE_COLOR[datum.tone ?? "accent"] : "var(--border)" }} aria-hidden="true" />
+            <span className="mt-1 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"]) : "var(--border)" }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{datum.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{available ? valueText(value, formatValue) : unavailableLabel}</span>
             <span className="w-12 shrink-0 text-right text-muted-foreground tabular-nums">{percent === null ? "—" : `${percent.toFixed(1)}%`}</span>
@@ -306,7 +340,7 @@ export function Heatmap({
         const value = data[readout.row]?.[readout.column];
         if (row === undefined || column === undefined) return null;
         const available = typeof value === "number" && Number.isFinite(value);
-        return <p aria-live="polite" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
+        return <p aria-live="off" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
       })()}
     </div>
   );

@@ -405,6 +405,26 @@ export const docs: DocEntry[] = [
     "segmented control toggle group view switcher button group filter",
   ),
   comp(
+    "segment-meter",
+    { en: "SegmentMeter", "zh-CN": "分段电平表", "zh-TW": "分段電平表" },
+    {
+      en: "Segmented level meter with a warning and danger headroom band and a peak-hold marker; linear, log or broadcast curve.",
+      "zh-CN": "分段电平表，带警告与危险余量区带和峰值保持标记；支持线性、对数或广播曲线。",
+      "zh-TW": "分段電平表，帶警告與危險餘量區帶和峰值保持標記；支援線性、對數或廣播曲線。",
+    },
+    "meter level segment memory headroom peak hold gauge usage",
+  ),
+  comp(
+    "scroll-fade",
+    { en: "ScrollFade", "zh-CN": "滚动渐隐", "zh-TW": "滾動漸隱" },
+    {
+      en: "A scrolling region that fades its bottom edge only while more content is below, at a constant pixel depth.",
+      "zh-CN": "仅在下方仍有内容时淡出底部边缘的滚动区域，深度为固定像素。",
+      "zh-TW": "僅在下方仍有內容時淡出底部邊緣的捲動區域，深度為固定像素。",
+    },
+    "scroll fade mask overflow more content cue gradient",
+  ),
+  comp(
     "file-dropzone",
     { en: "File Dropzone", "zh-CN": "文件拖放区", "zh-TW": "檔案拖放區" },
     {
@@ -479,6 +499,46 @@ export const docs: DocEntry[] = [
     "badge pill status label tag variant success warning error info",
   ),
   comp(
+    "chip",
+    { en: "Chip", "zh-CN": "筛选标签", "zh-TW": "篩選標籤" },
+    {
+      en: "Interactive pressed pill for filters and toggles, with aria-pressed and asChild slotting.",
+      "zh-CN": "用于筛选和切换的可按下胶囊，带 aria-pressed 与 asChild 插槽。",
+      "zh-TW": "用於篩選和切換的可按下膠囊，帶 aria-pressed 與 asChild 插槽。",
+    },
+    "chip filter pill toggle pressed aria-pressed badge",
+  ),
+  comp(
+    "nav-item",
+    { en: "Nav Item", "zh-CN": "导航项", "zh-TW": "導覽項" },
+    {
+      en: "Sidebar navigation row as a button (action or disclosure) or a link, with an expanded chevron slot.",
+      "zh-CN": "侧边栏导航行，可为按钮（操作或折叠）或链接，带 expanded 与 chevron 插槽。",
+      "zh-TW": "側邊欄導覽列，可為按鈕（操作或折疊）或連結，帶 expanded 與 chevron 插槽。",
+    },
+    "nav item sidebar navigation row expanded disclosure folder link tree",
+  ),
+  comp(
+    "list-item",
+    { en: "List Item", "zh-CN": "列表项", "zh-TW": "列表項" },
+    {
+      en: "Full-width, left-aligned selectable row for result lists, as a button or an asChild link.",
+      "zh-CN": "用于结果列表的全宽、左对齐可选行，可作为按钮或 asChild 链接。",
+      "zh-TW": "用於結果列表的全寬、靠左對齊可選列，可作為按鈕或 asChild 連結。",
+    },
+    "list item row result search hit pick dropdown option select",
+  ),
+  comp(
+    "empty-value",
+    { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
+    {
+      en: "A muted value that states why it is empty instead of showing a bare dash.",
+      "zh-CN": "以弱化样式说明为何为空的值，取代单纯的破折号。",
+      "zh-TW": "以弱化樣式說明為何為空的值，取代單純的破折號。",
+    },
+    "empty value placeholder dash no data not measured stat readout why",
+  ),
+  comp(
     "avatar",
     { en: "Avatar", "zh-CN": "头像", "zh-TW": "頭像" },
     {
@@ -539,6 +599,16 @@ export const docs: DocEntry[] = [
     "analytics charts time series BarChart DonutChart Heatmap TimeSeriesChart missing null zero host data telemetry metrics",
   ),
   comp(
+    "stacked-progress",
+    { en: "Stacked Progress", "zh-CN": "分段进度条", "zh-TW": "分段進度條" },
+    {
+      en: "One thin bar of consecutive segments against a known total: a cache hit as its own colour, then the computed part filling in after it.",
+      "zh-CN": "对照已知总量的一条细进度条，由连续分段组成：缓存命中是独立的颜色，已计算的部分接在它之后填入。",
+      "zh-TW": "對照已知總量的一條細進度條，由連續分段組成：快取命中是獨立的顏色，已計算的部分接在它之後填入。",
+    },
+    "stacked progress bar segments cache hit prefill total tokens",
+  ),
+  comp(
     "sparkline",
     { en: "Sparkline", "zh-CN": "迷你折线图", "zh-TW": "迷你折線圖" },
     {
@@ -547,6 +617,16 @@ export const docs: DocEntry[] = [
       "zh-TW": "用於單條數值序列的迷你行內折線/面積圖；純 SVG，無需圖表庫。",
     },
     "sparkline chart line area trend graph metric svg mini series",
+  ),
+  comp(
+    "metric-hero",
+    { en: "Metric Hero", "zh-CN": "核心指标", "zh-TW": "核心指標" },
+    {
+      en: "One big tabular number with unit, live/held state and an optional sparkline — a live tok/s readout.",
+      "zh-CN": "带单位、实时/保持状态与可选迷你折线的大号等宽数字——例如实时 tok/s 读数。",
+      "zh-TW": "帶單位、即時/保持狀態與可選迷你折線的大號等寬數字——例如即時 tok/s 讀數。",
+    },
+    "metric hero big number kpi live held tok/s throughput sparkline readout stat",
   ),
   comp(
     "gauge",
@@ -1114,6 +1194,116 @@ export const docs: DocEntry[] = [
     "metric bar usage breakdown proportion progress spend provider category top analytics",
   ),
   pat(
+    "status-pill",
+    { en: "Status Pill", "zh-CN": "状态胶囊", "zh-TW": "狀態膠囊" },
+    {
+      en: "Capsule status chips with dot, label, mono value and tooltip help, in a wrapping bottom band.",
+      "zh-CN": "带圆点、标签、等宽数值和提示的胶囊状态标签，位于可换行的底部条带。",
+      "zh-TW": "帶圓點、標籤、等寬數值和提示的膠囊狀態標籤，位於可換行的底部條帶。",
+    },
+    "status pill chip capsule band live readings tone dot",
+  ),
+  pat(
+    "status-island",
+    { en: "Status Island", "zh-CN": "状态岛", "zh-TW": "狀態島" },
+    {
+      en: "A floating card that opens in place from a status pill: grouped cards, a clear header and chevron rows, content-sized, never a full-height sheet.",
+      "zh-CN": "从状态胶囊原位展开的浮动卡片：分组卡片、清晰的标题行与带箭头的导航行，高度随内容，绝不是整页高的抽屉。",
+      "zh-TW": "從狀態膠囊原位展開的浮動卡片：分組卡片、清晰的標題列與帶箭頭的導覽列，高度隨內容，絕不是整頁高的抽屜。",
+    },
+    "status island floating panel popover pill expand dynamic island menu bar anchored",
+  ),
+  pat(
+    "token-confidence",
+    { en: "Token Confidence", "zh-CN": "词元置信度", "zh-TW": "詞元信心度" },
+    {
+      en: "A reply shaded token by token by the probability the model gave each chosen token (logprobs).",
+      "zh-CN": "按模型给每个所选词元的概率逐词着色的回复（logprobs）。",
+      "zh-TW": "依模型給每個所選詞元的機率逐詞著色的回覆（logprobs）。",
+    },
+    "token confidence logprobs probability uncertainty",
+  ),
+  pat(
+    "media-inspector",
+    { en: "Media Inspector", "zh-CN": "媒体检视器", "zh-TW": "媒體檢視器" },
+    {
+      en: "An input image beside what the model read from it, with optional boxes that link the two.",
+      "zh-CN": "输入图片与模型读到的内容并排，可选的方框把两者连起来。",
+      "zh-TW": "輸入圖片與模型讀到的內容並排，可選的方框把兩者連起來。",
+    },
+    "media inspector image ocr vlm preview boxes",
+  ),
+  pat(
+    "stream-health",
+    { en: "Stream Health", "zh-CN": "串流健康度", "zh-TW": "串流健康度" },
+    {
+      en: "The state of one live stream and the few numbers that say whether it is healthy, each with its source.",
+      "zh-CN": "一条实时串流的状态与几个判断健康的数字，每个都标明来源。",
+      "zh-TW": "一條即時串流的狀態與幾個判斷健康的數字，每個都標明來源。",
+    },
+    "stream health realtime websocket latency buffer",
+  ),
+  pat(
+    "disclosure-card",
+    { en: "Disclosure Card", "zh-CN": "折叠卡片", "zh-TW": "摺疊卡片" },
+    {
+      en: "Collapsible card whose summary is shown only while collapsed, so a closed section still answers its question.",
+      "zh-CN": "可折叠卡片，摘要只在收起时显示，收起的区块仍能回答它的问题。",
+      "zh-TW": "可摺疊卡片，摘要只在收合時顯示，收起的區塊仍能回答它的問題。",
+    },
+    "disclosure collapsible accordion summary card section collapsed",
+  ),
+  pat(
+    "detail-row",
+    { en: "Detail Row", "zh-CN": "详情行", "zh-TW": "詳情列" },
+    {
+      en: "Caption and mono value rows bounded to a few lines with the full text in a tooltip, plus captioned figures.",
+      "zh-CN": "说明与等宽数值行，数值限制行数并以提示显示完整文本，另有带说明的数字。",
+      "zh-TW": "說明與等寬數值列，數值限制行數並以提示顯示完整文字，另有帶說明的數字。",
+    },
+    "detail row list key value figure definition list diagnostics mono",
+  ),
+  pat(
+    "workspace-layout",
+    { en: "Workspace Layout", "zh-CN": "工作区布局", "zh-TW": "工作區版型" },
+    {
+      en: "Master-detail layout with a fixed inspector column and no rules between columns, plus GroupLabel headings above cards.",
+      "zh-CN": "主从布局：固定宽度检视栏、栏间无分隔线，另有卡片上方的 GroupLabel 标题。",
+      "zh-TW": "主從版型：固定寬度檢視欄、欄間無分隔線，另有卡片上方的 GroupLabel 標題。",
+    },
+    "workspace layout master detail inspector column group label section heading",
+  ),
+  pat(
+    "bounded-message",
+    { en: "Bounded Text", "zh-CN": "受限文本", "zh-TW": "受限文字" },
+    {
+      en: "Collapse an exactly repeated sentence, clamp lines, and keep the full text in the tooltip.",
+      "zh-CN": "收合完全重复的句子、限制行数，并把完整文本保留在提示中。",
+      "zh-TW": "收合完全重複的句子、限制行數，並把完整文字保留在提示中。",
+    },
+    "bounded message text clamp line repeated sentence error truncate tooltip",
+  ),
+  pat(
+    "hover-row",
+    { en: "Hover Row", "zh-CN": "悬停行", "zh-TW": "懸停列" },
+    {
+      en: "A list row with a hover fill and focus ring; a real button when clickable.",
+      "zh-CN": "带悬停底色与焦点环的列表行；可点击时为真正的按钮。",
+      "zh-TW": "帶懸停底色與焦點環的清單列；可點擊時為真正的按鈕。",
+    },
+    "hover row list item clickable highlight accent subtle",
+  ),
+  pat(
+    "trace-timeline",
+    { en: "Trace Timeline", "zh-CN": "追踪时间线", "zh-TW": "追蹤時間線" },
+    {
+      en: "Time-proportional parallel tracks with labelled spans (queue / prefill / decode / verify), markers, expandable rows, keyboard navigation and a table fallback.",
+      "zh-CN": "按时间比例排列的并行轨道，含带标签的区段（排队／预填充／解码／验证）、标记、可展开行、键盘导航与表格后备视图。",
+      "zh-TW": "依時間比例排列的並行軌道，含帶標籤的區段（排隊／預填充／解碼／驗證）、標記、可展開列、鍵盤導覽與表格後備檢視。",
+    },
+    "trace timeline waterfall request spans tracks queue prefill decode verify latency profile time proportional gantt",
+  ),
+  pat(
     "audio-player",
     { en: "Audio Player", "zh-CN": "音频播放器", "zh-TW": "音訊播放器" },
     {
@@ -1417,7 +1607,7 @@ export const docs: DocEntry[] = [
       "zh-CN": "按 id 解析的 AI 提供商与模型图标——ProviderIcon、ModelIcon、头像与类型图标。",
       "zh-TW": "按 id 解析的 AI 提供商與模型圖示——ProviderIcon、ModelIcon、頭像與類型圖示。",
     },
-    "provider icon model icon avatar logo openai anthropic google",
+    "provider icon model icon avatar logo openai anthropic google getModelIconPath getDeveloperIdFromBaseModel base_model developer",
   ),
   aiDoc(
     "capability-selector",
@@ -1480,6 +1670,16 @@ export const docs: DocEntry[] = [
     "agent run status phase thinking acting observing responding waiting completed failed cancelled aria-live",
   ),
   aiDoc(
+    "tool-call",
+    { en: "Tool Call", "zh-CN": "工具调用", "zh-TW": "工具呼叫" },
+    {
+      en: "A tool call row for agent transcripts with a live state, input and output on demand, inline approval and retry, plus a group that folds itself once every call has finished.",
+      "zh-CN": "用于 agent 记录的工具调用行：运行状态、按需展开的输入与输出、行内批准与重试，并带有在全部完成后自动收合的分组。",
+      "zh-TW": "用於 agent 紀錄的工具呼叫列：執行狀態、按需展開的輸入與輸出、列內核准與重試，並附有全部完成後自動收合的群組。",
+    },
+    "tool call tool use function call agent transcript approval allow deny retry input output group using used tools shimmer",
+  ),
+  aiDoc(
     "account-menu",
     { en: "Account Menu", "zh-CN": "账号菜单", "zh-TW": "帳號選單" },
     {
@@ -1488,6 +1688,26 @@ export const docs: DocEntry[] = [
       "zh-TW": "導覽列帳號控制項——未登入顯示符號、登入後顯示頭像，並帶出身分、連結與登出選單。",
     },
     "account menu avatar signed in user session navbar sign out profile dropdown",
+  ),
+  aiDoc(
+    "model-multi-select",
+    { en: "Model Multi Select", "zh-CN": "模型多选器", "zh-TW": "模型多選器" },
+    {
+      en: "A searchable, groupable multi-model picker with removable chips, an optional selection cap and group select-all.",
+      "zh-CN": "可搜索、可分组的多模型选择器，带可移除的标签、可选的数量上限与分组全选。",
+      "zh-TW": "可搜尋、可分組的多模型選擇器，附可移除的標籤、可選的數量上限與分組全選。",
+    },
+    "model multi select picker chips multiple compare max search filter ai llm",
+  ),
+  aiDoc(
+    "model-entity",
+    { en: "Model Entity", "zh-CN": "模型实体", "zh-TW": "模型實體" },
+    {
+      en: "The canonical model name + id + icon block for rows, cards and page headers.",
+      "zh-CN": "模型名称 + id + 图标的标准区块，用于行、卡片与页面标题。",
+      "zh-TW": "模型名稱 + id + 圖示的標準區塊，用於列、卡片與頁面標題。",
+    },
+    "model entity name id icon avatar header row identity badge",
   ),
   aiDoc(
     "id-badge",
@@ -1751,6 +1971,7 @@ export const groups: DocGroup[] = [
       "components/grid",
       "components/bento-grid",
       "components/scroll-area",
+      "components/scroll-fade",
       "components/separator",
       "components/motion",
     ],
@@ -1760,13 +1981,16 @@ export const groups: DocGroup[] = [
     pages: [
       "components/card",
       "components/badge",
+      "components/empty-value",
       "components/avatar",
       "components/table",
       "components/animated-number",
       "components/marquee",
       "components/area-chart",
       "components/analytics-charts",
+      "components/stacked-progress",
       "components/sparkline",
+      "components/metric-hero",
       "components/gauge",
       "components/segmented-bar",
       "components/avatar-group",
@@ -1803,6 +2027,7 @@ export const groups: DocGroup[] = [
       "components/skeleton",
       "components/page-loader",
       "components/empty-state",
+      "components/segment-meter",
       "components/inline-status",
       "components/alert",
       "components/status-indicator",
@@ -1841,6 +2066,17 @@ export const groups: DocGroup[] = [
       "patterns/feature-locked-state",
       "patterns/session-item",
       "patterns/metric-bar",
+      "patterns/status-pill",
+      "patterns/status-island",
+      "patterns/token-confidence",
+      "patterns/media-inspector",
+      "patterns/stream-health",
+      "patterns/disclosure-card",
+      "patterns/detail-row",
+      "patterns/workspace-layout",
+      "patterns/bounded-message",
+      "patterns/hover-row",
+      "patterns/trace-timeline",
       "patterns/audio-player",
       "patterns/media-gallery",
       "patterns/notification",
@@ -1872,6 +2108,8 @@ export const groups: DocGroup[] = [
     pages: [
       "ai/model-card",
       "ai/model-select",
+      "ai/model-multi-select",
+      "ai/model-entity",
       "ai/model-manager-card",
       "ai/provider-icon",
       "ai/capability-selector",
@@ -1882,6 +2120,7 @@ export const groups: DocGroup[] = [
       "ai/selection-actions",
       "ai/diff-table",
       "ai/agent-run-status",
+      "ai/tool-call",
       "ai/account-menu",
       "ai/id-badge",
       "ai/navbar",

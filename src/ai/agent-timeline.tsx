@@ -200,7 +200,7 @@ function Collapse({ open, children, id }: { open: boolean; children: ReactNode; 
             aria-hidden={!open}
             inert={!open}
             className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+                "grid transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
                 open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
             )}
         >

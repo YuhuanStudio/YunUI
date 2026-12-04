@@ -320,3 +320,23 @@ test("strict doctor rejects an exported CSS target outside the installed package
   assert.equal(baseExport.status, "missing");
   assert.ok(report.strict.failures.includes("package-css-export"));
 });
+
+test("icons copies the bundled icon set for offline self-hosting", async (t) => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), "yunui-icons-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const result = runCli(["icons", "public/icons"], cwd);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(path.join(cwd, "public/icons/providers")));
+  assert.ok(existsSync(path.join(cwd, "public/icons/models")));
+  assert.match(result.stdout, /iconBasePath/);
+  const missing = runCli(["icons"], cwd);
+  assert.equal(missing.status, 2);
+});
+
+test("indeterminate Progress animation is disabled under reduced motion", async () => {
+  const css = await readFile(path.join(root, "styles/yunui.css"), "utf8");
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.yunui-progress-indeterminate\s*\{\s*animation: none/,
+  );
+});

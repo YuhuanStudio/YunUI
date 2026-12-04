@@ -1,0 +1,26 @@
+import { DisclosureCard } from "yunui/patterns";
+
+A collapsible card whose header is the toggle, after YunDesign's `YunDisclosure`. The **summary is shown only while the card is collapsed**, so a closed section still answers its question ("MacBook Pro mic to YunAudio") and an open one does not repeat what its body already says. Sections that are read occasionally rather than watched continuously should start collapsed. Built on the Radix collapsible: keyboard, `aria-expanded` and reduced-motion are handled; the chevron rotates -90 degrees when closed over 180 ms.
+
+## Import
+
+```tsx
+import { DisclosureCard } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="DisclosureCard"
+  code={`<DisclosureCard title="Devices" summary="MacBook Pro mic to YunAudio">
+  <DetailList>
+    <DetailRow label="Input" value="MacBook Pro Microphone" />
+  </DetailList>
+</DisclosureCard>`}
+>
+  <DisclosureCardDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="DisclosureCard" />

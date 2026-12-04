@@ -1,20 +1,23 @@
 "use client";
-import { capabilityIconColor } from './chunk-7HKJHDJL.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-7HKJHDJL.js';
-import { TextShimmer } from './chunk-QA5K76X3.js';
-import { copyToClipboard } from './chunk-P6LU2FWV.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-YKUQ7GCJ.js';
+import { TextShimmer } from './chunk-ASPPAL7E.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-7SDH2HAF.js';
+export { LanguageSwitcher } from './chunk-VYVFMNM7.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { cn, Button, RadioGroup, RadioGroupItem, Checkbox, useAnchoredPosition, useDismissOnOutside, Badge } from './chunk-ALP6SDRA.js';
-import { useYunUI } from './chunk-3RT24MSH.js';
-import { memo, useState, useId, useRef, useCallback, useEffect, useMemo, useLayoutEffect } from 'react';
-import { Pin, MessageSquare, Waves, Code, Eye, Brain, Pencil, Ban, Fingerprint, Layers, SlidersHorizontal, Mic, Video, Music, Box, Radio, Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Copy, Image, PauseCircle, Search, Bot, Globe, CircleUserRound, LogOut, FileText, Terminal, Wrench, CircleHelp, Scissors, ThumbsUp, Type, Shield, Shuffle, Volume2, Headphones, Palette, Hash } from 'lucide-react';
+import { useDismissOnOutside, FloatingPanel } from './chunk-Z6WXDNBJ.js';
+import { ProviderIcon } from './chunk-ZBRV6NHL.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ZBRV6NHL.js';
+import { cn } from './chunk-VSS7ASN2.js';
+import { useYunUI } from './chunk-GWD5W5F5.js';
+import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
+import { Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Pencil, Wrench, Image, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
-import { motion } from 'framer-motion';
 import { cva } from 'class-variance-authority';
 
 function ThinkingBlock({
   content,
   isStreaming = false,
+  doneLabel,
   defaultOpen = false,
   open,
   onOpenChange,
@@ -47,6 +50,13 @@ function ThinkingBlock({
     cancelled: labels?.cancelled ?? fallback("cancelled", "Cancelled"),
     pending: labels?.pending ?? fallback("pending", "Pending")
   };
+  const wasStreaming = useRef(isStreaming);
+  const [justFinished, setJustFinished] = useState(false);
+  useEffect(() => {
+    if (wasStreaming.current && !isStreaming) setJustFinished(true);
+    if (isStreaming) setJustFinished(false);
+    wasStreaming.current = isStreaming;
+  }, [isStreaming]);
   const requestOpen = () => {
     if (!canToggle) return;
     const next = !isOpen;
@@ -84,10 +94,11 @@ function ThinkingBlock({
         disabled: !canToggle,
         "aria-expanded": isOpen,
         "aria-controls": contentId,
+        "aria-label": doneLabel && !isStreaming ? `${copy.title}: ${doneLabel}` : void 0,
         className: "group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
         children: [
           /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: cn("h-3.5 w-3.5 shrink-0", isStreaming ? "text-primary" : "text-muted-foreground") }),
-          isStreaming ? /* @__PURE__ */ jsx(TextShimmer, { text: copy.title, role: "status", className: "min-w-0 truncate font-medium text-foreground" }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate font-medium text-foreground", children: copy.title }),
+          isStreaming ? /* @__PURE__ */ jsx(TextShimmer, { text: copy.title, role: "status", className: "min-w-0 truncate font-medium text-foreground" }) : /* @__PURE__ */ jsx("span", { className: cn("min-w-0 truncate font-medium text-foreground", justFinished && "yunui-swap-in"), children: doneLabel ?? copy.title }, doneLabel ?? copy.title),
           isStreaming ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "h-1.5 w-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse" }) : null,
           /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, className: cn("h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none", isOpen && "rotate-180") })
         ]
@@ -99,10 +110,8 @@ function ThinkingBlock({
         id: contentId,
         "aria-hidden": !isOpen,
         inert: !isOpen,
-        className: cn(
-          "grid min-w-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
-          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        ),
+        "data-open": isOpen,
+        className: "yunui-disclosure min-w-0",
         children: /* @__PURE__ */ jsx("div", { className: "min-h-0 overflow-hidden", children: steps.length ? /* @__PURE__ */ jsx("ol", { "aria-label": copy.title, className: "ml-2 mt-1 flex min-w-0 flex-col gap-0.5 border-l border-border/70 py-1 pl-3", children: steps.map((step) => {
           const contentNode = /* @__PURE__ */ jsxs(Fragment, { children: [
             statusIcon2(step.status),
@@ -167,7 +176,7 @@ function Collapse({ open, children, id }) {
       "aria-hidden": !open,
       inert: !open,
       className: cn(
-        "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+        "grid transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       ),
       children: /* @__PURE__ */ jsx("div", { className: "min-h-0 overflow-hidden", children })
@@ -576,9 +585,22 @@ function AgentRunStatus({
   label,
   phase = "thinking",
   active = !["waiting", "completed", "failed", "cancelled"].includes(phase),
+  elapsed,
   className,
   ...props
 }) {
+  const lastLabel = useRef(label);
+  const [leaving, setLeaving] = useState(null);
+  const [rolled, setRolled] = useState(false);
+  const leaveId = useRef(0);
+  useEffect(() => {
+    if (lastLabel.current === label) return;
+    setLeaving({ id: ++leaveId.current, text: lastLabel.current });
+    setRolled(true);
+    lastLabel.current = label;
+    const timer = setTimeout(() => setLeaving(null), 200);
+    return () => clearTimeout(timer);
+  }, [label]);
   const terminal = phase === "completed" || phase === "failed" || phase === "cancelled";
   const Icon = phase === "completed" ? Check : phase === "failed" ? CircleAlert : phase === "cancelled" ? X : phase === "waiting" ? Clock3 : phase === "thinking" && active ? Sparkles : active ? Loader2 : Clock3;
   return /* @__PURE__ */ jsxs(
@@ -607,15 +629,19 @@ function AgentRunStatus({
             )
           }
         ),
-        /* @__PURE__ */ jsx(
-          TextShimmer,
-          {
-            text: label,
-            active: active && !terminal,
-            "data-run-status-label": true,
-            className: "min-w-0 max-w-xl truncate font-medium text-foreground"
-          }
-        )
+        /* @__PURE__ */ jsxs("span", { className: "yunui-roll min-w-0 max-w-xl", children: [
+          leaving ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "yunui-roll-out truncate font-medium text-foreground", children: leaving.text }, leaving.id) : null,
+          /* @__PURE__ */ jsx("span", { className: cn("min-w-0 truncate", rolled && "yunui-roll-in"), children: /* @__PURE__ */ jsx(
+            TextShimmer,
+            {
+              text: label,
+              active: active && !terminal,
+              "data-run-status-label": true,
+              className: "min-w-0 max-w-xl truncate font-medium text-foreground"
+            }
+          ) }, label)
+        ] }),
+        elapsed ? /* @__PURE__ */ jsx("span", { "data-run-status-elapsed": true, className: "shrink-0 text-[12px] tabular-nums text-muted-foreground", children: elapsed }) : null
       ]
     }
   );
@@ -631,7 +657,7 @@ function IncludedMark({ included, tone }) {
     {
       "aria-hidden": "true",
       className: cn(
-        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-150",
+        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-(--dur-fast)",
         included ? tone === "error" ? "bg-(--error) text-[var(--bg-base)]" : "bg-(--success) text-[var(--bg-base)]" : "bg-muted text-muted-foreground shadow-[0_0_0_1px_var(--border-default)]"
       ),
       style: { transform: included ? "scale(1)" : "scale(0.92)" },
@@ -699,12 +725,12 @@ function DiffTable({
           }
         } : void 0,
         className: cn(
-          "border-b border-border transition-[background-color,filter,opacity] duration-150 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           tint,
           interactive && "cursor-pointer hover:brightness-[0.985]"
         ),
         children: [
-          /* @__PURE__ */ jsx("td", { className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-200", cellTone), children: row.primary }),
+          /* @__PURE__ */ jsx("td", { className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone), children: row.primary }),
           /* @__PURE__ */ jsx("td", { className: "px-3 @max-[320px]/diff:px-2 py-2.5", children: /* @__PURE__ */ jsxs("span", { className: "inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-muted px-2 @max-[320px]/diff:px-1.5 text-[11.5px] font-medium shadow-[0_0_0_1px_var(--border-default)]", children: [
             row.categoryTone ? /* @__PURE__ */ jsx("span", { className: cn("size-1.5 shrink-0 rounded-full", CATEGORY_TONE[row.categoryTone]), "aria-hidden": "true" }) : null,
             /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-[var(--text-secondary)]", children: row.category })
@@ -712,7 +738,7 @@ function DiffTable({
           /* @__PURE__ */ jsx(
             "td",
             {
-              className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-200", cellTone, included && removed && "line-through"),
+              className: cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through"),
               style: included && removed ? { textDecorationColor: "color-mix(in srgb, var(--error) 50%, transparent)" } : void 0,
               children: /* @__PURE__ */ jsxs("span", { className: "flex items-center justify-between gap-2", children: [
                 /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", children: row.secondary }),
@@ -953,7 +979,7 @@ function SelectionActions({
                 /* @__PURE__ */ jsx(
                   "div",
                   {
-                    className: "flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-300",
+                    className: "flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-(--dur-slow)",
                     "aria-hidden": expanded,
                     inert: expanded,
                     style: { maxWidth: expanded ? 0 : 145, opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-8px)" : "translateX(0)", transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)" },
@@ -1020,582 +1046,6 @@ function SelectionActions({
     )
   ] }) });
 }
-function IDBadge({
-  text,
-  truncate = true,
-  size = "sm"
-}) {
-  const [copied, setCopied] = useState(false);
-  const t = useYunUI().useT("common.badge");
-  const sm = size === "sm";
-  const handleCopy = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!await copyToClipboard(text)) return;
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-  return /* @__PURE__ */ jsxs(
-    "button",
-    {
-      type: "button",
-      onClick: handleCopy,
-      className: `group/badge relative inline-flex items-center rounded-md bg-muted border border-border hover:bg-muted/70 cursor-pointer transition-colors duration-200 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring ${truncate ? "max-w-full min-w-0" : ""}`,
-      title: t("clickToCopy", { text }),
-      "aria-label": t("clickToCopy", { text }),
-      children: [
-        /* @__PURE__ */ jsx("span", { className: `font-mono block ${sm ? "px-1.5 py-0 text-[11px] leading-5 text-muted-foreground" : "px-2 py-0.5 text-xs"} ${truncate ? "truncate max-w-full min-w-0" : "whitespace-nowrap"}`, children: text }),
-        /* @__PURE__ */ jsx("span", { className: `opacity-0 group-hover/badge:opacity-100 absolute right-0 inset-y-0 flex items-center justify-center rounded-r-md bg-muted/90 backdrop-blur-sm transition-opacity duration-200 ${sm ? "w-4" : "w-5"}`, children: copied ? /* @__PURE__ */ jsx(Check, { size: sm ? 9 : 10 }) : /* @__PURE__ */ jsx(Copy, { size: sm ? 9 : 10 }) })
-      ]
-    }
-  );
-}
-var CAPABILITY_ICONS = {
-  streaming: { color: capabilityIconColor("streaming"), icon: Waves },
-  vision: { color: capabilityIconColor("vision"), icon: Eye },
-  thinking: { color: capabilityIconColor("thinking"), icon: Brain },
-  function_calling: { color: capabilityIconColor("function_calling"), icon: Code },
-  image_edit: { color: capabilityIconColor("image_edit"), icon: Image },
-  negative_prompt: { color: capabilityIconColor("negative_prompt"), icon: Ban },
-  seed_control: { color: capabilityIconColor("seed_control"), icon: Fingerprint },
-  lora: { color: capabilityIconColor("lora"), icon: Layers },
-  guidance_scale: { color: capabilityIconColor("guidance_scale"), icon: SlidersHorizontal },
-  strength: { color: capabilityIconColor("strength"), icon: SlidersHorizontal },
-  batch: { color: capabilityIconColor("batch"), icon: Waves }
-};
-function ModelCard({
-  name,
-  icon,
-  ids = [],
-  description,
-  capabilities = [],
-  developer,
-  context,
-  tier,
-  price,
-  nonofficial,
-  suspended,
-  labels,
-  onClick,
-  className = ""
-}) {
-  const { Image } = useYunUI();
-  const cardRef = useRef(null);
-  const selectionOnPointerDown = useRef(null);
-  const shownCaps = capabilities.filter((c) => CAPABILITY_ICONS[c]).slice(0, 4);
-  const handleCardPointerDown = () => {
-    selectionOnPointerDown.current = window.getSelection()?.toString() ?? "";
-  };
-  const handleCardClick = (event) => {
-    if (!onClick) return;
-    const target = event.target;
-    if (target instanceof Element && target.closest("button, a, input, select, textarea, label, summary, [contenteditable='true'], [tabindex]:not([tabindex='-1']), [role='button'], [role='link'], [role='menuitem'], [role='checkbox'], [role='radio'], [role='switch'], [role='combobox'], [role='textbox'], [role='slider'], [role='option'], [role='tab'], [role='treeitem'], [data-model-card-interactive]")) return;
-    const selection = window.getSelection();
-    const selectedText = selection?.toString() ?? "";
-    const previousSelection = selectionOnPointerDown.current;
-    selectionOnPointerDown.current = null;
-    if (selectedText && previousSelection !== null && selectedText !== previousSelection && selection?.anchorNode && cardRef.current?.contains(selection.anchorNode)) return;
-    if (selectedText && previousSelection === null && selection?.anchorNode && cardRef.current?.contains(selection.anchorNode)) return;
-    onClick();
-  };
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      ref: cardRef,
-      onPointerDown: handleCardPointerDown,
-      onClick: handleCardClick,
-      className: `card card-interactive p-4 text-left w-full group cursor-pointer flex flex-col relative ${className}`,
-      children: [
-        onClick && /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            "aria-label": name,
-            "data-model-card-action": true,
-            onClick: (event) => {
-              event.stopPropagation();
-              onClick();
-            },
-            className: "absolute inset-0 z-0 rounded-[inherit] border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          }
-        ),
-        /* @__PURE__ */ jsxs("div", { className: onClick ? "relative z-[1] flex flex-1 flex-col" : void 0, children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between mb-3", children: [
-            icon,
-            /* @__PURE__ */ jsx("div", { className: "flex items-center gap-1", children: shownCaps.map((cap) => {
-              const { icon: Icon, color } = CAPABILITY_ICONS[cap];
-              return /* @__PURE__ */ jsx("div", { className: "p-1 rounded-md bg-muted/50", title: cap, children: /* @__PURE__ */ jsx(Icon, { size: 11, className: color }) }, cap);
-            }) })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "mb-2", children: /* @__PURE__ */ jsxs("div", { className: "font-medium text-sm group-hover:text-foreground flex items-center gap-1.5", children: [
-            /* @__PURE__ */ jsx("span", { className: "truncate", children: name }),
-            nonofficial && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap", children: labels?.nonofficial ?? "Unofficial" }),
-            suspended && /* @__PURE__ */ jsxs("span", { className: "shrink-0 inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap", children: [
-              /* @__PURE__ */ jsx(PauseCircle, { size: 10 }),
-              labels?.suspended ?? "Suspended"
-            ] })
-          ] }) }),
-          ids.length > 0 && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5 mb-3", children: ids.map((id, idx) => /* @__PURE__ */ jsx(IDBadge, { text: id }, idx)) }),
-          /* @__PURE__ */ jsx("div", { className: "text-xs text-muted-foreground line-clamp-2 mb-3 min-h-[2.5em]", children: description ?? /* @__PURE__ */ jsx("span", { className: "opacity-40", children: labels?.noDescription ?? "No description" }) }),
-          /* @__PURE__ */ jsxs("div", { className: "mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground pt-3 border-t border-border", children: [
-            /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1.5 min-w-0", children: [
-              developer?.iconUrl && /* @__PURE__ */ jsx("div", { className: "rounded-md overflow-hidden bg-muted", style: { width: 12, height: 12 }, children: /* @__PURE__ */ jsx(Image, { src: developer.iconUrl, alt: developer.label, width: 12, height: 12, className: "object-cover" }) }),
-              developer?.label && /* @__PURE__ */ jsx("span", { className: "truncate min-w-0", children: developer.label })
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-              context && /* @__PURE__ */ jsx("span", { className: "bg-muted px-1.5 py-0.5 rounded-sm font-medium", children: context }),
-              tier && tier !== "free" && /* @__PURE__ */ jsx("span", { className: "bg-warning-soft text-warning px-1.5 py-0.5 rounded-sm font-medium", children: tier }),
-              price != null && /* @__PURE__ */ jsx("span", { className: "font-mono", children: price })
-            ] })
-          ] })
-        ] })
-      ]
-    }
-  );
-}
-function HScrollRow({ children, className }) {
-  const scrollRef = useRef(null);
-  const [thumb, setThumb] = useState({ w: 0, x: 0, show: false });
-  const sync = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const { scrollWidth, clientWidth, scrollLeft } = el;
-    const overflow = scrollWidth - clientWidth;
-    if (overflow <= 1) {
-      setThumb((t) => t.show ? { w: 0, x: 0, show: false } : t);
-      return;
-    }
-    const w = Math.max(clientWidth / scrollWidth * clientWidth, 28);
-    const x = scrollLeft / overflow * (clientWidth - w);
-    setThumb({ w, x, show: true });
-  };
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    sync();
-    el.addEventListener("scroll", sync, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
-    ro?.observe(el);
-    if (el.firstElementChild) ro?.observe(el.firstElementChild);
-    return () => {
-      el.removeEventListener("scroll", sync);
-      ro?.disconnect();
-    };
-  }, []);
-  const onThumbDown = (e) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const startX = e.clientX;
-    const startScroll = el.scrollLeft;
-    const move = (ev) => {
-      const { scrollWidth, clientWidth } = el;
-      const w = Math.max(clientWidth / scrollWidth * clientWidth, 28);
-      const travel = clientWidth - w;
-      if (travel <= 0) return;
-      el.scrollLeft = startScroll + (ev.clientX - startX) / travel * (scrollWidth - clientWidth);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
-  return /* @__PURE__ */ jsxs("div", { className: "relative", children: [
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        ref: scrollRef,
-        className: cn(
-          "overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
-          className
-        ),
-        children
-      }
-    ),
-    thumb.show && /* @__PURE__ */ jsx(
-      "div",
-      {
-        onPointerDown: onThumbDown,
-        role: "scrollbar",
-        "aria-orientation": "horizontal",
-        "aria-hidden": true,
-        className: "absolute bottom-0 left-0 h-1.5 rounded-full bg-muted-foreground/40 hover:bg-muted-foreground/60 active:bg-muted-foreground/70 cursor-grab active:cursor-grabbing touch-none transition-colors",
-        style: { width: `${thumb.w}px`, transform: `translateX(${thumb.x}px)` }
-      }
-    )
-  ] });
-}
-function ModelSelect({
-  options,
-  value,
-  onChange,
-  className,
-  labels,
-  pinned,
-  onTogglePin,
-  filters,
-  renderFooter,
-  renderHeader,
-  filterResetKey
-}) {
-  const L = {
-    placeholder: "Select a model",
-    search: "Search models\u2026",
-    clearSearch: "Clear",
-    clearFilters: "Clear filters",
-    all: "All",
-    pinned: "Pinned",
-    noResults: "No models found",
-    pin: "Pin",
-    unpin: "Unpin",
-    ...labels
-  };
-  const [isOpen, setIsOpen] = useState(false);
-  const instanceId = useId();
-  const listboxId = `yunui-ms-${instanceId}-listbox`;
-  const [search, setSearch] = useState("");
-  const [activeGroup, setActiveGroup] = useState(null);
-  const [activeFilters, setActiveFilters] = useState([]);
-  useEffect(() => {
-    setSearch("");
-    setActiveFilters([]);
-    setActiveGroup(null);
-  }, [filterResetKey]);
-  const rootRef = useRef(null);
-  const triggerRef = useRef(null);
-  useEffect(() => {
-    if (!isOpen) return;
-    const onEscape = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      setIsOpen(false);
-      requestAnimationFrame(() => triggerRef.current?.focus());
-    };
-    document.addEventListener("keydown", onEscape, true);
-    return () => document.removeEventListener("keydown", onEscape, true);
-  }, [isOpen]);
-  const inputRef = useRef(null);
-  const listRef = useRef(null);
-  const panelRef = useRef(null);
-  const pinFocusRef = useRef(null);
-  useEffect(() => {
-    const request = pinFocusRef.current;
-    if (!request) return;
-    if (!isOpen) {
-      pinFocusRef.current = null;
-      return;
-    }
-    if (request.source.isConnected) return;
-    pinFocusRef.current = null;
-    if (document.activeElement === document.body) {
-      listRef.current?.querySelector(`button[data-pin-id="${rowDomId(request.id)}"]`)?.focus();
-    }
-  }, [pinned, isOpen]);
-  const togglePin = (id, source) => {
-    pinFocusRef.current = document.activeElement === source ? { id, source } : null;
-    onTogglePin?.(id);
-  };
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
-  const pinnedSet = useMemo(() => new Set(pinned ?? []), [pinned]);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), rootRef, { escape: false });
-  useEffect(() => {
-    if (!isOpen) return;
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-      if (value && listRef.current) {
-        const el = listRef.current.querySelector(`[data-model-id="${CSS.escape(value)}"]`);
-        el?.scrollIntoView({ block: "nearest" });
-      }
-    }, 50);
-    return () => clearTimeout(t);
-  }, [isOpen, value]);
-  const groups = useMemo(() => {
-    const counts = /* @__PURE__ */ Object.create(null);
-    for (const o of options) counts[o.group] = (counts[o.group] || 0) + 1;
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([g]) => g);
-  }, [options]);
-  const groupLabel = useMemo(() => {
-    const m = /* @__PURE__ */ Object.create(null);
-    for (const o of options) if (o.groupLabel) m[o.group] = o.groupLabel;
-    return m;
-  }, [options]);
-  const groupIcon = useMemo(() => {
-    const m = /* @__PURE__ */ Object.create(null);
-    for (const o of options) if (o.groupIcon && !(o.group in m)) m[o.group] = o.groupIcon;
-    return m;
-  }, [options]);
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return options.filter((o) => {
-      if (q) {
-        const hay = `${o.label} ${o.searchText ?? ""} ${o.group}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      if (activeGroup && o.group !== activeGroup) return false;
-      if (activeFilters.length && filters) {
-        const fs = filters.filter((f) => activeFilters.includes(f.key));
-        if (!fs.every((f) => f.match(o))) return false;
-      }
-      return true;
-    });
-  }, [options, search, activeGroup, activeFilters, filters]);
-  const pinnedList = useMemo(() => filtered.filter((o) => pinnedSet.has(o.id)), [filtered, pinnedSet]);
-  const grouped = useMemo(() => {
-    const acc = /* @__PURE__ */ Object.create(null);
-    for (const o of filtered) {
-      if (pinnedSet.has(o.id)) continue;
-      (acc[o.group] ??= []).push(o);
-    }
-    return acc;
-  }, [filtered, pinnedSet]);
-  const selected = options.find((o) => o.id === value);
-  const onWheel = (e) => {
-    const el = e.currentTarget;
-    const atTop = el.scrollTop <= 1;
-    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
-    if (atTop && e.deltaY < 0 || atBottom && e.deltaY > 0) e.preventDefault();
-  };
-  const closeAndRestoreFocus = () => {
-    setIsOpen(false);
-    requestAnimationFrame(() => triggerRef.current?.focus());
-  };
-  const panelMaxHeight = maxHeight == null ? "min(32rem, calc(100dvh - 7rem))" : `min(${maxHeight}px, 32rem, calc(100dvh - 7rem))`;
-  const flatOptions = useMemo(() => {
-    const out = [...pinnedList];
-    for (const opts of Object.values(grouped)) out.push(...opts);
-    return out;
-  }, [pinnedList, grouped]);
-  const enabledOptions = useMemo(() => flatOptions.filter((option) => !option.disabled), [flatOptions]);
-  const select = (id) => {
-    const option = options.find((item) => item.id === id);
-    if (!option || option.disabled) return;
-    onChange(id);
-    closeAndRestoreFocus();
-  };
-  const [activeIndex, setActiveIndex] = useState(-1);
-  useEffect(() => {
-    setActiveIndex(-1);
-  }, [isOpen, search, activeGroup, activeFilters, enabledOptions]);
-  const clearActiveOnPointer = () => setActiveIndex((i) => i === -1 ? i : -1);
-  useEffect(() => {
-    const id = enabledOptions[activeIndex]?.id;
-    if (!isOpen || !id || !listRef.current) return;
-    listRef.current.querySelector(`[data-model-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex, isOpen, enabledOptions]);
-  const activeId = enabledOptions[activeIndex]?.id;
-  const rowDomId = (id) => `yunui-ms-${instanceId}-opt-${Array.from(id, (char) => char.codePointAt(0).toString(16)).join("-")}`;
-  const onSearchKeyDown = (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((i) => Math.min(i + 1, enabledOptions.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) => i < 0 ? enabledOptions.length - 1 : Math.max(i - 1, 0));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const o = enabledOptions[activeIndex] ?? enabledOptions[0];
-      if (o) select(o.id);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      closeAndRestoreFocus();
-    }
-  };
-  return (
-    // Fixed-width root so the trigger doesn't grow/shrink as the selected
-    // label changes; override the width via `className`.
-    /* @__PURE__ */ jsxs("div", { ref: rootRef, className: cn("relative w-64", className), children: [
-      /* @__PURE__ */ jsxs(
-        "button",
-        {
-          ref: triggerRef,
-          type: "button",
-          onClick: () => setIsOpen((o) => !o),
-          "aria-expanded": isOpen,
-          "aria-haspopup": "listbox",
-          "aria-controls": isOpen ? listboxId : void 0,
-          className: cn(
-            "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-all w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring"
-          ),
-          children: [
-            selected ? /* @__PURE__ */ jsxs(Fragment, { children: [
-              selected.icon,
-              /* @__PURE__ */ jsx("span", { className: "flex-1 truncate text-sm font-medium", children: selected.label })
-            ] }) : /* @__PURE__ */ jsx("span", { className: "flex-1 text-sm text-muted-foreground", children: L.placeholder }),
-            /* @__PURE__ */ jsx(ChevronDown, { size: 14, className: cn("text-muted-foreground transition-transform shrink-0", isOpen && "rotate-180") })
-          ]
-        }
-      ),
-      isOpen && /* @__PURE__ */ jsxs(
-        motion.div,
-        {
-          ref: panelRef,
-          initial: { opacity: 0, y: -8, scale: 0.96 },
-          animate: { opacity: 1, y: 0, scale: 1 },
-          transition: { duration: 0.16, ease: "easeOut" },
-          "data-yunui": "model-select-panel",
-          style: { maxWidth: "calc(100vw - 1rem)", marginLeft: shift, maxHeight: panelMaxHeight },
-          className: `absolute z-50 left-0 ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} w-96 max-w-[calc(100vw-1rem)] flex flex-col bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 text-popover-foreground overflow-hidden`,
-          children: [
-            renderHeader && /* @__PURE__ */ jsx("div", { className: "p-2.5 border-b border-border/50", children: renderHeader() }),
-            /* @__PURE__ */ jsxs("div", { className: "p-2.5 border-b border-border/50", children: [
-              /* @__PURE__ */ jsxs("div", { className: "relative", children: [
-                /* @__PURE__ */ jsx(Search, { size: 15, className: "absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" }),
-                /* @__PURE__ */ jsx(
-                  "input",
-                  {
-                    ref: inputRef,
-                    value: search,
-                    onChange: (e) => setSearch(e.target.value),
-                    onKeyDown: onSearchKeyDown,
-                    placeholder: L.search,
-                    "aria-label": L.search,
-                    role: "combobox",
-                    "aria-expanded": isOpen,
-                    "aria-controls": listboxId,
-                    "aria-activedescendant": activeId != null ? rowDomId(activeId) : void 0,
-                    className: "w-full pl-9 pr-8 py-2 text-base md:text-sm bg-muted/50 border border-transparent rounded-xl outline-none focus:border-ring focus:bg-background transition-colors"
-                  }
-                ),
-                search && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setSearch(""), title: L.clearSearch, "aria-label": L.clearSearch, className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 min-w-6 min-h-6 inline-flex items-center justify-center rounded-md hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 13 }) })
-              ] }),
-              filters && filters.length > 0 && /* @__PURE__ */ jsx(HScrollRow, { className: "mt-2", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1 px-2.5 pb-2 w-max", children: [
-                filters.map((f) => {
-                  const on = activeFilters.includes(f.key);
-                  return /* @__PURE__ */ jsx("button", { type: "button", title: f.title, "aria-label": f.title, "aria-pressed": on, onClick: () => setActiveFilters((p) => p.includes(f.key) ? p.filter((k) => k !== f.key) : [...p, f.key]), className: cn("shrink-0 p-1 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "bg-foreground/10" : "hover:bg-muted"), children: f.node }, f.key);
-                }),
-                activeFilters.length > 0 && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setActiveFilters([]), title: L.clearFilters, "aria-label": L.clearFilters, className: "shrink-0 p-1 min-w-6 min-h-6 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 14 }) })
-              ] }) })
-            ] }),
-            groups.length > 1 && /* @__PURE__ */ jsx("div", { className: "border-b border-border/50", children: /* @__PURE__ */ jsx(HScrollRow, { children: /* @__PURE__ */ jsxs("div", { className: "flex gap-1 px-2.5 pt-2 pb-2.5 w-max", children: [
-              /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveGroup(null), "aria-pressed": !activeGroup, className: cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", !activeGroup ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80"), children: [
-                L.all,
-                " (",
-                options.length,
-                ")"
-              ] }),
-              groups.map((g) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setActiveGroup((c) => c === g ? null : g), "aria-pressed": activeGroup === g, className: cn("px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", activeGroup === g ? "bg-foreground text-background" : "bg-muted text-(--text-secondary) hover:bg-muted/80"), children: [
-                /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex", children: groupIcon[g] }),
-                groupLabel[g] ?? g
-              ] }, g))
-            ] }) }) }),
-            /* @__PURE__ */ jsxs("div", { ref: listRef, onWheel, onMouseMove: clearActiveOnPointer, className: "flex-1 min-h-0 max-h-96 overflow-y-auto overscroll-contain", children: [
-              /* @__PURE__ */ jsx("div", { id: listboxId, role: "listbox", "aria-label": L.placeholder, "aria-owns": flatOptions.length ? flatOptions.map((option) => rowDomId(option.id)).join(" ") : `${listboxId}-empty` }),
-              pinnedList.length > 0 && /* @__PURE__ */ jsxs("div", { role: "presentation", className: "px-1.5 py-1.5 border-b border-border/40", children: [
-                /* @__PURE__ */ jsxs("div", { "aria-hidden": "true", className: "text-[10px] font-medium text-(--text-secondary) uppercase tracking-wide px-2 mb-1 flex items-center gap-1", children: [
-                  /* @__PURE__ */ jsx(Pin, { size: 9 }),
-                  " ",
-                  L.pinned
-                ] }),
-                pinnedList.map((o) => /* @__PURE__ */ jsx(ModelRow, { domId: rowDomId(o.id), active: o.id === activeId, option: o, selected: o.id === value, pinned: true, isPinnable: !!onTogglePin, pinLabel: L.pin, unpinLabel: L.unpin, pinnedLabel: L.pinned, onSelect: () => select(o.id), onTogglePin: (source) => togglePin(o.id, source) }, o.id))
-              ] }),
-              /* @__PURE__ */ jsx("div", { role: "presentation", className: "px-1.5 py-1.5", children: Object.entries(grouped).map(([g, opts]) => /* @__PURE__ */ jsxs("div", { role: "presentation", className: "mb-3 last:mb-0", children: [
-                /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "sticky top-0 z-10 pt-1 pb-1.5", children: /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 rounded-xl bg-muted px-3 py-2", children: [
-                  groupIcon[g],
-                  /* @__PURE__ */ jsx("span", { className: "text-xs font-semibold text-(--text-secondary)", children: groupLabel[g] ?? g }),
-                  /* @__PURE__ */ jsx("span", { className: "ml-auto shrink-0 min-w-5 text-center text-[10px] font-semibold tabular-nums text-(--text-secondary) bg-foreground/10 px-1.5 py-0.5 rounded-md", children: opts.length })
-                ] }) }),
-                opts.map((o) => /* @__PURE__ */ jsx(ModelRow, { domId: rowDomId(o.id), active: o.id === activeId, option: o, selected: o.id === value, pinned: false, isPinnable: !!onTogglePin, pinLabel: L.pin, unpinLabel: L.unpin, pinnedLabel: L.pinned, onSelect: () => select(o.id), onTogglePin: (source) => togglePin(o.id, source) }, o.id))
-              ] }, g)) }),
-              filtered.length === 0 && /* @__PURE__ */ jsxs("div", { id: `${listboxId}-empty`, role: "option", "aria-disabled": "true", "aria-selected": "false", className: "py-12 text-center text-muted-foreground", children: [
-                /* @__PURE__ */ jsx(Sparkles, { size: 28, className: "mx-auto mb-3 opacity-40" }),
-                /* @__PURE__ */ jsx("p", { className: "text-sm", children: L.noResults })
-              ] })
-            ] }),
-            renderFooter && filtered.length > 0 && /* @__PURE__ */ jsx("div", { className: "border-t border-border/50 px-3 py-2 bg-muted/30 text-xs text-(--text-secondary)", children: renderFooter(filtered.length) })
-          ]
-        }
-      )
-    ] })
-  );
-}
-var ModelRow = memo(function ModelRow2({
-  option,
-  selected,
-  active,
-  domId,
-  pinned,
-  isPinnable,
-  onSelect,
-  onTogglePin,
-  pinLabel,
-  unpinLabel,
-  pinnedLabel
-}) {
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      "data-model-id": option.id,
-      role: "presentation",
-      onClick: option.disabled ? void 0 : onSelect,
-      className: cn(
-        "relative flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer group transition-colors",
-        // A clear gray fill on both states (selected solid, hover lighter)
-        // — the bar's opacity then tells selected from merely-hovered.
-        selected ? "bg-muted" : "hover:bg-muted",
-        // keyboard highlight (arrow-key navigation)
-        active && "bg-muted ring-2 ring-ring/40"
-      ),
-      children: [
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            id: domId,
-            role: "option",
-            "aria-selected": selected,
-            "aria-description": `${pinned ? `${pinnedLabel}, ` : ""}${option.groupLabel ?? option.group}`,
-            "aria-disabled": option.disabled || void 0,
-            className: "flex flex-1 min-w-0 items-center gap-3 self-stretch",
-            children: [
-              /* @__PURE__ */ jsx(
-                "div",
-                {
-                  style: { left: "5px" },
-                  className: cn(
-                    "absolute top-1/2 w-1 h-6 rounded-full bg-primary transition-all duration-150 -translate-y-1/2",
-                    selected ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-1.5 group-hover:opacity-50 group-hover:translate-x-0"
-                  )
-                }
-              ),
-              option.icon,
-              /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
-                /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
-                  /* @__PURE__ */ jsx("span", { className: "font-medium truncate", children: option.label }),
-                  option.badges
-                ] }),
-                option.detail
-              ] }),
-              option.meta && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-1 shrink-0", children: option.meta })
-            ]
-          }
-        ),
-        isPinnable && /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            "data-pin-id": domId,
-            "aria-pressed": pinned,
-            "aria-describedby": domId,
-            onClick: (e) => {
-              e.stopPropagation();
-              onTogglePin(e.currentTarget);
-            },
-            className: cn(
-              "p-1.5 rounded-md transition-all shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              pinned ? "text-foreground opacity-100 hover:bg-muted/50" : "text-(--text-secondary) hover:text-foreground hover:bg-muted/50"
-            ),
-            "aria-label": pinned ? unpinLabel : pinLabel,
-            children: /* @__PURE__ */ jsx(Pin, { size: 14, className: pinned ? "fill-current" : "" })
-          }
-        )
-      ]
-    }
-  );
-});
 function ModelManagerCard({
   icon,
   name,
@@ -1646,1059 +1096,6 @@ function ModelManagerCard({
     }
   );
 }
-var llmCapabilityConfig = [
-  { value: "chat", icon: MessageSquare, iconColor: "text-blue-500", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20" },
-  { value: "streaming", icon: Waves, iconColor: "text-cyan-500", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20" },
-  { value: "function_calling", icon: Code, iconColor: "text-purple-500", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 hover:bg-purple-500/20" },
-  { value: "vision", icon: Eye, iconColor: "text-amber-500", color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 hover:bg-amber-500/20" },
-  { value: "thinking", icon: Brain, iconColor: "text-pink-500", color: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/20 hover:bg-pink-500/20" }
-];
-var imageCapabilityConfig = [
-  { value: "image_edit", icon: Pencil, iconColor: "text-orange-500", color: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20 hover:bg-orange-500/20" },
-  { value: "negative_prompt", icon: Ban, iconColor: "text-red-500", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20 hover:bg-red-500/20" },
-  { value: "seed_control", icon: Fingerprint, iconColor: "text-indigo-500", color: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20" },
-  { value: "lora", icon: Layers, iconColor: "text-teal-500", color: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20 hover:bg-teal-500/20" },
-  { value: "guidance_scale", icon: SlidersHorizontal, iconColor: "text-yellow-500", color: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20" },
-  { value: "strength", icon: SlidersHorizontal, iconColor: "text-orange-500", color: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20 hover:bg-orange-500/20" },
-  { value: "batch", icon: Waves, iconColor: "text-cyan-500", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20" }
-];
-var audioCapabilityConfig = [
-  { value: "tts", icon: Mic, iconColor: "text-green-500", color: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20 hover:bg-green-500/20" },
-  { value: "stt", icon: MessageSquare, iconColor: "text-blue-500", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20" },
-  { value: "audio_translation", icon: Waves, iconColor: "text-purple-500", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 hover:bg-purple-500/20" }
-];
-var videoCapabilityConfig = [
-  { value: "video_generation", icon: Video, iconColor: "text-red-500", color: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20 hover:bg-red-500/20" }
-];
-var musicCapabilityConfig = [
-  { value: "music_generation", icon: Music, iconColor: "text-pink-500", color: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/20 hover:bg-pink-500/20" }
-];
-var threedCapabilityConfig = [
-  { value: "threed_generation", icon: Box, iconColor: "text-indigo-500", color: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20" }
-];
-var realtimeCapabilityConfig = [
-  { value: "realtime_voice", icon: Radio, iconColor: "text-yellow-500", color: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20" }
-];
-function CapabilitySelector({ selected, onChange, disabled = false, size = "md", columns = 4, modelType }) {
-  const t = useYunUI().useT("capabilities");
-  const toggleCapability = (cap) => {
-    if (disabled) return;
-    onChange(
-      selected.includes(cap) ? selected.filter((c) => c !== cap) : [...selected, cap]
-    );
-  };
-  const buildCapabilities = (config) => {
-    return config.map((cap) => ({
-      ...cap,
-      label: t(cap.value)
-    }));
-  };
-  const getCapabilities = () => {
-    switch (modelType) {
-      case "image_generation":
-        return buildCapabilities(imageCapabilityConfig);
-      case "audio":
-      case "tts":
-      case "stt":
-        return buildCapabilities(audioCapabilityConfig);
-      case "video":
-      case "video_generation":
-        return buildCapabilities(videoCapabilityConfig);
-      case "music":
-      case "music_generation":
-        return buildCapabilities(musicCapabilityConfig);
-      case "3d":
-      case "threed":
-      case "threed_generation":
-        return buildCapabilities(threedCapabilityConfig);
-      case "realtime":
-      case "realtime_voice":
-        return buildCapabilities(realtimeCapabilityConfig);
-      default:
-        return buildCapabilities(llmCapabilityConfig);
-    }
-  };
-  const capabilityOptions = getCapabilities();
-  const sizeClasses = size === "sm" ? "p-2.5 text-xs gap-1.5" : "p-3 text-sm gap-2";
-  const iconSize = size === "sm" ? 14 : 16;
-  const gridColsClass = {
-    1: "grid-cols-1",
-    2: "grid-cols-2",
-    3: "grid-cols-2 sm:grid-cols-3",
-    4: "grid-cols-2 sm:grid-cols-4",
-    5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
-    6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-  }[columns] || "grid-cols-2 sm:grid-cols-3";
-  return /* @__PURE__ */ jsx("div", { className: `grid ${gridColsClass} gap-2`, children: capabilityOptions.map((cap) => {
-    const isSelected = selected.includes(cap.value);
-    const Icon = cap.icon;
-    return /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        onClick: () => toggleCapability(cap.value),
-        disabled,
-        "aria-pressed": isSelected,
-        className: `rounded-lg border text-left transition-colors flex items-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${sizeClasses} ${isSelected ? cap.color : "bg-background border-border hover:bg-muted/50"} ${disabled ? "opacity-50 cursor-not-allowed" : ""}`,
-        children: [
-          /* @__PURE__ */ jsx(Icon, { size: iconSize, className: `${isSelected ? "" : cap.iconColor} shrink-0` }),
-          /* @__PURE__ */ jsx("span", { className: "font-medium", children: cap.label })
-        ]
-      },
-      cap.value
-    );
-  }) });
-}
-var CAPABILITY_BY_KEY = Object.fromEntries(
-  [
-    ...llmCapabilityConfig,
-    ...imageCapabilityConfig,
-    ...audioCapabilityConfig,
-    ...videoCapabilityConfig,
-    ...musicCapabilityConfig,
-    ...threedCapabilityConfig,
-    ...realtimeCapabilityConfig
-  ].map((c) => [c.value, c])
-);
-function isKnownCapability(capability) {
-  return capability in CAPABILITY_BY_KEY;
-}
-function CapabilityIcon({
-  capability,
-  size = 14,
-  className
-}) {
-  const cfg = CAPABILITY_BY_KEY[capability];
-  if (!cfg) return null;
-  const Icon = cfg.icon;
-  return /* @__PURE__ */ jsx(Icon, { size, className: cn(cfg.iconColor, "shrink-0", className) });
-}
-
-// src/ai/icon-slugs.generated.ts
-var PROVIDER_ICON_SLUGS = /* @__PURE__ */ new Set([
-  "ace",
-  "adobe",
-  "adobefirefly",
-  "agentvoice",
-  "agui",
-  "ai2",
-  "ai21",
-  "ai302",
-  "ai360",
-  "aihubmix",
-  "aimass",
-  "aionlabs",
-  "airjelly",
-  "aistudio",
-  "akashchat",
-  "alephalpha",
-  "alibaba",
-  "alibabacloud",
-  "amp",
-  "antgroup",
-  "anthropic",
-  "antigravity",
-  "anyscale",
-  "apertis",
-  "apple",
-  "arcee",
-  "askverdict",
-  "assemblyai",
-  "atlascloud",
-  "automatic",
-  "aws",
-  "aya",
-  "azure",
-  "azureai",
-  "baai",
-  "baichuan",
-  "baidu",
-  "baiducloud",
-  "bailian",
-  "baseten",
-  "bedrock",
-  "bfl",
-  "bilibili",
-  "bilibiliindex",
-  "bing",
-  "briaai",
-  "burncloud",
-  "bytedance",
-  "capcut",
-  "centml",
-  "cerebras",
-  "chatglm",
-  "cherrystudio",
-  "civitai",
-  "claude",
-  "claudecode",
-  "cline",
-  "clipdrop",
-  "cloudflare",
-  "codebuddy",
-  "codeflicker",
-  "codegeex",
-  "codex",
-  "cogvideo",
-  "cogview",
-  "cohere",
-  "colab",
-  "cometapi",
-  "comfyui",
-  "commanda",
-  "copilot",
-  "copilotkit",
-  "coqui",
-  "coze",
-  "crewai",
-  "crusoe",
-  "cursor",
-  "cybercut",
-  "dalle",
-  "dbrx",
-  "deepai",
-  "deepcogito",
-  "deepinfra",
-  "deepl",
-  "deepmind",
-  "deepseek",
-  "devin",
-  "dify",
-  "doc2x",
-  "docsearch",
-  "dolphin",
-  "doubao",
-  "dreammachine",
-  "elevenlabs",
-  "elevenx",
-  "essentialai",
-  "exa",
-  "fal",
-  "fastgpt",
-  "featherless",
-  "figma",
-  "fireworks",
-  "fishaudio",
-  "flora",
-  "flowith",
-  "flux",
-  "friendli",
-  "gemini",
-  "geminicli",
-  "gemma",
-  "giteeai",
-  "github",
-  "githubcopilot",
-  "glama",
-  "glif",
-  "glmv",
-  "google",
-  "googlecloud",
-  "goose",
-  "gradio",
-  "greptile",
-  "grok",
-  "groq",
-  "hailuo",
-  "haiper",
-  "hedra",
-  "hermesagent",
-  "higress",
-  "huawei",
-  "huaweicloud",
-  "huggingface",
-  "hunyuan",
-  "hyperbolic",
-  "ibm",
-  "ideogram",
-  "iflytekcloud",
-  "inception",
-  "inference",
-  "infermatic",
-  "infinigence",
-  "inflection",
-  "internlm",
-  "jimeng",
-  "jina",
-  "junie",
-  "kilocode",
-  "kimi",
-  "kiro",
-  "kling",
-  "kluster",
-  "kolors",
-  "krea",
-  "kwaikat",
-  "kwaipilot",
-  "lambda",
-  "langchain",
-  "langfuse",
-  "langgraph",
-  "langsmith",
-  "leptonai",
-  "lg",
-  "lightricks",
-  "liquid",
-  "livekit",
-  "llamaindex",
-  "llava",
-  "llmapi",
-  "lmstudio",
-  "lobehub",
-  "longcat",
-  "lovable",
-  "lovart",
-  "luma",
-  "magic",
-  "make",
-  "manus",
-  "mastra",
-  "mcp",
-  "mcpso",
-  "menlo",
-  "meshy",
-  "meta",
-  "metaai",
-  "metagpt",
-  "microsoft",
-  "midjourney",
-  "minimax",
-  "mistral",
-  "modelscope",
-  "monica",
-  "moonshot",
-  "morph",
-  "moxt",
-  "myshell",
-  "n8n",
-  "nanobanana",
-  "nebius",
-  "newapi",
-  "notebooklm",
-  "notion",
-  "nousresearch",
-  "nova",
-  "novelai",
-  "novita",
-  "nplcloud",
-  "nvidia",
-  "obsidian",
-  "ollama",
-  "openai",
-  "openchat",
-  "openclaw",
-  "opencode",
-  "openhands",
-  "openhuman",
-  "openrouter",
-  "openwebui",
-  "palm",
-  "parasail",
-  "perplexity",
-  "phidata",
-  "phind",
-  "pika",
-  "pixverse",
-  "player2",
-  "poe",
-  "pollinations",
-  "ppio",
-  "prunaai",
-  "pydanticai",
-  "qingyan",
-  "qiniu",
-  "qoder",
-  "qwen",
-  "railway",
-  "recraft",
-  "relace",
-  "replicate",
-  "replit",
-  "reve",
-  "roocode",
-  "rsshub",
-  "runway",
-  "rwkv",
-  "sambanova",
-  "search1api",
-  "searchapi",
-  "sensenova",
-  "siliconcloud",
-  "sillytavern",
-  "skywork",
-  "slock",
-  "smithery",
-  "snowflake",
-  "sophnet",
-  "sora",
-  "spark",
-  "speedai",
-  "stability",
-  "statecloud",
-  "stepfun",
-  "straico",
-  "streamlake",
-  "submodel",
-  "suno",
-  "sync",
-  "targon",
-  "tavily",
-  "tencent",
-  "tencentcloud",
-  "tiangong",
-  "tii",
-  "together",
-  "topazlabs",
-  "trae",
-  "tripo",
-  "turix",
-  "udio",
-  "unstructured",
-  "upstage",
-  "v0",
-  "vectorizerai",
-  "venice",
-  "vercel",
-  "vertexai",
-  "vidu",
-  "viggle",
-  "vllm",
-  "volcengine",
-  "voyage",
-  "wenxin",
-  "windsurf",
-  "workersai",
-  "worldrouter",
-  "xai",
-  "xiaomimimo",
-  "xinference",
-  "xpay",
-  "xuanyuan",
-  "yandex",
-  "yi",
-  "youmind",
-  "yuanbao",
-  "zai",
-  "zapier",
-  "zeabur",
-  "zencoder",
-  "zenmux",
-  "zeroone",
-  "zhipu"
-]);
-var developerIconMap = {
-  // Major AI companies
-  openai: "openai.webp",
-  anthropic: "anthropic.webp",
-  google: "google.webp",
-  gemini: "gemini.webp",
-  gemma: "gemma.webp",
-  "deepseek": "deepseek.webp",
-  qwen: "qwen.webp",
-  mistral: "mistral.webp",
-  "01.ai": "zero-one.webp",
-  "zero-one": "zero-one.webp",
-  xai: "grok.webp",
-  // Chinese companies
-  zhipu: "zhipu.webp",
-  moonshot: "moonshot.webp",
-  baichuan: "baichuan.webp",
-  alibaba: "dashscope.png",
-  minimax: "minimax.webp",
-  volcengine: "volcengine.webp",
-  bytedance: "byte_dance.webp",
-  baidu: "wenxin.webp",
-  // baidu-cloud.svg only exists under /icons/providers/; ERNIE/Wenxin icon lives in /icons/models/
-  tencent: "dianxin.png",
-  doubao: "doubao.webp",
-  hunyuan: "hunyuan.webp",
-  sparkdesk: "sparkdesk.webp",
-  wenxin: "wenxin.webp",
-  stepfun: "step.webp",
-  // Research organizations
-  ai21: "ai21.webp",
-  adept: "adept.png",
-  aisingapore: "aisingapore.png",
-  bigcode: "bigcode.webp",
-  codegeex: "codegeex.webp",
-  cohere: "cohere.webp",
-  dbrx: "dbrx.webp",
-  gryphe: "gryphe.png",
-  hailuo: "hailuo.webp",
-  internlm: "internlm.webp",
-  jina: "jina.webp",
-  nvidia: "nvidia.webp",
-  rakutenai: "rakutenai.png",
-  upstage: "upstage.webp",
-  voyageai: "voyageai.webp",
-  xirang: "xirang.png",
-  yi: "zero-one.webp",
-  zai: "zai.webp",
-  // Image/Audio/Video models
-  chatgpt: "chatgpt.jpeg",
-  dalle: "dalle.webp",
-  flux: "flux.webp",
-  ideogram: "ideogram.webp",
-  keling: "keling.png",
-  luma: "luma.webp",
-  midjourney: "midjourney.webp",
-  stability: "stability.webp",
-  suno: "suno.webp",
-  vidu: "vidu.webp",
-  tokenflux: "tokenflux.png",
-  // Other
-  huggingface: "huggingface.webp",
-  meta: "llama.png",
-  facebook: "llama.png",
-  // no meta.png under /icons/models/; Meta/Facebook family uses the Llama icon
-  microsoft: "microsoft.webp",
-  ibm: "ibm.webp",
-  github: "copilot.webp",
-  tele: "tele.png",
-  ling: "ling.png",
-  mimo: "mimo.svg",
-  pangu: "pangu.svg",
-  xiaomi: "xiaomi.png",
-  // Model-family icons with dedicated art under /icons/models/
-  claude: "claude.webp",
-  codestral: "codestral.png",
-  mixtral: "mixtral.png",
-  pixtral: "pixtral.png",
-  llava: "llava.webp",
-  palm: "palm.webp",
-  chatglm: "chatglm.webp",
-  internvl: "internvl.png",
-  minicpm: "minicpm.webp",
-  nousresearch: "nousresearch.webp"
-};
-var modelDeveloperPatterns = [
-  [/claude|anthropic/, "claude"],
-  [/gemini/, "gemini"],
-  [/gemma/, "gemma"],
-  [/palm|bison/, "palm"],
-  [/gpt|openai|davinci|chatgpt|text-embedding|dall-?e|whisper|codex|o[134]-/, "openai"],
-  [/glm|chatglm|zhipu|z\.?ai/, "zai"],
-  [/minimax|hailuo|abab/, "minimax"],
-  [/qwen|qwq|dashscope|alibaba|tongyi/, "qwen"],
-  [/deepseek/, "deepseek"],
-  [/llama|meta-/, "meta"],
-  [/mistral|mixtral|codestral|pixtral|magistral|ministral/, "mistral"],
-  [/grok|x-?ai/, "xai"],
-  [/moonshot|kimi/, "moonshot"],
-  [/doubao/, "doubao"],
-  [/hunyuan/, "hunyuan"],
-  [/ernie|wenxin|baidu/, "wenxin"],
-  [/step-|stepfun/, "stepfun"],
-  [/yi-|zero-one|01-ai/, "yi"],
-  [/command|cohere/, "cohere"],
-  [/phi-\d|microsoft/, "microsoft"],
-  [/nemotron|nvidia/, "nvidia"],
-  [/internlm|internvl/, "internlm"],
-  [/flux/, "flux"]
-];
-function getModelDeveloperId(...identifiers) {
-  const haystack = identifiers.filter(Boolean).join(" ").toLowerCase();
-  for (const [pattern, developer] of modelDeveloperPatterns) {
-    if (pattern.test(haystack)) return developer;
-  }
-  const first = identifiers.find((value) => Boolean(value));
-  if (!first) return "";
-  const parts = first.split("/").filter(Boolean);
-  return parts.at(-1) || first;
-}
-function getDeveloperIconPath(developer) {
-  if (!developer) return null;
-  const file = getDeveloperIconFile(developer);
-  return file ? `/icons/models/${file}` : null;
-}
-function getDeveloperIconFile(developer) {
-  if (!developer) return null;
-  const normalized = developer.toLowerCase().replace(/[-_\s]/g, "");
-  if (developerIconMap[normalized]) {
-    return developerIconMap[normalized];
-  }
-  let best = null;
-  for (const [key, file] of Object.entries(developerIconMap)) {
-    if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-      best = { key, file };
-    }
-  }
-  if (best) return best.file;
-  return null;
-}
-var providerIconMap = {
-  // Major providers
-  openai: "openai.webp",
-  anthropic: "anthropic.webp",
-  google: "google.webp",
-  gemini: "gemini.webp",
-  deepseek: "deepseek.webp",
-  mistral: "mistral.webp",
-  groq: "groq.webp",
-  grok: "grok.webp",
-  xai: "grok.webp",
-  // Cloud providers
-  azure: "azure.webp",
-  "azure-openai": "azure.webp",
-  aws: "aws.webp",
-  bedrock: "bedrock.webp",
-  // Chinese providers
-  zhipu: "zhipu.webp",
-  moonshot: "moonshot.webp",
-  baichuan: "baichuan.webp",
-  alibaba: "dashscope.png",
-  qwen: "dashscope.png",
-  dashscope: "dashscope.png",
-  minimax: "minimax.webp",
-  volcengine: "volcengine.webp",
-  doubao: "doubao.webp",
-  bytedance: "bytedance.webp",
-  baidu: "baidu-cloud.webp",
-  // Other providers
-  nvidia: "nvidia.webp",
-  huggingface: "huggingface.webp",
-  ollama: "ollama.webp",
-  lmstudio: "lmstudio.webp",
-  openrouter: "openrouter.webp",
-  tokenrouter: "tokenrouter.png",
-  together: "together.webp",
-  cohere: "cohere.webp",
-  perplexity: "perplexity.webp",
-  fireworks: "fireworks.webp",
-  github: "github.webp",
-  jina: "jina.webp",
-  modelscope: "modelscope.webp",
-  siliconflow: "silicon.webp",
-  silicon: "silicon.webp",
-  cerebras: "cerebras.webp",
-  hyperbolic: "hyperbolic.webp",
-  lepton: "lepton.png",
-  cloudflare: "cloudflare.webp",
-  vllm: "vllm.webp",
-  zai: "zai.webp",
-  // Image/special
-  step: "step.webp",
-  "zero-one": "zero-one.webp",
-  yi: "zero-one.webp",
-  infini: "infini.webp",
-  // Additional providers / gateways with icons under /icons/providers/.
-  // Keys are normalized (lowercase, separators stripped) to match getIconPath().
-  xiaomi: "Xiaomi.png",
-  intel: "intel.png",
-  nomic: "nomic.png",
-  mixedbread: "mixedbread.png",
-  lanyun: "lanyun.png",
-  newapi: "newapi.webp",
-  ocoolai: "ocoolai.png",
-  ph8: "ph8.png",
-  ppio: "ppio.webp",
-  vertexai: "vertexai.webp",
-  gcp: "vertexai.webp",
-  gmi: "gmi.svg",
-  "302ai": "302ai.webp",
-  aihubmix: "aihubmix.webp",
-  dmxapi: "DMXAPI.png",
-  bailian: "bailian.webp",
-  bigmodel: "bigModel.webp",
-  burncloud: "burncloud.webp",
-  cherryin: "cherryin.png",
-  giteeai: "gitee-ai.webp",
-  qiniu: "qiniu.webp",
-  sophnet: "sophnet.webp",
-  longcat: "longcat.webp",
-  alayanew: "alayanew.webp",
-  cephalon: "cephalon.jpeg",
-  mcprouter: "mcprouter.webp",
-  gpustack: "gpustack.svg",
-  kwaipilot: "Kwaipilot.webp",
-  tencentcloudti: "tencent-cloud-ti.webp",
-  neteaseyoudao: "netease-youdao.svg",
-  aionly: "aiOnly.webp"
-};
-function getProviderIconOptions() {
-  const seen = /* @__PURE__ */ new Set();
-  const out = [];
-  for (const [key, file] of Object.entries(providerIconMap)) {
-    if (seen.has(file)) continue;
-    seen.add(file);
-    out.push({ value: `/icons/providers/${file}`, label: key });
-  }
-  return out.sort((a, b) => a.label.localeCompare(b.label));
-}
-function normalizeProviderId(id) {
-  return (id ?? "").toLowerCase().replace(/[-_\s]/g, "");
-}
-function getIconPath(providerId) {
-  const normalized = normalizeProviderId(providerId);
-  if (!normalized) return null;
-  if (providerIconMap[normalized]) {
-    return `/icons/providers/${providerIconMap[normalized]}`;
-  }
-  if (PROVIDER_ICON_SLUGS.has(normalized)) {
-    return `/icons/providers/${normalized}.webp`;
-  }
-  let best = null;
-  for (const [key, file] of Object.entries(providerIconMap)) {
-    if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-      best = { key, file };
-    }
-  }
-  if (best) return `/icons/providers/${best.file}`;
-  return null;
-}
-function applyIconBase(path, base) {
-  if (!path || base === "/icons") return path;
-  return path.startsWith("/icons/") ? base + path.slice(6) : path;
-}
-function ProviderIcon({
-  provider,
-  className = "",
-  size = 20,
-  rounded = false,
-  iconUrl
-}) {
-  const { iconBasePath } = useYunUI();
-  const sourceKey = JSON.stringify([provider ?? "", iconUrl ?? null, iconBasePath]);
-  return /* @__PURE__ */ jsx(
-    ProviderIconStateful,
-    {
-      provider,
-      className,
-      size,
-      rounded,
-      iconUrl,
-      iconBasePath
-    },
-    sourceKey
-  );
-}
-function ProviderIconStateful({
-  provider,
-  className = "",
-  size = 20,
-  rounded = false,
-  iconUrl,
-  iconBasePath
-}) {
-  const { Image } = useYunUI();
-  const [customError, setCustomError] = useState(false);
-  const [pathError, setPathError] = useState(false);
-  const effectiveIconUrl = iconUrl;
-  if (effectiveIconUrl && !customError) {
-    if (rounded) {
-      const getRadius = () => size <= 14 ? "rounded-sm" : size <= 20 ? "rounded-md" : "rounded-lg";
-      return /* @__PURE__ */ jsx(
-        "div",
-        {
-          className: `${getRadius()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
-          style: { width: size, height: size },
-          children: /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: "object-cover", onError: () => setCustomError(true) })
-        }
-      );
-    }
-    return /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: `object-contain ${className}`, onError: () => setCustomError(true) });
-  }
-  const iconPath = applyIconBase(getIconPath(provider), iconBasePath);
-  const getRadiusClass = () => {
-    if (size <= 14) return "rounded-sm";
-    if (size <= 20) return "rounded-md";
-    return "rounded-lg";
-  };
-  if (iconPath && !pathError) {
-    if (rounded) {
-      return /* @__PURE__ */ jsx(
-        "div",
-        {
-          className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
-          style: { width: size, height: size },
-          children: /* @__PURE__ */ jsx(
-            Image,
-            {
-              src: iconPath,
-              alt: provider,
-              width: size,
-              height: size,
-              className: "object-cover",
-              unoptimized: true,
-              onError: () => setPathError(true)
-            }
-          )
-        }
-      );
-    }
-    return /* @__PURE__ */ jsx(
-      Image,
-      {
-        src: iconPath,
-        alt: provider,
-        width: size,
-        height: size,
-        className: `object-contain ${className}`,
-        unoptimized: true,
-        onError: () => setPathError(true)
-      }
-    );
-  }
-  if (rounded) {
-    return /* @__PURE__ */ jsx(
-      "div",
-      {
-        className: `${getRadiusClass()} bg-muted flex items-center justify-center ${className}`,
-        style: { width: size, height: size },
-        children: /* @__PURE__ */ jsx("span", { className: "text-xs font-medium text-muted-foreground", children: (provider || "?").charAt(0).toUpperCase() })
-      }
-    );
-  }
-  return /* @__PURE__ */ jsxs(
-    "svg",
-    {
-      className,
-      width: size,
-      height: size,
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: "2",
-      children: [
-        /* @__PURE__ */ jsx("rect", { x: "3", y: "3", width: "18", height: "18", rx: "3" }),
-        /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "3" })
-      ]
-    }
-  );
-}
-function ProviderAvatar({
-  provider,
-  size = 32,
-  className = ""
-}) {
-  return /* @__PURE__ */ jsx(ProviderIcon, { provider, size, rounded: true, className });
-}
-var ProviderNames = {
-  openai: "OpenAI",
-  anthropic: "Anthropic",
-  google: "Google",
-  gemini: "Gemini",
-  deepseek: "DeepSeek",
-  mistral: "Mistral",
-  xai: "xAI",
-  grok: "Grok",
-  groq: "Groq",
-  azure: "Azure",
-  "azure-openai": "Azure OpenAI",
-  aws: "AWS",
-  bedrock: "Bedrock",
-  nvidia: "NVIDIA",
-  zhipu: "Zhipu",
-  moonshot: "Moonshot",
-  alibaba: "Alibaba",
-  qwen: "Qwen",
-  dashscope: "DashScope",
-  minimax: "MiniMax",
-  volcengine: "Volcengine",
-  doubao: "Doubao",
-  bytedance: "ByteDance",
-  baidu: "Baidu",
-  baichuan: "Baichuan",
-  yi: "Yi",
-  openrouter: "OpenRouter",
-  tokenrouter: "TokenRouter",
-  huggingface: "HuggingFace",
-  ollama: "Ollama",
-  lmstudio: "LM Studio",
-  together: "Together",
-  cohere: "Cohere",
-  perplexity: "Perplexity",
-  fireworks: "Fireworks",
-  github: "GitHub Models",
-  jina: "Jina",
-  modelscope: "ModelScope",
-  siliconflow: "SiliconFlow",
-  silicon: "SiliconFlow",
-  cerebras: "Cerebras",
-  hyperbolic: "Hyperbolic",
-  lepton: "Lepton",
-  step: "Step",
-  infini: "Infini",
-  cloudflare: "Cloudflare",
-  vllm: "vLLM",
-  zai: "Z.ai",
-  // Additional providers / gateways
-  xiaomi: "Xiaomi",
-  intel: "Intel",
-  nomic: "Nomic",
-  mixedbread: "Mixedbread",
-  lanyun: "Lanyun",
-  newapi: "New API",
-  ocoolai: "OCoolAI",
-  ph8: "PH8",
-  ppio: "PPIO",
-  vertexai: "Vertex AI",
-  gcp: "Vertex AI",
-  gmi: "GMI Cloud",
-  "302ai": "302.AI",
-  aihubmix: "AiHubMix",
-  dmxapi: "DMXAPI",
-  bailian: "Bailian",
-  bigmodel: "BigModel",
-  burncloud: "BurnCloud",
-  cherryin: "CherryIN",
-  giteeai: "Gitee AI",
-  qiniu: "Qiniu",
-  sophnet: "SophNet",
-  longcat: "LongCat",
-  alayanew: "AlayaNew",
-  cephalon: "Cephalon",
-  mcprouter: "MCP Router",
-  gpustack: "GPUStack",
-  kwaipilot: "Kwaipilot",
-  tencentcloudti: "Tencent Cloud TI",
-  neteaseyoudao: "NetEase Youdao",
-  aionly: "AiOnly"
-};
-function getProviderName(providerId) {
-  if (!providerId) return "";
-  const normalized = providerId.toLowerCase().replace(/[-_\s]/g, "");
-  if (ProviderNames[normalized]) return ProviderNames[normalized];
-  let best = null;
-  for (const [key, name] of Object.entries(ProviderNames)) {
-    if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-      best = { key, name };
-    }
-  }
-  if (best) return best.name;
-  return providerId.charAt(0).toUpperCase() + providerId.slice(1);
-}
-function getProxiedImageUrl(url) {
-  return url;
-}
-function ModelIcon({
-  iconUrl,
-  developer,
-  provider,
-  className = "",
-  size = 20,
-  rounded = false
-}) {
-  const { iconBasePath } = useYunUI();
-  const sourceKey = JSON.stringify([iconUrl ?? null, developer ?? null, provider ?? "", iconBasePath]);
-  return /* @__PURE__ */ jsx(
-    ModelIconStateful,
-    {
-      iconUrl,
-      developer,
-      provider,
-      className,
-      size,
-      rounded,
-      iconBasePath
-    },
-    sourceKey
-  );
-}
-function ModelIconStateful({
-  iconUrl,
-  developer,
-  provider,
-  className = "",
-  size = 20,
-  rounded = false,
-  iconBasePath
-}) {
-  const { Image } = useYunUI();
-  const [failedPriority, setFailedPriority] = useState(0);
-  const getRadiusClass = () => {
-    if (size <= 14) return "rounded-sm";
-    if (size <= 20) return "rounded-md";
-    return "rounded-lg";
-  };
-  if (failedPriority < 1 && iconUrl && iconUrl.trim()) {
-    const src = iconUrl.startsWith("http") ? getProxiedImageUrl(iconUrl) : iconUrl.startsWith("/") ? iconUrl : `${iconBasePath}/models/${iconUrl}`;
-    const handleError = () => setFailedPriority(1);
-    if (rounded) {
-      return /* @__PURE__ */ jsx(
-        "div",
-        {
-          className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
-          style: { width: size, height: size },
-          children: /* @__PURE__ */ jsx(
-            Image,
-            {
-              src,
-              alt: provider,
-              width: size,
-              height: size,
-              className: "object-cover",
-              unoptimized: true,
-              onError: handleError
-            }
-          )
-        }
-      );
-    }
-    return /* @__PURE__ */ jsx(
-      Image,
-      {
-        src,
-        alt: provider,
-        width: size,
-        height: size,
-        className: `object-contain ${className}`,
-        unoptimized: true,
-        onError: handleError
-      }
-    );
-  }
-  if (failedPriority < 2 && developer) {
-    const developerIconFile = getDeveloperIconFile(developer);
-    if (developerIconFile) {
-      const src = `${iconBasePath}/models/${developerIconFile}`;
-      const handleError = () => setFailedPriority(2);
-      if (rounded) {
-        return /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
-            style: { width: size, height: size },
-            children: /* @__PURE__ */ jsx(
-              Image,
-              {
-                src,
-                alt: developer,
-                width: size,
-                height: size,
-                className: "object-cover",
-                unoptimized: true,
-                onError: handleError
-              }
-            )
-          }
-        );
-      }
-      return /* @__PURE__ */ jsx(
-        Image,
-        {
-          src,
-          alt: developer,
-          width: size,
-          height: size,
-          className: `object-contain ${className}`,
-          unoptimized: true,
-          onError: handleError
-        }
-      );
-    }
-  }
-  return /* @__PURE__ */ jsx(ProviderIcon, { provider, size, rounded, className });
-}
-function ModelAvatar({
-  iconUrl,
-  developer,
-  provider,
-  size = 32,
-  className = ""
-}) {
-  return /* @__PURE__ */ jsx(ModelIcon, { iconUrl, developer, provider, size, rounded: true, className });
-}
 function ProviderIconImg({ provider, size = 16 }) {
   return /* @__PURE__ */ jsx(ProviderIcon, { provider, size, rounded: true });
 }
@@ -2732,7 +1129,7 @@ var variants = {
   secondary: "border border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
 };
 var buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+  "inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   {
     variants: {
       variant: variants,
@@ -2747,106 +1144,6 @@ var buttonVariants = cva(
     }
   }
 );
-function LanguageSwitcher({
-  locales,
-  currentLocale,
-  onChange,
-  variant = "icon",
-  align = "right",
-  label = "Language",
-  pending = false,
-  className = ""
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef(null);
-  const triggerRef = useRef(null);
-  const panelRef = useRef(null);
-  const id = useId();
-  const panelId = `${id}-language-options`;
-  const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
-  useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false });
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [isOpen]);
-  const handleLocaleChange = (newLocale) => {
-    if (pending) return;
-    setIsOpen(false);
-    if (newLocale === currentLocale) return;
-    onChange(newLocale);
-  };
-  const currentLabel = locales.find((l) => l.value === currentLocale)?.label ?? currentLocale;
-  return (
-    // inline-flex so the root shrink-wraps the trigger; a block root filled the row and made the
-    // right-0 dropdown anchor to the row's far edge instead of the trigger.
-    /* @__PURE__ */ jsxs("div", { ref: containerRef, className: `relative inline-flex ${className}`, children: [
-      variant === "pill" ? /* @__PURE__ */ jsxs(
-        "button",
-        {
-          ref: triggerRef,
-          type: "button",
-          onClick: () => setIsOpen(!isOpen),
-          className: "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-all bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          disabled: pending,
-          "aria-label": `${label}: ${currentLabel}`,
-          "aria-expanded": isOpen,
-          "aria-controls": isOpen ? panelId : void 0,
-          children: [
-            /* @__PURE__ */ jsx(Globe, { size: 14, className: "shrink-0" }),
-            /* @__PURE__ */ jsx("span", { className: "whitespace-nowrap", children: currentLabel })
-          ]
-        }
-      ) : /* @__PURE__ */ jsx(
-        "button",
-        {
-          ref: triggerRef,
-          type: "button",
-          onClick: () => setIsOpen(!isOpen),
-          className: "w-9 h-9 rounded-lg flex items-center justify-center hover:bg-foreground/5 transition-colors disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          disabled: pending,
-          "aria-label": `${label}: ${currentLabel}`,
-          "aria-expanded": isOpen,
-          "aria-controls": isOpen ? panelId : void 0,
-          children: /* @__PURE__ */ jsx(Globe, { className: "h-[1.2rem] w-[1.2rem]" })
-        }
-      ),
-      isOpen && /* @__PURE__ */ jsx(
-        "div",
-        {
-          ref: panelRef,
-          id: panelId,
-          role: "group",
-          "aria-label": label,
-          "aria-busy": pending || void 0,
-          style: { ...align === "left" ? { marginLeft: shift } : { marginRight: -shift }, maxHeight },
-          className: `absolute ${align === "left" ? "left-0" : "right-0"} ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"} z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover/95 backdrop-blur-2xl text-popover-foreground shadow-lg shadow-black/5 animate-in fade-in-0 zoom-in-95 duration-200`,
-          children: /* @__PURE__ */ jsx("div", { className: "p-1 flex-1 min-h-0 overflow-y-auto", children: locales.map((lang) => /* @__PURE__ */ jsx(
-            "button",
-            {
-              type: "button",
-              disabled: pending,
-              "aria-pressed": currentLocale === lang.value,
-              onClick: () => handleLocaleChange(lang.value),
-              className: `dropdown-item w-full text-left !text-[var(--text-secondary)] ${currentLocale === lang.value ? "active" : ""}`,
-              style: currentLocale === lang.value ? { color: "var(--text-primary)" } : void 0,
-              children: /* @__PURE__ */ jsx("span", { className: "flex-1", children: lang.label })
-            },
-            lang.value
-          )) })
-        }
-      )
-    ] })
-  );
-}
 function AccountMenu({
   user,
   items = [],
@@ -2860,12 +1157,12 @@ function AccountMenu({
   const ref = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
-  const { shift, maxHeight, placement } = useAnchoredPosition(open, menuRef);
+  const insideRefs = useMemo(() => [menuRef], []);
   const menuId = `${useId()}-account-menu`;
   const signInLabel = labels?.signIn ?? "Sign in";
   const signOutLabel = labels?.signOut ?? "Sign out";
   const fallbackName = labels?.fallbackName ?? "Account";
-  useDismissOnOutside(open, () => setOpen(false), ref, { escape: false });
+  useDismissOnOutside(open, () => setOpen(false), ref, { escape: false, extraRefs: insideRefs });
   const identityKey = user == null ? String(user) : JSON.stringify([user.name ?? "", user.email ?? "", user.avatarUrl ?? ""]);
   useEffect(() => setOpen(false), [identityKey]);
   useEffect(() => {
@@ -2944,13 +1241,14 @@ function AccountMenu({
       }
     ),
     open && /* @__PURE__ */ jsxs(
-      "div",
+      FloatingPanel,
       {
         id: menuId,
         ref: menuRef,
+        anchorRef: ref,
+        align: "end",
         role: "menu",
-        style: { marginRight: -shift, maxHeight },
-        className: `absolute right-0 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover/95 p-1.5 shadow-lg shadow-black/5 backdrop-blur-2xl`,
+        className: "z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5",
         children: [
           /* @__PURE__ */ jsxs("div", { className: "border-b border-border px-3 py-2.5", children: [
             /* @__PURE__ */ jsx("p", { className: "truncate text-sm font-medium", children: name }),
@@ -3009,7 +1307,223 @@ function AccountMenu({
     )
   ] });
 }
+var DEFAULT_LABELS3 = {
+  running: "Running",
+  success: "Done",
+  error: "Failed",
+  approval: "Waiting for approval",
+  denied: "Denied",
+  input: "Input",
+  output: "Output",
+  allow: "Allow",
+  deny: "Deny",
+  retry: "Retry",
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Copy failed",
+  showMore: "Show more",
+  showLess: "Show less"
+};
+function StatusIcon({ status }) {
+  const common = "h-4 w-4 shrink-0";
+  switch (status) {
+    case "running":
+      return /* @__PURE__ */ jsx("span", { className: "yunui-icon-swap", children: /* @__PURE__ */ jsx(Loader2, { "aria-hidden": true, className: cn(common, "text-muted-foreground motion-safe:animate-spin") }) }, "running");
+    case "success":
+      return /* @__PURE__ */ jsx("span", { className: "yunui-icon-swap yunui-check-draw", children: /* @__PURE__ */ jsx(Check, { "aria-hidden": true, className: cn(common, "text-(--success)") }) }, "success");
+    case "error":
+      return /* @__PURE__ */ jsx("span", { className: "yunui-icon-swap", children: /* @__PURE__ */ jsx(CircleAlert, { "aria-hidden": true, className: cn(common, "text-(--error)") }) }, "error");
+    case "approval":
+      return /* @__PURE__ */ jsx("span", { className: "yunui-icon-swap", children: /* @__PURE__ */ jsx(ShieldQuestion, { "aria-hidden": true, className: cn(common, "text-primary") }) }, "approval");
+    default:
+      return /* @__PURE__ */ jsx("span", { className: "yunui-icon-swap", children: /* @__PURE__ */ jsx(Ban, { "aria-hidden": true, className: cn(common, "text-muted-foreground") }) }, "denied");
+  }
+}
+function CopyButton({ text, label, copiedLabel, failedLabel }) {
+  const [state, setState] = useState("idle");
+  const timer = useRef(void 0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onClick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("idle"), 1600);
+  };
+  const shown = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label;
+  return (
+    // Fixed-width slot: the label swaps in place so the row never changes width.
+    /* @__PURE__ */ jsxs("button", { type: "button", onClick, className: "inline-flex h-6 min-w-[4.5rem] items-center justify-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
+      /* @__PURE__ */ jsxs("span", { className: "yunui-swap-in inline-flex items-center gap-1", children: [
+        state === "copied" ? /* @__PURE__ */ jsx(Check, { "aria-hidden": true, className: "h-3 w-3 text-(--success)" }) : /* @__PURE__ */ jsx(Copy, { "aria-hidden": true, className: "h-3 w-3" }),
+        shown
+      ] }, state),
+      /* @__PURE__ */ jsx("span", { role: "status", className: "sr-only", children: state === "idle" ? "" : shown })
+    ] })
+  );
+}
+function Block({ title, text, maxLines, labels }) {
+  const [expanded, setExpanded] = useState(false);
+  const lines = text.split("\n");
+  const long = lines.length > maxLines;
+  const shown = long && !expanded ? lines.slice(0, maxLines).join("\n") : text;
+  return /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx("span", { className: "text-[11px] font-medium text-muted-foreground", children: title }),
+      /* @__PURE__ */ jsx(CopyButton, { text, label: labels.copy, copiedLabel: labels.copied, failedLabel: labels.copyFailed })
+    ] }),
+    /* @__PURE__ */ jsx("pre", { tabIndex: 0, className: "mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/50 px-2.5 py-2 font-mono text-[11.5px] leading-relaxed text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: shown }),
+    long ? /* @__PURE__ */ jsx("button", { type: "button", "aria-expanded": expanded, onClick: () => setExpanded((v) => !v), className: "mt-1 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline", children: expanded ? labels.showLess : labels.showMore }) : null
+  ] });
+}
+function ToolCall({
+  title,
+  status,
+  mark,
+  summary,
+  duration,
+  reason,
+  input,
+  output,
+  maxLines = 8,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  onApprove,
+  onDeny,
+  onRetry,
+  labels,
+  index = 0,
+  className
+}) {
+  const copy = mergeLabels(DEFAULT_LABELS3, labels);
+  const baseId = useId();
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const controlled = open !== void 0;
+  const isOpen = controlled ? open : internalOpen;
+  const hasDetails = Boolean(input || output);
+  const toggle = () => {
+    if (!hasDetails) return;
+    if (!controlled) setInternalOpen(!isOpen);
+    onOpenChange?.(!isOpen);
+  };
+  const statusText2 = { running: copy.running, success: copy.success, error: copy.error, approval: copy.approval, denied: copy.denied }[status];
+  const meta = [summary, duration].filter(Boolean).join(" \xB7 ");
+  const [announce, setAnnounce] = useState("");
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setAnnounce(`${title}: ${statusText2}`);
+  }, [status]);
+  const detailsId = `${baseId}-details`;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "tool-call", "data-status": status, style: { ["--i"]: index }, className: cn("min-w-0 rounded-xl", status === "approval" && "ring-1 ring-primary/50", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-h-9 items-center gap-2 px-2 py-1", children: [
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          onClick: toggle,
+          "aria-expanded": hasDetails ? isOpen : void 0,
+          "aria-controls": hasDetails ? detailsId : void 0,
+          disabled: !hasDetails,
+          className: "flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+          children: [
+            mark ? /* @__PURE__ */ jsx("span", { className: "flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground", "aria-hidden": true, children: mark }) : null,
+            status === "running" ? /* @__PURE__ */ jsx(TextShimmer, { text: title, className: "min-w-0 truncate text-foreground" }) : /* @__PURE__ */ jsx("span", { className: cn("min-w-0 truncate", status === "success" ? "text-foreground" : status === "denied" ? "text-muted-foreground line-through decoration-muted-foreground/40" : "text-foreground"), children: title }),
+            meta ? /* @__PURE__ */ jsx("span", { className: "ml-auto shrink-0 pl-2 text-[11.5px] tabular-nums text-muted-foreground", children: meta }) : null
+          ]
+        }
+      ),
+      status === "approval" ? /* @__PURE__ */ jsxs("span", { className: "flex shrink-0 items-center gap-1", children: [
+        /* @__PURE__ */ jsx("button", { type: "button", disabled: !onDeny, onClick: onDeny, className: "h-7 rounded-lg px-2.5 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: copy.deny }),
+        /* @__PURE__ */ jsx("button", { type: "button", disabled: !onApprove, onClick: onApprove, className: "h-7 rounded-lg bg-foreground px-2.5 text-[12px] text-background transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: copy.allow })
+      ] }) : null,
+      status === "error" && onRetry ? /* @__PURE__ */ jsxs("button", { type: "button", onClick: onRetry, className: "inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-[12px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
+        /* @__PURE__ */ jsx(RotateCcw, { "aria-hidden": true, className: "h-3 w-3" }),
+        copy.retry
+      ] }) : null,
+      /* @__PURE__ */ jsx(StatusIcon, { status }),
+      hasDetails ? /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, className: cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--ease-spring)", isOpen && "rotate-180") }) : null
+    ] }),
+    reason ? /* @__PURE__ */ jsx("p", { className: "px-2 pb-1.5 pl-8 text-[12px] leading-snug text-muted-foreground", children: reason }) : null,
+    hasDetails ? /* @__PURE__ */ jsx("div", { id: detailsId, "data-open": isOpen, inert: !isOpen, "aria-hidden": !isOpen, className: "yunui-disclosure", children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-2.5 px-2 pb-2.5 pt-1", children: [
+      input ? /* @__PURE__ */ jsx(Block, { title: copy.input, text: input, maxLines, labels: copy }) : null,
+      output ? /* @__PURE__ */ jsx(Block, { title: copy.output, text: output, maxLines, labels: copy }) : null
+    ] }) }) }) : null,
+    /* @__PURE__ */ jsx("span", { role: "status", "aria-live": "polite", className: "sr-only", children: announce })
+  ] });
+}
+var DEFAULT_GROUP_LABELS = {
+  used: (n) => n === 1 ? "Used 1 tool" : `Used ${n} tools`,
+  using: (n) => n === 1 ? "Using 1 tool" : `Using ${n} tools`,
+  waiting: "Waiting for you",
+  failed: (n) => `${n} failed`
+};
+function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse = true, labels, className }) {
+  const copy = { ...DEFAULT_GROUP_LABELS, ...labels };
+  const calls = Children.toArray(children).filter((c) => isValidElement(c));
+  const statuses = calls.map((c) => c.props.status);
+  const running = statuses.filter((s) => s === "running").length;
+  const approval = statuses.filter((s) => s === "approval").length;
+  const failed = statuses.filter((s) => s === "error").length;
+  const busy = running > 0 || approval > 0;
+  const baseId = useId();
+  const controlled = open !== void 0;
+  const [internalOpen, setInternalOpen] = useState(defaultOpen ?? busy);
+  const touched = useRef(false);
+  const isOpen = controlled ? open : internalOpen;
+  const set = useCallback(
+    (next) => {
+      if (!controlled) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlled, onOpenChange]
+  );
+  useEffect(() => {
+    if (approval > 0 && !isOpen) set(true);
+  }, [approval]);
+  const wasBusy = useRef(busy);
+  useEffect(() => {
+    let timer;
+    if (wasBusy.current && !busy && autoCollapse && !touched.current && isOpen) timer = setTimeout(() => set(false), 450);
+    wasBusy.current = busy;
+    return () => clearTimeout(timer);
+  }, [busy]);
+  const headline = approval > 0 ? copy.waiting : running > 0 ? copy.using(calls.length) : copy.used(calls.length);
+  const listId = `${baseId}-list`;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "tool-call-group", "data-busy": busy || void 0, className: cn("min-w-0 rounded-2xl border border-border bg-card/40", className), children: [
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        "aria-expanded": isOpen,
+        "aria-controls": listId,
+        onClick: () => {
+          touched.current = true;
+          set(!isOpen);
+        },
+        className: "flex min-h-10 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        children: [
+          marks ? /* @__PURE__ */ jsx("span", { className: "flex -space-x-1.5 text-muted-foreground", "aria-hidden": true, children: marks }) : null,
+          busy ? /* @__PURE__ */ jsx(TextShimmer, { text: headline, className: "min-w-0 truncate text-foreground" }) : /* @__PURE__ */ jsx("span", { className: "yunui-swap-in min-w-0 truncate text-foreground", children: headline }, "done"),
+          /* @__PURE__ */ jsxs("span", { className: "ml-auto flex shrink-0 items-center gap-2 text-[11.5px] tabular-nums text-muted-foreground", children: [
+            failed > 0 ? /* @__PURE__ */ jsx("span", { className: "text-(--error)", children: copy.failed(failed) }) : null,
+            duration && !busy ? /* @__PURE__ */ jsx("span", { children: duration }) : null
+          ] }),
+          /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, className: cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--ease-spring)", isOpen && "rotate-180") })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx("div", { id: listId, "data-open": isOpen, inert: !isOpen, "aria-hidden": !isOpen, className: "yunui-disclosure", children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("div", { className: "border-t border-border/70 py-1", children: calls.map((call, i) => /* @__PURE__ */ jsx("div", { className: isOpen ? "yunui-stagger-in" : void 0, style: { ["--i"]: i }, children: /* @__PURE__ */ jsx(Fragment$1, { children: call }) }, call.key ?? i)) }) }) })
+  ] });
+}
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, CapabilityIcon, CapabilitySelector, DiffTable, IDBadge, LanguageSwitcher, ModelAvatar, ModelCard, ModelIcon, ModelManagerCard, ModelSelect, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, SelectionActions, ThinkingBlock, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, DiffTable, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

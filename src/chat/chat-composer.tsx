@@ -4,7 +4,7 @@ import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AtSign, ArrowUp, Check, ChevronDown, Command as CommandIcon, Square, X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -55,6 +55,8 @@ export interface ChatComposerProps {
   onSend: () => void;
   /** Called when the stop button is pressed while `loading`. */
   onStop?: () => void;
+  /** 0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it. */
+  progress?: number;
   loading?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -153,6 +155,7 @@ export function ChatComposer({
   onChange,
   onSend,
   onStop,
+  progress,
   loading = false,
   disabled = false,
   placeholder = "Send a message…",
@@ -178,6 +181,7 @@ export function ChatComposer({
   const rootRef = useRef<HTMLDivElement>(null);
   const modelTriggerRef = useRef<HTMLButtonElement>(null);
   const modelMenuRef = useRef<HTMLDivElement>(null);
+  const modelAnchorRef = useRef<HTMLDivElement>(null);
   const modelOptionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingSelectionRef = useRef<{ value: string; previousValue: string; start: number; end: number } | null>(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -225,8 +229,6 @@ export function ChatComposer({
     return Array.from(groups.values());
   }, [modelItemsResolved]);
   const [activeModelId, setActiveModelId] = useState<string | null>(null);
-  const { shift: modelMenuShift, maxHeight: modelMenuMaxHeight, maxWidth: modelMenuMaxWidth, placement: modelMenuPlacement } =
-    useAnchoredPosition(menu === "models", modelMenuRef, { gutter: 8, minHeight: 160, maxWidth: 256 });
   const menuLabels = {
     prompt: labels?.prompt ?? DEFAULT_MENU_LABELS.prompt,
     sources: labels?.sources ?? DEFAULT_MENU_LABELS.sources,
@@ -290,7 +292,7 @@ export function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      if (!rootRef.current?.contains(event.target as Node) && !modelMenuRef.current?.contains(event.target as Node)) {
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -527,31 +529,43 @@ export function ChatComposer({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {modelItems !== undefined && (
-            <div className="relative">
+            <div ref={modelAnchorRef} className="relative">
               <button ref={modelTriggerRef} data-model-trigger type="button" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground")}>
                 {selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
               </button>
               {menu === "models" && (
-                <div ref={modelMenuRef} id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} style={{ marginLeft: modelMenuShift, maxHeight: Math.min(modelMenuMaxHeight ?? 288, 288), maxWidth: modelMenuMaxWidth }} className={cn("absolute left-0 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", modelMenuPlacement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top")}>
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
                   {modelItems.length === 0 ? <div className="px-3 py-2 text-xs text-muted-foreground">{menuLabels.noModels}</div> : groupedModels.map((group) => (
                     <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
                       {group.label && <div className="px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{group.label}</div>}
                       {group.items.map(renderModelOption)}
                     </div>
                   ))}
-                </div>
+                </FloatingPanel>
               )}
             </div>
           )}
-          {loading ? (
-            <button type="button" disabled={!onStop || disabled} onClick={onStop} aria-label={stopButtonLabel} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-              <Square className="h-3.5 w-3.5 fill-current" />
+          {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
+              spring, and an optional ring around it fills with the reply's progress. */}
+          <span className="relative shrink-0">
+            {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
+            <button
+              type="button"
+              data-state={loading ? "stop" : "send"}
+              disabled={loading ? !onStop || disabled : !canSend}
+              onClick={loading ? onStop : () => canSend && onSend()}
+              aria-label={loading ? stopButtonLabel : sendButtonLabel}
+              className={cn(
+                "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
+              )}
+            >
+              <span aria-hidden className="relative grid h-4 w-4 place-items-center">
+                <ArrowUp className={cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0")} />
+                <Square className={cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0")} />
+              </span>
             </button>
-          ) : (
-            <button type="button" onClick={() => canSend && onSend()} disabled={!canSend} aria-label={sendButtonLabel} className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors", canSend ? "bg-foreground text-background hover:opacity-90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
-              <ArrowUp className="h-4 w-4" />
-            </button>
-          )}
+          </span>
         </div>
       </div>
 

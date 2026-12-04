@@ -1,0 +1,28 @@
+import { SegmentMeter } from "yunui";
+
+**分段电平表**：顶端有警告与危险余量区带，并可显示峰值保持标记，对应 YunDesign 的 `YunLevelMeter`。未点亮的格子用 `--bg-elevated`，点亮的格子用色调（默认为 accent），顶端格子用 `--warning` 与 `--error`，让余量色真正代表「快削波」或「快 swap」。以 `role="meter"` 与 `aria-valuetext` 提供读屏信息。
+
+## 导入
+
+```tsx
+import { SegmentMeter } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview
+  title="SegmentMeter"
+  code={`<SegmentMeter label="Metal memory" value={0.46} hold={0.62} valueText="29.4 / 64 GB" />`}
+>
+  <SegmentMeterDemo />
+</ComponentPreview>
+
+## 曲线
+
+`curve` 把 `0..1` 的值对应到长条位置。`linear`（默认）适用于内存、队列深度与填满率；`broadcast` 将值视为振幅，顶部 20 dB 占一半长度、其下 40 dB 占另一半，因此健康的 -11 dBFS 不会看起来快削波；`log` 为 -60 到 0 的直线 dB 刻度，会过度校正，仅供对照。不要对非分贝量套用分贝曲线。
+
+`warnAt` 与 `dangerAt`（默认 0.9 与 0.96）为长条位置；当格子的上缘超过门槛即属该区带，默认 24 格时为两格警告、一格危险，与 YunDesign 相同。传入 `null` 可关闭区带。
+
+## 属性
+
+<PropsTable name="SegmentMeter" />
