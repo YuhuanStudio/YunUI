@@ -59,7 +59,7 @@ export { cn };
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
      * @defaultValue "default"
      */
     variant?:
@@ -67,6 +67,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         | "primary"
         | "secondary"
         | "ghost"
+        | /** Text action: no fill, no padding, underline on hover. */ "link"
         | "accent"
         | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand"
         | "outline"
@@ -90,6 +91,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             primary: "btn-primary",
             secondary: "btn-secondary",
             ghost: "btn-ghost",
+            link: "btn-link",
             accent: "btn-accent",
             brand: "btn-brand",
             outline: "btn-outline",

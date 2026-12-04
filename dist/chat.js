@@ -1,5 +1,5 @@
 "use client";
-import { Avatar, AvatarFallback, Badge } from './chunk-JN7ILRDT.js';
+import { Avatar, AvatarFallback, Badge } from './chunk-5XFV5LWN.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { FloatingPanel } from './chunk-Z6WXDNBJ.js';
 import { cn } from './chunk-VSS7ASN2.js';

@@ -1246,8 +1246,8 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"default\" | \"accent\" | \"brand\" | \"red\" | \"amber\" | \"secondary\" | \"outline\" | \"destructive\" | \"primary\" | \"ghost\" | undefined",
-          "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.",
+          "type": "\"link\" | \"default\" | \"accent\" | \"brand\" | \"red\" | \"amber\" | \"secondary\" | \"outline\" | \"destructive\" | \"primary\" | \"ghost\" | undefined",
+          "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
           "source": "src/primitives/index.tsx",
           "default": "\"default\""
         }
