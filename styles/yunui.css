@@ -842,6 +842,24 @@ summary {
 }
 }
 
+/* Link - text action: no fill, no padding, underline on hover (Button variant="link") */
+.btn-link {
+  color: var(--text-primary);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  line-height: 1;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+.btn-link:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+}
+
 /* Accent - colored outline */
 .btn-accent {
   color: #18181b;
