@@ -33,6 +33,27 @@ async function setAgentState(page: Page, state: (typeof agentStates)[number]) {
   await statesFor(page).getByRole("button", { name: state, exact: true }).click();
 }
 
+// The ghost buttons visible in each ChatDemo state, in DOM order (measured in a local run:
+// the state switchers, the header Clear, and the approval/done/error controls).
+const ghostStates: Record<(typeof agentStates)[number], { labels: string[] }> = {
+  Idle: { labels: ["Working", "Approval", "Done", "Error", "Clear"] },
+  Working: { labels: ["Idle", "Approval", "Done", "Error", "Clear"] },
+  Approval: { labels: ["Idle", "Working", "Done", "Error", "Clear", "Dismiss questions", "Skip"] },
+  Done: { labels: ["Idle", "Working", "Approval", "Error", "Clear", "Explain", "Improve", "Reject"] },
+  Error: { labels: ["Idle", "Working", "Approval", "Done", "Clear"] },
+};
+
+// Sets the state, asserts the ghost set (count, then labels) and returns the ghost at index.
+async function ghostInState(page: Page, state: (typeof agentStates)[number], index: number): Promise<Locator> {
+  await setAgentState(page, state);
+  const expected = ghostStates[state].labels;
+  const ghosts = page.getByTestId("chat-demo-root").locator(".btn-ghost:visible:not(:disabled)");
+  await expect(ghosts, `expected ${expected.length} ghost buttons in ChatDemo ${state} (${expected.join(", ")})`).toHaveCount(expected.length, { timeout: 5000 });
+  const labels = await ghosts.evaluateAll((els) => els.map((el) => (el.textContent ?? "").trim() || el.getAttribute("aria-label") || "?"));
+  expect(labels, `expected ${expected.length} ghost buttons in ChatDemo ${state}, found ${labels.length}: ${labels.join(", ")}`).toEqual(expected);
+  return ghosts.nth(index);
+}
+
 async function collectAxeViolations(page: Page, selector: string, label: string) {
   if (!(await page.evaluate(() => Boolean((window as Window & { axe?: unknown }).axe)))) {
     await page.addScriptTag({ content: axe.source });
@@ -58,7 +79,10 @@ async function collectAxeViolations(page: Page, selector: string, label: string)
 async function assertPressLanded(ghost: Locator, label: string, restingColor?: string) {
   const active = await ghost.evaluate((el) => el.matches(":active"));
   if (!active) throw new Error(`press did not land on ${label}: the ghost is not :active after mouse.down`);
-  await ghost.evaluate((el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished)));
+  await expect.poll(
+    () => ghost.evaluate((el) => el.getAnimations().every((animation) => animation.playState === "finished" || animation.playState === "idle")),
+    { message: `colour transition on ${label} did not finish within 5 s`, timeout: 5000 },
+  ).toBe(true);
   if (restingColor !== undefined) {
     const color = await ghost.evaluate((el) => getComputedStyle(el).color);
     if (color === restingColor) throw new Error(`pressed colour did not apply to ${label}: still the resting ${restingColor}`);
@@ -396,79 +420,70 @@ test.describe("Agent Chat host-controlled interactions", () => {
     expect(allViolations, "all scoped ChatDemo axe states").toEqual([]);
   });
 
-  // Every ghost button in every runtime state, scanned while the pointer is on it,
-  // while it is pressed, and while it has keyboard focus. The pointer is not moved
-  // away until the three scans of that button are done.
+  // Every ghost button in every runtime state, one test per (theme, state, ghost, mode):
+  // hover, press (pointer held down) and keyboard focus. Each test looks its ghost up
+  // by position, asserts the whole set (count and labels) with a message, and runs its
+  // own axe scan, so a missing ghost fails fast and no test runs more than one scan.
   for (const theme of themes) {
-    test(`ChatDemo ghost buttons are AA-clean under pointer hover, press and keyboard focus · ${theme}`, async ({ page }) => {
-      await openRoute(page, "/docs/chat", theme, 1440, 1000);
-      const demo = page.getByTestId("chat-demo-root");
-      const allViolations: Awaited<ReturnType<typeof collectAxeViolations>> = [];
-      const fillFailures: Array<{ label: string; text: string; fill: string; ratio: number }> = [];
+    test.describe(`ghost buttons · ${theme}`, () => {
       for (const state of agentStates) {
-        await setAgentState(page, state);
-        const ghosts = demo.locator(".btn-ghost:visible:not(:disabled)");
-        const count = await ghosts.count();
-        expect(count, `ghost buttons in ${state}`).toBeGreaterThan(0);
-        for (let index = 0; index < count; index += 1) {
-          const ghost = ghosts.nth(index);
-          const label = `ChatDemo ${state} ghost ${index} · ${theme}`;
-          await ghost.hover();
-          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} hover`));
-          const hovered = await ghost.evaluate(ghostFillContrast);
-          if (hovered.ratio < 4.5) fillFailures.push({ label: `${label} hover`, ...hovered });
-          await page.mouse.down();
-          await assertPressLanded(ghost, label);
-          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} pressed`));
-          const pressed = await ghost.evaluate(ghostFillContrast);
-          if (pressed.ratio < 4.5) fillFailures.push({ label: `${label} pressed`, ...pressed });
-          await page.mouse.move(0, 0);
-          await page.mouse.up();
-          await ghost.focus();
-          allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${label} focus`));
-        }
-      }
-      expect(allViolations, `ghost button axe states · ${theme}`).toEqual([]);
-      expect(fillFailures, `ghost hover and pressed fills under 4.5:1 · ${theme}`).toEqual([]);
-    });
-  }
-
-  // On a device without hover the .btn-ghost:hover rule is not applied, so a press is the
-  // only state that changes a ghost button. Each ghost is pressed in a mobile context
-  // (hover: none) and its fill checked.
-  for (const theme of themes) {
-    test(`ChatDemo ghost buttons keep AA text while pressed on a no-hover device · ${theme}`, async ({ browser }, testInfo) => {
-      // A mobile context is the reliable way to get (hover: none) in both engines.
-      const context = await browser.newContext({ isMobile: true, hasTouch: true });
-      const page = await context.newPage();
-      try {
-        await openRoute(page, "/docs/chat", theme, 1440, 1000);
-        const demo = page.getByTestId("chat-demo-root");
-        const allViolations: Awaited<ReturnType<typeof collectAxeViolations>> = [];
-        const fillFailures: Array<{ label: string; text: string; fill: string; ratio: number }> = [];
-        for (const state of agentStates) {
-          await setAgentState(page, state);
-          const ghosts = demo.locator(".btn-ghost:visible:not(:disabled)");
-          const count = await ghosts.count();
-          for (let index = 0; index < count; index += 1) {
-            const ghost = ghosts.nth(index);
-            const label = `ChatDemo ${state} ghost ${index} · ${theme} no-hover pressed`;
-            expect(await page.evaluate(() => matchMedia("(hover: hover)").matches), "hover media is off").toBe(false);
+        const expected = ghostStates[state];
+        for (let index = 0; index < expected.labels.length; index += 1) {
+          const name = `ChatDemo ${state} ghost ${index} "${expected.labels[index]}" · ${theme}`;
+          test(`${name} · hover`, async ({ page }) => {
+            await openRoute(page, "/docs/chat", theme, 1440, 1000);
+            const ghost = await ghostInState(page, state, index);
             await ghost.hover();
-            const resting = await ghost.evaluate((el) => getComputedStyle(el).color);
+            const violations = await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${name} hover`);
+            const hovered = await ghost.evaluate(ghostFillContrast);
+            expect(violations, `${name} hover axe violations`).toEqual([]);
+            expect(hovered.ratio, `${name} hover fill contrast (${hovered.text} on ${hovered.fill})`).toBeGreaterThanOrEqual(4.5);
+          });
+          test(`${name} · press`, async ({ page }) => {
+            await openRoute(page, "/docs/chat", theme, 1440, 1000);
+            const ghost = await ghostInState(page, state, index);
+            await ghost.hover();
             await page.mouse.down();
-            await assertPressLanded(ghost, label, resting);
-            allViolations.push(...await collectAxeViolations(page, '[data-testid="chat-demo-root"]', label));
+            await assertPressLanded(ghost, name);
+            const violations = await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${name} pressed`);
             const pressed = await ghost.evaluate(ghostFillContrast);
-            if (pressed.ratio < 4.5) fillFailures.push({ label, ...pressed });
             await page.mouse.move(0, 0);
             await page.mouse.up();
-          }
+            expect(violations, `${name} pressed axe violations`).toEqual([]);
+            expect(pressed.ratio, `${name} pressed fill contrast (${pressed.text} on ${pressed.fill})`).toBeGreaterThanOrEqual(4.5);
+          });
+          test(`${name} · keyboard focus`, async ({ page }) => {
+            await openRoute(page, "/docs/chat", theme, 1440, 1000);
+            const ghost = await ghostInState(page, state, index);
+            await ghost.focus();
+            const violations = await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${name} focus`);
+            expect(violations, `${name} focus axe violations`).toEqual([]);
+          });
+          // On a device without hover the .btn-ghost:hover rule is not applied, so a press is
+          // the only state that changes a ghost button. Pressed in a mobile context (hover: none).
+          test(`${name} · no-hover pressed`, async ({ browser }) => {
+            // A mobile context is the reliable way to get (hover: none) in both engines.
+            const context = await browser.newContext({ isMobile: true, hasTouch: true });
+            const page = await context.newPage();
+            try {
+              await openRoute(page, "/docs/chat", theme, 1440, 1000);
+              const ghost = await ghostInState(page, state, index);
+              expect(await page.evaluate(() => matchMedia("(hover: hover)").matches), "hover media is off").toBe(false);
+              await ghost.hover();
+              const resting = await ghost.evaluate((el) => getComputedStyle(el).color);
+              await page.mouse.down();
+              await assertPressLanded(ghost, `${name} no-hover pressed`, resting);
+              const violations = await collectAxeViolations(page, '[data-testid="chat-demo-root"]', `${name} no-hover pressed`);
+              const pressed = await ghost.evaluate(ghostFillContrast);
+              await page.mouse.move(0, 0);
+              await page.mouse.up();
+              expect(violations, `${name} no-hover pressed axe violations`).toEqual([]);
+              expect(pressed.ratio, `${name} no-hover pressed fill contrast (${pressed.text} on ${pressed.fill})`).toBeGreaterThanOrEqual(4.5);
+            } finally {
+              await context.close();
+            }
+          });
         }
-        expect(allViolations, `no-hover pressed axe states · ${theme}`).toEqual([]);
-        expect(fillFailures, `no-hover pressed fills under 4.5:1 · ${theme}`).toEqual([]);
-      } finally {
-        await context.close();
       }
     });
   }
