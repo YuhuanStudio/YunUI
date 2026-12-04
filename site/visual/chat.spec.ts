@@ -61,7 +61,7 @@ for (const theme of ["light", "dark"] as const) {
     await trigger.click();
     const id = await trigger.getAttribute("aria-controls");
     expect(id).toBeTruthy();
-    const menu = demo.locator(`#${id}`);
+    const menu = page.locator(`#${id}`);
     await expect(menu).toBeVisible();
     const readGeometry = () => menu.evaluate(element => {
       const bounds = { left: 0, right: window.innerWidth };
@@ -120,7 +120,7 @@ for (const theme of ["light", "dark"] as const) {
       await trigger.click();
       const menuId = await trigger.getAttribute("aria-controls");
       expect(menuId).toBeTruthy();
-      const menu = demo.locator(`#${menuId}`);
+      const menu = page.locator(`#${menuId}`);
       await expect(menu).toBeVisible();
       await expect(menu.getByRole("option", { name: "Reasoning model" })).toBeVisible();
 
