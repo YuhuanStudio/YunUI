@@ -31,7 +31,7 @@ export function MediaPageHeader({ title, description, isSyncing, syncError, onSy
                     <h1 className="heading-xl">{title}</h1>
                     <p className="text-body mt-1">{description}</p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={onSync} disabled={isSyncing} className="text-muted-foreground shrink-0 self-start sm:self-auto">
+                <Button variant="ghost" size="sm" onClick={onSync} disabled={isSyncing} className="text-muted-foreground hover:text-(--text-primary) active:text-(--text-primary) shrink-0 self-start sm:self-auto">
                     <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} />
                     <span className="ml-2">{isSyncing ? t("syncing") : t("sync")}</span>
                 </Button>

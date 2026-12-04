@@ -1293,7 +1293,7 @@ function MediaPageHeader({ title, description, isSyncing, syncError, onSync, sta
         /* @__PURE__ */ jsx("h1", { className: "heading-xl", children: title }),
         /* @__PURE__ */ jsx("p", { className: "text-body mt-1", children: description })
       ] }),
-      /* @__PURE__ */ jsxs(Button, { variant: "ghost", size: "sm", onClick: onSync, disabled: isSyncing, className: "text-muted-foreground shrink-0 self-start sm:self-auto", children: [
+      /* @__PURE__ */ jsxs(Button, { variant: "ghost", size: "sm", onClick: onSync, disabled: isSyncing, className: "text-muted-foreground hover:text-(--text-primary) active:text-(--text-primary) shrink-0 self-start sm:self-auto", children: [
         /* @__PURE__ */ jsx(RefreshCw, { size: 16, className: isSyncing ? "animate-spin" : "" }),
         /* @__PURE__ */ jsx("span", { className: "ml-2", children: isSyncing ? t("syncing") : t("sync") })
       ] })
