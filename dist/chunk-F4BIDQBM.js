@@ -1842,6 +1842,7 @@ function Heatmap({
   tone = "accent",
   onSelect,
   density = "table",
+  rowLabels = "all",
   className
 }) {
   const [active, setActive] = useState({ row: 0, column: 0 });
@@ -1895,7 +1896,7 @@ function Heatmap({
         style: { gridTemplateColumns: compact ? `auto repeat(${columnCount}, minmax(0.625rem, 1fr))` : `minmax(4rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` },
         children: [
           /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
-            /* @__PURE__ */ jsx("span", { role: "columnheader", className: cn("sticky left-0 z-10 bg-background", compact ? "" : "border-b border-border/60 p-2") }),
+            /* @__PURE__ */ jsx("span", { role: "columnheader", className: cn(compact ? "" : "sticky left-0 z-10 border-b border-border/60 bg-background p-2") }),
             columns.map((column, index) => /* @__PURE__ */ jsx(
               "span",
               {
@@ -1911,7 +1912,7 @@ function Heatmap({
             ))
           ] }),
           rows.map((row, rowIndex) => /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
-            /* @__PURE__ */ jsx("span", { role: "rowheader", className: cn("sticky left-0 z-10 flex items-center bg-background text-xs font-medium", compact ? "pr-1.5 text-[0.6875rem] leading-none text-muted-foreground" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: row }),
+            /* @__PURE__ */ jsx("span", { role: "rowheader", className: cn("flex items-center text-xs font-medium", !compact && "sticky left-0 z-10 bg-background", compact ? "pr-1.5 text-[0.6875rem] leading-none text-muted-foreground" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: compact && rowLabels === "alternate" && rowIndex % 2 === 0 ? /* @__PURE__ */ jsx("span", { className: "sr-only", children: row }) : row }),
             columns.map((column, columnIndex) => {
               const index = rowIndex * columnCount + columnIndex;
               const value = values[index];
@@ -2251,5 +2252,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-KAWDDFMO.js.map
-//# sourceMappingURL=chunk-KAWDDFMO.js.map
+//# sourceMappingURL=chunk-F4BIDQBM.js.map
+//# sourceMappingURL=chunk-F4BIDQBM.js.map
