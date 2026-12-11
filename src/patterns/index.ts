@@ -89,7 +89,7 @@ export {
 } from "./notification";
 
 // Settings / profile rows.
-export { SettingRow, type SettingRowProps } from "./setting-row";
+export { SettingRow, SettingsGroup, type SettingRowProps, type SettingsGroupProps } from "./setting-row";
 export {
   SettingsShell,
   type SettingsShellProps,
@@ -129,6 +129,7 @@ export {
 
 // App shells — extracted from Yunxin's auth flows and dashboard pages.
 export { AuthShell, type AuthShellProps } from "./auth-shell";
+export { OAuthButtons, OAUTH_ICONS, type OAuthButtonsProps, type OAuthProvider } from "./oauth-buttons";
 export {
   TableState,
   StatGrid,
