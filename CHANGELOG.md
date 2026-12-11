@@ -11,6 +11,22 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Calendar and compact empty states (from Nook)
+- Added `Calendar`: a controlled month (or single-week) grid to pick a day and see
+  which days have something on them (up to three coloured marks). Previous / next,
+  a Today button when away from the current month, roving tabindex with arrows,
+  PageUp / PageDown, Home / End and Enter / Space. Every string is replaceable
+  through `labels`, `weekdays` and `formatMonth`. `calendarDay` helpers work on
+  local `YYYY-MM-DD` dates.
+- `BarChart` gains `density="compact"`: bars share the width (no 56 px minimum,
+  no horizontal scroll) with smaller labels, for a week of values in a small card.
+- `DonutChart` gains `density="compact"`: a tighter legend (smaller text, whole
+  percents, no minimum width) for small cards.
+- `Slider` gains `size="sm"`: a 4px track and a 12px thumb (with a 28px touch
+  target) for media scrubbers and widgets.
+- `EmptyState` gains `size="compact"` (a muted icon tile, left aligned, tight
+  spacing) for dashboard tiles and widgets, and `className`.
+
 ### Floating controls and visual choices (from Nook)
 - Added `Toolbar`: a floating (Navbar surface) or inline group of controls with
   the WAI-ARIA toolbar keyboard pattern — one Tab stop, arrows, Home/End.

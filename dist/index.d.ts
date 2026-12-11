@@ -493,6 +493,64 @@ interface PaginationProps extends Omit<React$1.HTMLAttributes<HTMLElement>, "onC
  */
 declare const Pagination: React$1.ForwardRefExoticComponent<PaginationProps & React$1.RefAttributes<HTMLElement>>;
 
+/** A day as `YYYY-MM-DD` (local calendar date, no time zone). */
+type CalendarDay = string;
+interface CalendarLabels {
+    /** Previous month / week button. @defaultValue "Previous month" (week view: "Previous week") */
+    previous?: string;
+    /** Next month / week button. @defaultValue "Next month" (week view: "Next week") */
+    next?: string;
+    /** Jump back to today. @defaultValue "Today" */
+    today?: string;
+    /** Accessible name for the grid. @defaultValue "Calendar" */
+    grid?: string;
+    /** Names a day button, e.g. `(day, marks) => "December 9, 2 events"`. @defaultValue the ISO date */
+    day?: (day: CalendarDay, markCount: number) => string;
+}
+interface CalendarProps {
+    /** Any day inside the month (or week) to show. */
+    month: CalendarDay;
+    /** Called with a day inside the month / week the user moved to. */
+    onMonthChange: (month: CalendarDay) => void;
+    /** The selected day. */
+    selected?: CalendarDay | null;
+    /** Called when a day is picked (click, Enter / Space). */
+    onSelect?: (day: CalendarDay) => void;
+    /** "Today" for highlighting and the today button. @defaultValue the local date */
+    today?: CalendarDay;
+    /** Days with something on them: up to three dot colours each (CSS colours). */
+    marks?: Readonly<Record<CalendarDay, readonly string[]>>;
+    /** First column. @defaultValue 1 (Monday) */
+    weekStartsOn?: 0 | 1;
+    /** `month` (default) draws the whole month; `week` one row around `month`. */
+    view?: "month" | "week";
+    /** Weekday headings, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+    weekdays?: readonly string[];
+    /** Month heading. @defaultValue `${year}-${month}` */
+    formatMonth?: (year: number, month: number) => string;
+    /** Hide the heading row (month name and arrows), e.g. when the host draws its own. */
+    hideHeader?: boolean;
+    /** `md` (default) has 32 px days; `sm` 28 px with smaller type, for cards and widgets. */
+    size?: "sm" | "md";
+    /** Every string the control announces. */
+    labels?: CalendarLabels;
+    className?: string;
+}
+/**
+ * A month (or week) of days you can move through and pick from, with up to three
+ * coloured marks per day. Keyboard: arrows move a day / week, PageUp / PageDown a
+ * month (a week in week view), Home / End the start / end of the week, Enter or
+ * Space picks. One Tab stop (roving tabindex).
+ */
+declare const Calendar: React$1.ForwardRefExoticComponent<CalendarProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Helpers hosts often need with the calendar (local dates as `YYYY-MM-DD`). */
+declare const calendarDay: {
+    keyOf: (d: Date) => CalendarDay;
+    parse: (k: CalendarDay) => Date;
+    addDays: (k: CalendarDay, n: number) => string;
+    addMonths: (k: CalendarDay, n: number) => string;
+};
+
 interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
      * Visual style. Options: `primary`, `secondary`, `ghost`, `accent`, `outline`, `amber`, `red`/`destructive`.
@@ -730,6 +788,11 @@ declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.Sli
      * without any idea what it sets.
      */
     label?: string;
+    /**
+     * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
+     * scrubber in a card, a widget). The thumb keeps a 28px touch target.
+     */
+    size?: "default" | "sm";
 } & React$1.RefAttributes<HTMLSpanElement>>;
 /** Horizontal progress bar; `value` is the percent complete (0–100). */
 declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive.ProgressProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
@@ -795,9 +858,17 @@ interface EmptyStateProps {
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React$1.ReactNode;
+    /**
+     * `default` is a page- or panel-sized placeholder. `compact` fits a small
+     * card (a dashboard tile, a widget): the icon sits in a muted tile, left
+     * aligned, with tight spacing.
+     * @defaultValue "default"
+     */
+    size?: "default" | "compact";
+    className?: string;
 }
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-declare function EmptyState({ icon, title, description, action }: EmptyStateProps): React$1.JSX.Element;
+declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
 declare const MotionDiv: framer_motion.ForwardRefComponent<HTMLDivElement, framer_motion.HTMLMotionProps<"div">>;
 declare const MotionSpan: framer_motion.ForwardRefComponent<HTMLSpanElement, framer_motion.HTMLMotionProps<"span">>;
 declare const fadeIn: {
@@ -1596,11 +1667,19 @@ interface BarChartProps {
     unavailableLabel?: string;
     height?: number;
     onSelect?: (datum: ChartDatum) => void;
+    /**
+     * `default` keeps every bar at least 56 px wide (it scrolls when there are
+     * many). `compact` fits a small card: bars share the width, tighter gaps,
+     * smaller labels — for a week of values in a dashboard tile or widget.
+     */
+    density?: "default" | "compact";
     className?: string;
 }
 interface DonutChartProps extends Omit<BarChartProps, "height"> {
     center?: ReactNode;
     size?: number;
+    /** `compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width. */
+    density?: "default" | "compact";
 }
 interface HeatmapProps {
     rows: readonly string[];
@@ -1612,14 +1691,20 @@ interface HeatmapProps {
     unavailableLabel?: string;
     tone?: ChartTone;
     onSelect?: (rowIndex: number, columnIndex: number) => void;
+    /**
+     * `table` (default) prints each value in its cell. `compact` draws small
+     * square cells without text — a calendar-style activity map; the value is
+     * read in the line below the grid on hover or focus.
+     */
+    density?: "table" | "compact";
     className?: string;
 }
 /** A vertical, horizontally scrollable comparison of nonnegative values. */
-declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): React$1.JSX.Element;
+declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, density, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
-declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
+declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, density, className, }: DonutChartProps): React$1.JSX.Element;
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
-declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, className, }: HeatmapProps): React$1.JSX.Element;
+declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, className, }: HeatmapProps): React$1.JSX.Element;
 
 declare function Toaster({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React$1.JSX.Element;
 declare const toast: {
@@ -1833,4 +1918,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, ChoiceCard, type ChoiceCardProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, type BarSegment, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, ChoiceCard, type ChoiceCardProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, Marquee, Modal, MotionDiv, MotionSpan, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, ScrollArea, ScrollBar, SearchInput, type SegmentTone, SegmentedBar, type SegmentedBarProps, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Sparkline, type SparklineProps, type SparklineTone, Spinner, Stack, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, calendarDay, cn, fadeIn, readTheme, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFocusTrap, useModalBehavior, useScrollableTabStop, useYunUITheme };

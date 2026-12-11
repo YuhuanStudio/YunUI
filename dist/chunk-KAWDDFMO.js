@@ -1,5 +1,5 @@
 "use client";
-import { cn, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ME6UZB4K.js';
+import { cn, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ED33F7IY.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import * as React4 from 'react';
 import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
@@ -1732,8 +1732,10 @@ function BarChart({
   unavailableLabel = "Unavailable",
   height = 240,
   onSelect,
+  density = "default",
   className
 }) {
+  const compact = density === "compact";
   const values = data.map(
     (datum) => typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null
   );
@@ -1741,15 +1743,15 @@ function BarChart({
   if (data.length === 0) {
     return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("flex items-center justify-center text-sm text-muted-foreground", className), style: { height }, children: emptyLabel });
   }
-  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsx("div", { className: "relative min-w-0 overflow-x-auto", style: { height }, children: /* @__PURE__ */ jsx("div", { className: "flex h-full min-w-0 items-end gap-3 px-2", children: data.map((datum, index) => {
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsx("div", { className: "relative min-w-0 overflow-x-auto", style: { height }, children: /* @__PURE__ */ jsx("div", { className: cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : "gap-3 px-2"), children: data.map((datum, index) => {
     const value = values[index];
     const unavailable = value === null;
     const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
     const color = datum.color ?? TONE_COLOR2[datum.tone ?? "accent"];
     const text = unavailable ? unavailableLabel : valueText(value, formatValue);
     const label = `${datum.label}: ${text}`;
-    return /* @__PURE__ */ jsxs("div", { className: "group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-1.5", children: [
-      /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground", children: text }),
+    return /* @__PURE__ */ jsxs("div", { className: cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0 gap-1" : "min-w-14 gap-1.5"), children: [
+      /* @__PURE__ */ jsx("span", { className: cn("truncate text-center tabular-nums text-muted-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs"), children: text }),
       /* @__PURE__ */ jsx("div", { className: "flex min-h-0 w-full flex-1 items-end justify-center border-b border-border/60", children: /* @__PURE__ */ jsx(
         "div",
         {
@@ -1778,7 +1780,7 @@ function BarChart({
           title: label
         }
       ) }),
-      /* @__PURE__ */ jsx("span", { className: "max-w-28 truncate text-center text-xs text-foreground", children: datum.label })
+      /* @__PURE__ */ jsx("span", { className: cn("truncate text-center text-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs"), children: datum.label })
     ] }, `${datum.id}:${index}`);
   }) }) }) });
 }
@@ -1791,8 +1793,10 @@ function DonutChart({
   center,
   size = 208,
   onSelect,
+  density = "default",
   className
 }) {
+  const compact = density === "compact";
   const values = data.map(
     (datum) => typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null
   );
@@ -1808,22 +1812,22 @@ function DonutChart({
     return [`${datum.color ?? TONE_COLOR2[datum.tone ?? "accent"]} ${start}% ${end}%`];
   });
   const ring = total > 0 ? `conic-gradient(${stops.join(", ")})` : "conic-gradient(var(--border) 0% 100%)";
-  return /* @__PURE__ */ jsxs("figure", { role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-wrap items-center justify-center gap-6", className), children: [
-    /* @__PURE__ */ jsx("div", { className: "relative shrink-0 rounded-full", style: { width: `min(${size}px, 100%)`, aspectRatio: "1 / 1", background: ring }, "aria-hidden": "true", children: /* @__PURE__ */ jsx("div", { className: "absolute inset-[18%] flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background px-2 text-center text-sm font-medium tabular-nums", children: center ?? (hasValidValues ? valueText(total, formatValue) : emptyLabel) }) }),
-    /* @__PURE__ */ jsx("ul", { className: "m-0 grid min-w-44 flex-1 list-none gap-2 p-0", children: data.length === 0 ? /* @__PURE__ */ jsx("li", { className: "text-sm text-muted-foreground", children: emptyLabel }) : data.map((datum, index) => {
+  return /* @__PURE__ */ jsxs("figure", { role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-wrap items-center justify-center", compact ? "gap-3" : "gap-6", className), children: [
+    /* @__PURE__ */ jsx("div", { className: "relative shrink-0 rounded-full", style: { width: `min(${size}px, 100%)`, aspectRatio: "1 / 1", background: ring }, "aria-hidden": "true", children: /* @__PURE__ */ jsx("div", { className: cn("absolute inset-[18%] flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background px-2 text-center font-medium tabular-nums", compact ? "text-xs" : "text-sm"), children: center ?? (hasValidValues ? valueText(total, formatValue) : emptyLabel) }) }),
+    /* @__PURE__ */ jsx("ul", { className: cn("m-0 grid flex-1 list-none p-0", compact ? "min-w-0 gap-0.5" : "min-w-44 gap-2"), children: data.length === 0 ? /* @__PURE__ */ jsx("li", { className: "text-sm text-muted-foreground", children: emptyLabel }) : data.map((datum, index) => {
       const value = values[index];
       const available = value !== null;
       const percent = available && total > 0 ? value / total * 100 : null;
       const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("span", { className: "mt-1 size-2.5 shrink-0 rounded-sm", style: { backgroundColor: available ? datum.color ?? TONE_COLOR2[datum.tone ?? "accent"] : "var(--border)" }, "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx("span", { className: cn("shrink-0 rounded-sm", compact ? "mt-1 size-2" : "mt-1 size-2.5"), style: { backgroundColor: available ? datum.color ?? TONE_COLOR2[datum.tone ?? "accent"] : "var(--border)" }, "aria-hidden": "true" }),
         /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: datum.label }),
         /* @__PURE__ */ jsx("span", { className: "shrink-0 text-muted-foreground tabular-nums", children: available ? valueText(value, formatValue) : unavailableLabel }),
-        /* @__PURE__ */ jsx("span", { className: "w-12 shrink-0 text-right text-muted-foreground tabular-nums", children: percent === null ? "\u2014" : `${percent.toFixed(1)}%` })
+        /* @__PURE__ */ jsx("span", { className: cn("shrink-0 text-right text-muted-foreground tabular-nums", compact ? "w-8" : "w-12"), children: percent === null ? "\u2014" : `${percent.toFixed(compact ? 0 : 1)}%` })
       ] });
-      return /* @__PURE__ */ jsx("li", { children: onSelect ? /* @__PURE__ */ jsx("button", { type: "button", disabled: !available, className: "flex w-full items-start gap-2 rounded-md px-2 py-1 text-left text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-accent-solid-strong disabled:cursor-not-allowed disabled:opacity-60", onClick: (event) => {
+      return /* @__PURE__ */ jsx("li", { children: onSelect ? /* @__PURE__ */ jsx("button", { type: "button", disabled: !available, className: cn("flex w-full items-start gap-2 rounded-md text-left", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm", "outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-accent-solid-strong disabled:cursor-not-allowed disabled:opacity-60"), onClick: (event) => {
         event.currentTarget.focus({ preventScroll: true });
         onSelect(datum);
-      }, children: content }) : /* @__PURE__ */ jsx("div", { className: "flex items-start gap-2 px-2 py-1 text-sm", children: content }) }, `${datum.id}:${index}`);
+      }, children: content }) : /* @__PURE__ */ jsx("div", { className: cn("flex items-start gap-2", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm"), children: content }) }, `${datum.id}:${index}`);
     }) })
   ] });
 }
@@ -1837,6 +1841,7 @@ function Heatmap({
   unavailableLabel = "Unavailable",
   tone = "accent",
   onSelect,
+  density = "table",
   className
 }) {
   const [active, setActive] = useState({ row: 0, column: 0 });
@@ -1854,6 +1859,8 @@ function Heatmap({
   const readout = hovered ?? active;
   const activeRow = Math.min(active.row, Math.max(rowCount - 1, 0));
   const activeColumn = Math.min(active.column, Math.max(columnCount - 1, 0));
+  const compact = density === "compact";
+  const labelEvery = compact ? Math.max(1, Math.ceil(columnCount / 6)) : 1;
   useEffect(() => {
     setActive({ row: 0, column: 0 });
     setHovered(null);
@@ -1879,47 +1886,72 @@ function Heatmap({
   };
   if (!hasCells) return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("p-4 text-sm text-muted-foreground", className), children: emptyLabel });
   return /* @__PURE__ */ jsxs("div", { className: cn("min-w-0", className), children: [
-    /* @__PURE__ */ jsxs("div", { role: "grid", "aria-label": ariaLabel, className: "max-w-full overflow-x-auto rounded-md border border-border/60", children: [
-      /* @__PURE__ */ jsxs("div", { role: "row", className: "grid w-max min-w-full border-b border-border/60", style: { gridTemplateColumns: `minmax(7rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }, children: [
-        /* @__PURE__ */ jsx("span", { role: "columnheader", className: "sticky left-0 z-10 bg-background p-2 text-xs font-medium text-muted-foreground" }),
-        columns.map((column, index) => /* @__PURE__ */ jsx("span", { role: "columnheader", className: "p-2 text-center text-xs font-medium text-muted-foreground", children: column }, `${column}:${index}`))
-      ] }),
-      rows.map((row, rowIndex) => /* @__PURE__ */ jsxs("div", { role: "row", className: "grid w-max min-w-full border-b border-border/40 last:border-0", style: { gridTemplateColumns: `minmax(7rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }, children: [
-        /* @__PURE__ */ jsx("span", { role: "rowheader", className: "sticky left-0 z-10 flex items-center bg-background px-2 py-1 text-xs font-medium", children: row }),
-        columns.map((column, columnIndex) => {
-          const index = rowIndex * columnCount + columnIndex;
-          const value = values[index];
-          const unavailable = value === null;
-          const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
-          const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
-          return /* @__PURE__ */ jsx("div", { className: "group relative p-1", children: /* @__PURE__ */ jsx(
-            "button",
-            {
-              ref: (node) => {
-                refs.current[index] = node;
+    /* @__PURE__ */ jsx("div", { className: cn("max-w-full overflow-x-auto", !compact && "rounded-md border border-border/60"), children: /* @__PURE__ */ jsxs(
+      "div",
+      {
+        role: "grid",
+        "aria-label": ariaLabel,
+        className: cn("grid", compact ? "w-full gap-[3px]" : "w-max min-w-full"),
+        style: { gridTemplateColumns: compact ? `auto repeat(${columnCount}, minmax(0.625rem, 1fr))` : `minmax(4rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` },
+        children: [
+          /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
+            /* @__PURE__ */ jsx("span", { role: "columnheader", className: cn("sticky left-0 z-10 bg-background", compact ? "" : "border-b border-border/60 p-2") }),
+            columns.map((column, index) => /* @__PURE__ */ jsx(
+              "span",
+              {
+                role: "columnheader",
+                "aria-label": column,
+                className: cn(
+                  "text-xs font-medium text-muted-foreground",
+                  compact ? "overflow-visible pb-1 text-[0.6875rem] leading-none whitespace-nowrap tabular-nums" : "border-b border-border/60 p-2 text-center"
+                ),
+                children: compact && index % labelEvery !== 0 ? "" : column
               },
-              type: "button",
-              role: "gridcell",
-              "aria-label": label,
-              tabIndex: activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1,
-              onFocus: () => setActive({ row: rowIndex, column: columnIndex }),
-              onMouseEnter: () => setHovered({ row: rowIndex, column: columnIndex }),
-              onMouseLeave: () => setHovered(null),
-              onClick: (event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                setActive({ row: rowIndex, column: columnIndex });
-                onSelect?.(rowIndex, columnIndex);
-              },
-              onKeyDown: (event) => moveFocus(event, rowIndex, columnIndex),
-              className: cn("relative flex h-9 w-full min-w-12 items-center justify-center rounded-sm border border-border/50 text-xs tabular-nums outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-accent-solid-strong", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60"),
-              style: unavailable ? void 0 : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" },
-              title: label,
-              children: /* @__PURE__ */ jsx("span", { className: "max-w-full truncate px-1", children: unavailable ? unavailableLabel : valueText(value, formatValue) })
-            }
-          ) }, `${rowIndex}:${columnIndex}`);
-        })
-      ] }, `${row}:${rowIndex}`))
-    ] }),
+              `${column}:${index}`
+            ))
+          ] }),
+          rows.map((row, rowIndex) => /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
+            /* @__PURE__ */ jsx("span", { role: "rowheader", className: cn("sticky left-0 z-10 flex items-center bg-background text-xs font-medium", compact ? "pr-1.5 text-[0.6875rem] leading-none text-muted-foreground" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: row }),
+            columns.map((column, columnIndex) => {
+              const index = rowIndex * columnCount + columnIndex;
+              const value = values[index];
+              const unavailable = value === null;
+              const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
+              const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
+              const empty = !unavailable && value === 0;
+              return /* @__PURE__ */ jsx("div", { className: cn("group relative", !compact && "p-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: /* @__PURE__ */ jsx(
+                "button",
+                {
+                  ref: (node) => {
+                    refs.current[index] = node;
+                  },
+                  type: "button",
+                  role: "gridcell",
+                  "aria-label": label,
+                  tabIndex: activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1,
+                  onFocus: () => setActive({ row: rowIndex, column: columnIndex }),
+                  onMouseEnter: () => setHovered({ row: rowIndex, column: columnIndex }),
+                  onMouseLeave: () => setHovered(null),
+                  onClick: (event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setActive({ row: rowIndex, column: columnIndex });
+                    onSelect?.(rowIndex, columnIndex);
+                  },
+                  onKeyDown: (event) => moveFocus(event, rowIndex, columnIndex),
+                  className: cn(
+                    "relative flex w-full items-center justify-center outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-accent-solid-strong",
+                    compact ? cn("aspect-square rounded-[3px] transition-[box-shadow] hover:ring-1 hover:ring-foreground/50", unavailable ? "border border-dashed border-border/60" : empty && "bg-muted") : cn("h-9 min-w-12 rounded-sm border border-border/50 text-xs tabular-nums", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60")
+                  ),
+                  style: unavailable || compact && empty ? void 0 : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" },
+                  title: compact ? void 0 : label,
+                  children: !compact && /* @__PURE__ */ jsx("span", { className: "max-w-full truncate px-1", children: unavailable ? unavailableLabel : valueText(value, formatValue) })
+                }
+              ) }, `${rowIndex}:${columnIndex}`);
+            })
+          ] }, `${row}:${rowIndex}`))
+        ]
+      }
+    ) }),
     (() => {
       const row = rows[readout.row];
       const column = columns[readout.column];
@@ -2219,5 +2251,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-PX3A56HP.js.map
-//# sourceMappingURL=chunk-PX3A56HP.js.map
+//# sourceMappingURL=chunk-KAWDDFMO.js.map
+//# sourceMappingURL=chunk-KAWDDFMO.js.map

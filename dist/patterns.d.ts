@@ -766,6 +766,17 @@ interface SettingRowProps {
     className?: string;
 }
 declare function SettingRow({ title, description, control, className }: SettingRowProps): React$1.JSX.Element;
+interface SettingsGroupProps {
+    /** Small heading above the card. */
+    title?: ReactNode;
+    /** Footnote under the card (what these settings do, a caveat…). */
+    footer?: ReactNode;
+    /** Shown on the right of the heading (a reset link, a count…). */
+    action?: ReactNode;
+    children: ReactNode;
+    className?: string;
+}
+declare function SettingsGroup({ title, footer, action, children, className }: SettingsGroupProps): React$1.JSX.Element;
 
 interface SettingsNavItem {
     key: string;
@@ -1122,6 +1133,34 @@ interface AuthShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
  */
 declare function AuthShell({ brand, homeHref, title, subtitle, error, icon, children, footer, centered, width, className, cardClassName, ...props }: AuthShellProps): React$1.JSX.Element;
 
+interface OAuthProvider {
+    id: string;
+    /** Provider name, used for the button's accessible name and tooltip. */
+    name: string;
+    /** Brand mark, ~20px. */
+    icon: ReactNode;
+    /** Shown but not clickable (e.g. not configured on this deployment). */
+    disabled?: boolean;
+}
+interface OAuthButtonsProps {
+    providers: readonly OAuthProvider[];
+    onSelect: (id: string) => void;
+    /** The provider currently redirecting; every button is disabled meanwhile. */
+    loadingId?: string | null;
+    /** Divider text. Omit (or pass null) to drop the divider row. */
+    dividerLabel?: ReactNode;
+    /** Accessible name / tooltip per provider. @defaultValue name => name */
+    buttonLabel?: (name: string) => string;
+    className?: string;
+}
+declare function OAuthButtons({ providers, onSelect, loadingId, dividerLabel, buttonLabel, className }: OAuthButtonsProps): React$1.JSX.Element | null;
+/** Brand marks for the common providers (Google in colour, others in their brand colour). */
+declare const OAUTH_ICONS: {
+    readonly google: React$1.JSX.Element;
+    readonly github: React$1.JSX.Element;
+    readonly discord: React$1.JSX.Element;
+};
+
 interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
     /** The message — "No results", "Nothing to review". */
     children: ReactNode;
@@ -1232,4 +1271,4 @@ interface ArchiveCalendarProps {
 }
 declare function ArchiveCalendar({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, TableState, type TableStateProps, ViewOptions };
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, TableState, type TableStateProps, ViewOptions };

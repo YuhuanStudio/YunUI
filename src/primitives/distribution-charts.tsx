@@ -25,12 +25,20 @@ export interface BarChartProps {
   unavailableLabel?: string;
   height?: number;
   onSelect?: (datum: ChartDatum) => void;
+  /**
+   * `default` keeps every bar at least 56 px wide (it scrolls when there are
+   * many). `compact` fits a small card: bars share the width, tighter gaps,
+   * smaller labels — for a week of values in a dashboard tile or widget.
+   */
+  density?: "default" | "compact";
   className?: string;
 }
 
 export interface DonutChartProps extends Omit<BarChartProps, "height"> {
   center?: ReactNode;
   size?: number;
+  /** `compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width. */
+  density?: "default" | "compact";
 }
 
 export interface HeatmapProps {
@@ -43,6 +51,12 @@ export interface HeatmapProps {
   unavailableLabel?: string;
   tone?: ChartTone;
   onSelect?: (rowIndex: number, columnIndex: number) => void;
+  /**
+   * `table` (default) prints each value in its cell. `compact` draws small
+   * square cells without text — a calendar-style activity map; the value is
+   * read in the line below the grid on hover or focus.
+   */
+  density?: "table" | "compact";
   className?: string;
 }
 
@@ -76,8 +90,10 @@ export function BarChart({
   unavailableLabel = "Unavailable",
   height = 240,
   onSelect,
+  density = "default",
   className,
 }: BarChartProps) {
+  const compact = density === "compact";
   const values = data.map((datum) =>
     typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null,
   );
@@ -92,7 +108,7 @@ export function BarChart({
       {/* Every bar carries its own value label, so there is no separate y-axis:
           a fixed-width axis gutter collided with long formatted values. */}
       <div className="relative min-w-0 overflow-x-auto" style={{ height }}>
-        <div className="flex h-full min-w-0 items-end gap-3 px-2">
+        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : "gap-3 px-2")}>
         {data.map((datum, index) => {
           const value = values[index];
           const unavailable = value === null;
@@ -101,8 +117,8 @@ export function BarChart({
           const text = unavailable ? unavailableLabel : valueText(value, formatValue);
           const label = `${datum.label}: ${text}`;
           return (
-            <div key={`${datum.id}:${index}`} className="group flex h-full min-w-14 flex-1 flex-col items-center justify-end gap-1.5">
-              <span className="max-w-28 truncate text-center text-xs tabular-nums text-muted-foreground">{text}</span>
+            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0 gap-1" : "min-w-14 gap-1.5")}>
+              <span className={cn("truncate text-center tabular-nums text-muted-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs")}>{text}</span>
               {/* flex-1 (not h-full): the value and axis labels share the column height */}
               <div className="flex min-h-0 w-full flex-1 items-end justify-center border-b border-border/60">
                 <div
@@ -131,7 +147,7 @@ export function BarChart({
                   title={label}
                 />
               </div>
-              <span className="max-w-28 truncate text-center text-xs text-foreground">{datum.label}</span>
+              <span className={cn("truncate text-center text-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs")}>{datum.label}</span>
             </div>
           );
         })}
@@ -151,8 +167,10 @@ export function DonutChart({
   center,
   size = 208,
   onSelect,
+  density = "default",
   className,
 }: DonutChartProps) {
+  const compact = density === "compact";
   const values = data.map((datum) =>
     typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null,
   );
@@ -172,29 +190,29 @@ export function DonutChart({
     : "conic-gradient(var(--border) 0% 100%)";
 
   return (
-    <figure role="group" aria-label={ariaLabel} className={cn("flex min-w-0 flex-wrap items-center justify-center gap-6", className)}>
+    <figure role="group" aria-label={ariaLabel} className={cn("flex min-w-0 flex-wrap items-center justify-center", compact ? "gap-3" : "gap-6", className)}>
       <div className="relative shrink-0 rounded-full" style={{ width: `min(${size}px, 100%)`, aspectRatio: "1 / 1", background: ring }} aria-hidden="true">
-        <div className="absolute inset-[18%] flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background px-2 text-center text-sm font-medium tabular-nums">
+        <div className={cn("absolute inset-[18%] flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background px-2 text-center font-medium tabular-nums", compact ? "text-xs" : "text-sm")}>
           {center ?? (hasValidValues ? valueText(total, formatValue) : emptyLabel)}
         </div>
       </div>
-      <ul className="m-0 grid min-w-44 flex-1 list-none gap-2 p-0">
+      <ul className={cn("m-0 grid flex-1 list-none p-0", compact ? "min-w-0 gap-0.5" : "min-w-44 gap-2")}>
         {data.length === 0 ? <li className="text-sm text-muted-foreground">{emptyLabel}</li> : data.map((datum, index) => {
           const value = values[index];
           const available = value !== null;
           const percent = available && total > 0 ? (value / total) * 100 : null;
           const content = <>
-            <span className="mt-1 size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: available ? datum.color ?? TONE_COLOR[datum.tone ?? "accent"] : "var(--border)" }} aria-hidden="true" />
+            <span className={cn("shrink-0 rounded-sm", compact ? "mt-1 size-2" : "mt-1 size-2.5")} style={{ backgroundColor: available ? datum.color ?? TONE_COLOR[datum.tone ?? "accent"] : "var(--border)" }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{datum.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{available ? valueText(value, formatValue) : unavailableLabel}</span>
-            <span className="w-12 shrink-0 text-right text-muted-foreground tabular-nums">{percent === null ? "—" : `${percent.toFixed(1)}%`}</span>
+            <span className={cn("shrink-0 text-right text-muted-foreground tabular-nums", compact ? "w-8" : "w-12")}>{percent === null ? "—" : `${percent.toFixed(compact ? 0 : 1)}%`}</span>
           </>;
           return <li key={`${datum.id}:${index}`}>
             {onSelect ? (
-              <button type="button" disabled={!available} className="flex w-full items-start gap-2 rounded-md px-2 py-1 text-left text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-accent-solid-strong disabled:cursor-not-allowed disabled:opacity-60" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); onSelect(datum); }}>
+              <button type="button" disabled={!available} className={cn("flex w-full items-start gap-2 rounded-md text-left", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm", "outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-accent-solid-strong disabled:cursor-not-allowed disabled:opacity-60")} onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); onSelect(datum); }}>
                 {content}
               </button>
-            ) : <div className="flex items-start gap-2 px-2 py-1 text-sm">{content}</div>}
+            ) : <div className={cn("flex items-start gap-2", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm")}>{content}</div>}
           </li>;
         })}
       </ul>
@@ -213,6 +231,7 @@ export function Heatmap({
   unavailableLabel = "Unavailable",
   tone = "accent",
   onSelect,
+  density = "table",
   className,
 }: HeatmapProps) {
   const [active, setActive] = useState({ row: 0, column: 0 });
@@ -230,6 +249,9 @@ export function Heatmap({
   const readout = hovered ?? active;
   const activeRow = Math.min(active.row, Math.max(rowCount - 1, 0));
   const activeColumn = Math.min(active.column, Math.max(columnCount - 1, 0));
+  const compact = density === "compact";
+  // compact cells are narrower than a date label: label every few columns
+  const labelEvery = compact ? Math.max(1, Math.ceil(columnCount / 6)) : 1;
 
   useEffect(() => {
     setActive({ row: 0, column: 0 });
@@ -261,44 +283,71 @@ export function Heatmap({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <div role="grid" aria-label={ariaLabel} className="max-w-full overflow-x-auto rounded-md border border-border/60">
-        <div role="row" className="grid w-max min-w-full border-b border-border/60" style={{ gridTemplateColumns: `minmax(7rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }}>
-          <span role="columnheader" className="sticky left-0 z-10 bg-background p-2 text-xs font-medium text-muted-foreground" />
-          {columns.map((column, index) => <span key={`${column}:${index}`} role="columnheader" className="p-2 text-center text-xs font-medium text-muted-foreground">{column}</span>)}
-        </div>
-        {rows.map((row, rowIndex) => <div key={`${row}:${rowIndex}`} role="row" className="grid w-max min-w-full border-b border-border/40 last:border-0" style={{ gridTemplateColumns: `minmax(7rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }}>
-          <span role="rowheader" className="sticky left-0 z-10 flex items-center bg-background px-2 py-1 text-xs font-medium">{row}</span>
-          {columns.map((column, columnIndex) => {
-            const index = rowIndex * columnCount + columnIndex;
-            const value = values[index];
-            const unavailable = value === null;
-            const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
-            const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
-            return <div key={`${rowIndex}:${columnIndex}`} className="group relative p-1">
-              <button
-                ref={(node) => { refs.current[index] = node; }}
-                type="button"
-                role="gridcell"
-                aria-label={label}
-                tabIndex={activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1}
-                onFocus={() => setActive({ row: rowIndex, column: columnIndex })}
-                onMouseEnter={() => setHovered({ row: rowIndex, column: columnIndex })}
-                onMouseLeave={() => setHovered(null)}
-                onClick={(event) => {
-                  event.currentTarget.focus({ preventScroll: true });
-                  setActive({ row: rowIndex, column: columnIndex });
-                  onSelect?.(rowIndex, columnIndex);
-                }}
-                onKeyDown={(event) => moveFocus(event, rowIndex, columnIndex)}
-                className={cn("relative flex h-9 w-full min-w-12 items-center justify-center rounded-sm border border-border/50 text-xs tabular-nums outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-accent-solid-strong", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60")}
-                style={unavailable ? undefined : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" }}
-                title={label}
+      {/* one grid for the whole table (rows are display:contents), so every column
+          lines up — separate per-row grids sized their 1fr tracks independently */}
+      <div className={cn("max-w-full overflow-x-auto", !compact && "rounded-md border border-border/60")}>
+        <div
+          role="grid"
+          aria-label={ariaLabel}
+          className={cn("grid", compact ? "w-full gap-[3px]" : "w-max min-w-full")}
+          style={{ gridTemplateColumns: compact ? `auto repeat(${columnCount}, minmax(0.625rem, 1fr))` : `minmax(4rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }}
+        >
+          <div role="row" className="contents">
+            <span role="columnheader" className={cn("sticky left-0 z-10 bg-background", compact ? "" : "border-b border-border/60 p-2")} />
+            {columns.map((column, index) => (
+              <span
+                key={`${column}:${index}`}
+                role="columnheader"
+                aria-label={column}
+                className={cn(
+                  "text-xs font-medium text-muted-foreground",
+                  compact ? "overflow-visible pb-1 text-[0.6875rem] leading-none whitespace-nowrap tabular-nums" : "border-b border-border/60 p-2 text-center",
+                )}
               >
-                <span className="max-w-full truncate px-1">{unavailable ? unavailableLabel : valueText(value, formatValue)}</span>
-              </button>
-            </div>;
-          })}
-        </div>)}
+                {compact && index % labelEvery !== 0 ? "" : column}
+              </span>
+            ))}
+          </div>
+          {rows.map((row, rowIndex) => <div key={`${row}:${rowIndex}`} role="row" className="contents">
+            <span role="rowheader" className={cn("sticky left-0 z-10 flex items-center bg-background text-xs font-medium", compact ? "pr-1.5 text-[0.6875rem] leading-none text-muted-foreground" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40")}>{row}</span>
+            {columns.map((column, columnIndex) => {
+              const index = rowIndex * columnCount + columnIndex;
+              const value = values[index];
+              const unavailable = value === null;
+              const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
+              const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
+              const empty = !unavailable && value === 0;
+              return <div key={`${rowIndex}:${columnIndex}`} className={cn("group relative", !compact && "p-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40")}>
+                <button
+                  ref={(node) => { refs.current[index] = node; }}
+                  type="button"
+                  role="gridcell"
+                  aria-label={label}
+                  tabIndex={activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1}
+                  onFocus={() => setActive({ row: rowIndex, column: columnIndex })}
+                  onMouseEnter={() => setHovered({ row: rowIndex, column: columnIndex })}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setActive({ row: rowIndex, column: columnIndex });
+                    onSelect?.(rowIndex, columnIndex);
+                  }}
+                  onKeyDown={(event) => moveFocus(event, rowIndex, columnIndex)}
+                  className={cn(
+                    "relative flex w-full items-center justify-center outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-accent-solid-strong",
+                    compact
+                      ? cn("aspect-square rounded-[3px] transition-[box-shadow] hover:ring-1 hover:ring-foreground/50", unavailable ? "border border-dashed border-border/60" : empty && "bg-muted")
+                      : cn("h-9 min-w-12 rounded-sm border border-border/50 text-xs tabular-nums", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60"),
+                  )}
+                  style={unavailable || (compact && empty) ? undefined : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" }}
+                  title={compact ? undefined : label}
+                >
+                  {!compact && <span className="max-w-full truncate px-1">{unavailable ? unavailableLabel : valueText(value, formatValue)}</span>}
+                </button>
+              </div>;
+            })}
+          </div>)}
+        </div>
       </div>
       {(() => {
         const row = rows[readout.row];

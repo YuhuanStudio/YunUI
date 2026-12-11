@@ -91,6 +91,17 @@ describe("Heatmap", () => {
     unavailableLabel: "No sample",
   } as const;
 
+  it("compact density draws text-free cells in one aligned grid and still names every cell", () => {
+    render(<Heatmap {...props} density="compact" />);
+    const grid = screen.getByRole("grid", { name: "Latency grid" });
+    // one grid template for header and rows alike
+    expect(grid.style.gridTemplateColumns).toContain("repeat(3");
+    const cell = within(grid).getByRole("gridcell", { name: "R1, C2: 5ms" });
+    expect(cell.textContent).toBe("");
+    fireEvent.mouseEnter(cell);
+    expect(screen.getByText("R1 · C2: 5ms")).toBeTruthy();
+  });
+
   it("distinguishes zero from missing cells and exposes an accessible grid", () => {
     render(<Heatmap {...props} />);
     const grid = screen.getByRole("grid", { name: "Latency grid" });
@@ -132,5 +143,27 @@ describe("Heatmap", () => {
   it("renders an empty state when either axis is empty", () => {
     render(<Heatmap rows={[]} columns={props.columns} data={[]} ariaLabel="Empty grid" emptyLabel="No matrix" />);
     expect(screen.getByRole("img", { name: "Empty grid" }).textContent).toBe("No matrix");
+  });
+});
+
+describe("BarChart compact density", () => {
+  it("fits a small card: no minimum bar width, so seven days never scroll", () => {
+    const data = ["M", "T", "W", "T", "F", "S", "S"].map((label, i) => ({ id: String(i), label, value: i * 10 }));
+    const { container } = render(<BarChart data={data} ariaLabel="Week" height={80} density="compact" />);
+    expect(container.querySelector(".min-w-14")).toBeNull();
+    expect(screen.getAllByRole("img")).toHaveLength(7);
+  });
+});
+
+
+describe("DonutChart compact density", () => {
+  it("drops the legend's minimum width and shows whole percents", () => {
+    const d = [
+      { id: "a", label: "Calculus", value: 75 },
+      { id: "b", label: "English", value: 25 },
+    ];
+    const { container } = render(<DonutChart data={d} ariaLabel="Subjects" density="compact" />);
+    expect(container.querySelector(".min-w-44")).toBeNull();
+    expect(screen.getByText("75%")).toBeTruthy();
   });
 });

@@ -696,7 +696,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): JSX.Element",
+      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, density, className, }: BarChartProps): JSX.Element",
       "props": "BarChartProps",
       "propsFields": [
         {
@@ -718,6 +718,13 @@
           "required": true,
           "type": "readonly ChartDatum[]",
           "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable.",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"default\" | \"compact\" | undefined",
+          "description": "`default` keeps every bar at least 56 px wide (it scrolls when there are\nmany). `compact` fits a small card: bars share the width, tighter gaps,\nsmaller labels — for a week of values in a dashboard tile or widget.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -792,6 +799,13 @@
           "required": true,
           "type": "readonly ChartDatum[]",
           "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable.",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"default\" | \"compact\" | undefined",
+          "description": "`default` keeps every bar at least 56 px wide (it scrolls when there are\nmany). `compact` fits a small card: bars share the width, tighter gaps,\nsmaller labels — for a week of values in a dashboard tile or widget.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -1193,6 +1207,324 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "Calendar",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/calendar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Calendar } from \"@yuhuanowo/yunui\";",
+      "description": "A month (or week) of days you can move through and pick from, with up to three\ncoloured marks per day. Keyboard: arrows move a day / week, PageUp / PageDown a\nmonth (a week in week view), Home / End the start / end of the week, Enter or\nSpace picks. One Tab stop (roving tabindex).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: CalendarProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "CalendarProps & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "formatMonth",
+          "required": false,
+          "type": "((year: number, month: number) => string) | undefined",
+          "description": "Month heading.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "`${year}-${month}`"
+        },
+        {
+          "name": "hideHeader",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Hide the heading row (month name and arrows), e.g. when the host draws its own.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CalendarLabels | undefined",
+          "description": "Every string the control announces.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "Readonly<Record<string, readonly string[]>> | undefined",
+          "description": "Days with something on them: up to three dot colours each (CSS colours).",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "month",
+          "required": true,
+          "type": "string",
+          "description": "Any day inside the month (or week) to show.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "onMonthChange",
+          "required": true,
+          "type": "(month: CalendarDay) => void",
+          "description": "Called with a day inside the month / week the user moved to.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": false,
+          "type": "((day: CalendarDay) => void) | undefined",
+          "description": "Called when a day is picked (click, Enter / Space).",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The selected day.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` (default) has 32 px days; `sm` 28 px with smaller type, for cards and widgets.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "today",
+          "required": false,
+          "type": "string | undefined",
+          "description": "\"Today\" for highlighting and the today button.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "the local date"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "\"month\" | \"week\" | undefined",
+          "description": "`month` (default) draws the whole month; `week` one row around `month`.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "0 | 1 | undefined",
+          "description": "First column.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "1 (Monday)"
+        },
+        {
+          "name": "weekdays",
+          "required": false,
+          "type": "readonly string[] | undefined",
+          "description": "Weekday headings, Sunday first.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "CalendarDay",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/calendar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { CalendarDay } from \"@yuhuanowo/yunui\";",
+      "description": "A day as `YYYY-MM-DD` (local calendar date, no time zone).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "CalendarLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/calendar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { CalendarLabels } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "day",
+          "required": false,
+          "type": "((day: CalendarDay, markCount: number) => string) | undefined",
+          "description": "Names a day button, e.g. `(day, marks) => \"December 9, 2 events\"`.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "the ISO date"
+        },
+        {
+          "name": "grid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name for the grid.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "\"Calendar\""
+        },
+        {
+          "name": "next",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Next month / week button.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "\"Next month\" (week view: \"Next week\")"
+        },
+        {
+          "name": "previous",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Previous month / week button.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "\"Previous month\" (week view: \"Previous week\")"
+        },
+        {
+          "name": "today",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Jump back to today.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "\"Today\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "CalendarProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/calendar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { CalendarProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "formatMonth",
+          "required": false,
+          "type": "((year: number, month: number) => string) | undefined",
+          "description": "Month heading.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "`${year}-${month}`"
+        },
+        {
+          "name": "hideHeader",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Hide the heading row (month name and arrows), e.g. when the host draws its own.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CalendarLabels | undefined",
+          "description": "Every string the control announces.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "Readonly<Record<string, readonly string[]>> | undefined",
+          "description": "Days with something on them: up to three dot colours each (CSS colours).",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "month",
+          "required": true,
+          "type": "string",
+          "description": "Any day inside the month (or week) to show.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "onMonthChange",
+          "required": true,
+          "type": "(month: CalendarDay) => void",
+          "description": "Called with a day inside the month / week the user moved to.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": false,
+          "type": "((day: CalendarDay) => void) | undefined",
+          "description": "Called when a day is picked (click, Enter / Space).",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "selected",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The selected day.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` (default) has 32 px days; `sm` 28 px with smaller type, for cards and widgets.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "today",
+          "required": false,
+          "type": "string | undefined",
+          "description": "\"Today\" for highlighting and the today button.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "the local date"
+        },
+        {
+          "name": "view",
+          "required": false,
+          "type": "\"month\" | \"week\" | undefined",
+          "description": "`month` (default) draws the whole month; `week` one row around `month`.",
+          "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "0 | 1 | undefined",
+          "description": "First column.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "1 (Monday)"
+        },
+        {
+          "name": "weekdays",
+          "required": false,
+          "type": "readonly string[] | undefined",
+          "description": "Weekday headings, Sunday first.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+        }
+      ]
     },
     {
       "entry": ".",
@@ -2763,7 +3095,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, className, }: DonutChartProps): JSX.Element",
+      "signature": "({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, density, className, }: DonutChartProps): JSX.Element",
       "props": "DonutChartProps",
       "propsFields": [
         {
@@ -2792,6 +3124,13 @@
           "required": true,
           "type": "readonly ChartDatum[]",
           "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable.",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"default\" | \"compact\" | undefined",
+          "description": "`compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -2873,6 +3212,13 @@
           "required": true,
           "type": "readonly ChartDatum[]",
           "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable.",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"default\" | \"compact\" | undefined",
+          "description": "`compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -3247,7 +3593,7 @@
           "route": "/docs/components/empty-state"
         }
       },
-      "signature": "({ icon, title, description, action }: EmptyStateProps): React.JSX.Element",
+      "signature": "({ icon, title, description, action, size, className }: EmptyStateProps): React.JSX.Element",
       "props": "EmptyStateProps",
       "propsFields": [
         {
@@ -3255,6 +3601,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Action slot (e.g. a primary button) below the text.",
+          "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
           "source": "src/primitives/index.tsx"
         },
         {
@@ -3270,6 +3623,14 @@
           "type": "React.ReactNode",
           "description": "Icon/illustration shown above the title.",
           "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"default\" | \"compact\" | undefined",
+          "description": "`default` is a page- or panel-sized placeholder. `compact` fits a small\ncard (a dashboard tile, a widget): the icon sits in a muted tile, left\naligned, with tight spacing.",
+          "source": "src/primitives/index.tsx",
+          "default": "\"default\""
         },
         {
           "name": "title",
@@ -3989,7 +4350,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, className, }: HeatmapProps): JSX.Element",
+      "signature": "({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, className, }: HeatmapProps): JSX.Element",
       "props": "HeatmapProps",
       "propsFields": [
         {
@@ -4018,6 +4379,13 @@
           "required": true,
           "type": "readonly (readonly (number | null)[])[]",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"table\" | \"compact\" | undefined",
+          "description": "`table` (default) prints each value in its cell. `compact` draws small\nsquare cells without text — a calendar-style activity map; the value is\nread in the line below the grid on hover or focus.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -4106,6 +4474,13 @@
           "required": true,
           "type": "readonly (readonly (number | null)[])[]",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "density",
+          "required": false,
+          "type": "\"table\" | \"compact\" | undefined",
+          "description": "`table` (default) prints each value in its cell. `compact` draws small\nsquare cells without text — a calendar-style activity map; the value is\nread in the line below the grid on hover or focus.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -6343,14 +6718,21 @@
           "route": "/docs/components/slider"
         }
       },
-      "signature": "(props: Omit<SliderPrimitive.SliderProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & { label?: string; } & React.RefAttributes<HTMLSpanElement>): React.ReactNode",
-      "props": "Omit<SliderPrimitive.SliderProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & { label?: string; } & React.RefAttributes<HTMLSpanElement>",
+      "signature": "(props: Omit<SliderPrimitive.SliderProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & { label?: string; size?: \"default\" | \"sm\"; } & React.RefAttributes<HTMLSpanElement>): React.ReactNode",
+      "props": "Omit<SliderPrimitive.SliderProps & React.RefAttributes<HTMLSpanElement>, \"ref\"> & { label?: string; size?: \"default\" | \"sm\"; } & React.RefAttributes<HTMLSpanElement>",
       "propsFields": [
         {
           "name": "label",
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name for the thumb. Radix gives it `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets.",
+          "source": "src/primitives/index.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"default\" | undefined",
+          "description": "`sm` is a thin track with a 12px thumb, for tight surfaces (a media\nscrubber in a card, a widget). The thumb keeps a 28px touch target.",
           "source": "src/primitives/index.tsx"
         }
       ],
@@ -8503,6 +8885,22 @@
         }
       },
       "signature": "(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void"
+    },
+    {
+      "entry": ".",
+      "name": "calendarDay",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/primitives/calendar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { calendarDay } from \"@yuhuanowo/yunui\";",
+      "description": "Helpers hosts often need with the calendar (local dates as `YYYY-MM-DD`).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
     },
     {
       "entry": ".",
@@ -22173,6 +22571,192 @@
     },
     {
       "entry": "./patterns",
+      "name": "OAUTH_ICONS",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/patterns/oauth-buttons.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { OAUTH_ICONS } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "Brand marks for the common providers (Google in colour, others in their brand colour).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      }
+    },
+    {
+      "entry": "./patterns",
+      "name": "OAuthButtons",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/oauth-buttons.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { OAuthButtons } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ providers, onSelect, loadingId, dividerLabel, buttonLabel, className }: OAuthButtonsProps): JSX.Element | null",
+      "props": "OAuthButtonsProps",
+      "propsFields": [
+        {
+          "name": "buttonLabel",
+          "required": false,
+          "type": "((name: string) => string) | undefined",
+          "description": "Accessible name / tooltip per provider.",
+          "source": "src/patterns/oauth-buttons.tsx",
+          "default": "name => name"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "dividerLabel",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Divider text. Omit (or pass null) to drop the divider row.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "loadingId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The provider currently redirecting; every button is disabled meanwhile.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": true,
+          "type": "(id: string) => void",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "providers",
+          "required": true,
+          "type": "readonly OAuthProvider[]",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "OAuthButtonsProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/oauth-buttons.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { OAuthButtonsProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "buttonLabel",
+          "required": false,
+          "type": "((name: string) => string) | undefined",
+          "description": "Accessible name / tooltip per provider.",
+          "source": "src/patterns/oauth-buttons.tsx",
+          "default": "name => name"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "dividerLabel",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Divider text. Omit (or pass null) to drop the divider row.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "loadingId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The provider currently redirecting; every button is disabled meanwhile.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "onSelect",
+          "required": true,
+          "type": "(id: string) => void",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "providers",
+          "required": true,
+          "type": "readonly OAuthProvider[]",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "OAuthProvider",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/oauth-buttons.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { OAuthProvider } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Shown but not clickable (e.g. not configured on this deployment).",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "icon",
+          "required": true,
+          "type": "ReactNode",
+          "description": "Brand mark, ~20px.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/oauth-buttons.tsx"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "string",
+          "description": "Provider name, used for the button's accessible name and tooltip.",
+          "source": "src/patterns/oauth-buttons.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "PageEmptyState",
       "kind": "component",
       "typeOnly": false,
@@ -23430,6 +24014,114 @@
           "required": true,
           "type": "ReactNode",
           "description": "",
+          "source": "src/patterns/setting-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SettingsGroup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/setting-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { SettingsGroup } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "signature": "({ title, footer, action, children, className }: SettingsGroupProps): JSX.Element",
+      "props": "SettingsGroupProps",
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Shown on the right of the heading (a reset link, a count…).",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Footnote under the card (what these settings do, a caveat…).",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Small heading above the card.",
+          "source": "src/patterns/setting-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "SettingsGroupProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/setting-row.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { SettingsGroupProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Shown on the right of the heading (a reset link, a count…).",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Footnote under the card (what these settings do, a caveat…).",
+          "source": "src/patterns/setting-row.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Small heading above the card.",
           "source": "src/patterns/setting-row.tsx"
         }
       ]

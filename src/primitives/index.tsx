@@ -974,8 +974,11 @@ export const DialogContent = React.forwardRef<
                 "data-[state=open]:animate-in data-[state=closed]:animate-out",
                 "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
                 "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-                "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-                "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                // Tailwind 4 centres with the `translate` property, which composes with the
+                // animation's transform — so the enter/exit only needs a small lift. The old
+                // v3 "slide from left-1/2 / top-48%" offsets doubled up and flew in from the corner.
+                "data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:slide-out-to-bottom-1",
+                "data-[state=open]:duration-200 data-[state=closed]:duration-150",
                 className
             )}
             {...props}
@@ -1194,25 +1197,37 @@ export const Slider = React.forwardRef<
          * without any idea what it sets.
          */
         label?: string;
+        /**
+         * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
+         * scrubber in a card, a widget). The thumb keeps a 28px touch target.
+         */
+        size?: "default" | "sm";
     }
->(({ className, label, ...props }, ref) => (
-    <SliderPrimitive.Root
-        ref={ref}
-        // px-2.5 (half the 20px thumb) keeps the thumb inside the Root box at both
-        // extremes instead of clipping past the track ends — very visible in narrow
-        // containers like the chat settings drawer.
-        className={cn("relative flex w-full touch-none select-none items-center px-2.5", className)}
-        {...props}
-    >
-        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-border">
-            <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb
-            aria-label={label}
-            className="block h-5 w-5 rounded-full border-2 border-foreground bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border"
-        />
-    </SliderPrimitive.Root>
-));
+>(({ className, label, size = "default", ...props }, ref) => {
+    const sm = size === "sm";
+    return (
+        <SliderPrimitive.Root
+            ref={ref}
+            data-size={size}
+            // the horizontal padding is half the thumb: it stays inside the Root box at
+            // both extremes instead of clipping past the track ends — very visible in
+            // narrow containers like the chat settings drawer.
+            className={cn("relative flex w-full touch-none select-none items-center", sm ? "px-1.5 py-1" : "px-2.5", className)}
+            {...props}
+        >
+            <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full bg-border", sm ? "h-1" : "h-2")}>
+                <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
+            </SliderPrimitive.Track>
+            <SliderPrimitive.Thumb
+                aria-label={label}
+                className={cn(
+                    "block rounded-full bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border",
+                    sm ? "relative size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground",
+                )}
+            />
+        </SliderPrimitive.Root>
+    );
+});
 Slider.displayName = SliderPrimitive.Root.displayName;
 
 // =====================================================
@@ -1515,12 +1530,31 @@ interface EmptyStateProps {
     description?: string;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React.ReactNode;
+    /**
+     * `default` is a page- or panel-sized placeholder. `compact` fits a small
+     * card (a dashboard tile, a widget): the icon sits in a muted tile, left
+     * aligned, with tight spacing.
+     * @defaultValue "default"
+     */
+    size?: "default" | "compact";
+    className?: string;
 }
 
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, size = "default", className }: EmptyStateProps) {
+    if (size === "compact")
+        return (
+            <div className={cn("flex flex-col items-start gap-2", className)}>
+                {icon && <div className="flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground [&_svg]:size-[18px]">{icon}</div>}
+                <div>
+                    <h3 className="text-sm font-medium leading-snug">{title}</h3>
+                    {description && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>}
+                </div>
+                {action}
+            </div>
+        );
     return (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
+        <div className={cn("flex flex-col items-center justify-center py-12 text-center", className)}>
             {icon && <div className="text-4xl mb-4">{icon}</div>}
             <h3 className="text-lg font-medium mb-1">{title}</h3>
             {description && <p className="text-sm text-muted-foreground mb-4 max-w-sm">{description}</p>}
@@ -1844,3 +1878,4 @@ export {
     BreadcrumbSeparator, BreadcrumbPage, BreadcrumbEllipsis,
 } from "./breadcrumb";
 export { Pagination, type PaginationProps } from "./pagination";
+export { Calendar, calendarDay, type CalendarProps, type CalendarLabels, type CalendarDay } from "./calendar";

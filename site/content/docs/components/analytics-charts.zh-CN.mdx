@@ -104,6 +104,8 @@ import { BarChart, DonutChart, Heatmap, TimeSeriesChart } from "yunui";
 
 网格支持方向键移动以及 Home／End 移至行首／行尾。提供 `onSelect` 时，激活单元格会返回行、列索引；host 可根据原始标签和数据解析索引。缺少的矩阵单元格表示不可用，不是零。图表不会把时间戳分桶或聚合。
 
+设 `density="compact"` 可得到日历式活动图：无文字的小方格、列标签隔几列显示一次，悬停或聚焦时在网格下方读出数值。
+
 <PropsTable name="Heatmap" />
 
 ## Host 数据契约
