@@ -1,5 +1,5 @@
 "use client";
-import './chunk-KAWDDFMO.js';
+import './chunk-F4BIDQBM.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-ZH4VKWFZ.js';
 export { Footer, Navbar } from './chunk-ZH4VKWFZ.js';
 import './chunk-IJLIGWQC.js';

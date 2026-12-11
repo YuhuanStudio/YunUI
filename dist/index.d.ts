@@ -1697,6 +1697,12 @@ interface HeatmapProps {
      * read in the line below the grid on hover or focus.
      */
     density?: "table" | "compact";
+    /**
+     * Compact only: `alternate` prints every other row label (2nd, 4th…, like a
+     * contribution graph's Mon / Wed / Fri) when the rows are too short for all of
+     * them. Every cell and the readout keep their full row name.
+     */
+    rowLabels?: "all" | "alternate";
     className?: string;
 }
 /** A vertical, horizontally scrollable comparison of nonnegative values. */
@@ -1704,7 +1710,7 @@ declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailabl
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
 declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, size, onSelect, density, className, }: DonutChartProps): React$1.JSX.Element;
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
-declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, className, }: HeatmapProps): React$1.JSX.Element;
+declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, rowLabels, className, }: HeatmapProps): React$1.JSX.Element;
 
 declare function Toaster({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React$1.JSX.Element;
 declare const toast: {

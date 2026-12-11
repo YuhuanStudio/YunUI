@@ -4350,7 +4350,7 @@
           "route": "/docs/components/analytics-charts"
         }
       },
-      "signature": "({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, className, }: HeatmapProps): JSX.Element",
+      "signature": "({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, rowLabels, className, }: HeatmapProps): JSX.Element",
       "props": "HeatmapProps",
       "propsFields": [
         {
@@ -4407,6 +4407,13 @@
           "required": false,
           "type": "((rowIndex: number, columnIndex: number) => void) | undefined",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "rowLabels",
+          "required": false,
+          "type": "\"all\" | \"alternate\" | undefined",
+          "description": "Compact only: `alternate` prints every other row label (2nd, 4th…, like a\ncontribution graph's Mon / Wed / Fri) when the rows are too short for all of\nthem. Every cell and the readout keep their full row name.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
@@ -4502,6 +4509,13 @@
           "required": false,
           "type": "((rowIndex: number, columnIndex: number) => void) | undefined",
           "description": "",
+          "source": "src/primitives/distribution-charts.tsx"
+        },
+        {
+          "name": "rowLabels",
+          "required": false,
+          "type": "\"all\" | \"alternate\" | undefined",
+          "description": "Compact only: `alternate` prints every other row label (2nd, 4th…, like a\ncontribution graph's Mon / Wed / Fri) when the rows are too short for all of\nthem. Every cell and the readout keep their full row name.",
           "source": "src/primitives/distribution-charts.tsx"
         },
         {
