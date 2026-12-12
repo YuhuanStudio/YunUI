@@ -33,6 +33,10 @@ Pair it with the assistant name/model chip in a `ChatMessage` `badges` slot, and
 [`ThinkingBlock`](/docs/ai/thinking-block) (`isStreaming` renders the "thinking…" state) for
 the reasoning indicator.
 
+## Latency format
+
+`formatLatency` replaces the latency chip's text, e.g. `formatLatency={(ms) => (ms / 1000).toFixed(1) + " s"}`.
+
 ## Props
 
 <PropsTable name="GenerationStats" />

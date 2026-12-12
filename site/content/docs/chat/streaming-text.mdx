@@ -22,6 +22,16 @@ import { StreamingText } from "@yuhuanowo/yunui/chat";
 <StreamingText content={[{ text: "Read the guide. " }, { text: "", sourceId: "guide" }]} sources={[{ id: "guide", name: "Guide", href: "/guide" }]} state="complete" />
 ```
 
+## Rendered answers
+
+Pass `renderContent` to draw the visible text yourself, e.g. with `MarkdownRenderer`. The caret, state messages, actions, sources and follow-ups stay the same; citation chips are not drawn in this mode, so encode citations in the rendered content.
+
+```tsx
+import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
+
+<StreamingText content={[{ text: answer }]} state={state} renderContent={(text) => <MarkdownRenderer content={text} />} onAction={onAction} />
+```
+
 ## Props
 
 <PropsTable name="StreamingText" />

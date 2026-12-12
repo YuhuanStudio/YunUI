@@ -174,6 +174,8 @@ interface GenerationStatsProps {
         speed?: string;
         latency?: string;
     };
+    /** Format the latency chip yourself (e.g. `8.8 s`). Replaces `${latencyMs} ${labels.latency}`. */
+    formatLatency?: (latencyMs: number) => string;
     className?: string;
 }
 /**
@@ -182,7 +184,7 @@ interface GenerationStatsProps {
  * of every other chip in the system. Presentational and data-driven; pass unit
  * labels for i18n (defaults are English). Renders nothing when there's no data.
  */
-declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, labels, formatLatency, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -247,6 +249,13 @@ interface StreamingTextProps {
     labels?: StreamingTextLabels;
     onAction?: (action: StreamingAction) => void;
     onFollowUp?: (text: string, index: number) => void;
+    /**
+     * Render the visible answer text yourself (e.g. with `MarkdownRenderer` from
+     * `@yuhuanowo/yunui/content`). Receives the visible tokens' text joined in
+     * order; citation chips are not drawn in this mode, so encode citations in
+     * the rendered content instead. Defaults to plain pre-wrapped text.
+     */
+    renderContent?: (text: string) => React.ReactNode;
     className?: string;
 }
 /**
@@ -256,7 +265,7 @@ interface StreamingTextProps {
  * citation, action, source-list and follow-up layout; the host owns content,
  * state, source identities and every action callback. It has no timers.
  */
-declare function StreamingText({ content, sources, followUps, state, visibleCount, sourcesOpen, defaultSourcesOpen, onSourcesOpenChange, labels, onAction, onFollowUp, className, }: StreamingTextProps): React.JSX.Element;
+declare function StreamingText({ content, sources, followUps, state, visibleCount, sourcesOpen, defaultSourcesOpen, onSourcesOpenChange, labels, onAction, onFollowUp, renderContent, className, }: StreamingTextProps): React.JSX.Element;
 
 /** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
 interface ContextChunk {
