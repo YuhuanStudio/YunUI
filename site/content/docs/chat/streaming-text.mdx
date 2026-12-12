@@ -32,6 +32,10 @@ import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
 <StreamingText content={[{ text: answer }]} state={state} renderContent={(text) => <MarkdownRenderer content={text} />} onAction={onAction} />
 ```
 
+## Quiet actions
+
+`revealActions="hover"` keeps the action row hidden until the pointer is over the message or focus is inside it (touch screens always show it). `extraActions` adds host controls at the end of the row.
+
 ## Props
 
 <PropsTable name="StreamingText" />

@@ -32,6 +32,10 @@ import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
 <StreamingText content={[{ text: answer }]} state={state} renderContent={(text) => <MarkdownRenderer content={text} />} onAction={onAction} />
 ```
 
+## 安靜的動作列
+
+`revealActions="hover"` 讓動作列在滑鼠移到訊息上或焦點在裡面時才出現（觸控螢幕一律顯示）。`extraActions` 在動作列最後加上 host 的控制項。
+
 ## 屬性
 
 <PropsTable name="StreamingText" />

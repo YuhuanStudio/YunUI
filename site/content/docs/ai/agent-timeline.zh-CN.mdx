@@ -90,6 +90,10 @@ const blocks: AgentTimelineEntry[] = [
 
 工具 `details` 可承载 context/add/delete 行，`files` 可包含统一 diff 行。长输出保留在各自滚动区域中。授权行的 `busy` 表示 host 正在准备回应，并不会自动解决请求；可通过 `labels.waitingForHost` 本地化该状态。`onApprove` / `onReject` 仍表示 host 实际作出的工具决策；没有相应回调时，决策按钮会禁用。用户问答请改用[审批问答](/docs/ai/approval-question)。
 
+## 行上的操作与进行中
+
+工具行的 `action` 在该行旁边、展开按钮之外放一个 host 控件（例如为 agent 做过的事放「撤销」）。`active` 让摘要行在运行中闪光；标为 `active` 的推理行在还没有文字时也会显示。
+
 ## 属性
 
 <PropsTable name="AgentTimeline" />
