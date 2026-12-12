@@ -1,0 +1,39 @@
+import { AgentLoading } from "yunui/ai";
+
+A wait indicator for the stretch before an agent's first token or during a long tool call: a small pixel grid, a shimmering label and an elapsed clock. It shares [Agent Run Status](/docs/ai/agent-run-status)'s row geometry, so the two can replace each other in place once work starts. Adapted from Beautiful UI's `LoadingState` (MIT); the video variant is left out.
+
+The host supplies the label and, ideally, `startedAt`, so the clock keeps counting across remounts. Reduced motion holds the grid still while the clock keeps ticking.
+
+## Import
+
+```tsx
+import { AgentLoading } from "@yuhuanowo/yunui/ai";
+```
+
+## Basic
+
+<ComponentPreview title="Basic">
+  <AgentLoading label="Waiting for the model" />
+</ComponentPreview>
+
+## Variants
+
+<ComponentPreview title="Variants">
+  <div className="flex flex-col gap-1">
+    <AgentLoading label="Drive" variant="drive" />
+    <AgentLoading label="Dots" variant="dots" />
+    <AgentLoading label="Orbit" variant="orbit" />
+  </div>
+</ComponentPreview>
+
+## Localized clock
+
+<ComponentPreview title="Localized clock">
+  <AgentLoading label="正在想" formatElapsed={(s) => `${s.toFixed(1)} 秒`} />
+</ComponentPreview>
+
+## Props
+
+`AgentLoading` also forwards any `<div>` HTML attributes.
+
+<PropsTable name="AgentLoading" />

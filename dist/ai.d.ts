@@ -282,6 +282,31 @@ interface AgentRunStatusProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
  */
 declare function AgentRunStatus({ label, phase, active, className, ...props }: AgentRunStatusProps): React.JSX.Element;
 
+/**
+ * AgentLoading — a pixel-grid loader with a shimmering label and an elapsed
+ * clock, for the wait before an agent's first token or a long tool call.
+ * Adapted from Beautiful UI's `components/primitives/LoadingState.tsx` at
+ * commit 44a274e598395ab61e7c96c26fda2758780253b7 (MIT): the Drive / Dots /
+ * Orbit grids and the label + mono timer layout. The Surfer video variant is
+ * left out. It sits in the same row geometry as `AgentRunStatus` (13px label,
+ * 14px indicator box, primary-tinted activity, muted meta) so the two can
+ * replace each other in place. Elapsed time counts from the host's
+ * `startedAt`, so remounting does not reset it.
+ */
+type AgentLoadingVariant = "drive" | "dots" | "orbit";
+interface AgentLoadingProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    /** The single visible and accessible status text. */
+    label: string;
+    variant?: AgentLoadingVariant;
+    /** Epoch ms the work started. Without it the clock counts from mount. */
+    startedAt?: number;
+    /** Show the elapsed clock. @defaultValue true */
+    showElapsed?: boolean;
+    /** Format the elapsed seconds. Defaults to `4.2s` / `1m 3.0s`. */
+    formatElapsed?: (seconds: number) => string;
+}
+declare function AgentLoading({ label, variant, startedAt, showElapsed, formatElapsed, className, ...props }: AgentLoadingProps): React.JSX.Element;
+
 /** Host-provided row in a proposed data change. */
 type DiffTableState = "idle" | "busy" | "applied" | "error" | "cancelled" | "disabled";
 type DiffTableChange = "remove" | "add" | "unchanged";
@@ -756,4 +781,4 @@ interface AccountMenuProps {
  */
 declare function AccountMenu({ user, items, signInHref, onSignOut, labels, className, }: AccountMenuProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilityIcon, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, IDBadge, type LanguageOption, LanguageSwitcher, ModelAvatar, ModelCard, type ModelCardProps, ModelIcon, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderIconImg, ProviderNames, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, buttonVariants, getDeveloperIconPath, getIconPath, getModelDeveloperId, getProviderIconOptions, getProviderName, isKnownCapability, normalizeProviderId };

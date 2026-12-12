@@ -22,6 +22,16 @@ import { StreamingText } from "@yuhuanowo/yunui/chat";
 <StreamingText content={[{ text: "Read the guide. " }, { text: "", sourceId: "guide" }]} sources={[{ id: "guide", name: "Guide", href: "/guide" }]} state="complete" />
 ```
 
+## 渲染后的回答
+
+传 `renderContent` 自己绘制可见文字，例如交给 `MarkdownRenderer`。光标、状态消息、操作、来源与追问都不变；此模式不绘制引用 chip，引用请放进渲染后的内容里。
+
+```tsx
+import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
+
+<StreamingText content={[{ text: answer }]} state={state} renderContent={(text) => <MarkdownRenderer content={text} />} onAction={onAction} />
+```
+
 ## 属性
 
 <PropsTable name="StreamingText" />

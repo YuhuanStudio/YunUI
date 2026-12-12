@@ -32,6 +32,10 @@ import { GenerationStats } from "@yuhuanowo/yunui/chat";
 搭配 `ChatMessage` 的 `badges` 插槽放在助手名称/模型 chip 旁,并与
 [`ThinkingBlock`](/docs/ai/thinking-block)(`isStreaming` 呈现“思考中…”状态)一起用于推理指示。
 
+## 延迟格式
+
+`formatLatency` 替换延迟 chip 的文字，例如 `formatLatency={(ms) => (ms / 1000).toFixed(1) + " 秒"}`。
+
 ## 属性
 
 <PropsTable name="GenerationStats" />

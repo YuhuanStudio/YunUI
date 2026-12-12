@@ -593,6 +593,7 @@ function GenerationStats({
   tokensPerSecond,
   latencyMs,
   labels,
+  formatLatency,
   className
 }) {
   const speed = tokensPerSecond ?? (tokens && latencyMs && latencyMs > 0 ? tokens / latencyMs * 1e3 : void 0);
@@ -608,11 +609,7 @@ function GenerationStats({
       " ",
       labels?.speed ?? "tok/s"
     ] }),
-    latencyMs != null && /* @__PURE__ */ jsxs(Badge, { children: [
-      latencyMs,
-      " ",
-      labels?.latency ?? "ms"
-    ] })
+    latencyMs != null && /* @__PURE__ */ jsx(Badge, { children: formatLatency ? formatLatency(latencyMs) : `${latencyMs} ${labels?.latency ?? "ms"}` })
   ] });
 }
 function ChatAttachment({
@@ -787,6 +784,7 @@ function StreamingText({
   labels,
   onAction,
   onFollowUp,
+  renderContent,
   className
 }) {
   const baseId = useId();
@@ -813,7 +811,11 @@ function StreamingText({
   const stateMessage = state === "error" ? label.error : state === "cancelled" ? label.cancelled : void 0;
   const isEmpty = state === "empty" && visibleContent.length === 0;
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "streaming-text", "data-state": state, className: cn("w-full", className), children: [
-    isEmpty ? /* @__PURE__ */ jsx("p", { role: "status", className: "text-[13px] leading-relaxed text-muted-foreground", children: label.empty }) : /* @__PURE__ */ jsxs("p", { className: "whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground", children: [
+    isEmpty ? /* @__PURE__ */ jsx("p", { role: "status", className: "text-[13px] leading-relaxed text-muted-foreground", children: label.empty }) : renderContent ? /* @__PURE__ */ jsxs("div", { className: "min-w-0 break-words text-[13px] leading-relaxed text-foreground", children: [
+      renderContent(visibleContent.map((token) => token.text).join("")),
+      state === "streaming" ? /* @__PURE__ */ jsx("span", { role: "status", className: "sr-only", children: label.streaming }) : null,
+      state === "streaming" ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", "data-yunui": "streaming-caret", className: "ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" }) : null
+    ] }) : /* @__PURE__ */ jsxs("p", { className: "whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground", children: [
       visibleContent.map((token, index) => {
         if (token.cite || token.sourceId) {
           const source = token.sourceId ? sourceById.get(token.sourceId) : void 0;
