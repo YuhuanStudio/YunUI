@@ -102,3 +102,12 @@ describe("unknown model marks", () => {
     expect(tile.textContent).toBe("T");
   });
 });
+
+describe("AgentTimeline iconNode", () => {
+  it("shows the host's mark instead of the built-in glyph", async () => {
+    const { AgentTimeline } = await import("../ai/agent-timeline");
+    const { container } = render(<AgentTimeline blocks={[{ kind: "tool", id: "t", verb: "看任務", status: "done", iconNode: <span data-mark="tile" /> }]} />);
+    expect(container.querySelector("[data-mark=tile]")).not.toBeNull();
+    expect(container.querySelector("[data-yunui=agent-tool-row] .lucide-wrench")).toBeNull();
+  });
+});
