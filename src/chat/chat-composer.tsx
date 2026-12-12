@@ -542,7 +542,7 @@ export function ChatComposer({
           {modelItems !== undefined && (
             <div className="relative">
               <button ref={modelTriggerRef} data-model-trigger type="button" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground")}>
-                {selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
+                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}{selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
               </button>
               {menu === "models" && (
                 <div ref={modelMenuRef} id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} style={{ marginLeft: modelMenuShift, maxHeight: Math.min(modelMenuMaxHeight ?? 288, 288), maxWidth: modelMenuMaxWidth }} className={cn("absolute left-0 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", modelMenuPlacement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top")}>
