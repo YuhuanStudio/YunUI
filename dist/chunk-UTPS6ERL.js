@@ -320,6 +320,38 @@ function SegmentedSelect({
     );
   }) });
 }
+function SegmentedMultiSelect({
+  options,
+  value,
+  onChange,
+  label,
+  className,
+  disabled = false
+}) {
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": label, className: cn("flex gap-1 flex-wrap", className), children: options.map((opt) => {
+    const on = value.includes(opt.value);
+    return /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: () => !disabled && onChange(on ? value.filter((v) => v !== opt.value) : [...value, opt.value]),
+        disabled,
+        "aria-pressed": on,
+        title: opt.desc,
+        className: cn(
+          "inline-flex min-w-9 items-center justify-center gap-2 px-2.5 py-1.5 text-xs font-medium border rounded-lg whitespace-nowrap transition-all duration-150 ease cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+          on ? "text-foreground border-foreground bg-foreground/[0.06] shadow-xs hover:bg-foreground/10" : "text-muted-foreground border-(--border-default) bg-muted/50 hover:text-foreground hover:border-(--border-strong) hover:bg-muted",
+          disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+        ),
+        children: [
+          opt.icon && /* @__PURE__ */ jsx(opt.icon, { size: 14 }),
+          opt.label
+        ]
+      },
+      String(opt.value)
+    );
+  }) });
+}
 var Toolbar = React4.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
@@ -401,7 +433,7 @@ var ChoiceCard = React4.forwardRef(
       type: type ?? "button",
       "aria-pressed": selected,
       className: cn(
-        "card card-interactive group block w-full overflow-hidden p-0 text-left outline-none",
+        "card card-interactive group block h-full w-full overflow-hidden p-0 text-left outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         selected && "border-foreground",
         className
@@ -410,8 +442,8 @@ var ChoiceCard = React4.forwardRef(
       children: [
         media != null && /* @__PURE__ */ jsx("span", { className: "block overflow-hidden bg-muted/50 [&>img]:block [&>img]:w-full", children: media }),
         /* @__PURE__ */ jsxs("span", { className: "block px-3 py-2", children: [
-          /* @__PURE__ */ jsx("span", { className: "block truncate text-sm font-medium text-foreground", children: title }),
-          description != null && /* @__PURE__ */ jsx("span", { className: "mt-0.5 block truncate text-xs text-muted-foreground", children: description })
+          /* @__PURE__ */ jsx("span", { className: "line-clamp-2 text-sm font-medium text-foreground", children: title }),
+          description != null && /* @__PURE__ */ jsx("span", { className: "mt-0.5 line-clamp-2 text-xs text-muted-foreground", children: description })
         ] })
       ]
     }
@@ -1126,8 +1158,8 @@ function FileDropzone({
         ),
         children ?? /* @__PURE__ */ jsxs(Fragment, { children: [
           icon && /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: icon }),
-          /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: label }),
-          hint && /* @__PURE__ */ jsx("div", { className: "text-xs text-muted-foreground", children: hint })
+          /* @__PURE__ */ jsx("div", { className: "text-sm font-medium text-balance", children: label }),
+          hint && /* @__PURE__ */ jsx("div", { className: "text-xs text-muted-foreground text-balance", children: hint })
         ] })
       ]
     }
@@ -1760,7 +1792,7 @@ function BarChart({
           title: label
         }
       ) }),
-      /* @__PURE__ */ jsx("span", { className: cn("truncate text-center text-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs"), children: datum.label })
+      /* @__PURE__ */ jsx("span", { className: cn("text-center text-foreground", compact ? "text-[10px] whitespace-nowrap" : "max-w-28 truncate text-xs"), children: datum.label })
     ] }, `${datum.id}:${index}`);
   }) }) }) });
 }
@@ -2232,6 +2264,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-KOEZ6XG6.js.map
-//# sourceMappingURL=chunk-KOEZ6XG6.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-UTPS6ERL.js.map
+//# sourceMappingURL=chunk-UTPS6ERL.js.map

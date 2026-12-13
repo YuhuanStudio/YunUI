@@ -1,5 +1,5 @@
 "use client";
-import { Switch } from './chunk-KOEZ6XG6.js';
+import { Switch } from './chunk-UTPS6ERL.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-IZXGNM7V.js';
 export { BRAND_ICONS, BrandTile, Footer, IconTile, Navbar, OAUTH_ICONS, OAuthButtons } from './chunk-IZXGNM7V.js';
 import './chunk-JR54JAA5.js';
@@ -2157,22 +2157,32 @@ function NotificationPanel({
     }
   );
 }
-function SettingRow({ title, description, control, className }) {
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center justify-between gap-4 py-3 border-b border-border last:border-0", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-      /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: title }),
-      description && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word", children: description })
-    ] }),
-    control != null && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: control })
-  ] });
+function SettingRow({ title, description, control, stack = false, className }) {
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn(
+        "flex items-center justify-between gap-4 py-3 border-b border-border last:border-0",
+        stack && "max-sm:flex-col max-sm:items-stretch max-sm:gap-2.5",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+          /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: title }),
+          description && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word", children: description })
+        ] }),
+        control != null && /* @__PURE__ */ jsx("div", { className: cn("shrink-0", stack && "max-sm:shrink max-sm:self-start"), children: control })
+      ]
+    }
+  );
 }
 function SettingsGroup({ title, footer, action, children, className }) {
-  return /* @__PURE__ */ jsxs("section", { className: cn("space-y-2", className), children: [
+  return /* @__PURE__ */ jsxs("section", { className: cn("flex flex-col gap-2", className), children: [
     (title != null || action != null) && /* @__PURE__ */ jsxs("div", { className: "flex min-h-6 items-end justify-between gap-3 px-1", children: [
       title != null && /* @__PURE__ */ jsx("h3", { className: "text-xs font-medium text-muted-foreground", children: title }),
       action
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "rounded-2xl border border-border bg-muted/30 px-4", children }),
+    /* @__PURE__ */ jsx("div", { className: "flex-1 rounded-2xl border border-border bg-muted/30 px-4", children }),
     footer != null && /* @__PURE__ */ jsx("p", { className: "px-1 text-xs leading-relaxed text-(--text-tertiary)", children: footer })
   ] });
 }
@@ -2211,7 +2221,7 @@ function SettingsShell({
                   "aria-label": typeof group.label === "string" ? group.label : void 0,
                   className: cn(groupIndex > 0 && "mt-4 border-t border-border/70 pt-4"),
                   children: [
-                    group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
+                    group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
                     /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-1", children: group.items.map((item) => {
                       const Icon = item.icon;
                       const active = item.key === value;
@@ -2252,7 +2262,7 @@ function SettingsShell({
             /* @__PURE__ */ jsx(SelectValue, {})
           ] }) }),
           /* @__PURE__ */ jsx(SelectContent, { className: "bg-popover backdrop-blur-none", children: groups.map((group) => /* @__PURE__ */ jsxs("div", { children: [
-            group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
+            group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
             group.items.map((item) => /* @__PURE__ */ jsx(SelectItem, { value: item.key, children: item.label }, item.key))
           ] }, group.key)) })
         ] })
@@ -2309,7 +2319,7 @@ function ConnectedAccountRow({
           subname
         ] })
       ] }),
-      detail != null && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) truncate", children: detail }),
+      detail != null && /* @__PURE__ */ jsx("div", { className: "line-clamp-2 text-xs text-(--text-tertiary)", children: detail }),
       time != null && /* @__PURE__ */ jsxs("div", { className: "text-[10px] text-(--text-tertiary) flex items-center gap-1 mt-0.5", children: [
         /* @__PURE__ */ jsx(Clock, { size: 8 }),
         time
