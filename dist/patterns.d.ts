@@ -779,9 +779,11 @@ interface SettingRowProps {
     description?: ReactNode;
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
+    /** On narrow screens, put the control under the text instead of squeezing the description beside it. */
+    stack?: boolean;
     className?: string;
 }
-declare function SettingRow({ title, description, control, className }: SettingRowProps): React$1.JSX.Element;
+declare function SettingRow({ title, description, control, stack, className }: SettingRowProps): React$1.JSX.Element;
 interface SettingsGroupProps {
     /** Small heading above the card. */
     title?: ReactNode;
