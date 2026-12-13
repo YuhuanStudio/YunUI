@@ -98,7 +98,8 @@ describe("unknown model marks", () => {
     const { container } = render(<ModelAvatar developer={null} provider="tidepool" size={24} />);
     const tile = container.firstElementChild as HTMLElement;
     expect(tile.className).toMatch(/rounded-/);
-    expect(tile.className).toMatch(/ring-1/);
+    // the shared tile surface (a foreground tint + hairline) that reads on panels and menus
+    expect(tile.className).toMatch(/bg-tile/);
     expect(tile.textContent).toBe("T");
   });
 });
