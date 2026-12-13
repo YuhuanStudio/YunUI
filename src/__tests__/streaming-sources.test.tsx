@@ -20,4 +20,11 @@ describe("StreamingText sources", () => {
     expect(tiles[0].className).not.toMatch(/rounded-full/);
     expect(tiles[0].className).toMatch(/text-\[10px\]/);
   });
+
+  it("shows one tile per site, so five pages from one site are one tile", () => {
+    const sources = [1, 2, 3, 4, 5].map((i) => ({ id: String(i), name: `頁 ${i}`, domain: "zh.wikipedia.org" }));
+    render(<StreamingText content={[{ text: "答案" }]} state="complete" sources={sources} />);
+    const tiles = screen.getByRole("button", { name: "5 sources" }).querySelectorAll("span[aria-hidden]");
+    expect([...tiles].map((t) => t.textContent)).toEqual(["Z"]);
+  });
 });

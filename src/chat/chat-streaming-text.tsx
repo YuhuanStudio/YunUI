@@ -191,8 +191,8 @@ export function StreamingText({
             {extraActions}
             {hasSourceDisclosure ? (
               <button id={sourceToggleId} type="button" aria-expanded={isSourcesOpen} aria-controls={sourceListId} aria-label={`${sources.length} ${label.sources}`} disabled={!canChangeSourcesOpen} onClick={() => setSourcesOpen(!isSourcesOpen)} className="ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
-                {/* the first few as rounded-square tiles (a favicon, or the site's initial), the rest counted */}
-                <span className="flex -space-x-1">{sources.slice(0, 3).map((source) => <SourceImage key={source.id} Image={Image} source={source} compact/>)}</span>
+                {/* one rounded-square tile per site (a favicon, or the site's initial), up to three; the count says how many sources */}
+                <span className="flex -space-x-1">{sources.filter((s, i) => sources.findIndex((o) => (o.domain || o.name) === (s.domain || s.name)) === i).slice(0, 3).map((source) => <SourceImage key={source.id} Image={Image} source={source} compact/>)}</span>
                 <span>{sources.length} {label.sources}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("transition-transform", isSourcesOpen && "rotate-180")}><path d="m6 9 6 6 6-6"/></svg>
               </button>
