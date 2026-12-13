@@ -1,12 +1,11 @@
 "use client";
-import { cn, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-ED33F7IY.js';
+import { cn, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, useAnchoredPosition, useDismissOnOutside, Spinner } from './chunk-RPWPSCLD.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
 import * as React4 from 'react';
 import { forwardRef, useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
-import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { useSpring, useTransform, motion } from 'framer-motion';
 import { Toaster as Toaster$1, toast as toast$1 } from 'sonner';
@@ -719,25 +718,6 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
   );
 });
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
-var Popover = PopoverPrimitive.Root;
-var PopoverTrigger = PopoverPrimitive.Trigger;
-var PopoverContent = React4.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
-  PopoverPrimitive.Content,
-  {
-    ref,
-    align,
-    sideOffset,
-    side: "bottom",
-    className: cn(
-      "z-50 origin-(--radix-popover-content-transform-origin) overflow-y-auto max-h-(--radix-popover-content-available-height) min-w-[240px] max-w-[98vw] rounded-2xl border border-border bg-popover/85 backdrop-blur-2xl p-2 text-sm text-popover-foreground shadow-lg shadow-black/5 focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-      className
-    ),
-    ...props
-  }
-) }));
-PopoverContent.displayName = PopoverPrimitive.Content.displayName;
-var PopoverClose2 = PopoverPrimitive.PopoverClose;
-var PopoverAnchor = PopoverPrimitive.Anchor;
 var ScrollArea = React4.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
@@ -1843,6 +1823,7 @@ function Heatmap({
   onSelect,
   density = "table",
   rowLabels = "all",
+  readout: showReadout = true,
   className
 }) {
   const [active, setActive] = useState({ row: 0, column: 0 });
@@ -1906,7 +1887,7 @@ function Heatmap({
                   "text-xs font-medium text-muted-foreground",
                   compact ? "overflow-visible pb-1 text-[0.6875rem] leading-none whitespace-nowrap tabular-nums" : "border-b border-border/60 p-2 text-center"
                 ),
-                children: compact && index % labelEvery !== 0 ? "" : column
+                children: compact && (index % labelEvery !== 0 || index > 0 && columnCount - index < 3) ? "" : column
               },
               `${column}:${index}`
             ))
@@ -1944,7 +1925,7 @@ function Heatmap({
                     compact ? cn("aspect-square rounded-[3px] transition-[box-shadow] hover:ring-1 hover:ring-foreground/50", unavailable ? "border border-dashed border-border/60" : empty && "bg-muted") : cn("h-9 min-w-12 rounded-sm border border-border/50 text-xs tabular-nums", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60")
                   ),
                   style: unavailable || compact && empty ? void 0 : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" },
-                  title: compact ? void 0 : label,
+                  title: compact && showReadout ? void 0 : label,
                   children: !compact && /* @__PURE__ */ jsx("span", { className: "max-w-full truncate px-1", children: unavailable ? unavailableLabel : valueText(value, formatValue) })
                 }
               ) }, `${rowIndex}:${columnIndex}`);
@@ -1953,7 +1934,7 @@ function Heatmap({
         ]
       }
     ) }),
-    (() => {
+    showReadout && (() => {
       const row = rows[readout.row];
       const column = columns[readout.column];
       const value = data[readout.row]?.[readout.column];
@@ -2251,6 +2232,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
-//# sourceMappingURL=chunk-F4BIDQBM.js.map
-//# sourceMappingURL=chunk-F4BIDQBM.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, FileDropzone, Gauge, Heatmap, Marquee, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentedBar, SegmentedSelect, ShinyButton, Sparkline, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, readTheme, toast, useCommandPaletteShortcut, useYunUITheme };
+//# sourceMappingURL=chunk-KOEZ6XG6.js.map
+//# sourceMappingURL=chunk-KOEZ6XG6.js.map

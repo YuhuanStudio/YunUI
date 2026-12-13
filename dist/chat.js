@@ -1,11 +1,13 @@
 "use client";
-import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { Avatar, AvatarFallback, cn, useAnchoredPosition, Badge } from './chunk-ED33F7IY.js';
+import { mergeLabels } from './chunk-TCHNRAVE.js';
+export { GenerationStats, formatCostUsd, formatTokenCount } from './chunk-TCHNRAVE.js';
+import { cn, Avatar, AvatarFallback, useAnchoredPosition, Button, Badge } from './chunk-RPWPSCLD.js';
 import { useYunUI } from './chunk-3RT24MSH.js';
-import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
-import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+import { Sparkles, User, X, AtSign, Command, ChevronDown, Square, ArrowUp, Check, FileText, Loader2, AlertCircle, Globe } from 'lucide-react';
+import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
 import { useRef, useCallback, useEffect, useId, useState, useLayoutEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 
 var roleDefaults = {
   user: {
@@ -37,11 +39,30 @@ function ChatMessage({
   footer,
   className,
   children,
-  density = "comfortable"
+  density = "comfortable",
+  variant = "default"
 }) {
   const cfg = roleDefaults[role] ?? roleDefaults.assistant;
   const Icon = cfg.icon;
   const isUser = role === "user";
+  if (!isUser && variant === "inline") {
+    return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-message", "data-role": role, "data-variant": "inline", className: cn("mx-auto flex w-full max-w-[820px] items-center gap-1.5 py-1 pl-[38px] text-xs text-muted-foreground", className), children: [
+      avatar !== null && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center", children: avatar ?? /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: "size-3.5" }) }),
+      /* @__PURE__ */ jsx("div", { className: "min-w-0 [overflow-wrap:anywhere]", children })
+    ] });
+  }
+  if (!isUser && variant === "note") {
+    return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-message", "data-role": role, "data-variant": "note", className: cn("mx-auto my-2 flex w-full max-w-[820px] flex-col gap-1.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-[13px]", className), children: [
+      (avatar !== null || badges || timestamp != null) && /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 text-xs text-muted-foreground", children: [
+        avatar !== null && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center", children: avatar ?? /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: "size-3.5 text-primary" }) }),
+        badges,
+        timestamp != null && /* @__PURE__ */ jsx("span", { className: "ml-auto shrink-0 whitespace-nowrap text-[11px]", children: timestamp })
+      ] }),
+      children != null && /* @__PURE__ */ jsx("div", { className: "min-w-0 [overflow-wrap:anywhere]", children }),
+      footer,
+      actions && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5", children: actions })
+    ] });
+  }
   return /* @__PURE__ */ jsx(
     "div",
     {
@@ -185,6 +206,9 @@ function ChatComposer({
   sendDisabled = false,
   allowSendEmpty = false,
   maxRows = 8,
+  minRows,
+  sourceChips = true,
+  menuButtons = true,
   labels,
   sendLabel,
   stopLabel,
@@ -236,7 +260,7 @@ function ChatComposer({
     return Array.from(groups.values());
   }, [modelItemsResolved]);
   const [activeModelId, setActiveModelId] = useState(null);
-  const { shift: modelMenuShift, maxHeight: modelMenuMaxHeight, maxWidth: modelMenuMaxWidth, placement: modelMenuPlacement } = useAnchoredPosition(menu === "models", modelMenuRef, { gutter: 8, minHeight: 160, maxWidth: 256 });
+  const { shift: modelMenuShift, maxHeight: modelMenuMaxHeight, maxWidth: modelMenuMaxWidth, placement: modelMenuPlacement } = useAnchoredPosition(menu === "models", modelMenuRef, { gutter: 8, minHeight: 160, maxWidth: 256, boundary: rootRef });
   const menuLabels = {
     prompt: labels?.prompt ?? DEFAULT_MENU_LABELS.prompt,
     sources: labels?.sources ?? DEFAULT_MENU_LABELS.sources,
@@ -474,8 +498,8 @@ function ChatComposer({
     );
   };
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-composer", "data-promptbar": true, ref: rootRef, className: cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", className), children: [
-    (selectedSourceIds.length > 0 || attachments) && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-1.5 px-0.5 pt-0.5", children: [
-      selectedSourceIds.map((id) => {
+    (sourceChips && selectedSourceIds.length > 0 || attachments) && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-1.5 px-0.5 pt-0.5", children: [
+      sourceChips && selectedSourceIds.map((id) => {
         const item = sourceItemsResolved.find((source) => source.id === id);
         if (!item) return null;
         return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11.5px] text-muted-foreground", children: [
@@ -509,17 +533,18 @@ function ChatComposer({
         "aria-autocomplete": menu === "sources" || menu === "commands" ? "list" : void 0,
         "aria-controls": menu === "sources" || menu === "commands" ? textListId : void 0,
         "aria-activedescendant": activeTextOptionId,
-        className: cn("block min-h-[68px] w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", disabled && "cursor-not-allowed")
+        style: minRows ? { minHeight: minRows * 20 + 8 } : void 0,
+        className: cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")
       }
     ) }),
     /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-1", children: [
         toolbar,
-        sourceItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, onClick: () => openMenu("sources"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground"), children: [
+        menuButtons && sourceItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, onClick: () => openMenu("sources"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground"), children: [
           /* @__PURE__ */ jsx(AtSign, { size: 14 }),
           menuLabels.sources
         ] }),
-        commandItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, onClick: () => openMenu("commands"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground"), children: [
+        menuButtons && commandItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, onClick: () => openMenu("commands"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground"), children: [
           /* @__PURE__ */ jsx(Command, { size: 14 }),
           menuLabels.commands
         ] })
@@ -527,6 +552,7 @@ function ChatComposer({
       /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
         modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { className: "relative", children: [
           /* @__PURE__ */ jsxs("button", { ref: modelTriggerRef, "data-model-trigger": true, type: "button", disabled, "aria-expanded": menu === "models", "aria-controls": menu === "models" ? modelListId : void 0, "aria-haspopup": modelItems.length ? "listbox" : void 0, "aria-label": menuLabels.model, onClick: () => openMenu("models"), onKeyDown: onModelTriggerKeyDown, className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground"), children: [
+            selectedModels?.icon != null && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center justify-center", children: selectedModels.icon }),
             selectedModels?.label ?? menuLabels.model,
             /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
           ] }),
@@ -536,7 +562,7 @@ function ChatComposer({
               setDismissed(true);
             }
           }, style: { marginLeft: modelMenuShift, maxHeight: Math.min(modelMenuMaxHeight ?? 288, 288), maxWidth: modelMenuMaxWidth }, className: cn("absolute left-0 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", modelMenuPlacement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"), children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
-            group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground", children: group.label }),
+            group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground", children: group.label }),
             group.items.map(renderModelOption)
           ] }, group.key || "ungrouped")) })
         ] }),
@@ -582,35 +608,6 @@ function ChatHeader({
       ] })
     }
   );
-}
-function compact(n) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(2)}K`;
-  return `${n}`;
-}
-function GenerationStats({
-  tokens,
-  tokensPerSecond,
-  latencyMs,
-  labels,
-  formatLatency,
-  className
-}) {
-  const speed = tokensPerSecond ?? (tokens && latencyMs && latencyMs > 0 ? tokens / latencyMs * 1e3 : void 0);
-  if (tokens == null && speed == null && latencyMs == null) return null;
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-1.5", className), children: [
-    tokens != null && /* @__PURE__ */ jsxs(Badge, { children: [
-      compact(tokens),
-      " ",
-      labels?.tokens ?? "tokens"
-    ] }),
-    speed != null && /* @__PURE__ */ jsxs(Badge, { children: [
-      speed.toFixed(1),
-      " ",
-      labels?.speed ?? "tok/s"
-    ] }),
-    latencyMs != null && /* @__PURE__ */ jsx(Badge, { children: formatLatency ? formatLatency(latencyMs) : `${latencyMs} ${labels?.latency ?? "ms"}` })
-  ] });
 }
 function ChatAttachment({
   name,
@@ -668,6 +665,25 @@ function ChatAttachment({
     }
   );
 }
+function SuggestionList({ items, onPick, idBase, className }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("flex flex-col", className), children: items.map((text, index) => /* @__PURE__ */ jsxs(
+    "button",
+    {
+      type: "button",
+      disabled: !onPick,
+      onClick: () => onPick?.(text, index),
+      className: "-mx-1.5 flex min-h-8 items-center gap-2 rounded-md border-b border-border px-1.5 py-1.5 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50",
+      children: [
+        /* @__PURE__ */ jsxs("svg", { width: "11", height: "11", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: "shrink-0 text-muted-foreground", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsx("path", { d: "M9 10l-5 5 5 5" }),
+          /* @__PURE__ */ jsx("path", { d: "M20 4v7a4 4 0 0 1-4 4H4" })
+        ] }),
+        text
+      ]
+    },
+    `${idBase}-${index}`
+  )) });
+}
 var DEFAULT_LABELS = {
   header: "Retrieved context",
   empty: "No retrieved context was supplied.",
@@ -682,6 +698,13 @@ var BADGE_TONE = {
   warning: "bg-warning-soft text-warning",
   destructive: "bg-error-soft text-error"
 };
+function siteName(domain) {
+  const host = domain.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split(/[/:?#]/)[0].replace(/\.$/, "");
+  if (!host || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes("[") || !host.includes(".")) return "";
+  const labels = host.split(".");
+  const twoPart = labels.length >= 3 && labels.at(-1).length === 2 && /^(co|com|edu|ac|gov|org|net|or|ne|go)$/.test(labels.at(-2));
+  return labels[labels.length - (twoPart ? 3 : 2)] ?? "";
+}
 var SAFE_CHAT_BASE = "https://yunui.invalid";
 function encodeChatId(value) {
   const points = Array.from(value, (character) => character.codePointAt(0).toString(16));
@@ -711,6 +734,8 @@ function getSafeChatImage(value) {
 }
 function ContextCards({
   chunks,
+  density = "comfortable",
+  showHeader = true,
   labels,
   className,
   onSourceOpen,
@@ -720,35 +745,48 @@ function ContextCards({
   const baseId = useId();
   const { Link } = useYunUI();
   const copy = mergeLabels(DEFAULT_LABELS, labels);
+  const compact = density === "compact";
   const count = labels?.count ?? `${chunks.length} ${chunks.length === 1 ? "source" : "sources"}`;
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "context-cards", className: cn("flex w-full max-w-[380px] flex-col gap-2", className), ...props, children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 px-0.5", children: [
+    showHeader ? /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 px-0.5", children: [
       /* @__PURE__ */ jsx("h3", { className: "text-[13px] font-semibold text-foreground", children: copy.header }),
       /* @__PURE__ */ jsx("span", { className: "inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-[11.5px] font-medium text-muted-foreground shadow-sm tabular-nums", children: count })
-    ] }),
+    ] }) : null,
     chunks.length === 0 ? /* @__PURE__ */ jsx("p", { className: "rounded-xl bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground", children: copy.empty }) : chunks.map((chunk) => {
       const titleId = `${baseId}-chunk-${encodeChatId(chunk.id)}`;
       const safeHref = getSafeChatHref(chunk.href);
       const badgeTone = BADGE_TONE[chunk.badgeTone ?? "neutral"];
+      const siteInitial = chunk.domain ? (Array.from(siteName(chunk.domain))[0] ?? "").toUpperCase() : "";
+      const mark = chunk.badge ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] px-0.5 text-[7px] font-bold", badgeTone), children: chunk.badge }) : chunk.domain ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-tile text-[9px] font-semibold leading-none text-muted-foreground", children: siteInitial || /* @__PURE__ */ jsx(Globe, { className: "size-2.5" }) }) : null;
       const sourceContent = /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsxs("span", { className: cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2 text-[12px] font-medium text-foreground shadow-sm transition-colors hover:bg-muted/80"), children: [
-        /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] px-0.5 text-[7px] font-bold", badgeTone), children: chunk.badge }),
+        mark,
         /* @__PURE__ */ jsx("span", { className: "max-w-[220px] truncate", children: chunk.source }),
         /* @__PURE__ */ jsx("svg", { width: "9", height: "9", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M7 17L17 7M7 7h10v10" }) })
       ] }) });
       return /* @__PURE__ */ jsxs("article", { "aria-labelledby": titleId, "data-selected": chunk.selected ? "true" : void 0, className: cn("overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm", chunk.selected && "ring-1 ring-ring"), children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex min-h-10 items-center gap-2.5 border-b border-border px-3 py-2", children: [
-          /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "shrink-0 text-muted-foreground", children: /* @__PURE__ */ jsx("svg", { width: "11", height: "11", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5", strokeLinecap: "round", children: /* @__PURE__ */ jsx("path", { d: "M4 6h16M4 12h16M4 18h10" }) }) }),
+        /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-2.5 px-3", compact ? "min-h-9 pt-2" : "min-h-10 border-b border-border py-2"), children: [
+          /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("flex shrink-0 items-center justify-center rounded-lg bg-tile text-muted-foreground [&_svg]:size-3.5", compact ? "size-6" : "size-7"), children: chunk.icon ?? /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5", strokeLinecap: "round", children: /* @__PURE__ */ jsx("path", { d: "M4 6h16M4 12h16M4 18h10" }) }) }),
           /* @__PURE__ */ jsx("span", { id: titleId, className: "min-w-0 truncate text-[13px] font-medium text-foreground", children: chunk.title }),
           chunk.chars != null ? /* @__PURE__ */ jsx("span", { className: "ml-auto shrink-0 text-[12px] text-muted-foreground tabular-nums", children: chunk.chars }) : null
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "px-3 pt-2 pb-1 text-[12.5px] leading-relaxed text-muted-foreground", children: chunk.body }),
-        /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2 px-3 pb-3", children: [
+        /* @__PURE__ */ jsx("div", { className: cn("px-3 text-[12.5px] leading-relaxed text-muted-foreground", compact ? "pt-0.5 pb-1 " : "pt-2 pb-1"), children: compact ? /* @__PURE__ */ jsx("div", { className: "line-clamp-2", children: chunk.body }) : chunk.body }),
+        /* @__PURE__ */ jsxs("div", { className: cn("flex min-w-0 items-center gap-2 px-3", compact ? "pb-2" : "pb-3"), children: [
           safeHref ? /* @__PURE__ */ jsx(Link, { href: safeHref.href, target: safeHref.external ? "_blank" : void 0, rel: safeHref.external ? "noopener noreferrer" : void 0, onClick: () => onSourceOpen?.(chunk), "aria-label": copy.openSource(chunk.source), className: "inline-flex min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", children: sourceContent }) : onSourceOpen ? /* @__PURE__ */ jsx("button", { type: "button", "aria-label": copy.openSource(chunk.source), onClick: () => onSourceOpen(chunk), className: "inline-flex min-w-0 rounded-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", children: sourceContent }) : /* @__PURE__ */ jsx("span", { className: "inline-flex min-w-0", children: sourceContent }),
-          onSelectionChange ? /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": Boolean(chunk.selected), "aria-label": `${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`, onClick: () => onSelectionChange(chunk.id, !chunk.selected), className: "ml-auto min-h-7 shrink-0 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: chunk.selected ? copy.exclude : copy.include }) : null
+          onSelectionChange ? /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": Boolean(chunk.selected), "aria-label": `${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`, onClick: () => onSelectionChange(chunk.id, !chunk.selected), className: "ml-auto min-h-7 shrink-0 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: chunk.selected ? copy.exclude : copy.include }) : null,
+          chunk.actions ? /* @__PURE__ */ jsx("div", { className: "ml-auto flex shrink-0 items-center gap-0.5", children: chunk.actions }) : null
         ] })
       ] }, chunk.id);
     })
   ] });
+}
+var citationHref = (sourceId) => `#yunui-cite-${encodeURIComponent(sourceId)}`;
+function parseCitationHref(href) {
+  if (!href?.startsWith("#yunui-cite-")) return void 0;
+  try {
+    return decodeURIComponent(href.slice("#yunui-cite-".length));
+  } catch {
+    return void 0;
+  }
 }
 var DEFAULT_LABELS2 = {
   sources: "sources",
@@ -785,6 +823,9 @@ function StreamingText({
   onAction,
   onFollowUp,
   renderContent,
+  revealActions = "always",
+  extraActions,
+  errorActions,
   className
 }) {
   const baseId = useId();
@@ -812,7 +853,7 @@ function StreamingText({
   const isEmpty = state === "empty" && visibleContent.length === 0;
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "streaming-text", "data-state": state, className: cn("w-full", className), children: [
     isEmpty ? /* @__PURE__ */ jsx("p", { role: "status", className: "text-[13px] leading-relaxed text-muted-foreground", children: label.empty }) : renderContent ? /* @__PURE__ */ jsxs("div", { className: "min-w-0 break-words text-[13px] leading-relaxed text-foreground", children: [
-      renderContent(visibleContent.map((token) => token.text).join("")),
+      renderContent(visibleContent.map((token) => (token.cite || token.sourceId) && token.sourceId && sourceById.has(token.sourceId) ? `[${token.text.replace(/[\[\]]/g, "")}](${citationHref(token.sourceId)})` : token.text).join("")),
       state === "streaming" ? /* @__PURE__ */ jsx("span", { role: "status", className: "sr-only", children: label.streaming }) : null,
       state === "streaming" ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", "data-yunui": "streaming-caret", className: "ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" }) : null
     ] }) : /* @__PURE__ */ jsxs("p", { className: "whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground", children: [
@@ -844,11 +885,13 @@ function StreamingText({
       state === "streaming" ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" }) : null
     ] }),
     stateMessage ? /* @__PURE__ */ jsx("p", { role: "status", className: "mt-1 text-[12px] leading-relaxed text-muted-foreground", children: stateMessage }) : null,
+    stateMessage && errorActions ? /* @__PURE__ */ jsx("div", { "data-yunui": "streaming-error-actions", className: "mt-2 flex flex-wrap items-center gap-2", children: errorActions }) : null,
     isComplete ? /* @__PURE__ */ jsxs(Fragment, { children: [
-      /* @__PURE__ */ jsxs("div", { className: "mt-2 flex items-center gap-0.5", role: "group", "aria-label": label.actions, children: [
+      /* @__PURE__ */ jsxs("div", { className: cn("mt-2 flex items-center gap-0.5", revealActions === "hover" && "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"), "data-reveal": revealActions, role: "group", "aria-label": label.actions, children: [
         ACTIONS.map(({ action, label: labelKey, path }) => /* @__PURE__ */ jsx("button", { type: "button", "aria-label": label[labelKey], disabled: !onAction, onClick: () => onAction?.(action), className: "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", children: /* @__PURE__ */ jsx("svg", { width: "15", height: "15", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: path }) }, action)),
+        extraActions,
         hasSourceDisclosure ? /* @__PURE__ */ jsxs("button", { id: sourceToggleId, type: "button", "aria-expanded": isSourcesOpen, "aria-controls": sourceListId, "aria-label": `${sources.length} ${label.sources}`, disabled: !canChangeSourcesOpen, onClick: () => setSourcesOpen(!isSourcesOpen), className: "ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", children: [
-          /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.map((source) => /* @__PURE__ */ jsx(SourceImage, { Image, source, compact: true }, source.id)) }),
+          /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.filter((s, i, all) => all.findIndex((o) => sourceKey(o) === sourceKey(s)) === i).slice(0, 3).map((source) => /* @__PURE__ */ jsx(SourceImage, { Image, source, compact: true }, source.id)) }),
           /* @__PURE__ */ jsxs("span", { children: [
             sources.length,
             " ",
@@ -868,25 +911,174 @@ function StreamingText({
       }) }) }) }) : null,
       followUps.length > 0 ? /* @__PURE__ */ jsxs("div", { className: "mt-2.5", children: [
         /* @__PURE__ */ jsx("p", { className: "text-[12px] font-medium text-muted-foreground", children: label.followUps }),
-        /* @__PURE__ */ jsx("div", { className: "mt-0.5 flex flex-col", children: followUps.map((text, index) => /* @__PURE__ */ jsxs("button", { type: "button", disabled: !onFollowUp, onClick: () => onFollowUp?.(text, index), className: "-mx-1.5 flex min-h-8 items-center gap-2 rounded-md border-b border-border px-1.5 py-1.5 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50", children: [
-          /* @__PURE__ */ jsxs("svg", { width: "11", height: "11", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: "shrink-0 text-muted-foreground", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsx("path", { d: "M9 10l-5 5 5 5" }),
-            /* @__PURE__ */ jsx("path", { d: "M20 4v7a4 4 0 0 1-4 4H4" })
-          ] }),
-          text
-        ] }, `${baseId}-follow-up-${index}`)) })
+        /* @__PURE__ */ jsx(SuggestionList, { className: "mt-0.5", items: followUps, onPick: onFollowUp, idBase: `${baseId}-follow-up` })
       ] }) : null
     ] }) : null
   ] });
 }
-function SourceImage({ Image, source, compact: compact2 = false }) {
+function SourceImage({ Image, source, compact = false }) {
   const [failedImage, setFailedImage] = useState();
   const image = getSafeChatImage(source.image);
-  const className = cn("shrink-0 rounded-[4px] bg-muted", compact2 ? "size-4 rounded-full" : "size-4");
-  const size = compact2 ? 14 : 16;
-  return image && failedImage !== image ? /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar", className), onError: () => setFailedImage(image) }) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex items-center justify-center font-medium text-muted-foreground", className, compact2 ? "text-[7px]" : "text-[9px]"), children: (Array.from(source.name.trim())[0] ?? "").toUpperCase() });
+  const className = cn("shrink-0 rounded-[4px] bg-tile", compact ? "size-[18px] ring-2 ring-background" : "size-4");
+  const size = compact ? 18 : 16;
+  const name = source.domain ? siteName(source.domain) : source.name.trim();
+  const tile = cn("inline-flex items-center justify-center font-semibold leading-none text-muted-foreground", className, compact ? "text-[10px]" : "text-[9px]");
+  if (image && failedImage !== image) return /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar object-cover", className), onError: () => setFailedImage(image) });
+  if (!name) return /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: tile, children: /* @__PURE__ */ jsx(Globe, { className: compact ? "size-3" : "size-2.5" }) });
+  return /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: tile, children: (Array.from(name)[0] ?? "").toUpperCase() });
+}
+var sourceKey = (s) => s.domain ? siteName(s.domain) || s.domain : s.name;
+function ChatEmptyState({ avatar, title, subtitle, suggestions = [], onSuggest, labels, className }) {
+  const id = useId();
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-empty-state", className: cn("flex w-full flex-col gap-3 py-1", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-2.5", children: [
+      /* @__PURE__ */ jsx("div", { className: "shrink-0", children: avatar ?? /* @__PURE__ */ jsx("div", { className: "flex size-7 items-center justify-center rounded-[9px] bg-foreground text-background shadow-sm", children: /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: "size-3.5" }) }) }),
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsx("p", { className: "text-[15px] font-semibold leading-7 text-foreground", children: title }),
+        subtitle != null && /* @__PURE__ */ jsx("p", { className: "text-[13px] text-muted-foreground", children: subtitle })
+      ] })
+    ] }),
+    suggestions.length > 0 && /* @__PURE__ */ jsx("div", { role: "group", "aria-label": labels?.suggestions ?? "Suggestions", className: "pl-[38px]", children: /* @__PURE__ */ jsx(SuggestionList, { items: suggestions, onPick: onSuggest, idBase: `${id}-suggest` }) })
+  ] });
+}
+var GAP = 12;
+var MARGIN = 16;
+function rectOf(anchor) {
+  if (!anchor) return null;
+  if (typeof anchor.x === "number" && !("getBoundingClientRect" in anchor) && !("width" in anchor)) {
+    const p = anchor;
+    return { left: p.x, right: p.x, top: p.y, bottom: p.y };
+  }
+  const r = "getBoundingClientRect" in anchor ? anchor.getBoundingClientRect() : anchor;
+  return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+}
+function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "bubble", anchor, placement = "auto", autoDismissMs, labels, className, ...rest }) {
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
+  useEffect(() => {
+    if (!autoDismissMs) return;
+    const t = setTimeout(() => dismissRef.current?.(), autoDismissMs);
+    return () => clearTimeout(t);
+  }, [autoDismissMs, text]);
+  const actionButton = action ? /* @__PURE__ */ jsx(Button, { size: "sm", variant: variant === "bubble" ? "primary" : "secondary", className: "h-7 px-2.5 text-xs", onClick: action.onClick, children: action.label }) : null;
+  if (variant === "inline") {
+    return /* @__PURE__ */ jsx(
+      ChatMessage,
+      {
+        role: "system",
+        variant: "note",
+        className,
+        badges: label ? /* @__PURE__ */ jsx(Badge, { variant: "outline", children: label }) : void 0,
+        actions: actionButton || onReply ? /* @__PURE__ */ jsxs(Fragment, { children: [
+          actionButton,
+          onReply && /* @__PURE__ */ jsx(Button, { size: "sm", variant: "ghost", className: "h-7 px-2.5 text-xs", onClick: onReply, children: labels?.reply ?? "Reply" })
+        ] }) : void 0,
+        children: text
+      }
+    );
+  }
+  return /* @__PURE__ */ jsx(
+    BubbleBody,
+    {
+      label,
+      text,
+      actionButton,
+      onReply,
+      onDismiss,
+      anchor,
+      placement,
+      labels,
+      className,
+      rest
+    }
+  );
+}
+function BubbleBody({
+  label,
+  text,
+  actionButton,
+  onReply,
+  onDismiss,
+  anchor,
+  placement,
+  labels,
+  className,
+  rest
+}) {
+  const box = useRef(null);
+  const [pos, setPos] = useState(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    const place = () => {
+      const el = box.current;
+      if (!el) return;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const a = rectOf(anchor) ?? { left: MARGIN, right: MARGIN + 40, top: innerHeight - 80, bottom: innerHeight - 40 };
+      const cx = (a.left + a.right) / 2;
+      const left = Math.min(Math.max(MARGIN, cx - 30), Math.max(MARGIN, innerWidth - w - MARGIN));
+      const roomAbove = a.top - GAP - h >= MARGIN;
+      const side = placement === "top" ? "top" : placement === "bottom" ? "bottom" : roomAbove ? "top" : "bottom";
+      const top = side === "top" ? a.top - GAP - h : a.bottom + GAP;
+      setPos({ left, top: Math.max(MARGIN, top), arrowLeft: Math.min(Math.max(14, cx - left), w - 14), side });
+    };
+    place();
+    addEventListener("resize", place);
+    const ro = typeof ResizeObserver !== "undefined" && box.current ? new ResizeObserver(place) : null;
+    if (ro && box.current) ro.observe(box.current);
+    return () => {
+      removeEventListener("resize", place);
+      ro?.disconnect();
+    };
+  }, [mounted, anchor, placement, text, label]);
+  if (!mounted) return null;
+  const body = /* @__PURE__ */ jsx(
+    "div",
+    {
+      ...rest,
+      ref: box,
+      role: "status",
+      "aria-live": "polite",
+      "data-yunui": "chat-nudge-bubble",
+      "data-side": pos?.side,
+      className: cn("fixed z-50 w-[min(300px,calc(100vw-32px))]", !pos && "invisible", className),
+      style: { left: pos?.left ?? 0, top: pos?.top ?? 0 },
+      children: /* @__PURE__ */ jsxs("div", { className: "relative rounded-2xl border border-border bg-popover/90 p-3 text-[13px] text-popover-foreground shadow-lg shadow-black/5 backdrop-blur-2xl", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-1 flex min-h-5 items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsx("span", { className: "truncate text-[11px] font-medium text-muted-foreground", children: label }),
+          onDismiss && /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              "aria-label": labels?.dismiss ?? "Dismiss",
+              onClick: onDismiss,
+              className: "-m-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+              children: /* @__PURE__ */ jsx(X, { "aria-hidden": true, className: "size-3.5" })
+            }
+          )
+        ] }),
+        onReply ? /* @__PURE__ */ jsx("button", { type: "button", className: "block w-full rounded-sm text-left leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/50", onClick: onReply, children: text }) : /* @__PURE__ */ jsx("p", { className: "leading-relaxed", children: text }),
+        (actionButton || onReply) && /* @__PURE__ */ jsxs("div", { className: "mt-2 flex flex-wrap gap-1.5", children: [
+          actionButton,
+          onReply && /* @__PURE__ */ jsx(Button, { size: "sm", variant: "ghost", className: "h-7 px-2.5 text-xs", onClick: onReply, children: labels?.reply ?? "Reply" })
+        ] }),
+        /* @__PURE__ */ jsx(
+          "span",
+          {
+            "aria-hidden": true,
+            "data-arrow": true,
+            className: cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover/90", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r"),
+            style: { left: pos?.arrowLeft ?? 0 }
+          }
+        )
+      ] })
+    }
+  );
+  return createPortal(body, document.body);
 }
 
-export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ContextCards, GenerationStats, StreamingText };
+export { ChatAttachment, ChatComposer, ChatEmptyState, ChatHeader, ChatMessage, ChatMessageList, ChatNudgeBubble, ContextCards, StreamingText, citationHref, parseCitationHref };
 //# sourceMappingURL=chat.js.map
 //# sourceMappingURL=chat.js.map

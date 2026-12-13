@@ -314,9 +314,11 @@ declare function PageLayout({ children, navbar, footer, hideFooter, transparentB
 interface PageLoadingStateProps {
     /** Optional text shown beside the spinner. */
     message?: string;
+    /** Less vertical room, for a loading line inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered in-page loading state (spinner + optional message). */
-declare function PageLoadingState({ message }: PageLoadingStateProps): React$1.JSX.Element;
+declare function PageLoadingState({ message, compact }: PageLoadingStateProps): React$1.JSX.Element;
 interface PageErrorStateProps {
     /** Error message to display. */
     message: string;
@@ -324,9 +326,11 @@ interface PageErrorStateProps {
     onRetry?: () => void;
     /** Label for the retry button. @defaultValue "Retry" */
     retryLabel?: string;
+    /** Less vertical room, for an error inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered, compact in-page error state with an optional retry action. */
-declare function PageErrorState({ message, onRetry, retryLabel }: PageErrorStateProps): React$1.JSX.Element;
+declare function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps): React$1.JSX.Element;
 interface PageEmptyStateProps {
     /** Optional icon component shown above the title. */
     icon?: ElementType;
@@ -336,9 +340,11 @@ interface PageEmptyStateProps {
     description?: string;
     /** Action slot (e.g. a button) below the text. */
     action?: ReactNode;
+    /** Less vertical room, for an empty line inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered in-page empty state with an icon, title, description, and optional action. */
-declare function PageEmptyState({ icon: Icon, title, description, action }: PageEmptyStateProps): React$1.JSX.Element;
+declare function PageEmptyState({ icon: Icon, title, description, action, compact }: PageEmptyStateProps): React$1.JSX.Element;
 
 declare const TONES: Record<string, {
     card: string;
@@ -552,9 +558,17 @@ interface SessionItemProps {
         /** Accessible name of the revoke button. */
         revoke?: string;
     };
+    /**
+     * `card` (default) is the device card. `row` is one lean line for a list or menu: an optional mark
+     * (a check when `selected`), the name, `time` at the end, and the action button on hover or focus.
+     * `detail`, `ip` and the badges are not shown in a row.
+     */
+    variant?: "card" | "row";
+    /** The action button's icon (default: log-out). */
+    actionIcon?: ReactNode;
     className?: string;
 }
-declare function SessionItem({ icon, name, detail, ip, time, current, inactive, selected, running, onRevoke, revoking, labels, currentLabel, inactiveLabel, runningLabel, revokeLabel, className, }: SessionItemProps): React$1.JSX.Element;
+declare function SessionItem({ icon, name, detail, ip, time, current, inactive, selected, running, onRevoke, revoking, labels, currentLabel, inactiveLabel, runningLabel, revokeLabel, variant, actionIcon, className, }: SessionItemProps): React$1.JSX.Element;
 
 interface NavStateIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
     /** Shows the indicator in its selected state. */
@@ -566,14 +580,14 @@ interface NavStateIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
 declare function NavStateIndicator({ active, running, className, ...props }: NavStateIndicatorProps): React$1.JSX.Element;
 
 interface MetricBarProps {
-    /** Leading icon; when omitted a small color dot (using `color`) is shown. */
-    icon?: ReactNode;
+    /** Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing. */
+    icon?: ReactNode | false;
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
     /** Bar fill, 0–100. */
     percentage: number;
-    /** CSS color for the bar fill (and the dot when there's no icon). */
+    /** CSS color for the bar fill (and the dot when there's no icon). Default: the primary color. */
     color?: string;
     className?: string;
 }
@@ -683,9 +697,11 @@ interface BannerProps {
     dismissible?: boolean;
     onDismiss?: () => void;
     dismissLabel?: string;
+    /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
+    role?: "status" | "alert";
     className?: string;
 }
-declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, className, }: BannerProps): React$1.JSX.Element;
+declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, role, className, }: BannerProps): React$1.JSX.Element;
 
 /** An icon trigger (the bell) carrying an unread-count badge. */
 interface NotificationBellProps {
@@ -820,7 +836,7 @@ interface LinkRowProps {
 declare function LinkRow({ icon, title, description, href, external, className }: LinkRowProps): React$1.JSX.Element;
 
 interface ConnectedAccountRowProps {
-    /** Provider glyph, shown in a ring when there's no avatar image. */
+    /** Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image. */
     icon?: ReactNode;
     /** Small provider badge overlaid bottom-right. */
     badge?: ReactNode;
@@ -1161,6 +1177,89 @@ declare const OAUTH_ICONS: {
     readonly discord: React$1.JSX.Element;
 };
 
+interface BrandIcon {
+    /** Display name of the service. */
+    name: string;
+    /** The mark, ~20px, in the brand colour (Apple follows currentColor). */
+    mark: ReactNode;
+}
+declare const BRAND_ICONS: {
+    spotify: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    appleMusic: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    youtube: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    youtubeMusic: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    soundcloud: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    bandcamp: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    netease: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    icloud: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    apple: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    googleCalendar: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    google: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    github: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    discord: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+};
+type BrandId = keyof typeof BRAND_ICONS;
+interface IconTileProps {
+    /** Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>. */
+    children: ReactNode;
+    /** Tile edge in px. @defaultValue 36 */
+    size?: number;
+    className?: string;
+    /** Accessible name; omit when the tile sits next to a visible label. */
+    label?: string;
+}
+/**
+ * YunUI's rounded-square icon tile: a muted square that holds a glyph or a brand mark,
+ * sized so the icon sits at about half the tile.
+ */
+declare function IconTile({ children, size, className, label }: IconTileProps): React$1.JSX.Element;
+/** A service's mark in an IconTile (`<BrandTile brand="spotify" />`). */
+declare function BrandTile({ brand, size, className, labelled }: {
+    brand: BrandId;
+    size?: number;
+    className?: string;
+    labelled?: boolean;
+}): React$1.JSX.Element;
+
 interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
     /** The message — "No results", "Nothing to review". */
     children: ReactNode;
@@ -1271,4 +1370,56 @@ interface ArchiveCalendarProps {
 }
 declare function ArchiveCalendar({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, TableState, type TableStateProps, ViewOptions };
+interface RankedListItem {
+    id: string;
+    title: React$1.ReactNode;
+    subtitle?: React$1.ReactNode;
+    /** Chips between the name and the value. */
+    badges?: React$1.ReactNode;
+    /** Right-aligned figure ("12 calls · 3K tokens"). */
+    value?: React$1.ReactNode;
+}
+interface RankedListProps {
+    items: readonly RankedListItem[];
+    /** Accessible name of the list. */
+    ariaLabel?: string;
+    /** Shown when `items` is empty. */
+    empty?: React$1.ReactNode;
+    className?: string;
+}
+/** A numbered, divided ranking ("top users"): rank, title and subtitle, badges, value. */
+declare function RankedList({ items, ariaLabel, empty, className }: RankedListProps): React$1.JSX.Element | null;
+
+interface QuotaLimit {
+    id: string;
+    /** Accessible name of the field (there is no visible label: the placeholder shows the default). */
+    ariaLabel: string;
+    /** The person's own limit; `null` = use the default. */
+    value: number | null;
+    /** The default, shown greyed when `value` is empty. */
+    placeholder?: string;
+    min?: number;
+    step?: number;
+    /** Called on blur with the new value (`null` when emptied). */
+    onCommit: (value: number | null) => void;
+}
+interface QuotaRowProps {
+    name: React$1.ReactNode;
+    /** Secondary line: email, usage today. */
+    subtitle?: React$1.ReactNode;
+    /** Chips after the name ("own key"). */
+    badges?: React$1.ReactNode;
+    limits?: readonly QuotaLimit[];
+    blocked?: boolean;
+    /** Pause / resume. The switch shows only when given. */
+    onBlockedChange?: (blocked: boolean) => void;
+    /** Accessible name of the switch. Default "Pause". */
+    blockLabel?: string;
+    /** The word beside the switch. Default "Pause". */
+    blockText?: React$1.ReactNode;
+    className?: string;
+}
+/** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
+declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, IconTile, type IconTileProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, TableState, type TableStateProps, ViewOptions };
