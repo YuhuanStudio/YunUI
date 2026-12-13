@@ -12,14 +12,14 @@ import { cn } from "../lib/cn";
 // =====================================================
 
 export interface MetricBarProps {
-    /** Leading icon; when omitted a small color dot (using `color`) is shown. */
-    icon?: ReactNode;
+    /** Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing. */
+    icon?: ReactNode | false;
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
     /** Bar fill, 0–100. */
     percentage: number;
-    /** CSS color for the bar fill (and the dot when there's no icon). */
+    /** CSS color for the bar fill (and the dot when there's no icon). Default: the primary color. */
     color?: string;
     className?: string;
 }
@@ -27,7 +27,7 @@ export interface MetricBarProps {
 export function MetricBar({ icon, label, value, percentage, color, className }: MetricBarProps) {
     return (
         <div className={cn("flex items-center gap-3", className)}>
-            {icon != null ? (
+            {icon === false ? null : icon != null ? (
                 icon
             ) : (
                 <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
@@ -47,8 +47,9 @@ export function MetricBar({ icon, label, value, percentage, color, className }: 
                         aria-valuenow={Math.max(0, Math.min(100, percentage))}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{ width: `${Math.max(0, Math.min(100, percentage))}%`, backgroundColor: color }}
+                        className={cn("h-full rounded-full transition-all duration-300", !color && "bg-primary")}
+                        // a small but real amount of use still shows as a visible sliver
+                        style={{ width: `${percentage > 0 ? Math.max(3, Math.min(100, percentage)) : 0}%`, backgroundColor: color }}
                     />
                 </div>
             </div>
