@@ -11,6 +11,26 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Sheet opens without a focus ring on its close button (from Nook)
+
+- `useFocusTrap(ref, enabled, initial)` takes `initial: "first" | "container"` (default
+  `"first"`, unchanged). `Sheet` now focuses its panel (`tabIndex={-1}`, no outline), so
+  screen readers still start inside the drawer and Tab reaches the close button, but a
+  mouse-opened drawer no longer shows a ring on ×.
+
+### Sheet: panel `className` (from Nook)
+
+- `Sheet` accepts `className` for its panel, so a host can widen a detail drawer
+  (`w-[min(480px,calc(100vw-1.5rem))] max-w-none`); the body still scrolls inside.
+
+### Icon tiles read on every surface (from Nook)
+
+- New `bg-tile` utility: a 7% foreground tint with a hairline. `bg-muted` resolves to the
+  same colour as popover / elevated surfaces, so icon tiles inside panels and menus were
+  invisible and their icons looked bare. `IconTile`, `EmptyState` (compact),
+  `ConnectedAccountRow`, `SessionItem`, `StatCard`, `InlineCitation`, `Notification` and the
+  initial-letter `ModelIcon` fallback now use it.
+
 ### Brand icons and the icon tile (from Nook)
 
 - `BRAND_ICONS` (patterns): marks for Spotify, Apple Music, YouTube, YouTube Music, SoundCloud, Bandcamp, 網易雲音樂, iCloud, Apple and Google Calendar (Simple Icons, CC0-1.0), plus the sign-in marks from `OAUTH_ICONS`; each has a display name.
@@ -28,6 +48,22 @@ patch = fixes, anything may change between 0.x releases).
 - `StreamingText` gains `revealActions="hover"` (the action row appears on hover or
   focus; always on touch screens) and `extraActions` (host controls at the end of the
   row, e.g. a details tooltip).
+
+### DatePicker (from Nook)
+- Added `DatePicker`: a field that looks like `Input` (same height, border,
+  radius and focus ring; `size="sm"` for cards and toolbars) and opens the
+  `Calendar` in a popover. The value is a `YYYY-MM-DD` string; `min` / `max`
+  fade and refuse days outside them, `clearable` adds a ✕, `formatValue`,
+  `weekdays`, `formatMonth` and `labels` localise it. Replaces the browser's own
+  date input, which ignored the theme.
+- `Calendar` gains `disabled(day)`: those days stay visible (faded, struck
+  through, `aria-disabled`) but a click or Enter never picks them.
+- `Heatmap` gains `readout` (default `true`): `false` drops the line under a
+  compact grid for short cards, and each cell then carries its value as a
+  tooltip. Compact column labels skip the last two columns, where they ran
+  off the right edge.
+- `Combobox` pads its field only for the buttons it shows (it always kept
+  80 px on the right): a narrow empty field keeps its placeholder readable.
 
 ### Agent loading and rendered streaming answers (from Nook)
 - Added `AgentLoading` to `/ai`: a pixel-grid loader (`drive`, `dots`, `orbit`)
