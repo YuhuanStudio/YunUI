@@ -11,6 +11,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Fixed
+
+- `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
+
 ## [0.2.19] - 2026-12-04
 
 ### Console gap components

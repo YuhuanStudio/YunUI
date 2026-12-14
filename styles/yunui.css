@@ -52,7 +52,8 @@
   --color-muted-foreground: var(--text-tertiary);
 
   --color-accent: var(--accent);
-  --color-accent-foreground: #ffffff;
+  /* follows the theme: --accent flips from near-black (light) to near-white (dark), so its foreground must flip too */
+  --color-accent-foreground: var(--accent-foreground);
 
   --color-popover: var(--bg-elevated);
   --color-popover-foreground: var(--text-primary);
@@ -165,6 +166,7 @@
 
   /* Accent */
   --accent: #18181b;
+  --accent-foreground: #ffffff;
   --accent-subtle: #f4f4f5;
   --accent-muted: #e4e4e7;
 
@@ -234,6 +236,7 @@
 
   /* Accent */
   --accent: #fafafa;
+  --accent-foreground: #18181b;
   --accent-subtle: #27272a;
   --accent-muted: #3f3f46;
 
@@ -290,6 +293,7 @@
 
   /* Accent - Softer white */
   --accent: #d4d4d8;
+  --accent-foreground: #0a0a0a;
   --accent-subtle: #1a1a1a;
   --accent-muted: #27272a;
 
