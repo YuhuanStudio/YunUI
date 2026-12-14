@@ -23,6 +23,7 @@ Where the Nook components and the 0.2.19 design system solved the same problem, 
 - `SettingRow` follows 0.2.19: `stack` defaults to `true` (it was opt-in in Nook), `divider` added; pass `stack={false}` for a switch that stays beside its label.
 - `SegmentedMultiSelect` uses the motion tokens; `MetricBar` keeps the 3% minimum sliver and the primary fill when no `color`, on the `yunui-bar-fill` mechanism; `StatCard` icon tile is `bg-tile` with `yunui-stat-icon`; the `ChatComposer` model menu is a `FloatingPanel` (`align="end"`, portaled) with the Nook model icon in its trigger.
 - `MarkdownRenderer` runs `remarkCjkFriendly` (new dependency `remark-cjk-friendly`) and the streaming chunk fade.
+- `.btn-ghost` resting colour is darker (light `#63636b`, was `#71717a`; dark `#9a9aa3`, was `#85858e`): the old values were 4.05:1 / 4.07:1 on the fill a ghost carries while the pointer arrives or leaves (an 8% hover fill on a card), which axe caught on the chat demo's state switcher in CI. Hover and press colours are unchanged.
 - Nook's `transition-all` / fixed-ms durations in `OAuthButtons`, `PaletteSwatches`, `ToolbarItem` and `StreamingText` actions now use the motion tokens.
 
 ### Study library rows (from Nook)
