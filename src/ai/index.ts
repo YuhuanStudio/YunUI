@@ -3,7 +3,7 @@
 // system instead of "one app in a box":
 //   • core primitives  -> "@yuhuanowo/yunui"          (Button, Input, Dialog, …)
 //   • page patterns     -> "@yuhuanowo/yunui/patterns" (StatCard, PageHeader, …)
-//   • app domain (here) -> "@yuhuanowo/yunui/ai"       (ModelCard, ProviderIcon, …)
+//   • app domain (here) -> "@yuhuanowo/yunui/ai"       (ThinkingBlock, ProviderIcon, …)
 // Import these only if you're building an LLM/AI-gateway-shaped product; a
 // generic app should stay on the core + patterns entries.
 // Generic Navbar/Footer are also available from /patterns; their legacy /ai
@@ -83,29 +83,15 @@ export {
     type SelectionActionsLabels,
     type SelectionAction,
 } from "./selection-actions";
-export { ModelCard, type ModelCardProps } from "./model-card";
-export {
-    ModelSelect,
-    type ModelSelectProps,
-    type ModelSelectOption,
-    type ModelSelectFilter,
-    type ModelSelectLabels,
-} from "./model-select";
 export { ModelManagerCard, type ModelManagerCardProps, type ModelManagerField } from "./model-manager-card";
-export { IDBadge } from "./id-badge";
 export { CapabilitySelector } from "./capability-selector";
-export { CapabilityIcon, isKnownCapability } from "./capability-badge";
 export { ModelTypeIcon, ProviderIconImg } from "./model-icons";
-export { buttonVariants, type ButtonProps } from "./fumadocs-button";
+export { buttonVariants, type ButtonProps, type FumadocsButtonSize } from "./fumadocs-button";
 export {
   ProviderIcon,
   ProviderAvatar,
-  ModelIcon,
-  ModelAvatar,
-  getProviderName,
   getIconPath,
   getDeveloperIconPath,
-  getModelDeveloperId,
   getProviderIconOptions,
   normalizeProviderId,
   ProviderNames,
@@ -137,3 +123,13 @@ export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, MistakeCard, QuizCard
 
 export { ModelUsageRow, type ModelUsageRowProps, type ModelUsageRowLabels } from "./model-usage-row";
 export { MemoryItem, MemoryList, type MemoryItemProps, type MemoryListProps } from "./memory-list";
+
+export {
+    ToolCall,
+    ToolCallGroup,
+    type ToolCallProps,
+    type ToolCallStatus,
+    type ToolCallLabels,
+    type ToolCallGroupProps,
+    type ToolCallGroupLabels,
+} from "./tool-call";

@@ -15,17 +15,29 @@ export interface SettingRowProps {
     description?: ReactNode;
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
-    /** On narrow screens, put the control under the text instead of squeezing the description beside it. */
+    /**
+     * Below `sm` the control drops under the title and spans the row, so a wide
+     * control (an input, a select) never squeezes the label to one character per
+     * line. Pass `false` for a small inline control such as a `<Switch>` that
+     * should stay beside its label on a phone. @defaultValue true
+     */
     stack?: boolean;
+    /**
+     * Draw the hairline under the row (the last row never has one). Pass `false` where the host
+     * keeps cards free of rules and separates rows by spacing alone. @defaultValue true
+     */
+    divider?: boolean;
     className?: string;
 }
 
-export function SettingRow({ title, description, control, stack = false, className }: SettingRowProps) {
+export function SettingRow({ title, description, control, stack = true, divider = true, className }: SettingRowProps) {
     return (
         <div
+            data-stack={stack ? "sm" : "never"}
             className={cn(
-                "flex items-center justify-between gap-4 py-3 border-b border-border last:border-0",
-                stack && "max-sm:flex-col max-sm:items-stretch max-sm:gap-2.5",
+                "flex gap-4",
+                divider ? "py-3 border-b border-border last:border-0" : "py-3.5",
+                stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
                 className,
             )}
         >
@@ -37,9 +49,7 @@ export function SettingRow({ title, description, control, stack = false, classNa
                     </div>
                 )}
             </div>
-            {control != null && (
-                <div className={cn("shrink-0", stack && "max-sm:shrink max-sm:self-start")}>{control}</div>
-            )}
+            {control != null && <div className={cn(stack ? "min-w-0 sm:shrink-0" : "shrink-0")}>{control}</div>}
         </div>
     );
 }

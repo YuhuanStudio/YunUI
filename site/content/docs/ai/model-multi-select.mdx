@@ -1,0 +1,58 @@
+import { ModelMultiSelect } from "yunui/pickers";
+
+A picker for choosing several models at once, with the same panel as `ModelSelect` (it opens below the trigger). It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
+
+## Import
+
+```tsx
+import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
+```
+
+## Basic
+
+Hold the id list in state. Selected rows show a check mark; there is no per-group "select all". The footer shows the count and a clear button.
+
+<ComponentPreview
+  title="Basic"
+  code={`import { useState } from "react";
+import { ModelMultiSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/model";
+
+function Example() {
+  const [value, setValue] = useState<string[]>(["claude-opus-4-8", "gpt-5"]);
+  const options: ModelSelectOption[] = models.map((m) => ({
+    id: m.id,
+    label: m.name,
+    group: m.provider,
+    groupLabel: m.providerLabel,
+    searchText: m.id,
+    icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded />,
+    detail: <div className="mt-0.5 font-mono text-[11px] text-(--text-secondary)">{m.id}</div>,
+  }));
+  return <ModelMultiSelect options={options} value={value} onChange={setValue} />;
+}`}
+>
+  <ModelMultiSelectDemo />
+</ComponentPreview>
+
+## Selection cap
+
+Set `max` to cap the selection. Once reached, unselected rows become disabled and the footer shows `labels.maxReached`; selected rows can still be removed.
+
+<ComponentPreview
+  title="Selection cap"
+  code={`<ModelMultiSelect options={options} value={value} onChange={setValue} max={2} labels={{ maxReached: "Compare up to 2 models" }} />`}
+>
+  <ModelMultiSelectMaxDemo />
+</ComponentPreview>
+
+## Keyboard
+
+- Arrow Up / Down move the highlight (disabled rows are skipped) and Home / End jump to the first / last row while the search is empty; Enter toggles the highlighted row, or the top result when you are searching.
+- Space toggles the highlighted row while the search box is empty; once you type, it is a normal space.
+- Backspace in an empty search removes the last chip. Escape closes the panel and returns focus to the trigger; moving focus out of the panel closes it too.
+- Every string comes from `labels`; `selectedCount`, `removeChip` and `moreCount` are functions so plurals and word order are yours.
+
+## Props
+
+<PropsTable name="ModelMultiSelect" />

@@ -79,6 +79,27 @@ first paint where the server has already written the attributes.
 ))}
 ```
 
+## App density
+
+Application consoles want a calmer, smaller type scale than marketing pages. Set
+`data-yunui-density="compact"` on `<html>` (or any wrapper) to opt in. Nothing
+changes without it.
+
+| Role | Size / line-height / weight |
+|---|---|
+| Page title (`PageHeader`, `.heading-xl`) | 20 / 1.3 / 600 |
+| Section title (`SectionRow`, `CardTitle`) | 14 / 1.4 / 600 |
+| Body, table cells (`text-sm`) | 13 / 1.55 / 400 |
+| Label, table header (`.text-label`, `text-xs`) | 12 / 1.5 / 500 |
+| Caption (`.text-caption`) | 12 / 1.5 / 400 |
+| Stat value (`StatCard`) | 22 / 1.2 / 600, tabular |
+
+The Tailwind size ramp (`text-xs` to `text-3xl`) is remapped through its theme
+variables, so components that use it follow the scale. Entrance animations
+shrink to a 150 ms opacity fade and stop under `prefers-reduced-motion`.
+Numeric slots use tabular figures (`.yunui-num`, `.yunui-stat-value`) so digits
+do not change width when a value updates.
+
 ## Note
 
 This layer is **additive**. It does not touch the legacy flat variables, so a

@@ -216,7 +216,7 @@ export function AreaChart({
         {/* Tooltip — absolutely positioned within the container (no portal). */}
         {showTooltip && hovered !== null && points[hovered] && chartWidth > 0 && (
           <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover/95 p-2 text-xs shadow-lg backdrop-blur-sm"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-2 text-xs shadow-lg"
             style={{
               left: `${Math.min(Math.max((getPoint(hovered).x / chartWidth) * 100, 8), 92)}%`,
               top: Math.max((getPoint(hovered).y / VIEW_H) * height - 8, 0),

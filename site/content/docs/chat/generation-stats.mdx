@@ -33,9 +33,27 @@ Pair it with the assistant name/model chip in a `ChatMessage` `badges` slot, and
 [`ThinkingBlock`](/docs/ai/thinking-block) (`isStreaming` renders the "thinking…" state) for
 the reasoning indicator.
 
+## More chips and the compact form
+
+`model`, `inputTokens`, `outputTokens`, `firstTokenMs` and `costUsd` add their own chips (`labels.model`, `inputTokens`, `outputTokens`, `firstToken`, `cost`; `formatCost` replaces the `$0.0042` format). `tokensPerSecond={null}` hides the derived rate when latency includes tool time. `compact` collapses every metric into one info button whose tooltip lists them, for an answer's action row (`labels.details` names the button). `formatTokenCount` and `formatCostUsd` are exported so a host formats the same way.
+
 ## Latency format
 
 `formatLatency` replaces the latency chip's text, e.g. `formatLatency={(ms) => (ms / 1000).toFixed(1) + " s"}`.
+## Time to first token and cache
+
+`ttftMs` adds a `TTFT 31 ms` chip. `promptTokens` adds a prompt-size chip, and with `cachedTokens` the chip reads `1.20K / 4.10K cached` (prefix-cache hit). Millisecond values are rounded for display, so a float like `144.89999…` prints as `145 ms`. Labels for the new chips: `labels.ttft`, `labels.cached`, `labels.prompt`.
+
+```tsx
+<GenerationStats
+  tokens={212}
+  latencyMs={result.latencyMs}
+  ttftMs={result.ttftMs}
+  cachedTokens={usage.cached_tokens}
+  promptTokens={usage.prompt_tokens}
+  labels={{ ttft: t("ttft"), cached: t("cached"), prompt: t("prompt") }}
+/>
+```
 
 ## Props
 

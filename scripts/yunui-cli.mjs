@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFile, readdir, realpath } from "node:fs/promises";
+import { cp, readFile, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,9 @@ Commands:
                                                 Read-only consumer setup checks
   yunui audit [--cwd <project>] [--json] [--strict]
                                                 AST audit for raw controls and library reuse
+  yunui icons <dest>                          Copy the bundled AI icon set to <dest> for
+                                                self-hosting / offline use (then set
+                                                iconBasePath to its public URL)
   yunui init [--cwd <project>] [--agent both|codex|claude] [--css <global.css>] [--json]
                                                 Add local agent guidance (opt-in)
 
@@ -829,6 +832,13 @@ async function main() {
   }
 
   validateCommandOptions(command, options);
+  if (command === "icons") {
+    if (positional.length !== 1) throw new Error("icons needs exactly one destination directory. Example: yunui icons public/icons");
+    const dest = path.resolve(options.cwd, positional[0]);
+    await cp(path.resolve(here, "../icons"), dest, { recursive: true });
+    process.stdout.write(`Copied YunUI icons to ${dest}\nServe that folder and set <YunUIProvider adapters={{ iconBasePath: "/icons" }}> (use its public URL).\n`);
+    return;
+  }
   if (["doctor", "audit", "init", "list"].includes(command) && positional.length) {
     throw new Error(`${command} does not accept positional arguments`);
   }

@@ -1,21 +1,24 @@
-import { ModelSelect } from "yunui/ai";
+import { ModelSelect } from "yunui/pickers";
 
 A searchable, groupable model picker. It is fully controlled — you own the `value` (and, optionally, the `pinned` list) and update them from `onChange` / `onTogglePin`. Each option is a slot-driven `ModelSelectOption`, so the icons, capability glyphs, badges, and detail rows are host-rendered and stay framework-agnostic.
 
 ## Import
 
 ```tsx
-import { ModelSelect } from "@yuhuanowo/yunui/ai";
+import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## Basic
 
-Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`).
+Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`). The panel always opens below the trigger, and the selected row carries a check mark.
 
 <ComponentPreview
   title="Basic"
   code={`import { useState } from "react";
-import { ModelSelect, ModelIcon, ProviderIcon, CapabilityIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/model";
+import { ProviderIcon } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 
 function Example() {
   const [value, setValue] = useState("claude-opus-4-8");
@@ -69,7 +72,7 @@ Capability glyphs come from YunUI's shared capability config (`CapabilityIcon`),
 
 ## Filtering and pinning
 
-Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip), an optional `title`, and a `match` predicate run against every option. `pinned` plus `onTogglePin` surface a pinned group at the top, and `renderFooter` receives the visible count. Override any built-in copy through `labels` (placeholder, search, all, pinned, noResults, …).
+Pass `filters` as `ModelSelectFilter[]` — each has a `key`, a `node` (the chip), an optional `title`, and a `match` predicate run against every option. `pinned` plus `onTogglePin` surface a pinned group at the top, and `renderFooter` receives the visible count. Override any built-in copy through `labels` (placeholder, search, all, pinned, noResults, …).  The capability filters live in one funnel button beside the search (a badge shows how many are on) that opens a small menu.
 
 ## Props
 

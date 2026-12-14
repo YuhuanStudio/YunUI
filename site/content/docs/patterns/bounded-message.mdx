@@ -1,0 +1,23 @@
+import { BoundedText } from "yunui/patterns";
+
+Helpers that keep a status or failure from becoming a layout input of arbitrary size, after YunDesign's `YunMessagePresentation` and `yunBoundedMessage`. `collapseRepeatedMessage(text)` collapses an **exact repetition of the whole word sequence**, and only when the repeated unit ends in `. ! ? 。 ！ ？`; different messages are never merged. `boundedMessage(text, maxLines = 3)` returns `{ text, title, style }`: the collapsed text, the complete original for a tooltip, and a line clamp with tail truncation. `BoundedText` applies all three. The complete answer always remains available in the tooltip.
+
+## Import
+
+```tsx
+import { BoundedText, boundedMessage, collapseRepeatedMessage } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="BoundedText"
+  code={`<BoundedText text="Audio device not found. Audio device not found. Audio device not found." />
+<BoundedText text={longError} maxLines={2} />`}
+>
+  <BoundedTextDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="BoundedText" />

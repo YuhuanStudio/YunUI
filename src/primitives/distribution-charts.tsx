@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 /** Semantic roles used by the distribution charts. */
@@ -26,15 +26,27 @@ export interface BarChartProps {
   height?: number;
   onSelect?: (datum: ChartDatum) => void;
   /**
-   * `default` keeps every bar at least 56 px wide (it scrolls when there are
-   * many). `compact` fits a small card: bars share the width, tighter gaps,
-   * smaller labels — for a week of values in a dashboard tile or widget.
+   * `default` has a value axis and gives every bar up to 56 px (past that the bars
+   * shrink and only every n-th prints its label). `compact` fits a small card: no
+   * axis gutter, bars share the width, tighter gaps, smaller labels, 28 px label
+   * slots — for a week of values in a dashboard tile or widget.
    */
   density?: "default" | "compact";
+  /**
+   * Draw the value axis (the maximum and `0` at the left edge, a rule). It reserves a 40 px
+   * gutter, so a long formatted maximum ("1,234.56 MB") can collide with it; pass `false` when
+   * every bar already carries its own value label. `compact` never draws it. @defaultValue true
+   */
+  axis?: boolean;
   className?: string;
 }
 
 export interface DonutChartProps extends Omit<BarChartProps, "height"> {
+  /**
+   * Color the slices as a single-hue ink ramp (strongest first) instead of one semantic tone per
+   * datum. Explicit `color` values still win. Use when slice identity is carried by the legend.
+   */
+  monochrome?: boolean;
   center?: ReactNode;
   size?: number;
   /** `compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width. */
@@ -90,10 +102,25 @@ const TONE_TEXT: Record<ChartTone, string> = {
   neutral: "var(--neutral-on-solid-strong)",
 };
 
+/** Ink ramp for monochrome charts: index 0 is the strongest step. */
+const monoColor = (index: number) =>
+  `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
+
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);
 
-/** A vertical, horizontally scrollable comparison of nonnegative values. */
+/** Width a bar column needs to carry its own value and label text. */
+const BAR_SLOT_PX = 56;
+/** Chart chrome beside the bars (axis gutter and padding). */
+const BAR_GUTTER_PX = 56;
+/** `compact` slots are narrower. */
+const BAR_SLOT_COMPACT_PX = 28;
+
+/**
+ * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
+ * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
+ * every bar keeps its aria-label and title.
+ */
 export function BarChart({
   data,
   ariaLabel,
@@ -103,13 +130,31 @@ export function BarChart({
   height = 240,
   onSelect,
   density = "default",
+  axis = true,
   className,
 }: BarChartProps) {
   const compact = density === "compact";
+  const showAxis = axis && !compact;
   const values = data.map((datum) =>
     typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null,
   );
   const max = Math.max(0, ...values.filter((value): value is number => value !== null));
+  const scroller = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length === 0]);
+  // Unmeasured (first paint, jsdom) keeps the roomy layout.
+  const slot = compact ? BAR_SLOT_COMPACT_PX : BAR_SLOT_PX;
+  const room = width > 0 ? Math.max(1, width - (showAxis ? BAR_GUTTER_PX : 0)) : Number.POSITIVE_INFINITY;
+  const fits = data.length * slot <= room;
+  const every = fits ? 1 : Math.max(1, Math.ceil((data.length * slot) / room));
 
   if (data.length === 0) {
     return <div role="img" aria-label={ariaLabel} className={cn("flex items-center justify-center text-sm text-muted-foreground", className)} style={{ height }}>{emptyLabel}</div>;
@@ -117,10 +162,15 @@ export function BarChart({
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      {/* Every bar carries its own value label, so there is no separate y-axis:
-          a fixed-width axis gutter collided with long formatted values. */}
-      <div className="relative min-w-0 overflow-x-auto" style={{ height }}>
-        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : "gap-3 px-2")}>
+      <div ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0 border-b border-border/60 pb-2", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
+        {showAxis && (
+          <>
+            <span aria-hidden="true" className="absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground">{valueText(max, formatValue)}</span>
+            <span aria-hidden="true" className="absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground">0</span>
+            <span aria-hidden="true" className="absolute bottom-8 left-7 top-8 border-l border-border/60" />
+          </>
+        )}
+        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && "pl-10 pt-5", fits ? "gap-3" : "gap-1"))}>
         {data.map((datum, index) => {
           const value = values[index];
           const unavailable = value === null;
@@ -129,10 +179,9 @@ export function BarChart({
           const text = unavailable ? unavailableLabel : valueText(value, formatValue);
           const label = `${datum.label}: ${text}`;
           return (
-            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0 gap-1" : "min-w-14 gap-1.5")}>
-              <span className={cn("truncate text-center tabular-nums text-muted-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs")}>{text}</span>
-              {/* flex-1 (not h-full): the value and axis labels share the column height */}
-              <div className="flex min-h-0 w-full flex-1 items-end justify-center border-b border-border/60">
+            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0 gap-1" : cn("gap-2", fits ? "min-w-14" : "min-w-0"))}>
+              <span className={cn("truncate text-center tabular-nums text-muted-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs", index % every !== 0 && "invisible")}>{text}</span>
+              <div className="flex min-h-0 w-full flex-1 items-end justify-center">
                 <div
                   role={onSelect ? "button" : "img"}
                   aria-label={label}
@@ -160,7 +209,7 @@ export function BarChart({
                 />
               </div>
               {/* compact columns can be narrower than a three-letter weekday ("Wed"): the label may spill into the gap instead of being cut to "W…" */}
-              <span className={cn("text-center text-foreground", compact ? "text-[10px] whitespace-nowrap" : "max-w-28 truncate text-xs")}>{datum.label}</span>
+              <span className={cn("text-center text-foreground", compact ? "text-[10px] whitespace-nowrap" : "max-w-28 truncate text-xs", index % every !== 0 && "invisible")}>{datum.label}</span>
             </div>
           );
         })}
@@ -178,6 +227,7 @@ export function DonutChart({
   emptyLabel = "No data",
   unavailableLabel = "Unavailable",
   center,
+  monochrome = false,
   size = 208,
   onSelect,
   density = "default",
@@ -196,7 +246,7 @@ export function DonutChart({
     const start = (cursor / total) * 100;
     cursor += value;
     const end = (cursor / total) * 100;
-    return [`${datum.color ?? TONE_COLOR[datum.tone ?? "accent"]} ${start}% ${end}%`];
+    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"])} ${start}% ${end}%`];
   });
   const ring = total > 0
     ? `conic-gradient(${stops.join(", ")})`
@@ -215,7 +265,7 @@ export function DonutChart({
           const available = value !== null;
           const percent = available && total > 0 ? (value / total) * 100 : null;
           const content = <>
-            <span className={cn("shrink-0 rounded-sm", compact ? "mt-1 size-2" : "mt-1 size-2.5")} style={{ backgroundColor: available ? datum.color ?? TONE_COLOR[datum.tone ?? "accent"] : "var(--border)" }} aria-hidden="true" />
+            <span className={cn("shrink-0 rounded-sm", compact ? "mt-1 size-2" : "mt-1 size-2.5")} style={{ backgroundColor: available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"]) : "var(--border)" }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{datum.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{available ? valueText(value, formatValue) : unavailableLabel}</span>
             <span className={cn("shrink-0 text-right text-muted-foreground tabular-nums", compact ? "w-8" : "w-12")}>{percent === null ? "—" : `${percent.toFixed(compact ? 0 : 1)}%`}</span>
@@ -371,7 +421,7 @@ export function Heatmap({
         const value = data[readout.row]?.[readout.column];
         if (row === undefined || column === undefined) return null;
         const available = typeof value === "number" && Number.isFinite(value);
-        return <p aria-live="polite" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
+        return <p aria-live="off" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
       })()}
     </div>
   );

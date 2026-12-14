@@ -1,21 +1,24 @@
-import { ModelSelect } from "yunui/ai";
+import { ModelSelect } from "yunui/pickers";
 
 可搜尋、可分組的模型選擇器。它是完全受控的——由你持有 `value`（以及可選的 `pinned` 清單），並透過 `onChange` / `onTogglePin` 更新它們。每個選項都是以插槽為基礎的 `ModelSelectOption`，因此圖示、能力符號、徽章與詳細列都由宿主渲染，與框架無關。
 
 ## 匯入
 
 ```tsx
-import { ModelSelect } from "@yuhuanowo/yunui/ai";
+import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 ```
 
 ## 基本用法
 
-將選取的 id 保存在 state 中，並透過 `onChange` 回傳。釘選（pin）是可選的，且以相同方式受控——提供 `pinned` 與 `onTogglePin`。觸發器寬度由 `className` 決定（預設為 `w-64`）。
+將選取的 id 保存在 state 中，並透過 `onChange` 回傳。釘選（pin）是可選的，且以相同方式受控——提供 `pinned` 與 `onTogglePin`。觸發器寬度由 `className` 決定（預設為 `w-64`）。 面板總是在觸發器下方展開，選取的列帶有勾選標記。
 
 <ComponentPreview
   title="基本用法"
   code={`import { useState } from "react";
-import { ModelSelect, ModelIcon, ProviderIcon, CapabilityIcon, type ModelSelectOption } from "@yuhuanowo/yunui/ai";
+import { ModelSelect, type ModelSelectOption } from "@yuhuanowo/yunui/pickers";
+import { ModelIcon } from "@yuhuanowo/yunui/model";
+import { ProviderIcon } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 
 function Example() {
   const [value, setValue] = useState("claude-opus-4-8");
@@ -69,7 +72,7 @@ function Example() {
 
 ## 篩選與釘選
 
-將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤）、可選的 `title` 以及對每個選項執行的 `match` 述詞。`pinned` 與 `onTogglePin` 會在頂部呈現一個釘選分組，`renderFooter` 接收可見數量。透過 `labels`（placeholder、search、all、pinned、noResults 等）可覆寫任意內建文案。
+將 `filters` 作為 `ModelSelectFilter[]` 傳入——每項包含 `key`、`node`（標籤）、可選的 `title` 以及對每個選項執行的 `match` 述詞。`pinned` 與 `onTogglePin` 會在頂部呈現一個釘選分組，`renderFooter` 接收可見數量。透過 `labels`（placeholder、search、all、pinned、noResults 等）可覆寫任意內建文案。篩選統一放在搜尋框旁的漏斗按鈕裡（徽章顯示啟用數量），點開是小選單。
 
 ## 屬性
 

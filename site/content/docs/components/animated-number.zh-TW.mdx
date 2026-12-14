@@ -45,6 +45,10 @@ import { AnimatedNumber } from "@yuhuanowo/yunui";
   </span>
 </ComponentPreview>
 
+## 輪詢數值
+
+彈簧動畫只在掛載時執行。之後的變更只有在距離上一次至少 `settleMs`（預設 5000）毫秒時才會彈動；更快的更新（例如輪詢的指標）會直接跳到新值，數字不會停在半途。數字為等寬，寬度保持不變。
+
 ## 屬性
 
 <PropsTable name="AnimatedNumber" />

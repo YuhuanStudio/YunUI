@@ -18,7 +18,8 @@ vi.mock("sonner", () => ({
   },
 }));
 
-import { Toaster } from "../primitives/toast";
+import { toast as sonner } from "sonner";
+import { Toaster, toast } from "../primitives/toast";
 
 describe("Toaster", () => {
   beforeEach(() => {
@@ -60,5 +61,31 @@ describe("Toaster", () => {
       }),
       undefined,
     );
+  });
+});
+
+describe("toast action slot", () => {
+  it("passes an action button, duration and id through to the toast", () => {
+    const undo = vi.fn();
+    toast.info("對話已清除", undefined, {
+      action: { label: "復原", onClick: undo },
+      duration: 8000,
+      id: "clear",
+    });
+    const call = vi.mocked(sonner.info).mock.calls.at(-1)!;
+    const options = call[1] as { action: { label: string; onClick: () => void }; duration: number; id: string };
+    expect(call[0]).toBe("對話已清除");
+    expect(options.action.label).toBe("復原");
+    expect(options.duration).toBe(8000);
+    expect(options.id).toBe("clear");
+    options.action.onClick();
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds no action keys when none is given", () => {
+    toast.success("done");
+    const options = vi.mocked(sonner.success).mock.calls.at(-1)![1] as Record<string, unknown>;
+    expect(options).not.toHaveProperty("action");
+    expect(options).not.toHaveProperty("duration");
   });
 });

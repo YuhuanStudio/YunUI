@@ -1,0 +1,24 @@
+import { ScrollFade } from "yunui";
+
+A scrolling region that **fades its bottom edge only while more content is below**, after YunDesign's `YunScrollFade`. The depth is a constant 22 px, never a fraction of the height: a cue is a constant, and only what it is a cue about varies. The fade disappears once the reader reaches the end, so the last row is never permanently faded. Scrollbars are untouched; the fade is an additional cue. The same effect is available without the component as the `.scroll-fade` class with a `data-more="true"` attribute, and the `--scroll-fade-depth` custom property sets the depth.
+
+## Import
+
+```tsx
+import { ScrollFade } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview
+  title="ScrollFade"
+  code={`<ScrollFade className="h-40" aria-label="Models" tabIndex={0}>
+  {rows}
+</ScrollFade>`}
+>
+  <ScrollFadeDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="ScrollFade" />

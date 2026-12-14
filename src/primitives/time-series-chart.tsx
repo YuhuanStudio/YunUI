@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "../lib/cn";
+import { monotonePath } from "../lib/monotone-path";
 
 export type TimeSeriesTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
 
@@ -39,8 +40,39 @@ export interface TimeSeriesChartProps {
   maxGap?: number;
   /** Controlled selection; without `onActiveXChange`, a supplied value is read-only. */
   activeX?: number | null;
+  /** Render the always-on value row under the plot (default true). Hosts that read values from the tooltip and legend turn it off. */
+  showReadout?: boolean;
   onActiveXChange?: (value: number | null) => void;
   showLegend?: boolean;
+  /**
+   * Opt-in idle treatment (YunDesign's idle spectrum): the plot is drawn at 35% opacity with two
+   * faint hairline rules at one third and two thirds of its height, so the quiet chart still reads
+   * as headroom rather than as a broken or empty one. Axes, legend and keyboard behavior are unchanged.
+   */
+  idle?: boolean;
+  /**
+   * Value-axis floor. "zero" (default) starts non-negative series at 0 so noise between 19.7 and 19.8
+   * renders as a flat line instead of a canyon; "auto" zooms to the data range.
+   */
+  baseline?: "zero" | "auto";
+  /**
+   * Fixed x domain `[min, max]`. By default the x axis spans the first to the newest sample, so every new
+   * sample re-scales everything. A host that animates time itself (a live chart that slides with the clock)
+   * passes the window instead, and points sit at positions that depend on their own time only.
+   */
+  xDomain?: readonly [number, number];
+  /** Explicit x tick values (absolute, inside `xDomain` or the data extent); replaces the sample-snapped ticks. */
+  xTicks?: readonly number[];
+  /**
+   * Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not
+   * shrink to the data either, so a host can hold a stable "nice" maximum and the plot stops rescaling
+   * on every sample.
+   */
+  yMax?: number;
+  /** Below this many samples the chart shows the calm idle treatment with dots only, not a jagged line. */
+  minSamples?: number;
+  /** Caption shown over the idle plot while fewer than `minSamples` samples exist. */
+  collectingLabel?: (have: number, need: number) => string;
   className?: string;
 }
 
@@ -103,9 +135,11 @@ function niceStep(span: number): number {
   return nice * magnitude;
 }
 
-function makeYTicks(min: number, max: number): number[] {
+function makeYTicks(min: number, max: number, integerOnly = false, scale = 1): number[] {
   const span = max - min;
-  const step = niceStep(span);
+  // Integer-valued series never get fractional ticks: they would round to duplicate labels (1, 1, 0).
+  const base = integerOnly ? Math.max(1, Math.ceil(niceStep(span))) : niceStep(span);
+  const step = base * scale;
   const first = Math.ceil(min / step) * step;
   const values: number[] = [];
   for (let value = first, guard = 0; value <= max + step * 1e-8 && guard < 12; value += step, guard += 1) {
@@ -115,7 +149,7 @@ function makeYTicks(min: number, max: number): number[] {
   return values;
 }
 
-function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max: number, count: number): number[] {
+function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max: number, count: number, plotWidth = Infinity, minSpacing = 0): number[] {
   if (points.length <= 1) return points.map((point) => point.x);
   if (count <= 1) return [points[Math.floor((points.length - 1) / 2)]!.x];
   const candidates = Array.from({ length: count }, (_, index) => min + (max - min) * index / (count - 1));
@@ -133,7 +167,17 @@ function selectXTickValues(points: readonly TimeSeriesPoint[], min: number, max:
     }
     if (selected.at(-1) !== nearest) selected.push(nearest);
   }
-  return selected;
+  if (minSpacing <= 0 || !Number.isFinite(plotWidth) || max <= min) return selected;
+  // Snapping to the nearest sample can leave clustered ticks; thin by pixel distance, keeping the last one.
+  const px = (x: number) => ((x - min) / (max - min)) * plotWidth;
+  const kept: number[] = [];
+  for (const x of selected) if (!kept.length || px(x) - px(kept.at(-1)!) >= minSpacing) kept.push(x);
+  const last = selected.at(-1)!;
+  if (kept.at(-1) !== last) {
+    while (kept.length && px(last) - px(kept.at(-1)!) < minSpacing) kept.pop();
+    kept.push(last);
+  }
+  return kept;
 }
 
 function pointForX(points: readonly TimeSeriesPoint[], x: number | null | undefined): TimeSeriesPoint | null {
@@ -210,8 +254,16 @@ export function TimeSeriesChart({
   formatY = formatDefault,
   maxGap,
   activeX,
+  showReadout = true,
   onActiveXChange,
   showLegend = true,
+  idle: idleProp = false,
+  baseline = "zero",
+  xDomain,
+  xTicks,
+  yMax,
+  minSamples = 0,
+  collectingLabel = (have, need) => `Collecting samples (${have}/${need})`,
   className,
 }: TimeSeriesChartProps) {
   const instanceId = useId();
@@ -264,21 +316,37 @@ export function TimeSeriesChart({
     return result;
   }, [points, visibleSeries]);
   const hasPlottableValues = finiteValues.length > 0;
-  const rawMinX = points[0]?.x ?? 0;
-  const rawMaxX = points.at(-1)?.x ?? 1;
+  const fixedX = xDomain && Number.isFinite(xDomain[0]) && Number.isFinite(xDomain[1]) && xDomain[1] > xDomain[0] ? xDomain : undefined;
+  const rawMinX = fixedX ? fixedX[0] : points[0]?.x ?? 0;
+  const rawMaxX = fixedX ? fixedX[1] : points.at(-1)?.x ?? 1;
   const xPadding = rawMinX === rawMaxX ? 0.5 : 0;
   const minX = rawMinX - xPadding;
   const maxX = rawMaxX + xPadding;
-  const rawMinY = hasPlottableValues ? finiteValues.reduce((min, value) => Math.min(min, value), Infinity) : 0;
-  const rawMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const dataMinY = hasPlottableValues ? finiteValues.reduce((min, value) => Math.min(min, value), Infinity) : 0;
+  const rawMinY = baseline === "zero" && dataMinY >= 0 ? 0 : dataMinY;
+  const collecting = minSamples > 0 && points.length < minSamples;
+  const idle = idleProp || collecting;
+  const dataMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
+  const rawMaxY = yMax !== undefined && Number.isFinite(yMax) ? Math.max(yMax, dataMaxY) : dataMaxY;
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
   const minY = rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
-  const yTicks = useMemo(() => hasPlottableValues ? makeYTicks(minY, maxY) : [], [hasPlottableValues, minY, maxY]);
+  const integerOnly = finiteValues.every(Number.isInteger);
+  const yTicks = useMemo(() => {
+    if (!hasPlottableValues) return [];
+    // Coarsen the step until the formatted labels are unique, so a narrow range never prints "19.8, 19.8, 19.7".
+    let ticks: number[] = [];
+    for (const scale of [1, 2, 5, 10, 20, 50, 100]) {
+      ticks = makeYTicks(minY, maxY, integerOnly, scale);
+      const labels = ticks.map((tick) => formatY(tick));
+      if (new Set(labels).size === labels.length) break;
+    }
+    return ticks;
+  }, [hasPlottableValues, minY, maxY, integerOnly, formatY]);
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
-  const xTickValues = useMemo(() => hasPlottableValues ? selectXTickValues(points, minX, maxX, xTickCount) : [], [hasPlottableValues, points, minX, maxX, xTickCount]);
+  const xTickValues = useMemo(() => hasPlottableValues ? (xTicks ? xTicks.filter((tick) => tick >= minX && tick <= maxX) : selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing)) : [], [hasPlottableValues, xTicks, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
     xScale: (x: number) => MARGIN.left + ((x - minX) / (maxX - minX || 1)) * plotWidth,
     yScale: (y: number) => MARGIN.top + plotHeight - ((y - minY) / (maxY - minY || 1)) * plotHeight,
@@ -286,10 +354,10 @@ export function TimeSeriesChart({
   const plottedSeries = useMemo(() => visibleSeries.map((definition) => ({
     definition,
     color: definition.color ?? TONE_COLOR[definition.tone ?? "accent"],
-    segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).map((segment): PlotSegment => segment.length === 1
-      ? { point: segment[0] }
-      : { path: segment.map((point, pointIndex) => `${pointIndex === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ") }),
-  })), [visibleSeries, points, xScale, yScale, maxGapValue]);
+    segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).flatMap((segment): PlotSegment[] => segment.length === 1
+      ? [{ point: segment[0] }]
+      : collecting ? segment.map((point): PlotSegment => ({ point })) : [{ path: monotonePath(segment) }]),
+  })), [visibleSeries, points, xScale, yScale, maxGapValue, collecting]);
   const activePoint = pointForX(points, selectedX);
   const readoutPoint = activePoint ?? points.at(-1) ?? null;
   const canNavigate = points.length > 0 && hasPlottableValues && canSetActiveX;
@@ -369,7 +437,7 @@ export function TimeSeriesChart({
                 aria-pressed={visible}
                 onClick={() => toggleSeries(definition.key)}
                 className={cn(
-                  "btn btn-ghost btn-sm inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
+                  "btn btn-ghost btn-sm yunui-fine-print inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px]",
                   !visible && "opacity-50",
                 )}
               >
@@ -407,6 +475,8 @@ export function TimeSeriesChart({
             viewBox={`0 0 ${chartWidth} ${height}`}
             preserveAspectRatio="none"
             aria-hidden="true"
+            data-idle={idle ? "true" : undefined}
+            style={idle ? { opacity: 0.35 } : undefined}
             onPointerMove={handlePointerMove}
           >
             <defs>
@@ -431,13 +501,17 @@ export function TimeSeriesChart({
                 </g>
               );
             })}
+            {idle ? [1, 2].map((third) => {
+              const y = MARGIN.top + (plotHeight * third) / 3;
+              return <line key={`idle-${third}`} data-idle-rule="true" x1={MARGIN.left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
+            }) : null}
             <g clipPath={`url(#${clipId})`}>
               {plottedSeries.map(({ definition, color, segments }) => {
                 return (
                   <g key={definition.key}>
                     {segments.map((segment, index) => segment.point
-                      ? <circle key={`${definition.key}-point-${index}`} cx={segment.point.x} cy={segment.point.y} r="3" fill={color} />
-                      : <path key={`${definition.key}-segment-${index}`} d={segment.path ?? ""} fill="none" stroke={color} strokeWidth="2" strokeDasharray={definition.dashed ? "5 4" : undefined} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+                      ? <circle key={`${definition.key}-point-${index}`} cx={segment.point.x} cy={segment.point.y} r={collecting ? "2" : "3"} fill={color} />
+                      : <path key={`${definition.key}-segment-${index}`} d={segment.path ?? ""} fill="none" stroke={color} strokeWidth="1.5" strokeDasharray={definition.dashed ? "5 4" : undefined} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
                     {activePoint ? (() => {
                       const value = validValue(activePoint.values[definition.key]);
                       return value === undefined ? null : <circle cx={xScale(activePoint.x)} cy={yScale(value)} r="3.25" fill="var(--bg-card)" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />;
@@ -452,31 +526,37 @@ export function TimeSeriesChart({
           <div role="status" className="flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">{noDataText}</div>
         )}
 
+        {collecting && hasPlottableValues ? (
+          <div data-yunui="time-series-collecting" className="pointer-events-none absolute inset-x-0 flex items-center justify-center text-xs text-muted-foreground" style={{ top: MARGIN.top, height: height - MARGIN.top - MARGIN.bottom }}>
+            {collectingLabel(points.length, minSamples)}
+          </div>
+        ) : null}
+
         {activePoint && hasPlottableValues ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur-sm"
+            className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card px-3 py-2 shadow-lg"
             style={{ left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" }}
           >
-            <p className="mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground">{xFormatter(activePoint.x)}</p>
+            <p className="yunui-fine-print mb-1 whitespace-nowrap font-mono text-[10px] text-muted-foreground">{xFormatter(activePoint.x)}</p>
             <div className="space-y-1">
               {definitions.map((definition) => {
                 const value = validValue(activePoint.values[definition.key]);
                 const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
-                return <div key={definition.key} className="flex min-w-0 items-baseline justify-between gap-4 text-[11px]"><span className="min-w-0 truncate" style={{ color }}>{definition.label}</span><span className="shrink-0 font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></div>;
+                return <div key={definition.key} className="yunui-fine-print flex min-w-0 items-baseline justify-between gap-4 text-[11px]"><span className="min-w-0 truncate" style={{ color }}>{definition.label}</span><span className="shrink-0 font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></div>;
               })}
             </div>
           </div>
         ) : null}
       </div>
 
-      {readoutPoint ? (
-        <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px]" aria-live="off" data-yunui="time-series-readout">
+      {showReadout && readoutPoint ? (
+        <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted/40 px-2.5 py-2 text-[11px] yunui-fine-print" aria-live="off" data-yunui="time-series-readout">
           <span className="font-mono text-muted-foreground">{xFormatter(readoutPoint.x)}</span>
           {definitions.map((definition) => {
             const value = validValue(readoutPoint.values[definition.key]);
             const visible = !hiddenKeys.has(definition.key);
-            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
+            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="yunui-readout-value font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
           })}
         </div>
       ) : null}

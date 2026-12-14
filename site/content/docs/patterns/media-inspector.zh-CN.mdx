@@ -1,0 +1,19 @@
+import { MediaInspector } from "yunui/patterns";
+
+输入图片与模型读到的内容并排。引擎回报每段文字位置时（`boxes`，归一化 0 到 1），悬停或聚焦方框会与文字互相高亮；没有回报就不传 boxes，组件会明说，而不是假装有链接。手机上下堆叠，`sm` 以上并排。
+
+## Import
+
+```tsx
+import { MediaInspector } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="MediaInspector" code={`// see the demo source in the YunUI repository`}>
+  <MediaInspectorDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="MediaInspector" />

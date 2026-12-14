@@ -71,6 +71,24 @@ const [theme, setTheme] = useYunUITheme();
 ))}
 ```
 
+## 應用程式密度
+
+應用程式主控台需要比行銷頁更平靜、更小的字級。在 `<html>`（或任一容器）加上
+`data-yunui-density="compact"` 即可啟用；未設定時一切照舊。
+
+| 角色 | 字級 / 行高 / 字重 |
+|---|---|
+| 頁面標題（`PageHeader`、`.heading-xl`） | 20 / 1.3 / 600 |
+| 區塊標題（`SectionRow`、`CardTitle`） | 14 / 1.4 / 600 |
+| 內文、表格（`text-sm`） | 13 / 1.55 / 400 |
+| 標籤、表頭（`.text-label`、`text-xs`） | 12 / 1.5 / 500 |
+| 說明（`.text-caption`） | 12 / 1.5 / 400 |
+| 統計數值（`StatCard`） | 22 / 1.2 / 600，等寬數字 |
+
+Tailwind 字級（`text-xs` 到 `text-3xl`）會透過主題變數重新對應。進場動畫縮短為
+150 ms 的透明度淡入，並遵守 `prefers-reduced-motion`。數字使用等寬數字
+（`.yunui-num`、`.yunui-stat-value`），數值更新時寬度不變。
+
 ## 說明
 
 這一層是**附加的**。它不會動到舊有的扁平變數，因此從不呼叫 `applyTheme` 的消費端渲染結果與先前完全一致。可以逐個元件遷移到語義 token。

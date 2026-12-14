@@ -45,5 +45,9 @@ later owner approval; excluded workspace designs remain excluded.
 ## Publication
 
 Releases/deployments require current owner authorization. Publication is on
-hold; local organization and commits do not lift it. Keep version 0.2.18 until
-publication is explicitly authorized; follow the existing patch-only policy.
+hold; local organization and commits do not lift it. Publication to npm stays on
+hold until the owner authorises it; follow the existing patch-only policy.
+
+Consumer projects never carry private YunUI patches or console-only forks (no
+console8c/8e style tgz builds). Changes land in YunUI main through a PR or merge;
+YunUI cuts a version (tag vX.Y.Z); consumers upgrade to that version.

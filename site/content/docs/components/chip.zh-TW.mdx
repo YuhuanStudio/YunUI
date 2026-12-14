@@ -1,0 +1,45 @@
+import { Chip } from "yunui";
+
+用於篩選和切換的可按下膠囊。它是帶按下狀態（`aria-pressed`）的按鈕。`Badge` 仍是靜態狀態標籤；使用者可以選擇時使用 `Chip`。
+
+## 匯入
+
+```tsx
+import { Chip } from "@yuhuanowo/yunui";
+```
+
+## 篩選
+
+<ComponentPreview
+  title="篩選標籤"
+  code={`const [model, setModel] = useState("all");
+
+<div className="flex gap-2">
+  {["all", "local", "cloud"].map((key) => (
+    <Chip key={key} pressed={model === key} onClick={() => setModel(key)}>
+      {key}
+    </Chip>
+  ))}
+</div>`}
+>
+  <ChipDemo />
+</ComponentPreview>
+
+## asChild
+
+`asChild` 會把標籤樣式和 `aria-pressed` 合併到單一子元素上，例如彈出框觸發器。
+
+<ComponentPreview
+  title="asChild"
+  code={`<Chip asChild pressed>
+  <span role="button" tabIndex={0}>Pinned</span>
+</Chip>`}
+>
+  <Chip asChild pressed>
+    <span role="button" tabIndex={0}>Pinned</span>
+  </Chip>
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="Chip" />

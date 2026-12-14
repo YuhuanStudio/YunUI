@@ -1,0 +1,28 @@
+import { EmptyValue } from "yunui";
+
+尚無內容可顯示、並說明原因的值。在統計、表格儲存格或讀數中用它取代單純的破折號：`label` 以幾個字說明原因，`why` 為完整句子（提示文字與無障礙描述）。它為弱化色、一般字重，因此不會被誤認為資料。
+
+## 匯入
+
+```tsx
+import { EmptyValue } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+<ComponentPreview
+  title="空值"
+  code={`<EmptyValue label="尚無冷預填" />
+<EmptyValue label="未測量" why="執行基準測試以測量此模型的解碼速度。" />`}
+>
+  <div className="flex flex-col gap-2">
+    <EmptyValue label="尚無冷預填" />
+    <EmptyValue label="未測量" why="執行基準測試以測量此模型的解碼速度。" />
+  </div>
+</ComponentPreview>
+
+當 `label` 為字串時，`why` 預設為 `label`。其餘 `<span>` 屬性會被轉發。
+
+## 屬性
+
+<PropsTable name="EmptyValue" />
