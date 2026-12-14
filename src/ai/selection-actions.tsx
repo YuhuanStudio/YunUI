@@ -269,7 +269,7 @@ export function SelectionActions({
             {state === "idle" ? (
               <>
                 <div
-                  className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-300"
+                  className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-(--dur-slow)"
                   aria-hidden={expanded}
                   inert={expanded}
                   style={{ maxWidth: expanded ? 0 : 145, opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-8px)" : "translateX(0)", transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)" }}

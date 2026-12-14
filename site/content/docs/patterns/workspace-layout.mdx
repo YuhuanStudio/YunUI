@@ -1,0 +1,32 @@
+import { WorkspaceLayout, GroupLabel } from "yunui/patterns";
+
+**WorkspaceLayout** is the master-detail pattern from YunAudio's three-column window: a flexible list and a fixed-width inspector column (360 px by default), `gap-4`, and **no rules between the columns**, because the cards already carry the boundaries and a line through the middle of a card layout reads as a wireframe. From the `xl` breakpoint up the inspector is a fixed column; below it the inspector is hidden so the host can open it in a `Sheet`, or shown under the list with `stackDetail`. With `scroll`, each column scrolls on its own (combine with `ScrollFade`). **GroupLabel** puts the section heading above a card instead of inside it, using the existing `.text-label` style, with an optional caption and an action slot.
+
+## Import
+
+```tsx
+import { WorkspaceLayout, GroupLabel } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="WorkspaceLayout and GroupLabel"
+  code={`<WorkspaceLayout
+  detailWidth={360}
+  list={<><GroupLabel title="Requests" action={<Button size="sm" variant="ghost">Refresh</Button>} /><Card>...</Card></>}
+  detail={<Card>...</Card>}
+/>`}
+>
+  <WorkspaceLayoutDemo />
+</ComponentPreview>
+
+## Props
+
+### WorkspaceLayout
+
+<PropsTable name="WorkspaceLayout" />
+
+### GroupLabel
+
+<PropsTable name="GroupLabel" />

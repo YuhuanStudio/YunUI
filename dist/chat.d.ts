@@ -52,6 +52,8 @@ interface ChatMessageListProps {
     autoScroll?: boolean;
     /** Distance (px) from the bottom still considered "at the bottom". @defaultValue 120 */
     stickThreshold?: number;
+    /** Label of the pill that returns to the newest message. @defaultValue "Jump to latest" */
+    jumpToLatestLabel?: string;
     className?: string;
 }
 /**
@@ -59,7 +61,7 @@ interface ChatMessageListProps {
  * `data-scroll-container="true"` so lazy content images (from
  * `@yuhuanowo/yunui/content`) use it as their IntersectionObserver root.
  */
-declare function ChatMessageList({ children, empty, autoScroll, stickThreshold, className, }: ChatMessageListProps): React.JSX.Element;
+declare function ChatMessageList({ children, empty, autoScroll, stickThreshold, jumpToLatestLabel, className, }: ChatMessageListProps): React.JSX.Element;
 
 /** A host-owned item shown in the Composer's source or model menu. */
 interface ChatComposerMenuItem {
@@ -105,6 +107,8 @@ interface ChatComposerProps {
     onSend: () => void;
     /** Called when the stop button is pressed while `loading`. */
     onStop?: () => void;
+    /** 0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it. */
+    progress?: number;
     loading?: boolean;
     disabled?: boolean;
     placeholder?: string;
@@ -156,7 +160,7 @@ interface ChatComposerProps {
  * command, and model slots. No model, source, upload, or execution behavior is
  * bundled into this component.
  */
-declare function ChatComposer({ value, onChange, onSend, onStop, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
+declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
 
 interface ChatHeaderProps {
     /** Left cluster — sidebar toggle, title, model selector, … */
@@ -180,6 +184,12 @@ interface GenerationStatsLabels {
     tokens?: string;
     speed?: string;
     latency?: string;
+    /** Time-to-first-token chip, e.g. "TTFT". */
+    ttft?: string;
+    /** Prefix-cache chip, e.g. "cached". */
+    cached?: string;
+    /** Prompt-size chip, e.g. "prompt". */
+    prompt?: string;
     /** Prefix of the model name in the compact tooltip. Omit the model line's prefix by passing "". */
     model?: string;
     /** First-token time, e.g. "First token". */
@@ -204,8 +214,16 @@ interface GenerationStatsProps {
     tokensPerSecond?: number | null;
     /** Total generation latency in milliseconds. */
     latencyMs?: number;
-    /** Time to the first token, in milliseconds. */
+    /** Time to first token, in milliseconds. Shown as its own chip when set. */
+    ttftMs?: number;
+    /** Time to the first token, in milliseconds. Same measurement as `ttftMs`, shown with the
+     *  "First token" label (`labels.firstToken`) instead of "TTFT". */
     firstTokenMs?: number;
+    /** Prompt tokens served from the prefix cache. */
+    cachedTokens?: number;
+    /** Total prompt (input) tokens. With `cachedTokens` the cache chip reads
+     *  "cached / prompt"; alone it renders a prompt-size chip. */
+    promptTokens?: number;
     /** Model name or label. */
     model?: string;
     /** Cost in US dollars. */
@@ -215,7 +233,8 @@ interface GenerationStatsProps {
      * tooltip lists every metric, for placing inside an answer's action row.
      */
     compact?: boolean;
-    /** Localized unit labels — components carry no copy of their own. */
+    /** Localized unit labels — components carry no copy of their own. Defaults
+     *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
     labels?: GenerationStatsLabels;
     /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
     formatLatency?: (latencyMs: number) => string;
@@ -229,13 +248,14 @@ declare function formatTokenCount(n: number): string;
 declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
 /**
  * Metric chips for an assistant turn — token counts, throughput, latency, and
- * optionally model, first-token time and cost. Each metric is a YunUI `Badge`,
- * so a generation stat reads as a peer of every other chip in the system; with
- * `compact` it collapses into one info button with a tooltip. Presentational and
- * data-driven; pass labels for i18n (defaults are English). Renders nothing when
- * there's no data.
+ * optionally cache, model, first-token time and cost. Each metric is a YunUI
+ * `Badge`, so a generation stat reads as a peer of every other chip in the
+ * system; with `compact` it collapses into one info button with a tooltip.
+ * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
+ * Presentational and data-driven; pass labels for i18n (defaults are English).
+ * Renders nothing when there's no data.
  */
-declare function GenerationStats({ tokens, inputTokens, outputTokens, tokensPerSecond, latencyMs, firstTokenMs, model, costUsd, compact, labels, formatLatency, formatCost, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, inputTokens, outputTokens, tokensPerSecond, latencyMs, ttftMs, firstTokenMs, cachedTokens, promptTokens, model, costUsd, compact, labels, formatLatency, formatCost, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -449,4 +469,31 @@ interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  */
 declare function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant, anchor, placement, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsLabels, type GenerationStatsProps, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, citationHref, formatCostUsd, formatTokenCount, parseCitationHref };
+/**
+ * Where the next reveal commit ends: `words` whole words past `from`, cut after the
+ * whitespace that follows them. A trailing word that may still be growing is held
+ * back (returns `from`) unless `flush` says nothing more is coming.
+ */
+declare function nextRevealEnd(text: string, from: number, words: number, flush: boolean): number;
+interface StreamRevealOptions {
+    /** While false the full text is shown at once (finished, stopped or not streaming). */
+    active: boolean;
+    /** Commit period in ms. @defaultValue 34 */
+    intervalMs?: number;
+    /** Words per commit at a steady pace. @defaultValue 3 */
+    wordsPerCommit?: number;
+    /** A backlog drains in about this many ms, so a burst never trails far behind. @defaultValue 480 */
+    drainMs?: number;
+    /** A held tail word is released after this idle time. @defaultValue 140 */
+    holdMs?: number;
+}
+/**
+ * Paces a growing string for display: commits every `intervalMs` on an animation
+ * frame clock, a few whole words at a time, with catch-up when the stream runs
+ * ahead. Settled text is never rewritten, so a Markdown renderer only appends.
+ * Turning `active` off (the stream ended or was cancelled) reveals everything now.
+ * A replaced (non-prefix) string is shown whole.
+ */
+declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
+
+export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsLabels, type GenerationStatsProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, citationHref, formatCostUsd, formatTokenCount, nextRevealEnd, parseCitationHref, useStreamReveal };

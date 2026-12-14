@@ -191,7 +191,7 @@ export function ConfirmModal({
             {/* Backdrop */}
             <div
                 className={cn(
-                    "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity",
+                    "absolute inset-0 bg-black/40 transition-opacity",
                     isClosing ? "opacity-0" : "opacity-100"
                 )}
                 onClick={handleClose}
@@ -202,7 +202,7 @@ export function ConfirmModal({
             <div
                 ref={dialogRef}
                 className={cn(
-                    "card relative w-full max-w-sm shadow-lg shadow-black/5 transition-all",
+                    "card relative w-full max-w-sm shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
                     isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
                     className
                 )}

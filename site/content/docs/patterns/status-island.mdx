@@ -1,0 +1,61 @@
+import { StatusIsland, StatusIslandHeader, StatusIslandCard, StatusIslandMetric, StatusIslandNavRow } from "yunui/patterns";
+
+A **floating card that opens in place from a status pill**, after the panel of YunAudio's menu-bar app and the expanded layout of the iOS Dynamic Island. It is not a sheet: it never covers the page or dims it, it is as tall as its content (capped at 70vh, scrolling inside), and it grows from the trigger with a 150 ms opacity and scale morph that respects reduced motion.
+
+The component owns placement (anchored above the trigger at the left on desktop, a card with 12 px side margins on phones), Esc and outside-press close, a focus trap that returns focus to the trigger, and swipe-down to dismiss on phones (drag the grip or the header). The host owns the open state and the content, built from grouped cards: a header, `StatusIslandCard` with `StatusIslandMetric` lines, a `SegmentMeter` or `Sparkline`, and `StatusIslandNavRow` links with chevrons. A card with nothing to say is simply not rendered.
+
+## Import
+
+```tsx
+import {
+  StatusIsland,
+  StatusIslandHeader,
+  StatusIslandCard,
+  StatusIslandMetric,
+  StatusIslandNavRow,
+  StatusIslandNavGroup,
+} from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview
+  title="StatusIsland"
+  code={`const ref = useRef<HTMLButtonElement>(null);
+const [open, setOpen] = useState(false);
+
+<button ref={ref} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+  Running · Qwen3.8-27B
+</button>
+<StatusIsland open={open} onClose={() => setOpen(false)} anchorRef={ref} label="Engine status">
+  <StatusIslandHeader title="Qwen3.8-27B" tag="VLM" subtitle="0.1.4 · up 3 h" />
+  <StatusIslandCard title="Now" note="Decode">
+    <StatusIslandMetric label="Throughput" value="80.4" unit=" tok/s" />
+  </StatusIslandCard>
+  <StatusIslandNavRow label="Requests" detail="2 running" href="#requests" />
+</StatusIsland>`}
+>
+  <StatusIslandDemo />
+</ComponentPreview>
+
+## Props
+
+### StatusIsland
+
+<PropsTable name="StatusIsland" />
+
+### StatusIslandHeader
+
+<PropsTable name="StatusIslandHeader" />
+
+### StatusIslandCard
+
+<PropsTable name="StatusIslandCard" />
+
+### StatusIslandMetric
+
+<PropsTable name="StatusIslandMetric" />
+
+### StatusIslandNavRow
+
+<PropsTable name="StatusIslandNavRow" />

@@ -34,19 +34,19 @@ export const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
         ref={ref}
         className={cn(
-            "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center",
+            "size-[18px] shrink-0 rounded-full border-2 flex items-center justify-center",
             "border-(--border-strong) bg-transparent",
-            "transition-all duration-200 ease-in-out",
+            "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
             "hover:border-primary/50",
             "data-[state=checked]:border-primary",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
-            "disabled:cursor-not-allowed disabled:opacity-50",
+            "disabled:cursor-not-allowed disabled:bg-(--bg-elevated) disabled:opacity-70",
             className
         )}
         {...props}
     >
         <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-            <span className="h-2 w-2 rounded-full bg-primary" />
+            <span className="size-2.5 rounded-full bg-primary" />
         </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
 ));

@@ -50,6 +50,14 @@ import { Button } from "@yuhuanowo/yunui";
   />
 </ComponentPreview>
 
+## 内嵌尺寸
+
+`size="inline"` 是用于「卡片或窗格里什么都没有」的精简版本：26 px 细线图示在上，13 px 三级文字消息在下，置中，最宽 260 px。卡片里只有一行灰字会像是 bug，在句子上方放一个图示则让空白显得是刻意的。`title` 即消息，`description` 为可选第二行。默认尺寸不变。
+
+<ComponentPreview title="内嵌空状态">
+  <EmptyStateInlineDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="EmptyState" />

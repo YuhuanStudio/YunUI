@@ -41,7 +41,7 @@ export function FeatureCard({
         <div
             className={cn(
                 "group relative h-full overflow-hidden rounded-2xl border border-border bg-card/50 p-8 shadow-sm backdrop-blur-xl",
-                "transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:shadow-xl",
                 delay != null && "animate-enter",
                 className,
             )}
@@ -56,11 +56,11 @@ export function FeatureCard({
             {/* Corner bloom — the "glow" on hover; purely decorative. */}
             <div
                 aria-hidden
-                className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-foreground/5 blur-3xl opacity-0 transition-opacity duration-(--dur-slow) group-hover:opacity-100"
             />
             <div className="relative">
                 {icon && (
-                    <div className="feature-icon mb-5 transition-transform duration-200 group-hover:scale-105">
+                    <div className="feature-icon mb-5 transition-transform duration-(--dur-base) group-hover:scale-105">
                         {icon}
                     </div>
                 )}

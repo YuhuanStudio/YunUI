@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useSlidingPill } from "../lib/use-sliding-pill";
 import { useYunUI } from "../adapters/context";
 
 export interface NavTab {
@@ -36,9 +37,11 @@ interface NavTabsProps {
  */
 export function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }: NavTabsProps) {
     const { Link } = useYunUI();
+    const { containerRef, pillRef } = useSlidingPill<HTMLElement, HTMLSpanElement>(".nav-tab.active", [activeKey, tabs.length]);
     return (
         <div className={className}>
-            <nav className="flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain" aria-label={ariaLabel}>
+            <nav ref={containerRef} className="yunui-nav-tabs-slide relative flex items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain" aria-label={ariaLabel}>
+                <span ref={pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-underline" data-ready="false" />
                 {tabs.map((tab) => {
                     const active = tab.key === activeKey;
                     const cls = `nav-tab ${active ? "active" : ""}`;

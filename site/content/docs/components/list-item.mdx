@@ -1,0 +1,51 @@
+import { ListItem } from "yunui";
+
+A full-width, left-aligned selectable row for result lists such as search hits or pick lists. It uses the `.dropdown-item` style. Put each row in an `<li>` inside a `divide-y` list. Use `asChild` to style a link as a row.
+
+## Import
+
+```tsx
+import { ListItem } from "@yuhuanowo/yunui";
+```
+
+## In a list
+
+<ComponentPreview
+  title="Result list"
+  code={`<ul className="divide-y rounded-xl border">
+  <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
+  <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
+  <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
+</ul>`}
+>
+  <ul className="divide-y rounded-xl border">
+    <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
+    <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
+    <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
+  </ul>
+</ComponentPreview>
+
+## asChild
+
+<ComponentPreview
+  title="As a link"
+  code={`<ul className="divide-y rounded-xl border">
+  <li>
+    <ListItem asChild>
+      <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
+    </ListItem>
+  </li>
+</ul>`}
+>
+  <ul className="divide-y rounded-xl border">
+    <li>
+      <ListItem asChild>
+        <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
+      </ListItem>
+    </li>
+  </ul>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="ListItem" />

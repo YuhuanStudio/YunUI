@@ -1,0 +1,42 @@
+import { ToolCall, ToolCallGroup } from "yunui/ai";
+
+One tool call from an assistant turn, as a row: the call in plain words, a live state while it runs, and the input and output one click away. A call that needs a decision shows inline Allow and Deny; a failed call shows its reason and Retry. The component is presentational: you own status, text, durations and every handler, so it can only show what the engine reported.
+
+`ToolCallGroup` collects the calls of one turn under a quiet header. While anything runs it reads "Using 3 tools" with a shimmer; a call awaiting a decision opens a closed group; 450 ms after the last call finishes the list folds itself away, so the answer reads right under "Used 4 tools", unless the person has opened or closed it. Opening staggers the rows in 20 ms apart.
+
+## Import
+
+```tsx
+import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
+```
+
+## States
+
+<ComponentPreview title="States">
+  <div className="flex max-w-xl flex-col gap-1">
+    <ToolCall title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" input={'{"query": "release 2.8"}'} output={"#412 Blocked by migration\n#418 Flaky checkout test"} />
+    <ToolCall title="Reading the release notes" status="running" />
+    <ToolCall title="Post the summary to #releases" status="approval" onApprove={() => {}} onDeny={() => {}} />
+    <ToolCall title="Query pending migrations" status="error" reason="Connection timed out after 5s" onRetry={() => {}} />
+  </div>
+</ComponentPreview>
+
+## Group
+
+<ComponentPreview title="Group">
+  <ToolCallGroup duration="3.4s" defaultOpen>
+    <ToolCall key="a" title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" output="4 results" />
+    <ToolCall key="b" title="Read the 2.8 release project" status="success" duration="760ms" />
+    <ToolCall key="c" title="Could not query migrations" status="error" reason="Timed out after 5s" onRetry={() => {}} />
+  </ToolCallGroup>
+</ComponentPreview>
+
+## Accessibility
+
+Rows with details are buttons with `aria-expanded` and `aria-controls`; closed panels are `inert`. Status changes after mount are announced through a polite live region. Every label (`labels`) can be replaced; the English defaults are fallbacks only. Under `prefers-reduced-motion` the springs, stagger, shimmer travel and drawn check become instant changes and every state, label and announcement stays.
+
+## Props
+
+<PropsTable name="ToolCall" />
+
+<PropsTable name="ToolCallGroup" />

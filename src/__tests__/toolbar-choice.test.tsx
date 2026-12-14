@@ -79,13 +79,20 @@ describe("ChoiceCard", () => {
 });
 
 describe("BarChart layout", () => {
-  it("does not render a separate y-axis next to per-bar values", () => {
+  it("axis={false} drops the separate y-axis next to per-bar values", () => {
     const { container } = render(
-      <BarChart ariaLabel="Minutes" data={[{ id: "a", label: "Mon", value: 75 }, { id: "b", label: "Tue", value: 50 }]} formatValue={(v) => `${v} min`} />,
+      <BarChart axis={false} ariaLabel="Minutes" data={[{ id: "a", label: "Mon", value: 75 }, { id: "b", label: "Tue", value: 50 }]} formatValue={(v) => `${v} min`} />,
     );
     // each value appears once (on its bar), not again as an axis maximum
     expect(screen.getAllByText("75 min")).toHaveLength(1);
     expect(container.textContent).not.toMatch(/^0/);
+  });
+
+  it("draws the value axis by default (maximum repeated at the left edge)", () => {
+    render(
+      <BarChart ariaLabel="Minutes" data={[{ id: "a", label: "Mon", value: 75 }, { id: "b", label: "Tue", value: 50 }]} formatValue={(v) => `${v} min`} />,
+    );
+    expect(screen.getAllByText("75 min")).toHaveLength(2);
   });
 
   it("never truncates compact axis labels (a narrow column spills into the gap)", () => {

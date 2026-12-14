@@ -27,10 +27,10 @@ describe("SettingsGroup", () => {
 });
 
 describe("SettingRow stack", () => {
-  it("stacks the control under the text on narrow screens only when asked", () => {
+  it("stacks the control under the text on narrow screens unless stack={false}", () => {
     const { container, rerender } = render(<SettingRow title="Scene" description="Pick one" control={<button type="button">Open</button>} />);
-    expect((container.firstChild as HTMLElement).className).not.toContain("max-sm:flex-col");
-    rerender(<SettingRow stack title="Scene" description="Pick one" control={<button type="button">Open</button>} />);
-    expect((container.firstChild as HTMLElement).className).toContain("max-sm:flex-col");
+    expect((container.firstChild as HTMLElement).getAttribute("data-stack")).toBe("sm");
+    rerender(<SettingRow stack={false} title="Scene" description="Pick one" control={<button type="button">Open</button>} />);
+    expect((container.firstChild as HTMLElement).getAttribute("data-stack")).toBe("never");
   });
 });

@@ -1,0 +1,22 @@
+import { HoverRow } from "yunui/patterns";
+
+會回應指標的清單列，對應 YunDesign 的 `YunHoverRow`：所有可點擊的東西都有懸停底色，不回應的清單看起來像靜態文字。內距 6 px × 4 px、圓角 6 px、120 ms 的 `--accent-subtle` 底色，並有可見的焦點環。傳入 `onClick` 時渲染真正的 `button`，否則為 `div`。表格仍使用自己較淡的列懸停。
+
+## 匯入
+
+```tsx
+import { HoverRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview
+  title="HoverRow"
+  code={`<HoverRow onClick={open}>Qwen3.8-27B</HoverRow>`}
+>
+  <HoverRowDemo />
+</ComponentPreview>
+
+## 屬性
+
+<PropsTable name="HoverRow" />

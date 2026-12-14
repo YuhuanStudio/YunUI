@@ -22,7 +22,7 @@ export function ShinyButton({
     const ButtonContent = (
         <div
             className={cn(
-                "group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-(--text-primary) px-8 py-3 font-semibold text-background transition-all hover:ring-2 hover:ring-(--accent) hover:ring-offset-2 hover:ring-offset-background",
+                "group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-(--text-primary) px-8 py-3 font-semibold text-background transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:ring-2 hover:ring-(--accent) hover:ring-offset-2 hover:ring-offset-background",
                 className
             )}
         >

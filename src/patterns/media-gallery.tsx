@@ -139,7 +139,7 @@ function MediaBody({
         {item.progress !== undefined && item.progress > 0 && (
           <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted-foreground/20">
             <div
-              className="h-full bg-primary transition-all duration-300"
+              className="h-full bg-primary transition-[width] duration-(--dur-slow) ease-(--ease-standard)"
               style={{ width: `${Math.min(item.progress, 95)}%` }}
             />
           </div>
@@ -254,7 +254,7 @@ function MediaCard({
 
   const actions = (onDownload || onDelete) &&
     (view === "grid" ? (
-      <div className="absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-all group-hover:bg-foreground/30 group-hover:opacity-100">
+      <div className="absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group-hover:bg-foreground/30 group-hover:opacity-100">
         {onDownload && (
           <button
             type="button"

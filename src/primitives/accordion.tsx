@@ -50,16 +50,16 @@ export const AccordionTrigger = React.forwardRef<
             {...props}
         >
             {children}
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard)" />
         </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
 ));
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
 /**
- * Collapsible panel body. Animates its height open/closed by transitioning the
- * `grid-template-rows` `0fr` → `1fr` track, driven by Radix's
- * `data-state` attribute. Self-contained (no external keyframes required).
+ * Collapsible panel body. Animates its height open/closed with a keyframe on the
+ * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
+ * transition: Radix unmounts the closed content as soon as no animation is running.
  */
 export const AccordionContent = React.forwardRef<
     React.ComponentRef<typeof AccordionPrimitive.Content>,
@@ -69,7 +69,7 @@ export const AccordionContent = React.forwardRef<
         ref={ref}
         className={cn(
             "grid text-sm text-muted-foreground",
-            "transition-[grid-template-rows] duration-200 ease-out",
+            "yunui-rows-motion",
             "data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
             className
         )}

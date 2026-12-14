@@ -1,0 +1,377 @@
+"use client";
+
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type CSSProperties,
+    type PointerEvent as ReactPointerEvent,
+    type ReactNode,
+    type RefObject,
+} from "react";
+import { createPortal } from "react-dom";
+import { ChevronRight } from "lucide-react";
+import { cn } from "../lib/cn";
+import { useBodyScrollLock, useEscapeKey, useFocusTrap } from "../lib/hooks";
+import { ScrollFade } from "../primitives/scroll-fade";
+
+// =====================================================
+// STATUS ISLAND
+// A floating card that opens in place from the status pill(s) it summarises, after the
+// panel of YunAudio's menu-bar app and the iOS Dynamic Island's expanded layout: grouped
+// cards, a clear header, chevron rows. It is NOT a sheet: it never covers the page, never
+// dims it, and is only as tall as its content (capped at 70vh, scrolling inside).
+//
+// The component owns placement (anchored above the trigger, flipped to a card with 12 px
+// side margins on phones), the 150 ms opacity/scale morph from the trigger, Esc and
+// outside-press close, a focus trap that hands focus back to the trigger, and swipe-down
+// to dismiss on phones. The host owns the content and the open state.
+// =====================================================
+
+const PHONE_MAX = 639;
+const GAP = 8;
+const MARGIN = 12;
+const DISMISS_PX = 64;
+
+type Placement = {
+    phone: boolean;
+    left: number;
+    width: number | null;
+    bottom: number;
+    maxHeight: number;
+    originX: number;
+};
+
+function measure(anchor: HTMLElement | null, width: number): Placement | null {
+    if (!anchor || typeof window === "undefined") return null;
+    const rect = anchor.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const phone = vw <= PHONE_MAX;
+    const cardWidth = phone ? vw - MARGIN * 2 : Math.min(width, vw - MARGIN * 2);
+    const left = phone ? MARGIN : Math.min(Math.max(MARGIN, rect.left), vw - cardWidth - MARGIN);
+    const bottom = Math.max(MARGIN, vh - rect.top + GAP);
+    // 70vh, but never taller than the room above the trigger.
+    const maxHeight = Math.max(160, Math.min(vh * 0.7, vh - bottom - MARGIN));
+    const originX = Math.min(Math.max(rect.left + rect.width / 2 - left, 0), cardWidth);
+    return { phone, left, width: phone ? null : cardWidth, bottom, maxHeight, originX };
+}
+
+export interface StatusIslandProps {
+    open: boolean;
+    /** Esc, an outside press, a swipe down, or a nav row asked to close. */
+    onClose: () => void;
+    /** The trigger the card grows from. Focus returns to it on close; a press on it is not "outside". */
+    anchorRef: RefObject<HTMLElement | null>;
+    /** Accessible name of the card. */
+    label: string;
+    /** Card width on wider screens, in px. Default 360. */
+    width?: number;
+    children?: ReactNode;
+    className?: string;
+}
+
+export function StatusIsland({ open, onClose, anchorRef, label, width = 360, children, className }: StatusIslandProps) {
+    const [mounted, setMounted] = useState(false);
+    const [present, setPresent] = useState(open);
+    const [shown, setShown] = useState(false);
+    const [place, setPlace] = useState<Placement | null>(null);
+    const [drag, setDrag] = useState(0);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const dragRef = useRef<{ id: number; y: number } | null>(null);
+    const wasOpen = useRef(false);
+
+    useEffect(() => {
+        setMounted(true);
+        return () => setMounted(false);
+    }, []);
+
+    // Placement is measured before paint so the card never flashes in the wrong spot.
+    useLayoutEffect(() => {
+        if (!open) return;
+        const update = () => setPlace(measure(anchorRef.current, width));
+        update();
+        window.addEventListener("resize", update);
+        window.addEventListener("scroll", update, true);
+        return () => {
+            window.removeEventListener("resize", update);
+            window.removeEventListener("scroll", update, true);
+        };
+    }, [open, anchorRef, width]);
+
+    useEffect(() => {
+        if (open) {
+            setPresent(true);
+            const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+            return () => cancelAnimationFrame(id);
+        }
+        setShown(false);
+        setDrag(0);
+        const id = window.setTimeout(() => setPresent(false), 150);
+        return () => window.clearTimeout(id);
+    }, [open]);
+
+    // Safari does not focus a button on click, so the trap's own restore can miss: do it explicitly.
+    useEffect(() => {
+        if (wasOpen.current && !open) anchorRef.current?.focus?.();
+        wasOpen.current = open;
+    }, [open, anchorRef]);
+
+    useEscapeKey(onClose, open);
+    // On a phone the card floats over a page that must not move: lock the body (iOS-safe) and stop every
+    // touch that does not belong to the card's own scroll from reaching the page (pull-to-refresh, bounce).
+    useBodyScrollLock(open && !!place?.phone, { pin: true });
+    useEffect(() => {
+        if (!open || !place?.phone) return;
+        const onMove = (event: TouchEvent) => {
+            if (!event.cancelable) return;
+            const target = event.target as Node | null;
+            const inScroller = !!target && !!panelRef.current?.querySelector("[data-yunui=scroll-fade]")?.contains(target);
+            // A drag of the grip or header, or any touch outside the card's scroll area, never scrolls the page.
+            if (dragRef.current || !inScroller) event.preventDefault();
+        };
+        document.addEventListener("touchmove", onMove, { passive: false, capture: true });
+        return () => document.removeEventListener("touchmove", onMove, true);
+    }, [open, place?.phone]);
+    useFocusTrap(panelRef, open && mounted && present && place !== null);
+
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (event: PointerEvent) => {
+            const target = event.target as Node | null;
+            if (!target) return;
+            if (panelRef.current?.contains(target)) return;
+            if (anchorRef.current?.contains(target)) return;
+            onClose();
+        };
+        document.addEventListener("pointerdown", onDown, true);
+        return () => document.removeEventListener("pointerdown", onDown, true);
+    }, [open, onClose, anchorRef]);
+
+    const down = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+        if (!(event.target as HTMLElement).closest("[data-island-drag]")) return;
+        dragRef.current = { id: event.pointerId, y: event.clientY };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+    }, []);
+    const move = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+        const d = dragRef.current;
+        if (!d || d.id !== event.pointerId) return;
+        setDrag(Math.max(0, event.clientY - d.y));
+    }, []);
+    const up = useCallback(
+        (event: ReactPointerEvent<HTMLDivElement>) => {
+            const d = dragRef.current;
+            if (!d || d.id !== event.pointerId) return;
+            dragRef.current = null;
+            const dy = event.clientY - d.y;
+            if (dy > DISMISS_PX) onClose();
+            else setDrag(0);
+        },
+        [onClose],
+    );
+
+    if (!mounted || !present || !place) return null;
+    const style: CSSProperties = {
+        left: place.left,
+        bottom: place.bottom,
+        width: place.width ?? undefined,
+        right: place.phone ? MARGIN : undefined,
+        maxHeight: place.maxHeight,
+        transformOrigin: `${place.originX}px 100%`,
+        zIndex: 60,
+    };
+    const visible = shown && open;
+    const inner: CSSProperties =
+        drag > 0
+            ? { transform: `translateY(${drag}px)`, transition: "none", opacity: Math.max(0.4, 1 - drag / 240) }
+            : {};
+
+    return createPortal(
+        <>
+        {place.phone && (
+            <div
+                aria-hidden
+                data-yunui="status-island-scrim"
+                className={cn(
+                    "fixed inset-0 touch-none bg-black/25 transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
+                    visible ? "opacity-100" : "opacity-0"
+                )}
+                style={{ zIndex: 59, opacity: visible ? Math.max(0.2, 1 - drag / 240) : 0 }}
+            />
+        )}
+        <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="false"
+            aria-label={label}
+            tabIndex={-1}
+            data-yunui="status-island"
+            data-state={visible ? "open" : "closed"}
+            data-placement={place.phone ? "phone" : "desktop"}
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+            className="fixed touch-pan-y overscroll-contain outline-none"
+            style={style}
+        >
+            <div
+                className={cn(
+                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
+                    visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                    className,
+                )}
+                style={{ ...inner, maxHeight: place.maxHeight }}
+            >
+                {place.phone && (
+                    <div data-island-drag className="flex shrink-0 touch-none justify-center pb-0.5 pt-2" aria-hidden>
+                        <span className="h-1 w-9 rounded-full bg-border" />
+                    </div>
+                )}
+                <ScrollFade className="flex min-h-0 flex-1 flex-col gap-2 overscroll-contain p-2.5">{children}</ScrollFade>
+            </div>
+        </div>
+        </>,
+        document.body,
+    );
+}
+
+export interface StatusIslandHeaderProps {
+    /** Leading status dot (already toned by the host). */
+    indicator?: ReactNode;
+    title: ReactNode;
+    /** Plain-text tag beside the title ("VLM"). */
+    tag?: ReactNode;
+    /** Second line: version · uptime. */
+    subtitle?: ReactNode;
+    /** One action at the right edge. */
+    action?: ReactNode;
+    className?: string;
+}
+
+/** The island's top row: state dot, name, tag, one line of detail and at most one action. */
+export function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }: StatusIslandHeaderProps) {
+    return (
+        <div data-island-drag className={cn("flex touch-none items-center gap-3 px-2 pb-0.5 pt-1.5", className)}>
+            {indicator != null && <span className="inline-flex shrink-0 items-center">{indicator}</span>}
+            <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate text-base font-semibold text-foreground">{title}</span>
+                    {tag != null && <span className="shrink-0 text-xs text-muted-foreground">{tag}</span>}
+                </div>
+                {subtitle != null && <div className="truncate text-xs tabular-nums text-muted-foreground">{subtitle}</div>}
+            </div>
+            {action != null && <div className="shrink-0">{action}</div>}
+        </div>
+    );
+}
+
+export interface StatusIslandCardProps {
+    /** Small section title above the content. */
+    title?: ReactNode;
+    /** Right-aligned note on the title line (source and age). */
+    note?: ReactNode;
+    children?: ReactNode;
+    className?: string;
+    "data-testid"?: string;
+}
+
+/** A grouped card: an elevated rounded surface, the unit of the island's layout. */
+export function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps) {
+    return (
+        <section className={cn("rounded-2xl bg-(--bg-elevated) px-3.5 py-3", className)} data-island-card="" {...rest}>
+            {(title != null || note != null) && (
+                <header className="mb-2 flex items-baseline justify-between gap-3">
+                    <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>
+                    {note != null && <span className="truncate text-xs tabular-nums text-muted-foreground">{note}</span>}
+                </header>
+            )}
+            {children}
+        </section>
+    );
+}
+
+export interface StatusIslandMetricProps {
+    label: ReactNode;
+    /** The reading; pass an em dash (with `title`) when unknown. */
+    value: ReactNode;
+    /** Unit right after the number, smaller and muted, on the same baseline. */
+    unit?: ReactNode;
+    /** Tooltip, e.g. the reason a reading is unknown. */
+    title?: string;
+    className?: string;
+}
+
+/** One label/value line inside a card, tabular digits so a changing reading never moves its neighbours. */
+export function StatusIslandMetric({ label, value, unit, title, className }: StatusIslandMetricProps) {
+    return (
+        <div className={cn("flex items-baseline justify-between gap-3 py-0.5 text-[13px]", className)} title={title}>
+            <span className="text-muted-foreground">{label}</span>
+            <span className="tabular-nums text-foreground">
+                {value}
+                {unit != null && (
+                    <span data-slot="unit" className="text-xs text-muted-foreground">
+                        {unit}
+                    </span>
+                )}
+            </span>
+        </div>
+    );
+}
+
+const GroupContext = createContext(false);
+
+/** Several nav rows as ONE card with hairline separators (the iOS Settings list). */
+export function StatusIslandNavGroup({ children, className }: { children?: ReactNode; className?: string }) {
+    return (
+        <GroupContext.Provider value={true}>
+            <div
+                data-island-group=""
+                className={cn("overflow-hidden rounded-2xl bg-(--bg-elevated) [&>*+*]:border-t [&>*+*]:border-(--border-hairline)", className)}
+            >
+                {children}
+            </div>
+        </GroupContext.Provider>
+    );
+}
+
+export interface StatusIslandNavRowProps {
+    label: ReactNode;
+    /** Muted detail beside the label ("2 running"). */
+    detail?: ReactNode;
+    href?: string;
+    onClick?: () => void;
+    className?: string;
+}
+
+/** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
+export function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps) {
+    const grouped = useContext(GroupContext);
+    const body = (
+        <>
+            <span className="shrink-0 text-[13px] font-semibold text-foreground">{label}</span>
+            {detail != null && <span className="min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground">{detail}</span>}
+            <ChevronRight aria-hidden size={14} className="ml-auto shrink-0 text-muted-foreground" />
+        </>
+    );
+    const cls = cn(
+        "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
+        grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
+        className,
+    );
+    if (href != null)
+        return (
+            <a href={href} className={cls} onClick={onClick}>
+                {body}
+            </a>
+        );
+    return (
+        <button type="button" className={cls} onClick={onClick}>
+            {body}
+        </button>
+    );
+}

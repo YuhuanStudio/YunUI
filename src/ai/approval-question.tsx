@@ -163,7 +163,7 @@ export function ApprovalQuestion({
                     </div>
                     {question.message != null ? <div className="mt-1 text-xs text-muted-foreground">{question.message}</div> : null}
                 </div>
-                {onDismiss ? <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground" disabled={disabled || submitting} onClick={onDismiss} aria-label={copy.dismiss}><X aria-hidden className="h-3.5 w-3.5" /></Button> : null}
+                {onDismiss ? <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-(--text-primary) active:text-(--text-primary)" disabled={disabled || submitting} onClick={onDismiss} aria-label={copy.dismiss}><X aria-hidden className="h-3.5 w-3.5" /></Button> : null}
             </div>
 
             <fieldset className="min-w-0" aria-labelledby={`${generatedId}-title`}>

@@ -67,7 +67,7 @@ export function BlogCard({
             <img
               src={coverImage}
               alt={title}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="w-full h-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
