@@ -33,6 +33,8 @@ export {
 
 export {
   GenerationStats,
+  LIVE_READING_INTERVAL_MS,
+  type GenerationStatsDetail,
   type GenerationStatsProps,
 } from "./generation-stats";
 

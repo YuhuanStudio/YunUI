@@ -17233,7 +17233,7 @@
       "source": "src/chat/generation-stats.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { GenerationStats } from \"@yuhuanowo/yunui/chat\";",
-      "description": "A row of metric chips for an assistant turn — token count, throughput and\nlatency. Each metric is a YunUI `Badge`, so a generation stat reads as a peer\nof every other chip in the system. Presentational and data-driven; pass unit\nlabels for i18n (defaults are English). Renders nothing when there's no data.",
+      "description": "A row of metric chips for an assistant turn — token count, throughput and\nlatency. Each metric is a YunUI `Badge`, so a generation stat reads as a peer\nof every other chip in the system. Presentational and data-driven; pass unit\nlabels for i18n (defaults are English). Renders nothing when there's no data.\n\n`variant=\"inline\"` draws the same facts as muted text on a message header; with `live` the changing\nnumbers update at a readable pace without moving the line, and `details` adds a tooltip.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
@@ -17244,7 +17244,7 @@
           "route": "/docs/chat/generation-stats"
         }
       },
-      "signature": "({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, labels, className, }: GenerationStatsProps): JSX.Element | null",
+      "signature": "({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, thinkMs, estimated, variant, live, waitingLabel, details, detailsNote, detailsLabel, formatNumber, labels, className, }: GenerationStatsProps): JSX.Element | null",
       "props": "GenerationStatsProps",
       "propsFields": [
         {
@@ -17262,10 +17262,45 @@
           "source": "src/chat/generation-stats.tsx"
         },
         {
+          "name": "details",
+          "required": false,
+          "type": "readonly GenerationStatsDetail[] | undefined",
+          "description": "Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode…",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "detailsLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the row when `details` makes it focusable.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "detailsNote",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it).",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "estimated",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The token count is an estimate (no usage from the server): drawn with a leading \"~\".",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "formatNumber",
+          "required": false,
+          "type": "((value: number, digits: number) => string) | undefined",
+          "description": "Locale number formatting; defaults to `toLocaleString` with the given fraction digits.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
           "name": "labels",
           "required": false,
-          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; } | undefined",
-          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt.",
+          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; in?: string; out?: string; think?: string; seconds?: string; } | undefined",
+          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -17276,10 +17311,24 @@
           "source": "src/chat/generation-stats.tsx"
         },
         {
+          "name": "live",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most\nabout every 240 ms, never values the host did not report), with tabular digits in a box that only\ngrows while live, so the line does not jitter. Under reduced motion every value is drawn at once.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
           "name": "promptTokens",
           "required": false,
           "type": "number | undefined",
           "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "thinkMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms).",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -17301,6 +17350,52 @@
           "required": false,
           "type": "number | undefined",
           "description": "Time to first token, in milliseconds. Shown as its own chip when set.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"inline\" | \"chips\" | undefined",
+          "description": "`chips` (default): one Badge per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "waitingLabel",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\").",
+          "source": "src/chat/generation-stats.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "GenerationStatsDetail",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/generation-stats.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { GenerationStatsDetail } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
           "source": "src/chat/generation-stats.tsx"
         }
       ]
@@ -17336,10 +17431,45 @@
           "source": "src/chat/generation-stats.tsx"
         },
         {
+          "name": "details",
+          "required": false,
+          "type": "readonly GenerationStatsDetail[] | undefined",
+          "description": "Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode…",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "detailsLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the row when `details` makes it focusable.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "detailsNote",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it).",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "estimated",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The token count is an estimate (no usage from the server): drawn with a leading \"~\".",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "formatNumber",
+          "required": false,
+          "type": "((value: number, digits: number) => string) | undefined",
+          "description": "Locale number formatting; defaults to `toLocaleString` with the given fraction digits.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
           "name": "labels",
           "required": false,
-          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; } | undefined",
-          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt.",
+          "type": "{ tokens?: string; speed?: string; latency?: string; ttft?: string; cached?: string; prompt?: string; in?: string; out?: string; think?: string; seconds?: string; } | undefined",
+          "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -17350,10 +17480,24 @@
           "source": "src/chat/generation-stats.tsx"
         },
         {
+          "name": "live",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most\nabout every 240 ms, never values the host did not report), with tabular digits in a box that only\ngrows while live, so the line does not jitter. Under reduced motion every value is drawn at once.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
           "name": "promptTokens",
           "required": false,
           "type": "number | undefined",
           "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "thinkMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms).",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -17376,8 +17520,38 @@
           "type": "number | undefined",
           "description": "Time to first token, in milliseconds. Shown as its own chip when set.",
           "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"inline\" | \"chips\" | undefined",
+          "description": "`chips` (default): one Badge per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it.",
+          "source": "src/chat/generation-stats.tsx"
+        },
+        {
+          "name": "waitingLabel",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\").",
+          "source": "src/chat/generation-stats.tsx"
         }
       ]
+    },
+    {
+      "entry": "./chat",
+      "name": "LIVE_READING_INTERVAL_MS",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/chat/generation-stats.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { LIVE_READING_INTERVAL_MS } from \"@yuhuanowo/yunui/chat\";",
+      "description": "Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      }
     },
     {
       "entry": "./chat",
