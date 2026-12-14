@@ -1,19 +1,19 @@
 "use client";
-import { ImageLightbox } from './chunk-O6ZWFEWW.js';
+import { ImageLightbox } from './chunk-M52XYOE4.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-FWVGTFNY.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, Switch, MotionNumber } from './chunk-NIBS3BED.js';
 import './chunk-AVXIR7ZQ.js';
-export { Footer, Navbar } from './chunk-67MQ3NXQ.js';
-import './chunk-MNRSOS4V.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-6SI7VD7P.js';
-import { useEscapeKey, useBodyScrollLock, useFocusTrap } from './chunk-HE2LMABM.js';
+export { BRAND_ICONS, BrandTile, Footer, IconTile, Navbar, OAUTH_ICONS, OAuthButtons } from './chunk-XVRCVZOJ.js';
+import './chunk-S63WPV32.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, Input } from './chunk-JH32C3EN.js';
+import { useEscapeKey, useBodyScrollLock, useFocusTrap } from './chunk-SACQ3IY4.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { copyToClipboard } from './chunk-P6LU2FWV.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import React, { createContext, useState, useRef, useId, useMemo, useEffect, useCallback, isValidElement, cloneElement, useLayoutEffect, useContext } from 'react';
-import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Globe, Loader2, LogOut, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { AlertCircle, RefreshCw, Check, Copy, Plus, FileText, ExternalLink, Calendar, Clock, User, ChevronLeft, ChevronRight, ArrowUp, PanelLeftClose, X, ArrowUpRight, ArrowDownRight, GraduationCap, ArrowRight, Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, FileCode, EyeOff, Sparkles, Loader2, LogOut, Globe, Pause, Play, Download, Grid, List, Bell, Trash2, Camera, Quote, ChevronDown, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
 function BackgroundEffects() {
@@ -1059,18 +1059,18 @@ function PageLayout({
     !hideFooter && footer
   ] });
 }
-function PageLoadingState({ message }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center py-16", children: [
-    /* @__PURE__ */ jsx(Spinner, { size: "lg" }),
+function PageLoadingState({ message, compact }) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center justify-center", compact ? "py-5" : "py-16"), children: [
+    /* @__PURE__ */ jsx(Spinner, { size: compact ? "md" : "lg" }),
     message && /* @__PURE__ */ jsx("span", { className: "ml-3 text-muted-foreground", children: message })
   ] });
 }
-function PageErrorState({ message, onRetry, retryLabel = "Retry" }) {
+function PageErrorState({ message, onRetry, retryLabel = "Retry", compact }) {
   return /* @__PURE__ */ jsxs(
     "div",
     {
       role: "alert",
-      className: "mx-auto flex w-full max-w-sm flex-col items-center justify-center px-4 py-12 text-center",
+      className: cn("mx-auto flex w-full max-w-sm flex-col items-center justify-center px-4 text-center", compact ? "py-5" : "py-12"),
       children: [
         /* @__PURE__ */ jsx("span", { className: "mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-error-soft", children: /* @__PURE__ */ jsx(AlertCircle, { size: 20, className: "text-error", "aria-hidden": "true" }) }),
         /* @__PURE__ */ jsx("div", { className: "max-w-full text-sm font-medium leading-6 text-foreground", children: message }),
@@ -1089,9 +1089,9 @@ function PageErrorState({ message, onRetry, retryLabel = "Retry" }) {
     }
   );
 }
-function PageEmptyState({ icon: Icon, title, description, action }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center justify-center py-16 text-center", children: [
-    Icon && /* @__PURE__ */ jsx(Icon, { size: 40, className: "text-muted-foreground/40 mb-3" }),
+function PageEmptyState({ icon: Icon, title, description, action, compact }) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col items-center justify-center text-center", compact ? "py-5" : "py-16"), children: [
+    Icon && /* @__PURE__ */ jsx("span", { className: cn("mb-3 flex items-center justify-center rounded-xl bg-tile text-muted-foreground", compact ? "size-9" : "size-11"), children: /* @__PURE__ */ jsx(Icon, { size: compact ? 18 : 22, "aria-hidden": "true" }) }),
     /* @__PURE__ */ jsx("div", { className: "font-medium mb-1", children: title }),
     description && /* @__PURE__ */ jsx("div", { className: "text-caption", children: description }),
     action && /* @__PURE__ */ jsx("div", { className: "mt-4", children: action })
@@ -1120,7 +1120,7 @@ function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, de
   const showTopRow = Boolean(Icon || trend);
   const surface = compact ? "card p-4" : "stat-card p-5";
   const topRow = showTopRow ? /* @__PURE__ */ jsxs("div", { className: "yunui-stat-toprow flex items-start justify-between mb-4", children: [
-    Icon ? /* @__PURE__ */ jsx("div", { className: "yunui-stat-icon w-10 h-10 rounded-xl bg-muted flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
+    Icon ? /* @__PURE__ */ jsx("div", { className: "yunui-stat-icon w-10 h-10 rounded-xl bg-tile flex items-center justify-center", children: /* @__PURE__ */ jsx(Icon, { size: 20, strokeWidth: 1.5, className: "text-muted-foreground" }) }) : /* @__PURE__ */ jsx("span", {}),
     trend && /* @__PURE__ */ jsxs(
       "div",
       {
@@ -1450,8 +1450,45 @@ function SessionItem({
   inactiveLabel,
   runningLabel,
   revokeLabel,
+  variant = "card",
+  actionIcon,
   className
 }) {
+  if (variant === "row") {
+    const action = labels?.revoke ?? revokeLabel;
+    return /* @__PURE__ */ jsxs(
+      "div",
+      {
+        "data-yunui": "session-item-row",
+        "data-selected": selected || void 0,
+        "data-running": running || void 0,
+        "aria-busy": running || void 0,
+        className: cn("group/session flex min-w-0 items-center gap-2", inactive && "opacity-50", className),
+        children: [
+          /* @__PURE__ */ jsx("span", { className: "flex size-4 shrink-0 items-center justify-center text-foreground", children: icon ?? (selected ? /* @__PURE__ */ jsx(Check, { size: 14, "aria-hidden": true }) : null) }),
+          /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: name }),
+          running && (labels?.running ?? runningLabel) != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: labels?.running ?? runningLabel }),
+          time != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[11px] text-(--text-tertiary)", children: time }),
+          !current && onRevoke && /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              onClick: (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onRevoke();
+              },
+              disabled: revoking,
+              "aria-label": action,
+              title: action,
+              className: "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-(--text-tertiary) opacity-0 transition-colors outline-none hover:bg-error-soft hover:text-error focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/session:opacity-100 [@media(hover:none)]:opacity-100",
+              children: revoking ? /* @__PURE__ */ jsx(Loader2, { size: 14, className: "animate-spin" }) : actionIcon ?? /* @__PURE__ */ jsx(LogOut, { size: 14 })
+            }
+          )
+        ]
+      }
+    );
+  }
   return /* @__PURE__ */ jsxs(
     "div",
     {
@@ -1474,7 +1511,7 @@ function SessionItem({
           }
         ),
         running && (labels?.running ?? runningLabel) != null && /* @__PURE__ */ jsx("span", { className: "sr-only", children: labels?.running ?? runningLabel }),
-        icon != null && /* @__PURE__ */ jsx("div", { className: "w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0", children: icon }),
+        icon != null && /* @__PURE__ */ jsx("div", { className: "w-8 h-8 rounded-lg bg-tile flex items-center justify-center shrink-0", children: icon }),
         /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
             /* @__PURE__ */ jsx("span", { className: "block min-w-0 flex-1 truncate text-xs font-medium", children: name }),
@@ -1511,7 +1548,7 @@ function SessionItem({
 }
 function MetricBar({ icon, label, value, percentage, color, className }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-3", className), children: [
-    icon != null ? icon : /* @__PURE__ */ jsx("div", { className: "w-3 h-3 rounded-full shrink-0", style: { backgroundColor: color } }),
+    icon === false ? null : icon != null ? icon : /* @__PURE__ */ jsx("div", { className: "w-3 h-3 rounded-full shrink-0", style: { backgroundColor: color } }),
     /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-1 gap-2", children: [
         /* @__PURE__ */ jsx("span", { className: "text-sm font-medium truncate", children: label }),
@@ -1525,8 +1562,8 @@ function MetricBar({ icon, label, value, percentage, color, className }) {
           "aria-valuenow": Math.max(0, Math.min(100, percentage)),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          className: "yunui-bar-fill h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-standard)",
-          style: { width: `${Math.max(0, Math.min(100, percentage))}%`, backgroundColor: color }
+          className: cn("yunui-bar-fill h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-standard)", !color && "bg-primary"),
+          style: { width: `${percentage > 0 ? Math.max(3, Math.min(100, percentage)) : 0}%`, backgroundColor: color }
         }
       ) })
     ] })
@@ -2023,11 +2060,12 @@ function Banner({
   dismissible,
   onDismiss,
   dismissLabel,
+  role,
   className
 }) {
   const t = TONES2[tone];
   const resolvedIcon = icon === void 0 ? t.defaultIcon : icon;
-  return /* @__PURE__ */ jsx("div", { className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", children: [
+  return /* @__PURE__ */ jsx("div", { role, className: cn("card", t.bg, t.border, className), children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", children: [
     resolvedIcon != null && /* @__PURE__ */ jsx("span", { className: cn("shrink-0", t.icon), "aria-hidden": "true", children: resolvedIcon }),
     /* @__PURE__ */ jsxs("div", { className: "min-w-[10rem] flex-1", children: [
       /* @__PURE__ */ jsx("span", { className: cn("text-sm font-medium", t.text), children: title }),
@@ -2081,7 +2119,7 @@ function NotificationItem({
 }) {
   const { Link } = useYunUI();
   const inner = /* @__PURE__ */ jsxs(Fragment, { children: [
-    icon != null && /* @__PURE__ */ jsx("div", { className: cn("shrink-0 rounded-lg p-1.5", iconClassName ?? "bg-muted"), children: icon }),
+    icon != null && /* @__PURE__ */ jsx("div", { className: cn("shrink-0 rounded-lg p-1.5", iconClassName ?? "bg-tile"), children: icon }),
     /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
       /* @__PURE__ */ jsx("p", { className: cn("text-sm leading-snug truncate", unread ? "font-medium" : "text-muted-foreground"), children: title }),
       body && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground mt-0.5 line-clamp-1", children: body })
@@ -2168,6 +2206,16 @@ function SettingRow({ title, description, control, stack = true, divider = true,
     }
   );
 }
+function SettingsGroup({ title, footer, action, children, className }) {
+  return /* @__PURE__ */ jsxs("section", { className: cn("flex flex-col gap-2", className), children: [
+    (title != null || action != null) && /* @__PURE__ */ jsxs("div", { className: "flex min-h-6 items-end justify-between gap-3 px-1", children: [
+      title != null && /* @__PURE__ */ jsx("h3", { className: "text-xs font-medium text-muted-foreground", children: title }),
+      action
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "flex-1 rounded-2xl border border-border bg-muted/30 px-4", children }),
+    footer != null && /* @__PURE__ */ jsx("p", { className: "px-1 text-xs leading-relaxed text-(--text-tertiary)", children: footer })
+  ] });
+}
 function SettingsShell({
   header,
   groups,
@@ -2203,7 +2251,7 @@ function SettingsShell({
                   "aria-label": typeof group.label === "string" ? group.label : void 0,
                   className: cn(groupIndex > 0 && "mt-4 border-t border-border/70 pt-4"),
                   children: [
-                    group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
+                    group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
                     /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-1", children: group.items.map((item) => {
                       const Icon = item.icon;
                       const active = item.key === value;
@@ -2244,7 +2292,7 @@ function SettingsShell({
             /* @__PURE__ */ jsx(SelectValue, {})
           ] }) }),
           /* @__PURE__ */ jsx(SelectContent, { className: "bg-popover backdrop-blur-none", children: groups.map((group) => /* @__PURE__ */ jsxs("div", { children: [
-            group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
+            group.label ? /* @__PURE__ */ jsx("div", { className: "px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", children: group.label }) : null,
             group.items.map((item) => /* @__PURE__ */ jsx(SelectItem, { value: item.key, children: item.label }, item.key))
           ] }, group.key)) })
         ] })
@@ -2290,8 +2338,8 @@ function ConnectedAccountRow({
       avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         /* @__PURE__ */ jsx("img", { src: avatarUrl, alt: "", className: "w-9 h-9 rounded-full object-cover ring-2 ring-border" })
-      ) : /* @__PURE__ */ jsx("div", { className: "w-9 h-9 rounded-full bg-muted flex items-center justify-center ring-2 ring-border", children: icon }),
-      badge != null && /* @__PURE__ */ jsx("div", { className: "absolute bottom-0 right-0 w-5 h-5 rounded-full bg-(--bg-elevated) border border-border flex items-center justify-center", children: badge })
+      ) : /* @__PURE__ */ jsx("div", { className: "w-9 h-9 rounded-xl bg-tile flex items-center justify-center [&>svg]:size-[18px]", children: icon }),
+      badge != null && /* @__PURE__ */ jsx("div", { className: "absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md bg-(--bg-elevated) border border-border flex items-center justify-center [&>svg]:size-3", children: badge })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
@@ -2301,7 +2349,7 @@ function ConnectedAccountRow({
           subname
         ] })
       ] }),
-      detail != null && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) truncate", children: detail }),
+      detail != null && /* @__PURE__ */ jsx("div", { className: "line-clamp-2 text-xs text-(--text-tertiary)", children: detail }),
       time != null && /* @__PURE__ */ jsxs("div", { className: "text-[10px] text-(--text-tertiary) flex items-center gap-1 mt-0.5", children: [
         /* @__PURE__ */ jsx(Clock, { size: 8 }),
         time
@@ -3856,7 +3904,48 @@ function StreamHealth({ title, state, stateLabel, rows, note, action, className 
     note != null && /* @__PURE__ */ jsx("p", { className: "m-0 mt-2 text-xs text-muted-foreground", children: note })
   ] });
 }
+function RankedList({ items, ariaLabel, empty, className }) {
+  if (!items.length) return empty != null ? /* @__PURE__ */ jsx("div", { className: "py-3 text-sm text-muted-foreground", children: empty }) : null;
+  return /* @__PURE__ */ jsx("ol", { "data-yunui": "ranked-list", "aria-label": ariaLabel, className: cn("flex flex-col divide-y divide-border", className), children: items.map((it, i) => /* @__PURE__ */ jsxs("li", { className: "flex items-center gap-3 py-2 text-sm", children: [
+    /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground", children: i + 1 }),
+    /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsx("span", { className: "block truncate", children: it.title }),
+      it.subtitle != null && /* @__PURE__ */ jsx("span", { className: "block truncate text-xs text-muted-foreground", children: it.subtitle })
+    ] }),
+    it.badges,
+    it.value != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs tabular-nums text-muted-foreground", children: it.value })
+  ] }, it.id)) });
+}
+function QuotaRow({ name, subtitle, badges, limits = [], blocked, onBlockedChange, blockLabel, blockText, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "quota-row", "data-blocked": blocked || void 0, className: cn("flex flex-wrap items-center gap-3 py-2.5", blocked && "opacity-80", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1 basis-48", children: [
+      /* @__PURE__ */ jsxs("p", { className: "flex items-center gap-2 truncate text-sm font-medium", children: [
+        /* @__PURE__ */ jsx("span", { className: "truncate", children: name }),
+        badges
+      ] }),
+      subtitle != null && /* @__PURE__ */ jsx("p", { className: "truncate text-xs text-muted-foreground", children: subtitle })
+    ] }),
+    limits.map((l) => /* @__PURE__ */ jsx(
+      Input,
+      {
+        type: "number",
+        min: l.min ?? 0,
+        step: l.step,
+        defaultValue: l.value ?? "",
+        placeholder: l.placeholder,
+        "aria-label": l.ariaLabel,
+        className: "h-8 w-20",
+        onBlur: (e) => l.onCommit(e.target.value === "" ? null : Number(e.target.value))
+      },
+      l.id
+    )),
+    onBlockedChange && /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-2 text-xs text-muted-foreground", children: [
+      blockText ?? "Pause",
+      /* @__PURE__ */ jsx(Switch, { label: blockLabel ?? "Pause", checked: !!blocked, onCheckedChange: onBlockedChange })
+    ] })
+  ] });
+}
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, QuotaRow, RankedList, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsGroup, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TokenConfidence, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map

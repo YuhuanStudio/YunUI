@@ -156,13 +156,17 @@ interface SheetProps {
     description?: string;
     /** Sticky footer actions, pinned under the scrolling body. */
     footer?: React.ReactNode;
+    /** Extra classes for the panel, merged last (so they win over the defaults). The
+     *  default is a `24rem` card from `sm` up, so a wider drawer overrides at that
+     *  breakpoint: `className="sm:w-[min(480px,calc(100vw-1.5rem))] sm:max-w-none"`. */
+    className?: string;
 }
 /** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
  *  a grabber that closes on swipe-down; from `sm` up it is an inset side card on the
  *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
  *  the body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under
  *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
-declare function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly }: SheetProps): React$1.ReactPortal | null;
+declare function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly, className }: SheetProps): React$1.ReactPortal | null;
 
 interface CheckboxProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "checked" | "onChange" | "type" | "role" | "disabled" | "id" | "className"> {
     /** Whether the box is checked. `"indeterminate"` shows a dash — for a
@@ -503,6 +507,102 @@ interface PaginationProps extends Omit<React$1.HTMLAttributes<HTMLElement>, "onC
  */
 declare const Pagination: React$1.ForwardRefExoticComponent<PaginationProps & React$1.RefAttributes<HTMLElement>>;
 
+/** A day as `YYYY-MM-DD` (local calendar date, no time zone). */
+type CalendarDay = string;
+interface CalendarLabels {
+    /** Previous month / week button. @defaultValue "Previous month" (week view: "Previous week") */
+    previous?: string;
+    /** Next month / week button. @defaultValue "Next month" (week view: "Next week") */
+    next?: string;
+    /** Jump back to today. @defaultValue "Today" */
+    today?: string;
+    /** Accessible name for the grid. @defaultValue "Calendar" */
+    grid?: string;
+    /** Names a day button, e.g. `(day, marks) => "December 9, 2 events"`. @defaultValue the ISO date */
+    day?: (day: CalendarDay, markCount: number) => string;
+}
+interface CalendarProps {
+    /** Any day inside the month (or week) to show. */
+    month: CalendarDay;
+    /** Called with a day inside the month / week the user moved to. */
+    onMonthChange: (month: CalendarDay) => void;
+    /** The selected day. */
+    selected?: CalendarDay | null;
+    /** Called when a day is picked (click, Enter / Space). */
+    onSelect?: (day: CalendarDay) => void;
+    /** "Today" for highlighting and the today button. @defaultValue the local date */
+    today?: CalendarDay;
+    /** Days with something on them: up to three dot colours each (CSS colours). */
+    marks?: Readonly<Record<CalendarDay, readonly string[]>>;
+    /** First column. @defaultValue 1 (Monday) */
+    weekStartsOn?: 0 | 1;
+    /** `month` (default) draws the whole month; `week` one row around `month`. */
+    view?: "month" | "week";
+    /** Weekday headings, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+    weekdays?: readonly string[];
+    /** Month heading. @defaultValue `${year}-${month}` */
+    formatMonth?: (year: number, month: number) => string;
+    /** Hide the heading row (month name and arrows), e.g. when the host draws its own. */
+    hideHeader?: boolean;
+    /** `md` (default) has 32 px days; `sm` 28 px with smaller type, for cards and widgets. */
+    size?: "sm" | "md";
+    /** Days that can't be picked (shown faded, skipped by Enter / click), e.g. before a minimum. */
+    disabled?: (day: CalendarDay) => boolean;
+    /** Every string the control announces. */
+    labels?: CalendarLabels;
+    className?: string;
+}
+/**
+ * A month (or week) of days you can move through and pick from, with up to three
+ * coloured marks per day. Keyboard: arrows move a day / week, PageUp / PageDown a
+ * month (a week in week view), Home / End the start / end of the week, Enter or
+ * Space picks. One Tab stop (roving tabindex).
+ */
+declare const Calendar: React$1.ForwardRefExoticComponent<CalendarProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Helpers hosts often need with the calendar (local dates as `YYYY-MM-DD`). */
+declare const calendarDay: {
+    keyOf: (d: Date) => CalendarDay;
+    parse: (k: CalendarDay) => Date;
+    addDays: (k: CalendarDay, n: number) => string;
+    addMonths: (k: CalendarDay, n: number) => string;
+};
+
+interface DatePickerLabels extends CalendarLabels {
+    /** Clears the value (shown when `clearable`). @defaultValue "Clear" */
+    clear?: string;
+}
+interface DatePickerProps {
+    /** The picked day, `YYYY-MM-DD`, or empty. */
+    value: CalendarDay | "" | null | undefined;
+    /** Called with the picked day, or `""` when cleared. */
+    onChange: (value: CalendarDay | "") => void;
+    /** Shown when there's no value. */
+    placeholder?: string;
+    /** Earliest day that can be picked (`YYYY-MM-DD`). */
+    min?: CalendarDay;
+    /** Latest day that can be picked (`YYYY-MM-DD`). */
+    max?: CalendarDay;
+    /** How the picked day reads in the field. @defaultValue the locale's short date */
+    formatValue?: (day: CalendarDay) => string;
+    /** Weekday headings, Sunday first (passed to Calendar). */
+    weekdays?: readonly string[];
+    /** Month heading (passed to Calendar). */
+    formatMonth?: (year: number, month: number) => string;
+    /** First column. @defaultValue 1 (Monday) */
+    weekStartsOn?: 0 | 1;
+    /** A small ✕ in the field empties it. */
+    clearable?: boolean;
+    /** `sm` is 32 px tall (cards, widgets, toolbars); `md` 40 px like Input. @defaultValue "md" */
+    size?: "sm" | "md";
+    disabled?: boolean;
+    id?: string;
+    "aria-label"?: string;
+    labels?: DatePickerLabels;
+    className?: string;
+}
+/** Pick a day from a calendar in a popover; keyboard: the calendar's own (arrows, PageUp/Down, Enter), Escape closes. */
+declare const DatePicker: React$1.ForwardRefExoticComponent<DatePickerProps & React$1.RefAttributes<HTMLButtonElement>>;
+
 interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /**
      * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
@@ -754,6 +854,11 @@ declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.Sli
      * without any idea what it sets.
      */
     label?: string;
+    /**
+     * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
+     * scrubber in a card, a widget). The thumb keeps a 28px touch target.
+     */
+    size?: "default" | "sm";
 } & React$1.RefAttributes<HTMLSpanElement>>;
 /**
  * Horizontal progress bar; `value` is the percent complete (0–100). Set
@@ -835,12 +940,15 @@ interface EmptyStateProps {
     /** Action slot (e.g. a primary button) below the text. */
     action?: React$1.ReactNode;
     /**
-     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
-     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
-     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
-     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     * `default` is the full-screen placeholder. `compact` fits a small card (a dashboard
+     * tile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.
+     * `inline` is the compact variant for a card or pane that has nothing in it (after
+     * YunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,
+     * at most 260px wide. A card holding one line of grey text reads as a bug; a glyph above
+     * the sentence makes the emptiness look deliberate.
+     * @defaultValue "default"
      */
-    size?: "default" | "inline";
+    size?: "default" | "compact" | "inline";
     className?: string;
 }
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
@@ -884,6 +992,11 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
     icon: React$1.ReactNode;
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
+    /**
+     * Toggle state for buttons that open a panel or switch something on. Sets
+     * `aria-pressed` and holds the hover surface so the active tool reads at a glance.
+     */
+    pressed?: boolean;
     /**
      * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
      * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
@@ -1033,6 +1146,250 @@ interface SegmentedSelectProps<T = string> {
  *  For 2-5 always-visible choices (not a dropdown); see `Select`'s doc for "which select do I use".
  *  `wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in. */
 declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): React$1.JSX.Element;
+interface SegmentedMultiSelectProps<T = string> {
+    options: SegmentedOption<T>[];
+    /** The values currently on (controlled). */
+    value: T[];
+    onChange: (value: T[]) => void;
+    /** Accessible name for the group, e.g. "Repeat on". */
+    label?: string;
+    className?: string;
+    disabled?: boolean;
+}
+/** Like `SegmentedSelect`, but any number of segments can be on (days of the week, filters). Same look as the
+ *  single choice: the ones that are on take the full-strength foreground outline. */
+declare function SegmentedMultiSelect<T = string>({ options, value, onChange, label, className, disabled, }: SegmentedMultiSelectProps<T>): React$1.JSX.Element;
+
+interface ToolbarProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    /** Accessible name for the group of controls (required: a toolbar is a landmark-like group). */
+    label: string;
+    /**
+     * `floating` (default) is the Navbar surface — translucent background, blur,
+     * hairline border, full-round pill — for controls that sit over media or a
+     * canvas. `inline` drops the surface for toolbars inside a card or header.
+     */
+    variant?: "floating" | "inline";
+    /** Layout direction. Arrow keys follow it. */
+    orientation?: "horizontal" | "vertical";
+}
+/**
+ * A row (or column) of related controls — usually `IconButton`s — with the
+ * WAI-ARIA toolbar pattern: one Tab stop, arrow keys move between controls,
+ * Home/End jump to the ends.
+ */
+declare const Toolbar: React$1.ForwardRefExoticComponent<ToolbarProps & React$1.RefAttributes<HTMLDivElement>>;
+
+interface ToolbarItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Leading icon (16–18px Lucide icons fit). */
+    icon?: React$1.ReactNode;
+    /** Accessible name; shown as text when `showLabel`, otherwise as a tooltip. */
+    label: string;
+    /** Render the label as text next to the icon (a segment) instead of icon-only. */
+    showLabel?: boolean;
+    /** Toggle / current state — the held hover surface, plus `aria-pressed`. */
+    pressed?: boolean;
+    /**
+     * The one primary action of a toolbar (Start, Sign up): a solid foreground
+     * pill, the same treatment as the Navbar's call to action.
+     */
+    emphasis?: boolean;
+    /** Tooltip side for icon-only items. */
+    tooltipSide?: "top" | "bottom" | "left" | "right";
+}
+/**
+ * The control that lives inside a `Toolbar`: a 36px full-round item — icon-only
+ * with a tooltip, or icon + label as a segment. Every item in a bar shares the
+ * same height, radius and states, so mixed bars (tools, modes, a primary
+ * action) read as one object.
+ */
+declare const ToolbarItem: React$1.ForwardRefExoticComponent<ToolbarItemProps & React$1.RefAttributes<HTMLButtonElement>>;
+
+interface ChoiceCardProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonElement>, "title"> {
+    /** Whether this option is the current choice (sets `aria-pressed`). */
+    selected?: boolean;
+    /** Preview shown edge-to-edge at the top — an image, a swatch, a sample. */
+    media?: React$1.ReactNode;
+    /** Option name. */
+    title: React$1.ReactNode;
+    /** Optional secondary line (credit, note, size…). */
+    description?: React$1.ReactNode;
+}
+/**
+ * A selectable card for visual choices — a background, a theme, a font — where
+ * the option is best judged by its preview. It is a real button: Space/Enter
+ * select it, and the selected card takes the full-strength foreground outline
+ * (the same language as SegmentedSelect and `.btn-primary`).
+ */
+declare const ChoiceCard: React$1.ForwardRefExoticComponent<ChoiceCardProps & React$1.RefAttributes<HTMLButtonElement>>;
+
+/**
+ * Runtime theming for YunUI's token system.
+ *
+ * The design tokens (styles/tokens.css) are driven by data-* attributes on a
+ * root element. Switching a role's palette is a single attribute change — no
+ * rebuild, instant, and it cascades to every component/utility that consumes the
+ * semantic tokens (e.g. the `bg-brand-solid-strong` / `text-accent-on-background-*`
+ * utilities). Light/dark itself is still owned by your theme manager (e.g.
+ * next-themes via the `.dark` class); this layer governs brand/accent/neutral
+ * palette + solid/surface style.
+ *
+ *   import { applyTheme, useYunUITheme, YUNUI_PALETTES } from "@yuhuanowo/yunui";
+ *   applyTheme({ brand: "emerald", accent: "violet" });   // imperative
+ *   const [theme, setTheme] = useYunUITheme({ brand: "blue" }); // React, persisted
+ */
+type YunUIPalette = "gray" | "sand" | "slate" | "mint" | "rose" | "dusk" | "red" | "orange" | "amber" | "yellow" | "lime" | "moss" | "green" | "emerald" | "teal" | "aqua" | "cyan" | "blue" | "indigo" | "violet" | "plum" | "magenta" | "fuchsia" | "pink";
+/** How solid (filled) surfaces derive their color. */
+type YunUISolid = "color" | "contrast" | "inverse";
+/** Whether elevated surfaces are opaque or frosted. */
+type YunUISurface = "filled" | "translucent";
+/** Color scheme — usually managed by your theme manager, exposed here for completeness. */
+type YunUIColorScheme = "light" | "dark";
+interface YunUITheme {
+    /** Primary brand palette. */
+    brand?: YunUIPalette;
+    /** Secondary accent palette. */
+    accent?: YunUIPalette;
+    /** Neutral/gray palette (typically gray, sand, or slate). */
+    neutral?: YunUIPalette;
+    solid?: YunUISolid;
+    surface?: YunUISurface;
+    theme?: YunUIColorScheme;
+    /**
+     * Opt the legacy monochrome accent into the brand palette: `"brand"` makes
+     * accent-driven components follow `brand`; `"mono"` (default) keeps the
+     * original monochrome accent. Pairs with the `data-accent-source` CSS hook.
+     */
+    accentSource?: YunUIAccentSource;
+}
+/** Source for the accent color: the brand palette, or the default monochrome. */
+type YunUIAccentSource = "brand" | "mono";
+/** All palettes available to the brand/accent/neutral roles (for building pickers). */
+declare const YUNUI_PALETTES: YunUIPalette[];
+/**
+ * Curated multi-color theme presets — beautiful {brand, accent, neutral}
+ * combinations. Apply one with `applyTheme(YUNUI_THEME_PRESETS.aurora)` or feed
+ * them into a theme picker. Each pairs a brand with a complementary accent and a
+ * neutral tuned to the same temperature.
+ */
+interface YunUIThemePreset {
+    /** Display name. */
+    label: string;
+    brand: YunUIPalette;
+    accent: YunUIPalette;
+    neutral: YunUIPalette;
+}
+declare const YUNUI_THEME_PRESETS: {
+    aurora: {
+        label: string;
+        brand: "blue";
+        accent: "violet";
+        neutral: "slate";
+    };
+    sunset: {
+        label: string;
+        brand: "orange";
+        accent: "pink";
+        neutral: "sand";
+    };
+    forest: {
+        label: string;
+        brand: "green";
+        accent: "lime";
+        neutral: "gray";
+    };
+    ocean: {
+        label: string;
+        brand: "cyan";
+        accent: "teal";
+        neutral: "slate";
+    };
+    grape: {
+        label: string;
+        brand: "violet";
+        accent: "magenta";
+        neutral: "dusk";
+    };
+    ember: {
+        label: string;
+        brand: "red";
+        accent: "amber";
+        neutral: "sand";
+    };
+    lagoon: {
+        label: string;
+        brand: "teal";
+        accent: "emerald";
+        neutral: "mint";
+    };
+    blossom: {
+        label: string;
+        brand: "pink";
+        accent: "fuchsia";
+        neutral: "rose";
+    };
+    royal: {
+        label: string;
+        brand: "indigo";
+        accent: "blue";
+        neutral: "slate";
+    };
+    citrus: {
+        label: string;
+        brand: "lime";
+        accent: "yellow";
+        neutral: "sand";
+    };
+    orchid: {
+        label: string;
+        brand: "plum";
+        accent: "violet";
+        neutral: "dusk";
+    };
+    mono: {
+        label: string;
+        brand: "gray";
+        accent: "gray";
+        neutral: "gray";
+    };
+};
+/** Preset keys, e.g. for iterating in a picker. */
+type YunUIThemePresetName = keyof typeof YUNUI_THEME_PRESETS;
+/**
+ * Apply theme attributes to an element (defaults to <html>). Only the keys you
+ * pass are written; pass `null` for a key to clear it. Safe to call on the
+ * server (no-ops when there is no document and no explicit element).
+ */
+declare function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void;
+/** Read the current theme attributes back off an element (defaults to <html>). */
+declare function readTheme(el?: HTMLElement | null): YunUITheme;
+/**
+ * React hook for runtime theming. Returns the current theme and a setter that
+ * merges a patch, applies it to <html>, and persists to localStorage. On mount
+ * it hydrates from localStorage (falling back to `defaults`) and applies it.
+ */
+declare function useYunUITheme(defaults?: YunUITheme): [YunUITheme, (patch: YunUITheme) => void];
+
+interface PaletteSwatchesProps {
+    /** The selected palette. */
+    value: YunUIPalette | null | undefined;
+    /** Called with the palette the reader picked. */
+    onChange: (palette: YunUIPalette) => void;
+    /** Which palettes to offer (defaults to all 24). */
+    palettes?: readonly YunUIPalette[];
+    /** Accessible name for the group, e.g. "Accent color". */
+    label: string;
+    /** Per-swatch names for assistive tech; defaults to the palette id. */
+    names?: Partial<Record<YunUIPalette, string>>;
+    /** Swatch diameter. */
+    size?: "sm" | "md";
+    className?: string;
+}
+/**
+ * A row of round color swatches for picking one of YunUI's runtime palettes —
+ * the same control the showcase uses for live theming. A radio group: arrow keys
+ * move and select, the chosen swatch takes the foreground ring.
+ */
+declare function PaletteSwatches({ value, onChange, palettes, label, names, size, className }: PaletteSwatchesProps): React$1.JSX.Element;
 
 interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
@@ -1655,6 +2012,19 @@ interface BarChartProps {
     unavailableLabel?: string;
     height?: number;
     onSelect?: (datum: ChartDatum) => void;
+    /**
+     * `default` has a value axis and gives every bar up to 56 px (past that the bars
+     * shrink and only every n-th prints its label). `compact` fits a small card: no
+     * axis gutter, bars share the width, tighter gaps, smaller labels, 28 px label
+     * slots — for a week of values in a dashboard tile or widget.
+     */
+    density?: "default" | "compact";
+    /**
+     * Draw the value axis (the maximum and `0` at the left edge, a rule). It reserves a 40 px
+     * gutter, so a long formatted maximum ("1,234.56 MB") can collide with it; pass `false` when
+     * every bar already carries its own value label. `compact` never draws it. @defaultValue true
+     */
+    axis?: boolean;
     className?: string;
 }
 interface DonutChartProps extends Omit<BarChartProps, "height"> {
@@ -1665,6 +2035,8 @@ interface DonutChartProps extends Omit<BarChartProps, "height"> {
     monochrome?: boolean;
     center?: ReactNode;
     size?: number;
+    /** `compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width. */
+    density?: "default" | "compact";
 }
 interface HeatmapProps {
     rows: readonly string[];
@@ -1676,6 +2048,24 @@ interface HeatmapProps {
     unavailableLabel?: string;
     tone?: ChartTone;
     onSelect?: (rowIndex: number, columnIndex: number) => void;
+    /**
+     * `table` (default) prints each value in its cell. `compact` draws small
+     * square cells without text — a calendar-style activity map; the value is
+     * read in the line below the grid on hover or focus.
+     */
+    density?: "table" | "compact";
+    /**
+     * Compact only: `alternate` prints every other row label (2nd, 4th…, like a
+     * contribution graph's Mon / Wed / Fri) when the rows are too short for all of
+     * them. Every cell and the readout keep their full row name.
+     */
+    rowLabels?: "all" | "alternate";
+    /**
+     * The line under the grid that reads the hovered / focused cell. `false` drops
+     * it for a short card (each cell then carries its value as a tooltip; the
+     * accessible names are unchanged). @defaultValue true
+     */
+    readout?: boolean;
     className?: string;
 }
 /**
@@ -1683,11 +2073,11 @@ interface HeatmapProps {
  * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
  * every bar keeps its aria-label and title.
  */
-declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, className, }: BarChartProps): React$1.JSX.Element;
+declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, density, axis, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
-declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, className, }: DonutChartProps): React$1.JSX.Element;
+declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, center, monochrome, size, onSelect, density, className, }: DonutChartProps): React$1.JSX.Element;
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
-declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, className, }: HeatmapProps): React$1.JSX.Element;
+declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, rowLabels, readout: showReadout, className, }: HeatmapProps): React$1.JSX.Element;
 
 declare function Toaster({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React$1.JSX.Element;
 /** A button inside the toast, e.g. "Undo". The toast closes after `onClick` runs. */
@@ -1763,7 +2153,11 @@ declare function useBodyScrollLock(locked?: boolean, options?: {
  * ```
  */
 declare function useModalBehavior(isOpen: boolean, onClose: () => void): void;
-declare function useFocusTrap(containerRef: RefObject<HTMLElement | null>, enabled?: boolean): void;
+declare function useFocusTrap(containerRef: RefObject<HTMLElement | null>, enabled?: boolean, 
+/** "first" focuses the first control (dialogs with a form); "container" focuses the
+ *  panel itself, so a drawer doesn't open with a focus ring on its close button. The
+ *  container needs tabIndex={-1}. */
+initial?: "first" | "container"): void;
 /**
  * Dismiss a floating panel when the pointer goes down outside it.
  *
@@ -1857,6 +2251,8 @@ declare function useAnchoredPosition(open: boolean, panelRef: React.RefObject<HT
     gutter?: number;
     minHeight?: number;
     maxWidth?: number;
+    /** Keep the panel inside this element too (e.g. the composer, inside a floating card that doesn't clip). */
+    boundary?: React.RefObject<HTMLElement | null>;
 }): AnchoredPosition;
 
 interface FloatingPosition {
@@ -1918,153 +2314,6 @@ interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
  */
 declare const FloatingPanel: React$1.ForwardRefExoticComponent<FloatingPanelProps & React$1.RefAttributes<HTMLDivElement>>;
-
-/**
- * Runtime theming for YunUI's token system.
- *
- * The design tokens (styles/tokens.css) are driven by data-* attributes on a
- * root element. Switching a role's palette is a single attribute change — no
- * rebuild, instant, and it cascades to every component/utility that consumes the
- * semantic tokens (e.g. the `bg-brand-solid-strong` / `text-accent-on-background-*`
- * utilities). Light/dark itself is still owned by your theme manager (e.g.
- * next-themes via the `.dark` class); this layer governs brand/accent/neutral
- * palette + solid/surface style.
- *
- *   import { applyTheme, useYunUITheme, YUNUI_PALETTES } from "@yuhuanowo/yunui";
- *   applyTheme({ brand: "emerald", accent: "violet" });   // imperative
- *   const [theme, setTheme] = useYunUITheme({ brand: "blue" }); // React, persisted
- */
-type YunUIPalette = "gray" | "sand" | "slate" | "mint" | "rose" | "dusk" | "red" | "orange" | "amber" | "yellow" | "lime" | "moss" | "green" | "emerald" | "teal" | "aqua" | "cyan" | "blue" | "indigo" | "violet" | "plum" | "magenta" | "fuchsia" | "pink";
-/** How solid (filled) surfaces derive their color. */
-type YunUISolid = "color" | "contrast" | "inverse";
-/** Whether elevated surfaces are opaque or frosted. */
-type YunUISurface = "filled" | "translucent";
-/** Color scheme — usually managed by your theme manager, exposed here for completeness. */
-type YunUIColorScheme = "light" | "dark";
-interface YunUITheme {
-    /** Primary brand palette. */
-    brand?: YunUIPalette;
-    /** Secondary accent palette. */
-    accent?: YunUIPalette;
-    /** Neutral/gray palette (typically gray, sand, or slate). */
-    neutral?: YunUIPalette;
-    solid?: YunUISolid;
-    surface?: YunUISurface;
-    theme?: YunUIColorScheme;
-    /**
-     * Opt the legacy monochrome accent into the brand palette: `"brand"` makes
-     * accent-driven components follow `brand`; `"mono"` (default) keeps the
-     * original monochrome accent. Pairs with the `data-accent-source` CSS hook.
-     */
-    accentSource?: YunUIAccentSource;
-}
-/** Source for the accent color: the brand palette, or the default monochrome. */
-type YunUIAccentSource = "brand" | "mono";
-/** All palettes available to the brand/accent/neutral roles (for building pickers). */
-declare const YUNUI_PALETTES: YunUIPalette[];
-/**
- * Curated multi-color theme presets — beautiful {brand, accent, neutral}
- * combinations. Apply one with `applyTheme(YUNUI_THEME_PRESETS.aurora)` or feed
- * them into a theme picker. Each pairs a brand with a complementary accent and a
- * neutral tuned to the same temperature.
- */
-interface YunUIThemePreset {
-    /** Display name. */
-    label: string;
-    brand: YunUIPalette;
-    accent: YunUIPalette;
-    neutral: YunUIPalette;
-}
-declare const YUNUI_THEME_PRESETS: {
-    aurora: {
-        label: string;
-        brand: "blue";
-        accent: "violet";
-        neutral: "slate";
-    };
-    sunset: {
-        label: string;
-        brand: "orange";
-        accent: "pink";
-        neutral: "sand";
-    };
-    forest: {
-        label: string;
-        brand: "green";
-        accent: "lime";
-        neutral: "gray";
-    };
-    ocean: {
-        label: string;
-        brand: "cyan";
-        accent: "teal";
-        neutral: "slate";
-    };
-    grape: {
-        label: string;
-        brand: "violet";
-        accent: "magenta";
-        neutral: "dusk";
-    };
-    ember: {
-        label: string;
-        brand: "red";
-        accent: "amber";
-        neutral: "sand";
-    };
-    lagoon: {
-        label: string;
-        brand: "teal";
-        accent: "emerald";
-        neutral: "mint";
-    };
-    blossom: {
-        label: string;
-        brand: "pink";
-        accent: "fuchsia";
-        neutral: "rose";
-    };
-    royal: {
-        label: string;
-        brand: "indigo";
-        accent: "blue";
-        neutral: "slate";
-    };
-    citrus: {
-        label: string;
-        brand: "lime";
-        accent: "yellow";
-        neutral: "sand";
-    };
-    orchid: {
-        label: string;
-        brand: "plum";
-        accent: "violet";
-        neutral: "dusk";
-    };
-    mono: {
-        label: string;
-        brand: "gray";
-        accent: "gray";
-        neutral: "gray";
-    };
-};
-/** Preset keys, e.g. for iterating in a picker. */
-type YunUIThemePresetName = keyof typeof YUNUI_THEME_PRESETS;
-/**
- * Apply theme attributes to an element (defaults to <html>). Only the keys you
- * pass are written; pass `null` for a key to clear it. Safe to call on the
- * server (no-ops when there is no document and no explicit element).
- */
-declare function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void;
-/** Read the current theme attributes back off an element (defaults to <html>). */
-declare function readTheme(el?: HTMLElement | null): YunUITheme;
-/**
- * React hook for runtime theming. Returns the current theme and a setter that
- * merges a patch, applies it to <html>, and persists to localStorage. On mount
- * it hydrates from localStorage (falling back to `defaults`) and applies it.
- */
-declare function useYunUITheme(defaults?: YunUITheme): [YunUITheme, (patch: YunUITheme) => void];
 
 interface CommandPaletteItem {
     id: string;
@@ -2132,4 +2381,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentedMultiSelect, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

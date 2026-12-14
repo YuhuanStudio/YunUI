@@ -112,6 +112,8 @@ import { BarChart, DonutChart, Heatmap, TimeSeriesChart } from "yunui";
 
 格線支援方向鍵移動與 Home／End 移至列首／列尾。提供 `onSelect` 時，啟用儲存格會回傳列與欄索引；host 可依原始標籤／資料解析索引。缺少的矩陣儲存格代表不可用，不是零。圖表不會把時間戳分桶或彙整。
 
+設 `density="compact"` 可得到日曆式活動圖：無文字的小方格、欄標籤隔幾欄顯示一次，懸停或聚焦時在網格下方讀出數值。
+
 <PropsTable name="Heatmap" />
 
 ## Host 資料契約

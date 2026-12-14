@@ -91,7 +91,7 @@ function useModalBehavior(isOpen, onClose) {
   useBodyScrollLock(isOpen);
 }
 var FOCUSABLE_SELECTOR = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
-function useFocusTrap(containerRef, enabled = true) {
+function useFocusTrap(containerRef, enabled = true, initial = "first") {
   const [tick, retry] = useReducer((n) => n + 1, 0);
   useEffect(() => {
     if (!enabled) return;
@@ -102,8 +102,8 @@ function useFocusTrap(containerRef, enabled = true) {
     }
     const previouslyFocused = document.activeElement;
     const getFocusable = () => Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR));
-    const initial = getFocusable();
-    (initial[0] ?? container).focus?.();
+    const first = initial === "container" ? null : getFocusable()[0];
+    (first ?? container).focus?.();
     const onKeyDown = (event) => {
       if (event.key !== "Tab") return;
       const items = getFocusable();
@@ -111,17 +111,17 @@ function useFocusTrap(containerRef, enabled = true) {
         event.preventDefault();
         return;
       }
-      const first = items[0];
+      const first2 = items[0];
       const last = items[items.length - 1];
       const active = document.activeElement;
       if (event.shiftKey) {
-        if (active === first || !container.contains(active)) {
+        if (active === first2 || !container.contains(active)) {
           event.preventDefault();
           last.focus();
         }
       } else if (active === last || !container.contains(active)) {
         event.preventDefault();
-        first.focus();
+        first2.focus();
       }
     };
     document.addEventListener("keydown", onKeyDown, true);
@@ -129,7 +129,7 @@ function useFocusTrap(containerRef, enabled = true) {
       document.removeEventListener("keydown", onKeyDown, true);
       previouslyFocused?.focus?.();
     };
-  }, [enabled, containerRef, tick]);
+  }, [enabled, containerRef, tick, initial]);
 }
 function useDismissOnOutside(open, onDismiss, ref, options) {
   const onDismissRef = useRef(onDismiss);
@@ -362,5 +362,5 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-HE2LMABM.js.map
-//# sourceMappingURL=chunk-HE2LMABM.js.map
+//# sourceMappingURL=chunk-SACQ3IY4.js.map
+//# sourceMappingURL=chunk-SACQ3IY4.js.map

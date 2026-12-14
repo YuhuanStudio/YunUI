@@ -86,6 +86,15 @@ export interface ChatComposerProps {
   allowSendEmpty?: boolean;
   /** Max rows before the textarea scrolls. @defaultValue 8 */
   maxRows?: number;
+  /**
+   * Rows the empty textarea shows. Without it the prompt keeps its roomy
+   * three-row default; `1` gives a single line that grows as you type.
+   */
+  minRows?: number;
+  /** Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere. @defaultValue true */
+  sourceChips?: boolean;
+  /** Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way. @defaultValue true */
+  menuButtons?: boolean;
   /** @deprecated Use labels.send. Retained for 0.2.17 compatibility. */
   sendLabel?: string;
   /** @deprecated Use labels.stop. Retained for 0.2.17 compatibility. */
@@ -172,6 +181,9 @@ export function ChatComposer({
   sendDisabled = false,
   allowSendEmpty = false,
   maxRows = 8,
+  minRows,
+  sourceChips = true,
+  menuButtons = true,
   labels,
   sendLabel,
   stopLabel,
@@ -471,9 +483,9 @@ export function ChatComposer({
 
   return (
     <div data-yunui="chat-composer" data-promptbar ref={rootRef} className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", className)}>
-      {(selectedSourceIds.length > 0 || attachments) && (
+      {((sourceChips && selectedSourceIds.length > 0) || attachments) && (
         <div className="flex flex-wrap gap-1.5 px-0.5 pt-0.5">
-          {selectedSourceIds.map((id) => {
+          {sourceChips && selectedSourceIds.map((id) => {
             const item = sourceItemsResolved.find((source) => source.id === id);
             if (!item) return null;
             return (
@@ -509,19 +521,20 @@ export function ChatComposer({
           aria-autocomplete={menu === "sources" || menu === "commands" ? "list" : undefined}
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
-          className={cn("block min-h-[68px] w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", disabled && "cursor-not-allowed")}
+          style={minRows ? { minHeight: minRows * 20 + 8 } : undefined}
+          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")}
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           {toolbar}
-          {sourceItems !== undefined && (
+          {menuButtons && sourceItems !== undefined && (
             <button type="button" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} onClick={() => openMenu("sources")} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground")}>
               <AtSign size={14}/>{menuLabels.sources}
             </button>
           )}
-          {commandItems !== undefined && (
+          {menuButtons && commandItems !== undefined && (
             <button type="button" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} onClick={() => openMenu("commands")} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground")}>
               <CommandIcon size={14}/>{menuLabels.commands}
             </button>
@@ -531,13 +544,13 @@ export function ChatComposer({
           {modelItems !== undefined && (
             <div ref={modelAnchorRef} className="relative">
               <button ref={modelTriggerRef} data-model-trigger type="button" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground")}>
-                {selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
+                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}{selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
               </button>
               {menu === "models" && (
-                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
                   {modelItems.length === 0 ? <div className="px-3 py-2 text-xs text-muted-foreground">{menuLabels.noModels}</div> : groupedModels.map((group) => (
                     <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
-                      {group.label && <div className="px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{group.label}</div>}
+                      {group.label && <div className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">{group.label}</div>}
                       {group.items.map(renderModelOption)}
                     </div>
                   ))}
@@ -570,15 +583,15 @@ export function ChatComposer({
       </div>
 
       {(menu === "sources" || menu === "commands") && (
-        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className="absolute bottom-full left-1 z-50 mb-2 max-h-72 w-[min(28rem,calc(100%-0.5rem))] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
+        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className="absolute inset-x-0 bottom-full z-50 mb-2 max-h-72 overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
           {menuItems.length === 0 ? <div className="px-3 py-2 text-xs text-(--text-secondary)">{menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)}</div> : menuItems.map((item) => {
             const selected = menu === "sources" && selectedSourceIds.includes(item.id);
             const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined));
             const active = activeItem?.id === item.id;
             const descriptionId = item.description != null ? `${textListId}-description-${safeId(item.id)}` : undefined;
             return (
-              <button id={`${textListId}-option-${safeId(item.id)}`} key={item.id} type="button" role="option" aria-label={item.label} aria-describedby={descriptionId} tabIndex={-1} aria-selected={selected} aria-disabled={!selectable || undefined} data-active={active || undefined} disabled={!selectable || disabled} onClick={() => chooseTextItem(item)} onMouseEnter={() => { const index=selectableItems.findIndex((entry)=>entry.id===item.id); if(index>=0)setActiveIndex(index); }} className={cn("relative z-10 flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50", active && "bg-muted/70")}>
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground">{item.icon}</span><span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>{item.description != null && <span id={descriptionId} className="max-w-[45%] truncate text-xs text-muted-foreground">{item.description}</span>}{selected && <Check size={14} className="shrink-0 text-primary"/>}
+              <button id={`${textListId}-option-${safeId(item.id)}`} key={item.id} type="button" role="option" aria-label={item.label} aria-describedby={descriptionId} tabIndex={-1} aria-selected={selected} aria-disabled={!selectable || undefined} data-active={active || undefined} disabled={!selectable || disabled} onClick={() => chooseTextItem(item)} onMouseEnter={() => { const index=selectableItems.findIndex((entry)=>entry.id===item.id); if(index>=0)setActiveIndex(index); }} className={cn("relative z-10 flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50", active && "bg-muted/70")}>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground">{item.icon}</span><span className="max-w-[45%] shrink-0 truncate font-medium">{item.label}</span>{item.description != null ? <span id={descriptionId} className="line-clamp-2 min-w-0 flex-1 text-right text-xs leading-snug text-muted-foreground">{item.description}</span> : <span className="flex-1" />}{selected && <Check size={14} className="shrink-0 text-primary"/>}
               </button>
             );
           })}

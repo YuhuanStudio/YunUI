@@ -22,6 +22,20 @@ import { StreamingText } from "@yuhuanowo/yunui/chat";
 <StreamingText content={[{ text: "Read the guide. " }, { text: "", sourceId: "guide" }]} sources={[{ id: "guide", name: "Guide", href: "/guide" }]} state="complete" />
 ```
 
+## 渲染後的回答
+
+傳 `renderContent` 自己畫可見文字，例如交給 `MarkdownRenderer`。游標、狀態訊息、動作、來源與追問都不變；這個模式不畫引用 chip，引用請放進渲染後的內容裡。
+
+```tsx
+import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
+
+<StreamingText content={[{ text: answer }]} state={state} renderContent={(text) => <MarkdownRenderer content={text} />} onAction={onAction} />
+```
+
+## 安靜的動作列
+
+`revealActions="hover"` 讓動作列在滑鼠移到訊息上或焦點在裡面時才出現（觸控螢幕一律顯示）。`extraActions` 在動作列最後加上 host 的控制項。
+
 ## 屬性
 
 <PropsTable name="StreamingText" />

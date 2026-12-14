@@ -1660,6 +1660,16 @@ export const docs: DocEntry[] = [
     "approval question survey prompt choice single multiple stable ids controlled answers progress skip submit questionnaire human input",
   ),
   aiDoc(
+    "agent-loading",
+    { en: "Agent Loading", "zh-CN": "代理等待", "zh-TW": "代理等待" },
+    {
+      en: "A pixel-grid loader with a shimmering label and an elapsed clock for the wait before a first token or a long tool call.",
+      "zh-CN": "像素格加载指示，搭配闪光标签与已用时间，用于等待首个 token 或较久的工具调用。",
+      "zh-TW": "像素格等待指示，搭配閃光標籤與經過時間，用於等第一個 token 或較久的工具呼叫。",
+    },
+    "agent loading pixel grid loader elapsed timer first token waiting drive dots orbit shimmer",
+  ),
+  aiDoc(
     "agent-run-status",
     { en: "Agent Run Status", "zh-CN": "代理运行状态", "zh-TW": "代理執行狀態" },
     {
@@ -2120,6 +2130,7 @@ export const groups: DocGroup[] = [
       "ai/selection-actions",
       "ai/diff-table",
       "ai/agent-run-status",
+      "ai/agent-loading",
       "ai/tool-call",
       "ai/account-menu",
       "ai/id-badge",

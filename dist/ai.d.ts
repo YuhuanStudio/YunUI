@@ -123,12 +123,14 @@ type AgentTimelineBlock = {
     /** A host tool-decision request; distinct from the ApprovalQuestion survey component. */
     kind: "approval";
     id: string;
-    title: string;
-    verb: string;
+    title: string; /** The tool's name, shown in mono beside the title; leave empty to hide it. */
+    verb?: string;
     message?: string;
     argsText?: string;
     allowLabel: string;
     denyLabel: string;
+    /** Optional third choice ("allow for this conversation"); needs `onApproveAlways` on the timeline. */
+    alwaysLabel?: string;
     decision?: "approved" | "rejected";
     decidedLabel?: string;
     /** Host-controlled in-flight acknowledgement; does not imply a decision. */
@@ -153,10 +155,14 @@ type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
     kind: "tool";
 }>, "icon" | "status" | "output"> & {
     icon?: AgentTimelineEntryIconName;
+    /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); about 20px. */
+    iconNode?: ReactNode;
     status: AgentTimelineToolStatus | "cancelled";
     /** Additive rich host output slot; takes precedence over the legacy text output. */
     output?: string;
     outputContent?: ReactNode;
+    /** A host control beside the row, outside its disclosure button (e.g. Undo for an action the agent took). */
+    action?: ReactNode;
 };
 /** Use this additive entry when a tool call is explicitly cancelled. */
 type AgentTimelineCancelledToolBlock = Omit<AgentTimelineToolEntryBlock, "status"> & {
@@ -191,6 +197,8 @@ interface AgentTimelineProps {
     renderContent?: (text: string) => ReactNode;
     onApprove?: (id: string) => void;
     onReject?: (id: string) => void;
+    /** Called by an approval block's optional third choice (`alwaysLabel`). */
+    onApproveAlways?: (id: string) => void;
     labels?: AgentTimelineLabels;
     /** Controlled run summary. Without onOpenChange it is read-only. */
     open?: boolean;
@@ -199,9 +207,46 @@ interface AgentTimelineProps {
     onOpenChange?: (open: boolean) => void;
     onToggleRow?: (id: string, open: boolean) => void;
     onToggleDiff?: (id: string, open: boolean) => void;
+    /** The run is still going: the summary row shimmers, like a live reasoning row. */
+    active?: boolean;
     className?: string;
 }
-declare function AgentTimeline({ blocks, renderContent, onApprove, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, className, }: AgentTimelineProps): React.JSX.Element | null;
+declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
+
+type AgentJobStatus = "running" | "done" | "failed" | "cancelled";
+interface AgentJobCardLabels extends AgentTimelineLabels {
+    /** The stop button. Default "Stop". */
+    cancel?: string;
+    /** Accessible name of the progress bar. Default "Progress". */
+    progress?: string;
+}
+interface AgentJobCardProps {
+    title: React.ReactNode;
+    /** The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default. */
+    icon?: React.ReactNode;
+    status: AgentJobStatus;
+    /** Steps finished and steps in all: drives the progress bar while running. */
+    done?: number;
+    total?: number;
+    /** The one status line ("Reading 2 of 5 · you can do something else"), shown with `AgentRunStatus`. */
+    statusText?: string;
+    /** Stop the job. The button shows only while running. */
+    onCancel?: () => void;
+    /** The job's steps, as timeline task blocks. Open while running, collapsed once finished. */
+    steps?: readonly AgentTimelineTaskBlock[];
+    /** What the job produced (a note, a quiz…): sits below the steps, inside the card. */
+    result?: React.ReactNode;
+    /** Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name). */
+    compact?: boolean;
+    labels?: AgentJobCardLabels;
+    className?: string;
+}
+/**
+ * A background job in a conversation: what it is, one status line, a progress
+ * bar, the steps it takes and, when it lands, what it made. Presentational: the
+ * host polls the job and maps it onto these props.
+ */
+declare function AgentJobCard({ title, icon, status, done, total, statusText, onCancel, steps, result, compact, labels, className }: AgentJobCardProps): React.JSX.Element;
 
 /** A stable-id answer choice in a host-owned questionnaire. */
 interface ApprovalQuestionOption {
@@ -293,6 +338,31 @@ interface AgentRunStatusProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
  * second status badge to every durable process row.
  */
 declare function AgentRunStatus({ label, phase, active, elapsed, className, ...props }: AgentRunStatusProps): React.JSX.Element;
+
+/**
+ * AgentLoading — a pixel-grid loader with a shimmering label and an elapsed
+ * clock, for the wait before an agent's first token or a long tool call.
+ * Adapted from Beautiful UI's `components/primitives/LoadingState.tsx` at
+ * commit 44a274e598395ab61e7c96c26fda2758780253b7 (MIT): the Drive / Dots /
+ * Orbit grids and the label + mono timer layout. The Surfer video variant is
+ * left out. It sits in the same row geometry as `AgentRunStatus` (13px label,
+ * 14px indicator box, primary-tinted activity, muted meta) so the two can
+ * replace each other in place. Elapsed time counts from the host's
+ * `startedAt`, so remounting does not reset it.
+ */
+type AgentLoadingVariant = "drive" | "dots" | "orbit";
+interface AgentLoadingProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    /** The single visible and accessible status text. */
+    label: string;
+    variant?: AgentLoadingVariant;
+    /** Epoch ms the work started. Without it the clock counts from mount. */
+    startedAt?: number;
+    /** Show the elapsed clock. @defaultValue true */
+    showElapsed?: boolean;
+    /** Format the elapsed seconds. Defaults to `4.2s` / `1m 3.0s`. */
+    formatElapsed?: (seconds: number) => string;
+}
+declare function AgentLoading({ label, variant, startedAt, showElapsed, formatElapsed, className, ...props }: AgentLoadingProps): React.JSX.Element;
 
 /** Host-provided row in a proposed data change. */
 type DiffTableState = "idle" | "busy" | "applied" | "error" | "cancelled" | "disabled";
@@ -437,10 +507,16 @@ interface ModelManagerCardProps {
     };
     /** Mark the row selected (a ring + tint). */
     selected?: boolean;
+    /**
+     * `card` (default) is the full admin card. `row` is one lean line for a long list inside a
+     * settings group: icon, name + badges, ids, the capability glyphs inline, and `selectSlot`
+     * (a switch, say) at the end beside `actions`. `fields` are not shown in a row.
+     */
+    variant?: "card" | "row";
     className?: string;
 }
 /** A model-management row as a card (all admin columns, top-to-bottom). */
-declare function ModelManagerCard({ icon, name, nameBadges, ids, selectSlot, actions, fields, capabilities, selected, className, }: ModelManagerCardProps): React.JSX.Element;
+declare function ModelManagerCard({ icon, name, nameBadges, ids, selectSlot, actions, fields, capabilities, selected, variant, className, }: ModelManagerCardProps): React.JSX.Element;
 
 interface CapabilitySelectorProps {
     /** Currently selected capability keys (controlled). */
@@ -541,6 +617,180 @@ interface AccountMenuProps {
  */
 declare function AccountMenu({ user, items, signInHref, onSignOut, labels, className, }: AccountMenuProps): React.JSX.Element;
 
+type QuizAnswer = number | number[] | boolean | string | null;
+interface QuizQuestionView {
+    id: string;
+    type: "single" | "multi" | "truefalse" | "short";
+    prompt: string;
+    choices?: string[];
+    /** where it came from ("講義.pdf p.3"), shown small under the prompt */
+    source?: React.ReactNode;
+}
+interface QuizResultItem {
+    id: string;
+    correct: boolean;
+    /** the correct answer, in the question's own terms (index / indexes / boolean / text) */
+    answer?: QuizAnswer;
+    explanation?: string;
+    /** a grader's note (short answers) */
+    feedback?: string;
+}
+interface QuizCardLabels {
+    questions?: (n: number) => string;
+    submit?: string;
+    submitting?: string;
+    retry?: string;
+    score?: (right: number, total: number) => string;
+    correct?: string;
+    wrong?: string;
+    answerIs?: string;
+    yourAnswer?: string;
+    trueLabel?: string;
+    falseLabel?: string;
+    shortPlaceholder?: string;
+    unanswered?: (n: number) => string;
+    multiHint?: string;
+}
+interface QuizCardProps {
+    title: React.ReactNode;
+    intro?: React.ReactNode;
+    questions: QuizQuestionView[];
+    answers: Record<string, QuizAnswer>;
+    onAnswersChange: (answers: Record<string, QuizAnswer>) => void;
+    /** set after grading: answers lock and each question shows right / wrong, the answer and the explanation */
+    results?: QuizResultItem[] | null;
+    onSubmit: () => void;
+    onRetry?: () => void;
+    submitting?: boolean;
+    /** render a prompt / choice / explanation (Markdown, math); plain text by default */
+    renderText?: (text: string) => React.ReactNode;
+    /** extra controls in the header (export, open in a panel…) */
+    actions?: React.ReactNode;
+    labels?: QuizCardLabels;
+    className?: string;
+}
+declare function QuizCard({ title, intro, questions, answers, onAnswersChange, results, onSubmit, onRetry, submitting, renderText, actions, labels, className }: QuizCardProps): React.JSX.Element;
+/** What a stored study artifact is; picks its default mark. */
+type ArtifactKind = "note" | "pack" | "quiz" | "source";
+/** The mark of an artifact kind (a bare icon), for places that bring their own tile. */
+declare function ArtifactKindIcon({ kind }: {
+    kind: ArtifactKind;
+}): React.JSX.Element;
+/** The mark of an artifact kind in YunUI's rounded-square tile: one place that knows a note from a pack from a quiz. */
+declare function ArtifactKindTile({ kind, size, className }: {
+    kind: ArtifactKind;
+    size?: number;
+    className?: string;
+}): React.JSX.Element;
+interface ArtifactCardProps {
+    title: React.ReactNode;
+    /** What it is: its default mark (note, pack, quiz, source). `icon` wins when both are given. */
+    kind?: ArtifactKind;
+    /** `card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint. */
+    variant?: "card" | "row";
+    /** "Study guide · 12 sections" */
+    meta?: React.ReactNode;
+    /** the leading mark (an icon); a document icon by default */
+    icon?: React.ReactNode;
+    /** host actions (open, export…) */
+    actions?: React.ReactNode;
+    onOpen?: () => void;
+    openLabel?: string;
+    className?: string;
+}
+/** A compact card for something an assistant produced: a note, a study guide, a report. */
+declare function ArtifactCard({ title, kind, variant, meta, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element;
+interface MistakeCardLabels {
+    /** "Your answer" */
+    given?: string;
+    /** "Answer" */
+    answer?: string;
+    /** shown when the question was left blank. Default "(no answer)". */
+    noAnswer?: string;
+    /** Accessible name of the resolve button. Default "I know this now". */
+    resolve?: string;
+}
+interface MistakeCardProps {
+    prompt: string;
+    /** What the student answered; empty = left blank. */
+    given?: string | null;
+    /** The correct answer, in the question's own terms. */
+    answer: string;
+    explanation?: string;
+    /** A muted line: how often it was missed, the subject. */
+    meta?: React.ReactNode;
+    /** Mark it learned. The button shows only when given. */
+    onResolve?: () => void;
+    /** Render text (Markdown, math); plain by default. */
+    renderText?: (text: string) => React.ReactNode;
+    labels?: MistakeCardLabels;
+    className?: string;
+}
+/**
+ * One question the student got wrong: the prompt, what they answered and what was right (in the
+ * same tinted boxes `QuizCard` grades with), and a way to say "I know this now".
+ */
+declare function MistakeCard({ prompt, given, answer, explanation, meta, onResolve, renderText, labels, className }: MistakeCardProps): React.JSX.Element;
+
+interface ModelUsageRowLabels {
+    /** "12 calls". Default English with a singular. */
+    calls?: (n: number) => string;
+    /** "3.40K tokens". Default `${formatTokenCount(n)} tokens`. */
+    tokens?: (n: number) => string;
+}
+interface ModelUsageRowProps {
+    /** The model's mark (an avatar in a rounded tile). */
+    icon?: React.ReactNode;
+    name: React.ReactNode;
+    /** A muted line after the name: what it was used for. */
+    detail?: React.ReactNode;
+    calls?: number;
+    tokens?: number;
+    /** Cost in USD; `null` means the price is unknown and shows "—". Omit to leave the cost out. */
+    usd?: number | null;
+    /** 0–100: this row's share of the whole, drawn as a thin bar under the line. */
+    share?: number;
+    /** Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`). */
+    formatTokens?: (n: number) => string;
+    formatCost?: (usd: number | null) => string;
+    labels?: ModelUsageRowLabels;
+    className?: string;
+}
+/**
+ * One model's line in a usage list: its mark and name, what it did, and calls ·
+ * tokens · cost, formatted the way `GenerationStats` formats them. Presentational;
+ * the host sums its own data.
+ */
+declare function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, formatTokens, formatCost, labels, className }: ModelUsageRowProps): React.JSX.Element;
+
+interface MemoryItemProps {
+    /** What kind of memory ("Fact", "Goal"): a small badge before the title. */
+    kind?: React.ReactNode;
+    /** The key or heading line (muted, small). */
+    title: React.ReactNode;
+    /** The remembered content. */
+    value: React.ReactNode;
+    /** A muted line under it (a date, progress). */
+    meta?: React.ReactNode;
+    /** Forget it. The button shows only when given. */
+    onForget?: () => void;
+    /** Accessible name of the forget button. Default "Forget". */
+    forgetLabel?: string;
+    className?: string;
+}
+/** One thing an assistant remembers about the user: kind, key, value, and a way to forget it. */
+declare function MemoryItem({ kind, title, value, meta, onForget, forgetLabel, className }: MemoryItemProps): React.JSX.Element;
+interface MemoryListProps {
+    children?: React.ReactNode;
+    /** Shown instead of the list when there are no children. */
+    empty?: React.ReactNode;
+    /** Accessible name of the list. */
+    ariaLabel?: string;
+    className?: string;
+}
+/** A divided list of `MemoryItem`s, with an empty line. */
+declare function MemoryList({ children, empty, ariaLabel, className }: MemoryListProps): React.JSX.Element | null;
+
 type ToolCallStatus = "running" | "success" | "error" | "approval" | "denied";
 interface ToolCallLabels {
     /** Spoken status words, announced when a call changes state. */
@@ -631,4 +881,4 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderIconImg, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };

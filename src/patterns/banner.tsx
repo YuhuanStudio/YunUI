@@ -80,6 +80,8 @@ export interface BannerProps {
     dismissible?: boolean;
     onDismiss?: () => void;
     dismissLabel?: string;
+    /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
+    role?: "status" | "alert";
     className?: string;
 }
 
@@ -93,13 +95,14 @@ export function Banner({
     dismissible,
     onDismiss,
     dismissLabel,
+    role,
     className,
 }: BannerProps) {
     const t = TONES[tone];
     const resolvedIcon = icon === undefined ? t.defaultIcon : icon;
 
     return (
-        <div className={cn("card", t.bg, t.border, className)}>
+        <div role={role} className={cn("card", t.bg, t.border, className)}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
                 {resolvedIcon != null && <span className={cn("shrink-0", t.icon)} aria-hidden="true">{resolvedIcon}</span>}
                 <div className="min-w-[10rem] flex-1">

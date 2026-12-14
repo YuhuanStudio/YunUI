@@ -800,7 +800,7 @@ function ProviderIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadius()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
+          className: `${getRadius()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: "object-cover", onError: () => setCustomError(true) })
         }
@@ -819,7 +819,7 @@ function ProviderIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
+          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx(
             Image,
@@ -853,9 +853,9 @@ function ProviderIconStateful({
     return /* @__PURE__ */ jsx(
       "div",
       {
-        className: `${getRadiusClass()} bg-muted flex items-center justify-center ${className}`,
+        className: `${getRadiusClass()} bg-tile flex items-center justify-center ${className}`,
         style: { width: size, height: size },
-        children: /* @__PURE__ */ jsx("span", { className: "text-xs font-medium text-muted-foreground", children: (provider || "?").charAt(0).toUpperCase() })
+        children: /* @__PURE__ */ jsx("span", { className: "font-semibold text-foreground/70", style: { fontSize: Math.max(9, Math.round(size * 0.45)) }, children: (provider || "?").charAt(0).toUpperCase() })
       }
     );
   }
@@ -1028,7 +1028,7 @@ function ModelIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
+          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx(
             Image,
@@ -1067,7 +1067,7 @@ function ModelIconStateful({
         return /* @__PURE__ */ jsx(
           "div",
           {
-            className: `${getRadiusClass()} overflow-hidden bg-muted flex items-center justify-center ${className}`,
+            className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
             style: { width: size, height: size },
             children: /* @__PURE__ */ jsx(
               Image,
@@ -1111,5 +1111,5 @@ function ModelAvatar({
 }
 
 export { CapabilitySelector, ModelAvatar, ModelIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, audioCapabilityConfig, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, imageCapabilityConfig, llmCapabilityConfig, musicCapabilityConfig, normalizeProviderId, realtimeCapabilityConfig, threedCapabilityConfig, videoCapabilityConfig };
-//# sourceMappingURL=chunk-ZBRV6NHL.js.map
-//# sourceMappingURL=chunk-ZBRV6NHL.js.map
+//# sourceMappingURL=chunk-P773UCSC.js.map
+//# sourceMappingURL=chunk-P773UCSC.js.map

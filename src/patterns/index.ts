@@ -89,7 +89,7 @@ export {
 } from "./notification";
 
 // Settings / profile rows.
-export { SettingRow, type SettingRowProps } from "./setting-row";
+export { SettingRow, SettingsGroup, type SettingRowProps, type SettingsGroupProps } from "./setting-row";
 export {
   SettingsShell,
   type SettingsShellProps,
@@ -129,6 +129,8 @@ export {
 
 // App shells — extracted from Yunxin's auth flows and dashboard pages.
 export { AuthShell, type AuthShellProps } from "./auth-shell";
+export { OAuthButtons, OAUTH_ICONS, type OAuthButtonsProps, type OAuthProvider } from "./oauth-buttons";
+export { BRAND_ICONS, BrandTile, IconTile, type BrandIcon, type BrandId, type IconTileProps } from "./brand-icons";
 export {
   TableState,
   StatGrid,
@@ -224,3 +226,5 @@ export { MediaInspector, type MediaInspectorProps, type MediaBox } from "./media
 
 // One live stream's state and the few numbers that say whether it is healthy.
 export { StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState } from "./stream-health";
+export { RankedList, type RankedListProps, type RankedListItem } from "./ranked-list";
+export { QuotaRow, type QuotaRowProps, type QuotaLimit } from "./quota-row";
