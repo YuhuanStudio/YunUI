@@ -836,8 +836,14 @@ summary {
 }
 
 /* Ghost - minimal, no border */
+/* Resting colour: #71717a is 4.83:1 on white but 4.05:1 on the hover fill of a
+   card (rgba(9,9,11,.08) over white = #ebebeb). Hover and press already take
+   --text-primary, but a style read in the frame where the pointer arrives or
+   leaves (axe in CI caught the state switcher's "Approval" ghost that way) sees
+   the resting colour on the hover fill. #63636b is 4.99:1 there and 5.95:1 on
+   white, so no frame of the hover cycle drops under AA. */
 .btn-ghost {
-  color: #71717a;
+  color: #63636b;
   border: none;
   padding: 0.5rem 0.75rem;
   background: transparent;
@@ -1017,10 +1023,13 @@ summary {
    only the hover, which is what marks it as an omission rather than a choice.
    #85858e is --text-tertiary's dark value: 5.44:1 on the page and 4.85:1 on an
    elevated surface, and still dimmer than .btn-secondary's #d4d4d8 so a ghost
-   still reads as the quieter button. */
+   still reads as the quieter button. A hover fill (rgba(255,255,255,.08), #27272a
+   on a card) is darker still: #85858e was 4.07:1 there, so the resting colour
+   is #9a9aa3 (5.34:1 on that fill, 7.05:1 on --bg-window), the same reason as
+   the light value above. */
 .dark .btn-ghost,
 .true-black .btn-ghost {
-  color: #85858e;
+  color: #9a9aa3;
 }
 
 @media (hover: hover) {
