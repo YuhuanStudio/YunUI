@@ -1249,25 +1249,37 @@ export const Slider = React.forwardRef<
          * without any idea what it sets.
          */
         label?: string;
+        /**
+         * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
+         * scrubber in a card, a widget). The thumb keeps a 28px touch target.
+         */
+        size?: "default" | "sm";
     }
->(({ className, label, ...props }, ref) => (
-    <SliderPrimitive.Root
-        ref={ref}
-        // px-2.5 (half the 20px thumb) keeps the thumb inside the Root box at both
-        // extremes instead of clipping past the track ends — very visible in narrow
-        // containers like the chat settings drawer.
-        className={cn("relative flex w-full touch-none select-none items-center px-2.5", className)}
-        {...props}
-    >
-        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-border">
-            <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb
-            aria-label={label}
-            className="block h-5 w-5 rounded-full border-2 border-foreground bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border"
-        />
-    </SliderPrimitive.Root>
-));
+>(({ className, label, size = "default", ...props }, ref) => {
+    const sm = size === "sm";
+    return (
+        <SliderPrimitive.Root
+            ref={ref}
+            data-size={size}
+            // the horizontal padding is half the thumb: it stays inside the Root box at
+            // both extremes instead of clipping past the track ends — very visible in
+            // narrow containers like the chat settings drawer.
+            className={cn("relative flex w-full touch-none select-none items-center", sm ? "px-1.5 py-1" : "px-2.5", className)}
+            {...props}
+        >
+            <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full bg-border", sm ? "h-1" : "h-2")}>
+                <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
+            </SliderPrimitive.Track>
+            <SliderPrimitive.Thumb
+                aria-label={label}
+                className={cn(
+                    "block rounded-full bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border",
+                    sm ? "relative size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground",
+                )}
+            />
+        </SliderPrimitive.Root>
+    );
+});
 Slider.displayName = SliderPrimitive.Root.displayName;
 
 // =====================================================
@@ -1646,17 +1658,31 @@ interface EmptyStateProps {
     /** Action slot (e.g. a primary button) below the text. */
     action?: React.ReactNode;
     /**
-     * `default` is the full-screen placeholder. `inline` is the compact variant for a card or
-     * pane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a
-     * 13px tertiary message, centred, at most 260px wide. A card holding one line of grey text
-     * reads as a bug; a glyph above the sentence makes the emptiness look deliberate.
+     * `default` is the full-screen placeholder. `compact` fits a small card (a dashboard
+     * tile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.
+     * `inline` is the compact variant for a card or pane that has nothing in it (after
+     * YunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,
+     * at most 260px wide. A card holding one line of grey text reads as a bug; a glyph above
+     * the sentence makes the emptiness look deliberate.
+     * @defaultValue "default"
      */
-    size?: "default" | "inline";
+    size?: "default" | "compact" | "inline";
     className?: string;
 }
 
 /** Centered "nothing here" placeholder with an icon, title, description, and action. */
 export function EmptyState({ icon, title, description, action, size = "default", className }: EmptyStateProps) {
+    if (size === "compact")
+        return (
+            <div className={cn("flex flex-col items-start gap-2", className)}>
+                {icon && <div className="flex size-9 items-center justify-center rounded-xl bg-tile text-(--text-tertiary) [&_svg]:size-[18px]">{icon}</div>}
+                <div>
+                    <h3 className="text-sm font-medium leading-snug">{title}</h3>
+                    {description && <p className="mt-0.5 text-xs leading-relaxed text-(--text-tertiary)">{description}</p>}
+                </div>
+                {action}
+            </div>
+        );
     if (size === "inline") {
         return (
             <div
@@ -1718,6 +1744,11 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
     /** Accessible label, also shown as the hover tooltip. */
     label: string;
     /**
+     * Toggle state for buttons that open a panel or switch something on. Sets
+     * `aria-pressed` and holds the hover surface so the active tool reads at a glance.
+     */
+    pressed?: boolean;
+    /**
      * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
      * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
@@ -1735,16 +1766,18 @@ const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, size = "md", tooltip = true, ...props }, ref) => {
+    ({ className, icon, label, pressed, size = "md", tooltip = true, ...props }, ref) => {
         const button = (
             <button
                 ref={ref}
                 type={props.type ?? "button"}
                 aria-label={label}
+                aria-pressed={pressed}
                 className={cn(
                     iconButtonSizes[size],
                     "rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    pressed && "bg-muted text-foreground",
                     className
                 )}
                 {...props}
@@ -1879,7 +1912,7 @@ export const DropdownMenuItem = React.forwardRef<
     <DropdownMenuItemInternal
         ref={ref}
         className={cn(
-            "relative flex cursor-default select-none items-center rounded-md px-2 py-1.5 text-sm outline-none transition-colors focus:bg-muted focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+            "relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors focus:bg-muted focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:shrink-0",
             inset && "pl-8",
             className
         )}
@@ -2008,3 +2041,5 @@ export {
     BreadcrumbSeparator, BreadcrumbPage, BreadcrumbEllipsis,
 } from "./breadcrumb";
 export { Pagination, type PaginationProps } from "./pagination";
+export { Calendar, calendarDay, type CalendarProps, type CalendarLabels, type CalendarDay } from "./calendar";
+export { DatePicker, type DatePickerProps, type DatePickerLabels } from "./date-picker";

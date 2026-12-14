@@ -24,6 +24,7 @@ export {
     type ThinkingBlockStep,
     type ThinkingStepStatus,
 } from "./thinking-block";
+export { AgentJobCard, type AgentJobCardProps, type AgentJobCardLabels, type AgentJobStatus } from "./agent-job-card";
 export {
     AgentTimeline,
     type AgentTimelineProps,
@@ -61,6 +62,11 @@ export {
     type AgentRunTerminalPhase,
     type AgentRunState,
 } from "./agent-run-status";
+export {
+    AgentLoading,
+    type AgentLoadingProps,
+    type AgentLoadingVariant,
+} from "./agent-loading";
 export {
     DiffTable,
     type DiffTableProps,
@@ -113,6 +119,10 @@ export {
     type AccountMenuUser,
     type AccountMenuItem,
 } from "./account-menu";
+export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, MistakeCard, QuizCard, type ArtifactCardProps, type ArtifactKind, type MistakeCardProps, type MistakeCardLabels, type QuizAnswer, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem } from "./quiz-card";
+
+export { ModelUsageRow, type ModelUsageRowProps, type ModelUsageRowLabels } from "./model-usage-row";
+export { MemoryItem, MemoryList, type MemoryItemProps, type MemoryListProps } from "./memory-list";
 
 export {
     ToolCall,

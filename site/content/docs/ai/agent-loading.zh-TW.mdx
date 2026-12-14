@@ -1,0 +1,39 @@
+import { AgentLoading } from "yunui/ai";
+
+等待 agent 第一個 token、或較久的工具呼叫時使用：一個小像素格、一行閃光標籤和經過時間。它和 [代理執行狀態](/docs/ai/agent-run-status) 用同一套列幾何，開始工作後兩者可以原地替換。改寫自 Beautiful UI 的 `LoadingState`（MIT），不含影片變體。
+
+標籤由 host 提供；最好也傳 `startedAt`，重新掛載時時間才不會歸零。減少動態效果時像素格保持靜止，時間照常走。
+
+## 匯入
+
+```tsx
+import { AgentLoading } from "@yuhuanowo/yunui/ai";
+```
+
+## 基礎用法
+
+<ComponentPreview title="基礎用法">
+  <AgentLoading label="等模型回覆" />
+</ComponentPreview>
+
+## 變體
+
+<ComponentPreview title="變體">
+  <div className="flex flex-col gap-1">
+    <AgentLoading label="Drive" variant="drive" />
+    <AgentLoading label="Dots" variant="dots" />
+    <AgentLoading label="Orbit" variant="orbit" />
+  </div>
+</ComponentPreview>
+
+## 在地化時間
+
+<ComponentPreview title="在地化時間">
+  <AgentLoading label="正在想" formatElapsed={(s) => `${s.toFixed(1)} 秒`} />
+</ComponentPreview>
+
+## Props
+
+`AgentLoading` 也會轉傳所有 `<div>` HTML 屬性。
+
+<PropsTable name="AgentLoading" />

@@ -25,6 +25,10 @@ interface SheetProps {
     description?: string;
     /** Sticky footer actions, pinned under the scrolling body. */
     footer?: React.ReactNode;
+    /** Extra classes for the panel, merged last (so they win over the defaults). The
+     *  default is a `24rem` card from `sm` up, so a wider drawer overrides at that
+     *  breakpoint: `className="sm:w-[min(480px,calc(100vw-1.5rem))] sm:max-w-none"`. */
+    className?: string;
 }
 
 /** Floating card panel. On phones (< `sm`) it is a content-height bottom card with
@@ -32,7 +36,7 @@ interface SheetProps {
  *  right. Header = title (14/600) + optional description + close; `footer` is sticky;
  *  the body fades at its bottom edge. Enter 280 ms expo ease-out, exit 200 ms ease-in (motion tokens); opacity only under
  *  reduced motion. Set `mobileOnly` to hide it on `lg`+. */
-export function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly = false }: SheetProps) {
+export function Sheet({ open, onClose, children, title, description, footer, closeLabel, mobileOnly = false, className }: SheetProps) {
     const drag = useRef<{ y: number; dy: number } | null>(null);
     const onDragStart = (e: React.PointerEvent) => {
         if (e.pointerType === "mouse" || (e.target as HTMLElement).closest("button")) return;
@@ -68,7 +72,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
     // a11y: trap Tab inside the drawer and restore focus to the opener on close.
     // `mounted` is part of the flag so the effect (re-)runs after the portal
     // renders and the panel ref is actually attached.
-    useFocusTrap(panelRef, open && mounted);
+    useFocusTrap(panelRef, open && mounted, "container");
 
     // Presence without a motion library: `present` keeps the portal alive while the
     // exit transition runs, `shown` drives the CSS transition (opacity / translate).
@@ -111,17 +115,19 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby={title ? titleId : undefined}
+                        tabIndex={-1}
                         /* A floating, glassy, fully-rounded drawer (inset from the
                            edges) — matches YunUI's navbar/modal surface treatment
                            instead of a flat edge-to-edge white slab. */
                         className={cn(
                             "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
-                            "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border",
+                            "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border outline-none",
                             "transition-[transform,opacity] motion-reduce:transition-none",
                             shown && open
                                 ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
                                 : "translate-y-[110%] opacity-0 duration-(--dur-base) ease-(--ease-in) sm:translate-y-0 sm:translate-x-[110%]",
                             mobileOnly && "lg:hidden",
+                            className,
                         )}
                         style={{ zIndex: 50 }}
                         onClick={(e) => e.stopPropagation()}

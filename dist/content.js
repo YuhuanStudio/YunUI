@@ -1,11 +1,11 @@
 "use client";
 import { useContentDarkMode, CodeBlock, InlineCode } from './chunk-VNKAEQKU.js';
 export { CodeBlock, InlineCode } from './chunk-VNKAEQKU.js';
-import { ImageLightbox } from './chunk-O6ZWFEWW.js';
-export { ImageLightbox } from './chunk-O6ZWFEWW.js';
+import { ImageLightbox } from './chunk-M52XYOE4.js';
+export { ImageLightbox } from './chunk-M52XYOE4.js';
 import { useContentT } from './chunk-FJ52MVRF.js';
-import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-6SI7VD7P.js';
-import './chunk-HE2LMABM.js';
+import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-JH32C3EN.js';
+import './chunk-SACQ3IY4.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import './chunk-P6LU2FWV.js';
 import './chunk-GWD5W5F5.js';
@@ -14,6 +14,7 @@ import { useRef, useState, useEffect, useMemo } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 import rehypeRaw from 'rehype-raw';
 import rehypeKatex from 'rehype-katex';
 import rehypeSlug from 'rehype-slug';
@@ -857,7 +858,7 @@ function MarkdownRenderer({
       children: /* @__PURE__ */ jsx(
         ReactMarkdown,
         {
-          remarkPlugins: [remarkGfm, remarkMath, remarkCodeMeta],
+          remarkPlugins: [remarkGfm, remarkCjkFriendly, remarkMath, remarkCodeMeta],
           rehypePlugins: [rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...streaming ? [rehypeChunkFade(fade.current)] : []],
           urlTransform: (url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url),
           components,
@@ -1026,7 +1027,7 @@ function InlineCitation({
           "bg-popover p-3 text-popover-foreground shadow-lg shadow-black/5"
         ),
         children: /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-start gap-2.5", children: [
-          icon ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted", children: icon }) : null,
+          icon ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-tile", children: icon }) : null,
           /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
             /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-2", children: [
               /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 text-xs font-semibold leading-snug", children: title }),

@@ -11,6 +11,152 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Nook merge: reconciled with 0.2.19 (from Nook)
+
+Where the Nook components and the 0.2.19 design system solved the same problem, the 0.2.19 mechanism stays and the Nook behaviour is ported onto it.
+
+- `Sheet` keeps 0.2.19's CSS-transition floating card (bottom card with grabber on phones, `description`, `footer`) and gains the Nook `className` (merged last; the default panel is `sm:w-[24rem]`, so a wider drawer overrides at that breakpoint: `sm:w-[min(480px,calc(100vw-1.5rem))] sm:max-w-none`) and the panel-focus behaviour (`tabIndex={-1}`, `useFocusTrap(..., "container")`, no outline).
+- `EmptyState` `size` is `"default" | "compact" | "inline"`: `compact` (Nook, a left-aligned icon tile) and `inline` (YunDesign, a centred glyph over a tertiary line) coexist.
+- `IconButton` has `size`, `tooltip` (0.2.19) and `pressed` (Nook).
+- `GenerationStats` is one component: Nook's `model`, `inputTokens`, `outputTokens`, `firstTokenMs`, `costUsd`, `compact`, `formatLatency`, `formatCost`, `tokensPerSecond={null}` plus 0.2.19's `ttftMs`, `cachedTokens`, `promptTokens` and rounded milliseconds. `labels` is the exported `GenerationStatsLabels` (`ttft`, `cached`, `prompt` added). The compact trigger is an `IconButton`.
+- `BarChart` follows 0.2.19 (shrink to fit, every n-th label, value axis); the Nook `density="compact"` has no axis gutter and 28 px label slots. New `axis` prop (default `true`): `axis={false}` is the Nook look, per-bar values and no separate axis, for long formatted maxima.
+- `SettingRow` follows 0.2.19: `stack` defaults to `true` (it was opt-in in Nook), `divider` added; pass `stack={false}` for a switch that stays beside its label.
+- `SegmentedMultiSelect` uses the motion tokens; `MetricBar` keeps the 3% minimum sliver and the primary fill when no `color`, on the `yunui-bar-fill` mechanism; `StatCard` icon tile is `bg-tile` with `yunui-stat-icon`; the `ChatComposer` model menu is a `FloatingPanel` (`align="end"`, portaled) with the Nook model icon in its trigger.
+- `MarkdownRenderer` runs `remarkCjkFriendly` (new dependency `remark-cjk-friendly`) and the streaming chunk fade.
+- `.btn-ghost` resting colour is darker (light `#63636b`, was `#71717a`; dark `#9a9aa3`, was `#85858e`): the old values were 4.05:1 / 4.07:1 on the fill a ghost carries while the pointer arrives or leaves (an 8% hover fill on a card), which axe caught on the chat demo's state switcher in CI. Hover and press colours are unchanged.
+- Nook's `transition-all` / fixed-ms durations in `OAuthButtons`, `PaletteSwatches`, `ToolbarItem` and `StreamingText` actions now use the motion tokens.
+
+### Study library rows (from Nook)
+
+- New `MistakeCard` (`/ai`; grades with the same tinted result boxes as `QuizCard`), `ArtifactKindTile` / `ArtifactKindIcon` and `ArtifactCard` `kind` + `variant="row"` (one mark per note / pack / quiz / source).
+- `ContextCards`: per-chunk `actions` slot and `showHeader`.
+- `SessionItem` `variant="row"` (+ `actionIcon`): a lean line for menus and lists.
+- `ModelUsageRow`: on narrow widths the detail drops to a second line instead of truncating.
+
+### Usage, memory and admin rows (from Nook)
+
+- New: `ModelUsageRow` (`/ai`), `MemoryItem` / `MemoryList` (`/ai`), `RankedList` and `QuotaRow` (`/patterns`). English defaults, `labels` / formatter overrides.
+- `GenerationStats` file now also exports `formatTokenCount` and `formatCostUsd` (re-exported from `/chat`), so every stat formats tokens and cost the same way.
+- `ModelManagerCard` `variant="row"`: one lean line for a long list (icon, name, capability glyphs inline, ids, control at the end).
+- `PageEmptyState` / `PageLoadingState` / `PageErrorState` take `compact`; the empty state's icon now sits in a rounded-square tile. `MetricBar` `icon={false}` hides the leading mark.
+- `AgentTimeline` task rows show their state as an icon for every state (the word is screen-reader-only); previously only done/failed/cancelled printed a word.
+
+### AgentJobCard, ChatNudgeBubble, ChatEmptyState (from Nook)
+
+- `AgentJobCard` (`/ai`): a background job in a thread: tile + title, one `AgentRunStatus` line, progress bar, `AgentTimeline` task steps (open while running), `onCancel`, and a `result` slot; `compact` for placing it inside an existing row. English default labels, `labels` overrides (also takes the timeline's labels).
+- `ChatNudgeBubble` (`/chat`): the assistant speaking up on its own. `variant="bubble"` floats by an `anchor` (element, rect or point) with an arrow, auto-flipping `placement`, `autoDismissMs`, `onReply`/`onDismiss`; `variant="inline"` is the in-thread card (a `ChatMessage` `note`).
+- `ChatEmptyState` (`/chat`): avatar, greeting, subtitle and suggestions (`onSuggest`). Suggestions share one `SuggestionList` with `StreamingText` follow-ups, so the two look identical.
+
+### Chat: stats, citations, inline notes (from Nook)
+
+- `GenerationStats`: optional `model`, `inputTokens`, `outputTokens`, `firstTokenMs`, `costUsd`, `formatCost`, more `labels` (`model`, `firstToken`, `cost`, `inputTokens`, `outputTokens`, `details`), `tokensPerSecond={null}` to hide the derived rate, and `compact` (one info button whose tooltip lists every metric).
+- `StreamingText`: in `renderContent` mode a resolved `cite`/`sourceId` token is written into the text as a fragment link (`citationHref` / `parseCitationHref`) so `MarkdownRenderer renderLink` can draw an `InlineCitation`; new `errorActions` slot under the error / cancelled message.
+- `ChatMessage`: `variant="inline"` (one quiet line, e.g. a local command's result) and `variant="note"` (bordered card with badges + actions, e.g. a nudge).
+- `Banner`: `role` prop. `AgentTimeline` approval block: `verb` is optional (the tool name is no longer forced into the UI).
+
+### Sheet opens without a focus ring on its close button (from Nook)
+
+- `useFocusTrap(ref, enabled, initial)` takes `initial: "first" | "container"` (default
+  `"first"`, unchanged). `Sheet` now focuses its panel (`tabIndex={-1}`, no outline), so
+  screen readers still start inside the drawer and Tab reaches the close button, but a
+  mouse-opened drawer no longer shows a ring on ×.
+
+### Sheet: panel `className` (from Nook)
+
+- `Sheet` accepts `className` for its panel, so a host can widen a detail drawer
+  (`w-[min(480px,calc(100vw-1.5rem))] max-w-none`); the body still scrolls inside.
+
+### Icon tiles read on every surface (from Nook)
+
+- New `bg-tile` utility: a 7% foreground tint with a hairline. `bg-muted` resolves to the
+  same colour as popover / elevated surfaces, so icon tiles inside panels and menus were
+  invisible and their icons looked bare. `IconTile`, `EmptyState` (compact),
+  `ConnectedAccountRow`, `SessionItem`, `StatCard`, `InlineCitation`, `Notification` and the
+  initial-letter `ModelIcon` fallback now use it.
+
+### Brand icons and the icon tile (from Nook)
+
+- `BRAND_ICONS` (patterns): marks for Spotify, Apple Music, YouTube, YouTube Music, SoundCloud, Bandcamp, 網易雲音樂, iCloud, Apple and Google Calendar (Simple Icons, CC0-1.0), plus the sign-in marks from `OAUTH_ICONS`; each has a display name.
+- `IconTile` and `BrandTile`: YunUI's rounded-square muted tile for any glyph or brand mark, with the same radius steps as `ProviderIcon` / `ModelIcon` rounded tiles.
+- `ConnectedAccountRow`: a provider glyph now sits in the rounded-square tile (it was a ringed circle), and the badge is a small rounded square; avatar photos stay round.
+- `ChatComposer` test fix: the model-trigger test used a non-existent `onSubmit` prop.
+
+### Agent chat for a full-height companion (from Nook)
+- `ChatComposer` gains `minRows` (a one-line prompt that grows), `sourceChips={false}`
+  (the host summarises the selected sources in one control instead of chips) and
+  `menuButtons={false}` (no Sources / Commands buttons; `@` and `/` still open the menus).
+- `AgentTimeline` tool rows take an `action` (e.g. Undo), drawn beside the row and
+  outside its disclosure button; `active` makes the summary row shimmer while the run
+  is live (a live reasoning row with no text yet stays visible).
+- `StreamingText` gains `revealActions="hover"` (the action row appears on hover or
+  focus; always on touch screens) and `extraActions` (host controls at the end of the
+  row, e.g. a details tooltip).
+
+### DatePicker (from Nook)
+- Added `DatePicker`: a field that looks like `Input` (same height, border,
+  radius and focus ring; `size="sm"` for cards and toolbars) and opens the
+  `Calendar` in a popover. The value is a `YYYY-MM-DD` string; `min` / `max`
+  fade and refuse days outside them, `clearable` adds a ✕, `formatValue`,
+  `weekdays`, `formatMonth` and `labels` localise it. Replaces the browser's own
+  date input, which ignored the theme.
+- `Calendar` gains `disabled(day)`: those days stay visible (faded, struck
+  through, `aria-disabled`) but a click or Enter never picks them.
+- `Heatmap` gains `readout` (default `true`): `false` drops the line under a
+  compact grid for short cards, and each cell then carries its value as a
+  tooltip. Compact column labels skip the last two columns, where they ran
+  off the right edge.
+- `Combobox` pads its field only for the buttons it shows (it always kept
+  80 px on the right): a narrow empty field keeps its placeholder readable.
+
+### Agent loading and rendered streaming answers (from Nook)
+- Added `AgentLoading` to `/ai`: a pixel-grid loader (`drive`, `dots`, `orbit`)
+  with a shimmering label and an elapsed clock, for the wait before an agent's
+  first token or a long tool call. Adapted from Beautiful UI's `LoadingState`
+  (MIT, pinned commit); the Surfer video variant is left out. The clock counts
+  from the host's `startedAt`, and reduced motion keeps the grid still.
+- `StreamingText` gains `renderContent`: hand the visible text to your own
+  renderer (e.g. `MarkdownRenderer`) while keeping the streaming caret, state
+  messages, actions, sources and follow-ups.
+- `GenerationStats` gains `formatLatency`, so the latency chip can read `8.8 秒`
+  instead of a raw millisecond count.
+
+### Calendar and compact empty states (from Nook)
+- Added `Calendar`: a controlled month (or single-week) grid to pick a day and see
+  which days have something on them (up to three coloured marks). Previous / next,
+  a Today button when away from the current month, roving tabindex with arrows,
+  PageUp / PageDown, Home / End and Enter / Space. Every string is replaceable
+  through `labels`, `weekdays` and `formatMonth`. `calendarDay` helpers work on
+  local `YYYY-MM-DD` dates.
+- `BarChart` gains `density="compact"`: bars share the width (no 56 px minimum,
+  no horizontal scroll) with smaller labels, for a week of values in a small card.
+- `DonutChart` gains `density="compact"`: a tighter legend (smaller text, whole
+  percents, no minimum width) for small cards.
+- `Slider` gains `size="sm"`: a 4px track and a 12px thumb (with a 28px touch
+  target) for media scrubbers and widgets.
+- `Heatmap` gains `rowLabels="alternate"` (compact): every other row label is
+  printed, for short grids; cells, the readout and screen readers keep every name.
+- `Heatmap` compact no longer paints its row labels on an opaque, sticky
+  background (it never scrolls sideways): on a tinted or glass card the label
+  column showed as a solid strip.
+- `EmptyState` gains `size="compact"` (a muted icon tile, left aligned, tight
+  spacing) for dashboard tiles and widgets, and `className`.
+
+### Floating controls and visual choices (from Nook)
+- Added `Toolbar`: a floating (Navbar surface) or inline group of controls with
+  the WAI-ARIA toolbar keyboard pattern — one Tab stop, arrows, Home/End.
+- Added `ToolbarItem`: the 36px full-round item for `Toolbar` — icon-only with a
+  tooltip, a labelled segment, `pressed`, or the one `emphasis` action. Floating
+  toolbars sit at the 44px control height.
+- Added `ChoiceCard`: a selectable card for choices judged by their preview
+  (backgrounds, themes, fonts); a real toggle button with the SegmentedSelect
+  selected outline.
+- Added `PaletteSwatches`: the showcase's palette picker as a public radio
+  group (arrow keys, foreground ring), for accent/brand choices in apps.
+- `IconButton` gains `pressed` (sets `aria-pressed`, holds the hover surface).
+- Fixed `BarChart` clipping its category labels at small heights and its
+  y-axis maximum colliding with long formatted values; per-bar values replace
+  the redundant axis.
+
 ## [0.2.19] - 2026-12-04
 
 ### Console gap components

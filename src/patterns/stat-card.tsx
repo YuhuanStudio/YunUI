@@ -79,7 +79,7 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
     const topRow = showTopRow ? (
         <div className="yunui-stat-toprow flex items-start justify-between mb-4">
             {Icon ? (
-                <div className="yunui-stat-icon w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+                <div className="yunui-stat-icon w-10 h-10 rounded-xl bg-tile flex items-center justify-center">
                     <Icon size={20} strokeWidth={1.5} className="text-muted-foreground" />
                 </div>
             ) : (

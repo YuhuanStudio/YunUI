@@ -68,6 +68,129 @@
       "description": "The signed-in user, `null` when signed out, or `undefined` while the\nanswer is still unknown.\n\nThe three-state shape is the point: a session cookie is usually\n`httpOnly`, so the page cannot read it and only the server can answer.\nWhile it is `undefined` this renders a fixed-size placeholder rather than\nguessing — showing \"sign in\" first and swapping to an avatar makes every\npage load look like it signed the reader out."
     }
   ],
+  "AgentJobCard": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name)."
+    },
+    {
+      "name": "done",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Steps finished and steps in all: drives the progress bar while running."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default."
+    },
+    {
+      "name": "labels",
+      "type": "AgentJobCardLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCancel",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Stop the job. The button shows only while running."
+    },
+    {
+      "name": "result",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the job produced (a note, a quiz…): sits below the steps, inside the card."
+    },
+    {
+      "name": "status",
+      "type": "\"running\" | \"done\" | \"failed\" | \"cancelled\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "statusText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The one status line (\"Reading 2 of 5 · you can do something else\"), shown with `AgentRunStatus`."
+    },
+    {
+      "name": "steps",
+      "type": "readonly AgentTimelineTaskBlock[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "The job's steps, as timeline task blocks. Open while running, collapsed once finished."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": ""
+    }
+  ],
+  "AgentLoading": [
+    {
+      "name": "formatElapsed",
+      "type": "((seconds: number) => string)",
+      "required": false,
+      "defaultValue": "(s: number) => (s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}m ${(s % 60).toFixed(1)}s`)",
+      "description": "Format the elapsed seconds. Defaults to `4.2s` / `1m 3.0s`."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The single visible and accessible status text."
+    },
+    {
+      "name": "showElapsed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Show the elapsed clock."
+    },
+    {
+      "name": "startedAt",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Epoch ms the work started. Without it the clock counts from mount."
+    },
+    {
+      "name": "variant",
+      "type": "\"drive\" | \"dots\" | \"orbit\"",
+      "required": false,
+      "defaultValue": "drive",
+      "description": ""
+    }
+  ],
   "AgentRunStatus": [
     {
       "name": "active",
@@ -99,6 +222,13 @@
     }
   ],
   "AgentTimeline": [
+    {
+      "name": "active",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The run is still going: the summary row shimmers, like a live reasoning row."
+    },
     {
       "name": "blocks",
       "type": "AgentTimelineEntry[]",
@@ -133,6 +263,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "onApproveAlways",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called by an approval block's optional third choice (`alwaysLabel`)."
     },
     {
       "name": "onOpenChange",
@@ -463,7 +600,7 @@
     },
     {
       "name": "size",
-      "type": "\"sm\" | \"icon\" | \"icon-sm\" | \"icon-xs\" | null",
+      "type": "FumadocsButtonSize | null",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -564,6 +701,80 @@
       "required": false,
       "defaultValue": "icon",
       "description": "Visual variant"
+    }
+  ],
+  "MemoryItem": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "forgetLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the forget button. Default \"Forget\"."
+    },
+    {
+      "name": "kind",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What kind of memory (\"Fact\", \"Goal\"): a small badge before the title."
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A muted line under it (a date, progress)."
+    },
+    {
+      "name": "onForget",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Forget it. The button shows only when given."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The key or heading line (muted, small)."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The remembered content."
+    }
+  ],
+  "MemoryList": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown instead of the list when there are no children."
     }
   ],
   "ModelCard": [
@@ -847,6 +1058,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Row-select control (a checkbox). Sits at the left of the top control bar."
+    },
+    {
+      "name": "variant",
+      "type": "\"card\" | \"row\"",
+      "required": false,
+      "defaultValue": "card",
+      "description": "`card` (default) is the full admin card. `row` is one lean line for a long list inside a\nsettings group: icon, name + badges, ids, the capability glyphs inline, and `selectSlot`\n(a switch, say) at the end beside `actions`. `fields` are not shown in a row."
     }
   ],
   "ModelMultiSelect": [
@@ -1177,6 +1395,85 @@
       "description": "Selected option id."
     }
   ],
+  "ModelUsageRow": [
+    {
+      "name": "calls",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A muted line after the name: what it was used for."
+    },
+    {
+      "name": "formatCost",
+      "type": "((usd: number | null) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "formatTokens",
+      "type": "((n: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`)."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The model's mark (an avatar in a rounded tile)."
+    },
+    {
+      "name": "labels",
+      "type": "ModelUsageRowLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "name",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "share",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "0–100: this row's share of the whole, drawn as a thin bar under the line."
+    },
+    {
+      "name": "tokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "usd",
+      "type": "number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Cost in USD; `null` means the price is unknown and shows \"—\". Omit to leave the cost out."
+    }
+  ],
   "Navbar": [
     {
       "name": "account",
@@ -1444,6 +1741,261 @@
       "required": false,
       "defaultValue": "32",
       "description": "Icon size in pixels."
+    }
+  ],
+  "QuizCard": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "extra controls in the header (export, open in a panel…)"
+    },
+    {
+      "name": "answers",
+      "type": "Record<string, QuizAnswer>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "intro",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "QuizCardLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onAnswersChange",
+      "type": "(answers: Record<string, QuizAnswer>) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "questions",
+      "type": "QuizQuestionView[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderText",
+      "type": "((text: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "render a prompt / choice / explanation (Markdown, math); plain text by default"
+    },
+    {
+      "name": "results",
+      "type": "QuizResultItem[] | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "set after grading: answers lock and each question shows right / wrong, the answer and the explanation"
+    },
+    {
+      "name": "submitting",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ArtifactKindIcon": [
+    {
+      "name": "kind",
+      "type": "\"note\" | \"pack\" | \"quiz\" | \"source\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ArtifactKindTile": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "kind",
+      "type": "\"note\" | \"pack\" | \"quiz\" | \"source\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "36",
+      "description": ""
+    }
+  ],
+  "ArtifactCard": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "host actions (open, export…)"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "the leading mark (an icon); a document icon by default"
+    },
+    {
+      "name": "kind",
+      "type": "\"note\" | \"pack\" | \"quiz\" | \"source\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "What it is: its default mark (note, pack, quiz, source). `icon` wins when both are given."
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "\"Study guide · 12 sections\""
+    },
+    {
+      "name": "onOpen",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "openLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "variant",
+      "type": "\"card\" | \"row\"",
+      "required": false,
+      "defaultValue": "card",
+      "description": "`card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint."
+    }
+  ],
+  "MistakeCard": [
+    {
+      "name": "answer",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The correct answer, in the question's own terms."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "explanation",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "given",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the student answered; empty = left blank."
+    },
+    {
+      "name": "labels",
+      "type": "MistakeCardLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A muted line: how often it was missed, the subject."
+    },
+    {
+      "name": "onResolve",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Mark it learned. The button shows only when given."
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderText",
+      "type": "((text: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render text (Markdown, math); plain by default."
     }
   ],
   "SelectionActions": [
@@ -1920,6 +2472,20 @@
       "description": "Max rows before the textarea scrolls."
     },
     {
+      "name": "menuButtons",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way."
+    },
+    {
+      "name": "minRows",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows the empty textarea shows. Without it the prompt keeps its roomy\nthree-row default; `1` gives a single line that grows as you type."
+    },
+    {
       "name": "modelItems",
       "type": "readonly ChatComposerModel[]",
       "required": false,
@@ -2011,6 +2577,13 @@
       "description": "@deprecated Use labels.send. Retained for 0.2.17 compatibility."
     },
     {
+      "name": "sourceChips",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere."
+    },
+    {
       "name": "sourceItems",
       "type": "readonly ChatComposerMenuItem[]",
       "required": false,
@@ -2048,6 +2621,13 @@
       "description": ""
     },
     {
+      "name": "density",
+      "type": "\"comfortable\" | \"compact\"",
+      "required": false,
+      "defaultValue": "comfortable",
+      "description": "`compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines."
+    },
+    {
       "name": "labels",
       "type": "ContextCardsLabels",
       "required": false,
@@ -2067,6 +2647,64 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "showHeader",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Draw the \"Retrieved context · N sources\" header. Turn it off when the surrounding panel already says it."
+    }
+  ],
+  "ChatEmptyState": [
+    {
+      "name": "avatar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ suggestions?: string; }",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSuggest",
+      "type": "((text: string, index: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A line under it (what the assistant knows, what it can do)."
+    },
+    {
+      "name": "suggestions",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The greeting."
     }
   ],
   "ChatHeader": [
@@ -2220,6 +2858,92 @@
       "required": false,
       "defaultValue": null,
       "description": "Right-aligned timestamp (or any node) in the header."
+    },
+    {
+      "name": "variant",
+      "type": "\"default\" | \"inline\" | \"note\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`default` is a full message row. For non-user roles, `inline` is one quiet line\n(the `avatar` slot is its leading glyph) for things like a local command's\nresult; `note` is a bordered card (glyph + `badges`, body, `actions`) for an\ninline notice such as a nudge from the assistant."
+    }
+  ],
+  "ChatNudgeBubble": [
+    {
+      "name": "action",
+      "type": "ChatNudgeAction",
+      "required": false,
+      "defaultValue": null,
+      "description": "One suggested action."
+    },
+    {
+      "name": "anchor",
+      "type": "ChatNudgeAnchor",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the bubble points at: an element, a rect, or a point. Without one it sits at the bottom-left of the window."
+    },
+    {
+      "name": "autoDismissMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them)."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What it noticed (\"Focus session ended\"): a small line above the words, or a badge inline."
+    },
+    {
+      "name": "labels",
+      "type": "{ dismiss?: string; reply?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDismiss",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Close it. Shown as a close button on the bubble."
+    },
+    {
+      "name": "onReply",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Reply: shown as a button, and the text itself is tappable (bubble). Omit to hide both."
+    },
+    {
+      "name": "placement",
+      "type": "\"top\" | \"bottom\" | \"auto\"",
+      "required": false,
+      "defaultValue": "auto",
+      "description": "Which side of the anchor. `auto` picks above unless there is no room."
+    },
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the assistant says."
+    },
+    {
+      "name": "variant",
+      "type": "\"bubble\" | \"inline\"",
+      "required": false,
+      "defaultValue": "bubble",
+      "description": "`bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a\ncard inside the conversation thread."
     }
   ],
   "StreamingText": [
@@ -2243,6 +2967,20 @@
       "required": false,
       "defaultValue": "false",
       "description": ""
+    },
+    {
+      "name": "errorActions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controls under the message when `state` is `error` or `cancelled` (e.g. a retry button)."
+    },
+    {
+      "name": "extraActions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Extra host controls at the end of the action row (e.g. a details popover)."
     },
     {
       "name": "followUps",
@@ -2278,6 +3016,20 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "renderContent",
+      "type": "((text: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the visible answer text yourself (e.g. with `MarkdownRenderer` from\n`@yuhuanowo/yunui/content`). Receives the visible tokens' text joined in\norder. A citation token whose `sourceId` resolves is written into that text\nas a fragment link `[label](#yunui-cite-<id>)` (see `citationHref` /\n`parseCitationHref`), so a Markdown renderer can draw it as an\n`InlineCitation` through `renderLink`. Defaults to plain pre-wrapped text."
+    },
+    {
+      "name": "revealActions",
+      "type": "\"always\" | \"hover\"",
+      "required": false,
+      "defaultValue": "always",
+      "description": "`hover` keeps the action row out of the way until the pointer is over the\nmessage (or focus is inside it); touch screens always show it."
     },
     {
       "name": "sources",
@@ -2324,8 +3076,50 @@
       "description": ""
     },
     {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "`false` (default) is a row of badges. `true` is one quiet info button whose\ntooltip lists every metric, for placing inside an answer's action row."
+    },
+    {
+      "name": "costUsd",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Cost in US dollars."
+    },
+    {
+      "name": "firstTokenMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Time to the first token, in milliseconds. Same measurement as `ttftMs`, shown with the\n\"First token\" label (`labels.firstToken`) instead of \"TTFT\"."
+    },
+    {
+      "name": "formatCost",
+      "type": "((usd: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Format the cost yourself. Default `$0.0042`."
+    },
+    {
+      "name": "formatLatency",
+      "type": "((latencyMs: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`."
+    },
+    {
+      "name": "inputTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Input (prompt) token count. Shown only when given."
+    },
+    {
       "name": "labels",
-      "type": "{ tokens?: string; speed?: string; latency?: string | undefined; ttft?: string | undefined; cached?: string | undefined; prompt?: string | undefined; } | undefined",
+      "type": "GenerationStatsLabels",
       "required": false,
       "defaultValue": null,
       "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt."
@@ -2336,6 +3130,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Total generation latency in milliseconds."
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Model name or label."
+    },
+    {
+      "name": "outputTokens",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Output token count; same as `tokens`, and wins over it when both are given."
     },
     {
       "name": "promptTokens",
@@ -2353,10 +3161,10 @@
     },
     {
       "name": "tokensPerSecond",
-      "type": "number",
+      "type": "number | null",
       "required": false,
       "defaultValue": null,
-      "description": "Throughput in tokens/second. If omitted but `tokens` + `latencyMs` are\ngiven, it's derived as `tokens / (latencyMs / 1000)`."
+      "description": "Throughput in tokens/second. If omitted but `tokens` + `latencyMs`\nare given, it's derived as `tokens / (latencyMs / 1000)`; `null` hides it\n(when latency includes tool time, a derived rate would mislead)."
     },
     {
       "name": "ttftMs",
@@ -2364,6 +3172,36 @@
       "required": false,
       "defaultValue": null,
       "description": "Time to first token, in milliseconds. Shown as its own chip when set."
+    }
+  ],
+  "SuggestionList": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "idBase",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "items",
+      "type": "readonly string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPick",
+      "type": "((text: string, index: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "CalloutBlock": [
@@ -3170,6 +4008,13 @@
       "description": ""
     },
     {
+      "name": "role",
+      "type": "\"status\" | \"alert\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "ARIA live role, for a notice that appears while the user is working (e.g. `status`)."
+    },
+    {
       "name": "title",
       "type": "ReactNode",
       "required": true,
@@ -3381,6 +4226,66 @@
       "description": "The full message, as received."
     }
   ],
+  "IconTile": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name; omit when the tile sits next to a visible label."
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "36",
+      "description": "Tile edge in px."
+    }
+  ],
+  "BrandTile": [
+    {
+      "name": "brand",
+      "type": "enum",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labelled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "36",
+      "description": ""
+    }
+  ],
   "CategoryFilter": [
     {
       "name": "allLabel",
@@ -3489,7 +4394,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Provider glyph, shown in a ring when there's no avatar image."
+      "description": "Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image."
     },
     {
       "name": "name",
@@ -4381,14 +5286,14 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "CSS color for the bar fill (and the dot when there's no icon)."
+      "description": "CSS color for the bar fill (and the dot when there's no icon). Default: the primary color."
     },
     {
       "name": "icon",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Leading icon; when omitted a small color dot (using `color`) is shown."
+      "description": "Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing."
     },
     {
       "name": "label",
@@ -4637,6 +5542,50 @@
       "description": "@deprecated Use labels.unread. Retained for 0.2.17 compatibility."
     }
   ],
+  "OAuthButtons": [
+    {
+      "name": "buttonLabel",
+      "type": "((name: string) => string)",
+      "required": false,
+      "defaultValue": "(n) => n",
+      "description": "Accessible name / tooltip per provider."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "dividerLabel",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Divider text. Omit (or pass null) to drop the divider row."
+    },
+    {
+      "name": "loadingId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": "null",
+      "description": "The provider currently redirecting; every button is disabled meanwhile."
+    },
+    {
+      "name": "onSelect",
+      "type": "(id: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "providers",
+      "type": "readonly OAuthProvider[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "PageHeader": [
     {
       "name": "actions",
@@ -4727,6 +5676,13 @@
   ],
   "PageLoadingState": [
     {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Less vertical room, for a loading line inside a panel or settings group."
+    },
+    {
       "name": "message",
       "type": "string",
       "required": false,
@@ -4735,6 +5691,13 @@
     }
   ],
   "PageErrorState": [
+    {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Less vertical room, for an error inside a panel or settings group."
+    },
     {
       "name": "message",
       "type": "string",
@@ -4764,6 +5727,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Action slot (e.g. a button) below the text."
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Less vertical room, for an empty line inside a panel or settings group."
     },
     {
       "name": "description",
@@ -4840,6 +5810,101 @@
       "required": false,
       "defaultValue": "true",
       "description": "Show the leading quote glyph."
+    }
+  ],
+  "QuotaRow": [
+    {
+      "name": "badges",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Chips after the name (\"own key\")."
+    },
+    {
+      "name": "blocked",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "blockLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the switch. Default \"Pause\"."
+    },
+    {
+      "name": "blockText",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The word beside the switch. Default \"Pause\"."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "limits",
+      "type": "readonly QuotaLimit[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": ""
+    },
+    {
+      "name": "name",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onBlockedChange",
+      "type": "((blocked: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Pause / resume. The switch shows only when given."
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Secondary line: email, usage today."
+    }
+  ],
+  "RankedList": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the list."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown when `items` is empty."
+    },
+    {
+      "name": "items",
+      "type": "readonly RankedListItem[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "ReadingProgress": [
@@ -4971,6 +6036,13 @@
   ],
   "SessionItem": [
     {
+      "name": "actionIcon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The action button's icon (default: log-out)."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -5088,6 +6160,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Host-formatted relative time (rendered after a clock glyph)."
+    },
+    {
+      "name": "variant",
+      "type": "\"card\" | \"row\"",
+      "required": false,
+      "defaultValue": "card",
+      "description": "`card` (default) is the device card. `row` is one lean line for a list or menu: an optional mark\n(a check when `selected`), the name, `time` at the end, and the action button on hover or focus.\n`detail`, `ip` and the badges are not shown in a row."
     }
   ],
   "SettingRow": [
@@ -5132,6 +6211,36 @@
       "required": true,
       "defaultValue": null,
       "description": ""
+    }
+  ],
+  "SettingsGroup": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown on the right of the heading (a reset link, a count…)."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Footnote under the card (what these settings do, a caveat…)."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Small heading above the card."
     }
   ],
   "SettingsShell": [
@@ -6214,6 +7323,113 @@
       "description": "Destination URL."
     }
   ],
+  "Calendar": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "((day: string) => boolean)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Days that can't be picked (shown faded, skipped by Enter / click), e.g. before a minimum."
+    },
+    {
+      "name": "formatMonth",
+      "type": "((year: number, month: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Month heading."
+    },
+    {
+      "name": "hideHeader",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Hide the heading row (month name and arrows), e.g. when the host draws its own."
+    },
+    {
+      "name": "labels",
+      "type": "CalendarLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": "Every string the control announces."
+    },
+    {
+      "name": "marks",
+      "type": "Readonly<Record<string, readonly string[]>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Days with something on them: up to three dot colours each (CSS colours)."
+    },
+    {
+      "name": "month",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Any day inside the month (or week) to show."
+    },
+    {
+      "name": "onMonthChange",
+      "type": "(month: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called with a day inside the month / week the user moved to."
+    },
+    {
+      "name": "onSelect",
+      "type": "((day: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called when a day is picked (click, Enter / Space)."
+    },
+    {
+      "name": "selected",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The selected day."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`md` (default) has 32 px days; `sm` 28 px with smaller type, for cards and widgets."
+    },
+    {
+      "name": "today",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "\"Today\" for highlighting and the today button."
+    },
+    {
+      "name": "view",
+      "type": "\"month\" | \"week\"",
+      "required": false,
+      "defaultValue": "month",
+      "description": "`month` (default) draws the whole month; `week` one row around `month`."
+    },
+    {
+      "name": "weekdays",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Weekday headings, Sunday first."
+    },
+    {
+      "name": "weekStartsOn",
+      "type": "0 | 1",
+      "required": false,
+      "defaultValue": "1",
+      "description": "First column."
+    }
+  ],
   "Checkbox": [
     {
       "name": "checked",
@@ -6249,6 +7465,36 @@
       "required": false,
       "defaultValue": null,
       "description": "Called with the next checked state when toggled (indeterminate → checked).\nOptional — omit for a read-only/display checkbox (it won't toggle)."
+    }
+  ],
+  "ChoiceCard": [
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional secondary line (credit, note, size…)."
+    },
+    {
+      "name": "media",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Preview shown edge-to-edge at the top — an image, a swatch, a sample."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Whether this option is the current choice (sets `aria-pressed`)."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Option name."
     }
   ],
   "ColumnChart": [
@@ -6797,6 +8043,120 @@
       "description": "Currently selected value (controlled)."
     }
   ],
+  "DatePicker": [
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "A small ✕ in the field empties it."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "formatMonth",
+      "type": "((year: number, month: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Month heading (passed to Calendar)."
+    },
+    {
+      "name": "formatValue",
+      "type": "((day: string) => string)",
+      "required": false,
+      "defaultValue": "(day: CalendarDay) => calendarDay.parse(day).toLocaleDateString(undefined, { year: \"numeric\", month: \"short\", day: \"numeric\", weekday: \"short\" })",
+      "description": "How the picked day reads in the field."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Latest day that can be picked (`YYYY-MM-DD`)."
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Earliest day that can be picked (`YYYY-MM-DD`)."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called with the picked day, or `\"\"` when cleared."
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown when there's no value."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`sm` is 32 px tall (cards, widgets, toolbars); `md` 40 px like Input."
+    },
+    {
+      "name": "value",
+      "type": "string | null | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": "The picked day, `YYYY-MM-DD`, or empty."
+    },
+    {
+      "name": "weekdays",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Weekday headings, Sunday first (passed to Calendar)."
+    },
+    {
+      "name": "weekStartsOn",
+      "type": "0 | 1",
+      "required": false,
+      "defaultValue": "1",
+      "description": "First column."
+    }
+  ],
   "BarChart": [
     {
       "name": "ariaLabel",
@@ -6804,6 +8164,13 @@
       "required": true,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "axis",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Draw the value axis (the maximum and `0` at the left edge, a rule). It reserves a 40 px\ngutter, so a long formatted maximum (\"1,234.56 MB\") can collide with it; pass `false` when\nevery bar already carries its own value label. `compact` never draws it."
     },
     {
       "name": "className",
@@ -6818,6 +8185,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable."
+    },
+    {
+      "name": "density",
+      "type": "\"default\" | \"compact\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`default` has a value axis and gives every bar up to 56 px (past that the bars\nshrink and only every n-th prints its label). `compact` fits a small card: no\naxis gutter, bars share the width, tighter gaps, smaller labels, 28 px label\nslots — for a week of values in a dashboard tile or widget."
     },
     {
       "name": "emptyLabel",
@@ -6864,6 +8238,13 @@
       "description": ""
     },
     {
+      "name": "axis",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draw the value axis (the maximum and `0` at the left edge, a rule). It reserves a 40 px\ngutter, so a long formatted maximum (\"1,234.56 MB\") can collide with it; pass `false` when\nevery bar already carries its own value label. `compact` never draws it."
+    },
+    {
       "name": "center",
       "type": "ReactNode",
       "required": false,
@@ -6883,6 +8264,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Values must be nonnegative; negative and non-finite values are shown as unavailable."
+    },
+    {
+      "name": "density",
+      "type": "\"default\" | \"compact\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`compact` tightens the legend for small surfaces (widgets, sidebars): smaller text, whole percents, no minimum width."
     },
     {
       "name": "emptyLabel",
@@ -6957,6 +8345,13 @@
       "description": ""
     },
     {
+      "name": "density",
+      "type": "\"compact\" | \"table\"",
+      "required": false,
+      "defaultValue": "table",
+      "description": "`table` (default) prints each value in its cell. `compact` draws small\nsquare cells without text — a calendar-style activity map; the value is\nread in the line below the grid on hover or focus."
+    },
+    {
       "name": "emptyLabel",
       "type": "string",
       "required": false,
@@ -6976,6 +8371,20 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "readout",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "The line under the grid that reads the hovered / focused cell. `false` drops\nit for a short card (each cell then carries its value as a tooltip; the\naccessible names are unchanged)."
+    },
+    {
+      "name": "rowLabels",
+      "type": "\"all\" | \"alternate\"",
+      "required": false,
+      "defaultValue": "all",
+      "description": "Compact only: `alternate` prints every other row label (2nd, 4th…, like a\ncontribution graph's Mon / Wed / Fri) when the rows are too short for all of\nthem. Every cell and the readout keep their full row name."
     },
     {
       "name": "rows",
@@ -7343,10 +8752,10 @@
     },
     {
       "name": "size",
-      "type": "\"default\" | \"inline\"",
+      "type": "\"default\" | \"inline\" | \"compact\"",
       "required": false,
       "defaultValue": "md",
-      "description": "`default` is the full-screen placeholder. `inline` is the compact variant for a card or\npane that has nothing in it (after YunDesign's `YunEmptyState`): a 26px light glyph over a\n13px tertiary message, centred, at most 260px wide. A card holding one line of grey text\nreads as a bug; a glyph above the sentence makes the emptiness look deliberate."
+      "description": "`default` is the full-screen placeholder. `compact` fits a small card (a dashboard\ntile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.\n`inline` is the compact variant for a card or pane that has nothing in it (after\nYunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,\nat most 260px wide. A card holding one line of grey text reads as a bug; a glyph above\nthe sentence makes the emptiness look deliberate."
     },
     {
       "name": "title",
@@ -7466,6 +8875,13 @@
     }
   ],
   "Sheet": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Extra classes for the panel, merged last (so they win over the defaults). The\ndefault is a `24rem` card from `sm` up, so a wider drawer overrides at that\nbreakpoint: `className=\"sm:w-[min(480px,calc(100vw-1.5rem))] sm:max-w-none\"`."
+    },
     {
       "name": "closeLabel",
       "type": "string",
@@ -7725,6 +9141,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Accessible name for the thumb. Radix gives it `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets."
+    },
+    {
+      "name": "size",
+      "type": "\"default\" | \"sm\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`sm` is a thin track with a 12px thumb, for tight surfaces (a media\nscrubber in a card, a widget). The thumb keeps a 28px touch target."
     }
   ],
   "Progress": [
@@ -7766,6 +9189,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Accessible label, also shown as the hover tooltip."
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Toggle state for buttons that open a panel or switch something on. Sets\n`aria-pressed` and holds the hover surface so the active tool reads at a glance."
     },
     {
       "name": "size",
@@ -8727,6 +10157,57 @@
       "description": "The tabs to render."
     }
   ],
+  "PaletteSwatches": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name for the group, e.g. \"Accent color\"."
+    },
+    {
+      "name": "names",
+      "type": "Partial<Record<YunUIPalette, string>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Per-swatch names for assistive tech; defaults to the palette id."
+    },
+    {
+      "name": "onChange",
+      "type": "(palette: YunUIPalette) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called with the palette the reader picked."
+    },
+    {
+      "name": "palettes",
+      "type": "readonly YunUIPalette[]",
+      "required": false,
+      "defaultValue": "[\n  \"gray\", \"sand\", \"slate\", \"mint\", \"rose\", \"dusk\",\n  \"red\", \"orange\", \"amber\", \"yellow\", \"lime\", \"moss\", \"green\", \"emerald\",\n  \"teal\", \"aqua\", \"cyan\", \"blue\", \"indigo\", \"violet\", \"plum\", \"magenta\",\n  \"fuchsia\", \"pink\",\n]",
+      "description": "Which palettes to offer (defaults to all 24)."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "Swatch diameter."
+    },
+    {
+      "name": "value",
+      "type": "YunUIPalette | null | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": "The selected palette."
+    }
+  ],
   "ScrollFade": [
     {
       "name": "depth",
@@ -8922,6 +10403,50 @@
       "required": false,
       "defaultValue": "false",
       "description": "Break the row into balanced lines instead of letting the last one run short (six options that\nfit five per line go three and three, never five and one). Never uses more lines than the\ndefault wrap. After YunDesign's `YunWrap(balanced:)`."
+    }
+  ],
+  "SegmentedMultiSelect": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name for the group, e.g. \"Repeat on\"."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "SegmentedOption<T>[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "T[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The values currently on (controlled)."
     }
   ],
   "ShinyButton": [
@@ -9428,6 +10953,73 @@
       "required": false,
       "defaultValue": null,
       "description": "Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not\nshrink to the data either, so a host can hold a stable \"nice\" maximum and the plot stops rescaling\non every sample."
+    }
+  ],
+  "ToolbarItem": [
+    {
+      "name": "emphasis",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The one primary action of a toolbar (Start, Sign up): a solid foreground\npill, the same treatment as the Navbar's call to action."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leading icon (16–18px Lucide icons fit)."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name; shown as text when `showLabel`, otherwise as a tooltip."
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Toggle / current state — the held hover surface, plus `aria-pressed`."
+    },
+    {
+      "name": "showLabel",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Render the label as text next to the icon (a segment) instead of icon-only."
+    },
+    {
+      "name": "tooltipSide",
+      "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+      "required": false,
+      "defaultValue": "top",
+      "description": "Tooltip side for icon-only items."
+    }
+  ],
+  "Toolbar": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name for the group of controls (required: a toolbar is a landmark-like group)."
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\"",
+      "required": false,
+      "defaultValue": "horizontal",
+      "description": "Layout direction. Arrow keys follow it."
+    },
+    {
+      "name": "variant",
+      "type": "\"floating\" | \"inline\"",
+      "required": false,
+      "defaultValue": "floating",
+      "description": "`floating` (default) is the Navbar surface — translucent background, blur,\nhairline border, full-round pill — for controls that sit over media or a\ncanvas. `inline` drops the surface for toolbars inside a card or header."
     }
   ]
 }

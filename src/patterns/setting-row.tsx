@@ -53,3 +53,37 @@ export function SettingRow({ title, description, control, stack = true, divider 
         </div>
     );
 }
+
+// =====================================================
+// SETTINGS GROUP
+// A titled card of SettingRows (the grouped look of iOS / macOS settings): a
+// small heading above, the rows inside one rounded surface divided by hairlines,
+// and an optional footnote below. Non-row content (a grid of choices, a form)
+// can sit inside too; give it its own vertical padding.
+// =====================================================
+
+export interface SettingsGroupProps {
+    /** Small heading above the card. */
+    title?: ReactNode;
+    /** Footnote under the card (what these settings do, a caveat…). */
+    footer?: ReactNode;
+    /** Shown on the right of the heading (a reset link, a count…). */
+    action?: ReactNode;
+    children: ReactNode;
+    className?: string;
+}
+
+export function SettingsGroup({ title, footer, action, children, className }: SettingsGroupProps) {
+    return (
+        <section className={cn("flex flex-col gap-2", className)}>
+            {(title != null || action != null) && (
+                <div className="flex min-h-6 items-end justify-between gap-3 px-1">
+                    {title != null && <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>}
+                    {action}
+                </div>
+            )}
+            <div className="flex-1 rounded-2xl border border-border bg-muted/30 px-4">{children}</div>
+            {footer != null && <p className="px-1 text-xs leading-relaxed text-(--text-tertiary)">{footer}</p>}
+        </section>
+    );
+}

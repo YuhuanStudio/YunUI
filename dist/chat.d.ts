@@ -21,6 +21,13 @@ interface ChatMessageProps {
     children?: React.ReactNode;
     /** Vertical rhythm for dense transcripts and more spacious assistants. */
     density?: "compact" | "comfortable";
+    /**
+     * `default` is a full message row. For non-user roles, `inline` is one quiet line
+     * (the `avatar` slot is its leading glyph) for things like a local command's
+     * result; `note` is a bordered card (glyph + `badges`, body, `actions`) for an
+     * inline notice such as a nudge from the assistant.
+     */
+    variant?: "default" | "inline" | "note";
 }
 /**
  * A single chat message row: avatar, header (name + badges + timestamp), body,
@@ -30,7 +37,7 @@ interface ChatMessageProps {
  * (e.g. `<MarkdownRenderer content={…} />` from `@yuhuanowo/yunui/content`) and
  * pass badges/actions/footer as your app sees fit.
  */
-declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, }: ChatMessageProps): React.JSX.Element;
+declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, }: ChatMessageProps): React.JSX.Element;
 
 interface ChatMessageListProps {
     /** The message rows (e.g. <ChatMessage/> elements). */
@@ -131,6 +138,15 @@ interface ChatComposerProps {
     allowSendEmpty?: boolean;
     /** Max rows before the textarea scrolls. @defaultValue 8 */
     maxRows?: number;
+    /**
+     * Rows the empty textarea shows. Without it the prompt keeps its roomy
+     * three-row default; `1` gives a single line that grows as you type.
+     */
+    minRows?: number;
+    /** Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere. @defaultValue true */
+    sourceChips?: boolean;
+    /** Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way. @defaultValue true */
+    menuButtons?: boolean;
     /** @deprecated Use labels.send. Retained for 0.2.17 compatibility. */
     sendLabel?: string;
     /** @deprecated Use labels.stop. Retained for 0.2.17 compatibility. */
@@ -144,7 +160,7 @@ interface ChatComposerProps {
  * command, and model slots. No model, source, upload, or execution behavior is
  * bundled into this component.
  */
-declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
+declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
 
 interface ChatHeaderProps {
     /** Left cluster — sidebar toggle, title, model selector, … */
@@ -164,40 +180,82 @@ interface ChatHeaderProps {
  */
 declare function ChatHeader({ left, status, actions, className, children, }: ChatHeaderProps): React.JSX.Element;
 
+interface GenerationStatsLabels {
+    tokens?: string;
+    speed?: string;
+    latency?: string;
+    /** Time-to-first-token chip, e.g. "TTFT". */
+    ttft?: string;
+    /** Prefix-cache chip, e.g. "cached". */
+    cached?: string;
+    /** Prompt-size chip, e.g. "prompt". */
+    prompt?: string;
+    /** Prefix of the model name in the compact tooltip. Omit the model line's prefix by passing "". */
+    model?: string;
+    /** First-token time, e.g. "First token". */
+    firstToken?: string;
+    /** Cost, e.g. "Cost". */
+    cost?: string;
+    inputTokens?: string;
+    outputTokens?: string;
+    /** Accessible name of the compact trigger. */
+    details?: string;
+}
 interface GenerationStatsProps {
     /** Output token count (e.g. `completion_tokens` from an OpenAI-style usage). */
     tokens?: number;
-    /** Throughput in tokens/second. If omitted but `tokens` + `latencyMs` are
-     *  given, it's derived as `tokens / (latencyMs / 1000)`. */
-    tokensPerSecond?: number;
+    /** Input (prompt) token count. Shown only when given. */
+    inputTokens?: number;
+    /** Output token count; same as `tokens`, and wins over it when both are given. */
+    outputTokens?: number;
+    /** Throughput in tokens/second. If omitted but `tokens` + `latencyMs`
+     *  are given, it's derived as `tokens / (latencyMs / 1000)`; `null` hides it
+     *  (when latency includes tool time, a derived rate would mislead). */
+    tokensPerSecond?: number | null;
     /** Total generation latency in milliseconds. */
     latencyMs?: number;
     /** Time to first token, in milliseconds. Shown as its own chip when set. */
     ttftMs?: number;
+    /** Time to the first token, in milliseconds. Same measurement as `ttftMs`, shown with the
+     *  "First token" label (`labels.firstToken`) instead of "TTFT". */
+    firstTokenMs?: number;
     /** Prompt tokens served from the prefix cache. */
     cachedTokens?: number;
     /** Total prompt (input) tokens. With `cachedTokens` the cache chip reads
      *  "cached / prompt"; alone it renders a prompt-size chip. */
     promptTokens?: number;
+    /** Model name or label. */
+    model?: string;
+    /** Cost in US dollars. */
+    costUsd?: number;
+    /**
+     * `false` (default) is a row of badges. `true` is one quiet info button whose
+     * tooltip lists every metric, for placing inside an answer's action row.
+     */
+    compact?: boolean;
     /** Localized unit labels — components carry no copy of their own. Defaults
      *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
-    labels?: {
-        tokens?: string;
-        speed?: string;
-        latency?: string;
-        ttft?: string;
-        cached?: string;
-        prompt?: string;
-    };
+    labels?: GenerationStatsLabels;
+    /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
+    formatLatency?: (latencyMs: number) => string;
+    /** Format the cost yourself. Default `$0.0042`. */
+    formatCost?: (usd: number) => string;
     className?: string;
 }
+/** 2570 → "2.57K", 1_200_000 → "1.20M". The one token-count format of every YunUI stat. */
+declare function formatTokenCount(n: number): string;
+/** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
+declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
 /**
- * A row of metric chips for an assistant turn — token count, throughput and
- * latency. Each metric is a YunUI `Badge`, so a generation stat reads as a peer
- * of every other chip in the system. Presentational and data-driven; pass unit
- * labels for i18n (defaults are English). Renders nothing when there's no data.
+ * Metric chips for an assistant turn — token counts, throughput, latency, and
+ * optionally cache, model, first-token time and cost. Each metric is a YunUI
+ * `Badge`, so a generation stat reads as a peer of every other chip in the
+ * system; with `compact` it collapses into one info button with a tooltip.
+ * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
+ * Presentational and data-driven; pass labels for i18n (defaults are English).
+ * Renders nothing when there's no data.
  */
-declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, inputTokens, outputTokens, tokensPerSecond, latencyMs, ttftMs, firstTokenMs, cachedTokens, promptTokens, model, costUsd, compact, labels, formatLatency, formatCost, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -215,6 +273,52 @@ interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
  * hierarchy, progress treatment and status affordances.
  */
 declare function ChatAttachment({ name, meta, icon, preview, status, progress, actions, className, ...props }: ChatAttachmentProps): React.JSX.Element;
+
+/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
+interface ContextChunk {
+    id: string;
+    title: string;
+    body: React.ReactNode;
+    source: string;
+    /** A tiny tag before the source name ("PDF"). Leave it out for a page number or a plain site. */
+    badge?: string;
+    /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
+    domain?: string;
+    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
+    icon?: React.ReactNode;
+    chars?: React.ReactNode;
+    href?: string;
+    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
+    selected?: boolean;
+    /** Host controls at the end of the card's footer (delete, pin…). */
+    actions?: React.ReactNode;
+}
+interface ContextCardsLabels {
+    header?: React.ReactNode;
+    count?: React.ReactNode;
+    empty?: React.ReactNode;
+    include?: string;
+    exclude?: string;
+    openSource?: (source: string) => string;
+}
+interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+    chunks: readonly ContextChunk[];
+    /** `compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines. @defaultValue "comfortable" */
+    density?: "comfortable" | "compact";
+    /** Draw the "Retrieved context · N sources" header. Turn it off when the surrounding panel already says it. @defaultValue true */
+    showHeader?: boolean;
+    labels?: ContextCardsLabels;
+    onSourceOpen?: (chunk: ContextChunk) => void;
+    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
+    onSelectionChange?: (id: string, selected: boolean) => void;
+}
+/**
+ * Host-data adaptation of Beautiful UI's `ContextCards` primitive
+ * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
+ * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
+ * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
+ */
+declare function ContextCards({ chunks, density, showHeader, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
 
 /** A host-supplied piece of answer text. Text is rendered verbatim, including whitespace. */
 interface StreamingToken {
@@ -262,8 +366,30 @@ interface StreamingTextProps {
     labels?: StreamingTextLabels;
     onAction?: (action: StreamingAction) => void;
     onFollowUp?: (text: string, index: number) => void;
+    /**
+     * Render the visible answer text yourself (e.g. with `MarkdownRenderer` from
+     * `@yuhuanowo/yunui/content`). Receives the visible tokens' text joined in
+     * order. A citation token whose `sourceId` resolves is written into that text
+     * as a fragment link `[label](#yunui-cite-<id>)` (see `citationHref` /
+     * `parseCitationHref`), so a Markdown renderer can draw it as an
+     * `InlineCitation` through `renderLink`. Defaults to plain pre-wrapped text.
+     */
+    renderContent?: (text: string) => React.ReactNode;
+    /**
+     * `hover` keeps the action row out of the way until the pointer is over the
+     * message (or focus is inside it); touch screens always show it. @defaultValue "always"
+     */
+    revealActions?: "always" | "hover";
+    /** Extra host controls at the end of the action row (e.g. a details popover). */
+    extraActions?: React.ReactNode;
+    /** Controls under the message when `state` is `error` or `cancelled` (e.g. a retry button). */
+    errorActions?: React.ReactNode;
     className?: string;
 }
+/** The fragment href a citation token takes in `renderContent` mode. */
+declare const citationHref: (sourceId: string) => string;
+/** The source id inside a `citationHref`, or `undefined` for any other href. */
+declare function parseCitationHref(href?: string): string | undefined;
 /**
  * Host-controlled adaptation of Beautiful UI's `StreamingText` primitive
  * (`reference/beautiful-ui/components/primitives/StreamingText.tsx`, MIT,
@@ -271,42 +397,77 @@ interface StreamingTextProps {
  * citation, action, source-list and follow-up layout; the host owns content,
  * state, source identities and every action callback. It has no timers.
  */
-declare function StreamingText({ content, sources, followUps, state, visibleCount, sourcesOpen, defaultSourcesOpen, onSourcesOpenChange, labels, onAction, onFollowUp, className, }: StreamingTextProps): React.JSX.Element;
+declare function StreamingText({ content, sources, followUps, state, visibleCount, sourcesOpen, defaultSourcesOpen, onSourcesOpenChange, labels, onAction, onFollowUp, renderContent, revealActions, extraActions, errorActions, className, }: StreamingTextProps): React.JSX.Element;
 
-/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
-interface ContextChunk {
-    id: string;
-    title: string;
-    body: React.ReactNode;
-    source: string;
-    badge: string;
-    chars?: React.ReactNode;
-    href?: string;
-    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
-    selected?: boolean;
-}
-interface ContextCardsLabels {
-    header?: React.ReactNode;
-    count?: React.ReactNode;
-    empty?: React.ReactNode;
-    include?: string;
-    exclude?: string;
-    openSource?: (source: string) => string;
-}
-interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-    chunks: readonly ContextChunk[];
-    labels?: ContextCardsLabels;
-    onSourceOpen?: (chunk: ContextChunk) => void;
-    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
-    onSelectionChange?: (id: string, selected: boolean) => void;
+interface ChatEmptyStateProps {
+    /** Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses. */
+    avatar?: React.ReactNode;
+    /** The greeting. */
+    title: React.ReactNode;
+    /** A line under it (what the assistant knows, what it can do). */
+    subtitle?: React.ReactNode;
+    /** Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups. */
+    suggestions?: readonly string[];
+    onSuggest?: (text: string, index: number) => void;
+    labels?: {
+        /** Accessible name of the suggestions group. Default "Suggestions". */
+        suggestions?: string;
+    };
+    className?: string;
 }
 /**
- * Host-data adaptation of Beautiful UI's `ContextCards` primitive
- * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
- * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
- * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
+ * The first screen of a conversation: the assistant says hello and offers a few
+ * ways to start. It lines up with the assistant rows below it (same avatar
+ * column), so the first answer continues the same column.
  */
-declare function ContextCards({ chunks, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
+declare function ChatEmptyState({ avatar, title, subtitle, suggestions, onSuggest, labels, className }: ChatEmptyStateProps): React.JSX.Element;
+
+interface ChatNudgeAction {
+    label: string;
+    onClick: () => void;
+}
+type ChatNudgeAnchor = HTMLElement | DOMRect | {
+    x: number;
+    y: number;
+} | null | undefined;
+interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "style" | "onReset"> {
+    /** What it noticed ("Focus session ended"): a small line above the words, or a badge inline. */
+    label?: React.ReactNode;
+    /** What the assistant says. */
+    text: React.ReactNode;
+    /** One suggested action. */
+    action?: ChatNudgeAction;
+    /** Reply: shown as a button, and the text itself is tappable (bubble). Omit to hide both. */
+    onReply?: () => void;
+    /** Close it. Shown as a close button on the bubble. */
+    onDismiss?: () => void;
+    /**
+     * `bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a
+     * card inside the conversation thread.
+     * @defaultValue "bubble"
+     */
+    variant?: "bubble" | "inline";
+    /** What the bubble points at: an element, a rect, or a point. Without one it sits at the bottom-left of the window. */
+    anchor?: ChatNudgeAnchor;
+    /** Which side of the anchor. `auto` picks above unless there is no room. @defaultValue "auto" */
+    placement?: "top" | "bottom" | "auto";
+    /** Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them). */
+    autoDismissMs?: number;
+    labels?: {
+        /** Accessible name of the close button. Default "Dismiss". */
+        dismiss?: string;
+        /** The reply button. Default "Reply". */
+        reply?: string;
+    };
+    className?: string;
+}
+/**
+ * The assistant speaking up on its own. As a `bubble` it floats beside the thing it
+ * belongs to (a dock icon) with an arrow, like someone next to you rather than a
+ * banner; as an `inline` card it sits in the thread. Presentational: the host
+ * decides when it shows, what the buttons do, and where the words are kept.
+ */
+declare function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant, anchor, placement, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element;
 
 /**
  * Where the next reveal commit ends: `words` whole words past `from`, cut after the
@@ -335,4 +496,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsLabels, type GenerationStatsProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, citationHref, formatCostUsd, formatTokenCount, nextRevealEnd, parseCitationHref, useStreamReveal };

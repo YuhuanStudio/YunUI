@@ -1,16 +1,19 @@
 "use client";
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-67MQ3NXQ.js';
-import { TextShimmer } from './chunk-MNRSOS4V.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-6SI7VD7P.js';
-export { LanguageSwitcher } from './chunk-664WZHIJ.js';
+import { formatTokenCount, formatCostUsd } from './chunk-JOMHVOFJ.js';
+import { IconTile } from './chunk-XVRCVZOJ.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-XVRCVZOJ.js';
+import { TextShimmer } from './chunk-S63WPV32.js';
+import { Progress, Button, RadioGroup, RadioGroupItem, Checkbox, Badge, Input, IconButton } from './chunk-JH32C3EN.js';
+export { LanguageSwitcher } from './chunk-MECEGULX.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { useDismissOnOutside, FloatingPanel } from './chunk-HE2LMABM.js';
-import { ProviderIcon } from './chunk-ZBRV6NHL.js';
-export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ZBRV6NHL.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-SACQ3IY4.js';
+import { ProviderIcon } from './chunk-P773UCSC.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-P773UCSC.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
+import * as React from 'react';
 import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
-import { Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Pencil, Wrench, Image, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
+import { Sparkles, ChevronDown, Check, CircleAlert, X, Clock3, Loader2, ArrowRight, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, ClipboardCheck, Globe, BookMarked, NotebookPen, FileText, Trash2, RotateCcw, Hourglass, Terminal, Pencil, Wrench, Image, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { cva } from 'class-variance-authority';
 
@@ -140,6 +143,71 @@ function ThinkingBlock({
     )
   ] });
 }
+function AgentRunStatus({
+  label,
+  phase = "thinking",
+  active = !["waiting", "completed", "failed", "cancelled"].includes(phase),
+  elapsed,
+  className,
+  ...props
+}) {
+  const lastLabel = useRef(label);
+  const [leaving, setLeaving] = useState(null);
+  const [rolled, setRolled] = useState(false);
+  const leaveId = useRef(0);
+  useEffect(() => {
+    if (lastLabel.current === label) return;
+    setLeaving({ id: ++leaveId.current, text: lastLabel.current });
+    setRolled(true);
+    lastLabel.current = label;
+    const timer = setTimeout(() => setLeaving(null), 200);
+    return () => clearTimeout(timer);
+  }, [label]);
+  const terminal = phase === "completed" || phase === "failed" || phase === "cancelled";
+  const Icon = phase === "completed" ? Check : phase === "failed" ? CircleAlert : phase === "cancelled" ? X : phase === "waiting" ? Clock3 : phase === "thinking" && active ? Sparkles : active ? Loader2 : Clock3;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      role: "status",
+      "aria-live": "polite",
+      "aria-atomic": "true",
+      "data-yunui": "agent-run-status",
+      "data-phase": phase,
+      "data-active": active || void 0,
+      className: cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-[13px] text-muted-foreground", className),
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx(
+          Icon,
+          {
+            "data-run-status-indicator": true,
+            "aria-hidden": true,
+            className: cn(
+              "h-3.5 w-3.5 shrink-0",
+              active && !terminal && phase === "thinking" ? "text-primary" : "",
+              active && !terminal && phase !== "thinking" ? "motion-safe:animate-spin text-primary" : "",
+              phase === "completed" ? "text-(--success)" : "",
+              phase === "failed" ? "text-(--error)" : ""
+            )
+          }
+        ),
+        /* @__PURE__ */ jsxs("span", { className: "yunui-roll min-w-0 max-w-xl", children: [
+          leaving ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "yunui-roll-out truncate font-medium text-foreground", children: leaving.text }, leaving.id) : null,
+          /* @__PURE__ */ jsx("span", { className: cn("min-w-0 truncate", rolled && "yunui-roll-in"), children: /* @__PURE__ */ jsx(
+            TextShimmer,
+            {
+              text: label,
+              active: active && !terminal,
+              "data-run-status-label": true,
+              className: "min-w-0 max-w-xl truncate font-medium text-foreground"
+            }
+          ) }, label)
+        ] }),
+        elapsed ? /* @__PURE__ */ jsx("span", { "data-run-status-elapsed": true, className: "shrink-0 text-[12px] tabular-nums text-muted-foreground", children: elapsed }) : null
+      ]
+    }
+  );
+}
 function domIdPart(value) {
   return Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0").join("-") || "empty";
 }
@@ -237,25 +305,28 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
   const Icon = ICONS[block.icon ?? "tool"];
   const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
   return /* @__PURE__ */ jsxs("div", { className: cn("min-w-0", block.indent && "ml-5"), "data-yunui": "agent-tool-row", children: [
-    /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        disabled: !expandable || !disclosure.canToggle,
-        "aria-expanded": expandable ? disclosure.open : void 0,
-        "aria-controls": expandable ? detailId : void 0,
-        onClick: disclosure.toggle,
-        className: "group flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
-        children: [
-          /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
-          /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-medium text-foreground", children: block.verb }),
-          block.summary || block.command ? /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11.5px] text-muted-foreground", children: block.summary ?? block.command }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1" }),
-          statusIcon(block.status),
-          /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
-          expandable ? /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, size: 14, className: cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180") }) : null
-        ]
-      }
-    ),
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-1", children: [
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          disabled: !expandable || !disclosure.canToggle,
+          "aria-expanded": expandable ? disclosure.open : void 0,
+          "aria-controls": expandable ? detailId : void 0,
+          onClick: disclosure.toggle,
+          className: "group flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
+          children: [
+            block.iconNode != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex shrink-0 items-center justify-center", children: block.iconNode }) : /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
+            /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-medium text-foreground", children: block.verb }),
+            block.summary || block.command ? /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11.5px] text-muted-foreground", children: block.summary ?? block.command }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1" }),
+            statusIcon(block.status),
+            /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
+            expandable ? /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, size: 14, className: cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180") }) : null
+          ]
+        }
+      ),
+      block.action != null ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-tool-row-action", className: "flex shrink-0 items-center", children: block.action }) : null
+    ] }),
     expandable ? /* @__PURE__ */ jsx(Collapse, { id: detailId, open: disclosure.open, children: /* @__PURE__ */ jsxs("div", { className: "ml-6 mr-2 mt-0.5 border-l border-border/70 py-1.5 pl-3", children: [
       block.command ? /* @__PURE__ */ jsxs("div", { className: "mb-1.5 font-mono text-xs text-foreground/80", children: [
         "$ ",
@@ -310,7 +381,7 @@ function TaskRow({ block, labels, onToggleRow }) {
         className: "flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-sm px-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
         children: [
           statusIcon(block.status),
-          block.status === "done" || block.status === "failed" || block.status === "cancelled" ? /* @__PURE__ */ jsx("span", { className: cn("shrink-0 text-[11px] font-medium", block.status === "done" ? "text-(--success)" : block.status === "failed" ? "text-(--error)" : "text-muted-foreground"), children: statusText(block.status, labels) }) : /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
+          /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
           /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate text-[13px] font-medium text-foreground", children: block.label }),
           block.amount != null ? /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs tabular-nums text-muted-foreground", children: block.amount }) : null,
           block.step !== void 0 && block.status === "running" ? /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground", children: block.step }) : null,
@@ -324,20 +395,23 @@ function TaskRow({ block, labels, onToggleRow }) {
     ] }, detail.id)) }) }) : null
   ] });
 }
-function ApprovalRow({ block, isLast, onApprove, onReject, labels }) {
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labels }) {
   return /* @__PURE__ */ jsxs("div", { className: "min-w-0 py-1.5", "data-yunui": "agent-approval-row", "data-last": isLast || void 0, "aria-busy": block.busy || void 0, children: [
     /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
       /* @__PURE__ */ jsx(CircleAlert, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-[13px] font-medium text-foreground", children: block.title }),
-      /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono text-[11px] text-muted-foreground", children: block.verb }),
+      block.verb ? /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono text-[11px] text-muted-foreground", children: block.verb }) : null,
       block.decision ? /* @__PURE__ */ jsx(Badge, { variant: block.decision === "approved" ? "success" : "error", children: block.decidedLabel ?? block.decision }) : null
     ] }),
     block.message != null ? /* @__PURE__ */ jsx("p", { className: "ml-6 mt-1 text-[12.5px] text-muted-foreground", children: block.message }) : null,
-    block.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": `${block.title}: ${block.verb}`, className: "ml-6 mt-1 max-h-40 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: block.argsText }) : null,
+    block.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": block.verb ? `${block.title}: ${block.verb}` : block.title, className: "ml-6 mt-1 max-h-40 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: block.argsText }) : null,
     !block.decision ? /* @__PURE__ */ jsxs("div", { className: "ml-6 mt-2 flex flex-wrap items-center gap-2", children: [
       /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "primary", disabled: block.disabled || block.busy || !onApprove, onClick: () => {
         if (!block.disabled && !block.busy) onApprove?.(block.id);
       }, children: block.allowLabel }),
+      block.alwaysLabel && onApproveAlways ? /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "outline", disabled: block.disabled || block.busy, onClick: () => {
+        if (!block.disabled && !block.busy) onApproveAlways(block.id);
+      }, children: block.alwaysLabel }) : null,
       /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "outline", disabled: block.disabled || block.busy || !onReject, onClick: () => {
         if (!block.disabled && !block.busy) onReject?.(block.id);
       }, children: block.denyLabel }),
@@ -349,6 +423,7 @@ function AgentTimeline({
   blocks,
   renderContent,
   onApprove,
+  onApproveAlways,
   onReject,
   labels,
   open,
@@ -356,6 +431,7 @@ function AgentTimeline({
   onOpenChange,
   onToggleRow,
   onToggleDiff,
+  active = false,
   className
 }) {
   const contentId = `${useId()}-timeline-content`;
@@ -390,8 +466,8 @@ function AgentTimeline({
         onClick: requestOpen,
         className: "flex min-h-8 w-fit max-w-full items-center gap-2 rounded-sm px-1.5 text-left text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
         children: [
-          /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: "h-3.5 w-3.5 shrink-0 text-muted-foreground" }),
-          /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: summary }),
+          /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: cn("h-3.5 w-3.5 shrink-0", active ? "text-primary" : "text-muted-foreground") }),
+          active ? /* @__PURE__ */ jsx(TextShimmer, { text: summary, active: true, "data-agent-timeline-active": "true", className: "min-w-0 flex-1 truncate" }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: summary }),
           /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, size: 14, className: cn("shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180") })
         ]
       }
@@ -400,9 +476,44 @@ function AgentTimeline({
       if (block.kind === "reasoning") return /* @__PURE__ */ jsx(ReasoningRow, { block, labels: labels ?? {}, onToggleRow, renderContent }, block.id);
       if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff }, block.id);
       if (block.kind === "task") return /* @__PURE__ */ jsx(TaskRow, { block, labels: labels ?? {}, onToggleRow }, block.id);
-      return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onReject, labels }, block.id);
+      return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onApproveAlways, onReject, labels }, block.id);
     }) }) })
   ] });
+}
+var PHASE = { running: "acting", done: "completed", failed: "failed", cancelled: "cancelled" };
+function AgentJobCard({ title, icon, status, done = 0, total = 0, statusText: statusText2, onCancel, steps = [], result, compact, labels, className }) {
+  const running = status === "running";
+  const { cancel, progress, ...timelineLabels } = labels ?? {};
+  const summary = timelineLabels.summary ?? (() => running ? `Step ${Math.min(done + 1, Math.max(total, 1))} of ${Math.max(total, 1)}` : `${steps.length} ${steps.length === 1 ? "step" : "steps"}`);
+  const pct = Math.max(4, Math.round((done + 0.5) / Math.max(1, total) * 100));
+  const tileIcon = icon ?? (running ? /* @__PURE__ */ jsx(Hourglass, {}) : status === "done" ? /* @__PURE__ */ jsx(Check, {}) : status === "failed" ? /* @__PURE__ */ jsx(CircleAlert, {}) : /* @__PURE__ */ jsx(X, {}));
+  const stop = running && onCancel ? /* @__PURE__ */ jsx(Button, { size: "sm", variant: "ghost", className: "h-7 shrink-0 px-2 text-xs", onClick: onCancel, children: cancel ?? "Stop" }) : null;
+  const status_ = statusText2 != null ? /* @__PURE__ */ jsx(AgentRunStatus, { label: statusText2, phase: PHASE[status], active: running, className: cn("min-h-0 py-0 text-xs", !compact && "mt-0.5") }) : null;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "agent-job-card",
+      "data-status": status,
+      "aria-label": typeof title === "string" ? title : void 0,
+      className: cn(!compact && "overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className),
+      children: [
+        compact ? /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
+          /* @__PURE__ */ jsx("div", { className: "min-w-0 flex-1", children: status_ }),
+          stop
+        ] }) : /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3 px-3 py-2.5", children: [
+          /* @__PURE__ */ jsx(IconTile, { size: 32, children: tileIcon }),
+          /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+            /* @__PURE__ */ jsx("p", { className: "truncate text-sm font-medium", children: title }),
+            status_
+          ] }),
+          stop
+        ] }),
+        running && total > 0 && /* @__PURE__ */ jsx("div", { className: cn(compact ? "pt-1.5" : "px-3 pb-2"), children: /* @__PURE__ */ jsx(Progress, { value: pct, className: "h-1 bg-foreground/10", "aria-label": progress ?? "Progress" }) }),
+        steps.length > 0 && /* @__PURE__ */ jsx("div", { className: cn(compact ? "mt-1 -ml-1.5 max-h-48 overflow-y-auto" : "border-t border-border px-2 py-1.5"), children: /* @__PURE__ */ jsx(AgentTimeline, { blocks: [...steps], active: running, defaultOpen: running, labels: { ...timelineLabels, summary } }) }),
+        result != null && /* @__PURE__ */ jsx("div", { className: cn(!compact && "border-t border-border p-2"), children: result })
+      ]
+    }
+  );
 }
 var DEFAULT_LABELS = {
   dismiss: "Dismiss questions",
@@ -581,70 +692,45 @@ function ApprovalQuestion({
     ] })
   ] });
 }
-function AgentRunStatus({
-  label,
-  phase = "thinking",
-  active = !["waiting", "completed", "failed", "cancelled"].includes(phase),
-  elapsed,
-  className,
-  ...props
-}) {
-  const lastLabel = useRef(label);
-  const [leaving, setLeaving] = useState(null);
-  const [rolled, setRolled] = useState(false);
-  const leaveId = useRef(0);
+var CHEVRON = Array.from({ length: 9 }, (_, i) => (i % 3 + Math.abs(Math.floor(i / 3) - 1)) * 90);
+var ORBIT_ORDER = [0, 1, 2, 5, 8, 7, 6, 3];
+var ORBIT = Array.from({ length: 9 }, (_, i) => {
+  const k = ORBIT_ORDER.indexOf(i);
+  return k === -1 ? null : k * 110;
+});
+var PATTERNS = {
+  drive: { delays: CHEVRON, duration: 650, round: false },
+  dots: { delays: CHEVRON, duration: 650, round: true },
+  orbit: { delays: ORBIT, duration: 950, round: false }
+};
+var defaultFormat = (s) => s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}m ${(s % 60).toFixed(1)}s`;
+function useElapsed(startedAt, on) {
+  const [mountedAt] = useState(() => Date.now());
+  const from = startedAt ?? mountedAt;
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (lastLabel.current === label) return;
-    setLeaving({ id: ++leaveId.current, text: lastLabel.current });
-    setRolled(true);
-    lastLabel.current = label;
-    const timer = setTimeout(() => setLeaving(null), 200);
-    return () => clearTimeout(timer);
-  }, [label]);
-  const terminal = phase === "completed" || phase === "failed" || phase === "cancelled";
-  const Icon = phase === "completed" ? Check : phase === "failed" ? CircleAlert : phase === "cancelled" ? X : phase === "waiting" ? Clock3 : phase === "thinking" && active ? Sparkles : active ? Loader2 : Clock3;
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      role: "status",
-      "aria-live": "polite",
-      "aria-atomic": "true",
-      "data-yunui": "agent-run-status",
-      "data-phase": phase,
-      "data-active": active || void 0,
-      className: cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-[13px] text-muted-foreground", className),
-      ...props,
-      children: [
-        /* @__PURE__ */ jsx(
-          Icon,
-          {
-            "data-run-status-indicator": true,
-            "aria-hidden": true,
-            className: cn(
-              "h-3.5 w-3.5 shrink-0",
-              active && !terminal && phase === "thinking" ? "text-primary" : "",
-              active && !terminal && phase !== "thinking" ? "motion-safe:animate-spin text-primary" : "",
-              phase === "completed" ? "text-(--success)" : "",
-              phase === "failed" ? "text-(--error)" : ""
-            )
-          }
-        ),
-        /* @__PURE__ */ jsxs("span", { className: "yunui-roll min-w-0 max-w-xl", children: [
-          leaving ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "yunui-roll-out truncate font-medium text-foreground", children: leaving.text }, leaving.id) : null,
-          /* @__PURE__ */ jsx("span", { className: cn("min-w-0 truncate", rolled && "yunui-roll-in"), children: /* @__PURE__ */ jsx(
-            TextShimmer,
-            {
-              text: label,
-              active: active && !terminal,
-              "data-run-status-label": true,
-              className: "min-w-0 max-w-xl truncate font-medium text-foreground"
-            }
-          ) }, label)
-        ] }),
-        elapsed ? /* @__PURE__ */ jsx("span", { "data-run-status-elapsed": true, className: "shrink-0 text-[12px] tabular-nums text-muted-foreground", children: elapsed }) : null
-      ]
-    }
-  );
+    if (!on) return;
+    const t = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(t);
+  }, [on]);
+  return Math.max(0, (now - from) / 1e3);
+}
+function AgentLoading({ label, variant = "drive", startedAt, showElapsed = true, formatElapsed = defaultFormat, className, ...props }) {
+  const { delays, duration, round } = PATTERNS[variant] ?? PATTERNS.drive;
+  const seconds = useElapsed(startedAt, showElapsed);
+  return /* @__PURE__ */ jsxs("div", { role: "status", "aria-live": "polite", "data-yunui": "agent-loading", "data-variant": variant, className: cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-[13px] text-muted-foreground", className), ...props, children: [
+    /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "grid size-3.5 shrink-0 grid-cols-[repeat(3,4px)] content-center justify-center gap-px", children: delays.map((delay, i) => /* @__PURE__ */ jsx(
+      "span",
+      {
+        "data-off": delay === null ? "" : void 0,
+        className: cn("yunui-pixel-cell size-1 bg-primary", round ? "rounded-full" : "rounded-[1px]"),
+        style: delay === null ? void 0 : { "--yunui-pixel-delay": `${delay}ms`, "--yunui-pixel-dur": `${duration}ms` }
+      },
+      i
+    )) }),
+    /* @__PURE__ */ jsx(TextShimmer, { text: label, className: "min-w-0 max-w-xl truncate font-medium text-foreground" }),
+    showElapsed ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", "data-yunui": "agent-loading-elapsed", className: "shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground", children: formatElapsed(seconds) }) : null
+  ] });
 }
 var CATEGORY_TONE = {
   accent: "bg-accent",
@@ -1056,8 +1142,26 @@ function ModelManagerCard({
   fields,
   capabilities,
   selected,
+  variant = "card",
   className
 }) {
+  if (variant === "row") {
+    return /* @__PURE__ */ jsxs("div", { "data-yunui": "model-manager-row", "data-selected": selected || void 0, className: cn("flex items-center gap-3 py-2", className), children: [
+      icon && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: icon }),
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+        /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5", children: [
+          /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-sm", children: name }),
+          capabilities && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center gap-1", children: capabilities.value }),
+          nameBadges
+        ] }),
+        ids && /* @__PURE__ */ jsx("div", { className: "mt-0.5 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground", children: ids })
+      ] }),
+      (selectSlot || actions) && /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-1.5", children: [
+        actions && /* @__PURE__ */ jsx("div", { className: "flex items-center gap-0.5 text-muted-foreground", children: actions }),
+        selectSlot
+      ] })
+    ] });
+  }
   return /* @__PURE__ */ jsxs(
     "div",
     {
@@ -1309,6 +1413,233 @@ function AccountMenu({
   ] });
 }
 var DEFAULT_LABELS3 = {
+  questions: (n) => `${n} questions`,
+  submit: "Submit",
+  submitting: "Grading\u2026",
+  retry: "Try again",
+  score: (r, t) => `${r} / ${t} correct`,
+  correct: "Correct",
+  wrong: "Incorrect",
+  answerIs: "Answer",
+  yourAnswer: "Your answer",
+  trueLabel: "True",
+  falseLabel: "False",
+  shortPlaceholder: "Your answer",
+  unanswered: (n) => `${n} unanswered`,
+  multiHint: "Select all that apply"
+};
+var letter = (i) => String.fromCharCode(65 + i);
+function QuizCard({ title, intro, questions, answers, onAnswersChange, results, onSubmit, onRetry, submitting, renderText, actions, labels, className }) {
+  const L = { ...DEFAULT_LABELS3, ...labels };
+  const text = (s) => renderText ? renderText(s) : s;
+  const graded = !!results;
+  const byId = new Map((results ?? []).map((r) => [r.id, r]));
+  const set = (id, v) => onAnswersChange({ ...answers, [id]: v });
+  const missing = questions.filter((q) => answers[q.id] === void 0 || answers[q.id] === null || answers[q.id] === "" || Array.isArray(answers[q.id]) && !answers[q.id].length).length;
+  const right = (results ?? []).filter((r) => r.correct).length;
+  return /* @__PURE__ */ jsxs("section", { className: cn("rounded-2xl border border-border bg-card text-card-foreground", className), "data-yunui": "quiz-card", children: [
+    /* @__PURE__ */ jsxs("header", { className: "flex items-center gap-3 border-b border-border px-4 py-3", children: [
+      /* @__PURE__ */ jsx(IconTile, { size: 32, children: /* @__PURE__ */ jsx(ClipboardCheck, {}) }),
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+        /* @__PURE__ */ jsx("h3", { className: "truncate text-sm font-semibold", children: title }),
+        /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: L.questions(questions.length) })
+      ] }),
+      graded && /* @__PURE__ */ jsx(Badge, { variant: right === questions.length ? "success" : "outline", className: "shrink-0 tabular-nums", children: L.score(right, questions.length) }),
+      actions
+    ] }),
+    intro != null && /* @__PURE__ */ jsx("div", { className: "px-4 pt-3 text-sm text-muted-foreground", children: intro }),
+    /* @__PURE__ */ jsx("ol", { className: "flex flex-col divide-y divide-border", children: questions.map((q, i) => {
+      const r = byId.get(q.id);
+      const a = answers[q.id];
+      const name = `quiz-${q.id}`;
+      return /* @__PURE__ */ jsxs("li", { className: "px-4 py-4", "data-state": r ? r.correct ? "correct" : "wrong" : void 0, children: [
+        /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-2", children: [
+          /* @__PURE__ */ jsxs("span", { className: "mt-0.5 w-5 shrink-0 text-sm font-medium text-muted-foreground tabular-nums", children: [
+            i + 1,
+            "."
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "min-w-0 flex-1 text-sm leading-relaxed [&_p]:m-0", children: text(q.prompt) }),
+          r && /* @__PURE__ */ jsxs("span", { className: cn("inline-flex shrink-0 items-center gap-1 text-xs font-medium", r.correct ? "text-success" : "text-error"), children: [
+            r.correct ? /* @__PURE__ */ jsx(Check, { className: "size-3.5", "aria-hidden": true }) : /* @__PURE__ */ jsx(X, { className: "size-3.5", "aria-hidden": true }),
+            r.correct ? L.correct : L.wrong
+          ] })
+        ] }),
+        q.source != null && /* @__PURE__ */ jsx("p", { className: "mt-1 pl-7 text-[11px] text-muted-foreground", children: q.source }),
+        /* @__PURE__ */ jsx("div", { className: "mt-3 pl-7", children: q.type === "single" || q.type === "truefalse" ? /* @__PURE__ */ jsx(
+          RadioGroup,
+          {
+            value: a === null || a === void 0 ? "" : String(q.type === "truefalse" ? a ? 1 : 0 : a),
+            onValueChange: (v) => set(q.id, q.type === "truefalse" ? v === "1" : Number(v)),
+            disabled: graded,
+            "aria-label": q.prompt.slice(0, 80),
+            className: "gap-1.5",
+            children: (q.type === "truefalse" ? [L.trueLabel, L.falseLabel] : q.choices ?? []).map((c, k) => {
+              const value = q.type === "truefalse" ? k === 0 ? 1 : 0 : k;
+              const chosen = q.type === "truefalse" ? a === (k === 0) : a === k;
+              const isAnswer = r?.answer !== void 0 && (q.type === "truefalse" ? r.answer === (k === 0) : r.answer === k);
+              return /* @__PURE__ */ jsxs(Option, { id: `${name}-${k}`, chosen, isAnswer: graded && isAnswer, wrongPick: graded && chosen && !isAnswer, mark: q.type === "single" ? letter(k) : void 0, children: [
+                /* @__PURE__ */ jsx(RadioGroupItem, { value: String(value), id: `${name}-${k}`, className: "mt-0.5 shrink-0" }),
+                /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 [&_p]:m-0", children: q.type === "single" ? text(c) : c })
+              ] }, k);
+            })
+          }
+        ) : q.type === "multi" ? /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1.5", role: "group", "aria-label": `${q.prompt.slice(0, 60)} \xB7 ${L.multiHint}`, children: [
+          /* @__PURE__ */ jsx("p", { className: "text-[11px] text-muted-foreground", children: L.multiHint }),
+          (q.choices ?? []).map((c, k) => {
+            const list = Array.isArray(a) ? a : [];
+            const chosen = list.includes(k);
+            const isAnswer = Array.isArray(r?.answer) && r.answer.includes(k);
+            return /* @__PURE__ */ jsxs(Option, { id: `${name}-${k}`, chosen, isAnswer: graded && isAnswer, wrongPick: graded && chosen && !isAnswer, mark: letter(k), children: [
+              /* @__PURE__ */ jsx(Checkbox, { id: `${name}-${k}`, checked: chosen, disabled: graded, onCheckedChange: (on) => set(q.id, on ? [...list, k].sort() : list.filter((x) => x !== k)), className: "mt-0.5 shrink-0" }),
+              /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 [&_p]:m-0", children: text(c) })
+            ] }, k);
+          })
+        ] }) : /* @__PURE__ */ jsx(Input, { value: typeof a === "string" ? a : "", onChange: (e) => set(q.id, e.target.value), disabled: graded, placeholder: L.shortPlaceholder, "aria-label": `${i + 1}. ${q.prompt.slice(0, 60)}`, className: "h-9" }) }),
+        r && /* @__PURE__ */ jsxs(ResultNote, { correct: r.correct, className: "mt-3 ml-7 text-sm", children: [
+          q.type === "short" && r.answer !== void 0 && /* @__PURE__ */ jsxs("p", { className: "text-xs", children: [
+            /* @__PURE__ */ jsxs("span", { className: "font-medium", children: [
+              L.answerIs,
+              "\uFF1A"
+            ] }),
+            String(r.answer)
+          ] }),
+          r.feedback && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: r.feedback }),
+          r.explanation && /* @__PURE__ */ jsx("div", { className: "mt-1 text-[13px] leading-relaxed text-foreground/90 [&_p]:m-0", children: text(r.explanation) })
+        ] })
+      ] }, q.id);
+    }) }),
+    /* @__PURE__ */ jsxs("footer", { className: "flex items-center justify-end gap-3 border-t border-border px-4 py-3", children: [
+      !graded && missing > 0 && /* @__PURE__ */ jsx("span", { className: "mr-auto text-xs text-muted-foreground", children: L.unanswered(missing) }),
+      graded ? onRetry && /* @__PURE__ */ jsx(Button, { size: "sm", variant: "secondary", onClick: onRetry, children: L.retry }) : /* @__PURE__ */ jsx(Button, { size: "sm", variant: "primary", onClick: onSubmit, disabled: submitting, children: submitting ? L.submitting : L.submit })
+    ] })
+  ] });
+}
+function ResultNote({ correct, className, children }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("rounded-lg border px-3 py-2", correct ? "border-success-soft bg-success-soft" : "border-error-soft bg-error-soft", className), children });
+}
+function Option({ id, chosen, isAnswer, wrongPick, mark, children }) {
+  return /* @__PURE__ */ jsxs(
+    "label",
+    {
+      htmlFor: id,
+      "data-state": isAnswer ? "answer" : wrongPick ? "wrong" : chosen ? "chosen" : void 0,
+      className: cn(
+        "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+        "border-border hover:bg-muted/40 has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent",
+        chosen && "border-foreground/40 bg-muted/40",
+        isAnswer && "border-[color:var(--success)] bg-success-soft",
+        wrongPick && "border-[color:var(--error)] bg-error-soft"
+      ),
+      children: [
+        mark && /* @__PURE__ */ jsx("span", { className: "mt-px w-4 shrink-0 text-xs font-medium text-muted-foreground", children: mark }),
+        children
+      ]
+    }
+  );
+}
+var KIND_ICON = { note: NotebookPen, pack: BookMarked, quiz: ClipboardCheck, source: Globe };
+function ArtifactKindIcon({ kind }) {
+  const Icon = KIND_ICON[kind] ?? FileText;
+  return /* @__PURE__ */ jsx(Icon, {});
+}
+function ArtifactKindTile({ kind, size = 36, className }) {
+  return /* @__PURE__ */ jsx(IconTile, { size, className, children: /* @__PURE__ */ jsx(ArtifactKindIcon, { kind }) });
+}
+function ArtifactCard({ title, kind, variant = "card", meta, icon, actions, onOpen, openLabel, className }) {
+  const row = variant === "row";
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn("group flex items-center gap-3 rounded-xl text-card-foreground", row ? "px-2 py-2 transition-colors hover:bg-muted/40" : "border border-border bg-card px-3 py-2.5", className),
+      "data-yunui": "artifact-card",
+      "data-variant": variant,
+      children: [
+        /* @__PURE__ */ jsx(IconTile, { size: row ? 32 : 36, children: icon ?? (kind ? /* @__PURE__ */ jsx(ArtifactKindIcon, { kind }) : /* @__PURE__ */ jsx(FileText, {})) }),
+        onOpen ? /* @__PURE__ */ jsxs("button", { type: "button", onClick: onOpen, "aria-label": openLabel, className: "min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
+          /* @__PURE__ */ jsx("span", { className: "block truncate text-sm font-medium", children: title }),
+          meta != null && /* @__PURE__ */ jsx("span", { className: "block truncate text-xs text-muted-foreground", children: meta })
+        ] }) : /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+          /* @__PURE__ */ jsx("p", { className: "truncate text-sm font-medium", children: title }),
+          meta != null && /* @__PURE__ */ jsx("p", { className: "truncate text-xs text-muted-foreground", children: meta })
+        ] }),
+        actions != null && /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-1", children: actions })
+      ]
+    }
+  );
+}
+function MistakeCard({ prompt, given, answer, explanation, meta, onResolve, renderText, labels, className }) {
+  const text = (s) => renderText ? renderText(s) : s;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "mistake-card", className: cn("flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/40", className), children: [
+    /* @__PURE__ */ jsx(IconTile, { size: 32, children: /* @__PURE__ */ jsx(ClipboardCheck, {}) }),
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsx("div", { className: "line-clamp-2 text-sm [&_p]:m-0", children: text(prompt) }),
+      /* @__PURE__ */ jsxs(ResultNote, { correct: false, className: "mt-1.5 py-1.5 text-xs", children: [
+        /* @__PURE__ */ jsxs("span", { className: "font-medium", children: [
+          labels?.given ?? "Your answer",
+          "\uFF1A"
+        ] }),
+        given ? text(given) : labels?.noAnswer ?? "(no answer)"
+      ] }),
+      /* @__PURE__ */ jsxs(ResultNote, { correct: true, className: "mt-1 py-1.5 text-xs", children: [
+        /* @__PURE__ */ jsxs("span", { className: "font-medium", children: [
+          labels?.answer ?? "Answer",
+          "\uFF1A"
+        ] }),
+        text(answer),
+        explanation && /* @__PURE__ */ jsx("div", { className: "mt-1 text-foreground/90 [&_p]:m-0", children: text(explanation) })
+      ] }),
+      meta != null && /* @__PURE__ */ jsx("p", { className: "mt-1 text-[11px] text-muted-foreground", children: meta })
+    ] }),
+    onResolve && /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        "aria-label": labels?.resolve ?? "I know this now",
+        title: labels?.resolve ?? "I know this now",
+        onClick: onResolve,
+        className: "shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        children: /* @__PURE__ */ jsx(Check, { "aria-hidden": true, className: "size-4" })
+      }
+    )
+  ] });
+}
+function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, formatTokens, formatCost, labels, className }) {
+  const parts = [
+    calls != null ? labels?.calls ? labels.calls(calls) : `${calls.toLocaleString()} ${calls === 1 ? "call" : "calls"}` : null,
+    tokens != null ? labels?.tokens ? labels.tokens(tokens) : `${(formatTokens ?? formatTokenCount)(tokens)} tokens` : null,
+    usd !== void 0 ? (formatCost ?? ((v) => formatCostUsd(v, 2)))(usd) : null
+  ].filter((x) => x != null);
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "model-usage-row", className: cn("min-w-0", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2.5 text-sm", children: [
+      icon != null && /* @__PURE__ */ jsx("span", { className: "shrink-0", children: icon }),
+      /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1 truncate max-sm:whitespace-normal", children: [
+        /* @__PURE__ */ jsx("span", { className: "max-sm:block max-sm:truncate", children: name }),
+        detail != null && /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-xs text-muted-foreground max-sm:ml-0 max-sm:block max-sm:leading-4", children: detail })
+      ] }),
+      /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs tabular-nums text-muted-foreground", children: parts.join(" \xB7 ") })
+    ] }),
+    share != null && /* @__PURE__ */ jsx("div", { className: cn("mt-1 h-1 overflow-hidden rounded-full bg-muted", icon != null && "ml-[calc(1.25rem+0.625rem)]"), children: /* @__PURE__ */ jsx("div", { role: "presentation", className: "h-full rounded-full bg-primary/60", style: { width: `${Math.max(0, Math.min(100, share))}%` } }) })
+  ] });
+}
+function MemoryItem({ kind, title, value, meta, onForget, forgetLabel, className }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "memory-item", className: cn("flex items-start gap-2 py-2.5 text-sm", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+      /* @__PURE__ */ jsxs("p", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+        kind != null && /* @__PURE__ */ jsx("span", { className: "inline-flex items-center rounded-full border border-border px-1.5 text-[10px] leading-4", children: kind }),
+        /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", children: title })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "break-words", children: value }),
+      meta != null && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: meta })
+    ] }),
+    onForget && /* @__PURE__ */ jsx(IconButton, { label: forgetLabel ?? "Forget", icon: /* @__PURE__ */ jsx(Trash2, {}), onClick: onForget })
+  ] });
+}
+function MemoryList({ children, empty, ariaLabel, className }) {
+  const items = React.Children.toArray(children);
+  if (!items.length) return empty != null ? /* @__PURE__ */ jsx("div", { "data-yunui": "memory-list-empty", className: "py-3 text-sm text-muted-foreground", children: empty }) : null;
+  return /* @__PURE__ */ jsx("ul", { "data-yunui": "memory-list", "aria-label": ariaLabel, className: cn("divide-y divide-border", className), children: items.map((c, i) => /* @__PURE__ */ jsx("li", { children: c }, React.isValidElement(c) && c.key != null ? c.key : i)) });
+}
+var DEFAULT_LABELS4 = {
   running: "Running",
   success: "Done",
   error: "Failed",
@@ -1400,7 +1731,7 @@ function ToolCall({
   index = 0,
   className
 }) {
-  const copy = mergeLabels(DEFAULT_LABELS3, labels);
+  const copy = mergeLabels(DEFAULT_LABELS4, labels);
   const baseId = useId();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const controlled = open !== void 0;
@@ -1525,6 +1856,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, DiffTable, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
+export { AccountMenu, AgentJobCard, AgentLoading, AgentRunStatus, AgentTimeline, ApprovalQuestion, ArtifactCard, ArtifactKindIcon, ArtifactKindTile, DiffTable, MemoryItem, MemoryList, MistakeCard, ModelManagerCard, ModelTypeIcon, ModelUsageRow, ProviderIconImg, QuizCard, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

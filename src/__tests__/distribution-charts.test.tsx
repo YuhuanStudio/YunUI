@@ -120,6 +120,17 @@ describe("Heatmap", () => {
     unavailableLabel: "No sample",
   } as const;
 
+  it("compact density draws text-free cells in one aligned grid and still names every cell", () => {
+    render(<Heatmap {...props} density="compact" />);
+    const grid = screen.getByRole("grid", { name: "Latency grid" });
+    // one grid template for header and rows alike
+    expect(grid.style.gridTemplateColumns).toContain("repeat(3");
+    const cell = within(grid).getByRole("gridcell", { name: "R1, C2: 5ms" });
+    expect(cell.textContent).toBe("");
+    fireEvent.mouseEnter(cell);
+    expect(screen.getByText("R1 · C2: 5ms")).toBeTruthy();
+  });
+
   it("distinguishes zero from missing cells and exposes an accessible grid", () => {
     render(<Heatmap {...props} />);
     const grid = screen.getByRole("grid", { name: "Latency grid" });
@@ -168,5 +179,57 @@ describe("Heatmap", () => {
     const html = container.innerHTML;
     expect(html).toContain("color-foreground");
     expect(html).not.toContain("success-solid");
+  });
+});
+
+describe("BarChart compact density", () => {
+  it("fits a small card: no minimum bar width, so seven days never scroll", () => {
+    const data = ["M", "T", "W", "T", "F", "S", "S"].map((label, i) => ({ id: String(i), label, value: i * 10 }));
+    const { container } = render(<BarChart data={data} ariaLabel="Week" height={80} density="compact" />);
+    expect(container.querySelector(".min-w-14")).toBeNull();
+    expect(screen.getAllByRole("img")).toHaveLength(7);
+  });
+});
+
+
+describe("DonutChart compact density", () => {
+  it("drops the legend's minimum width and shows whole percents", () => {
+    const d = [
+      { id: "a", label: "Calculus", value: 75 },
+      { id: "b", label: "English", value: 25 },
+    ];
+    const { container } = render(<DonutChart data={d} ariaLabel="Subjects" density="compact" />);
+    expect(container.querySelector(".min-w-44")).toBeNull();
+    expect(screen.getByText("75%")).toBeTruthy();
+  });
+});
+
+describe("Heatmap rowLabels", () => {
+  it("alternate prints every other row label but keeps every cell's full name", () => {
+    const { container } = render(<Heatmap rows={["Sun", "Mon", "Tue"]} columns={["W1"]} data={[[1], [2], [3]]} ariaLabel="Activity" density="compact" rowLabels="alternate" />);
+    const shown = [...container.querySelectorAll("[role=rowheader]")].map((h) => (h.querySelector(".sr-only") ? "" : h.textContent));
+    expect(shown).toEqual(["", "Mon", ""]);
+    expect(container.querySelector("[role=rowheader] .sr-only")?.textContent).toBe("Sun");
+    expect(screen.getAllByRole("gridcell")[0].getAttribute("aria-label")).toContain("Sun");
+  });
+});
+
+describe("Heatmap compact readout and edge labels", () => {
+  const cols = ["01/01", "01/08", "01/15", "01/22", "01/29", "02/05", "02/12"];
+  const data = [cols.map((_, i) => i)];
+  it("readout={false}: no line under the grid; each cell carries its value as a tooltip", () => {
+    const { container } = render(<Heatmap rows={["Mon"]} columns={cols} data={data} ariaLabel="Activity" density="compact" readout={false} formatValue={(v) => `${v} min`} />);
+    expect(container.querySelector("p[aria-live]")).toBeNull();
+    expect(screen.getByRole("gridcell", { name: "Mon, 01/15: 2 min" })).toHaveAttribute("title", "Mon, 01/15: 2 min");
+  });
+  it("by default keeps the readout and no tooltips", () => {
+    const { container } = render(<Heatmap rows={["Mon"]} columns={cols} data={data} ariaLabel="Activity" density="compact" />);
+    expect(container.querySelector("p[aria-live]")).not.toBeNull();
+    expect(screen.getByRole("gridcell", { name: "Mon, 01/15: 2" })).not.toHaveAttribute("title");
+  });
+  it("never prints a column label in the last two columns, where it would run off the edge", () => {
+    render(<Heatmap rows={["Mon"]} columns={cols} data={data} ariaLabel="Activity" density="compact" />);
+    const heads = screen.getAllByRole("columnheader").filter((h) => h.getAttribute("aria-label"));
+    expect(heads.map((h) => h.textContent)).toEqual(["01/01", "", "01/15", "", "01/29", "", ""]);
   });
 });
