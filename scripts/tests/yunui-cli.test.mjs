@@ -243,6 +243,26 @@ test("doctor scans .yunui/setup.css but ignores generated recipes as runtime usa
   assert.equal(report.strict.ok, true);
 });
 
+test("doctor skips hidden folders (a second build, an agent's copy of the repository) but not .yunui", async (t) => {
+  const cwd = await makeAliasProject({
+    css: `@import "tailwindcss";\n@import "yunui/css";\n@source "../node_modules/yunui/dist";`,
+    source: `import "../styles/global.css";`,
+  });
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await writeFileAt(cwd, "styles/global.css", `@import "tailwindcss";\n@import "../.yunui/setup.css";`);
+  await writeFileAt(cwd, ".yunui/setup.css", `@import "yunui/css";\n@source "../node_modules/yunui/dist";`);
+  await writeFileAt(cwd, "src/app.tsx", `import "../styles/global.css";\nexport function App() { return null; }`);
+  // build output and a worktree copy would count as app usage (and can be huge) if they were walked
+  await writeFileAt(cwd, ".next-e2e/server/app/page.js", `import { MarkdownRenderer } from "yunui/content";`);
+  await writeFileAt(cwd, ".claude/worktrees/copy/src/app.tsx", `import { MarkdownRenderer } from "yunui/content";`);
+
+  const result = runCli(["doctor", "--cwd", cwd, "--strict", "--json"], cwd);
+  assert.equal(result.status, 0, result.stderr);
+  const byId = Object.fromEntries(JSON.parse(result.stdout).checks.map((check) => [check.id, check]));
+  assert.equal(byId.styles.status, "ok"); // .yunui/setup.css was read
+  assert.equal(byId["content-styles"].status, "note"); // the hidden copies were not
+});
+
 test("doctor does not treat an unimported .yunui/setup.css as active setup", async (t) => {
   const cwd = await makeAliasProject({
     css: `@import "tailwindcss";`,

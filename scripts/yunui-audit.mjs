@@ -62,9 +62,9 @@ async function collectSources(root) {
     catch { return; }
     for (const entry of entries) {
       if (entry.isDirectory()) {
-        // hidden folders hold no app source but can hold a great deal: a second build (distDir ".next-e2e"),
+        // hidden folders (but .yunui, the setup this checks) hold no app source but can hold a great deal: a second build (distDir ".next-e2e"),
         // an editor's or agent's copies of the whole repository (".claude/worktrees"); walking them ran out of memory
-        if (excludedDirectories.has(entry.name) || entry.name.startsWith(".")) continue;
+        if (excludedDirectories.has(entry.name) || (entry.name.startsWith(".") && entry.name !== ".yunui")) continue;
         const relativeDirectory = path.relative(root, path.join(directory, entry.name)).split(path.sep).join("/");
         if ([".yunui/recipes", "agent/recipes"].includes(relativeDirectory) || relativeDirectory.startsWith(".yunui/recipes/") || relativeDirectory.startsWith("agent/recipes/")) continue;
         await visit(path.join(directory, entry.name));
