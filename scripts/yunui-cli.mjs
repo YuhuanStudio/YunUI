@@ -308,9 +308,9 @@ async function projectFiles(root) {
     catch { return; }
     for (const entry of entries) {
       if (entry.isDirectory()) {
-        // hidden folders hold no runtime source, but can hold a lot: a second build (distDir ".next-e2e"),
+        // hidden folders (but .yunui, the setup this checks) hold no runtime source, but can hold a lot: a second build (distDir ".next-e2e"),
         // an editor's or agent's copies of the whole repository
-        if (!ignoredDirectories.has(entry.name) && !entry.name.startsWith(".")) await visit(path.join(directory, entry.name));
+        if (!ignoredDirectories.has(entry.name) && (!entry.name.startsWith(".") || entry.name === ".yunui")) await visit(path.join(directory, entry.name));
       } else if (entry.isFile() && sourceExtensions.has(path.extname(entry.name).toLowerCase())) {
         const filename = path.join(directory, entry.name);
         if (!isNonRuntimeSource(filename, root)) files.push(filename);
