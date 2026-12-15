@@ -5,6 +5,8 @@ export default defineConfig({
   entry: {
     index: "src/index.ts",
     adapters: "src/adapters/index.ts",
+    // the palette list and applyTheme alone, for code that must not pull the whole barrel in
+    theme: "src/lib/theme.ts",
     patterns: "src/patterns/index.ts",
     ai: "src/ai/index.ts",
     // The language picker alone: a host that shows it on every page imports it without the rest of the AI entry.
