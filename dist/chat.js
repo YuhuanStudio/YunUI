@@ -1,13 +1,13 @@
 "use client";
-import { Avatar, AvatarFallback, Badge } from './chunk-6SI7VD7P.js';
+import { Avatar, AvatarFallback, Badge, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-CYRP37W6.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { FloatingPanel } from './chunk-HE2LMABM.js';
+import { FloatingPanel } from './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
-import { useRef, useState, useCallback, useEffect, useId, useLayoutEffect, useMemo } from 'react';
+import { useRef, useState, useCallback, useEffect, useId, useLayoutEffect, useMemo, Fragment as Fragment$1 } from 'react';
 
 var roleDefaults = {
   user: {
@@ -672,6 +672,57 @@ function ms(n) {
   return `${Math.round(n)}`;
 }
 var has = (n) => n != null && Number.isFinite(n);
+var defaultFormat = (v, digits) => v.toLocaleString(void 0, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+function reducedMotion() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+var LIVE_READING_INTERVAL_MS = 240;
+function LiveReading({ text }) {
+  const el = useRef(null);
+  const last = useRef(0);
+  const pending = useRef(null);
+  const timer = useRef(null);
+  const widest = useRef(0);
+  const draw = (s) => {
+    last.current = Date.now();
+    if (!el.current) return;
+    el.current.textContent = s;
+    if (s.length > widest.current) {
+      widest.current = s.length;
+      el.current.style.minWidth = `${s.length}ch`;
+    }
+  };
+  useLayoutEffect(() => {
+    const wait = LIVE_READING_INTERVAL_MS - (Date.now() - last.current);
+    if (wait <= 0 || reducedMotion()) {
+      if (timer.current != null) clearTimeout(timer.current);
+      timer.current = null;
+      draw(text);
+      return;
+    }
+    pending.current = text;
+    if (timer.current == null)
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        if (pending.current != null) draw(pending.current);
+        pending.current = null;
+      }, wait);
+  }, [text]);
+  useLayoutEffect(
+    () => () => {
+      if (timer.current != null) clearTimeout(timer.current);
+    },
+    []
+  );
+  return /* @__PURE__ */ jsx(
+    "span",
+    {
+      ref: el,
+      "data-live-reading": "",
+      className: "inline-block text-right tabular-nums"
+    }
+  );
+}
 function GenerationStats({
   tokens,
   tokensPerSecond,
@@ -679,46 +730,121 @@ function GenerationStats({
   ttftMs,
   cachedTokens,
   promptTokens,
+  thinkMs,
+  estimated,
+  variant = "chips",
+  live = false,
+  waitingLabel,
+  details,
+  detailsNote,
+  detailsLabel,
+  formatNumber = defaultFormat,
   labels,
   className
 }) {
   const speed = tokensPerSecond ?? (tokens && latencyMs && latencyMs > 0 ? tokens / latencyMs * 1e3 : void 0);
-  if (!has(tokens) && speed == null && !has(latencyMs) && !has(ttftMs) && !has(cachedTokens) && !has(promptTokens)) return null;
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-1.5", className), children: [
-    has(promptTokens) && !has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
-      compact(promptTokens),
-      " ",
-      labels?.prompt ?? "prompt"
-    ] }),
-    has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
-      compact(cachedTokens),
-      has(promptTokens) ? ` / ${compact(promptTokens)}` : "",
-      " ",
-      labels?.cached ?? "cached"
-    ] }),
-    has(tokens) && /* @__PURE__ */ jsxs(Badge, { children: [
-      compact(tokens),
-      " ",
-      labels?.tokens ?? "tokens"
-    ] }),
-    speed != null && Number.isFinite(speed) && /* @__PURE__ */ jsxs(Badge, { children: [
-      speed.toFixed(1),
-      " ",
-      labels?.speed ?? "tok/s"
-    ] }),
-    has(ttftMs) && /* @__PURE__ */ jsxs(Badge, { children: [
-      labels?.ttft ?? "TTFT",
-      " ",
-      ms(ttftMs),
-      " ",
-      labels?.latency ?? "ms"
-    ] }),
-    has(latencyMs) && /* @__PURE__ */ jsxs(Badge, { children: [
-      ms(latencyMs),
-      " ",
-      labels?.latency ?? "ms"
+  if (!has(tokens) && speed == null && !has(latencyMs) && !has(ttftMs) && !has(cachedTokens) && !has(promptTokens) && !live) return null;
+  if (variant === "chips")
+    return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-1.5", className), children: [
+      has(promptTokens) && !has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
+        compact(promptTokens),
+        " ",
+        labels?.prompt ?? "prompt"
+      ] }),
+      has(cachedTokens) && /* @__PURE__ */ jsxs(Badge, { children: [
+        compact(cachedTokens),
+        has(promptTokens) ? ` / ${compact(promptTokens)}` : "",
+        " ",
+        labels?.cached ?? "cached"
+      ] }),
+      has(tokens) && /* @__PURE__ */ jsxs(Badge, { children: [
+        estimated ? "~" : "",
+        compact(tokens),
+        " ",
+        labels?.tokens ?? "tokens"
+      ] }),
+      speed != null && Number.isFinite(speed) && /* @__PURE__ */ jsxs(Badge, { children: [
+        speed.toFixed(1),
+        " ",
+        labels?.speed ?? "tok/s"
+      ] }),
+      has(ttftMs) && /* @__PURE__ */ jsxs(Badge, { children: [
+        labels?.ttft ?? "TTFT",
+        " ",
+        ms(ttftMs),
+        " ",
+        labels?.latency ?? "ms"
+      ] }),
+      has(latencyMs) && /* @__PURE__ */ jsxs(Badge, { children: [
+        ms(latencyMs),
+        " ",
+        labels?.latency ?? "ms"
+      ] })
+    ] });
+  const s = labels?.seconds ?? "s";
+  const sec = (v, digits = 1) => `${formatNumber(v / 1e3, digits)} ${s}`;
+  const reading = (text) => live ? /* @__PURE__ */ jsx(LiveReading, { text }) : text;
+  const parts = [];
+  if (has(thinkMs) && thinkMs >= 100 && !live)
+    parts.push(`${labels?.think ?? "Thought"} ${sec(thinkMs)}`);
+  if (has(promptTokens))
+    parts.push(`${labels?.in ?? "In"} ${formatNumber(promptTokens, 0)}`);
+  if (has(tokens) && tokens > 0)
+    parts.push(
+      /* @__PURE__ */ jsxs(Fragment, { children: [
+        labels?.out ?? "Out",
+        " ",
+        estimated ? "~" : "",
+        reading(formatNumber(tokens, 0))
+      ] })
+    );
+  if (speed != null && Number.isFinite(speed))
+    parts.push(
+      /* @__PURE__ */ jsxs(Fragment, { children: [
+        reading(formatNumber(speed, 1)),
+        " ",
+        labels?.speed ?? "tok/s"
+      ] })
+    );
+  if (has(ttftMs))
+    parts.push(
+      `${labels?.ttft ?? "TTFT"} ${ttftMs < 1e3 ? `${formatNumber(ttftMs, 0)} ${labels?.latency ?? "ms"}` : sec(ttftMs, 2)}`
+    );
+  if (has(latencyMs)) parts.push(reading(sec(latencyMs)));
+  const row = /* @__PURE__ */ jsxs(
+    "span",
+    {
+      "data-generation-stats": "",
+      tabIndex: details?.length ? 0 : void 0,
+      role: details?.length ? "group" : void 0,
+      "aria-label": details?.length ? detailsLabel : void 0,
+      className: cn(
+        "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 rounded-sm text-xs font-normal tabular-nums text-muted-foreground",
+        className
+      ),
+      children: [
+        live && !has(ttftMs) && waitingLabel != null && /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx("span", { children: waitingLabel }),
+          parts.length > 0 && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "\xB7" })
+        ] }),
+        parts.map((part, i) => /* @__PURE__ */ jsxs(Fragment$1, { children: [
+          i > 0 && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "\xB7" }),
+          /* @__PURE__ */ jsx("span", { className: "whitespace-nowrap", children: part })
+        ] }, i))
+      ]
+    }
+  );
+  if (!details?.length) return row;
+  return /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 200, children: /* @__PURE__ */ jsxs(Tooltip, { children: [
+    /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: row }),
+    /* @__PURE__ */ jsxs(TooltipContent, { side: "bottom", align: "start", className: "space-y-1 text-xs tabular-nums", children: [
+      details.map((d, i) => /* @__PURE__ */ jsxs("div", { className: "flex justify-between gap-6", children: [
+        /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: d.label }),
+        /* @__PURE__ */ jsx("span", { children: d.value })
+      ] }, i)),
+      detailsNote != null && /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: detailsNote })
     ] })
-  ] });
+  ] }) });
 }
 function ChatAttachment({
   name,
@@ -1071,6 +1197,6 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
   return active ? text.slice(0, Math.min(end, text.length)) : text;
 }
 
-export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ContextCards, GenerationStats, StreamingText, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ContextCards, GenerationStats, LIVE_READING_INTERVAL_MS, StreamingText, nextRevealEnd, useStreamReveal };
 //# sourceMappingURL=chat.js.map
 //# sourceMappingURL=chat.js.map

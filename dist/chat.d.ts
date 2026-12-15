@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ReactNode } from 'react';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -164,6 +165,10 @@ interface ChatHeaderProps {
  */
 declare function ChatHeader({ left, status, actions, className, children, }: ChatHeaderProps): React.JSX.Element;
 
+interface GenerationStatsDetail {
+    label: ReactNode;
+    value: ReactNode;
+}
 interface GenerationStatsProps {
     /** Output token count (e.g. `completion_tokens` from an OpenAI-style usage). */
     tokens?: number;
@@ -179,8 +184,33 @@ interface GenerationStatsProps {
     /** Total prompt (input) tokens. With `cachedTokens` the cache chip reads
      *  "cached / prompt"; alone it renders a prompt-size chip. */
     promptTokens?: number;
+    /** Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms). */
+    thinkMs?: number;
+    /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
+    estimated?: boolean;
+    /**
+     * `chips` (default): one Badge per metric. `inline`: muted text split by "·" on the message's
+     * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
+     */
+    variant?: "chips" | "inline";
+    /**
+     * The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most
+     * about every 240 ms, never values the host did not report), with tabular digits in a box that only
+     * grows while live, so the line does not jitter. Under reduced motion every value is drawn at once.
+     */
+    live?: boolean;
+    /** Shown first while `live` and no `ttftMs` yet ("waiting for the first token"). */
+    waitingLabel?: ReactNode;
+    /** Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode… */
+    details?: readonly GenerationStatsDetail[];
+    /** One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it). */
+    detailsNote?: ReactNode;
+    /** Accessible name of the row when `details` makes it focusable. */
+    detailsLabel?: string;
+    /** Locale number formatting; defaults to `toLocaleString` with the given fraction digits. */
+    formatNumber?: (value: number, digits: number) => string;
     /** Localized unit labels — components carry no copy of their own. Defaults
-     *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
+     *  are English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s. */
     labels?: {
         tokens?: string;
         speed?: string;
@@ -188,16 +218,25 @@ interface GenerationStatsProps {
         ttft?: string;
         cached?: string;
         prompt?: string;
+        in?: string;
+        out?: string;
+        think?: string;
+        seconds?: string;
     };
     className?: string;
 }
+/** Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen). */
+declare const LIVE_READING_INTERVAL_MS = 240;
 /**
  * A row of metric chips for an assistant turn — token count, throughput and
  * latency. Each metric is a YunUI `Badge`, so a generation stat reads as a peer
  * of every other chip in the system. Presentational and data-driven; pass unit
  * labels for i18n (defaults are English). Renders nothing when there's no data.
+ *
+ * `variant="inline"` draws the same facts as muted text on a message header; with `live` the changing
+ * numbers update at a readable pace without moving the line, and `details` adds a tooltip.
  */
-declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, tokensPerSecond, latencyMs, ttftMs, cachedTokens, promptTokens, thinkMs, estimated, variant, live, waitingLabel, details, detailsNote, detailsLabel, formatNumber, labels, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -335,4 +374,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
