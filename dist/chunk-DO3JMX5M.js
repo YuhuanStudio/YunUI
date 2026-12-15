@@ -1,10 +1,11 @@
 "use client";
 import { Sparkline, monotonePath } from './chunk-AVXIR7ZQ.js';
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Spinner, ScrollFade } from './chunk-JH32C3EN.js';
+import { YUNUI_PALETTES } from './chunk-J2FHO24F.js';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Spinner, ScrollFade } from './chunk-C3WWNHRN.js';
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-SACQ3IY4.js';
-import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
-import * as React4 from 'react';
+import { cn } from './chunk-VSS7ASN2.js';
+import * as React5 from 'react';
 import { forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -464,7 +465,7 @@ function SegmentedMultiSelect({
     );
   }) });
 }
-var Toolbar = React4.forwardRef(
+var Toolbar = React5.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
       onKeyDown?.(e);
@@ -504,7 +505,7 @@ var Toolbar = React4.forwardRef(
   }
 );
 Toolbar.displayName = "Toolbar";
-var ToolbarItem = React4.forwardRef(
+var ToolbarItem = React5.forwardRef(
   ({ icon, label, showLabel = false, pressed, emphasis = false, tooltipSide = "top", className, type, children, ...props }, ref) => {
     const button = /* @__PURE__ */ jsxs(
       "button",
@@ -537,7 +538,7 @@ var ToolbarItem = React4.forwardRef(
   }
 );
 ToolbarItem.displayName = "ToolbarItem";
-var ChoiceCard = React4.forwardRef(
+var ChoiceCard = React5.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -562,108 +563,8 @@ var ChoiceCard = React4.forwardRef(
   )
 );
 ChoiceCard.displayName = "ChoiceCard";
-var YUNUI_PALETTES = [
-  "gray",
-  "sand",
-  "slate",
-  "mint",
-  "rose",
-  "dusk",
-  "red",
-  "orange",
-  "amber",
-  "yellow",
-  "lime",
-  "moss",
-  "green",
-  "emerald",
-  "teal",
-  "aqua",
-  "cyan",
-  "blue",
-  "indigo",
-  "violet",
-  "plum",
-  "magenta",
-  "fuchsia",
-  "pink"
-];
-var YUNUI_THEME_PRESETS = {
-  aurora: { label: "Aurora", brand: "blue", accent: "violet", neutral: "slate" },
-  sunset: { label: "Sunset", brand: "orange", accent: "pink", neutral: "sand" },
-  forest: { label: "Forest", brand: "green", accent: "lime", neutral: "gray" },
-  ocean: { label: "Ocean", brand: "cyan", accent: "teal", neutral: "slate" },
-  grape: { label: "Grape", brand: "violet", accent: "magenta", neutral: "dusk" },
-  ember: { label: "Ember", brand: "red", accent: "amber", neutral: "sand" },
-  lagoon: { label: "Lagoon", brand: "teal", accent: "emerald", neutral: "mint" },
-  blossom: { label: "Blossom", brand: "pink", accent: "fuchsia", neutral: "rose" },
-  royal: { label: "Royal", brand: "indigo", accent: "blue", neutral: "slate" },
-  citrus: { label: "Citrus", brand: "lime", accent: "yellow", neutral: "sand" },
-  orchid: { label: "Orchid", brand: "plum", accent: "violet", neutral: "dusk" },
-  mono: { label: "Mono", brand: "gray", accent: "gray", neutral: "gray" }
-};
-var ATTR = {
-  brand: "data-brand",
-  accent: "data-accent",
-  neutral: "data-neutral",
-  solid: "data-solid",
-  surface: "data-surface",
-  theme: "data-theme",
-  accentSource: "data-accent-source"
-};
-function resolveTarget(el) {
-  if (el) return el;
-  return typeof document !== "undefined" ? document.documentElement : null;
-}
-function applyTheme(theme, el) {
-  const target = resolveTarget(el);
-  if (!target) return;
-  for (const key of Object.keys(theme)) {
-    const value = theme[key];
-    const attr = ATTR[key];
-    if (!attr) continue;
-    if (value == null) target.removeAttribute(attr);
-    else target.setAttribute(attr, value);
-  }
-}
-function readTheme(el) {
-  const target = resolveTarget(el);
-  const out = {};
-  if (!target) return out;
-  for (const key of Object.keys(ATTR)) {
-    const v = target.getAttribute(ATTR[key]);
-    if (v != null) out[key] = v;
-  }
-  return out;
-}
-var STORAGE_KEY = "yunui-theme";
-function useYunUITheme(defaults = {}) {
-  const [theme, setTheme] = React4.useState(defaults);
-  React4.useEffect(() => {
-    let stored = {};
-    try {
-      stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    } catch {
-    }
-    const merged = { ...defaults, ...stored };
-    setTheme(merged);
-    applyTheme(merged);
-  }, []);
-  const update = React4.useCallback((patch) => {
-    setTheme((prev) => {
-      const next = { ...prev, ...patch };
-      applyTheme(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-      }
-      return next;
-    });
-  }, []);
-  return [theme, update];
-}
 function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }) {
-  const refs = React4.useRef([]);
+  const refs = React5.useRef([]);
   const current = Math.max(0, palettes.findIndex((p) => p === value));
   const move = (to) => {
     const i = (to + palettes.length) % palettes.length;
@@ -785,11 +686,11 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
     }
   );
 }
-var ListItem = React4.forwardRef(
+var ListItem = React5.forwardRef(
   ({ className, asChild, children, ...props }, ref) => {
     const classes = cn("dropdown-item w-full justify-start text-left hover:bg-muted", className);
-    if (asChild && React4.isValidElement(children)) {
-      return React4.cloneElement(children, {
+    if (asChild && React5.isValidElement(children)) {
+      return React5.cloneElement(children, {
         className: cn(classes, children.props.className)
       });
     }
@@ -953,7 +854,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
   );
 });
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
-var ScrollArea = React4.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -967,7 +868,7 @@ var ScrollArea = React4.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React4.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React5.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -2904,6 +2805,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-NIBS3BED.js.map
-//# sourceMappingURL=chunk-NIBS3BED.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
+//# sourceMappingURL=chunk-DO3JMX5M.js.map
+//# sourceMappingURL=chunk-DO3JMX5M.js.map
