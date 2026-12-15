@@ -11,6 +11,12 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### From Nook
+
+- `Pressable`: an unstyled `<button>` (focus ring, `type="button"` by default, no look of its own) for controls the app draws itself, so a consumer never needs a raw `<button>` to pass `yunui audit --strict`.
+- `@yuhuanowo/yunui/theme` entry: the palette list and `applyTheme` alone, for first-load code that must not pull in the whole barrel.
+- Dark mode: `.btn-primary` / `.btn-accent` text under a brand accent uses step 700, so it passes 4.5:1 for every palette (step 500 failed for orange, amber and violet).
+
 ### Nook merge: reconciled with 0.2.19 (from Nook)
 
 Where the Nook components and the 0.2.19 design system solved the same problem, the 0.2.19 mechanism stays and the Nook behaviour is ported onto it.

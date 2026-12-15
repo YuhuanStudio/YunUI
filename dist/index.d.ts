@@ -9,6 +9,8 @@ import * as ProgressPrimitive from '@radix-ui/react-progress';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import { LucideIcon } from 'lucide-react';
+import { YunUIPalette } from './theme.js';
+export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
@@ -1008,6 +1010,13 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
 }
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
+/**
+ * An unstyled button for controls the app draws itself (a record you tap to play, a day dot, a
+ * drag handle, a cell in a grid): keyboard and focus behaviour of a real <button>, a visible
+ * focus ring, `type="button"` by default, and no look of its own. Reach for Button or IconButton
+ * first; this is for when neither shape fits.
+ */
+declare const Pressable: React$1.ForwardRefExoticComponent<React$1.ButtonHTMLAttributes<HTMLButtonElement> & React$1.RefAttributes<HTMLButtonElement>>;
 interface LabelProps extends React$1.LabelHTMLAttributes<HTMLLabelElement> {
     /**
      * `xs` (default) is the compact 11px label; `sm` is 12px, for denser forms
@@ -1221,153 +1230,6 @@ interface ChoiceCardProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonEl
  * (the same language as SegmentedSelect and `.btn-primary`).
  */
 declare const ChoiceCard: React$1.ForwardRefExoticComponent<ChoiceCardProps & React$1.RefAttributes<HTMLButtonElement>>;
-
-/**
- * Runtime theming for YunUI's token system.
- *
- * The design tokens (styles/tokens.css) are driven by data-* attributes on a
- * root element. Switching a role's palette is a single attribute change — no
- * rebuild, instant, and it cascades to every component/utility that consumes the
- * semantic tokens (e.g. the `bg-brand-solid-strong` / `text-accent-on-background-*`
- * utilities). Light/dark itself is still owned by your theme manager (e.g.
- * next-themes via the `.dark` class); this layer governs brand/accent/neutral
- * palette + solid/surface style.
- *
- *   import { applyTheme, useYunUITheme, YUNUI_PALETTES } from "@yuhuanowo/yunui";
- *   applyTheme({ brand: "emerald", accent: "violet" });   // imperative
- *   const [theme, setTheme] = useYunUITheme({ brand: "blue" }); // React, persisted
- */
-type YunUIPalette = "gray" | "sand" | "slate" | "mint" | "rose" | "dusk" | "red" | "orange" | "amber" | "yellow" | "lime" | "moss" | "green" | "emerald" | "teal" | "aqua" | "cyan" | "blue" | "indigo" | "violet" | "plum" | "magenta" | "fuchsia" | "pink";
-/** How solid (filled) surfaces derive their color. */
-type YunUISolid = "color" | "contrast" | "inverse";
-/** Whether elevated surfaces are opaque or frosted. */
-type YunUISurface = "filled" | "translucent";
-/** Color scheme — usually managed by your theme manager, exposed here for completeness. */
-type YunUIColorScheme = "light" | "dark";
-interface YunUITheme {
-    /** Primary brand palette. */
-    brand?: YunUIPalette;
-    /** Secondary accent palette. */
-    accent?: YunUIPalette;
-    /** Neutral/gray palette (typically gray, sand, or slate). */
-    neutral?: YunUIPalette;
-    solid?: YunUISolid;
-    surface?: YunUISurface;
-    theme?: YunUIColorScheme;
-    /**
-     * Opt the legacy monochrome accent into the brand palette: `"brand"` makes
-     * accent-driven components follow `brand`; `"mono"` (default) keeps the
-     * original monochrome accent. Pairs with the `data-accent-source` CSS hook.
-     */
-    accentSource?: YunUIAccentSource;
-}
-/** Source for the accent color: the brand palette, or the default monochrome. */
-type YunUIAccentSource = "brand" | "mono";
-/** All palettes available to the brand/accent/neutral roles (for building pickers). */
-declare const YUNUI_PALETTES: YunUIPalette[];
-/**
- * Curated multi-color theme presets — beautiful {brand, accent, neutral}
- * combinations. Apply one with `applyTheme(YUNUI_THEME_PRESETS.aurora)` or feed
- * them into a theme picker. Each pairs a brand with a complementary accent and a
- * neutral tuned to the same temperature.
- */
-interface YunUIThemePreset {
-    /** Display name. */
-    label: string;
-    brand: YunUIPalette;
-    accent: YunUIPalette;
-    neutral: YunUIPalette;
-}
-declare const YUNUI_THEME_PRESETS: {
-    aurora: {
-        label: string;
-        brand: "blue";
-        accent: "violet";
-        neutral: "slate";
-    };
-    sunset: {
-        label: string;
-        brand: "orange";
-        accent: "pink";
-        neutral: "sand";
-    };
-    forest: {
-        label: string;
-        brand: "green";
-        accent: "lime";
-        neutral: "gray";
-    };
-    ocean: {
-        label: string;
-        brand: "cyan";
-        accent: "teal";
-        neutral: "slate";
-    };
-    grape: {
-        label: string;
-        brand: "violet";
-        accent: "magenta";
-        neutral: "dusk";
-    };
-    ember: {
-        label: string;
-        brand: "red";
-        accent: "amber";
-        neutral: "sand";
-    };
-    lagoon: {
-        label: string;
-        brand: "teal";
-        accent: "emerald";
-        neutral: "mint";
-    };
-    blossom: {
-        label: string;
-        brand: "pink";
-        accent: "fuchsia";
-        neutral: "rose";
-    };
-    royal: {
-        label: string;
-        brand: "indigo";
-        accent: "blue";
-        neutral: "slate";
-    };
-    citrus: {
-        label: string;
-        brand: "lime";
-        accent: "yellow";
-        neutral: "sand";
-    };
-    orchid: {
-        label: string;
-        brand: "plum";
-        accent: "violet";
-        neutral: "dusk";
-    };
-    mono: {
-        label: string;
-        brand: "gray";
-        accent: "gray";
-        neutral: "gray";
-    };
-};
-/** Preset keys, e.g. for iterating in a picker. */
-type YunUIThemePresetName = keyof typeof YUNUI_THEME_PRESETS;
-/**
- * Apply theme attributes to an element (defaults to <html>). Only the keys you
- * pass are written; pass `null` for a key to clear it. Safe to call on the
- * server (no-ops when there is no document and no explicit element).
- */
-declare function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void;
-/** Read the current theme attributes back off an element (defaults to <html>). */
-declare function readTheme(el?: HTMLElement | null): YunUITheme;
-/**
- * React hook for runtime theming. Returns the current theme and a setter that
- * merges a patch, applies it to <html>, and persists to localStorage. On mount
- * it hydrates from localStorage (falling back to `defaults`) and applies it.
- */
-declare function useYunUITheme(defaults?: YunUITheme): [YunUITheme, (patch: YunUITheme) => void];
 
 interface PaletteSwatchesProps {
     /** The selected palette. */
@@ -2381,4 +2243,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentedMultiSelect, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Pressable, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentedMultiSelect, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YunUIPalette, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, meterPosition, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };

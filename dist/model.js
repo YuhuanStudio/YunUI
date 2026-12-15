@@ -1,11 +1,11 @@
 "use client";
-import { llmCapabilityConfig, imageCapabilityConfig, audioCapabilityConfig, videoCapabilityConfig, musicCapabilityConfig, threedCapabilityConfig, realtimeCapabilityConfig } from './chunk-P773UCSC.js';
-export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-P773UCSC.js';
-import { cn } from './chunk-VSS7ASN2.js';
 import { IDBadge } from './chunk-SXWMKFKM.js';
 export { IDBadge } from './chunk-SXWMKFKM.js';
 import './chunk-P6LU2FWV.js';
+import { llmCapabilityConfig, imageCapabilityConfig, audioCapabilityConfig, videoCapabilityConfig, musicCapabilityConfig, threedCapabilityConfig, realtimeCapabilityConfig } from './chunk-P773UCSC.js';
+export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-P773UCSC.js';
 import './chunk-GWD5W5F5.js';
+import { cn } from './chunk-VSS7ASN2.js';
 import { Box } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
