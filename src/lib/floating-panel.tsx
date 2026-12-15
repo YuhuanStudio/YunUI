@@ -134,10 +134,14 @@ export function useFloatingPosition(
             // The natural height, measured without the cap this hook applied last time: a
             // capped flex column reports its capped height, which would read as "fits" and
             // drop the cap on the next frame (a flicker between capped and uncapped).
+            // Dropping the cap makes the panel full height for a moment, which clamps its scrollTop to 0: keep the
+            // reader's position (a long list that snapped back to the top on every measure could not be scrolled).
             const appliedCap = el.style.maxHeight;
+            const scrolled = el.scrollTop;
             el.style.maxHeight = "";
             const natural = el.scrollHeight;
             el.style.maxHeight = appliedCap;
+            if (scrolled) el.scrollTop = scrolled;
             // Keep the side the panel already took while it still suits, so filtering a
             // list (which shrinks the content) does not make the panel jump across the anchor.
             const fits = (room: number) => room >= natural;
@@ -182,13 +186,18 @@ export function useFloatingPosition(
         resizeObserver?.observe(el);
         resizeObserver?.observe(anchor);
         window.addEventListener("resize", compute);
-        window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+        // The panel's own scrolling does not move the anchor: measuring on it is wasted work.
+        const onScroll = (event: Event) => {
+            if (event.target instanceof Node && el.contains(event.target)) return;
+            scheduleMeasure();
+        };
+        window.addEventListener("scroll", onScroll, { capture: true, passive: true });
         window.visualViewport?.addEventListener("resize", scheduleMeasure);
         return () => {
             if (frame) cancelAnimationFrame(frame);
             resizeObserver?.disconnect();
             window.removeEventListener("resize", compute);
-            window.removeEventListener("scroll", scheduleMeasure, true);
+            window.removeEventListener("scroll", onScroll, true);
             window.visualViewport?.removeEventListener("resize", scheduleMeasure);
         };
     }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);

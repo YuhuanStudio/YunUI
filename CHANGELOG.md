@@ -17,6 +17,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `FloatingPanel` (every YunUI dropdown: the ChatComposer model menu, CustomSelect, Combobox, ModelSelect, ThemeToggle, LanguageSwitcher, AccountMenu) keeps its scroll position. Its own scroll re-measured the panel, and the measure dropped the height cap for a moment, which clamped `scrollTop` to 0, so a long list snapped back to the top and could not be scrolled. It now ignores its own scroll events and restores the position around the measure.
 - `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
 
 ## [0.2.19] - 2026-12-04
