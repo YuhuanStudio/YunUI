@@ -14,7 +14,12 @@ permissions:
   id-token: write # required for npm provenance
 
 jobs:
+  # the whole browser matrix (both engines) must pass before anything is published
+  browser:
+    uses: ./.github/workflows/browser.yml
+
   publish:
+    needs: browser
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

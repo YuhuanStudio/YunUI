@@ -115,7 +115,8 @@ dark mode has contrast issues, say so and fix it — that's the whole point of l
 
 `site/visual/content.spec.ts` checks real highlights, hydration, keyboard/dialog
 behavior, overflow and accessibility in both engines at 390 / 768 / 1440px in
-light, dark and true-black. CI runs this matrix and retains browser evidence.
+light, dark and true-black. `.github/workflows/browser.yml` runs this matrix (~23 min) before every
+release and on demand, and retains browser evidence; a push to main gets the fast gate (`ci.yml`, ~7 min).
 WebKit has no committed pixel baselines because those proved non-deterministic;
 its functional checks and manually inspected captures remain required.
 
