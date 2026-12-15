@@ -256,9 +256,11 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
       const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
       const above = Math.max(0, Math.floor(a.top - offset - gutter));
       const appliedCap = el.style.maxHeight;
+      const scrolled = el.scrollTop;
       el.style.maxHeight = "";
       const natural = el.scrollHeight;
       el.style.maxHeight = appliedCap;
+      if (scrolled) el.scrollTop = scrolled;
       const fits = (room2) => room2 >= natural;
       const placement = placementRef.current === "top" ? fits(above) || above >= below ? "top" : "bottom" : fits(below) || below >= above ? "bottom" : "top";
       placementRef.current = placement;
@@ -288,13 +290,17 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
     resizeObserver?.observe(el);
     resizeObserver?.observe(anchor);
     window.addEventListener("resize", compute);
-    window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+    const onScroll = (event) => {
+      if (event.target instanceof Node && el.contains(event.target)) return;
+      scheduleMeasure();
+    };
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", compute);
-      window.removeEventListener("scroll", scheduleMeasure, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
   }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);
@@ -362,5 +368,5 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-HE2LMABM.js.map
-//# sourceMappingURL=chunk-HE2LMABM.js.map
+//# sourceMappingURL=chunk-K3INISWS.js.map
+//# sourceMappingURL=chunk-K3INISWS.js.map
