@@ -234,6 +234,7 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
   const gutter = opts?.gutter ?? 8;
   const offset = opts?.offset ?? 8;
   const matchWidth = opts?.matchWidth ?? false;
+  const boundaryRef = opts?.boundaryRef;
   const [pos, setPos] = useState(INITIAL);
   const placementRef = useRef("bottom");
   useIsoLayoutEffect(() => {
@@ -248,10 +249,13 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
     const compute = () => {
       const a = anchor.getBoundingClientRect();
       const view = viewportSize();
-      const maxWidth = Math.max(0, view.width - gutter * 2);
+      const b = boundaryRef?.current?.getBoundingClientRect();
+      const lo = Math.max(gutter, b ? b.left : 0);
+      const hi = Math.min(view.width - gutter, b ? b.right : view.width);
+      const maxWidth = Math.max(0, hi - lo);
       const width = matchWidth ? Math.min(a.width, maxWidth) : Math.min(el.offsetWidth, maxWidth);
       let left = align === "end" ? a.right - width : a.left;
-      left = Math.max(gutter, Math.min(left, view.width - gutter - width));
+      left = Math.max(lo, Math.min(left, hi - width));
       left = Math.round(left);
       const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
       const above = Math.max(0, Math.floor(a.top - offset - gutter));
@@ -297,17 +301,17 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
       window.removeEventListener("scroll", scheduleMeasure, true);
       window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
-  }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);
+  }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef]);
   return pos;
 }
-var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest }, forwardedRef) {
+var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutter, offset, matchWidth, boundaryRef, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest }, forwardedRef) {
   const panelRef = useRef(null);
   const setRef = useCallback((node) => {
     panelRef.current = node;
     if (typeof forwardedRef === "function") forwardedRef(node);
     else if (forwardedRef) forwardedRef.current = node;
   }, [forwardedRef]);
-  const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+  const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth, boundaryRef });
   const focusBefore = () => {
     const anchor = anchorRef.current;
     const target = anchor && tabbables(anchor).pop();
@@ -362,5 +366,5 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-SACQ3IY4.js.map
-//# sourceMappingURL=chunk-SACQ3IY4.js.map
+//# sourceMappingURL=chunk-F7LTFBJS.js.map
+//# sourceMappingURL=chunk-F7LTFBJS.js.map

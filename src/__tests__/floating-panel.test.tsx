@@ -243,4 +243,29 @@ describe("floating dropdown panels", () => {
     act(() => sentinels[0].focus());
     expect(screen.getByRole("button", { name: /Alpha/ })).toHaveFocus();
   });
+
+  it("keeps a panel inside its boundary element sideways (a menu in a sheet inset from the screen edge)", async () => {
+    viewport(390, 800, 256);
+    function InSheet() {
+      const anchor = useRef<HTMLDivElement>(null);
+      const sheet = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={sheet} data-testid="sheet">
+          <div ref={anchor} data-testid="anchor" />
+          <FloatingPanel anchorRef={anchor} boundaryRef={sheet} align="end" data-testid="panel">
+            menu
+          </FloatingPanel>
+        </div>
+      );
+    }
+    render(<InSheet />);
+    // the sheet is inset 16 px; the anchor hugs its left side, so an end-aligned 256 px panel would start at 8
+    screen.getByTestId("sheet").getBoundingClientRect = () => rect(16, 0, 358, 800);
+    screen.getByTestId("anchor").getBoundingClientRect = () => rect(40, 600, 100);
+    fireEvent(window, new Event("resize"));
+    const panel = screen.getByTestId("panel");
+    await waitFor(() => expect(panel.style.left).toBe("16px")); // lined up with the sheet's edge, not 8 px out of it
+    expect(Number.parseFloat(panel.style.maxWidth)).toBe(358);
+  });
 });
+

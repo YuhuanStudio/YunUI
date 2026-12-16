@@ -1,8 +1,8 @@
 "use client";
-export { GenerationStats, formatCostUsd, formatTokenCount } from './chunk-4F7O7MCL.js';
-import { Avatar, AvatarFallback, Button, Badge } from './chunk-C3WWNHRN.js';
+export { GenerationStats, formatCostUsd, formatTokenCount } from './chunk-YEXY7NFP.js';
+import { Avatar, AvatarFallback, Button, Badge } from './chunk-K4ZC3PQT.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { FloatingPanel } from './chunk-SACQ3IY4.js';
+import { FloatingPanel } from './chunk-F7LTFBJS.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle, Globe } from 'lucide-react';
@@ -616,7 +616,7 @@ function ChatComposer({
             selectedModels?.label ?? menuLabels.model,
             /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
           ] }),
-          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, align: "end", maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
+          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, boundaryRef: rootRef, align: "end", maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
               setExplicitMenu(null);
               setDismissed(true);
