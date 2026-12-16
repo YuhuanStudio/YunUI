@@ -1637,7 +1637,7 @@ function MemoryItem({ value, title, kind, meta, onForget, forgetLabel, className
         label: forgetLabel ?? "Forget",
         icon: /* @__PURE__ */ jsx(Trash2, { className: "size-4" }),
         onClick: onForget,
-        className: "size-8 shrink-0 p-0 grid place-items-center text-muted-foreground hover:bg-danger/10 hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/memory:opacity-100 [@media(hover:hover)]:group-focus-within/memory:opacity-100 focus-visible:opacity-100"
+        className: "size-8 shrink-0 p-0 grid place-items-center text-muted-foreground hover:bg-error-soft hover:text-error [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/memory:opacity-100 [@media(hover:hover)]:group-focus-within/memory:opacity-100 focus-visible:opacity-100"
       }
     )
   ] });
