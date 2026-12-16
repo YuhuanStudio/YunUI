@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, useId, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useId, useMemo, type KeyboardEvent } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useYunUI } from "../adapters/context";
-import { useAnchoredPosition } from "../lib/use-anchored-position";
+import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
 
 export interface SelectOption {
@@ -79,7 +79,7 @@ export function CustomSelect({
     const triggerRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const { shift, maxHeight, placement } = useAnchoredPosition(isOpen, panelRef);
+    const insideRefs = useMemo(() => [panelRef], []);
     const baseId = useId();
     const listboxId = `${baseId}-listbox`;
     const optionId = (i: number) => `${baseId}-opt-${i}`;
@@ -126,7 +126,7 @@ export function CustomSelect({
             setSearchQuery("");
         },
         containerRef,
-        { escape: false },
+        { escape: false, extraRefs: insideRefs },
     );
 
     useEffect(() => {
@@ -238,7 +238,7 @@ export function CustomSelect({
                     w-full flex items-center justify-between gap-2 px-3 py-2
                     rounded-xl border border-(--border-default) bg-(--bg-elevated)
                     hover:border-(--border-strong) hover:bg-(--bg-hover)
-                    transition-all duration-200 text-sm
+                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) text-sm
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${isOpen ? "border-primary ring-2 ring-primary/20" : ""}
                 `}
@@ -257,16 +257,18 @@ export function CustomSelect({
 
             {/* Dropdown */}
             {isOpen && (
-                <div
+                <FloatingPanel
                     ref={panelRef}
-                    style={{ marginLeft: shift, maxHeight }}
+                    anchorRef={containerRef}
+                    matchWidth
+                    tabExits
                     className={`
-                    absolute z-50 w-full ${placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"}
+                    z-50
                     rounded-2xl border border-border
-                    bg-popover/85 backdrop-blur-2xl text-popover-foreground
+                    bg-popover text-popover-foreground
                     shadow-lg shadow-black/5
                     max-h-64 overflow-hidden flex flex-col
-                    animate-in fade-in-0 zoom-in-95 duration-200
+                    motion-pop
                 `}>
                     {/* Search */}
                     {showSearch && (
@@ -370,8 +372,8 @@ export function CustomSelect({
                                 <Loader2 size={16} aria-hidden className="animate-spin" />
                             </div>
                         )}
-                    </div>
                 </div>
+                </FloatingPanel>
             )}
         </div>
     );

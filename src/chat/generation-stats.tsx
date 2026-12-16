@@ -2,12 +2,18 @@
 
 import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+import { Badge, IconButton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
 
 export interface GenerationStatsLabels {
   tokens?: string;
   speed?: string;
   latency?: string;
+  /** Time-to-first-token chip, e.g. "TTFT". */
+  ttft?: string;
+  /** Prefix-cache chip, e.g. "cached". */
+  cached?: string;
+  /** Prompt-size chip, e.g. "prompt". */
+  prompt?: string;
   /** Prefix of the model name in the compact tooltip. Omit the model line's prefix by passing "". */
   model?: string;
   /** First-token time, e.g. "First token". */
@@ -33,8 +39,16 @@ export interface GenerationStatsProps {
   tokensPerSecond?: number | null;
   /** Total generation latency in milliseconds. */
   latencyMs?: number;
-  /** Time to the first token, in milliseconds. */
+  /** Time to first token, in milliseconds. Shown as its own chip when set. */
+  ttftMs?: number;
+  /** Time to the first token, in milliseconds. Same measurement as `ttftMs`, shown with the
+   *  "First token" label (`labels.firstToken`) instead of "TTFT". */
   firstTokenMs?: number;
+  /** Prompt tokens served from the prefix cache. */
+  cachedTokens?: number;
+  /** Total prompt (input) tokens. With `cachedTokens` the cache chip reads
+   *  "cached / prompt"; alone it renders a prompt-size chip. */
+  promptTokens?: number;
   /** Model name or label. */
   model?: string;
   /** Cost in US dollars. */
@@ -44,7 +58,8 @@ export interface GenerationStatsProps {
    * tooltip lists every metric, for placing inside an answer's action row.
    */
   compact?: boolean;
-  /** Localized unit labels — components carry no copy of their own. */
+  /** Localized unit labels — components carry no copy of their own. Defaults
+   *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
   labels?: GenerationStatsLabels;
   /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
   formatLatency?: (latencyMs: number) => string;
@@ -66,13 +81,17 @@ export function formatCostUsd(usd: number | null | undefined, digits = 4): strin
   return usd == null ? "—" : `$${usd.toFixed(digits)}`;
 }
 
+const has = (n: number | null | undefined): n is number =>
+  n != null && Number.isFinite(n);
+
 /**
  * Metric chips for an assistant turn — token counts, throughput, latency, and
- * optionally model, first-token time and cost. Each metric is a YunUI `Badge`,
- * so a generation stat reads as a peer of every other chip in the system; with
- * `compact` it collapses into one info button with a tooltip. Presentational and
- * data-driven; pass labels for i18n (defaults are English). Renders nothing when
- * there's no data.
+ * optionally cache, model, first-token time and cost. Each metric is a YunUI
+ * `Badge`, so a generation stat reads as a peer of every other chip in the
+ * system; with `compact` it collapses into one info button with a tooltip.
+ * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
+ * Presentational and data-driven; pass labels for i18n (defaults are English).
+ * Renders nothing when there's no data.
  */
 export function GenerationStats({
   tokens,
@@ -80,7 +99,10 @@ export function GenerationStats({
   outputTokens,
   tokensPerSecond,
   latencyMs,
+  ttftMs,
   firstTokenMs,
+  cachedTokens,
+  promptTokens,
   model,
   costUsd,
   compact,
@@ -89,41 +111,52 @@ export function GenerationStats({
   formatCost,
   className,
 }: GenerationStatsProps) {
-  const out = outputTokens ?? tokens;
+  const out = has(outputTokens) ? outputTokens : has(tokens) ? tokens : undefined;
   const speed = tokensPerSecond === null ? undefined : (tokensPerSecond ?? (out && latencyMs && latencyMs > 0 ? (out / latencyMs) * 1000 : undefined));
-  const ms = (v: number) => (formatLatency ? formatLatency(v) : `${v} ${labels?.latency ?? "ms"}`);
+  const ms = (v: number) => (formatLatency ? formatLatency(v) : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
   const usd = (v: number) => (formatCost ? formatCost(v) : `$${v.toFixed(4)}`);
 
-  if (out == null && inputTokens == null && speed == null && latencyMs == null && firstTokenMs == null && !model && costUsd == null) return null;
+  if (
+    out == null && !has(inputTokens) && speed == null && !has(latencyMs) &&
+    !has(ttftMs) && !has(firstTokenMs) && !has(cachedTokens) && !has(promptTokens) &&
+    !model && !has(costUsd)
+  ) return null;
+
+  const cacheText = has(cachedTokens)
+    ? `${compactNumber(cachedTokens)}${has(promptTokens) ? ` / ${compactNumber(promptTokens)}` : ""}`
+    : null;
 
   if (compact) {
     const rows: [string, string][] = [];
     if (model) rows.push([labels?.model ?? "Model", model]);
-    if (inputTokens != null) rows.push([labels?.inputTokens ?? "Input", `${compactNumber(inputTokens)} ${labels?.tokens ?? "tokens"}`]);
+    if (has(inputTokens)) rows.push([labels?.inputTokens ?? "Input", `${compactNumber(inputTokens)} ${labels?.tokens ?? "tokens"}`]);
+    if (has(promptTokens) && !has(cachedTokens)) rows.push([labels?.prompt ?? "Prompt", `${compactNumber(promptTokens)} ${labels?.tokens ?? "tokens"}`]);
+    if (cacheText) rows.push([labels?.cached ?? "Cached", cacheText]);
     if (out != null) rows.push([labels?.outputTokens ?? "Output", `${compactNumber(out)} ${labels?.tokens ?? "tokens"}`]);
-    if (speed != null) rows.push([labels?.speed ?? "tok/s", speed.toFixed(1)]);
-    if (latencyMs != null) rows.push([labels?.latency ?? "Latency", ms(latencyMs)]);
-    if (firstTokenMs != null) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs)]);
-    if (costUsd != null) rows.push([labels?.cost ?? "Cost", usd(costUsd)]);
+    if (speed != null && Number.isFinite(speed)) rows.push([labels?.speed ?? "tok/s", speed.toFixed(1)]);
+    if (has(latencyMs)) rows.push([labels?.latency ?? "Latency", ms(latencyMs)]);
+    if (has(ttftMs)) rows.push([labels?.ttft ?? "TTFT", ms(ttftMs)]);
+    if (has(firstTokenMs)) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs)]);
+    if (has(costUsd)) rows.push([labels?.cost ?? "Cost", usd(costUsd)]);
     return (
       <TooltipProvider delayDuration={180}>
         <Tooltip>
           <TooltipTrigger asChild>
-            <button
-              type="button"
+            <IconButton
               data-yunui="generation-stats"
               data-compact
-              aria-label={labels?.details ?? "Generation details"}
-              className={cn("inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", className)}
-            >
-              <Info aria-hidden className="size-[15px]" />
-            </button>
+              size="sm"
+              tooltip={false}
+              label={labels?.details ?? "Generation details"}
+              icon={<Info aria-hidden className="size-[15px]" />}
+              className={cn("size-7", className)}
+            />
           </TooltipTrigger>
           <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-lg shadow-black/5">
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11.5px] leading-4">
               {rows.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-muted-foreground">{k}</dt>
+                  <dt className="text-(--text-tertiary)">{k}</dt>
                   <dd className="min-w-0 break-words text-right font-medium tabular-nums">{v}</dd>
                 </div>
               ))}
@@ -137,9 +170,19 @@ export function GenerationStats({
   return (
     <div data-yunui="generation-stats" className={cn("flex flex-wrap items-center gap-1.5", className)}>
       {model ? <Badge>{model}</Badge> : null}
-      {inputTokens != null && (
+      {has(inputTokens) && (
         <Badge>
           {compactNumber(inputTokens)} {labels?.inputTokens ?? "in"}
+        </Badge>
+      )}
+      {has(promptTokens) && !has(cachedTokens) && (
+        <Badge>
+          {compactNumber(promptTokens)} {labels?.prompt ?? "prompt"}
+        </Badge>
+      )}
+      {cacheText && (
+        <Badge>
+          {cacheText} {labels?.cached ?? "cached"}
         </Badge>
       )}
       {out != null && (
@@ -147,18 +190,23 @@ export function GenerationStats({
           {compactNumber(out)} {labels?.tokens ?? "tokens"}
         </Badge>
       )}
-      {speed != null && (
+      {speed != null && Number.isFinite(speed) && (
         <Badge>
           {speed.toFixed(1)} {labels?.speed ?? "tok/s"}
         </Badge>
       )}
-      {latencyMs != null && <Badge>{ms(latencyMs)}</Badge>}
-      {firstTokenMs != null && (
+      {has(ttftMs) && (
+        <Badge>
+          {labels?.ttft ?? "TTFT"} {ms(ttftMs)}
+        </Badge>
+      )}
+      {has(latencyMs) && <Badge>{ms(latencyMs)}</Badge>}
+      {has(firstTokenMs) && (
         <Badge>
           {labels?.firstToken ?? "First token"} {ms(firstTokenMs)}
         </Badge>
       )}
-      {costUsd != null && <Badge>{usd(costUsd)}</Badge>}
+      {has(costUsd) && <Badge>{usd(costUsd)}</Badge>}
     </div>
   );
 }

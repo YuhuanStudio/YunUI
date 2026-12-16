@@ -1,6 +1,7 @@
 import * as React$1 from 'react';
-import React__default, { ReactNode, ElementType, HTMLAttributes } from 'react';
+import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
+import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
 
@@ -251,6 +252,8 @@ interface SidebarProps {
      * omitted, items navigate via the injected Link adapter.
      */
     onNavigate?: (href: string) => void;
+    /** Nav items pinned above the footer slot (e.g. Settings); same active-bar style and matching as `sections`. */
+    footerItems?: SidebarNavItem[];
     /** Bottom-pinned slot (balance card, user card, etc.). */
     footer?: ReactNode;
     /** Accessible label for the close/collapse buttons. @defaultValue "Close" */
@@ -273,7 +276,7 @@ interface SidebarProps {
     ariaLabel?: string;
 }
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
-declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
+declare function Sidebar({ appName, logoSrc, homeHref, sections, currentPath, isOpen, onClose, collapsed, onToggleCollapse, onNavigate, footer, footerItems, closeLabel, loading, scrollStorageKey, layout, header, children, className, role, ariaLabel, }: SidebarProps): React$1.JSX.Element;
 
 interface PageHeaderProps {
     title: string;
@@ -314,9 +317,11 @@ declare function PageLayout({ children, navbar, footer, hideFooter, transparentB
 interface PageLoadingStateProps {
     /** Optional text shown beside the spinner. */
     message?: string;
+    /** Less vertical room, for a loading line inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered in-page loading state (spinner + optional message). */
-declare function PageLoadingState({ message }: PageLoadingStateProps): React$1.JSX.Element;
+declare function PageLoadingState({ message, compact }: PageLoadingStateProps): React$1.JSX.Element;
 interface PageErrorStateProps {
     /** Error message to display. */
     message: string;
@@ -324,9 +329,11 @@ interface PageErrorStateProps {
     onRetry?: () => void;
     /** Label for the retry button. @defaultValue "Retry" */
     retryLabel?: string;
+    /** Less vertical room, for an error inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered, compact in-page error state with an optional retry action. */
-declare function PageErrorState({ message, onRetry, retryLabel }: PageErrorStateProps): React$1.JSX.Element;
+declare function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps): React$1.JSX.Element;
 interface PageEmptyStateProps {
     /** Optional icon component shown above the title. */
     icon?: ElementType;
@@ -336,9 +343,11 @@ interface PageEmptyStateProps {
     description?: string;
     /** Action slot (e.g. a button) below the text. */
     action?: ReactNode;
+    /** Less vertical room, for an empty line inside a panel or settings group. */
+    compact?: boolean;
 }
 /** Centered in-page empty state with an icon, title, description, and optional action. */
-declare function PageEmptyState({ icon: Icon, title, description, action }: PageEmptyStateProps): React$1.JSX.Element;
+declare function PageEmptyState({ icon: Icon, title, description, action, compact }: PageEmptyStateProps): React$1.JSX.Element;
 
 declare const TONES: Record<string, {
     card: string;
@@ -357,6 +366,12 @@ interface StatCardProps {
     trend?: {
         value: number;
         positive: boolean;
+        /** Arrow direction, independent of whether the change is good. Defaults to `positive` up / down. */
+        direction?: "up" | "down";
+        /** Calm tone: muted ink instead of success/error, so the arrow alone carries direction. */
+        neutral?: boolean;
+        /** Replaces the formatted percent (e.g. ">100%" for a capped change). */
+        label?: string;
     };
     /** Semantic color tint for the card + value (amber/emerald/blue/red/purple). */
     tone?: keyof typeof TONES | string;
@@ -371,7 +386,7 @@ interface StatCardProps {
     compact?: boolean;
     className?: string;
 }
-declare function StatCard({ icon: Icon, label, value, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
+declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
 
 interface FellowsBannerProps {
     title: string;
@@ -552,9 +567,17 @@ interface SessionItemProps {
         /** Accessible name of the revoke button. */
         revoke?: string;
     };
+    /**
+     * `card` (default) is the device card. `row` is one lean line for a list or menu: an optional mark
+     * (a check when `selected`), the name, `time` at the end, and the action button on hover or focus.
+     * `detail`, `ip` and the badges are not shown in a row.
+     */
+    variant?: "card" | "row";
+    /** The action button's icon (default: log-out). */
+    actionIcon?: ReactNode;
     className?: string;
 }
-declare function SessionItem({ icon, name, detail, ip, time, current, inactive, selected, running, onRevoke, revoking, labels, currentLabel, inactiveLabel, runningLabel, revokeLabel, className, }: SessionItemProps): React$1.JSX.Element;
+declare function SessionItem({ icon, name, detail, ip, time, current, inactive, selected, running, onRevoke, revoking, labels, currentLabel, inactiveLabel, runningLabel, revokeLabel, variant, actionIcon, className, }: SessionItemProps): React$1.JSX.Element;
 
 interface NavStateIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
     /** Shows the indicator in its selected state. */
@@ -566,14 +589,14 @@ interface NavStateIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
 declare function NavStateIndicator({ active, running, className, ...props }: NavStateIndicatorProps): React$1.JSX.Element;
 
 interface MetricBarProps {
-    /** Leading icon; when omitted a small color dot (using `color`) is shown. */
-    icon?: ReactNode;
+    /** Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing. */
+    icon?: ReactNode | false;
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
     /** Bar fill, 0–100. */
     percentage: number;
-    /** CSS color for the bar fill (and the dot when there's no icon). */
+    /** CSS color for the bar fill (and the dot when there's no icon). Default: the primary color. */
     color?: string;
     className?: string;
 }
@@ -683,9 +706,11 @@ interface BannerProps {
     dismissible?: boolean;
     onDismiss?: () => void;
     dismissLabel?: string;
+    /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
+    role?: "status" | "alert";
     className?: string;
 }
-declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, className, }: BannerProps): React$1.JSX.Element;
+declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, role, className, }: BannerProps): React$1.JSX.Element;
 
 /** An icon trigger (the bell) carrying an unread-count badge. */
 interface NotificationBellProps {
@@ -763,9 +788,21 @@ interface SettingRowProps {
     description?: ReactNode;
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
+    /**
+     * Below `sm` the control drops under the title and spans the row, so a wide
+     * control (an input, a select) never squeezes the label to one character per
+     * line. Pass `false` for a small inline control such as a `<Switch>` that
+     * should stay beside its label on a phone. @defaultValue true
+     */
+    stack?: boolean;
+    /**
+     * Draw the hairline under the row (the last row never has one). Pass `false` where the host
+     * keeps cards free of rules and separates rows by spacing alone. @defaultValue true
+     */
+    divider?: boolean;
     className?: string;
 }
-declare function SettingRow({ title, description, control, className }: SettingRowProps): React$1.JSX.Element;
+declare function SettingRow({ title, description, control, stack, divider, className }: SettingRowProps): React$1.JSX.Element;
 interface SettingsGroupProps {
     /** Small heading above the card. */
     title?: ReactNode;
@@ -820,7 +857,7 @@ interface LinkRowProps {
 declare function LinkRow({ icon, title, description, href, external, className }: LinkRowProps): React$1.JSX.Element;
 
 interface ConnectedAccountRowProps {
-    /** Provider glyph, shown in a ring when there's no avatar image. */
+    /** Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image. */
     icon?: ReactNode;
     /** Small provider badge overlaid bottom-right. */
     badge?: ReactNode;
@@ -1161,6 +1198,89 @@ declare const OAUTH_ICONS: {
     readonly discord: React$1.JSX.Element;
 };
 
+interface BrandIcon {
+    /** Display name of the service. */
+    name: string;
+    /** The mark, ~20px, in the brand colour (Apple follows currentColor). */
+    mark: ReactNode;
+}
+declare const BRAND_ICONS: {
+    spotify: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    appleMusic: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    youtube: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    youtubeMusic: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    soundcloud: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    bandcamp: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    netease: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    icloud: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    apple: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    googleCalendar: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    google: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    github: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+    discord: {
+        name: string;
+        mark: React$1.JSX.Element;
+    };
+};
+type BrandId = keyof typeof BRAND_ICONS;
+interface IconTileProps {
+    /** Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>. */
+    children: ReactNode;
+    /** Tile edge in px. @defaultValue 36 */
+    size?: number;
+    className?: string;
+    /** Accessible name; omit when the tile sits next to a visible label. */
+    label?: string;
+}
+/**
+ * YunUI's rounded-square icon tile: a muted square that holds a glyph or a brand mark,
+ * sized so the icon sits at about half the tile.
+ */
+declare function IconTile({ children, size, className, label }: IconTileProps): React$1.JSX.Element;
+/** A service's mark in an IconTile (`<BrandTile brand="spotify" />`). */
+declare function BrandTile({ brand, size, className, labelled }: {
+    brand: BrandId;
+    size?: number;
+    className?: string;
+    labelled?: boolean;
+}): React$1.JSX.Element;
+
 interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
     /** The message — "No results", "Nothing to review". */
     children: ReactNode;
@@ -1271,4 +1391,470 @@ interface ArchiveCalendarProps {
 }
 declare function ArchiveCalendar({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, HeroAccent, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, TableState, type TableStateProps, ViewOptions };
+type StatusPillTone = "neutral" | "success" | "warning" | "danger" | "info";
+interface StatusPillProps extends HTMLAttributes<HTMLElement> {
+    /** The pill's word ("Engine", "TTFT"). Keep it to one or two words. */
+    label: ReactNode;
+    /** Optional measured value, set in the monospaced face with tabular digits. */
+    value?: ReactNode;
+    tone?: StatusPillTone;
+    /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
+    valueMinCh?: number;
+    /** Leading status dot in the tone colour. Default true. */
+    dot?: boolean;
+    /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
+    icon?: ReactNode;
+    /** The sentence behind the two words: shown as a tooltip and read by assistive tech. */
+    help?: ReactNode;
+    /**
+     * Flat reading: no capsule border or fill, the value in the body face with tabular digits
+     * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
+     */
+    flat?: boolean;
+    /**
+     * Render the single child element as the pill's root instead of an `<li>`, so the pill can be
+     * a button. The child gets the pill classes, data attributes and props; the pill's content
+     * (dot, label, value) replaces the child's children.
+     */
+    asChild?: boolean;
+    className?: string;
+}
+declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
+interface StatusPillBarProps {
+    /** Accessible name of the band ("Last request"). */
+    ariaLabel?: string;
+    /** Announce changes politely (role="status"). Leave off for fast-changing readings. */
+    live?: boolean;
+    children?: ReactNode;
+    className?: string;
+}
+/**
+ * The wrapping bottom band. Renders nothing at all when it has no children, so a
+ * band with nothing to say leaves no gap. Gaps are 8px, 4px above and 12px below
+ * (YunAudio's statusBandTopPadding / BottomPadding) unless `className` overrides.
+ */
+declare function StatusPillBar({ ariaLabel, live, children, className }: StatusPillBarProps): React$1.JSX.Element | null;
+
+interface StatusIslandProps {
+    open: boolean;
+    /** Esc, an outside press, a swipe down, or a nav row asked to close. */
+    onClose: () => void;
+    /** The trigger the card grows from. Focus returns to it on close; a press on it is not "outside". */
+    anchorRef: RefObject<HTMLElement | null>;
+    /** Accessible name of the card. */
+    label: string;
+    /** Card width on wider screens, in px. Default 360. */
+    width?: number;
+    children?: ReactNode;
+    className?: string;
+}
+declare function StatusIsland({ open, onClose, anchorRef, label, width, children, className }: StatusIslandProps): React$1.ReactPortal | null;
+interface StatusIslandHeaderProps {
+    /** Leading status dot (already toned by the host). */
+    indicator?: ReactNode;
+    title: ReactNode;
+    /** Plain-text tag beside the title ("VLM"). */
+    tag?: ReactNode;
+    /** Second line: version · uptime. */
+    subtitle?: ReactNode;
+    /** One action at the right edge. */
+    action?: ReactNode;
+    className?: string;
+}
+/** The island's top row: state dot, name, tag, one line of detail and at most one action. */
+declare function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }: StatusIslandHeaderProps): React$1.JSX.Element;
+interface StatusIslandCardProps {
+    /** Small section title above the content. */
+    title?: ReactNode;
+    /** Right-aligned note on the title line (source and age). */
+    note?: ReactNode;
+    children?: ReactNode;
+    className?: string;
+    "data-testid"?: string;
+}
+/** A grouped card: an elevated rounded surface, the unit of the island's layout. */
+declare function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps): React$1.JSX.Element;
+interface StatusIslandMetricProps {
+    label: ReactNode;
+    /** The reading; pass an em dash (with `title`) when unknown. */
+    value: ReactNode;
+    /** Unit right after the number, smaller and muted, on the same baseline. */
+    unit?: ReactNode;
+    /** Tooltip, e.g. the reason a reading is unknown. */
+    title?: string;
+    className?: string;
+}
+/** One label/value line inside a card, tabular digits so a changing reading never moves its neighbours. */
+declare function StatusIslandMetric({ label, value, unit, title, className }: StatusIslandMetricProps): React$1.JSX.Element;
+/** Several nav rows as ONE card with hairline separators (the iOS Settings list). */
+declare function StatusIslandNavGroup({ children, className }: {
+    children?: ReactNode;
+    className?: string;
+}): React$1.JSX.Element;
+interface StatusIslandNavRowProps {
+    label: ReactNode;
+    /** Muted detail beside the label ("2 running"). */
+    detail?: ReactNode;
+    href?: string;
+    onClick?: () => void;
+    className?: string;
+}
+/** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
+declare function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps): React$1.JSX.Element;
+
+interface DisclosureCardProps {
+    /** Header label. */
+    title: ReactNode;
+    /** One-line state of the section, shown (truncated) only while collapsed. */
+    summary?: ReactNode;
+    /** Initial state when uncontrolled. Default collapsed. */
+    defaultOpen?: boolean;
+    /** Controlled open state. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    /** The section body, rendered while open. */
+    children?: ReactNode;
+}
+/** Collapsible card with a header summary visible only when closed. Uses the `.card`-style surface without hover lift. */
+declare function DisclosureCard({ title, summary, defaultOpen, open, onOpenChange, className, children, }: DisclosureCardProps): React$1.JSX.Element;
+
+type DetailTone = "neutral" | "success" | "warning" | "error";
+interface DetailRowProps {
+    /** Caption on the left. Never shrinks and stays on one line. */
+    label: ReactNode;
+    /** Value on the right, right-aligned. */
+    value: ReactNode;
+    /** Colors the value; neutral uses the primary text color. Hue stays reserved for status. */
+    tone?: DetailTone;
+    /** Set the value in the monospaced face with tabular digits. Default true. */
+    mono?: boolean;
+    /** Maximum lines of the value before tail truncation. Default 3. */
+    maxLines?: number;
+    /** Tooltip with the full text. Defaults to the value when it is a string or number. */
+    title?: string;
+    className?: string;
+}
+/** One caption/value line. Use inside `DetailList`. */
+declare function DetailRow({ label, value, tone, mono, maxLines, title, className }: DetailRowProps): React$1.JSX.Element;
+interface DetailListProps {
+    children?: ReactNode;
+    /** Accessible name of the list. */
+    ariaLabel?: string;
+    className?: string;
+}
+/** A definition list of `DetailRow`s, 8px apart. */
+declare function DetailList({ children, ariaLabel, className }: DetailListProps): React$1.JSX.Element;
+interface FigureProps {
+    /** Caption above the value. */
+    label: ReactNode;
+    /** The reading. Mono, 14px, medium weight, tabular digits. */
+    value: ReactNode;
+    /** Unit after the value, 11px and tertiary (muted fails AA at this size), baseline-aligned. */
+    unit?: ReactNode;
+    className?: string;
+}
+/** A captioned number: caption above, value with a baseline-aligned unit below. */
+declare function Figure({ label, value, unit, className }: FigureProps): React$1.JSX.Element;
+
+interface WorkspaceLayoutProps {
+    /** The flexible master column. */
+    list: ReactNode;
+    /** The inspector column. */
+    detail: ReactNode;
+    /** Fixed inspector width in px from the `xl` breakpoint up. Default 360. */
+    detailWidth?: number;
+    /**
+     * Below `xl` the inspector is hidden by default so the host can open it in a Sheet. Set
+     * `stackDetail` to render it under the list instead.
+     */
+    stackDetail?: boolean;
+    /** Scroll each column independently from `xl` up. The layout then needs a bounded height (`h-full`, `h-dvh`, ...). */
+    scroll?: boolean;
+    /** Accessible name of the inspector region. */
+    detailLabel?: string;
+    className?: string;
+}
+/**
+ * Master/detail layout: a flexible list and a fixed-width inspector column, `gap-4`, no rules between
+ * them. Below `xl` only the list shows (or both stacked with `stackDetail`).
+ */
+declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): React$1.JSX.Element;
+interface GroupLabelProps {
+    /** The uppercase 11px label above a card. */
+    title: ReactNode;
+    /** One-line caption under the title. */
+    description?: ReactNode;
+    /** Slot on the right, usually a ghost button ("Refresh"). */
+    action?: ReactNode;
+    /** Element for the title. Default `h3`. */
+    as?: ElementType;
+    className?: string;
+}
+/** Section heading that sits above a card instead of inside it. Uses the existing `.text-label` style. */
+declare function GroupLabel({ title, description, action, as: Title, className }: GroupLabelProps): React$1.JSX.Element;
+
+/**
+ * Collapses an exact repetition of the complete word sequence into one copy, only when the
+ * repeated unit ends with `. ! ? 。 ！ ？`. Everything else is returned trimmed and unchanged.
+ * Words are whitespace-separated, found with a KMP failure function like the Swift original.
+ */
+declare function collapseRepeatedMessage(fullText: string): string;
+interface BoundedMessage {
+    /** The text to display: repeated sentences collapsed. */
+    text: string;
+    /** The complete original text, for the tooltip. */
+    title: string;
+    /** Line clamp with tail truncation; spread onto the element that shows `text`. */
+    style: CSSProperties;
+}
+/** Collapses repeats and clamps lines (default 3). Spread `style`, render `text`, set `title`. */
+declare function boundedMessage(fullText: string, maximumLines?: number): BoundedMessage;
+interface BoundedTextProps {
+    /** The full message, as received. */
+    text: string;
+    /** Maximum visible lines. Default 3. */
+    maxLines?: number;
+    /** Element to render. Default `p`. */
+    as?: ElementType;
+    className?: string;
+    children?: ReactNode;
+}
+/** A message bounded to a few lines, repeated sentences collapsed, the full text in the tooltip. */
+declare function BoundedText({ text, maxLines, as: Tag, className }: BoundedTextProps): React$1.JSX.Element;
+
+type HoverRowProps = (HTMLAttributes<HTMLDivElement> & {
+    onClick?: undefined;
+}) | (ButtonHTMLAttributes<HTMLButtonElement> & {
+    onClick: NonNullable<ButtonHTMLAttributes<HTMLButtonElement>["onClick"]>;
+});
+/** A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`. */
+declare function HoverRow(props: HoverRowProps): React$1.JSX.Element;
+
+interface TraceTrack {
+    id: string;
+    /** Row heading, e.g. "Request 3" or "GPU". */
+    label: ReactNode;
+}
+interface TraceSpan {
+    id: string;
+    /** `TraceTrack.id` this span is drawn on. */
+    track: string;
+    /** Start on the time axis (same unit as `duration`, ms by default). */
+    start: number;
+    /** End. Omit for a span still in progress: it runs to the axis end. */
+    end?: number;
+    /** Phase name drawn inside the span and used as its accessible name. */
+    label: string;
+    tone?: SegmentTone;
+    /** Explicit CSS color, overriding `tone`. */
+    color?: string;
+    /** Expanded-row content. A span without detail is not expandable. */
+    detail?: ReactNode;
+}
+interface TraceMarker {
+    id: string;
+    /** Position on the time axis. */
+    at: number;
+    label: string;
+    tone?: SegmentTone;
+    color?: string;
+    /** Optional track to attach the marker to; omit for a full-height line. */
+    track?: string;
+}
+interface TraceTimelineLabels {
+    /** Heading of the timeline/table view switch group. */
+    view?: string;
+    timeline?: string;
+    table?: string;
+    /** Table column headings. */
+    track?: string;
+    span?: string;
+    start?: string;
+    end?: string;
+    duration?: string;
+    marker?: string;
+    /** Appended to a span that has no `end` yet. */
+    running?: string;
+    /** Spoken hint for an expandable span. */
+    expand?: string;
+}
+interface TraceTimelineProps {
+    tracks: TraceTrack[];
+    spans: TraceSpan[];
+    markers?: TraceMarker[];
+    /** Axis length. Defaults to the latest span end / marker position. */
+    duration?: number;
+    /** Format a time value for the axis, tooltips and table (default `"12 ms"`). */
+    formatTime?: (t: number) => string;
+    /** Accessible name of the whole timeline, e.g. "Request 8f2c timeline". */
+    label: string;
+    labels?: TraceTimelineLabels;
+    /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
+    expanded?: string[];
+    defaultExpanded?: string[];
+    onExpandedChange?: (ids: string[]) => void;
+    /** `"timeline"` (default) or the accessible `"table"` fallback. */
+    view?: "timeline" | "table";
+    defaultView?: "timeline" | "table";
+    onViewChange?: (view: "timeline" | "table") => void;
+    className?: string;
+}
+/**
+ * Parallel-track, time-proportional waterfall with expandable spans, point
+ * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
+ * Space to expand) and a real `<table>` fallback view.
+ */
+declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
+
+interface TokenAlternative {
+    token: string;
+    logprob: number;
+}
+interface TokenProb {
+    token: string;
+    logprob: number;
+    /** The runner-up candidates the engine reported for this position, best first. */
+    alternatives?: readonly TokenAlternative[];
+}
+type ConfidenceBand = "high" | "medium" | "low" | "veryLow";
+/** Probability of a log-probability, clamped to 0..1. */
+declare const probability: (logprob: number) => number;
+/** High from 90%, medium from 50%, low from 20%, below that very low. */
+declare function confidenceBand(logprob: number): ConfidenceBand;
+interface ConfidenceSummary {
+    count: number;
+    /** Arithmetic mean of the chosen tokens' probabilities, 0..1; null for an empty reply. */
+    meanProbability: number | null;
+    /** Tokens the model picked with under 50% probability. */
+    below50: number;
+    /** The least certain tokens (indexes into the input), least certain first. */
+    lowest: number[];
+}
+declare function summarizeConfidence(tokens: readonly TokenProb[], lowestCount?: number): ConfidenceSummary;
+interface TokenConfidenceLabels {
+    /** Section title. */
+    title: ReactNode;
+    /** Summary line, built by the host from the numbers (so the host owns plurals and units). */
+    summary: ReactNode;
+    /** Legend entry per band. */
+    legend: Record<ConfidenceBand, ReactNode>;
+    /** Tooltip / screen-reader text for one token. */
+    describe: (token: TokenProb, probabilityValue: number) => string;
+    /** The caveat that confidence is not correctness. */
+    note?: ReactNode;
+}
+interface TokenConfidenceProps {
+    tokens: readonly TokenProb[];
+    labels: TokenConfidenceLabels;
+    /** Cap on rendered tokens; the rest are summarised only. Default 4000. */
+    maxTokens?: number;
+    className?: string;
+}
+declare function TokenConfidence({ tokens, labels, maxTokens, className }: TokenConfidenceProps): React$1.JSX.Element;
+
+interface MediaBox {
+    id: string;
+    /** Left, top, width, height as fractions of the image (0..1). */
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    label?: string;
+}
+interface MediaInspectorProps {
+    src: string;
+    alt: string;
+    /** The extracted result (text, table, JSON). Scrolls inside when long. */
+    result: ReactNode;
+    boxes?: readonly MediaBox[];
+    activeId?: string | null;
+    onActiveChange?: (id: string | null) => void;
+    labels: {
+        preview: ReactNode;
+        result: ReactNode;
+        noBoxes?: ReactNode;
+    };
+    /** One line under the image: size, format, timing. */
+    caption?: ReactNode;
+    className?: string;
+}
+declare function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }: MediaInspectorProps): React$1.JSX.Element;
+
+type StreamState = "idle" | "connecting" | "open" | "closed" | "error";
+interface StreamHealthRow {
+    label: ReactNode;
+    /** Pass null when unmeasured: rendered as an em dash with `unknownTitle`. */
+    value: ReactNode | null;
+    unit?: ReactNode;
+    /** Where the number comes from: "browser" or "server", so the two never blur. */
+    source?: ReactNode;
+    unknownTitle?: string;
+}
+interface StreamHealthProps {
+    title: ReactNode;
+    state: StreamState;
+    /** The state in words, from the host's dictionary. */
+    stateLabel: ReactNode;
+    rows: readonly StreamHealthRow[];
+    /** One sentence under the rows: what the test did, or why it could not run. */
+    note?: ReactNode;
+    /** The action (a test button), at the right of the header. */
+    action?: ReactNode;
+    className?: string;
+}
+declare function StreamHealth({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps): React$1.JSX.Element;
+
+interface RankedListItem {
+    id: string;
+    title: React$1.ReactNode;
+    subtitle?: React$1.ReactNode;
+    /** Chips between the name and the value. */
+    badges?: React$1.ReactNode;
+    /** Right-aligned figure ("12 calls · 3K tokens"). */
+    value?: React$1.ReactNode;
+}
+interface RankedListProps {
+    items: readonly RankedListItem[];
+    /** Accessible name of the list. */
+    ariaLabel?: string;
+    /** Shown when `items` is empty. */
+    empty?: React$1.ReactNode;
+    className?: string;
+}
+/** A numbered, divided ranking ("top users"): rank, title and subtitle, badges, value. */
+declare function RankedList({ items, ariaLabel, empty, className }: RankedListProps): React$1.JSX.Element | null;
+
+interface QuotaLimit {
+    id: string;
+    /** Accessible name of the field (there is no visible label: the placeholder shows the default). */
+    ariaLabel: string;
+    /** The person's own limit; `null` = use the default. */
+    value: number | null;
+    /** The default, shown greyed when `value` is empty. */
+    placeholder?: string;
+    min?: number;
+    step?: number;
+    /** Called on blur with the new value (`null` when emptied). */
+    onCommit: (value: number | null) => void;
+}
+interface QuotaRowProps {
+    name: React$1.ReactNode;
+    /** Secondary line: email, usage today. */
+    subtitle?: React$1.ReactNode;
+    /** Chips after the name ("own key"). */
+    badges?: React$1.ReactNode;
+    limits?: readonly QuotaLimit[];
+    blocked?: boolean;
+    /** Pause / resume. The switch shows only when given. */
+    onBlockedChange?: (blocked: boolean) => void;
+    /** Accessible name of the switch. Default "Pause". */
+    blockLabel?: string;
+    /** The word beside the switch. Default "Pause". */
+    blockText?: React$1.ReactNode;
+    className?: string;
+}
+/** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
+declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React$1.JSX.Element;
+
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, type ConfidenceBand, type ConfidenceSummary, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, IconTile, type IconTileProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TokenAlternative, TokenConfidence, type TokenConfidenceLabels, type TokenConfidenceProps, type TokenProb, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };

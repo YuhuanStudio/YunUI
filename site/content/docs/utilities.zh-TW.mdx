@@ -32,7 +32,7 @@ import { formatDate, formatDateTime, formatShortDate, formatLongDate } from "@yu
 
 ## Provider 圖示
 
-AI 供應商／模型圖示集的輔助函式。素材**不隨套件打包**——請自行託管，並透過轉接層把 `iconBasePath` 指過去。
+AI 供應商／模型圖示集的輔助函式。圖檔隨套件的 `icons/` 資料夾發佈（不在 JavaScript 套件內），預設從 jsDelivr CDN 載入，開箱即用。**離線或本機優先的應用請自行託管**：執行 `npx yunui icons public/icons`，再設定 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。設定 `iconBasePath` 後不會再向 CDN 請求。
 
 ```tsx
 import {
@@ -61,3 +61,11 @@ import { capabilityIconColor, capabilityBadgeColor, CAPABILITY_COLORS } from "@y
 一張從能力鍵（`vision`、`thinking`、`function_calling`…）到圖示顏色與徽章 class 的對照表，因此同一個能力在 `ModelCard`、`CapabilityBadge`，以及你自己渲染的地方都是同一個顏色。
 
 class 是刻意完整寫出的。`text-${hue}-500` 會編譯成空的——Tailwind 掃描的是原始碼文字，永遠看不到內插後的結果。
+
+## 點擊區
+
+```tsx
+<button className="hit-area ...">×</button>
+```
+
+`hit-area` 是 CSS class（`styles/yunui.css`），不是元件。它給小控制項一個不可見的 `::after`，居中於控制項，兩個方向都至少 24 × 24 px，且不改變版面。控制項視覺上小於 24 px 時使用（11 px 關閉圖示、16 px 開關）。`IconButton size="xs"` 已經帶有它。同一樣式表中手機與粗指標的放大只增加高度，是另一條通用規則。

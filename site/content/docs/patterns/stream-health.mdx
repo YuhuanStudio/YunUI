@@ -1,0 +1,19 @@
+import { StreamHealth } from "yunui/patterns";
+
+The state of one live stream (a realtime socket, an SSE feed) and the few numbers that say whether it is healthy. It keeps what the browser measured apart from what the server reported: every row can name its source, and a figure nobody measured is an em dash with a reason, never 0.
+
+## Import
+
+```tsx
+import { StreamHealth } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="StreamHealth" code={`// see the demo source in the YunUI repository`}>
+  <StreamHealthDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="StreamHealth" />

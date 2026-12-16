@@ -1,7 +1,8 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { cn } from "../lib/cn";
+import { monotonePath } from "../lib/monotone-path";
 
 // =====================================================
 // SPARKLINE
@@ -39,7 +40,7 @@ export interface SparklineProps extends Omit<React.SVGProps<SVGSVGElement>, "col
   strokeWidth?: number;
   /** Fill the area under the line with a vertical gradient of the stroke color. */
   area?: boolean;
-  /** Lower bound of the value axis. Defaults to the data minimum. */
+  /** Lower bound of the value axis. Defaults to 0 for non-negative data (so noise does not look like a canyon), else the data minimum. */
   min?: number;
   /** Upper bound of the value axis. Defaults to the data maximum. */
   max?: number;
@@ -63,7 +64,7 @@ export function Sparkline({
   height = 28,
   tone = "accent",
   color,
-  strokeWidth = 1.5,
+  strokeWidth = 1.25,
   area = false,
   min,
   max,
@@ -78,7 +79,8 @@ export function Sparkline({
     return <svg width={width} height={height} className={className} aria-hidden {...props} />;
   }
 
-  const lo = min ?? Math.min(...data);
+  const dataMin = Math.min(...data);
+  const lo = min ?? (dataMin >= 0 ? 0 : dataMin);
   const hi = max ?? Math.max(...data);
   const span = hi - lo || 1;
   const stepX = width / (data.length - 1);
@@ -92,7 +94,7 @@ export function Sparkline({
     return [x, y] as const;
   });
 
-  const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+  const line = monotonePath(points.map(([x, y]) => ({ x, y })));
   const areaPath = `${line} L${width} ${height} L0 ${height} Z`;
 
   return (
@@ -112,7 +114,7 @@ export function Sparkline({
         <>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={stroke} stopOpacity={0.28} />
+              <stop offset="0%" stopColor={stroke} stopOpacity={0.08} />
               <stop offset="100%" stopColor={stroke} stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -129,5 +131,62 @@ export function Sparkline({
         vectorEffect="non-scaling-stroke"
       />
     </svg>
+  );
+}
+
+export interface SparklineTipProps extends SparklineProps {
+  /** Reading shown for the sample under the pointer, e.g. `(v, i) => \`${v} ms\``. Required: a sparkline with a tooltip says what it reads. */
+  readout: (value: number, index: number) => string;
+}
+
+/**
+ * A sparkline you can read: the pointer (or focus + arrow keys) snaps to the nearest sample, ringed
+ * in the surface color, and a small tooltip carries the value. Same geometry as {@link Sparkline}.
+ */
+export function SparklineTip({ readout, className, data, width = 100, height = 28, strokeWidth = 1.25, min, max, tone = "accent", color, ...rest }: SparklineTipProps) {
+  const [active, setActive] = useState<number | null>(null);
+  const ok = Array.isArray(data) && data.length >= 2;
+  const lo = ok ? (min ?? (Math.min(...data) >= 0 ? 0 : Math.min(...data))) : 0;
+  const hi = ok ? (max ?? Math.max(...data)) : 1;
+  const span = hi - lo || 1;
+  const pad = strokeWidth;
+  const stroke = color ?? TONE_VAR[tone];
+  const at = (i: number) => ({ left: `${(i / (data.length - 1)) * 100}%`, top: `${((pad + (height - pad * 2) - ((data[i]! - lo) / span) * (height - pad * 2)) / height) * 100}%` });
+  const pick = (clientX: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    return Math.min(data.length - 1, Math.max(0, Math.round(((clientX - r.left) / (r.width || 1)) * (data.length - 1))));
+  };
+  return (
+    <div
+      className={cn("relative", className)}
+      data-yunui="sparkline-tip"
+      tabIndex={ok ? 0 : undefined}
+      onPointerMove={(e) => ok && setActive(pick(e.clientX, e.currentTarget))}
+      onPointerLeave={() => setActive(null)}
+      onBlur={() => setActive(null)}
+      onKeyDown={(e) => {
+        if (!ok) return;
+        const cur = active ?? data.length;
+        if (e.key === "ArrowLeft") setActive(Math.max(0, cur - 1));
+        else if (e.key === "ArrowRight") setActive(Math.min(data.length - 1, cur + 1));
+        else if (e.key === "Escape") setActive(null);
+        else return;
+        e.preventDefault();
+      }}
+      style={{ outline: "none" }}
+    >
+      <Sparkline data={data} width={width} height={height} strokeWidth={strokeWidth} min={min} max={max} tone={tone} color={color} {...rest} className="h-full w-full" />
+      {ok && active != null && (
+        <>
+          <span
+            aria-hidden
+            style={{ position: "absolute", width: 8, height: 8, marginLeft: -4, marginTop: -4, borderRadius: 4, background: stroke, boxShadow: "0 0 0 2px var(--chart-surface, var(--bg-card, #fff))", pointerEvents: "none", ...at(active) }}
+          />
+          <span className="yunui-metric-tip" role="presentation" style={{ top: -30, left: `clamp(0px, ${at(active).left}, 100%)`, transform: "translateX(-50%)", minWidth: 0, padding: "3px 7px", whiteSpace: "nowrap", fontWeight: 600 }}>
+            {readout(data[active]!, active)}
+          </span>
+        </>
+      )}
+    </div>
   );
 }

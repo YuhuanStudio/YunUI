@@ -1,0 +1,31 @@
+import { StackedProgress } from "yunui";
+
+One thin bar of **consecutive segments against a known total**, for work that has two kinds of done: the part that was already there (a cache hit) and the part computed so far. Segments sit left to right in the order given and never overlap; the rest stays an empty track, so a cache hit never makes the bar start part-way along.
+
+## Import
+
+```tsx
+import { StackedProgress } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview
+  title="Cache hit, then computed"
+  code={`<StackedProgress
+  label="Prefill"
+  total=4000
+  segments={[
+    { value: 2000, tone: "info", label: "Cache hit 2,000 tokens" },
+    { value: 1000, tone: "neutral", label: "Computed 1,000 tokens" },
+  ]}
+/>`}
+>
+  <div className="w-72">
+    <StackedProgress label="Prefill" total={4000} segments={[{ value: 2000, tone: "info", label: "Cache hit 2,000 tokens" }, { value: 1000, tone: "neutral", label: "Computed 1,000 tokens" }]} />
+  </div>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="StackedProgress" />

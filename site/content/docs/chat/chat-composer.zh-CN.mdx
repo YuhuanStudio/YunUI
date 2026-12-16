@@ -59,6 +59,10 @@ const modelItems: ChatComposerModel[] = [
 
 **兼容性：**现有 `value`、`onChange`、`onSend`、`onStop`、`loading`、附件和工具栏属性保持原有行为。旧版 `sendLabel`、`stopLabel` 仍可用；若同时传入旧属性与 `labels.send` / `labels.stop`，以 `labels` 为准。
 
+## 精简布局
+
+`minRows={1}` 让输入框从一行开始、输入时才变高。`sourceChips={false}` 在 host 用自己的控件汇总已选来源时隐藏来源 chip；`menuButtons={false}` 隐藏「来源／命令」按钮，输入 `@` 或 `/` 仍会打开菜单。
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

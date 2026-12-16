@@ -75,3 +75,9 @@ export {
   type ChatNudgeAction,
   type ChatNudgeAnchor,
 } from "./chat-nudge-bubble";
+
+export {
+  useStreamReveal,
+  nextRevealEnd,
+  type StreamRevealOptions,
+} from "./use-stream-reveal";

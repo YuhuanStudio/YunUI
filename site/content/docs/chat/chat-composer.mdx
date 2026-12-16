@@ -59,6 +59,10 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 
 **Compatibility:** existing `value`, `onChange`, `onSend`, `onStop`, `loading`, attachment, and toolbar props keep their behavior. Legacy `sendLabel` and `stopLabel` remain accepted; when both an old prop and `labels.send` / `labels.stop` are provided, `labels` takes precedence.
 
+## Compact layout
+
+`minRows={1}` starts the prompt on one line and grows it as you type. `sourceChips={false}` hides the selected-source chips when the host summarises the selection in its own control, and `menuButtons={false}` hides the Sources / Commands buttons; typing `@` or `/` still opens those menus.
+
 ## Props
 
 <PropsTable name="ChatComposer" />

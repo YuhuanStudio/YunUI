@@ -97,3 +97,19 @@ overlays, forms, capability chips and AI components all render correctly. Spot-
 verified the fixes live: dark-mode dropdown highlight visible, Popover now has a
 solid background (was transparent), Sheet opens + traps focus, ModelSelect
 arrow-key nav highlights and selects.
+
+## Default look from YunDesign (global-ab)
+
+Adopted after an A/B of five toggles: window tier, flat cards, solid switch, press step, thin Progress. These are plain defaults now (no opt-out attribute; the repo has no precedent for one).
+
+| change | value | source |
+|---|---|---|
+| window | `--bg-window` #f7f7f8 light, #0b0b0d dark on body and full-height `.bg-background` roots; Sidebar uses it too | Tokens.swift windowBackground |
+| flat | `.card` and hover shadows removed, `.stat-card` blur removed | Theme.swift yunSurface (.flat) |
+| switch | checked track filled with primary (status variants keep hue) | Controls.swift YunToggleStyle |
+| press | `.btn:active` +5% black (light) / +6% white (dark) tint | Controls.swift YunButtonStyle |
+| thin | Progress 8px to 4px | Controls.swift YunFader |
+
+Rejected: thin Slider (12px thumb is below a usable hit target and nearly vanishes in dark mode); the Slider is unchanged.
+
+Card edge: YunDesign's flat `yunSurface` strokes `borderHairline` (1pt) on the card, the same as `.card` here, so the border token is kept. In light mode that hairline (#f4f4f5) is lighter than the window (#f7f7f8); the edge is carried by the white fill step, exactly as in YunDesign.

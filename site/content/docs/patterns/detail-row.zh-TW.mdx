@@ -1,0 +1,37 @@
+import { DetailRow, DetailList, Figure } from "yunui/patterns";
+
+**DetailRow**、**DetailList** 與 **Figure**，對應 YunDesign 的 `YunDetailRow` 與 YunAudio 的 `figure(...)`。每列左側是安靜的說明，右側是靠右的等寬值；值最多三行、尾端截斷，完整文字放在 tooltip，錯誤字串或 UID 不會變成任意大小的版面輸入。色調只用於值（色相只留給狀態）。`Figure` 是縱向版本：上方說明，下方 14 px 等寬值與基線對齊的單位。
+
+## 匯入
+
+```tsx
+import { DetailRow, DetailList, Figure } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview
+  title="DetailList and Figure"
+  code={`<Figure label="Decode" value="80.4" unit="tok/s" />
+
+<DetailList ariaLabel="Request">
+  <DetailRow label="Model" value="Qwen3.8-27B-MTP-4bit" />
+  <DetailRow label="Finish" value="stop" tone="success" />
+</DetailList>`}
+>
+  <DetailListDemo />
+</ComponentPreview>
+
+## 屬性
+
+### DetailRow
+
+<PropsTable name="DetailRow" />
+
+### DetailList
+
+<PropsTable name="DetailList" />
+
+### Figure
+
+<PropsTable name="Figure" />

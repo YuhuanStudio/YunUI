@@ -1,0 +1,19 @@
+import { StreamHealth } from "yunui/patterns";
+
+一條即時串流（realtime socket、SSE）的狀態與幾個判斷健康的數字。它把瀏覽器量到的與伺服器回報的分開：每一列可標明來源，沒人量過的數字是帶原因的破折號，絕不是 0。
+
+## Import
+
+```tsx
+import { StreamHealth } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="StreamHealth" code={`// see the demo source in the YunUI repository`}>
+  <StreamHealthDemo />
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="StreamHealth" />

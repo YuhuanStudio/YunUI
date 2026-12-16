@@ -1,0 +1,41 @@
+name: Browser regressions
+
+# The content, docs API and Agent Chat regressions in both engines (Chromium and WebKit) at 390 / 768 / 1440 px
+# in light, dark and true-black: ~23 minutes. A release runs it before publishing (release.yml); run it by hand
+# from the Actions tab whenever a change touches those surfaces. Pushes to main get the fast gate in ci.yml.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regressions:
+    name: Browser regressions (both engines)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter yunui-site build
+      - name: Install Playwright (chromium and webkit)
+        run: pnpm --filter yunui-site exec playwright install --with-deps chromium webkit
+      - name: Content, docs API and Agent Chat browser regressions (both engines)
+        run: |
+          pnpm --filter yunui-site start -p 3000 &
+          npx --yes wait-on http://localhost:3000/docs --timeout 90000
+          PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test content.spec.ts search.spec.ts chat.spec.ts agent-chat.spec.ts model-select.spec.ts conversation-units.spec.ts
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: site/test-results/
+          retention-days: 14

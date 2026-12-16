@@ -1,0 +1,31 @@
+import { StackedProgress } from "yunui";
+
+一條細進度條，由**對照已知總量的連續分段**組成，用於有兩種「已完成」的工作：本來就在的部分（快取命中）與目前已計算的部分。分段依序由左到右、不重疊，其餘保持空軌，所以快取命中不會讓進度條從半途開始。
+
+## Import
+
+```tsx
+import { StackedProgress } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview
+  title="Cache hit, then computed"
+  code={`<StackedProgress
+  label="Prefill"
+  total=4000
+  segments={[
+    { value: 2000, tone: "info", label: "Cache hit 2,000 tokens" },
+    { value: 1000, tone: "neutral", label: "Computed 1,000 tokens" },
+  ]}
+/>`}
+>
+  <div className="w-72">
+    <StackedProgress label="Prefill" total={4000} segments={[{ value: 2000, tone: "info", label: "Cache hit 2,000 tokens" }, { value: 1000, tone: "neutral", label: "Computed 1,000 tokens" }]} />
+  </div>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="StackedProgress" />
