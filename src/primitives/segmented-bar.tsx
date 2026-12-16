@@ -34,11 +34,29 @@ export interface BarSegment {
   label?: ReactNode;
 }
 
+/** A marker drawn across the bar at `value` — a peak, a soft/hard limit. */
+export interface BarMark {
+  /** Position, in the same unit as `total`. Clamped to the axis. */
+  value: number;
+  /** Tooltip, and the label in the legend row when `legend` is on. */
+  label?: ReactNode;
+  /** Semantic color of the tick; defaults to the foreground. */
+  tone?: SegmentTone;
+  /** Explicit CSS color, overriding `tone`. */
+  color?: string;
+}
+
 export interface SegmentedBarProps {
   /** The segments, drawn left → right. */
   segments: BarSegment[];
   /** Axis total. Defaults to the sum of segment values; the remainder shows as track. */
   total?: number;
+  /**
+   * Markers over the bar (peak, soft/hard limit). Drawn as thin ticks that
+   * extend slightly past the track; purely decorative for assistive tech, so
+   * put the meaning in `label` as well.
+   */
+  marks?: BarMark[];
   /** Bar thickness in px. */
   height?: number;
   /** Show a legend of segments with their values below the bar. */
@@ -55,6 +73,9 @@ export interface SegmentedBarProps {
   className?: string;
 }
 
+const markColor = (m: BarMark) =>
+  m.color ?? (m.tone ? TONE_VAR[m.tone] : "var(--color-foreground)");
+
 const segColor = (s: BarSegment) => s.color ?? TONE_VAR[s.tone ?? "accent"];
 
 /**
@@ -64,6 +85,7 @@ const segColor = (s: BarSegment) => s.color ?? TONE_VAR[s.tone ?? "accent"];
 export function SegmentedBar({
   segments,
   total,
+  marks,
   height = 8,
   legend = false,
   formatValue,
@@ -75,6 +97,7 @@ export function SegmentedBar({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
+      <div className="relative w-full">
       <div
         className="flex w-full overflow-hidden rounded-full bg-muted"
         style={{ height }}
@@ -90,12 +113,27 @@ export function SegmentedBar({
           return (
             <div
               key={i}
-              className="h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full"
+              className="yunui-bar-fill h-full transition-[width] duration-(--dur-slow) first:rounded-l-full last:rounded-r-full"
               style={{ width: `${w}%`, backgroundColor: segColor(s) }}
               title={typeof s.label === "string" ? s.label : undefined}
             />
           );
         })}
+      </div>
+      {(marks ?? []).map((m, i) => {
+        if (!Number.isFinite(m.value)) return null;
+        const pos = Math.min(100, Math.max(0, (m.value / axis) * 100));
+        return (
+          <span
+            key={i}
+            aria-hidden
+            data-bar-mark=""
+            title={typeof m.label === "string" ? m.label : undefined}
+            className="pointer-events-auto absolute -top-0.5 -bottom-0.5 w-0.5 -translate-x-1/2 rounded-full"
+            style={{ left: `${pos}%`, backgroundColor: markColor(m) }}
+          />
+        );
+      })}
       </div>
       {legend && (
         <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -106,11 +144,26 @@ export function SegmentedBar({
                 style={{ backgroundColor: segColor(s) }}
               />
               {s.label != null && <span>{s.label}</span>}
-              <span className="font-medium tabular-nums text-foreground/80">
+              <span className="yunui-legend-value font-medium tabular-nums text-foreground/80">
                 {formatValue ? formatValue(s.value) : s.value}
               </span>
             </div>
           ))}
+          {(marks ?? []).map((m, i) =>
+            m.label != null && Number.isFinite(m.value) ? (
+              <div key={`m${i}`} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="h-2.5 w-0.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: markColor(m) }}
+                />
+                <span>{m.label}</span>
+                <span className="font-medium tabular-nums text-foreground/80">
+                  {formatValue ? formatValue(m.value) : m.value}
+                </span>
+              </div>
+            ) : null,
+          )}
         </div>
       )}
     </div>

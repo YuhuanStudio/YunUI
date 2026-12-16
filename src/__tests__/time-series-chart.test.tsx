@@ -10,6 +10,14 @@ const twoSeries: TimeSeriesDefinition[] = [
 afterEach(() => vi.unstubAllGlobals());
 
 describe("TimeSeriesChart", () => {
+  it("drops the always-on readout row when showReadout is false", () => {
+    const data: TimeSeriesPoint[] = [0, 1, 2].map((x) => ({ x, values: { decode: x, prefill: x } }));
+    const { rerender } = render(<TimeSeriesChart data={data} series={twoSeries} ariaLabel="Rates" />);
+    expect(document.querySelector('[data-yunui="time-series-readout"]')).not.toBeNull();
+    rerender(<TimeSeriesChart data={data} series={twoSeries} ariaLabel="Rates" showReadout={false} />);
+    expect(document.querySelector('[data-yunui="time-series-readout"]')).toBeNull();
+  });
+
   it("sorts numeric x values, lets the last duplicate win, and keeps null/maxGap samples disconnected", () => {
     const data: TimeSeriesPoint[] = [
       { x: 6, values: { decode: 61, prefill: 33 } },
@@ -163,5 +171,54 @@ describe("TimeSeriesChart", () => {
     rerender(<TimeSeriesChart data={data} series={[{ key: "decode", label: "Decode" }]} ariaLabel="Stable readout" activeX={1} formatX={(value) => `T${value}`} />);
     expect(document.querySelector('[data-yunui="time-series-readout"]')).toBe(readout);
     expect(readout).toHaveTextContent("T1");
+  });
+
+  it("uses unique integer y ticks for small integer series", () => {
+    render(<TimeSeriesChart data={[{ x: 0, values: { n: 0 } }, { x: 1, values: { n: 1 } }, { x: 2, values: { n: 1 } }]} series={[{ key: "n", label: "N" }]} ariaLabel="Counts" formatY={(v) => String(Math.round(v))} />);
+    const labels = [...document.querySelectorAll('text[data-axis="y"]')].map((n) => n.textContent);
+    expect(labels).toEqual(["0", "1"]);
+  });
+
+  it("thins clustered x ticks so labels never sit closer than the label width", async () => {
+    const data: TimeSeriesPoint[] = [0, 1, 2, 1000].map((x) => ({ x, values: { decode: 1 + x } }));
+    const { container } = render(<TimeSeriesChart data={data} series={[{ key: "decode", label: "Decode" }]} ariaLabel="Clustered" formatX={(v) => `19:34:${String(v).padStart(4, "0")}`} />);
+    const group = screen.getByRole("group", { name: "Clustered" });
+    group.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 640, bottom: 252, width: 640, height: 252, toJSON: () => ({}) });
+    const xs = () => [...container.querySelectorAll('svg text[data-axis="x"]')].map((n) => Number(n.getAttribute("x")));
+    const ticks = xs();
+    for (let i = 1; i < ticks.length; i += 1) expect(ticks[i]! - ticks[i - 1]!).toBeGreaterThanOrEqual(80);
+    expect(ticks.length).toBeGreaterThan(0);
+  });
+
+  it("yMax holds the value axis (it grows to fit data, never shrinks to it) and xDomain places points by their own time", () => {
+    const at = (x: number, v: number): TimeSeriesPoint => ({ x, values: { decode: v } });
+    const labels = () => [...document.querySelectorAll('svg text[data-axis="y"]')].map((n) => n.textContent);
+    const { rerender } = render(<TimeSeriesChart data={[at(0, 3), at(1, 4), at(2, 5)]} series={[twoSeries[0]!]} ariaLabel="r" yMax={100} />);
+    expect(labels().join(",")).toMatch(/100/);
+    rerender(<TimeSeriesChart data={[at(0, 3), at(1, 4), at(2, 5)]} series={[twoSeries[0]!]} ariaLabel="r" yMax={20} />);
+    expect(labels().join(",")).toMatch(/20/);
+    rerender(<TimeSeriesChart data={[at(0, 3), at(1, 400), at(2, 5)]} series={[twoSeries[0]!]} ariaLabel="r" yMax={20} />);
+    expect(labels().join(",")).toMatch(/400/);
+
+    // the same point keeps its x position when only the newest sample (and so the window end) moves
+    const xOfPoint = (xDomain: [number, number], newest: number) => {
+      const { container, unmount } = render(
+        <TimeSeriesChart data={[at(10, 1), at(20, 2), at(newest, 3)]} series={[twoSeries[0]!]} ariaLabel="r" xDomain={xDomain} />,
+      );
+      const d = container.querySelector("svg path[stroke]")?.getAttribute("d") ?? "";
+      const cx = Number(/^M\s*([-\d.]+)/.exec(d)?.[1] ?? NaN);
+      unmount();
+      return cx;
+    };
+    const a = xOfPoint([0, 100], 100);
+    const b = xOfPoint([0, 100], 90);
+    expect(Number.isFinite(a)).toBe(true);
+    expect(a).toBe(b);
+  });
+
+  it("explicit xTicks outside the domain are not drawn", () => {
+    const data: TimeSeriesPoint[] = [0, 50, 100].map((x) => ({ x, values: { decode: x } }));
+    render(<TimeSeriesChart data={data} series={[twoSeries[0]!]} ariaLabel="r" xDomain={[0, 100]} xTicks={[-10, 25, 75, 150]} formatX={(v) => `t${v}`} />);
+    expect([...document.querySelectorAll('svg text[data-axis="x"]')].map((n) => n.textContent)).toEqual(["t25", "t75"]);
   });
 });

@@ -45,6 +45,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
     { name: "language", type: "string", description: "用于高亮的语言标识（例如 tsx、python、bash）。" },
     { name: "filename", type: "string", description: "显示在代码块头部；同时会传递给 onEdit。" },
     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "渲染行号栏。" },
+    { name: "defaultExpanded", type: "boolean", defaultValue: "false", description: "超过 16 行的代码首次渲染即完整显示，而非折叠。" },
     { name: "highlightLines", type: "number[]", description: "要强调的行号（从 1 开始）。" },
     { name: "onEdit", type: "(payload: CodeBlockEditPayload) => void", description: "设置后，会显示一个编辑按钮，点击时以 { code, language, filename } 调用该回调。" },
     { name: "className", type: "string", description: "包裹元素的额外类名。" },

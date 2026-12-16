@@ -1,0 +1,45 @@
+import { Chip } from "yunui";
+
+An interactive pill for filters and toggles. It is a button with a pressed state (`aria-pressed`). `Badge` stays the static status label; use `Chip` when the user picks it.
+
+## Import
+
+```tsx
+import { Chip } from "@yuhuanowo/yunui";
+```
+
+## Filter
+
+<ComponentPreview
+  title="Filter chips"
+  code={`const [model, setModel] = useState("all");
+
+<div className="flex gap-2">
+  {["all", "local", "cloud"].map((key) => (
+    <Chip key={key} pressed={model === key} onClick={() => setModel(key)}>
+      {key}
+    </Chip>
+  ))}
+</div>`}
+>
+  <ChipDemo />
+</ComponentPreview>
+
+## asChild
+
+`asChild` merges the chip styling and `aria-pressed` onto a single child, for example a popover trigger.
+
+<ComponentPreview
+  title="asChild"
+  code={`<Chip asChild pressed>
+  <span role="button" tabIndex={0}>Pinned</span>
+</Chip>`}
+>
+  <Chip asChild pressed>
+    <span role="button" tabIndex={0}>Pinned</span>
+  </Chip>
+</ComponentPreview>
+
+## Props
+
+<PropsTable name="Chip" />

@@ -409,7 +409,7 @@ export function CodeBlock({
                 onKeyDown={handleCodeKeyDown}
                 className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-(--bg-base) px-2 py-2 font-mono text-sm leading-[1.5] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", showLineNumbers && "code-with-line-numbers")}
             >
-                <code className="font-mono text-(--text-primary)" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+                <code className="block font-mono text-(--text-primary)" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
             </pre>
             {foldable && (
                 <button

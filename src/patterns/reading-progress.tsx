@@ -88,8 +88,8 @@ export function ReadingProgress({
         // house shadow and focus ring. House colour classes bridge to the token
         // system through @theme.
         "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full " +
-        "border border-border bg-popover/85 backdrop-blur-2xl text-muted-foreground " +
-        "shadow-lg shadow-black/5 transition-all duration-300 ease-out " +
+        "border border-border bg-popover text-muted-foreground " +
+        "shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " +
         (interactive
           ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl " +
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background "
@@ -124,7 +124,7 @@ export function ReadingProgress({
             fill="none"
             strokeWidth="2.5"
             strokeLinecap="round"
-            className="transition-[stroke-dashoffset] duration-150 ease-out"
+            className="transition-[stroke-dashoffset] duration-(--dur-fast) ease-out"
             style={{ stroke: "var(--accent)" }}
             strokeDasharray={RING_CIRCUMFERENCE}
             strokeDashoffset={RING_CIRCUMFERENCE * (1 - progress / 100)}
@@ -132,7 +132,7 @@ export function ReadingProgress({
         </svg>
       )}
       {backToTop && (
-        <ArrowUp size={17} strokeWidth={2} className="relative transition-transform duration-200 group-hover:-translate-y-0.5" />
+        <ArrowUp size={17} strokeWidth={2} className="relative transition-transform duration-(--dur-base) group-hover:-translate-y-0.5" />
       )}
     </Tag>
   );

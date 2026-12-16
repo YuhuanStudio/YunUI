@@ -58,4 +58,16 @@ describe("code block source fidelity", () => {
     expect(container.querySelectorAll(".code-keyword,.code-string")).toHaveLength(tokenCount);
     expect(getCodeText()).toBe(code);
   });
+
+  it("shows a long block fully when defaultExpanded is set and still allows folding", () => {
+    const code = Array.from({ length: 40 }, (_, i) => `line_${i}`).join("\n");
+    const folded = render(<ContentCodeBlock>{code}</ContentCodeBlock>);
+    expect(folded.container.textContent).not.toContain("line_39");
+    folded.unmount();
+    const open = render(<ContentCodeBlock defaultExpanded>{code}</ContentCodeBlock>);
+    expect(open.container.textContent).toContain("line_39");
+    const toggle = screen.getByRole("button", { expanded: true });
+    fireEvent.click(toggle);
+    expect(open.container.textContent).not.toContain("line_39");
+  });
 });

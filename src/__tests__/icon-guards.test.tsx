@@ -3,10 +3,9 @@ import { render } from "@testing-library/react";
 import {
   ProviderIcon,
   getIconPath,
-  getModelDeveloperId,
-  getProviderName,
   normalizeProviderId,
 } from "../ai";
+import { getModelDeveloperId, getProviderName } from "../ai/model";
 
 // Regression guards for the smoke-test crash: icon helpers/components used to
 // throw "Cannot read properties of undefined (reading 'toLowerCase')" when given

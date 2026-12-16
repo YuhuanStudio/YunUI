@@ -1,4 +1,4 @@
-import { CapabilityIcon } from "yunui/ai";
+import { CapabilityIcon } from "yunui/model";
 import { CapabilityBadge } from "yunui/patterns";
 
 Renderers for a model capability, both driven by YunUI's shared capability config so the icon and color are defined once. `CapabilityIcon` (from `yunui/ai`) is just the colored glyph and renders nothing for an unknown capability. `CapabilityBadge` (from `yunui/patterns`) wraps that glyph in a tinted pill and auto-labels itself through the `YunUIProvider`'s `useT` adapter — so you only pass the `capability`.
@@ -6,7 +6,7 @@ Renderers for a model capability, both driven by YunUI's shared capability confi
 ## Import
 
 ```tsx
-import { CapabilityIcon, isKnownCapability } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon, isKnownCapability } from "@yuhuanowo/yunui/model";
 import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 ```
 
@@ -16,7 +16,7 @@ Use `CapabilityIcon` for the inline glyphs shown after a model name — in rows,
 
 <ComponentPreview
   title="Capability icon"
-  code={`import { CapabilityIcon } from "@yuhuanowo/yunui/ai";
+  code={`import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 
 <div className="flex items-center gap-2">
   <CapabilityIcon capability="chat" />
@@ -63,7 +63,7 @@ Use `CapabilityIcon` for the inline glyphs shown after a model name — in rows,
 The shared config covers LLM (`chat`, `streaming`, `function_calling`, `vision`, `thinking`), image (`image_edit`, `negative_prompt`, `seed_control`, `lora`, `guidance_scale`, `strength`, `batch`), and audio/video/3D capabilities (`tts`, `stt`, `audio_translation`, `video_generation`, `music_generation`, `threed_generation`, `realtime_voice`). Use `isKnownCapability(key)` to check whether a key resolves to a glyph before rendering — `CapabilityIcon` returns `null` for anything unknown.
 
 ```tsx
-import { isKnownCapability } from "@yuhuanowo/yunui/ai";
+import { isKnownCapability } from "@yuhuanowo/yunui/model";
 
 isKnownCapability("vision"); // true
 isKnownCapability("telepathy"); // false

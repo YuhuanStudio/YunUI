@@ -29,25 +29,30 @@ describe("ModelSelect identity", () => {
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
     expect(change).not.toHaveBeenCalled();
   });
-  it("keeps option identities distinct for punctuation, Unicode and multiple instances", () => {
+  it("keeps option identities distinct for punctuation, Unicode and multiple instances", async () => {
     const options = [
       { id: "a/b", label: "Slash", group: "__proto__" },
       { id: "a_b", label: "Underscore", group: "constructor" },
       { id: "中文", label: "Chinese", group: "__proto__" },
     ];
-    const { container } = render(<><ModelSelect value="" options={options} onChange={vi.fn()} /><ModelSelect value="" options={options} onChange={vi.fn()} /></>);
-    screen.getAllByRole("button", { name: "Select a model" }).forEach(button => fireEvent.click(button));
-    const searches = screen.getAllByRole("combobox");
-    expect(searches).toHaveLength(2);
-    searches.forEach(search => {
-      const listbox = container.querySelector(`[id="${search.getAttribute("aria-controls")}"]`)!;
+    render(<><ModelSelect value="" options={options} onChange={vi.fn()} /><ModelSelect value="" options={options} onChange={vi.fn()} /></>);
+    const controls: string[] = [];
+    for (const index of [0, 1]) {
+      fireEvent.click(screen.getAllByRole("button", { name: "Select a model" })[index]);
+      const search = await screen.findByRole("combobox");
+      const listbox = document.getElementById(search.getAttribute("aria-controls")!)!;
       fireEvent.keyDown(search, { key: "ArrowDown" });
       const activeId = search.getAttribute("aria-activedescendant")!;
       expect(listbox.getAttribute("aria-owns")?.split(" ")).toContain(activeId);
       expect(document.getElementById(activeId)).toHaveAttribute("role", "option");
-    });
-    const ids = Array.from(container.querySelectorAll("[id]"), element => element.id);
-    expect(new Set(ids).size).toBe(ids.length);
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      controls.push(search.getAttribute("aria-controls")!);
+      const ids = Array.from(document.querySelectorAll("[id]"), element => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      fireEvent.keyDown(search, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
+    }
+    expect(controls[0]).not.toBe(controls[1]);
   });
   it("allows host labels and pins without selecting the model", () => {
     const change = vi.fn();

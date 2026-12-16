@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -17,6 +17,7 @@ import { MermaidDiagram } from "./mermaid-diagram";
 import { CalloutBlock, parseCalloutType } from "./callout-block";
 import { ContentImage } from "./content-image";
 import { rehypeSanitizeMarkdown } from "./sanitize-markdown";
+import { rehypeChunkFade, type ChunkFadeState } from "./rehype-chunk-fade";
 import { decodeCodeFilenameClass, remarkCodeMeta } from "./remark-code-meta";
 
 export interface MarkdownRendererProps {
@@ -55,6 +56,12 @@ export interface MarkdownRendererProps {
     children: React.ReactNode;
     isExternal: boolean;
   }) => React.ReactNode | undefined;
+  /**
+   * The answer is still arriving: text that is new since the last render fades in
+   * (opacity + 1.5px blur, 120 ms) and a soft caret follows the last paragraph.
+   * Text already on screen, and the first render, never animate.
+   */
+  streaming?: boolean;
 }
 
 /**
@@ -71,7 +78,16 @@ export function MarkdownRenderer({
   blockRemoteImages = false,
   onCodeEdit,
   renderLink,
+  streaming = false,
 }: MarkdownRendererProps) {
+  const fade = useRef<ChunkFadeState>({ prev: -1, total: 0, flip: false });
+  if (!streaming) fade.current.prev = -1;
+  useEffect(() => {
+    const st = fade.current;
+    if (!streaming) return;
+    if (st.total !== st.prev) st.flip = !st.flip;
+    st.prev = st.total;
+  });
   const components: Components = useMemo(
     () => ({
       p: ({ children }) => (
@@ -361,6 +377,7 @@ export function MarkdownRenderer({
 
   return (
     <div
+      data-yunui-streaming={streaming ? "true" : undefined}
       className={cn(
         // NOT prose. This renderer styles every element itself via the component
         // map below, so Tailwind Typography would double-style everything — the
@@ -375,7 +392,7 @@ export function MarkdownRenderer({
       <ReactMarkdown
         // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
         remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkMath, remarkCodeMeta]}
-        rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex]}
+        rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...(streaming ? [rehypeChunkFade(fade.current)] : [])]}
         urlTransform={(url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url)}
         components={components}
       >

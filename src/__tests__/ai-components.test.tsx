@@ -3,10 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { YunUIProvider, type YunUIAdapters } from "../adapters/context";
 import {
-  ModelCard,
-  ModelSelect,
   CapabilitySelector,
-  IDBadge,
   ModelTypeIcon,
   Navbar,
   Footer,
@@ -16,6 +13,9 @@ import {
   type FooterSection,
   type FooterSocial,
 } from "../ai";
+import { ModelSelect } from "../ai/pickers";
+import { IDBadge } from "../ai/model";
+import { ModelCard } from "../ai/model-card";
 
 // All AI components read framework deps (Link/Image/useT) from the adapter
 // context. The defaults (plain <a>, plain <img>, identity translator) are
@@ -160,8 +160,10 @@ describe("ModelSelect", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /Third/ }));
-    const panel = container.querySelector<HTMLElement>('[data-yunui="model-select-panel"]');
+    const panel = document.querySelector<HTMLElement>('[data-yunui="model-select-panel"]');
     expect(panel).not.toBeNull();
+    expect(container.contains(panel)).toBe(false);
+    expect(document.body.contains(panel)).toBe(true);
     expect(panel).toHaveClass("bg-popover");
     expect(panel?.className).not.toContain("bg-popover/85");
     expect(panel?.className).not.toContain("backdrop-blur");

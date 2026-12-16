@@ -34,6 +34,14 @@ const [value, setValue] = useState("grid");
   <SegmentedSelectDemo />
 </ComponentPreview>
 
+## Wrapping: `wrap` and `fill`
+
+In a narrow column six options that fit five per line leave one alone on a second line, which reads as a mistake. `wrap` breaks the row into **balanced lines** (three and three) and never uses more lines than the default wrap. `fill` also gives every option on a line an equal share of the width, so both edges are flush and the control reads as a grid drawn on purpose. `fill` implies `wrap`. Widths are measured from an inert copy of the options, so the stretching never feeds back into the line breaking. Both are opt-in; the default markup is unchanged. After YunDesign's `YunWrap(balanced:fills:)`.
+
+<ComponentPreview title="Default, wrap, wrap + fill">
+  <SegmentedSelectWrapDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="SegmentedSelect" />

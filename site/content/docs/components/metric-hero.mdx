@@ -1,0 +1,34 @@
+import { MetricHero } from "yunui";
+
+One big **tabular number** with its unit, a **live / held** state and an optional trailing [Sparkline](/docs/components/sparkline) — a live tok/s readout, a queue depth, a cache hit rate. Composed from [AnimatedNumber](/docs/components/animated-number) and Sparkline; the host owns the value and the state.
+
+## Import
+
+```tsx
+import { MetricHero } from "@yuhuanowo/yunui";
+```
+
+## Live and held
+
+`state="live"` shows a pulsing dot (the pulse stops under reduced motion). `state="held"` keeps the last value after the source stopped. Without `value` an em dash is shown.
+
+<ComponentPreview
+  title="MetricHero"
+  code={`<MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="live"
+  history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+<MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="held" />`}
+>
+  <div className="flex w-full max-w-md flex-col gap-6">
+    <MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="live" history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+    <MetricHero label="Decode speed" value={80.4} decimals={1} unit="tok/s" state="held" history={[62, 70, 74, 71, 78, 80, 79, 81, 80]} />
+    <MetricHero label="Queue" value={null} unit="requests" />
+  </div>
+</ComponentPreview>
+
+## Accessibility
+
+The visible digits are hidden from assistive tech and a single summary ("Decode speed: 80.4 tok/s, Live") is exposed instead, so a value that changes many times a second never floods a screen reader. By default the number shows each true reading; set `animate` to spring toward new values (never under reduced motion). State chip text is replaceable via `labels`.
+
+## Props
+
+<PropsTable name="MetricHero" />

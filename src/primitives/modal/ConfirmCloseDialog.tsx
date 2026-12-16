@@ -142,7 +142,7 @@ export function ConfirmCloseDialog({
             {/* Darker backdrop for emphasis */}
             <div
                 className={cn(
-                    "absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity",
+                    "absolute inset-0 bg-black/40 transition-opacity",
                     isClosing ? "opacity-0" : "opacity-100"
                 )}
                 aria-hidden="true"
@@ -151,7 +151,7 @@ export function ConfirmCloseDialog({
             <div
                 ref={dialogRef}
                 className={cn(
-                    "card w-full max-w-sm p-6 shadow-lg shadow-black/5 transition-all",
+                    "card w-full max-w-sm p-6 shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
                     isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
                 )}
             >

@@ -1,4 +1,5 @@
-import { ProviderIcon, ProviderAvatar, ModelIcon, ModelAvatar, ModelTypeIcon } from "yunui/ai";
+import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "yunui/ai";
+import { ModelIcon, ModelAvatar } from "yunui/model";
 
 一組用於 AI 提供商與模型的圖示元件。圖示會根據 id 從內建的 `/icons` 資源中解析，並帶有合理的回退。`ProviderIcon`/`ModelIcon` 預設為扁平樣式；`*Avatar` 預設一律為圓角圖塊。`ModelIcon` 按 模型圖示 → 開發者圖示 → 提供商圖示 的優先順序進行解析。
 
@@ -71,6 +72,28 @@ import {
     <ModelTypeIcon type="tts" size={20} />
     <ModelTypeIcon type="video" size={20} />
   </div>
+</ComponentPreview>
+
+## 模型圖示輔助函式
+
+不渲染即可解析圖示檔案，適合自行繪製圖示方塊的宿主。兩者皆由 `@yuhuanowo/yunui/ai` 匯出。
+
+```tsx
+import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/model";
+```
+
+- `getModelIconPath(developer, ...ids)` 依開發者名稱與／或 id 回傳模型的圖示檔案：先找模型家族圖示，再找開發者的品牌方塊（例如 Cloudflare、Liquid AI、BAAI），圖庫沒有對應圖示時回傳 `null`，由宿主繪製自己的中性方塊。開發者比對規則包含 Z-Image / Tongyi（Qwen 方塊）與 Lance / Depth Anything（ByteDance）等。
+- `getDeveloperIdFromBaseModel(baseModel)` 讀取 Hugging Face 模型卡的 `base_model`（字串或陣列，例如 `"Tongyi-MAI/Z-Image-Turbo"`），回傳開發者 id；無法辨識擁有者時回傳空字串。`mlx-community`、`unsloth` 等轉載者不會被視為開發者。
+
+<ComponentPreview
+  title="模型圖示輔助函式"
+  code={`getModelIconPath("Tongyi-MAI", "Z-Image-Turbo"); // Qwen 方塊
+getModelIconPath("liquidai", "LFM2-1.2B");       // 品牌方塊
+getModelIconPath("acme", "unknown-model");        // null
+getDeveloperIdFromBaseModel("mlx-community/Qwen3-4B"); // ""
+getDeveloperIdFromBaseModel(["Tongyi-MAI/Z-Image-Turbo"]);`}
+>
+  <ModelIconHelpersDemo />
 </ComponentPreview>
 
 ## ProviderIcon 屬性

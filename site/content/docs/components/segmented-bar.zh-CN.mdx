@@ -53,6 +53,31 @@ import { SegmentedBar } from "@yuhuanowo/yunui";
   <SegmentedBarLegendDemo />
 </ComponentPreview>
 
+## 标记
+
+用 `marks` 在条上绘制峰值或软／硬上限。标记为细线并略超出轨道；有标签的标记也会列在图例中。它们对辅助技术而言是装饰性的，请在 `label` 中说明其含义。
+
+<ComponentPreview
+  title="Marks"
+  code={`<SegmentedBar
+  className="w-72"
+  total={64}
+  legend
+  label="Memory: 34 of 64 GB, peak 48 GB, hard limit 56 GB"
+  formatValue={(v) => v + " GB"}
+  segments={[
+    { value: 22, tone: "accent", label: "Active" },
+    { value: 12, tone: "info", label: "Cache" },
+  ]}
+  marks={[
+    { value: 48, label: "Peak", tone: "warning" },
+    { value: 56, label: "Hard limit", tone: "error" },
+  ]}
+/>`}
+>
+  <SegmentedBarMarksDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="SegmentedBar" />

@@ -55,7 +55,7 @@ export function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, la
                             if (e.key === "ArrowLeft" || e.key === "ArrowUp") (e.preventDefault(), move(i - 1));
                         }}
                         className={cn(
-                            "shrink-0 rounded-full border-2 transition-transform duration-150 outline-none hover:scale-110",
+                            "shrink-0 rounded-full border-2 transition-transform duration-(--dur-fast) ease-(--ease-standard) outline-none hover:scale-110",
                             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                             size === "sm" ? "size-5" : "size-6",
                             on ? "scale-110 border-foreground" : "border-border",

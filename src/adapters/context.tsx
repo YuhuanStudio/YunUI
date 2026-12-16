@@ -52,6 +52,11 @@ export interface YunUIAdapters {
    * icons — copy the package's `icons/` (or this repo's `site/public/icons`)
    * into your app and point this at it (`/icons`, `/assets/icons`, a CDN, …).
    *
+   * **Offline / local-first apps:** run `npx yunui icons public/icons` to copy
+   * the bundled set next to your app, then pass `iconBasePath: "/icons"`. The
+   * CDN default is kept for zero-setup use; nothing is fetched from it once a
+   * base path is set.
+   *
    * next/image consumers: either self-host, or allow `cdn.jsdelivr.net` in
    * `images.remotePatterns`.
    */

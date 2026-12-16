@@ -1,4 +1,4 @@
-import { MotionDiv, MotionSpan } from "yunui";
+import { MotionDiv, MotionSpan } from "yunui/motion";
 
 `MotionDiv` and `MotionSpan` are YunUI's re-exports of Framer Motion's `motion.div` and `motion.span`.
 
@@ -7,7 +7,7 @@ They exist so an app can animate with the *same* Framer Motion instance the libr
 ## Import
 
 ```tsx
-import { MotionDiv, MotionSpan } from "@yuhuanowo/yunui";
+import { MotionDiv, MotionSpan } from "@yuhuanowo/yunui/motion";
 ```
 
 ## Usage
@@ -46,7 +46,7 @@ staggered list is the same fade and the same stagger everywhere:
 | `staggerItem` | Fade + 20px rise. Goes on each child of a `staggerContainer`. |
 
 ```tsx
-import { MotionDiv, fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui";
+import { MotionDiv, fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui/motion";
 
 <MotionDiv {...fadeIn}>Appears once</MotionDiv>
 

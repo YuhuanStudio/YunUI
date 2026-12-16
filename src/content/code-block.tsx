@@ -38,6 +38,13 @@ export interface CodeBlockProps {
   filename?: string;
   className?: string;
   /**
+   * Show a long block (more than 16 lines) fully on first render instead of folded
+   * behind "Show all". The disclosure stays, so the reader can still fold it.
+   * Read once on mount.
+   * @defaultValue false
+   */
+  defaultExpanded?: boolean;
+  /**
    * When provided, an "Edit" button appears in the header and calls this with
    * the code payload (e.g. to open it in an editor/workspace). Hidden if unset.
    */
@@ -267,11 +274,12 @@ export function CodeBlock({
   highlightLines = NO_HIGHLIGHT_LINES,
   filename,
   className,
+  defaultExpanded = false,
   onEdit,
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [highlightedCode, setHighlightedCode] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const isDark = useContentDarkMode();

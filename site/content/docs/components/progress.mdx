@@ -36,6 +36,19 @@ import { Progress } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## Indeterminate
+
+When the amount of work is unknown (waiting in a queue, loading a model), set `indeterminate`. The bar slides, the root announces `aria-busy="true"` and carries no `aria-valuenow`. With `prefers-reduced-motion` the slide stops and a static half-strength bar is shown.
+
+<ComponentPreview
+  title="Indeterminate"
+  code={`<Progress indeterminate label="Loading model" />`}
+>
+  <div className="w-full max-w-sm">
+    <Progress indeterminate label="Loading model" />
+  </div>
+</ComponentPreview>
+
 ## Props
 
 `Progress` wraps the Radix Progress root, so it accepts every Radix Progress attribute plus `className`. The one prop you will usually set:
@@ -43,6 +56,7 @@ import { Progress } from "@yuhuanowo/yunui";
 <PropsTable
   rows={[
     { name: "value", type: "number", defaultValue: "0", description: "Percent complete, 0–100. The filled indicator animates to this width." },
+    { name: "indeterminate", type: "boolean", defaultValue: "false", description: "Unknown duration: animated sliding bar, aria-busy, no percentage. `value` is ignored." },
     { name: "className", type: "string", description: "Extra classes for the track (e.g. to change its height or background)." },
   ]}
 />
