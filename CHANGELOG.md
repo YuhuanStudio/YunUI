@@ -13,6 +13,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### From Nook
 
+- `FloatingPanel` / `useFloatingPosition` `boundaryRef`: keep a floating panel inside an element's left and right edges as well as the viewport's (a menu in a sheet inset from the screen edge). `ChatComposer`'s model menu stays inside the composer with it; it ran 8 px past the companion sheet on phones.
+
 - `Pressable`: an unstyled `<button>` (focus ring, `type="button"` by default, no look of its own) for controls the app draws itself, so a consumer never needs a raw `<button>` to pass `yunui audit --strict`.
 - `@yuhuanowo/yunui/theme` entry: the palette list and `applyTheme` alone, for first-load code that must not pull in the whole barrel.
 - Dark mode: `.btn-primary` / `.btn-accent` text under a brand accent uses step 700, so it passes 4.5:1 for every palette (step 500 failed for orange, amber and violet).

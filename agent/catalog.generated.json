@@ -4575,6 +4575,13 @@
           "default": "\"start\""
         },
         {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "Keep the panel within this element's left and right edges too (a menu that must not leave the card or\nsheet it belongs to): it may line up with them, and still keeps `gutter` from the viewport's. Up and down\nit goes by the viewport.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
           "name": "gutter",
           "required": false,
           "type": "number | undefined",
@@ -4629,6 +4636,13 @@
           "required": true,
           "type": "RefObject<HTMLElement | null>",
           "description": "The element the panel hangs from (usually the trigger's wrapper).",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "Keep the panel inside this element sideways (see `FloatingOptions.boundaryRef`).",
           "source": "src/lib/floating-panel.tsx"
         },
         {
@@ -4704,6 +4718,13 @@
           "required": true,
           "type": "RefObject<HTMLElement | null>",
           "description": "The element the panel hangs from (usually the trigger's wrapper).",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "Keep the panel inside this element sideways (see `FloatingOptions.boundaryRef`).",
           "source": "src/lib/floating-panel.tsx"
         },
         {

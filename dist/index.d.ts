@@ -2153,6 +2153,10 @@ interface FloatingOptions {
     offset?: number;
     /** Follow the anchor's width instead of the panel's own width. */
     matchWidth?: boolean;
+    /** Keep the panel within this element's left and right edges too (a menu that must not leave the card or
+     *  sheet it belongs to): it may line up with them, and still keeps `gutter` from the viewport's. Up and down
+     *  it goes by the viewport. */
+    boundaryRef?: RefObject<HTMLElement | null>;
 }
 /**
  * Viewport placement for a panel that is portaled to `document.body` and positioned
@@ -2170,6 +2174,8 @@ interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
     gutter?: number;
     offset?: number;
     matchWidth?: boolean;
+    /** Keep the panel inside this element sideways (see `FloatingOptions.boundaryRef`). */
+    boundaryRef?: RefObject<HTMLElement | null>;
     /** A CSS length the height never exceeds, combined with the room left on the chosen side. */
     maxHeightLimit?: string;
     /** Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select

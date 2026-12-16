@@ -46,6 +46,10 @@ export interface FloatingOptions {
     offset?: number;
     /** Follow the anchor's width instead of the panel's own width. */
     matchWidth?: boolean;
+    /** Keep the panel within this element's left and right edges too (a menu that must not leave the card or
+     *  sheet it belongs to): it may line up with them, and still keeps `gutter` from the viewport's. Up and down
+     *  it goes by the viewport. */
+    boundaryRef?: RefObject<HTMLElement | null>;
 }
 
 const INITIAL: FloatingPosition = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
@@ -106,6 +110,7 @@ export function useFloatingPosition(
     const gutter = opts?.gutter ?? 8;
     const offset = opts?.offset ?? 8;
     const matchWidth = opts?.matchWidth ?? false;
+    const boundaryRef = opts?.boundaryRef;
     const [pos, setPos] = useState<FloatingPosition>(INITIAL);
     const placementRef = useRef<"top" | "bottom">("bottom");
 
@@ -122,11 +127,15 @@ export function useFloatingPosition(
         const compute = () => {
             const a = anchor.getBoundingClientRect();
             const view = viewportSize();
-            const maxWidth = Math.max(0, view.width - gutter * 2);
+            // the room sideways: the viewport, narrowed to the boundary element when there is one
+            const b = boundaryRef?.current?.getBoundingClientRect();
+            const lo = Math.max(gutter, b ? b.left : 0);
+            const hi = Math.min(view.width - gutter, b ? b.right : view.width);
+            const maxWidth = Math.max(0, hi - lo);
             const width = matchWidth ? Math.min(a.width, maxWidth) : Math.min(el.offsetWidth, maxWidth);
 
             let left = align === "end" ? a.right - width : a.left;
-            left = Math.max(gutter, Math.min(left, view.width - gutter - width));
+            left = Math.max(lo, Math.min(left, hi - width));
             left = Math.round(left);
 
             const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
@@ -191,7 +200,7 @@ export function useFloatingPosition(
             window.removeEventListener("scroll", scheduleMeasure, true);
             window.visualViewport?.removeEventListener("resize", scheduleMeasure);
         };
-    }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef]);
+    }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef]);
 
     return pos;
 }
@@ -203,6 +212,8 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
     gutter?: number;
     offset?: number;
     matchWidth?: boolean;
+    /** Keep the panel inside this element sideways (see `FloatingOptions.boundaryRef`). */
+    boundaryRef?: RefObject<HTMLElement | null>;
     /** A CSS length the height never exceeds, combined with the room left on the chosen side. */
     maxHeightLimit?: string;
     /** Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select
@@ -219,7 +230,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
  */
 export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(function FloatingPanel(
-    { anchorRef, align, gutter, offset, matchWidth, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
+    { anchorRef, align, gutter, offset, matchWidth, boundaryRef, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
     forwardedRef,
 ) {
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -228,7 +239,7 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         if (typeof forwardedRef === "function") forwardedRef(node);
         else if (forwardedRef) forwardedRef.current = node;
     }, [forwardedRef]);
-    const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth });
+    const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth, boundaryRef });
 
     // The panel is the last child of <body>, so the browser's Tab order no longer runs trigger ->
     // panel -> next control. Hand focus across the two ends by hand: backwards goes to the trigger,

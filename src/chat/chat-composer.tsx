@@ -547,7 +547,7 @@ export function ChatComposer({
                 {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}{selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
               </button>
               {menu === "models" && (
-                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setExplicitMenu(null); setDismissed(true); } }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
                   {modelItems.length === 0 ? <div className="px-3 py-2 text-xs text-muted-foreground">{menuLabels.noModels}</div> : groupedModels.map((group) => (
                     <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
                       {group.label && <div className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">{group.label}</div>}
