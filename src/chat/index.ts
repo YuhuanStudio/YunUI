@@ -33,7 +33,10 @@ export {
 
 export {
   GenerationStats,
+  formatTokenCount,
+  formatCostUsd,
   type GenerationStatsProps,
+  type GenerationStatsLabels,
 } from "./generation-stats";
 
 export {
@@ -44,6 +47,8 @@ export {
 
 export {
   StreamingText,
+  citationHref,
+  parseCitationHref,
   type StreamingTextProps,
   type StreamingTextLabels,
   type StreamingTextState,
@@ -58,3 +63,15 @@ export {
   type ContextCardsLabels,
   type ContextChunk,
 } from "./chat-context-cards";
+
+export {
+  ChatEmptyState,
+  type ChatEmptyStateProps,
+} from "./chat-empty-state";
+
+export {
+  ChatNudgeBubble,
+  type ChatNudgeBubbleProps,
+  type ChatNudgeAction,
+  type ChatNudgeAnchor,
+} from "./chat-nudge-bubble";

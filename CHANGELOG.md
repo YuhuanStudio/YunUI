@@ -11,6 +11,99 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Pressable
+
+- `Pressable`: an unstyled `<button>` (focus ring, `type="button"` by default, no look of its own) for controls the app draws itself, so a consumer never needs a raw `<button>` to pass `yunui audit --strict`.
+
+### Memory list, remote images (from Nook)
+
+- `MemoryItem` redesigned: the remembered sentence is the primary text, one quiet `text-xs` line under it (`title` · `kind` · `meta`, no pill), and a small ghost forget button (`size-8`, 16px icon) centred on the row, shown on hover/focus for pointer devices and always on touch, danger colour on hover. New `MemoryGroup` (small section label + rows).
+- `toast.undo(message, onUndo, { label, duration })`: a message with an Undo action.
+- `MarkdownRenderer` `blockRemoteImages` (opt-in): only same-origin, `data:` and `blob:` images load; any other becomes a link showing its host. For text written by a model or taken from a page.
+- `ModelManagerCard` `variant="row"`: on phones the control wraps under the text instead of squeezing it.
+
+### Study library rows (from Nook)
+
+- New `MistakeCard` (`/ai`; grades with the same tinted result boxes as `QuizCard`), `ArtifactKindTile` / `ArtifactKindIcon` and `ArtifactCard` `kind` + `variant="row"` (one mark per note / pack / quiz / source).
+- `ContextCards`: per-chunk `actions` slot and `showHeader`.
+- `SessionItem` `variant="row"` (+ `actionIcon`): a lean line for menus and lists.
+- `ModelUsageRow`: on narrow widths the detail drops to a second line instead of truncating.
+
+### Usage, memory and admin rows (from Nook)
+
+- New: `ModelUsageRow` (`/ai`), `MemoryItem` / `MemoryList` (`/ai`), `RankedList` and `QuotaRow` (`/patterns`). English defaults, `labels` / formatter overrides.
+- `GenerationStats` file now also exports `formatTokenCount` and `formatCostUsd` (re-exported from `/chat`), so every stat formats tokens and cost the same way.
+- `ModelManagerCard` `variant="row"`: one lean line for a long list (icon, name, capability glyphs inline, ids, control at the end).
+- `PageEmptyState` / `PageLoadingState` / `PageErrorState` take `compact`; the empty state's icon now sits in a rounded-square tile. `MetricBar` `icon={false}` hides the leading mark.
+- `AgentTimeline` task rows show their state as an icon for every state (the word is screen-reader-only); previously only done/failed/cancelled printed a word.
+
+### AgentJobCard, ChatNudgeBubble, ChatEmptyState (from Nook)
+
+- `AgentJobCard` (`/ai`): a background job in a thread: tile + title, one `AgentRunStatus` line, progress bar, `AgentTimeline` task steps (open while running), `onCancel`, and a `result` slot; `compact` for placing it inside an existing row. English default labels, `labels` overrides (also takes the timeline's labels).
+- `ChatNudgeBubble` (`/chat`): the assistant speaking up on its own. `variant="bubble"` floats by an `anchor` (element, rect or point) with an arrow, auto-flipping `placement`, `autoDismissMs`, `onReply`/`onDismiss`; `variant="inline"` is the in-thread card (a `ChatMessage` `note`).
+- `ChatEmptyState` (`/chat`): avatar, greeting, subtitle and suggestions (`onSuggest`). Suggestions share one `SuggestionList` with `StreamingText` follow-ups, so the two look identical.
+
+### Chat: stats, citations, inline notes (from Nook)
+
+- `GenerationStats`: optional `model`, `inputTokens`, `outputTokens`, `firstTokenMs`, `costUsd`, `formatCost`, more `labels` (`model`, `firstToken`, `cost`, `inputTokens`, `outputTokens`, `details`), `tokensPerSecond={null}` to hide the derived rate, and `compact` (one info button whose tooltip lists every metric).
+- `StreamingText`: in `renderContent` mode a resolved `cite`/`sourceId` token is written into the text as a fragment link (`citationHref` / `parseCitationHref`) so `MarkdownRenderer renderLink` can draw an `InlineCitation`; new `errorActions` slot under the error / cancelled message.
+- `ChatMessage`: `variant="inline"` (one quiet line, e.g. a local command's result) and `variant="note"` (bordered card with badges + actions, e.g. a nudge).
+- `Banner`: `role` prop. `AgentTimeline` approval block: `verb` is optional (the tool name is no longer forced into the UI).
+
+### Sheet opens without a focus ring on its close button (from Nook)
+
+- `useFocusTrap(ref, enabled, initial)` takes `initial: "first" | "container"` (default
+  `"first"`, unchanged). `Sheet` now focuses its panel (`tabIndex={-1}`, no outline), so
+  screen readers still start inside the drawer and Tab reaches the close button, but a
+  mouse-opened drawer no longer shows a ring on ×.
+
+### Sheet: panel `className` (from Nook)
+
+- `Sheet` accepts `className` for its panel, so a host can widen a detail drawer
+  (`w-[min(480px,calc(100vw-1.5rem))] max-w-none`); the body still scrolls inside.
+
+### Icon tiles read on every surface (from Nook)
+
+- New `bg-tile` utility: a 7% foreground tint with a hairline. `bg-muted` resolves to the
+  same colour as popover / elevated surfaces, so icon tiles inside panels and menus were
+  invisible and their icons looked bare. `IconTile`, `EmptyState` (compact),
+  `ConnectedAccountRow`, `SessionItem`, `StatCard`, `InlineCitation`, `Notification` and the
+  initial-letter `ModelIcon` fallback now use it.
+
+### Brand icons and the icon tile (from Nook)
+
+- `BRAND_ICONS` (patterns): marks for Spotify, Apple Music, YouTube, YouTube Music, SoundCloud, Bandcamp, 網易雲音樂, iCloud, Apple and Google Calendar (Simple Icons, CC0-1.0), plus the sign-in marks from `OAUTH_ICONS`; each has a display name.
+- `IconTile` and `BrandTile`: YunUI's rounded-square muted tile for any glyph or brand mark, with the same radius steps as `ProviderIcon` / `ModelIcon` rounded tiles.
+- `ConnectedAccountRow`: a provider glyph now sits in the rounded-square tile (it was a ringed circle), and the badge is a small rounded square; avatar photos stay round.
+- `ChatComposer` test fix: the model-trigger test used a non-existent `onSubmit` prop.
+
+### Agent chat for a full-height companion (from Nook)
+- `ChatComposer` gains `minRows` (a one-line prompt that grows), `sourceChips={false}`
+  (the host summarises the selected sources in one control instead of chips) and
+  `menuButtons={false}` (no Sources / Commands buttons; `@` and `/` still open the menus).
+- `AgentTimeline` tool rows take an `action` (e.g. Undo), drawn beside the row and
+  outside its disclosure button; `active` makes the summary row shimmer while the run
+  is live (a live reasoning row with no text yet stays visible).
+- `StreamingText` gains `revealActions="hover"` (the action row appears on hover or
+  focus; always on touch screens) and `extraActions` (host controls at the end of the
+  row, e.g. a details tooltip).
+
+### DatePicker (from Nook)
+- Added `DatePicker`: a field that looks like `Input` (same height, border,
+  radius and focus ring; `size="sm"` for cards and toolbars) and opens the
+  `Calendar` in a popover. The value is a `YYYY-MM-DD` string; `min` / `max`
+  fade and refuse days outside them, `clearable` adds a ✕, `formatValue`,
+  `weekdays`, `formatMonth` and `labels` localise it. Replaces the browser's own
+  date input, which ignored the theme.
+- `Calendar` gains `disabled(day)`: those days stay visible (faded, struck
+  through, `aria-disabled`) but a click or Enter never picks them.
+- `Heatmap` gains `readout` (default `true`): `false` drops the line under a
+  compact grid for short cards, and each cell then carries its value as a
+  tooltip. Compact column labels skip the last two columns, where they ran
+  off the right edge.
+- `Combobox` pads its field only for the buttons it shows (it always kept
+  80 px on the right): a narrow empty field keeps its placeholder readable.
+
 ### Agent loading and rendered streaming answers (from Nook)
 - Added `AgentLoading` to `/ai`: a pixel-grid loader (`drive`, `dots`, `orbit`)
   with a shimmering label and an elapsed clock, for the wait before an agent's

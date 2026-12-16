@@ -130,6 +130,7 @@ export {
 // App shells — extracted from Yunxin's auth flows and dashboard pages.
 export { AuthShell, type AuthShellProps } from "./auth-shell";
 export { OAuthButtons, OAUTH_ICONS, type OAuthButtonsProps, type OAuthProvider } from "./oauth-buttons";
+export { BRAND_ICONS, BrandTile, IconTile, type BrandIcon, type BrandId, type IconTileProps } from "./brand-icons";
 export {
   TableState,
   StatGrid,
@@ -146,3 +147,6 @@ export { SectionNav, type SectionNavProps, type SectionNavItem } from "./section
 
 // Archive calendar — month grid of days that have content (upstreamed from YunNEWS).
 export { ArchiveCalendar, type ArchiveCalendarProps } from "./archive-calendar";
+
+export { RankedList, type RankedListProps, type RankedListItem } from "./ranked-list";
+export { QuotaRow, type QuotaRowProps, type QuotaLimit } from "./quota-row";

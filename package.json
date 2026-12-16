@@ -50,6 +50,10 @@
       "import": "./dist/index.js"
     },
     "./package.json": "./package.json",
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
     "./adapters": {
       "types": "./dist/adapters.d.ts",
       "import": "./dist/adapters.js"
@@ -153,6 +157,7 @@
     "lucide-react": "1.28.0",
     "next-themes": "0.4.6",
     "rehype-sanitize": "^6.0.0",
+    "remark-cjk-friendly": "^2.3.4",
     "sonner": "2.0.7",
     "tailwind-merge": "3.6.0",
     "tw-animate-css": "^1.4.0"
