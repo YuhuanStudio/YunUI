@@ -19455,6 +19455,10 @@
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
           "route": "/docs/chat"
+        },
+        "component": {
+          "path": "site/content/docs/chat/chat-sources.mdx",
+          "route": "/docs/chat/chat-sources"
         }
       },
       "signature": "({ sources, open, defaultOpen, onOpenChange, labels, leading, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">): React.JSX.Element | null",

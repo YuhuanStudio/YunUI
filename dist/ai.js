@@ -2,7 +2,7 @@
 import { useStreamReveal, ChatSources, ChatMessageList, ChatMessage, ChatComposer } from './chunk-GFD56RGE.js';
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-J6N4ITHH.js';
 import { TextShimmer } from './chunk-D5XE3X2D.js';
-import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-CYRP37W6.js';
+import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge, EmptyState } from './chunk-CYRP37W6.js';
 export { LanguageSwitcher } from './chunk-6DIHWX73.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { useDismissOnOutside, FloatingPanel } from './chunk-K3INISWS.js';
@@ -686,7 +686,7 @@ function AgentReply({
     ) : null,
     tools && tools.length > 0 ? /* @__PURE__ */ jsx(AgentTimeline, { blocks: tools, labels: toolsLabels, onApprove, onReject }) : null,
     showText ? content ? renderContent ? renderContent(shown, { streaming: streaming && !!content, sources }) : /* @__PURE__ */ jsx("p", { className: "whitespace-pre-wrap text-sm leading-7", children: shown }) : /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground", children: emptyText }) : null,
-    questions ? /* @__PURE__ */ jsx(ApprovalQuestion, { ...questions }) : null,
+    questions ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-reply-questions", children: /* @__PURE__ */ jsx(ApprovalQuestion, { ...questions }) }) : null,
     footer,
     sources && sources.length > 0 ? /* @__PURE__ */ jsx(ChatSources, { sources, labels: sourcesLabels, leading: actions, "data-testid": "agent-reply-sources" }) : actions ? /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground", children: actions }) : null
   ] });
@@ -694,26 +694,28 @@ function AgentReply({
 function isEmptyState(value) {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
-function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-3 text-center", children: [
-    icon ? /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: icon }) : null,
-    /* @__PURE__ */ jsxs("div", { className: "space-y-1", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-base font-semibold", children: title }),
-      description ? /* @__PURE__ */ jsx("p", { className: "text-[13px] text-muted-foreground", children: description }) : null
-    ] }),
-    suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, "data-testid": testId, children: suggestions.map((text) => /* @__PURE__ */ jsx(
-      Button,
-      {
-        size: "sm",
-        variant: "secondary",
-        className: "h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center",
-        disabled,
-        onClick: () => onPick?.(text),
-        children: text
-      },
-      text
-    )) }) : null
-  ] });
+function ChatEmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }) {
+  return /* @__PURE__ */ jsx(
+    EmptyState,
+    {
+      className: "py-6",
+      icon,
+      title,
+      description,
+      action: suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, "data-testid": testId, children: suggestions.map((text) => /* @__PURE__ */ jsx(
+        Button,
+        {
+          size: "sm",
+          variant: "secondary",
+          className: "h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center",
+          disabled,
+          onClick: () => onPick?.(text),
+          children: text
+        },
+        text
+      )) }) : void 0
+    }
+  );
 }
 function AgentChat({
   header,
@@ -733,7 +735,7 @@ function AgentChat({
   "data-testid": testId
 }) {
   const hasTurns = messages.length > 0 || Boolean(children);
-  const emptyNode = isEmptyState(empty) ? /* @__PURE__ */ jsx(EmptyState, { ...empty }) : empty;
+  const emptyNode = isEmptyState(empty) ? /* @__PURE__ */ jsx(ChatEmptyState, { ...empty }) : empty;
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-chat", className: cn("flex min-h-0 flex-1 flex-col", className), "data-testid": testId, "data-empty": hasTurns ? void 0 : "", children: [
     header,
     /* @__PURE__ */ jsxs("div", { className: cn("flex min-h-0 flex-1 flex-col", !hasTurns && "justify-center", !hasTurns && liftEmpty && "pb-[6vh]"), children: [
@@ -770,7 +772,7 @@ function AgentChat({
           ] }) : null
         }
       ) }),
-      /* @__PURE__ */ jsx("div", { className: "shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom),var(--island-clear,0px))] pt-2 sm:px-6", "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
+      /* @__PURE__ */ jsx("div", { className: "shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
         notices,
         /* @__PURE__ */ jsx(ChatComposer, { ...composer }),
         footnote
