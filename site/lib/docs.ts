@@ -529,6 +529,36 @@ export const docs: DocEntry[] = [
     "list item row result search hit pick dropdown option select",
   ),
   comp(
+    "segmented-tray",
+    { en: "SegmentedTray", "zh-CN": "分段托盘", "zh-TW": "分段托盤" },
+    {
+      en: "One recessed tray with a sliding highlight on the selected segment, for two to five visible choices.",
+      "zh-CN": "单一下凹托盘，已选分段上有滑动高亮，适用于二到五个可见选项。",
+      "zh-TW": "單一下凹托盤，已選分段上有滑動高亮，適用於二到五個可見選項。",
+    },
+    "segmented tray tabs switcher range filter view toggle sliding highlight",
+  ),
+  comp(
+    "icon-tile",
+    { en: "IconTile", "zh-CN": "图标方块", "zh-TW": "圖示方塊" },
+    {
+      en: "A small tile that carries one glyph: the leading slot of a header, table cell or list row.",
+      "zh-CN": "承载单一符号的小方块：标题、表格单元格或列表行的前导位置。",
+      "zh-TW": "承載單一符號的小方塊：標題、表格儲存格或清單列的前導位置。",
+    },
+    "icon tile glyph leading slot avatar entity cell header row",
+  ),
+  comp(
+    "unit-value",
+    { en: "UnitValue", "zh-CN": "带单位数值", "zh-TW": "帶單位數值" },
+    {
+      en: "A figure with a smaller, muted unit after it, aligned on the number.",
+      "zh-CN": "数值后接较小、弱化的单位，以数字对齐。",
+      "zh-TW": "數值後接較小、弱化的單位，以數字對齊。",
+    },
+    "unit value number bytes gb tok/s tabular figure unit",
+  ),
+  comp(
     "empty-value",
     { en: "Empty Value", "zh-CN": "空值", "zh-TW": "空值" },
     {
@@ -1958,6 +1988,7 @@ export const groups: DocGroup[] = [
       "components/combobox",
       "components/custom-select",
       "components/segmented-select",
+      "components/segmented-tray",
       "components/file-dropzone",
       "components/number-input",
       "components/password-input",
@@ -1982,6 +2013,8 @@ export const groups: DocGroup[] = [
       "components/card",
       "components/badge",
       "components/empty-value",
+      "components/unit-value",
+      "components/icon-tile",
       "components/avatar",
       "components/table",
       "components/animated-number",

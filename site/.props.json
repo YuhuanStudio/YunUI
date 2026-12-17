@@ -463,7 +463,7 @@
     },
     {
       "name": "size",
-      "type": "\"sm\" | \"icon\" | \"icon-sm\" | \"icon-xs\" | null",
+      "type": "FumadocsButtonSize | null",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -2324,11 +2324,46 @@
       "description": ""
     },
     {
-      "name": "labels",
-      "type": "{ tokens?: string; speed?: string; latency?: string | undefined; ttft?: string | undefined; cached?: string | undefined; prompt?: string | undefined; } | undefined",
+      "name": "details",
+      "type": "readonly GenerationStatsDetail[]",
       "required": false,
       "defaultValue": null,
-      "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt."
+      "description": "Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode…"
+    },
+    {
+      "name": "detailsLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the row when `details` makes it focusable."
+    },
+    {
+      "name": "detailsNote",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it)."
+    },
+    {
+      "name": "estimated",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The token count is an estimate (no usage from the server): drawn with a leading \"~\"."
+    },
+    {
+      "name": "formatNumber",
+      "type": "((value: number, digits: number) => string)",
+      "required": false,
+      "defaultValue": "(v: number, digits: number) =>\n  v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })",
+      "description": "Locale number formatting; defaults to `toLocaleString` with the given fraction digits."
+    },
+    {
+      "name": "labels",
+      "type": "{ tokens?: string; speed?: string; latency?: string | undefined; ttft?: string | undefined; cached?: string | undefined; prompt?: string | undefined; in?: string | undefined; out?: string | undefined; think?: string | undefined; seconds?: string | undefined; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s."
     },
     {
       "name": "latencyMs",
@@ -2338,11 +2373,25 @@
       "description": "Total generation latency in milliseconds."
     },
     {
+      "name": "live",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most\nabout every 240 ms, never values the host did not report), with tabular digits in a box that only\ngrows while live, so the line does not jitter. Under reduced motion every value is drawn at once."
+    },
+    {
       "name": "promptTokens",
       "type": "number",
       "required": false,
       "defaultValue": null,
       "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip."
+    },
+    {
+      "name": "thinkMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms)."
     },
     {
       "name": "tokens",
@@ -2364,6 +2413,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Time to first token, in milliseconds. Shown as its own chip when set."
+    },
+    {
+      "name": "variant",
+      "type": "\"chips\" | \"inline\"",
+      "required": false,
+      "defaultValue": "chips",
+      "description": "`chips` (default): one Badge per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
+    },
+    {
+      "name": "waitingLabel",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\")."
     }
   ],
   "CalloutBlock": [
@@ -7145,6 +7208,29 @@
       "description": "Progress, 0–100 (clamped)."
     }
   ],
+  "IconTile": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Draw a hairline border around the tile."
+    },
+    {
+      "name": "shape",
+      "type": "\"rounded\" | \"circle\"",
+      "required": false,
+      "defaultValue": "rounded",
+      "description": "`rounded` is a soft square, `circle` a round tile."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`md` is a 36 px tile for a section header; `sm` a 28 px tile for a table or list row."
+    }
+  ],
   "Badge": [
     {
       "name": "variant",
@@ -8924,6 +9010,50 @@
       "description": "Break the row into balanced lines instead of letting the last one run short (six options that\nfit five per line go three and three, never five and one). Never uses more lines than the\ndefault wrap. After YunDesign's `YunWrap(balanced:)`."
     }
   ],
+  "SegmentedTray": [
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the group."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "fillOnPhone",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "On a phone the tray spans its row and the segments share it equally, so stacked trays line up."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "SegmentedTrayOption<T>[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Currently selected value (controlled)."
+    }
+  ],
   "ShinyButton": [
     {
       "name": "className",
@@ -9428,6 +9558,22 @@
       "required": false,
       "defaultValue": null,
       "description": "Upper bound of the value axis. The axis never ends below the data (it grows to fit), but it does not\nshrink to the data either, so a host can hold a stable \"nice\" maximum and the plot stops rescaling\non every sample."
+    }
+  ],
+  "UnitValue": [
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The unit after it (\"GB\", \"tok/s\"); omitted when empty."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The figure, already formatted by the host (\"3.3\", \"1,204\")."
     }
   ]
 }

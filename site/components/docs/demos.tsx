@@ -63,7 +63,7 @@ import {
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, SegmentedTray, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -266,6 +266,23 @@ export function SegmentedSelectDemo() {
         { value: "grid", label: "Grid", icon: LayoutGrid },
         { value: "list", label: "List", icon: List },
         { value: "table", label: "Table", icon: TableIcon },
+      ]}
+    />
+  );
+}
+
+export function SegmentedTrayDemo({ fillOnPhone }: { fillOnPhone?: boolean }) {
+  const [value, setValue] = useState("24h");
+  return (
+    <SegmentedTray
+      aria-label="Range"
+      value={value}
+      onChange={setValue}
+      fillOnPhone={fillOnPhone}
+      options={[
+        { value: "1h", label: "1 h" },
+        { value: "24h", label: "24 h" },
+        { value: "7d", label: "7 d" },
       ]}
     />
   );

@@ -14,6 +14,13 @@ describe("SettingRow", () => {
     expect(screen.getByLabelText("token").parentElement!.className).toContain("sm:shrink-0");
   });
 
+  it("caps a stacked control at 60% of the row from sm up and lets its child shrink", () => {
+    render(<SettingRow title="Token" control={<input aria-label="token" />} />);
+    const cls = screen.getByLabelText("token").parentElement!.className;
+    expect(cls).toContain("sm:max-w-[60%]");
+    expect(cls).toContain("[&>*]:max-w-full");
+  });
+
   it("keeps a small control inline when stack is false", () => {
     render(<SettingRow stack={false} title="Dark" control={<button>on</button>} />);
     const row = screen.getByText("Dark").closest("[data-stack]")!;

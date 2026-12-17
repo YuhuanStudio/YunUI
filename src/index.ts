@@ -11,6 +11,9 @@ export * from "./primitives/index";
 // Standalone primitives (imported directly in apps, not via the barrel).
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, type SegmentedOption } from "./primitives/segmented-select";
+export { SegmentedTray, type SegmentedTrayProps, type SegmentedTrayOption } from "./primitives/segmented-tray";
+export { IconTile, type IconTileProps } from "./primitives/icon-tile";
+export { UnitValue, type UnitValueProps } from "./primitives/unit-value";
 export { NavTabs, type NavTab } from "./primitives/nav-tabs";
 export { NavItem, type NavItemProps } from "./primitives/nav-item";
 export { ListItem, type ListItemProps } from "./primitives/list-item";

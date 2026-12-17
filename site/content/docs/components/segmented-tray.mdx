@@ -1,0 +1,32 @@
+import { SegmentedTray } from "yunui";
+
+One recessed tray with a raised highlight that slides to the selected segment, for two to five always-visible, mutually exclusive choices (a time range, a view, a filter). It is built from `Tabs` with the sliding indicator, so keyboard and screen-reader behaviour are those of a tab list; no tab panels are rendered. Controlled: pass `value`, `onChange` and `options`.
+
+## Import
+
+```tsx
+import { SegmentedTray } from "@yuhuanowo/yunui";
+```
+
+## Usage
+
+<ComponentPreview title="Example" code={`const [range, setRange] = useState("24h");
+
+<SegmentedTray
+  aria-label="Range"
+  value={range}
+  onChange={setRange}
+  options={[
+    { value: "1h", label: "1 h" },
+    { value: "24h", label: "24 h" },
+    { value: "7d", label: "7 d" },
+  ]}
+/>`}>
+  <SegmentedTrayDemo />
+</ComponentPreview>
+
+`fillOnPhone` makes the tray span its row on a phone and share it equally among the segments, so stacked trays line up. The track and highlight read the `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens, defined for light, dark and true-black in the stylesheet. Use `SegmentedSelect` for the bordered-button style and for balanced wrapping of many options.
+
+## Props
+
+<PropsTable name="SegmentedTray" />
