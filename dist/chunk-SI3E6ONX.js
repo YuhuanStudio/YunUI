@@ -568,7 +568,7 @@ function HugWidth({ children, holdMs = 6e3, align, className }) {
       if (timer != null) clearTimeout(timer);
     };
   }, [holdMs, nested]);
-  return /* @__PURE__ */ jsx("span", { ref: outer, "data-yunui": "hug-width", className: cn("inline-block", align === "right" && "text-right", className), children: /* @__PURE__ */ jsx("span", { ref: inner, "data-hug-natural": "", className: "inline-block whitespace-nowrap", children: /* @__PURE__ */ jsx(Hugged.Provider, { value: true, children }) }) });
+  return /* @__PURE__ */ jsx("span", { ref: outer, "data-yunui": "hug-width", className: cn("inline-block overflow-x-clip", align === "right" && "text-right", className), children: /* @__PURE__ */ jsx("span", { ref: inner, "data-hug-natural": "", className: "inline-block whitespace-nowrap", children: /* @__PURE__ */ jsx(Hugged.Provider, { value: true, children }) }) });
 }
 var NUMBER = /(\d[\d.,]*\d|\d)/;
 function HeldText({ text, holdMs = 8e3 }) {
@@ -3342,5 +3342,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BarModel, BentoCard, BentoGrid, BurstGovernor, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HeldText, HugWidth, IconTile, ListItem, LiveBar, LiveNumber, LiveSparkline, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, Presence, READOUT_MS, Readout, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, SegmentedTray, ShinyButton, SkeletonSwap, StableHeight, StackedProgress, Switch, Ticker, TimeSeriesChart, Toaster, UnitValue, WidthRatchet, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, mayAnimate, meterPosition, readTheme, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, ticker, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-SGEKIX4Y.js.map
-//# sourceMappingURL=chunk-SGEKIX4Y.js.map
+//# sourceMappingURL=chunk-SI3E6ONX.js.map
+//# sourceMappingURL=chunk-SI3E6ONX.js.map
