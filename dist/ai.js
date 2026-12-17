@@ -1,5 +1,5 @@
 "use client";
-import { useStreamReveal, ChatSources, ChatMessageList, MessageVersions, MessageEditButton, ChatMessage, MessageEditor, ChatComposer } from './chunk-EPMFEPNN.js';
+import { useStreamReveal, ChatSources, ChatMessageList, MessageVersions, MessageEditButton, ChatMessage, MessageEditor, ChatComposer } from './chunk-AWGFXWZZ.js';
 import { TokenConfidence } from './chunk-A7FNZRXQ.js';
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-A7FNZRXQ.js';
 import { TextShimmer } from './chunk-D5XE3X2D.js';
