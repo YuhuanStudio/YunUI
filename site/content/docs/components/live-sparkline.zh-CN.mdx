@@ -1,0 +1,23 @@
+import { LiveSparkline } from "yunui";
+
+时间轴为实际时钟的 `Sparkline`。采样之间整条线以 transform 向左滑动（共用一个动画帧，每帧不重新渲染 React），新采样在右侧延伸，不对每条采样做动画。采样带有时间（`{ t, v }`），只绘制 `windowMs` 之内的部分。在减少动态效果下不滑动。
+
+## 导入
+
+```tsx
+import { LiveSparkline } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="LiveSparkline">
+  <LiveSparklineDemo />
+</ComponentPreview>
+
+## 设计语言
+
+沿用 `Sparkline`：相同的色调角色、1.25 的线宽与圆角端点与接点、8% 到 0% 的面积渐变。控制台原本的 28% 渐变与 1.5 线宽已移除。动作是线性的时间滑动而非缓动，因为它代表真实时间。
+
+## 属性
+
+<PropsTable name="LiveSparkline" />

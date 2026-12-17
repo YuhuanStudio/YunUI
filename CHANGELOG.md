@@ -14,6 +14,7 @@ patch = fixes, anything may change between 0.x releases).
 ### Added
 
 - `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
+- `LiveBar`, `LiveNumber`, `LiveSparkline`, `HugWidth`, `HeldText`, `StableHeight`, `Presence`, `SkeletonSwap` and the live-motion cores they share (`ticker`, `reducedMotion`, `BurstGovernor`, `WidthRatchet`, `Readout`, `BarModel`, `sparkGeometry`): live readings and bars drawn at a readable pace on one shared animation frame, widths that hold steady, and enter / exit built on the system's `motion-enter` / `motion-exit`. `LiveBar` and `LiveSparkline` follow `SegmentedBar` and `Sparkline` (track, tones, stroke).
 - `IconTile`: a 36 px / 28 px tile (rounded or circle, optional border) that carries one glyph in a header, table cell or list row.
 - `UnitValue`: a figure with a smaller, muted unit after it, on tabular digits.
 - `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.

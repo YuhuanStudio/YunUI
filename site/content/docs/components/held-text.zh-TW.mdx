@@ -1,0 +1,23 @@
+import { HeldText } from "yunui";
+
+含數字的文字（"11.2 / 59.6 GB"），用於會顯示外框的位置，例如狀態膠囊。每個數字各自以 `HugWidth` 保持寬度，因此數字跨過位數邊界時只會讓文字移動一位，而不是整個膠囊改變大小。數字周圍的文字維持自然寬度。文字換成另一種形狀時，數字會重新開始。
+
+## 匯入
+
+```tsx
+import { HeldText } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="HeldText">
+  <HeldTextDemo />
+</ComponentPreview>
+
+## 設計語言
+
+本身沒有外觀：沿用周圍文字並為每個數字加上 `tabular-nums`。請放在 `StatusPill` 或 `Badge` 的文字中。
+
+## 屬性
+
+<PropsTable name="HeldText" />

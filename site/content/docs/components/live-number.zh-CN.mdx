@@ -1,0 +1,23 @@
+import { LiveNumber } from "yunui";
+
+以人能阅读的速度绘制的实时读数，使用等宽数字：新采样若距上次绘制已超过 `intervalMs`（240 ms，约 4 Hz）就立即绘制，否则等到区间结束再画最新一条。它不会数过未回报的值，自行保持宽度（见 `HugWidth`），并直接写入 DOM。更换 `jumpKey`、减少动态效果、读数消失（`null`，显示 `emptyText`）时会立即绘制。
+
+## 导入
+
+```tsx
+import { LiveNumber } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="LiveNumber">
+  <LiveNumberDemo />
+</ComponentPreview>
+
+## 设计语言
+
+本身没有视觉样式：沿用周围的字号并使用 `tabular-nums`，因此可放进 `StatCard` 的数值或 `UnitValue` 的数字位置。节奏（4 Hz）与靠右的宽度保持属于行为，不是外观。
+
+## 属性
+
+<PropsTable name="LiveNumber" />

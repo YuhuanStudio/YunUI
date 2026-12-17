@@ -1,0 +1,23 @@
+import { LiveBar } from "yunui";
+
+用于进行中事物的 `SegmentedBar`。固定分段（例如缓存命中）按给定呈现，最后一段跟随 `live`，向每个真实采样缓动、不外推、不超过采样值。动作只用 `transform`、共用一个动画帧，不触发布局计算也不重新渲染 React。它是具名的 `progressbar`；`resetKey`（换了请求）会让它立即降下。
+
+## 导入
+
+```tsx
+import { LiveBar } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="LiveBar">
+  <LiveBarDemo />
+</ComponentPreview>
+
+## 设计语言
+
+沿用 `SegmentedBar`：`bg-muted` 胶囊底、相同的色调角色（`accent`、`success`、`warning`、`error`、`info`、`neutral`）与默认 8 px 厚度。缓动使用 60 ms 时间常数，在 `prefers-reduced-motion` 下跳过。控制台原版的 `--bg-elevated` 底与 4 px 厚度已移除。
+
+## 属性
+
+<PropsTable name="LiveBar" />

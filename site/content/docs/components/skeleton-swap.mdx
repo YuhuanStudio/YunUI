@@ -1,0 +1,23 @@
+import { SkeletonSwap } from "yunui";
+
+Skeleton to content without a pop and without a layout shift. While `ready` is false the skeleton shows. When it turns true the content takes the same grid cell and arrives with `motion-enter` while the skeleton leaves with `motion-exit` under it; the cell is as tall as the taller of the two, so nothing around it moves. Content that is ready on first paint renders alone with no entrance, and later updates never replay anything.
+
+## Import
+
+```tsx
+import { SkeletonSwap } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="SkeletonSwap">
+  <SkeletonSwapDemo />
+</ComponentPreview>
+
+## Design language
+
+Pairs with YunUI's `Skeleton` and uses the system's `motion-enter` / `motion-exit` classes (`--dur-base`, `--dur-instant`, `--ease-out`, `--ease-in`). The grid-cell stacking is the console's idea, restyled to the system's motion.
+
+## Props
+
+<PropsTable name="SkeletonSwap" />

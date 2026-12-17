@@ -1,0 +1,23 @@
+import { HugWidth } from "yunui";
+
+贴合内容并在内容变动时保持宽度稳定的方块。宽度为最近 `holdMs` 内最宽的内容：位数或词语需要空间时立即加宽，内容整段保持较窄后才还回空间，因此稳定的读数没有多余空白，闪动的读数也不会逐条改变尺寸。宽度从不做动画。请包住单个数字；在另一个 `HugWidth` 内则只是普通方块。
+
+## 导入
+
+```tsx
+import { HugWidth } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="HugWidth">
+  <HugWidthDemo />
+</ComponentPreview>
+
+## 设计语言
+
+本身没有外观（会传递你的 class 的行内方块）。宽度变化刻意瞬间完成：YunUI 的动态 token 用于可见的转场，而差一位数的宽度若加动画只会显得抖动。
+
+## 属性
+
+<PropsTable name="HugWidth" />
