@@ -183,3 +183,26 @@ describe("ContextCards", () => {
 function containerFirstLink() {
   return Boolean(screen.queryByRole("link", { name: "Open Injected URL" }));
 }
+
+describe("ChatSources", () => {
+  it("collapses to an N-sources control and opens a numbered compact list of safe links", async () => {
+    const { ChatSources } = await import("../chat/chat-sources");
+    render(<ChatSources sources={sources} />);
+    const toggle = screen.getByRole("button", { name: /2 sources/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const link = screen.getByRole("link", { name: /First source/ });
+    expect(link).toHaveAttribute("href", "https://first.example");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("second.example")).toBeInTheDocument();
+  });
+
+  it("renders nothing without sources and honours a controlled read-only state", async () => {
+    const { ChatSources } = await import("../chat/chat-sources");
+    const { container, rerender } = render(<ChatSources sources={[]} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<ChatSources sources={sources} open />);
+    expect(screen.getByRole("button", { name: /2 sources/ })).toBeDisabled();
+  });
+});

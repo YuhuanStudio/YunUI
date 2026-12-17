@@ -347,6 +347,30 @@ interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
  */
 declare function ContextCards({ chunks, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
 
+interface ChatSourcesLabels {
+    /** The unit after the count: "sources". The count is prefixed by YunUI. */
+    sources?: string;
+    /** Full text of the disclosure button; overrides `${count} ${sources}`. */
+    summary?: string;
+}
+interface ChatSourcesProps {
+    /** Cited pages, in citation order. Reuses the `StreamingText` source shape. */
+    sources: readonly StreamingSource[];
+    /** Controlled disclosure. Without `onOpenChange` it is read-only. */
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    labels?: ChatSourcesLabels;
+    className?: string;
+}
+/**
+ * The answer's sources as one collapsed "N sources" control (stacked favicons + count) that opens a
+ * compact list of favicon, title and domain, the way ChatGPT and Claude.ai show them. Pair it with
+ * numbered `InlineCitation` markers in a `MarkdownRenderer` answer; `StreamingText` has the same
+ * disclosure built in for token answers.
+ */
+declare function ChatSources({ sources, open, defaultOpen, onOpenChange, labels, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">): React.JSX.Element | null;
+
 /**
  * Where the next reveal commit ends: `words` whole words past `from`, cut after the
  * whitespace that follows them. A trailing word that may still be growing is held
@@ -374,4 +398,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ChatSources, type ChatSourcesLabels, type ChatSourcesProps, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
