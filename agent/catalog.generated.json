@@ -18753,6 +18753,74 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatAttachmentList",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/chat-attachment.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { ChatAttachmentList } from \"@yuhuanowo/yunui/chat\";",
+      "description": "Several attachments in one wrapping row: a labelled list with even gaps, for the composer's queued files or a sent\nmessage's files. Renders nothing when it has no children.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ label, children, className, ...props }: ChatAttachmentListProps): React.JSX.Element | null",
+      "props": "ChatAttachmentListProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "One `ChatAttachment` per child; each is wrapped in a list item.",
+          "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the list (\"Files to send\").",
+          "source": "src/chat/chat-attachment.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatAttachmentListProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-attachment.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatAttachmentListProps } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "One `ChatAttachment` per child; each is wrapped in a list item.",
+          "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name of the list (\"Files to send\").",
+          "source": "src/chat/chat-attachment.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./chat",
       "name": "ChatAttachmentProps",
       "kind": "type",
       "typeOnly": true,

@@ -7,6 +7,7 @@ import './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+import * as React from 'react';
 import { Fragment as Fragment$1, useId, useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { FileText, Loader2, AlertCircle } from 'lucide-react';
 
@@ -272,6 +273,11 @@ function ChatAttachment({
     }
   );
 }
+function ChatAttachmentList({ label, children, className, ...props }) {
+  const items = React.Children.toArray(children);
+  if (items.length === 0) return null;
+  return /* @__PURE__ */ jsx("ul", { "data-yunui": "chat-attachment-list", "aria-label": label, className: cn("flex min-w-0 flex-wrap items-center gap-1.5", className), ...props, children: items.map((item, i) => /* @__PURE__ */ jsx("li", { className: "min-w-0 max-w-full", children: item }, React.isValidElement(item) && item.key != null ? item.key : i)) });
+}
 var DEFAULT_LABELS = {
   sources: "sources",
   followUps: "Follow-ups",
@@ -410,6 +416,6 @@ function SourceImage({ Image, source, compact: compact2 = false }) {
   return image && failedImage !== image ? /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar", className), onError: () => setFailedImage(image) }) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex items-center justify-center font-medium text-muted-foreground", className, compact2 ? "text-[7px]" : "text-[9px]"), children: (Array.from(source.name.trim())[0] ?? "").toUpperCase() });
 }
 
-export { ChatAttachment, ChatHeader, GenerationStats, LIVE_READING_INTERVAL_MS, StreamingText };
+export { ChatAttachment, ChatAttachmentList, ChatHeader, GenerationStats, LIVE_READING_INTERVAL_MS, StreamingText };
 //# sourceMappingURL=chat.js.map
 //# sourceMappingURL=chat.js.map
