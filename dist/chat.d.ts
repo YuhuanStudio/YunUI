@@ -165,6 +165,17 @@ interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
  * hierarchy, progress treatment and status affordances.
  */
 declare function ChatAttachment({ name, meta, icon, preview, status, progress, actions, className, ...props }: ChatAttachmentProps): React.JSX.Element;
+interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement> {
+    /** Accessible name of the list ("Files to send"). */
+    label: string;
+    /** One `ChatAttachment` per child; each is wrapped in a list item. */
+    children?: React.ReactNode;
+}
+/**
+ * Several attachments in one wrapping row: a labelled list with even gaps, for the composer's queued files or a sent
+ * message's files. Renders nothing when it has no children.
+ */
+declare function ChatAttachmentList({ label, children, className, ...props }: ChatAttachmentListProps): React.JSX.Element | null;
 
 /** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
 interface ContextChunk {
@@ -228,4 +239,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, nextRevealEnd, useStreamReveal };
