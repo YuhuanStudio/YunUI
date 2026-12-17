@@ -35,6 +35,7 @@ export {
     type AgentTimelineEntryIconName,
     type AgentTimelineToolStatus,
     type AgentTimelineToolEntryBlock,
+    type AgentTimelineToolApproval,
     type AgentTimelineTaskStatus,
     type AgentTimelineToolDetail,
     type AgentTimelineTaskDetail,

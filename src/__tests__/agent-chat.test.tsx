@@ -155,3 +155,28 @@ describe("AgentTimeline approval with a third answer", () => {
     expect(onReject).toHaveBeenCalledWith("a1");
   });
 });
+
+describe("AgentTimeline approval inside its tool row", () => {
+  it("opens the pending row with the diff and three answers, then keeps the decision as a badge on the row", async () => {
+    const { AgentTimeline } = await import("../ai/agent-timeline");
+    const tool = {
+      kind: "tool" as const, id: "tool-1", verb: "Edit", summary: "src/calc.py", status: "running" as const, icon: "write" as const,
+      approval: { id: "ap-1", argsText: "- return a - b\n+ return a + b", allowLabel: "Allow", denyLabel: "Deny", alwaysLabel: "Allow edits this session" },
+    };
+    const onApprove = vi.fn();
+    const onApproveAlways = vi.fn();
+    const onReject = vi.fn();
+    const { rerender } = render(<AgentTimeline blocks={[tool]} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} />);
+    expect(screen.getByText(/return a \+ b/)).toBeVisible();
+    expect(screen.getAllByText("Edit")).toHaveLength(1); // one row, no second block
+    await userEvent.click(screen.getByRole("button", { name: "Allow edits this session" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deny" }));
+    await userEvent.click(screen.getByRole("button", { name: "Allow" }));
+    expect(onApproveAlways).toHaveBeenCalledWith("ap-1");
+    expect(onReject).toHaveBeenCalledWith("ap-1");
+    expect(onApprove).toHaveBeenCalledWith("ap-1");
+    rerender(<AgentTimeline blocks={[{ ...tool, status: "done" as const, approval: { ...tool.approval, decision: "approved" as const, decidedLabel: "Allowed" } }]} onApprove={onApprove} />);
+    expect(screen.getByText("Allowed")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Deny" })).toBeNull();
+  });
+});
