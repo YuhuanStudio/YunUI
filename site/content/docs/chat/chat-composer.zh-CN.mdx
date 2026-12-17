@@ -59,6 +59,8 @@ const modelItems: ChatComposerModel[] = [
 
 **兼容性：**现有 `value`、`onChange`、`onSend`、`onStop`、`loading`、附件和工具栏属性保持原有行为。旧版 `sendLabel`、`stopLabel` 仍可用；若同时传入旧属性与 `labels.send` / `labels.stop`，以 `labels` 为准。
 
+- `onFiles`：粘贴到输入框或拖放到输入框的文件（host 负责校验，并通过 `attachments` 显示）；`onEditLast`：在空输入框按 ↑。见[编辑、版本与文件](/docs/chat/message-edit)。
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

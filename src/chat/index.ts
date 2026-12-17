@@ -62,6 +62,16 @@ export {
 } from "./chat-context-cards";
 
 export {
+  MessageVersions,
+  MessageEditor,
+  MessageEditButton,
+  type MessageVersionsProps,
+  type MessageVersionsLabels,
+  type MessageEditorProps,
+  type MessageEditorLabels,
+} from "./message-edit";
+
+export {
   ChatSources,
   SourceFavicon,
   type SourceFaviconProps,

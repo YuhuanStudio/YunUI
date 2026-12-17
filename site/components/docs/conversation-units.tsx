@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "yunui";
 import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
-import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, type SelectionActionsState, type DiffTableState } from "yunui/ai";
+import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, AgentChat, type SelectionActionsState, type DiffTableState, type AgentChatMessage } from "yunui/ai";
 import { TokenConfidence } from "yunui/patterns";
 import { CodeBlock } from "yunui/content";
 
@@ -145,6 +145,60 @@ export function AgentReplyExtrasDemo() {
           { id: "c", tag: "C", title: "Model C", placeholder: "Queued" },
         ]}
       />
+    </div>
+  );
+}
+
+type Turn = { id: string; prompts: { text: string; replies: string[]; reply: number }[]; prompt: number };
+
+const edits = ["Summarise the release notes.", "Summarise the release notes in one line."];
+const answers = (text: string) => [`Here is a summary for “${text}”.`, `A second take on “${text}”, regenerated.`];
+
+/** Edit and resend, reply versions, pasted and dropped files: the host keeps the versions, the components draw them. */
+export function MessageEditDemo() {
+  const [turn, setTurn] = useState<Turn>({ id: "t", prompt: 0, prompts: [{ text: edits[0], replies: answers(edits[0]).slice(0, 1), reply: 0 }] });
+  const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<string[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [event, setEvent] = useState("Edit the prompt, regenerate, or drop a file on the composer. Nothing is sent.");
+  const current = turn.prompts[turn.prompt];
+  const messages: AgentChatMessage[] = [
+    {
+      id: "u",
+      role: "user",
+      content: current.text,
+      edit: { onSubmit: (text) => { setTurn((t) => ({ ...t, prompt: t.prompts.length, prompts: [...t.prompts, { text, replies: answers(text).slice(0, 1), reply: 0 }] })); setEvent("Host resent the edited prompt as version " + (turn.prompts.length + 1) + "."); } },
+      versions: { index: turn.prompt, count: turn.prompts.length, onChange: (i) => setTurn((t) => ({ ...t, prompt: i })) },
+    },
+    {
+      id: "a",
+      role: "assistant",
+      name: "Assistant",
+      content: current.replies[current.reply],
+      actions: <Button variant="ghost" size="sm" onClick={() => { setTurn((t) => ({ ...t, prompts: t.prompts.map((p, i) => i === t.prompt ? { ...p, replies: p.replies.length < 2 ? answers(p.text).slice(0, p.replies.length + 1) : p.replies, reply: Math.min(p.replies.length, 1) } : p) })); setEvent("Host regenerated: the earlier reply stays as a version."); }}>Regenerate</Button>,
+      versions: { index: current.reply, count: current.replies.length, onChange: (i) => setTurn((t) => ({ ...t, prompts: t.prompts.map((p, j) => j === t.prompt ? { ...p, reply: i } : p) })) },
+    },
+  ];
+  return (
+    <div className="w-full space-y-3" data-testid="message-edit-demo">
+      <div className="flex h-[440px] flex-col overflow-hidden rounded-2xl border border-border bg-background">
+        <AgentChat
+          messages={messages}
+          editingId={editing}
+          onEditingChange={setEditing}
+          composer={{
+            value: draft,
+            onChange: setDraft,
+            onSend: () => { setEvent(`Host would send “${draft}” with ${files.length} file(s).`); setDraft(""); setFiles([]); },
+            placeholder: "Paste or drop a file; press Up Arrow to edit the last message",
+            onFiles: (picked) => setFiles((f) => [...f, ...picked.map((file) => file.name)]),
+            onEditLast: () => setEditing("u"),
+            attachments: files.map((name) => <span key={name} className="inline-flex h-6.5 items-center rounded-md bg-muted px-1.5 text-xs text-muted-foreground">{name}</span>),
+            labels: { drop: "Drop files to attach" },
+          }}
+        />
+      </div>
+      <p role="status" className="text-xs text-muted-foreground">{event}</p>
     </div>
   );
 }

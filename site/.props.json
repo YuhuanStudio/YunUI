@@ -119,6 +119,13 @@
       "description": ""
     },
     {
+      "name": "onApproveAlways",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The optional third approval answer (`alwaysLabel` on an approval block)."
+    },
+    {
       "name": "onReject",
       "type": "((id: string) => void)",
       "required": false,
@@ -233,6 +240,20 @@
       "description": ""
     },
     {
+      "name": "dockClassName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here."
+    },
+    {
+      "name": "editingId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it."
+    },
+    {
       "name": "empty",
       "type": "ReactNode | AgentChatEmptyState",
       "required": false,
@@ -280,6 +301,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Notices pinned between the transcript and the composer."
+    },
+    {
+      "name": "onEditingChange",
+      "type": "((id: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     },
     {
       "name": "renderContent",
@@ -398,6 +426,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "onApproveAlways",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Answer of the optional third approval button (`alwaysLabel`)."
     },
     {
       "name": "onOpenChange",
@@ -2250,6 +2285,20 @@
       "description": "Host callback for semantic command selection."
     },
     {
+      "name": "onEditLast",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing."
+    },
+    {
+      "name": "onFiles",
+      "type": "((files: File[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone."
+    },
+    {
       "name": "onModelChange",
       "type": "((id: string) => void)",
       "required": false,
@@ -2817,6 +2866,96 @@
       "required": false,
       "defaultValue": null,
       "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\")."
+    }
+  ],
+  "MessageVersions": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "How many versions the message has. Nothing renders below two."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Stop switching while a reply is streaming."
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "Zero-based index of the version on screen."
+    },
+    {
+      "name": "labels",
+      "type": "MessageVersionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(index: number) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MessageEditor": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "MessageEditorLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(text: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The message text to start from."
+    }
+  ],
+  "MessageEditButton": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Edit message",
+      "description": ""
     }
   ],
   "CalloutBlock": [

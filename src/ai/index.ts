@@ -63,6 +63,7 @@ export {
     type AgentChatStatus,
     type AgentChatReasoning,
     type AgentChatEmptyState,
+    type AgentChatEdit,
     type AgentReplyProps,
 } from "./agent-chat";
 export { AgentCompare, type AgentCompareProps, type AgentCompareColumn } from "./agent-compare";
