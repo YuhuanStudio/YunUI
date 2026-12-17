@@ -30389,6 +30389,210 @@
     },
     {
       "entry": "./patterns",
+      "name": "ShortcutGroup",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/shortcut-sheet.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { ShortcutGroup } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "items",
+          "required": true,
+          "type": "readonly ShortcutItem[]",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "ShortcutItem",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/shortcut-sheet.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { ShortcutItem } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "keys",
+          "required": true,
+          "type": "readonly string[]",
+          "description": "The keys in order, one `Kbd` each (\"⌘\", \"K\").",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "What the keys do.",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "ShortcutSheet",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/patterns/shortcut-sheet.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import { ShortcutSheet } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "The keyboard-shortcuts help overlay: a dialog with grouped rows of \"what it does\" and its keys. Presentational; the\nhost owns the key bindings and when the sheet opens (usually `?`).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/shortcut-sheet.mdx",
+          "route": "/docs/patterns/shortcut-sheet"
+        }
+      },
+      "signature": "({ open, onOpenChange, title, description, closeLabel, groups, className }: ShortcutSheetProps): React.JSX.Element",
+      "props": "ShortcutSheetProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "closeLabel",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "groups",
+          "required": true,
+          "type": "readonly ShortcutGroup[]",
+          "description": "Groups lay out in two columns from `sm` up, in order.",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": true,
+          "type": "(open: boolean) => void",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "ShortcutSheetProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/shortcut-sheet.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { ShortcutSheetProps } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "closeLabel",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "groups",
+          "required": true,
+          "type": "readonly ShortcutGroup[]",
+          "description": "Groups lay out in two columns from `sm` up, in order.",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": true,
+          "type": "(open: boolean) => void",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/patterns/shortcut-sheet.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
       "name": "Sidebar",
       "kind": "component",
       "typeOnly": false,

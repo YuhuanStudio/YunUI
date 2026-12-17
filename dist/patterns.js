@@ -5,7 +5,7 @@ import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, Mo
 import './chunk-AVXIR7ZQ.js';
 export { Footer, Navbar, TokenConfidence, confidenceBand, probability, summarizeConfidence } from './chunk-A7FNZRXQ.js';
 import './chunk-D5XE3X2D.js';
-import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-CYRP37W6.js';
+import { Button, Card, Badge, Avatar, AvatarImage, AvatarFallback, IconButton, Spinner, Dialog, DialogContent, DialogTitle, DialogDescription, Kbd, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, ScrollFade, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-CYRP37W6.js';
 import { useEscapeKey, useBodyScrollLock, useFocusTrap } from './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
@@ -1174,6 +1174,19 @@ function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, de
       ]
     }
   );
+}
+function ShortcutSheet({ open, onOpenChange, title, description, closeLabel, groups, className }) {
+  return /* @__PURE__ */ jsx(Dialog, { open, onOpenChange, children: /* @__PURE__ */ jsxs(DialogContent, { closeLabel, className, "data-yunui": "shortcut-sheet", children: [
+    /* @__PURE__ */ jsx(DialogTitle, { children: title }),
+    description ? /* @__PURE__ */ jsx(DialogDescription, { children: description }) : null,
+    /* @__PURE__ */ jsx("div", { className: cn("grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2"), children: groups.map((group, g) => /* @__PURE__ */ jsxs("section", { className: "space-y-2", children: [
+      /* @__PURE__ */ jsx("h3", { className: "text-base font-semibold", children: group.title }),
+      /* @__PURE__ */ jsx("dl", { className: "space-y-2", children: group.items.map((item, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3", children: [
+        /* @__PURE__ */ jsx("dt", { className: "text-muted-foreground", children: item.label }),
+        /* @__PURE__ */ jsx("dd", { className: "flex shrink-0 gap-1", children: item.keys.map((key, k) => /* @__PURE__ */ jsx(Kbd, { children: key }, k)) })
+      ] }, i)) })
+    ] }, g)) })
+  ] }) });
 }
 function FellowsBanner({
   title,
@@ -3806,6 +3819,6 @@ function StreamHealth({ title, state, stateLabel, rows, note, action, className 
   ] });
 }
 
-export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, ActiveBadge, ArchiveCalendar, AudioPlayer, AuthShell, AvatarUploader, BackLink, BackgroundEffects, Banner, BlogCard, BlogPagination, BlogPostHeader, BoundedText, CTASection, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, DashboardPage, DeprecatedBadge, DetailList, DetailRow, DisclosureCard, ErrorBoundary, Eyebrow, FAQ, FeatureCard, FeatureLockedState, FellowBadge, FellowsBanner, Figure, GroupLabel, HeroAccent, HoverRow, LLMCopyButton, LinkRow, MarketingHero, MediaEmptyState, MediaErrorState, MediaGallery, MediaInspector, MediaLoadingState, MediaPageHeader, MembershipCard, MetricBar, NavStateIndicator, NotificationBell, NotificationItem, NotificationPanel, PageEmptyState, PageErrorState, PageHeader, PageLayout, PageLoadingState, ProseArticle, PullQuote, ReadingProgress, SectionHeading, SectionNav, SectionRow, SessionItem, SettingRow, SettingsShell, ShortcutSheet, Sidebar, SimplePagination, SourceBadge, StatCard, StatGrid, StatusBadge, StatusIsland, StatusIslandCard, StatusIslandHeader, StatusIslandMetric, StatusIslandNavGroup, StatusIslandNavRow, StatusPill, StatusPillBar, StreamHealth, TableState, TraceTimeline, ViewOptions, WorkspaceLayout, boundedMessage, collapseRepeatedMessage };
 //# sourceMappingURL=patterns.js.map
 //# sourceMappingURL=patterns.js.map
