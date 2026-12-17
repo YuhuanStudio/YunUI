@@ -277,7 +277,8 @@ export function AgentChat({
                       density="compact"
                       name={name}
                       avatar={assistantAvatar}
-                      className={messageClass}
+                      // On a phone the avatar gutter is dropped: 38 px of the width is worth more as text.
+                      className={cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass)}
                       badges={
                         status || badges ? (
                           <>
