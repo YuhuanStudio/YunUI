@@ -529,6 +529,86 @@ export const docs: DocEntry[] = [
     "list item row result search hit pick dropdown option select",
   ),
   comp(
+    "live-bar",
+    { en: "LiveBar", "zh-CN": "即时进度条", "zh-TW": "即時進度條" },
+    {
+      en: "A segmented bar for something in progress that eases toward each real sample.",
+      "zh-CN": "用于进行中事物的分段条，向每个真实采样缓动。",
+      "zh-TW": "用於進行中事物的分段條，向每個真實取樣緩動。",
+    },
+    "live progress bar prefill stream eased segmented",
+  ),
+  comp(
+    "live-number",
+    { en: "LiveNumber", "zh-CN": "实时数字", "zh-TW": "即時數字" },
+    {
+      en: "A live reading drawn at a readable pace on tabular digits, holding its own width.",
+      "zh-CN": "以可阅读的节奏绘制、自行保持宽度的实时读数。",
+      "zh-TW": "以可閱讀的節奏繪製、自行保持寬度的即時讀數。",
+    },
+    "live number readout rate tok/s tabular",
+  ),
+  comp(
+    "live-sparkline",
+    { en: "LiveSparkline", "zh-CN": "实时迷你折线", "zh-TW": "即時迷你折線" },
+    {
+      en: "A sparkline on a wall-clock axis that slides left between samples.",
+      "zh-CN": "时间轴为实际时钟、采样之间向左滑动的迷你折线。",
+      "zh-TW": "時間軸為實際時鐘、取樣之間向左滑動的迷你折線。",
+    },
+    "live sparkline time axis slide stream",
+  ),
+  comp(
+    "hug-width",
+    { en: "HugWidth", "zh-CN": "贴合宽度", "zh-TW": "貼合寬度" },
+    {
+      en: "A box that hugs its content and keeps its width steady while it changes.",
+      "zh-CN": "贴合内容并在变动时保持宽度稳定的方块。",
+      "zh-TW": "貼合內容並在變動時維持寬度穩定的方塊。",
+    },
+    "hug width ratchet stable number layout shift",
+  ),
+  comp(
+    "held-text",
+    { en: "HeldText", "zh-CN": "数字保持文字", "zh-TW": "數字保持文字" },
+    {
+      en: "Text whose numbers each hold their own width, for status pills.",
+      "zh-CN": "数字各自保持宽度的文字，用于状态胶囊。",
+      "zh-TW": "數字各自保持寬度的文字，用於狀態膠囊。",
+    },
+    "held text numbers pill width status",
+  ),
+  comp(
+    "stable-height",
+    { en: "StableHeight", "zh-CN": "稳定高度", "zh-TW": "穩定高度" },
+    {
+      en: "Keeps a tabbed area's height when the active tab changes.",
+      "zh-CN": "切换标签页时保持标签页区域的高度。",
+      "zh-TW": "切換分頁時保持分頁區域的高度。",
+    },
+    "stable height tabs scroll clamp jump",
+  ),
+  comp(
+    "presence",
+    { en: "Presence", "zh-CN": "进退场", "zh-TW": "進退場" },
+    {
+      en: "Keeps content mounted for its exit animation, with the system's enter and exit motion.",
+      "zh-CN": "为退场动画保持内容挂载，使用系统的进退场动态。",
+      "zh-TW": "為退場動畫保持內容掛載，使用系統的進退場動態。",
+    },
+    "presence enter exit mount unmount animation",
+  ),
+  comp(
+    "skeleton-swap",
+    { en: "SkeletonSwap", "zh-CN": "骨架换内容", "zh-TW": "骨架換內容" },
+    {
+      en: "Skeleton to content in one grid cell, without a pop or a layout shift.",
+      "zh-CN": "在同一格内由骨架换成内容，不闪烁、不位移。",
+      "zh-TW": "在同一格內由骨架換成內容，不閃爍、不位移。",
+    },
+    "skeleton swap loading content layout shift",
+  ),
+  comp(
     "segmented-tray",
     { en: "SegmentedTray", "zh-CN": "分段托盘", "zh-TW": "分段托盤" },
     {
@@ -2014,6 +2094,14 @@ export const groups: DocGroup[] = [
       "components/badge",
       "components/empty-value",
       "components/unit-value",
+      "components/live-bar",
+      "components/live-number",
+      "components/live-sparkline",
+      "components/hug-width",
+      "components/held-text",
+      "components/stable-height",
+      "components/presence",
+      "components/skeleton-swap",
       "components/icon-tile",
       "components/avatar",
       "components/table",

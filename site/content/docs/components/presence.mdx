@@ -1,0 +1,23 @@
+import { Presence } from "yunui";
+
+Keeps `children` mounted for the exit animation: it enters with YunUI's `motion-enter` (`data-state="open"`) and, when `show` turns false, leaves with `motion-exit` (`data-state="closing"`) before it unmounts. The last content shown stays while closing, since the data behind it may already be gone. With `adaptive` (data decides when it comes and goes) it animates only while the screen is calm; a block that flips with every update is drawn and dropped in place. Under reduced motion it mounts and unmounts at once.
+
+## Import
+
+```tsx
+import { Presence } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="Presence">
+  <PresenceDemo />
+</ComponentPreview>
+
+## Design language
+
+Uses YunUI's own `motion-enter` / `motion-exit` classes, so the duration (`--dur-base` in, `--dur-instant` out), easing (`--ease-out`, `--ease-in`) and the reduced-motion reset are the system's. The console's separate `live-presence` keyframes were dropped.
+
+## Props
+
+<PropsTable name="Presence" />

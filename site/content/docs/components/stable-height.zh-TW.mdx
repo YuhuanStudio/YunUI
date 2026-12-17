@@ -1,0 +1,23 @@
+import { StableHeight } from "yunui";
+
+包住分頁區域。切換分頁時，區域會保持原本的高度：舊面板卸載後，較矮的新面板會讓瀏覽器夾住捲動位置，使分頁列從指標下方移開。當使用者捲到新面板自身高度足以涵蓋的位置，或頁面改變時，鎖定即解除；在那之前較矮的面板下方會有一些空白。
+
+## 匯入
+
+```tsx
+import { StableHeight } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="StableHeight">
+  <StableHeightDemo />
+</ComponentPreview>
+
+## 設計語言
+
+只處理版面，沒有外觀。`className` 決定方塊在父層的位置，`panelsClassName` 決定面板間距，與 `PageLayout` 相同的分工。
+
+## 屬性
+
+<PropsTable name="StableHeight" />

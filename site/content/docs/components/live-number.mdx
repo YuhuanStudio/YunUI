@@ -1,0 +1,23 @@
+import { LiveNumber } from "yunui";
+
+A live reading drawn with tabular digits at a pace a person can read: a new sample is drawn at once if the last draw is at least `intervalMs` old (240 ms, about 4 Hz), else the newest sample is drawn when that interval ends. It never counts through values that were not reported. It holds its own width (see `HugWidth`) and writes straight to the DOM. Another `jumpKey`, reduced motion, and a reading that goes away (`null`, shown as `emptyText`) draw at once.
+
+## Import
+
+```tsx
+import { LiveNumber } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="LiveNumber">
+  <LiveNumberDemo />
+</ComponentPreview>
+
+## Design language
+
+No visual styling of its own: it inherits the surrounding type scale and uses `tabular-nums`, so it fits a `StatCard` value or a `UnitValue` figure. The pace (4 Hz) and the right-aligned held width are behaviour, not appearance.
+
+## Props
+
+<PropsTable name="LiveNumber" />

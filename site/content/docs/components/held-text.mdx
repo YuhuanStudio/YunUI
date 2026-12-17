@@ -1,0 +1,23 @@
+import { HeldText } from "yunui";
+
+Text with numbers in it ("11.2 / 59.6 GB") for a place where the box shows, such as a status pill. Each number holds its own width with `HugWidth`, so a count that crosses a digit boundary moves the text by one digit instead of resizing the whole pill. Words around the numbers take their natural width. When the text takes another shape the numbers start over.
+
+## Import
+
+```tsx
+import { HeldText } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="HeldText">
+  <HeldTextDemo />
+</ComponentPreview>
+
+## Design language
+
+No appearance of its own: it inherits the surrounding text and adds `tabular-nums` to each number. Place it inside `StatusPill` or `Badge` text.
+
+## Props
+
+<PropsTable name="HeldText" />

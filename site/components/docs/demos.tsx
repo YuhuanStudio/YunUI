@@ -10,7 +10,7 @@
  * Keep such demos here; they're registered globally in `mdx-components.tsx`, so
  * every .mdx page can use `<SwitchDemo />` etc. without importing them.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConversationUnitsDemo } from "./conversation-units";
 import {
   StatCard,
@@ -63,7 +63,7 @@ import {
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, SegmentedTray, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, SegmentedTray, LiveBar, LiveNumber, LiveSparkline, HugWidth, HeldText, StableHeight, Presence, SkeletonSwap, Skeleton, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -285,6 +285,99 @@ export function SegmentedTrayDemo({ fillOnPhone }: { fillOnPhone?: boolean }) {
         { value: "7d", label: "7 d" },
       ]}
     />
+  );
+}
+
+function useTick(ms: number) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => v + 1), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return n;
+}
+
+export function LiveBarDemo() {
+  const n = useTick(400);
+  const done = Math.min(1, ((n % 25) + 1) / 25);
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <LiveBar label="Prefill" fixed={[{ fraction: 0.25, tone: "info", label: "Cached 1,000 tokens" }]} live={done * 0.75} liveLabel="Computed so far" resetKey={Math.floor(n / 25)} />
+      <LiveBar label="Decode" tone="success" live={done} resetKey={Math.floor(n / 25)} />
+    </div>
+  );
+}
+
+export function LiveNumberDemo() {
+  const n = useTick(120);
+  const v = 40 + 30 * Math.sin(n / 7) + (n % 13);
+  return (
+    <div className="flex items-baseline gap-1 text-2xl font-semibold">
+      <LiveNumber value={v} digits={1} locale="en-US" />
+      <span className="text-xs font-normal text-muted-foreground">tok/s</span>
+    </div>
+  );
+}
+
+export function LiveSparklineDemo() {
+  const n = useTick(500);
+  const [points, setPoints] = useState<{ t: number; v: number }[]>(() => Array.from({ length: 30 }, (_, i) => ({ t: Date.now() - (30 - i) * 500, v: 40 + 20 * Math.sin(i / 4) })));
+  useEffect(() => {
+    setPoints((p) => [...p.slice(-120), { t: Date.now(), v: 40 + 20 * Math.sin(n / 4) + (n % 5) }]);
+  }, [n]);
+  return <LiveSparkline points={points} windowMs={30_000} width={240} height={48} tone="accent" area label="Decode speed, last 30 seconds" className="h-12 w-60" />;
+}
+
+export function HugWidthDemo() {
+  const n = useTick(1500);
+  const values = ["9", "10", "99", "100", "7"];
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+      <HugWidth align="right" holdMs={4000} className="tabular-nums text-foreground">{values[n % values.length]}</HugWidth> requests
+    </span>
+  );
+}
+
+export function HeldTextDemo() {
+  const n = useTick(1500);
+  return (
+    <span className="inline-flex rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+      <HeldText text={`${(9 + (n % 3) * 3.4).toFixed(1)} / 59.6 GB`} />
+    </span>
+  );
+}
+
+export function StableHeightDemo() {
+  const [tab, setTab] = useState("long");
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <SegmentedTray aria-label="Panel" value={tab} onChange={setTab} options={[{ value: "long", label: "Long" }, { value: "short", label: "Short" }]} />
+      <StableHeight watch={tab} className="rounded-lg border border-border p-3 text-sm">
+        {tab === "long" ? <p>A tall panel.<br />With several lines.<br />So the area is tall.<br />Switching keeps its height.</p> : <p>A short panel.</p>}
+      </StableHeight>
+    </div>
+  );
+}
+
+export function PresenceDemo() {
+  const [show, setShow] = useState(true);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button size="sm" variant="outline" onClick={() => setShow((v) => !v)}>{show ? "Hide" : "Show"}</Button>
+      <Presence show={show} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">A block that fades in and out</Presence>
+    </div>
+  );
+}
+
+export function SkeletonSwapDemo() {
+  const [ready, setReady] = useState(false);
+  return (
+    <div className="flex w-full max-w-sm flex-col items-start gap-3">
+      <Button size="sm" variant="outline" onClick={() => setReady((v) => !v)}>{ready ? "Reload" : "Load"}</Button>
+      <SkeletonSwap ready={ready} className="w-full" skeleton={<Skeleton className="h-16 w-full" />}>
+        <div className="rounded-lg border border-border bg-card p-3 text-sm">The content, in the same cell as the skeleton.</div>
+      </SkeletonSwap>
+    </div>
   );
 }
 
