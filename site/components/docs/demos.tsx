@@ -89,6 +89,7 @@ import {
   ProviderIcon,
   AccountMenu,
   type ThinkingBlockStep,
+  AgentChat,
 } from "yunui/ai";
 import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
 import { ModelCard } from "yunui/model-card";
@@ -1408,92 +1409,84 @@ export function ChatDemo() {
         <p className="text-xs text-muted-foreground">These controls use local documentation data. Questionnaire answers are separate from tool approval; only Allow or Deny decides the command, and no command is sent or run.</p>
       </div>
       <div className="flex h-[min(820px,85vh)] min-h-[640px] flex-col overflow-hidden rounded-2xl border border-border bg-background">
-        <ChatHeader
-          className="border-b"
-          left={
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="min-w-0">
-                <span className="block truncate text-sm font-medium">Release review</span>
-                <span className="block text-xs text-(--text-secondary)">Agent Chat · YunUI workspace</span>
-              </div>
-            </div>
+        <AgentChat
+          header={
+            <ChatHeader
+              className="border-b"
+              left={
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="min-w-0">
+                    <span className="block truncate text-sm font-medium">Release review</span>
+                    <span className="block text-xs text-(--text-secondary)">Agent Chat · YunUI workspace</span>
+                  </div>
+                </div>
+              }
+              actions={<Button variant="ghost" size="sm" onClick={() => setExtraMessages([])}>Clear</Button>}
+            />
           }
-          actions={<Button variant="ghost" size="sm" onClick={() => setExtraMessages([])}>Clear</Button>}
+          empty={<span className="text-sm text-muted-foreground">Start a conversation.</span>}
+          renderContent={(text) => <MarkdownRenderer content={text} />}
+          messages={[
+            { id: "q", role: "user", content: "Can you check the Navbar docs before the release?" },
+            {
+              id: "a",
+              role: "assistant",
+              name: "YunUI agent",
+              status: runStatus,
+              content: assistantResponse[previewState],
+              reasoning: previewState === "working" ? {
+                content: "",
+                streaming: true,
+                steps: [
+                  { id: "route", label: "Render the Navbar page", meta: "3 locales", status: "done" },
+                  { id: "composer", label: "Review ChatComposer API", meta: "chat-composer.tsx", status: "running" },
+                  { id: "timeline", label: "Review AgentTimeline API", meta: "agent-timeline.tsx", status: "pending" },
+                ],
+                labels: { title: "Checking the Navbar docs…", active: "Running", completed: "Done", pending: "Queued" },
+              } : undefined,
+              tools: blocksByState[previewState],
+              toolsLabels: { summary: ({ tools }) => `${tools} tool ${tools === 1 ? "call" : "calls"}` },
+              onApprove: (id) => { setApprovalDecision("approved"); setPreviewState("done"); setHostEvent(`Approval callback received for ${id}; the local success fixture is shown.`); },
+              onReject: (id) => { setApprovalDecision("rejected"); setErrorKind("declined"); setPreviewState("error"); setHostEvent(`Rejection callback received for ${id}; the command was not run.`); },
+              questions: previewState === "approval" && questionVisible ? {
+                questions,
+                activeQuestionId,
+                answers,
+                onAnswersChange: setAnswers,
+                onActiveQuestionChange: setActiveQuestionId,
+                onSkip: skipQuestion,
+                onDismiss: () => { setQuestionVisible(false); setHostEvent("Question dismissed; the tool decision is still pending."); },
+                onSubmit: () => setHostEvent("Host received the questionnaire answers. No tool decision was made."),
+                labels: { progress: (current, total) => `Question ${current} of ${total}`, dismiss: "Dismiss questions" },
+              } : undefined,
+              footer: previewState === "done" ? (
+                <div className="space-y-3">
+                  <ContentCodeBlock language="typescript" filename="route-checks.ts" onEdit={handleCodeEdit}>{shortCode}</ContentCodeBlock>
+                  <ContentCodeBlock language="typescript" filename="all-routes.ts" onEdit={handleCodeEdit}>{longCode}</ContentCodeBlock>
+                  <ConversationUnitsDemo onHostEvent={setHostEvent} />
+                </div>
+              ) : undefined,
+            },
+            ...extraMessages.map((message, i) => ({ id: `local-${i}`, role: "user" as const, content: message })),
+          ]}
+          composer={{
+            value,
+            onChange: setValue,
+            onSend: send,
+            onStop: () => { setPreviewState("idle"); setHostEvent("onStop callback received; no service request was sent."); },
+            loading: previewState === "working",
+            placeholder: "Type @ for sources or / for commands",
+            sourceItems: CHAT_COMPOSER_SOURCES,
+            selectedSourceIds,
+            onSourceToggle: (id, selected) => setSelectedSourceIds((current) => selected ? [...current.filter((item) => item !== id), id] : current.filter((item) => item !== id)),
+            commandItems: CHAT_COMPOSER_COMMANDS,
+            onCommandSelect: (item) => setHostEvent(`Host command callback received: ${item.label}.`),
+            modelItems: CHAT_COMPOSER_MODELS,
+            selectedModelId,
+            onModelChange: (id) => { setSelectedModelId(id); setHostEvent(`Host selected model id: ${id}.`); },
+            labels: { sources: "Sources", commands: "Commands", model: "Select a model", send: "Send", stop: "Stop" },
+          }}
         />
-
-        <ChatMessageList className="px-4 md:px-6" empty={<span className="text-sm text-muted-foreground">Start a conversation.</span>}>
-          <ChatMessage role="user" density="compact">
-            Can you check the Navbar docs before the release?
-          </ChatMessage>
-          <ChatMessage
-            role="assistant"
-            density="compact"
-            name="YunUI agent"
-            badges={<AgentRunStatus label={runStatus.label} phase={runStatus.phase} />}
-          >
-            <MarkdownRenderer content={assistantResponse[previewState]} />
-            {previewState === "working" ? <ThinkingBlock
-              content=""
-              isStreaming
-              defaultOpen
-              steps={[
-                { id: "route", label: "Render the Navbar page", meta: "3 locales", status: "done" },
-                { id: "composer", label: "Review ChatComposer API", meta: "chat-composer.tsx", status: "running" },
-                { id: "timeline", label: "Review AgentTimeline API", meta: "agent-timeline.tsx", status: "pending" },
-              ]}
-              labels={{ title: "Checking the Navbar docs…", active: "Running", completed: "Done", pending: "Queued" }}
-            /> : null}
-            {previewState === "done" ? <div className="space-y-3">
-              <ContentCodeBlock language="typescript" filename="route-checks.ts" onEdit={handleCodeEdit}>{shortCode}</ContentCodeBlock>
-              <ContentCodeBlock language="typescript" filename="all-routes.ts" onEdit={handleCodeEdit}>{longCode}</ContentCodeBlock>
-              <ConversationUnitsDemo onHostEvent={setHostEvent} />
-            </div> : null}
-          <AgentTimeline
-            blocks={blocksByState[previewState]}
-            onApprove={(id) => { setApprovalDecision("approved"); setPreviewState("done"); setHostEvent(`Approval callback received for ${id}; the local success fixture is shown.`); }}
-            onReject={(id) => { setApprovalDecision("rejected"); setErrorKind("declined"); setPreviewState("error"); setHostEvent(`Rejection callback received for ${id}; the command was not run.`); }}
-            labels={{ summary: ({ tools }) => `${tools} tool ${tools === 1 ? "call" : "calls"}` }}
-          />
-          {previewState === "approval" && questionVisible ? (
-            <div data-testid="chat-demo-question">
-              <ApprovalQuestion
-                questions={questions}
-                activeQuestionId={activeQuestionId}
-                answers={answers}
-                onAnswersChange={setAnswers}
-                onActiveQuestionChange={setActiveQuestionId}
-                onSkip={skipQuestion}
-                onDismiss={() => { setQuestionVisible(false); setHostEvent("Question dismissed; the tool decision is still pending."); }}
-                onSubmit={() => setHostEvent("Host received the questionnaire answers. No tool decision was made.")}
-                labels={{ progress: (current, total) => `Question ${current} of ${total}`, dismiss: "Dismiss questions" }}
-              />
-            </div>
-          ) : null}
-          </ChatMessage>
-          {extraMessages.map((message, i) => (
-            <ChatMessage key={`local-${i}`} role="user" density="compact">{message}</ChatMessage>
-          ))}
-        </ChatMessageList>
-
-        <div className="p-3">
-          <ChatComposer
-            value={value}
-            onChange={setValue}
-            onSend={send}
-            onStop={() => { setPreviewState("idle"); setHostEvent("onStop callback received; no service request was sent."); }}
-            loading={previewState === "working"}
-            placeholder="Type @ for sources or / for commands"
-            sourceItems={CHAT_COMPOSER_SOURCES}
-            selectedSourceIds={selectedSourceIds}
-            onSourceToggle={(id, selected) => setSelectedSourceIds((current) => selected ? [...current.filter((item) => item !== id), id] : current.filter((item) => item !== id))}
-            commandItems={CHAT_COMPOSER_COMMANDS}
-            onCommandSelect={(item) => setHostEvent(`Host command callback received: ${item.label}.`)}
-            modelItems={CHAT_COMPOSER_MODELS}
-            selectedModelId={selectedModelId}
-            onModelChange={(id) => { setSelectedModelId(id); setHostEvent(`Host selected model id: ${id}.`); }}
-            labels={{ sources: "Sources", commands: "Commands", model: "Select a model", send: "Send", stop: "Stop" }}
-          />
-        </div>
       </div>
     </div>
   );
