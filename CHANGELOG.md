@@ -13,6 +13,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `ChatAttachmentList`: several `ChatAttachment`s as one labelled, wrapping list (the composer's queued files, a sent message's files).
 - `AgentChat` rows: `edit` on a user row (pencil, inline `MessageEditor`, `editingId` / `onEditingChange` for a host-opened editor) and `versions` on any row (the "2 / 3" `MessageVersions` switcher). Exported with `MessageEditButton` from `@yuhuanowo/yunui/chat`. `ChatComposer`: `onFiles` (files pasted into the prompt or dropped on the composer, with a dashed drop hint and `labels.drop`) and `onEditLast` (Up Arrow in an empty prompt). Docs page `chat/message-edit` in three locales.
 - `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
 - `LiveBar`, `LiveNumber`, `LiveSparkline`, `HugWidth`, `HeldText`, `StableHeight`, `Presence`, `SkeletonSwap` and the live-motion cores they share (`ticker`, `reducedMotion`, `BurstGovernor`, `WidthRatchet`, `Readout`, `BarModel`, `sparkGeometry`): live readings and bars drawn at a readable pace on one shared animation frame, widths that hold steady, and enter / exit built on the system's `motion-enter` / `motion-exit`. `LiveBar` and `LiveSparkline` follow `SegmentedBar` and `Sparkline` (track, tones, stroke).

@@ -99,3 +99,22 @@ describe("ChatComposer files and Up Arrow", () => {
     expect(onEditLast).toHaveBeenCalledTimes(1);
   });
 });
+
+import { ChatAttachment, ChatAttachmentList } from "../chat/chat-attachment";
+
+describe("ChatAttachmentList", () => {
+  it("is a labelled list with one item per attachment, and nothing when empty", () => {
+    const { container, rerender } = render(<ChatAttachmentList label="Files to send" />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(
+      <ChatAttachmentList label="Files to send">
+        <ChatAttachment name="a.pdf" />
+        <ChatAttachment name="b.png" />
+        {null}
+      </ChatAttachmentList>,
+    );
+    const list = screen.getByRole("list", { name: "Files to send" });
+    expect(list.querySelectorAll("li")).toHaveLength(2);
+    expect(screen.getByText("b.png")).toBeInTheDocument();
+  });
+});
