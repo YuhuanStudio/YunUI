@@ -839,6 +839,7 @@ function AgentChat({
   jumpToLatestLabel,
   wide = false,
   liftEmpty = true,
+  dockClassName,
   className,
   "data-testid": testId
 }) {
@@ -880,7 +881,7 @@ function AgentChat({
           ] }) : null
         }
       ) }),
-      /* @__PURE__ */ jsx("div", { className: "shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
+      /* @__PURE__ */ jsx("div", { className: cn("shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", dockClassName), "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
         notices,
         /* @__PURE__ */ jsx(ChatComposer, { ...composer }),
         footnote

@@ -430,6 +430,8 @@ interface AgentChatProps {
     jumpToLatestLabel?: string;
     /** A wider column for side-by-side replies. */
     wide?: boolean;
+    /** Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here. */
+    dockClassName?: string;
     /** Sit the empty state a little above the middle (a full page); off inside a dialog. */
     liftEmpty?: boolean;
     className?: string;
@@ -442,7 +444,7 @@ interface AgentChatProps {
  * Compose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,
  * AgentTimeline, ApprovalQuestion, ChatSources.
  */
-declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
+declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
 
 interface AgentCompareColumn {
     id: string;
