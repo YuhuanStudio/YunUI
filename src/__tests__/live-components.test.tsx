@@ -42,6 +42,8 @@ describe("HugWidth", () => {
     const { container } = render(<HugWidth align="right">42</HugWidth>);
     const box = container.querySelector("[data-yunui=hug-width]")!;
     expect(box.className).toContain("text-right");
+    // the text is clipped by the box, never drawn outside it
+    expect(box.className).toContain("overflow-x-clip");
     expect(box.textContent).toBe("42");
   });
 });
