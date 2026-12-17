@@ -1,0 +1,28 @@
+不会改变 `StreamingText`：它仍为 token 回答保留内建的来源列表。`ChatSources` 是同一行，用于 host 自己渲染的回答（例如 Markdown），host 的动作（复制、重试、反馈）通过 `leading` 放在同一行。`SourceFavicon` 是图标方块；没有图标 URL 时显示中性的地球图示。
+
+## 导入
+
+```tsx
+import { ChatSources, SourceFavicon } from "@yuhuanowo/yunui/chat";
+```
+
+## 互动范例
+
+来源为 host 数据，不会送出请求。
+
+<ComponentPreview compactPadding title="ChatSources">
+  <ChatSourcesDemo />
+</ComponentPreview>
+
+## 组合
+
+```tsx
+<ChatSources
+  sources={[{ id: "guide", name: "Guide", domain: "docs.example", href: "/guide" }]}
+  leading={<button type="button">Copy</button>}
+/>
+```
+
+## 属性
+
+<PropsTable name="ChatSources" />

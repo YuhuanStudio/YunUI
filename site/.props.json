@@ -84,6 +84,13 @@
       "description": ""
     },
     {
+      "name": "confidence",
+      "type": "Pick<TokenConfidenceProps, \"tokens\" | \"labels\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover."
+    },
+    {
       "name": "content",
       "type": "string",
       "required": false,
@@ -102,7 +109,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Anything below the answer: confidence view, notes, limits."
+      "description": "Anything below the answer: notes, limits."
     },
     {
       "name": "onApprove",
@@ -166,6 +173,13 @@
       "required": false,
       "defaultValue": "false",
       "description": "The answer is still arriving."
+    },
+    {
+      "name": "structured",
+      "type": "Pick<JsonViewProps, \"labels\" | \"invalid\" | \"onCopy\" | \"defaultDepth\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text."
     },
     {
       "name": "tools",
@@ -287,6 +301,36 @@
       "required": false,
       "defaultValue": "false",
       "description": "A wider column for side-by-side replies."
+    }
+  ],
+  "AgentCompare": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Summary rows under the columns: deltas, a verdict table. Host-owned."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columns",
+      "type": "readonly AgentCompareColumn[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data-testid",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "AgentRunStatus": [
@@ -727,6 +771,50 @@
       "required": false,
       "defaultValue": "true",
       "description": ""
+    }
+  ],
+  "JsonView": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultDepth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "2",
+      "description": "Levels open at first."
+    },
+    {
+      "name": "invalid",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown above a text value that is not valid JSON."
+    },
+    {
+      "name": "labels",
+      "type": "JsonViewLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCopy",
+      "type": "((text: string) => void | Promise<void>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called with the pretty-printed text after the copy button. The default writes to the clipboard."
+    },
+    {
+      "name": "value",
+      "type": "unknown",
+      "required": true,
+      "defaultValue": null,
+      "description": "A parsed value, or JSON text. Text that does not parse renders as plain text under `invalid`."
     }
   ],
   "LanguageSwitcher": [

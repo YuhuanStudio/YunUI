@@ -1,6 +1,6 @@
 "use client";
-import { encodeChatId, getSafeChatHref, getSafeChatImage } from './chunk-GFD56RGE.js';
-export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, nextRevealEnd, useStreamReveal } from './chunk-GFD56RGE.js';
+import { encodeChatId, getSafeChatHref, getSafeChatImage } from './chunk-3C4TCTKS.js';
+export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, nextRevealEnd, useStreamReveal } from './chunk-3C4TCTKS.js';
 import { Badge, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-CYRP37W6.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import './chunk-K3INISWS.js';

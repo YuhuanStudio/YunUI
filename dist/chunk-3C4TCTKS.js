@@ -361,7 +361,7 @@ function ChatComposer({
       selectedSourceIds.map((id) => {
         const item = sourceItemsResolved.find((source) => source.id === id);
         if (!item) return null;
-        return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11.5px] text-muted-foreground", children: [
+        return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground", children: [
           item.icon,
           /* @__PURE__ */ jsx("span", { className: "max-w-48 truncate", children: item.label }),
           /* @__PURE__ */ jsx("button", { type: "button", disabled: disabled || !onSourceToggle, "aria-label": menuLabels.removeSource(item.label), onClick: () => onSourceToggle?.(id, false), className: "-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 12 }) })
@@ -526,9 +526,9 @@ function ChatMessage({
         /* @__PURE__ */ jsx("div", { className: "mt-0.5 shrink-0", children: avatar ?? (role === "assistant" ? /* @__PURE__ */ jsx("div", { className: "flex h-7 w-7 items-center justify-center rounded-[9px] bg-foreground text-background shadow-sm", children: /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: "h-3.5 w-3.5 text-background" }) }) : /* @__PURE__ */ jsx(Avatar, { className: "h-7 w-7", children: /* @__PURE__ */ jsx(AvatarFallback, { className: "border border-border/70 bg-muted/70", children: /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: cn("h-3.5 w-3.5", cfg.icn) }) }) })) }),
         /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-foreground", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex min-h-6 items-start justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", children: [
-              /* @__PURE__ */ jsx("div", { className: "text-[13px] font-semibold leading-6 text-foreground", children: name ?? cfg.label }),
-              badges && /* @__PURE__ */ jsx("div", { className: "flex min-w-0 flex-wrap items-center gap-1 text-xs", children: badges })
+            /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-start gap-x-2", children: [
+              /* @__PURE__ */ jsx("div", { className: "shrink-0 text-[13px] font-semibold leading-6 text-foreground", children: name ?? cfg.label }),
+              badges && /* @__PURE__ */ jsx("div", { className: "flex min-h-6 min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-xs", children: badges })
             ] }),
             timestamp != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 whitespace-nowrap text-[11px] leading-6 text-muted-foreground", children: timestamp })
           ] }),
@@ -748,6 +748,7 @@ function ChatSources({
   const canChange = !controlled || Boolean(onOpenChange);
   const unit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
   const summary = labels?.summary ?? `${sources.length} ${unit}`;
+  const iconed = sources.filter((source) => getSafeChatImage(source.image)).slice(0, 4);
   const toggleId = `${baseId}-toggle`;
   const listId = `${baseId}-list`;
   const toggle = () => {
@@ -769,7 +770,7 @@ function ChatSources({
           onClick: toggle,
           className: "flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           children: [
-            /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.slice(0, 4).map((source) => /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16, round: true, className: "ring-2 ring-background" }, source.id)) }),
+            /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: iconed.length > 0 ? iconed.map((source) => /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16, round: true, className: "ring-2 ring-background" }, source.id)) : /* @__PURE__ */ jsx(SourceFavicon, { round: true, size: 16 }) }),
             /* @__PURE__ */ jsx("span", { children: summary }),
             /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: cn("transition-transform", isOpen && "rotate-180"), children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
           ]
@@ -877,5 +878,5 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
 }
 
 export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-GFD56RGE.js.map
-//# sourceMappingURL=chunk-GFD56RGE.js.map
+//# sourceMappingURL=chunk-3C4TCTKS.js.map
+//# sourceMappingURL=chunk-3C4TCTKS.js.map

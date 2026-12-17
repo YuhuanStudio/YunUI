@@ -1,6 +1,52 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
 
+interface TokenAlternative {
+    token: string;
+    logprob: number;
+}
+interface TokenProb {
+    token: string;
+    logprob: number;
+    /** The runner-up candidates the engine reported for this position, best first. */
+    alternatives?: readonly TokenAlternative[];
+}
+type ConfidenceBand = "high" | "medium" | "low" | "veryLow";
+/** Probability of a log-probability, clamped to 0..1. */
+declare const probability: (logprob: number) => number;
+/** High from 90%, medium from 50%, low from 20%, below that very low. */
+declare function confidenceBand(logprob: number): ConfidenceBand;
+interface ConfidenceSummary {
+    count: number;
+    /** Arithmetic mean of the chosen tokens' probabilities, 0..1; null for an empty reply. */
+    meanProbability: number | null;
+    /** Tokens the model picked with under 50% probability. */
+    below50: number;
+    /** The least certain tokens (indexes into the input), least certain first. */
+    lowest: number[];
+}
+declare function summarizeConfidence(tokens: readonly TokenProb[], lowestCount?: number): ConfidenceSummary;
+interface TokenConfidenceLabels {
+    /** Section title. */
+    title: ReactNode;
+    /** Summary line, built by the host from the numbers (so the host owns plurals and units). */
+    summary: ReactNode;
+    /** Legend entry per band. */
+    legend: Record<ConfidenceBand, ReactNode>;
+    /** Tooltip / screen-reader text for one token. */
+    describe: (token: TokenProb, probabilityValue: number) => string;
+    /** The caveat that confidence is not correctness. */
+    note?: ReactNode;
+}
+interface TokenConfidenceProps {
+    tokens: readonly TokenProb[];
+    labels: TokenConfidenceLabels;
+    /** Cap on rendered tokens; the rest are summarised only. Default 4000. */
+    maxTokens?: number;
+    className?: string;
+}
+declare function TokenConfidence({ tokens, labels, maxTokens, className }: TokenConfidenceProps): React.JSX.Element;
+
 interface NavLink {
     /** Destination href (supports `/#section` anchors for scroll-spy on the home page). */
     href: string;
@@ -119,4 +165,4 @@ interface FooterProps {
 /** Site footer: brand block, link columns, copyright line, and social icons. */
 declare function Footer({ appName, logoSrc, homeHref, tagline, sections, social, copyright, }: FooterProps): React.JSX.Element;
 
-export { DiscordIcon as D, Footer as F, GithubIcon as G, InstagramIcon as I, type NavLink as N, type FooterLink as a, type FooterProps as b, type FooterSection as c, type FooterSocial as d, Navbar as e };
+export { type ConfidenceBand as C, DiscordIcon as D, Footer as F, GithubIcon as G, InstagramIcon as I, type NavLink as N, type TokenConfidenceProps as T, type FooterLink as a, type FooterProps as b, type FooterSection as c, type FooterSocial as d, Navbar as e, type ConfidenceSummary as f, type TokenAlternative as g, TokenConfidence as h, type TokenConfidenceLabels as i, type TokenProb as j, confidenceBand as k, probability as p, summarizeConfidence as s };
