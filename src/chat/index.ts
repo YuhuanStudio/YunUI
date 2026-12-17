@@ -62,6 +62,12 @@ export {
 } from "./chat-context-cards";
 
 export {
+  ChatSources,
+  type ChatSourcesProps,
+  type ChatSourcesLabels,
+} from "./chat-sources";
+
+export {
   useStreamReveal,
   nextRevealEnd,
   type StreamRevealOptions,

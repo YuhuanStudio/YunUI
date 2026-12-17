@@ -208,7 +208,8 @@ export function StreamingText({
   );
 }
 
-function SourceImage({ Image, source, compact = false }: { Image: ReturnType<typeof useYunUI>["Image"]; source: StreamingSource; compact?: boolean }) {
+/** Favicon or initial for a source; shared with `ChatSources`. Not part of the public API. */
+export function SourceImage({ Image, source, compact = false }: { Image: ReturnType<typeof useYunUI>["Image"]; source: StreamingSource; compact?: boolean }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = getSafeChatImage(source.image);
   const className = cn("shrink-0 rounded-[4px] bg-muted", compact ? "size-4 rounded-full" : "size-4");

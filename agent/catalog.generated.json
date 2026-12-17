@@ -16986,6 +16986,161 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatSources",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/chat-sources.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { ChatSources } from \"@yuhuanowo/yunui/chat\";",
+      "description": "The answer's sources as one collapsed \"N sources\" control (stacked favicons + count) that opens a\ncompact list of favicon, title and domain, the way ChatGPT and Claude.ai show them. Pair it with\nnumbered `InlineCitation` markers in a `MarkdownRenderer` answer; `StreamingText` has the same\ndisclosure built in for token answers.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ sources, open, defaultOpen, onOpenChange, labels, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">): React.JSX.Element | null",
+      "props": "ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ChatSourcesLabels | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Controlled disclosure. Without `onOpenChange` it is read-only.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "sources",
+          "required": true,
+          "type": "readonly StreamingSource[]",
+          "description": "Cited pages, in citation order. Reuses the `StreamingText` source shape.",
+          "source": "src/chat/chat-sources.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatSourcesLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-sources.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatSourcesLabels } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "sources",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The unit after the count: \"sources\". The count is prefixed by YunUI.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Full text of the disclosure button; overrides `${count} ${sources}`.",
+          "source": "src/chat/chat-sources.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatSourcesProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-sources.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatSourcesProps } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ChatSourcesLabels | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Controlled disclosure. Without `onOpenChange` it is read-only.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "sources",
+          "required": true,
+          "type": "readonly StreamingSource[]",
+          "description": "Cited pages, in citation order. Reuses the `StreamingText` source shape.",
+          "source": "src/chat/chat-sources.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "ContextCards",
       "kind": "component",
       "typeOnly": false,
