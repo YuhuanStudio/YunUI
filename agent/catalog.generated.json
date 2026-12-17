@@ -11138,6 +11138,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "testId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`data-testid` of the starter-prompt group.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "title",
           "required": true,
           "type": "string",
@@ -11154,7 +11161,7 @@
       "source": "src/ai/agent-chat.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import type { AgentChatMessage } from \"@yuhuanowo/yunui/ai\";",
-      "description": "",
+      "description": "A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -11251,6 +11258,20 @@
           "required": false,
           "type": "AgentChatReasoning | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderContent",
+          "required": false,
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderReasoning",
+          "required": false,
+          "type": "((text: string) => React.ReactNode) | undefined",
+          "description": "Render the reasoning text. Plain by default.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
