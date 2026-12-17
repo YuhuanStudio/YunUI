@@ -63,7 +63,7 @@ export function HugWidth({ children, holdMs = 6000, align, className }: HugWidth
         };
     }, [holdMs, nested]);
     return (
-        <span ref={outer} data-yunui="hug-width" className={cn("inline-block", align === "right" && "text-right", className)}>
+        <span ref={outer} data-yunui="hug-width" className={cn("inline-block overflow-x-clip", align === "right" && "text-right", className)}>
             <span ref={inner} data-hug-natural="" className="inline-block whitespace-nowrap">
                 <Hugged.Provider value={true}>{children}</Hugged.Provider>
             </span>
