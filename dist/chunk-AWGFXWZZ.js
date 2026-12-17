@@ -558,7 +558,7 @@ function ChatMessage({
       ),
       children: isUser ? /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 max-w-[560px] flex-col items-end gap-1.5", children: [
-          /* @__PURE__ */ jsxs("div", { className: "min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground", children: [
+          /* @__PURE__ */ jsxs("div", { className: "min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-2 has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-ring", children: [
             (name != null || badges || timestamp != null) && /* @__PURE__ */ jsxs("div", { className: "mb-1 flex min-w-0 items-center justify-end gap-2 text-[10.5px] leading-4 text-muted-foreground", children: [
               name != null && /* @__PURE__ */ jsx("span", { className: "truncate font-medium", children: name }),
               badges && /* @__PURE__ */ jsx("span", { className: "flex min-w-0 items-center gap-1", children: badges }),
@@ -997,5 +997,5 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
 }
 
 export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, MessageEditButton, MessageEditor, MessageVersions, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-EPMFEPNN.js.map
-//# sourceMappingURL=chunk-EPMFEPNN.js.map
+//# sourceMappingURL=chunk-AWGFXWZZ.js.map
+//# sourceMappingURL=chunk-AWGFXWZZ.js.map
