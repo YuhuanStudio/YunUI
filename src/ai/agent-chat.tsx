@@ -23,6 +23,8 @@ import {
   ApprovalQuestion,
   type ApprovalQuestionProps,
 } from "./approval-question";
+import { TokenConfidence, type TokenConfidenceProps } from "../patterns/token-confidence";
+import { JsonView, type JsonViewProps } from "./json-view";
 import { ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockStep } from "./thinking-block";
 
 /** The one activity the run is in now, shown beside the assistant's name. Host-owned; `elapsed` is a host-formatted string. */
@@ -62,7 +64,11 @@ export interface AgentReplyProps {
   sourcesLabels?: ChatSourcesLabels;
   /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
   actions?: React.ReactNode;
-  /** Anything below the answer: confidence view, notes, limits. */
+  /** Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover. */
+  confidence?: Pick<TokenConfidenceProps, "tokens" | "labels">;
+  /** The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text. */
+  structured?: Pick<JsonViewProps, "labels" | "invalid" | "onCopy" | "defaultDepth">;
+  /** Anything below the answer: notes, limits. */
   footer?: React.ReactNode;
   /** Shown instead of an empty answer once the reply has finished with no text. */
   emptyText?: React.ReactNode;
@@ -89,6 +95,8 @@ export function AgentReply({
   sources,
   sourcesLabels,
   actions,
+  confidence,
+  structured,
   footer,
   emptyText,
   renderContent,
@@ -102,7 +110,7 @@ export function AgentReply({
   const showText = Boolean(content) || (!streaming && !reasoning && emptyText != null);
   return (
     <div data-yunui="agent-reply" className={cn("min-w-0 space-y-2", className)}>
-      {reasoning?.content || reasoning?.steps?.length ? (
+      {reasoning?.content?.trim() || reasoning?.steps?.length ? (
         <ThinkingBlock
           content={reasoning.content}
           isStreaming={Boolean(reasoning.streaming)}
@@ -118,7 +126,9 @@ export function AgentReply({
         <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} />
       ) : null}
       {showText ? (
-        content ? (
+        content && structured && !streaming ? (
+          <JsonView value={content} {...structured} />
+        ) : content ? (
           renderContent ? (
             renderContent(shown, { streaming: streaming && !!content, sources })
           ) : (
@@ -133,6 +143,7 @@ export function AgentReply({
           <ApprovalQuestion {...questions} />
         </div>
       ) : null}
+      {confidence && confidence.tokens.length > 0 ? <TokenConfidence {...confidence} /> : null}
       {footer}
       {sources && sources.length > 0 ? (
         <ChatSources sources={sources} labels={sourcesLabels} leading={actions} data-testid="agent-reply-sources" />

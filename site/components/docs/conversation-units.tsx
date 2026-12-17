@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Button } from "yunui";
 import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
-import { SelectionActions, DiffTable, type SelectionActionsState, type DiffTableState } from "yunui/ai";
+import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, type SelectionActionsState, type DiffTableState } from "yunui/ai";
+import { TokenConfidence } from "yunui/patterns";
+import { CodeBlock } from "yunui/content";
 
 const sources = [{ id: "guide", name: "Release guide", domain: "YunUI docs", href: "/docs/chat" }, { id: "api", name: "Public API", domain: "YunUI docs", href: "/docs/ai/agent-timeline" }];
 const content = [{ id: "body", text: "The conversation components now use the public YunUI API. " }, { id: "citation", text: "", sourceId: "guide" }, { id: "end", text: " Review the proposed changes before applying them." }];
@@ -116,6 +118,33 @@ export function ChatSourcesDemo() {
         <SourceFavicon /> <span>SourceFavicon without an icon URL: a neutral globe tile</span>
       </div>
       <p role="status" className="text-xs text-muted-foreground">{event}</p>
+    </div>
+  );
+}
+
+const jsonSample = '{"city":"Taipei","forecast":[{"day":"Mon","high":28,"rain":false},{"day":"Tue","high":24,"rain":true}],"source":null}';
+const confLabels = { title: "Token confidence", summary: "5 tokens · mean 88%", legend: { high: "High", medium: "Medium", low: "Low", veryLow: "Very low" }, describe: (t: { token: string; logprob: number }) => `${t.token.trim()} ${Math.round(Math.exp(t.logprob) * 100)}%`, note: "Shows how sure the model was, not whether the answer is right." };
+const confTokens = [{ token: "It", logprob: -0.02 }, { token: " is", logprob: -0.1 }, { token: " sunny", logprob: -0.9, alternatives: [{ token: " cloudy", logprob: -1.2 }] }, { token: " today", logprob: -0.05 }, { token: ".", logprob: -0.01 }];
+
+/** JsonView beside CodeBlock, AgentReply's confidence view beside TokenConfidence, and AgentCompare. */
+export function AgentReplyExtrasDemo() {
+  return (
+    <div className="w-full space-y-8" data-testid="agent-reply-extras-demo">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="min-w-0 space-y-1"><p className="text-xs text-muted-foreground">CodeBlock (json)</p><CodeBlock language="json">{JSON.stringify(JSON.parse(jsonSample), null, 2)}</CodeBlock></div>
+        <div className="min-w-0 space-y-1"><p className="text-xs text-muted-foreground">JsonView (structured answer)</p><JsonView value={jsonSample} /></div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="min-w-0 space-y-1"><p className="text-xs text-muted-foreground">TokenConfidence (pattern)</p><TokenConfidence tokens={confTokens} labels={confLabels} /></div>
+        <div className="min-w-0 space-y-1"><p className="text-xs text-muted-foreground">AgentReply with confidence</p><AgentReply content="It is sunny today." confidence={{ tokens: confTokens, labels: confLabels }} /></div>
+      </div>
+      <AgentCompare
+        columns={[
+          { id: "a", tag: "A", title: "Model A", meta: <span className="text-xs tabular-nums text-muted-foreground">T=0.7</span>, reply: { content: "The route renders in every locale.", reasoning: { content: "Check each locale in turn.", doneLabel: "Thought for 2 s" } } },
+          { id: "b", tag: "B", title: "Model B", meta: <span className="text-xs tabular-nums text-muted-foreground">T=0.7</span>, reply: { content: "All three locales render." } },
+          { id: "c", tag: "C", title: "Model C", placeholder: "Queued" },
+        ]}
+      />
     </div>
   );
 }
