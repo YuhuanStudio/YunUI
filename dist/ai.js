@@ -1,5 +1,5 @@
 "use client";
-import { useStreamReveal, ChatSources, ChatMessageList, ChatMessage, ChatComposer } from './chunk-3C4TCTKS.js';
+import { useStreamReveal, ChatSources, ChatMessageList, MessageVersions, MessageEditButton, ChatMessage, MessageEditor, ChatComposer } from './chunk-EPMFEPNN.js';
 import { TokenConfidence } from './chunk-A7FNZRXQ.js';
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-A7FNZRXQ.js';
 import { TextShimmer } from './chunk-D5XE3X2D.js';
@@ -858,9 +858,17 @@ function AgentChat({
   wide = false,
   liftEmpty = true,
   dockClassName,
+  editingId: editingControlled,
+  onEditingChange,
   className,
   "data-testid": testId
 }) {
+  const [editingLocal, setEditingLocal] = React.useState(null);
+  const editingId = editingControlled !== void 0 ? editingControlled : editingLocal;
+  const setEditing = (id) => {
+    setEditingLocal(id);
+    onEditingChange?.(id);
+  };
   const hasTurns = messages.length > 0 || Boolean(children);
   const emptyNode = isEmptyState(empty) ? /* @__PURE__ */ jsx(ChatEmptyState, { ...empty }) : empty;
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-chat", className: cn("flex min-h-0 flex-1 flex-col", className), "data-testid": testId, "data-empty": hasTurns ? void 0 : "", children: [
@@ -874,11 +882,31 @@ function AgentChat({
           empty: emptyNode ? /* @__PURE__ */ jsx("div", { className: "w-full max-w-xl px-1 py-6", children: emptyNode }) : void 0,
           children: hasTurns ? /* @__PURE__ */ jsxs("div", { className: cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl"), "data-chat-column": "", children: [
             messages.map((message) => {
-              const { id, role, name, badges, status, attachments, className: messageClass, content, ...reply } = message;
-              return role === "user" ? /* @__PURE__ */ jsxs(ChatMessage, { role: "user", density: "compact", className: messageClass, children: [
-                attachments,
-                content
-              ] }, id) : /* @__PURE__ */ jsx(
+              const { id, role, name, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
+              const versionsNode = versions && versions.count > 1 ? /* @__PURE__ */ jsx(MessageVersions, { ...versions }) : null;
+              if (role === "user") {
+                const editing = Boolean(edit) && editingId === id;
+                const userActions = versionsNode || edit ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                  versionsNode,
+                  edit ? /* @__PURE__ */ jsx(MessageEditButton, { label: edit.labels?.open ?? "Edit message", disabled: edit.disabled, onClick: () => setEditing(id) }) : null
+                ] }) : void 0;
+                return /* @__PURE__ */ jsx(ChatMessage, { role: "user", density: "compact", className: messageClass, actions: editing ? void 0 : userActions, children: editing && edit ? /* @__PURE__ */ jsx(
+                  MessageEditor,
+                  {
+                    value: typeof content === "string" ? content : "",
+                    labels: edit.labels,
+                    onCancel: () => setEditing(null),
+                    onSubmit: (text) => {
+                      setEditing(null);
+                      edit.onSubmit(text);
+                    }
+                  }
+                ) : /* @__PURE__ */ jsxs(Fragment, { children: [
+                  attachments,
+                  content
+                ] }) }, id);
+              }
+              return /* @__PURE__ */ jsx(
                 ChatMessage,
                 {
                   role: "assistant",
@@ -890,7 +918,10 @@ function AgentChat({
                     status ? /* @__PURE__ */ jsx(AgentRunStatus, { label: status.label, phase: status.phase, active: status.active, elapsed: status.elapsed }) : null,
                     badges
                   ] }) : void 0,
-                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, content, renderContent: reply.renderContent ?? renderContent, renderReasoning: reply.renderReasoning ?? renderReasoning })
+                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, actions: versionsNode || reply.actions ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                    versionsNode,
+                    reply.actions
+                  ] }) : void 0, content, renderContent: reply.renderContent ?? renderContent, renderReasoning: reply.renderReasoning ?? renderReasoning })
                 },
                 id
               );

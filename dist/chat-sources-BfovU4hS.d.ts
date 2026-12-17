@@ -36,6 +36,8 @@ interface ChatComposerLabels extends ChatComposerMenuLabels {
     send?: string;
     /** Stop-generating button. @defaultValue "Stop" */
     stop?: string;
+    /** The line shown over the composer while files are dragged onto it. @defaultValue "Drop files to attach" */
+    drop?: string;
 }
 interface ChatComposerProps {
     value: string;
@@ -69,6 +71,13 @@ interface ChatComposerProps {
     selectedModelId?: string;
     /** Host callback for model selection. Without it, model options are disabled. */
     onModelChange?: (id: string) => void;
+    /**
+     * Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it
+     * (through `attachments`); the composer only hands the files over. Plain-text paste is left alone.
+     */
+    onFiles?: (files: File[]) => void;
+    /** Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing. */
+    onEditLast?: () => void;
     /** Force-disable the send button even with text (e.g. invalid state). */
     sendDisabled?: boolean;
     /** Allow sending with empty text — e.g. when attachments alone make a valid message. @defaultValue false */
@@ -88,7 +97,57 @@ interface ChatComposerProps {
  * command, and model slots. No model, source, upload, or execution behavior is
  * bundled into this component.
  */
-declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
+declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
+
+interface MessageVersionsLabels {
+    /** Accessible name of the whole control. @defaultValue "Message versions" */
+    group?: string;
+    /** @defaultValue "Previous version" */
+    previous?: string;
+    /** @defaultValue "Next version" */
+    next?: string;
+}
+interface MessageVersionsProps {
+    /** Zero-based index of the version on screen. */
+    index: number;
+    /** How many versions the message has. Nothing renders below two. */
+    count: number;
+    onChange: (index: number) => void;
+    /** Stop switching while a reply is streaming. */
+    disabled?: boolean;
+    labels?: MessageVersionsLabels;
+    className?: string;
+}
+/**
+ * The "‹ 2 / 3 ›" switcher under a message that has more than one version (a regenerated reply, an edited prompt).
+ * Presentational: the host owns the versions and which one is shown.
+ */
+declare function MessageVersions({ index, count, onChange, disabled, labels, className }: MessageVersionsProps): React.JSX.Element | null;
+interface MessageEditorLabels {
+    /** Accessible name of the text box. @defaultValue "Edit message" */
+    field?: string;
+    /** @defaultValue "Save and send" */
+    save?: string;
+    /** @defaultValue "Cancel" */
+    cancel?: string;
+}
+interface MessageEditorProps {
+    /** The message text to start from. */
+    value: string;
+    onSubmit: (text: string) => void;
+    onCancel: () => void;
+    labels?: MessageEditorLabels;
+    className?: string;
+}
+/**
+ * An inline editor for a sent message. Cmd/Ctrl+Enter saves, Escape cancels; saving an empty or unchanged text is
+ * disabled. It sits where the message was, in the same muted bubble.
+ */
+declare function MessageEditor({ value, onSubmit, onCancel, labels, className }: MessageEditorProps): React.JSX.Element;
+/** The pencil under a sent message that opens its editor. */
+declare function MessageEditButton({ label, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    label?: string;
+}): React.JSX.Element;
 
 /** A host-supplied piece of answer text. Text is rendered verbatim, including whitespace. */
 interface StreamingToken {
@@ -184,4 +243,4 @@ interface ChatSourcesProps {
  */
 declare function ChatSources({ sources, open, defaultOpen, onOpenChange, labels, leading, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">): React.JSX.Element | null;
 
-export { ChatComposer as C, SourceFavicon as S, type ChatComposerCommand as a, type ChatComposerLabels as b, type ChatComposerMenuItem as c, type ChatComposerMenuLabels as d, type ChatComposerModel as e, type ChatComposerProps as f, ChatSources as g, type ChatSourcesLabels as h, type ChatSourcesProps as i, type SourceFaviconProps as j, type StreamingAction as k, type StreamingSource as l, StreamingText as m, type StreamingTextLabels as n, type StreamingTextProps as o, type StreamingTextState as p, type StreamingToken as q };
+export { ChatComposer as C, MessageEditButton as M, SourceFavicon as S, type ChatComposerCommand as a, type ChatComposerLabels as b, type ChatComposerMenuItem as c, type ChatComposerMenuLabels as d, type ChatComposerModel as e, type ChatComposerProps as f, ChatSources as g, type ChatSourcesLabels as h, type ChatSourcesProps as i, MessageEditor as j, type MessageEditorLabels as k, type MessageEditorProps as l, MessageVersions as m, type MessageVersionsLabels as n, type MessageVersionsProps as o, type SourceFaviconProps as p, type StreamingAction as q, type StreamingSource as r, StreamingText as s, type StreamingTextLabels as t, type StreamingTextProps as u, type StreamingTextState as v, type StreamingToken as w };

@@ -1,12 +1,12 @@
 "use client";
-import { Avatar, AvatarFallback } from './chunk-CYRP37W6.js';
+import { Avatar, AvatarFallback, Button } from './chunk-CYRP37W6.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { FloatingPanel } from './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React from 'react';
 import { useRef, useId, useState, useLayoutEffect, useMemo, useCallback, useEffect } from 'react';
-import { X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, Sparkles, User, ArrowDown, Globe } from 'lucide-react';
+import { X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, Sparkles, User, ChevronLeft, ChevronRight, Pencil, ArrowDown, Globe } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 
 function safeId(value) {
@@ -66,6 +66,8 @@ function ChatComposer({
   selectedModelId,
   onModelChange,
   sendDisabled = false,
+  onFiles,
+  onEditLast,
   allowSendEmpty = false,
   maxRows = 8,
   labels,
@@ -259,7 +261,19 @@ function ChatComposer({
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (!loading && canSend) onSend();
+    } else if (e.key === "ArrowUp" && onEditLast && !disabled && value === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      onEditLast();
     }
+  };
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const hasFiles = (event) => Boolean(onFiles) && !disabled && Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  const onPaste = (event) => {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    if (!onFiles || disabled || files.length === 0) return;
+    event.preventDefault();
+    onFiles(files);
   };
   const openMenu = (kind) => {
     if (menu === kind) {
@@ -356,112 +370,146 @@ function ChatComposer({
       item.id
     );
   };
-  return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-composer", "data-promptbar": true, ref: rootRef, className: cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", className), children: [
-    (selectedSourceIds.length > 0 || attachments) && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-1.5 px-0.5 pt-0.5", children: [
-      selectedSourceIds.map((id) => {
-        const item = sourceItemsResolved.find((source) => source.id === id);
-        if (!item) return null;
-        return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground", children: [
-          item.icon,
-          /* @__PURE__ */ jsx("span", { className: "max-w-48 truncate", children: item.label }),
-          /* @__PURE__ */ jsx("button", { type: "button", disabled: disabled || !onSourceToggle, "aria-label": menuLabels.removeSource(item.label), onClick: () => onSourceToggle?.(id, false), className: "-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 12 }) })
-        ] }, id);
-      }),
-      attachments
-    ] }),
-    /* @__PURE__ */ jsx("div", { className: "min-w-0 px-0.5 pt-1", children: /* @__PURE__ */ jsx(
-      "textarea",
-      {
-        ref: textareaRef,
-        value,
-        onChange: (event) => {
-          if (pendingSelectionRef.current && event.currentTarget.value !== pendingSelectionRef.current.value) {
-            pendingSelectionRef.current = null;
-          }
-          setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
-          onChange(event.target.value);
-          setDismissed(false);
-          setExplicitMenu(null);
-        },
-        onSelect: (event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }),
-        onKeyDown: handleKeyDown,
-        rows: 1,
-        disabled,
-        placeholder,
-        "aria-label": menuLabels.prompt,
-        "aria-autocomplete": menu === "sources" || menu === "commands" ? "list" : void 0,
-        "aria-controls": menu === "sources" || menu === "commands" ? textListId : void 0,
-        "aria-activedescendant": activeTextOptionId,
-        className: cn("block min-h-[68px] w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", disabled && "cursor-not-allowed")
-      }
-    ) }),
-    /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", children: [
-      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-1", children: [
-        toolbar,
-        sourceItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, onClick: () => openMenu("sources"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground"), children: [
-          /* @__PURE__ */ jsx(AtSign, { size: 14 }),
-          menuLabels.sources
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "chat-composer",
+      "data-promptbar": true,
+      "data-dragging": dragging ? "" : void 0,
+      ref: rootRef,
+      onDragEnter: (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth.current += 1;
+        setDragging(true);
+      },
+      onDragOver: (event) => {
+        if (hasFiles(event)) event.preventDefault();
+      },
+      onDragLeave: (event) => {
+        if (!hasFiles(event)) return;
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (dragDepth.current === 0) setDragging(false);
+      },
+      onDrop: (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth.current = 0;
+        setDragging(false);
+        const files = Array.from(event.dataTransfer.files);
+        if (files.length) onFiles?.(files);
+      },
+      className: cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", dragging && "border-border-strong", className),
+      children: [
+        dragging && /* @__PURE__ */ jsx("div", { role: "status", "data-yunui": "chat-composer-drop", className: "pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[22px] border border-dashed border-border-strong bg-card/95 text-sm font-medium text-foreground", children: labels?.drop ?? "Drop files to attach" }),
+        (selectedSourceIds.length > 0 || attachments) && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-1.5 px-0.5 pt-0.5", children: [
+          selectedSourceIds.map((id) => {
+            const item = sourceItemsResolved.find((source) => source.id === id);
+            if (!item) return null;
+            return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground", children: [
+              item.icon,
+              /* @__PURE__ */ jsx("span", { className: "max-w-48 truncate", children: item.label }),
+              /* @__PURE__ */ jsx("button", { type: "button", disabled: disabled || !onSourceToggle, "aria-label": menuLabels.removeSource(item.label), onClick: () => onSourceToggle?.(id, false), className: "-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 12 }) })
+            ] }, id);
+          }),
+          attachments
         ] }),
-        commandItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, onClick: () => openMenu("commands"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground"), children: [
-          /* @__PURE__ */ jsx(Command, { size: 14 }),
-          menuLabels.commands
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
-        modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { ref: modelAnchorRef, className: "relative", children: [
-          /* @__PURE__ */ jsxs("button", { ref: modelTriggerRef, "data-model-trigger": true, type: "button", disabled, "aria-expanded": menu === "models", "aria-controls": menu === "models" ? modelListId : void 0, "aria-haspopup": modelItems.length ? "listbox" : void 0, "aria-label": menuLabels.model, onClick: () => openMenu("models"), onKeyDown: onModelTriggerKeyDown, className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground"), children: [
-            selectedModels?.label ?? menuLabels.model,
-            /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
-          ] }),
-          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
+        /* @__PURE__ */ jsx("div", { className: "min-w-0 px-0.5 pt-1", children: /* @__PURE__ */ jsx(
+          "textarea",
+          {
+            ref: textareaRef,
+            value,
+            onChange: (event) => {
+              if (pendingSelectionRef.current && event.currentTarget.value !== pendingSelectionRef.current.value) {
+                pendingSelectionRef.current = null;
+              }
+              setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
+              onChange(event.target.value);
+              setDismissed(false);
               setExplicitMenu(null);
-              setDismissed(true);
-            }
-          }, className: "z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
-            group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground", children: group.label }),
-            group.items.map(renderModelOption)
-          ] }, group.key || "ungrouped")) })
+            },
+            onSelect: (event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }),
+            onKeyDown: handleKeyDown,
+            onPaste: onFiles ? onPaste : void 0,
+            rows: 1,
+            disabled,
+            placeholder,
+            "aria-label": menuLabels.prompt,
+            "aria-autocomplete": menu === "sources" || menu === "commands" ? "list" : void 0,
+            "aria-controls": menu === "sources" || menu === "commands" ? textListId : void 0,
+            "aria-activedescendant": activeTextOptionId,
+            className: cn("block min-h-[68px] w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground/70 focus:outline-none md:text-sm", disabled && "cursor-not-allowed")
+          }
+        ) }),
+        /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-1", children: [
+            toolbar,
+            sourceItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, onClick: () => openMenu("sources"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground"), children: [
+              /* @__PURE__ */ jsx(AtSign, { size: 14 }),
+              menuLabels.sources
+            ] }),
+            commandItems !== void 0 && /* @__PURE__ */ jsxs("button", { type: "button", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, onClick: () => openMenu("commands"), className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground"), children: [
+              /* @__PURE__ */ jsx(Command, { size: 14 }),
+              menuLabels.commands
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
+            modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { ref: modelAnchorRef, className: "relative", children: [
+              /* @__PURE__ */ jsxs("button", { ref: modelTriggerRef, "data-model-trigger": true, type: "button", disabled, "aria-expanded": menu === "models", "aria-controls": menu === "models" ? modelListId : void 0, "aria-haspopup": modelItems.length ? "listbox" : void 0, "aria-label": menuLabels.model, onClick: () => openMenu("models"), onKeyDown: onModelTriggerKeyDown, className: cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground"), children: [
+                selectedModels?.label ?? menuLabels.model,
+                /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
+              ] }),
+              menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setExplicitMenu(null);
+                  setDismissed(true);
+                }
+              }, className: "z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
+                group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground", children: group.label }),
+                group.items.map(renderModelOption)
+              ] }, group.key || "ungrouped")) })
+            ] }),
+            /* @__PURE__ */ jsxs("span", { className: "relative shrink-0", children: [
+              loading && progress !== void 0 ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, "data-yunui": "chat-composer-progress", className: "yunui-progress-ring", style: { ["--p"]: Math.min(1, Math.max(0, progress)) } }) : null,
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  "data-state": loading ? "stop" : "send",
+                  disabled: loading ? !onStop || disabled : !canSend,
+                  onClick: loading ? onStop : () => canSend && onSend(),
+                  "aria-label": loading ? stopButtonLabel : sendButtonLabel,
+                  className: cn(
+                    "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                    loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
+                  ),
+                  children: /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "relative grid h-4 w-4 place-items-center", children: [
+                    /* @__PURE__ */ jsx(ArrowUp, { className: cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0") }),
+                    /* @__PURE__ */ jsx(Square, { className: cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0") })
+                  ] })
+                }
+              )
+            ] })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxs("span", { className: "relative shrink-0", children: [
-          loading && progress !== void 0 ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, "data-yunui": "chat-composer-progress", className: "yunui-progress-ring", style: { ["--p"]: Math.min(1, Math.max(0, progress)) } }) : null,
-          /* @__PURE__ */ jsx(
-            "button",
-            {
-              type: "button",
-              "data-state": loading ? "stop" : "send",
-              disabled: loading ? !onStop || disabled : !canSend,
-              onClick: loading ? onStop : () => canSend && onSend(),
-              "aria-label": loading ? stopButtonLabel : sendButtonLabel,
-              className: cn(
-                "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
-                loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
-              ),
-              children: /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "relative grid h-4 w-4 place-items-center", children: [
-                /* @__PURE__ */ jsx(ArrowUp, { className: cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0") }),
-                /* @__PURE__ */ jsx(Square, { className: cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0") })
-              ] })
-            }
-          )
-        ] })
-      ] })
-    ] }),
-    (menu === "sources" || menu === "commands") && /* @__PURE__ */ jsx("div", { id: textListId, "data-yunui": menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu", role: menuItems.length ? "listbox" : "status", "aria-label": menu === "sources" ? menuLabels.sources : menuLabels.commands, className: "absolute bottom-full left-1 z-50 mb-2 max-h-72 w-[min(28rem,calc(100%-0.5rem))] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: menuItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-(--text-secondary)", children: menu === "sources" ? query ? menuLabels.noMatchingSources : menuLabels.noSources : query ? menuLabels.noMatchingCommands : menuLabels.noCommands }) : menuItems.map((item) => {
-      const selected = menu === "sources" && selectedSourceIds.includes(item.id);
-      const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : !!onCommandSelect || item.insertText !== void 0);
-      const active = activeItem?.id === item.id;
-      const descriptionId = item.description != null ? `${textListId}-description-${safeId(item.id)}` : void 0;
-      return /* @__PURE__ */ jsxs("button", { id: `${textListId}-option-${safeId(item.id)}`, type: "button", role: "option", "aria-label": item.label, "aria-describedby": descriptionId, tabIndex: -1, "aria-selected": selected, "aria-disabled": !selectable || void 0, "data-active": active || void 0, disabled: !selectable || disabled, onClick: () => chooseTextItem(item), onMouseEnter: () => {
-        const index = selectableItems.findIndex((entry) => entry.id === item.id);
-        if (index >= 0) setActiveIndex(index);
-      }, className: cn("relative z-10 flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50", active && "bg-muted/70"), children: [
-        /* @__PURE__ */ jsx("span", { className: "flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground", children: item.icon }),
-        /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate font-medium", children: item.label }),
-        item.description != null && /* @__PURE__ */ jsx("span", { id: descriptionId, className: "max-w-[45%] truncate text-xs text-muted-foreground", children: item.description }),
-        selected && /* @__PURE__ */ jsx(Check, { size: 14, className: "shrink-0 text-primary" })
-      ] }, item.id);
-    }) })
-  ] });
+        (menu === "sources" || menu === "commands") && /* @__PURE__ */ jsx("div", { id: textListId, "data-yunui": menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu", role: menuItems.length ? "listbox" : "status", "aria-label": menu === "sources" ? menuLabels.sources : menuLabels.commands, className: "absolute bottom-full left-1 z-50 mb-2 max-h-72 w-[min(28rem,calc(100%-0.5rem))] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: menuItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-(--text-secondary)", children: menu === "sources" ? query ? menuLabels.noMatchingSources : menuLabels.noSources : query ? menuLabels.noMatchingCommands : menuLabels.noCommands }) : menuItems.map((item) => {
+          const selected = menu === "sources" && selectedSourceIds.includes(item.id);
+          const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : !!onCommandSelect || item.insertText !== void 0);
+          const active = activeItem?.id === item.id;
+          const descriptionId = item.description != null ? `${textListId}-description-${safeId(item.id)}` : void 0;
+          return /* @__PURE__ */ jsxs("button", { id: `${textListId}-option-${safeId(item.id)}`, type: "button", role: "option", "aria-label": item.label, "aria-describedby": descriptionId, tabIndex: -1, "aria-selected": selected, "aria-disabled": !selectable || void 0, "data-active": active || void 0, disabled: !selectable || disabled, onClick: () => chooseTextItem(item), onMouseEnter: () => {
+            const index = selectableItems.findIndex((entry) => entry.id === item.id);
+            if (index >= 0) setActiveIndex(index);
+          }, className: cn("relative z-10 flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50", active && "bg-muted/70"), children: [
+            /* @__PURE__ */ jsx("span", { className: "flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground", children: item.icon }),
+            /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate font-medium", children: item.label }),
+            item.description != null && /* @__PURE__ */ jsx("span", { id: descriptionId, className: "max-w-[45%] truncate text-xs text-muted-foreground", children: item.description }),
+            selected && /* @__PURE__ */ jsx(Check, { size: 14, className: "shrink-0 text-primary" })
+          ] }, item.id);
+        }) })
+      ]
+    }
+  );
 }
 var roleDefaults = {
   user: {
@@ -539,6 +587,77 @@ function ChatMessage({
       ] })
     }
   );
+}
+var iconButton = "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
+function MessageVersions({ index, count, onChange, disabled = false, labels, className }) {
+  if (count < 2) return null;
+  const at = Math.min(Math.max(index, 0), count - 1);
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      role: "group",
+      "aria-label": labels?.group ?? "Message versions",
+      "data-yunui": "message-versions",
+      className: cn("inline-flex items-center gap-0.5 text-xs text-muted-foreground", className),
+      children: [
+        /* @__PURE__ */ jsx("button", { type: "button", className: iconButton, disabled: disabled || at === 0, "aria-label": labels?.previous ?? "Previous version", onClick: () => onChange(at - 1), children: /* @__PURE__ */ jsx(ChevronLeft, { "aria-hidden": true, size: 14 }) }),
+        /* @__PURE__ */ jsxs("span", { className: "min-w-8 text-center tabular-nums", "aria-live": "polite", children: [
+          at + 1,
+          " / ",
+          count
+        ] }),
+        /* @__PURE__ */ jsx("button", { type: "button", className: iconButton, disabled: disabled || at === count - 1, "aria-label": labels?.next ?? "Next version", onClick: () => onChange(at + 1), children: /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, size: 14 }) })
+      ]
+    }
+  );
+}
+function MessageEditor({ value, onSubmit, onCancel, labels, className }) {
+  const [text, setText] = React.useState(value);
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, []);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, window.innerHeight * 0.4)}px`;
+  }, [text]);
+  const canSave = text.trim() !== "" && text.trim() !== value.trim();
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "message-editor", className: cn("flex w-[min(32rem,calc(100vw-5rem))] max-w-full flex-col gap-2", className), children: [
+    /* @__PURE__ */ jsx(
+      "textarea",
+      {
+        ref,
+        value: text,
+        rows: 1,
+        "aria-label": labels?.field ?? "Edit message",
+        onChange: (event) => setText(event.target.value),
+        onKeyDown: (event) => {
+          if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onCancel();
+          } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && canSave) {
+            event.preventDefault();
+            onSubmit(text.trim());
+          }
+        },
+        className: "block max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-[13px] leading-[1.5] text-foreground focus:outline-none"
+      }
+    ),
+    /* @__PURE__ */ jsxs("div", { className: "flex justify-end gap-1.5", children: [
+      /* @__PURE__ */ jsx(Button, { size: "sm", variant: "ghost", type: "button", onClick: onCancel, children: labels?.cancel ?? "Cancel" }),
+      /* @__PURE__ */ jsx(Button, { size: "sm", type: "button", disabled: !canSave, onClick: () => onSubmit(text.trim()), children: labels?.save ?? "Save and send" })
+    ] })
+  ] });
+}
+function MessageEditButton({ label = "Edit message", className, ...props }) {
+  return /* @__PURE__ */ jsx("button", { type: "button", "aria-label": label, title: label, "data-yunui": "message-edit-button", className: cn(iconButton, className), ...props, children: /* @__PURE__ */ jsx(Pencil, { "aria-hidden": true, size: 13 }) });
 }
 function ChatMessageList({
   children,
@@ -877,6 +996,6 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
   return active ? text.slice(0, Math.min(end, text.length)) : text;
 }
 
-export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-3C4TCTKS.js.map
-//# sourceMappingURL=chunk-3C4TCTKS.js.map
+export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, MessageEditButton, MessageEditor, MessageVersions, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
+//# sourceMappingURL=chunk-EPMFEPNN.js.map
+//# sourceMappingURL=chunk-EPMFEPNN.js.map
