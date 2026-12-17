@@ -12801,6 +12801,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "confidence",
+          "required": false,
+          "type": "Pick<TokenConfidenceProps, \"labels\" | \"tokens\"> | undefined",
+          "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "content",
           "required": false,
           "type": "string | undefined",
@@ -12818,7 +12825,7 @@
           "name": "footer",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Anything below the answer: confidence view, notes, limits.",
+          "description": "Anything below the answer: notes, limits.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -12910,6 +12917,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "structured",
+          "required": false,
+          "type": "Pick<JsonViewProps, \"onCopy\" | \"labels\" | \"invalid\" | \"defaultDepth\"> | undefined",
+          "description": "The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13152,6 +13166,167 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentCompare",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-compare.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentCompare } from \"@yuhuanowo/yunui/ai\";",
+      "description": "N replies to one prompt, side by side: one column on a phone, two from md, three or four from xl. Each column is a\nCard with a header line (tag, title, host chips) over an `AgentReply`, so reasoning, tools, sources and the answer\nlook exactly as they do in `AgentChat`. The host runs the models and supplies every reply and verdict.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ columns, children, className, \"data-testid\": testId }: AgentCompareProps): React.JSX.Element",
+      "props": "AgentCompareProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Summary rows under the columns: deltas, a verdict table. Host-owned.",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "columns",
+          "required": true,
+          "type": "readonly AgentCompareColumn[]",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentCompareColumn",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-compare.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentCompareColumn } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Chips after the title: settings, generation stats, a verdict against column A.",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "placeholder",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown when there is no reply yet (queued, not run).",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "reply",
+          "required": false,
+          "type": "AgentReplyProps | undefined",
+          "description": "The reply to show. Without it the column shows `placeholder`.",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "tag",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A letter or short tag before the title (\"A\").",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentCompareProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-compare.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentCompareProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Summary rows under the columns: deltas, a verdict table. Host-owned.",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "columns",
+          "required": true,
+          "type": "readonly AgentCompareColumn[]",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-compare.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentReply",
       "kind": "component",
       "typeOnly": false,
@@ -13165,7 +13340,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
+      "signature": "({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
       "props": "AgentReplyProps",
       "propsFields": [
         {
@@ -13180,6 +13355,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "confidence",
+          "required": false,
+          "type": "Pick<TokenConfidenceProps, \"labels\" | \"tokens\"> | undefined",
+          "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13200,7 +13382,7 @@
           "name": "footer",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Anything below the answer: confidence view, notes, limits.",
+          "description": "Anything below the answer: notes, limits.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13264,6 +13446,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "structured",
+          "required": false,
+          "type": "Pick<JsonViewProps, \"onCopy\" | \"labels\" | \"invalid\" | \"defaultDepth\"> | undefined",
+          "description": "The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13313,6 +13502,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "confidence",
+          "required": false,
+          "type": "Pick<TokenConfidenceProps, \"labels\" | \"tokens\"> | undefined",
+          "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "content",
           "required": false,
           "type": "string | undefined",
@@ -13330,7 +13526,7 @@
           "name": "footer",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Anything below the answer: confidence view, notes, limits.",
+          "description": "Anything below the answer: notes, limits.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13394,6 +13590,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "structured",
+          "required": false,
+          "type": "Pick<JsonViewProps, \"onCopy\" | \"labels\" | \"invalid\" | \"defaultDepth\"> | undefined",
+          "description": "The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -15880,6 +16083,176 @@
         }
       },
       "signature": "(): JSX.Element"
+    },
+    {
+      "entry": "./ai",
+      "name": "JsonView",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/json-view.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { JsonView } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A structured (JSON) reply, pretty-printed as a collapsible tree with copy, for answers the host asked the model to\nreturn as JSON. Siblings followed: CodeBlock's mono 12px listing and copy affordance, TokenConfidence's quiet\nelevated surface; value colours are the status helpers (text-success / text-info / text-warning), so every theme follows.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ value, defaultDepth, labels, invalid, onCopy, className }: JsonViewProps): React.JSX.Element",
+      "props": "JsonViewProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "defaultDepth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Levels open at first.",
+          "source": "src/ai/json-view.tsx",
+          "default": "2"
+        },
+        {
+          "name": "invalid",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown above a text value that is not valid JSON.",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "JsonViewLabels | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "onCopy",
+          "required": false,
+          "type": "((text: string) => void | Promise<void>) | undefined",
+          "description": "Called with the pretty-printed text after the copy button. The default writes to the clipboard.",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "unknown",
+          "description": "A parsed value, or JSON text. Text that does not parse renders as plain text under `invalid`.",
+          "source": "src/ai/json-view.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "JsonViewLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/json-view.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { JsonViewLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "collapseAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "copied",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "copy",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "expandAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "JsonViewProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/json-view.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { JsonViewProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "defaultDepth",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Levels open at first.",
+          "source": "src/ai/json-view.tsx",
+          "default": "2"
+        },
+        {
+          "name": "invalid",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown above a text value that is not valid JSON.",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "JsonViewLabels | undefined",
+          "description": "",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "onCopy",
+          "required": false,
+          "type": "((text: string) => void | Promise<void>) | undefined",
+          "description": "Called with the pretty-printed text after the copy button. The default writes to the clipboard.",
+          "source": "src/ai/json-view.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "unknown",
+          "description": "A parsed value, or JSON text. Text that does not parse renders as plain text under `invalid`.",
+          "source": "src/ai/json-view.tsx"
+        }
+      ]
     },
     {
       "entry": "./ai",

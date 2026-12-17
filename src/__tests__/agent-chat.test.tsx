@@ -70,3 +70,69 @@ describe("AgentChat", () => {
     expect(onSend).toHaveBeenCalled();
   });
 });
+
+import { AgentCompare } from "../ai/agent-compare";
+import { JsonView } from "../ai/json-view";
+
+describe("AgentReply extras", () => {
+  it("hides the reasoning row when the model produced no reasoning text", () => {
+    render(<AgentReply content="Plain answer" reasoning={{ content: " \n\n", doneLabel: "Thought for 0 s" }} />);
+    expect(screen.queryByText("Thought for 0 s")).toBeNull();
+    expect(screen.getByText("Plain answer")).toBeInTheDocument();
+  });
+
+  it("shows the token confidence view with the host's labels", () => {
+    render(
+      <AgentReply
+        content="Hi"
+        confidence={{
+          tokens: [{ token: "Hi", logprob: -0.05, alternatives: [{ token: "Hello", logprob: -3 }] }],
+          labels: { title: "Confidence", summary: "1 token", legend: { high: "high", medium: "medium", low: "low", veryLow: "very low" }, describe: (t) => `${t.token} 95%`, note: "n" },
+        }}
+      />,
+    );
+    expect(screen.getByText("Confidence")).toBeInTheDocument();
+    expect(screen.getByTestId("token-confidence-text").querySelector("[title='Hi 95%']")).not.toBeNull();
+  });
+
+  it("renders a finished structured answer as a collapsible tree and falls back to text while streaming", async () => {
+    const json = '{"name":"yunshu","tags":["a","b"],"nested":{"ok":true}}';
+    const { rerender } = render(<AgentReply content={json} streaming structured={{}} />);
+    expect(screen.queryByText("Copy")).toBeNull();
+    rerender(<AgentReply content={json} structured={{ defaultDepth: 1 }} />);
+    expect(screen.getByText('"yunshu"')).toBeInTheDocument();
+    const nested = screen.getByRole("button", { name: /"nested"/ });
+    expect(nested).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(nested);
+    expect(screen.getByText("true")).toBeInTheDocument();
+  });
+});
+
+describe("JsonView", () => {
+  it("copies the pretty-printed text through the host callback and flags text that is not JSON", async () => {
+    const onCopy = vi.fn();
+    const { rerender } = render(<JsonView value='{"a":1}' onCopy={onCopy} />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(onCopy).toHaveBeenCalledWith('{\n  "a": 1\n}');
+    rerender(<JsonView value="not json" invalid="Not valid JSON" />);
+    expect(screen.getByText("Not valid JSON")).toBeInTheDocument();
+    expect(screen.getByText("not json")).toBeInTheDocument();
+  });
+});
+
+describe("AgentCompare", () => {
+  it("lays N replies side by side with a header line each, a placeholder for a column not run, and host summary rows", () => {
+    render(
+      <AgentCompare columns={[
+        { id: "a", tag: "A", title: "Model A", meta: <span>T=0.7</span>, reply: { content: "Answer A" }, "data-testid": "col-a" },
+        { id: "b", tag: "B", title: "Model B", placeholder: "Queued" },
+      ]}>
+        <p>summary row</p>
+      </AgentCompare>,
+    );
+    expect(within(screen.getByTestId("col-a")).getByText("Answer A")).toBeInTheDocument();
+    expect(screen.getByText("Queued")).toBeInTheDocument();
+    expect(screen.getByText("T=0.7")).toBeInTheDocument();
+    expect(screen.getByText("summary row")).toBeInTheDocument();
+  });
+});

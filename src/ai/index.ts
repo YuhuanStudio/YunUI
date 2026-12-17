@@ -64,6 +64,8 @@ export {
     type AgentChatEmptyState,
     type AgentReplyProps,
 } from "./agent-chat";
+export { AgentCompare, type AgentCompareProps, type AgentCompareColumn } from "./agent-compare";
+export { JsonView, type JsonViewProps, type JsonViewLabels } from "./json-view";
 export {
     AgentRunStatus,
     type AgentRunStatusProps,
