@@ -361,7 +361,7 @@ function ChatComposer({
       selectedSourceIds.map((id) => {
         const item = sourceItemsResolved.find((source) => source.id === id);
         if (!item) return null;
-        return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11.5px] text-muted-foreground", children: [
+        return /* @__PURE__ */ jsxs("span", { className: "inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground", children: [
           item.icon,
           /* @__PURE__ */ jsx("span", { className: "max-w-48 truncate", children: item.label }),
           /* @__PURE__ */ jsx("button", { type: "button", disabled: disabled || !onSourceToggle, "aria-label": menuLabels.removeSource(item.label), onClick: () => onSourceToggle?.(id, false), className: "-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: /* @__PURE__ */ jsx(X, { size: 12 }) })
@@ -878,5 +878,5 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
 }
 
 export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-RU374P2D.js.map
-//# sourceMappingURL=chunk-RU374P2D.js.map
+//# sourceMappingURL=chunk-W6JM2GBN.js.map
+//# sourceMappingURL=chunk-W6JM2GBN.js.map
