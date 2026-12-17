@@ -12572,7 +12572,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
+      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
       "props": "AgentChatProps",
       "propsFields": [
         {
@@ -12608,6 +12608,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "dockClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -12998,6 +13005,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "dockClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here.",
           "source": "src/ai/agent-chat.tsx"
         },
         {

@@ -205,6 +205,8 @@ export interface AgentChatProps {
   jumpToLatestLabel?: string;
   /** A wider column for side-by-side replies. */
   wide?: boolean;
+  /** Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here. */
+  dockClassName?: string;
   /** Sit the empty state a little above the middle (a full page); off inside a dialog. */
   liftEmpty?: boolean;
   className?: string;
@@ -265,6 +267,7 @@ export function AgentChat({
   jumpToLatestLabel,
   wide = false,
   liftEmpty = true,
+  dockClassName,
   className,
   "data-testid": testId,
 }: AgentChatProps) {
@@ -316,7 +319,7 @@ export function AgentChat({
             ) : null}
           </ChatMessageList>
         </div>
-        <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6" data-chat-dock="">
+        <div className={cn("shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", dockClassName)} data-chat-dock="">
           <div className="mx-auto w-full max-w-[820px]">
             {notices}
             <ChatComposer {...composer} />
