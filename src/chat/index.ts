@@ -63,6 +63,8 @@ export {
 
 export {
   ChatSources,
+  SourceFavicon,
+  type SourceFaviconProps,
   type ChatSourcesProps,
   type ChatSourcesLabels,
 } from "./chat-sources";

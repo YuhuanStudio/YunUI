@@ -5,7 +5,34 @@ import { useId, useState } from "react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { getSafeChatHref } from "./chat-context-cards";
-import { SourceImage, type StreamingSource } from "./chat-streaming-text";
+import { Globe } from "lucide-react";
+import { type StreamingSource } from "./chat-streaming-text";
+import { getSafeChatImage } from "./chat-context-cards";
+
+export interface SourceFaviconProps {
+  /** Icon URL (http/https or same-origin). Without one, or when it fails to load, a neutral globe tile shows. */
+  src?: string;
+  /** Pixel size of the square tile. */
+  size?: number;
+  /** Round the tile (stacked in the disclosure) instead of a soft square. */
+  round?: boolean;
+  className?: string;
+}
+
+/** A source's favicon, or a neutral globe tile when none is known; shared by `ChatSources` and host citation chips. */
+export function SourceFavicon({ src, size = 16, round = false, className }: SourceFaviconProps) {
+  const { Image } = useYunUI();
+  const [failed, setFailed] = useState<string>();
+  const image = getSafeChatImage(src);
+  const tile = cn("shrink-0 bg-muted", round ? "rounded-full" : "rounded-[4px]", className);
+  return image && failed !== image ? (
+    <Image src={image} alt="" width={size} height={size} className={cn("source-avatar", tile)} style={{ width: size, height: size }} onError={() => setFailed(image)} />
+  ) : (
+    <span aria-hidden="true" className={cn("inline-flex items-center justify-center text-muted-foreground", tile)} style={{ width: size, height: size }}>
+      <Globe style={{ width: size * 0.7, height: size * 0.7 }} />
+    </span>
+  );
+}
 
 export interface ChatSourcesLabels {
   /** The unit after the count: "sources". The count is prefixed by YunUI. */
@@ -22,6 +49,8 @@ export interface ChatSourcesProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   labels?: ChatSourcesLabels;
+  /** Answer actions (copy, retry, feedback) shown on the same row, before the sources control. */
+  leading?: React.ReactNode;
   className?: string;
 }
 
@@ -37,11 +66,12 @@ export function ChatSources({
   defaultOpen = false,
   onOpenChange,
   labels,
+  leading,
   className,
   ...props
 }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">) {
   const baseId = useId();
-  const { Image, Link } = useYunUI();
+  const { Link } = useYunUI();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   if (sources.length === 0) return null;
   const controlled = open !== undefined;
@@ -59,6 +89,8 @@ export function ChatSources({
 
   return (
     <div data-yunui="chat-sources" className={cn("w-full", className)} {...props}>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+        {leading}
       <button
         id={toggleId}
         type="button"
@@ -70,7 +102,7 @@ export function ChatSources({
       >
         <span className="flex -space-x-1">
           {sources.slice(0, 4).map((source) => (
-            <SourceImage key={source.id} Image={Image} source={source} compact />
+            <SourceFavicon key={source.id} src={source.image} size={16} round className="ring-2 ring-background" />
           ))}
         </span>
         <span>{summary}</span>
@@ -78,6 +110,7 @@ export function ChatSources({
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
+      </div>
       <div
         id={listId}
         role="region"
@@ -88,22 +121,21 @@ export function ChatSources({
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" }}
       >
         <div className="overflow-hidden">
-          <ol className="mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1">
-            {sources.map((source, index) => {
+          <ol className="mt-1 flex flex-col">
+            {sources.map((source) => {
               const safeHref = getSafeChatHref(source.href);
               const row = (
                 <>
-                  <span aria-hidden="true" className="w-4 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground">{index + 1}</span>
-                  <SourceImage Image={Image} source={source} />
-                  <span className="min-w-0 truncate">{source.name}</span>
-                  {source.domain ? <span className="ml-auto min-w-0 shrink-0 truncate font-mono text-[10.5px] text-muted-foreground">{source.domain}</span> : null}
+                  <SourceFavicon src={source.image} size={16} />
+                  <span className="min-w-0 truncate text-[13px] text-foreground">{source.name}</span>
+                  {source.domain ? <span className="ml-auto shrink-0 pl-3 text-[12px] text-muted-foreground">{source.domain}</span> : null}
                 </>
               );
-              const rowClass = "flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-[12px] text-muted-foreground transition-colors";
+              const rowClass = "flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors";
               return (
                 <li key={source.id}>
                   {safeHref ? (
-                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className={cn(rowClass, "hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>{row}</Link>
+                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className={cn(rowClass, "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>{row}</Link>
                   ) : (
                     <div className={rowClass}>{row}</div>
                   )}

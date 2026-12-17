@@ -347,6 +347,17 @@ interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
  */
 declare function ContextCards({ chunks, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
 
+interface SourceFaviconProps {
+    /** Icon URL (http/https or same-origin). Without one, or when it fails to load, a neutral globe tile shows. */
+    src?: string;
+    /** Pixel size of the square tile. */
+    size?: number;
+    /** Round the tile (stacked in the disclosure) instead of a soft square. */
+    round?: boolean;
+    className?: string;
+}
+/** A source's favicon, or a neutral globe tile when none is known; shared by `ChatSources` and host citation chips. */
+declare function SourceFavicon({ src, size, round, className }: SourceFaviconProps): React.JSX.Element;
 interface ChatSourcesLabels {
     /** The unit after the count: "sources". The count is prefixed by YunUI. */
     sources?: string;
@@ -361,6 +372,8 @@ interface ChatSourcesProps {
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
     labels?: ChatSourcesLabels;
+    /** Answer actions (copy, retry, feedback) shown on the same row, before the sources control. */
+    leading?: React.ReactNode;
     className?: string;
 }
 /**
@@ -369,7 +382,7 @@ interface ChatSourcesProps {
  * numbered `InlineCitation` markers in a `MarkdownRenderer` answer; `StreamingText` has the same
  * disclosure built in for token answers.
  */
-declare function ChatSources({ sources, open, defaultOpen, onOpenChange, labels, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">): React.JSX.Element | null;
+declare function ChatSources({ sources, open, defaultOpen, onOpenChange, labels, leading, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">): React.JSX.Element | null;
 
 /**
  * Where the next reveal commit ends: `words` whole words past `from`, cut after the
@@ -398,4 +411,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ChatSources, type ChatSourcesLabels, type ChatSourcesProps, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatRole, ChatSources, type ChatSourcesLabels, type ChatSourcesProps, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, SourceFavicon, type SourceFaviconProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, nextRevealEnd, useStreamReveal };

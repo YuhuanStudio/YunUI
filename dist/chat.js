@@ -4,7 +4,7 @@ import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { FloatingPanel } from './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
-import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle, Globe } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
 import { useRef, useState, useCallback, useEffect, useId, useLayoutEffect, useMemo, Fragment as Fragment$1 } from 'react';
@@ -1121,17 +1121,25 @@ function SourceImage({ Image, source, compact: compact2 = false }) {
   const size = compact2 ? 14 : 16;
   return image && failedImage !== image ? /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar", className), onError: () => setFailedImage(image) }) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex items-center justify-center font-medium text-muted-foreground", className, compact2 ? "text-[7px]" : "text-[9px]"), children: (Array.from(source.name.trim())[0] ?? "").toUpperCase() });
 }
+function SourceFavicon({ src, size = 16, round = false, className }) {
+  const { Image } = useYunUI();
+  const [failed, setFailed] = useState();
+  const image = getSafeChatImage(src);
+  const tile = cn("shrink-0 bg-muted", round ? "rounded-full" : "rounded-[4px]", className);
+  return image && failed !== image ? /* @__PURE__ */ jsx(Image, { src: image, alt: "", width: size, height: size, className: cn("source-avatar", tile), style: { width: size, height: size }, onError: () => setFailed(image) }) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: cn("inline-flex items-center justify-center text-muted-foreground", tile), style: { width: size, height: size }, children: /* @__PURE__ */ jsx(Globe, { style: { width: size * 0.7, height: size * 0.7 } }) });
+}
 function ChatSources({
   sources,
   open,
   defaultOpen = false,
   onOpenChange,
   labels,
+  leading,
   className,
   ...props
 }) {
   const baseId = useId();
-  const { Image, Link } = useYunUI();
+  const { Link } = useYunUI();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   if (sources.length === 0) return null;
   const controlled = open !== void 0;
@@ -1147,23 +1155,26 @@ function ChatSources({
     onOpenChange?.(!isOpen);
   };
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-sources", className: cn("w-full", className), ...props, children: [
-    /* @__PURE__ */ jsxs(
-      "button",
-      {
-        id: toggleId,
-        type: "button",
-        "aria-expanded": isOpen,
-        "aria-controls": listId,
-        disabled: !canChange,
-        onClick: toggle,
-        className: "flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-        children: [
-          /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.slice(0, 4).map((source) => /* @__PURE__ */ jsx(SourceImage, { Image, source, compact: true }, source.id)) }),
-          /* @__PURE__ */ jsx("span", { children: summary }),
-          /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: cn("transition-transform", isOpen && "rotate-180"), children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
-        ]
-      }
-    ),
+    /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground", children: [
+      leading,
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          id: toggleId,
+          type: "button",
+          "aria-expanded": isOpen,
+          "aria-controls": listId,
+          disabled: !canChange,
+          onClick: toggle,
+          className: "flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          children: [
+            /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.slice(0, 4).map((source) => /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16, round: true, className: "ring-2 ring-background" }, source.id)) }),
+            /* @__PURE__ */ jsx("span", { children: summary }),
+            /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: cn("transition-transform", isOpen && "rotate-180"), children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
+          ]
+        }
+      )
+    ] }),
     /* @__PURE__ */ jsx(
       "div",
       {
@@ -1174,16 +1185,15 @@ function ChatSources({
         inert: !isOpen,
         className: "grid transition-[grid-template-rows,opacity] duration-(--dur-slow)",
         style: { gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" },
-        children: /* @__PURE__ */ jsx("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("ol", { className: "mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1", children: sources.map((source, index) => {
+        children: /* @__PURE__ */ jsx("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("ol", { className: "mt-1 flex flex-col", children: sources.map((source) => {
           const safeHref = getSafeChatHref(source.href);
           const row = /* @__PURE__ */ jsxs(Fragment, { children: [
-            /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "w-4 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground", children: index + 1 }),
-            /* @__PURE__ */ jsx(SourceImage, { Image, source }),
-            /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", children: source.name }),
-            source.domain ? /* @__PURE__ */ jsx("span", { className: "ml-auto min-w-0 shrink-0 truncate font-mono text-[10.5px] text-muted-foreground", children: source.domain }) : null
+            /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16 }),
+            /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-[13px] text-foreground", children: source.name }),
+            source.domain ? /* @__PURE__ */ jsx("span", { className: "ml-auto shrink-0 pl-3 text-[12px] text-muted-foreground", children: source.domain }) : null
           ] });
-          const rowClass = "flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-[12px] text-muted-foreground transition-colors";
-          return /* @__PURE__ */ jsx("li", { children: safeHref ? /* @__PURE__ */ jsx(Link, { href: safeHref.href, target: safeHref.external ? "_blank" : void 0, rel: safeHref.external ? "noopener noreferrer" : void 0, className: cn(rowClass, "hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"), children: row }) : /* @__PURE__ */ jsx("div", { className: rowClass, children: row }) }, source.id);
+          const rowClass = "flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors";
+          return /* @__PURE__ */ jsx("li", { children: safeHref ? /* @__PURE__ */ jsx(Link, { href: safeHref.href, target: safeHref.external ? "_blank" : void 0, rel: safeHref.external ? "noopener noreferrer" : void 0, className: cn(rowClass, "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"), children: row }) : /* @__PURE__ */ jsx("div", { className: rowClass, children: row }) }, source.id);
         }) }) })
       }
     )
@@ -1265,6 +1275,6 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
   return active ? text.slice(0, Math.min(end, text.length)) : text;
 }
 
-export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ChatSources, ContextCards, GenerationStats, LIVE_READING_INTERVAL_MS, StreamingText, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, ChatComposer, ChatHeader, ChatMessage, ChatMessageList, ChatSources, ContextCards, GenerationStats, LIVE_READING_INTERVAL_MS, SourceFavicon, StreamingText, nextRevealEnd, useStreamReveal };
 //# sourceMappingURL=chat.js.map
 //# sourceMappingURL=chat.js.map
