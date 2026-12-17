@@ -1,0 +1,27 @@
+import { UnitValue } from "yunui";
+
+A figure with its unit: tabular digits, then the unit smaller and muted after one space, so a column of "3.3 GB" and "512 MB" lines up on the number. Rounding and the choice of unit are the host's; `UnitValue` only draws them.
+
+## Import
+
+```tsx
+import { UnitValue } from "@yuhuanowo/yunui";
+```
+
+## Usage
+
+<ComponentPreview title="Example" code={`<UnitValue value="3.3" unit="GB" />
+<UnitValue value="512" unit="MB" />
+<UnitValue value="80" unit="tok/s" />`}>
+  <div className="flex flex-col gap-1 text-sm">
+    <UnitValue value="3.3" unit="GB" />
+    <UnitValue value="512" unit="MB" />
+    <UnitValue value="80" unit="tok/s" />
+  </div>
+</ComponentPreview>
+
+`unit` is omitted when empty. All other `<span>` props are forwarded.
+
+## Props
+
+<PropsTable name="UnitValue" />

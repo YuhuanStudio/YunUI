@@ -1034,6 +1034,66 @@ interface SegmentedSelectProps<T = string> {
  *  `wrap` balances line breaks and `fill` makes each line flush on both edges; both are opt-in. */
 declare function SegmentedSelect<T = string>({ options, value, onChange, className, disabled, wrap, fill, }: SegmentedSelectProps<T>): React$1.JSX.Element;
 
+interface SegmentedTrayOption<T extends string = string> {
+    /** The value reported to `onChange` when selected. */
+    value: T;
+    /** Display text for the segment. */
+    label: string;
+    /** Optional Lucide icon shown before the label. */
+    icon?: LucideIcon;
+}
+interface SegmentedTrayProps<T extends string = string> {
+    options: SegmentedTrayOption<T>[];
+    /** Currently selected value (controlled). */
+    value: T;
+    onChange: (value: T) => void;
+    /** Accessible name of the group. */
+    "aria-label"?: string;
+    /**
+     * On a phone the tray spans its row and the segments share it equally, so stacked trays line up.
+     * @defaultValue false
+     */
+    fillOnPhone?: boolean;
+    className?: string;
+}
+/**
+ * A segmented control drawn as one recessed tray with a raised, sliding highlight on the selected
+ * segment (instead of a row of separately bordered buttons). Built from `Tabs` with the sliding
+ * indicator, so it is keyboard- and screen-reader-correct; no tab panels are rendered. The track and
+ * highlight read `--tray-track`, `--tray-selected` and `--tray-selected-ring`, which the stylesheet
+ * defines for light and dark. For two to five always-visible choices; `SegmentedSelect` is the
+ * bordered-button variant that can also balance wrapped lines.
+ */
+declare function SegmentedTray<T extends string = string>({ options, value, onChange, className, "aria-label": ariaLabel, fillOnPhone, }: SegmentedTrayProps<T>): React$1.JSX.Element;
+
+interface IconTileProps extends HTMLAttributes<HTMLSpanElement> {
+    /** `md` is a 36 px tile for a section header; `sm` a 28 px tile for a table or list row. @defaultValue "md" */
+    size?: "sm" | "md";
+    /** `rounded` is a soft square, `circle` a round tile. @defaultValue "rounded" */
+    shape?: "rounded" | "circle";
+    /** Draw a hairline border around the tile. @defaultValue false */
+    bordered?: boolean;
+}
+/**
+ * A small tile that carries one glyph (an icon, a provider mark, an initial): the leading slot of a
+ * section header, a table entity cell or a list row. Decorative by default (`aria-hidden`); pass
+ * `aria-label` and `role="img"` when the glyph alone carries meaning.
+ */
+declare function IconTile({ size, shape, bordered, className, children, ...rest }: IconTileProps): React$1.JSX.Element;
+
+interface UnitValueProps extends HTMLAttributes<HTMLSpanElement> {
+    /** The figure, already formatted by the host ("3.3", "1,204"). */
+    value: ReactNode;
+    /** The unit after it ("GB", "tok/s"); omitted when empty. */
+    unit?: ReactNode;
+}
+/**
+ * A figure with its unit: tabular digits, then the unit smaller and muted after one space, so a
+ * column of "3.3 GB" / "512 MB" lines up on the number. Formatting (rounding, which unit) is the
+ * host's; this only draws it.
+ */
+declare function UnitValue({ value, unit, className, ...rest }: UnitValueProps): React$1.JSX.Element;
+
 interface NavTab {
     /** Unique key; matched against `activeKey` to mark the active tab. */
     key: string;
@@ -2132,4 +2192,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, IconTile, type IconTileProps, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

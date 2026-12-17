@@ -1,0 +1,27 @@
+import { UnitValue } from "yunui";
+
+帶單位的數值：等寬數字，後接一個空格與較小、弱化的單位，讓一欄「3.3 GB」「512 MB」以數字對齊。四捨五入與單位選擇由宿主負責，`UnitValue` 只負責呈現。
+
+## 匯入
+
+```tsx
+import { UnitValue } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+<ComponentPreview title="範例" code={`<UnitValue value="3.3" unit="GB" />
+<UnitValue value="512" unit="MB" />
+<UnitValue value="80" unit="tok/s" />`}>
+  <div className="flex flex-col gap-1 text-sm">
+    <UnitValue value="3.3" unit="GB" />
+    <UnitValue value="512" unit="MB" />
+    <UnitValue value="80" unit="tok/s" />
+  </div>
+</ComponentPreview>
+
+`unit` 為空時不渲染。其餘 `<span>` 屬性會原樣轉傳。
+
+## 屬性
+
+<PropsTable name="UnitValue" />

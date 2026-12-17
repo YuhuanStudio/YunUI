@@ -49,7 +49,7 @@ export function SettingRow({ title, description, control, stack = true, divider 
                     </div>
                 )}
             </div>
-            {control != null && <div className={cn(stack ? "min-w-0 sm:shrink-0" : "shrink-0")}>{control}</div>}
+            {control != null && <div className={cn(stack ? "min-w-0 sm:max-w-[60%] sm:shrink-0 [&>*]:max-w-full" : "shrink-0")}>{control}</div>}
         </div>
     );
 }

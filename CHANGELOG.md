@@ -13,6 +13,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
+- `IconTile`: a 36 px / 28 px tile (rounded or circle, optional border) that carries one glyph in a header, table cell or list row.
+- `UnitValue`: a figure with a smaller, muted unit after it, on tabular digits.
+- `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.
 - `GenerationStats` `variant="inline"`: the reply's numbers as one muted line split by "·" (in, out, tok/s, TTFT, total, think time), with `estimated`, `waitingLabel`, `formatNumber` and new labels (`in`, `out`, `think`, `seconds`). `live` draws streaming numbers at a readable pace (at most every `LIVE_READING_INTERVAL_MS` = 240 ms, ending on the last reported value) in a box that only grows while live. `details` / `detailsNote` / `detailsLabel` add a focusable tooltip with the exact numbers. The chips variant is unchanged.
 
 ### Fixed

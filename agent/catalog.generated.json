@@ -1239,7 +1239,7 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
+          "type": "\"sm\" | \"md\" | \"icon\" | \"lg\" | \"xs\" | undefined",
           "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
           "source": "src/primitives/index.tsx"
         },
@@ -4588,6 +4588,98 @@
     },
     {
       "entry": ".",
+      "name": "IconTile",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/icon-tile.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { IconTile } from \"@yuhuanowo/yunui\";",
+      "description": "A small tile that carries one glyph (an icon, a provider mark, an initial): the leading slot of a\nsection header, a table entity cell or a list row. Decorative by default (`aria-hidden`); pass\n`aria-label` and `role=\"img\"` when the glyph alone carries meaning.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/icon-tile.mdx",
+          "route": "/docs/components/icon-tile"
+        }
+      },
+      "signature": "({ size, shape, bordered, className, children, ...rest }: IconTileProps): JSX.Element",
+      "props": "IconTileProps",
+      "propsFields": [
+        {
+          "name": "bordered",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draw a hairline border around the tile.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "false"
+        },
+        {
+          "name": "shape",
+          "required": false,
+          "type": "\"rounded\" | \"circle\" | undefined",
+          "description": "`rounded` is a soft square, `circle` a round tile.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "\"rounded\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` is a 36 px tile for a section header; `sm` a 28 px tile for a table or list row.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "\"md\""
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "IconTileProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/icon-tile.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { IconTileProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "bordered",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draw a hairline border around the tile.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "false"
+        },
+        {
+          "name": "shape",
+          "required": false,
+          "type": "\"rounded\" | \"circle\" | undefined",
+          "description": "`rounded` is a soft square, `circle` a round tile.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "\"rounded\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` is a 36 px tile for a section header; `sm` a 28 px tile for a table or list row.",
+          "source": "src/primitives/icon-tile.tsx",
+          "default": "\"md\""
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
       "name": "InlineCode",
       "kind": "component",
       "typeOnly": false,
@@ -7172,6 +7264,173 @@
     },
     {
       "entry": ".",
+      "name": "SegmentedTray",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/segmented-tray.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { SegmentedTray } from \"@yuhuanowo/yunui\";",
+      "description": "A segmented control drawn as one recessed tray with a raised, sliding highlight on the selected\nsegment (instead of a row of separately bordered buttons). Built from `Tabs` with the sliding\nindicator, so it is keyboard- and screen-reader-correct; no tab panels are rendered. The track and\nhighlight read `--tray-track`, `--tray-selected` and `--tray-selected-ring`, which the stylesheet\ndefines for light and dark. For two to five always-visible choices; `SegmentedSelect` is the\nbordered-button variant that can also balance wrapped lines.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/segmented-tray.mdx",
+          "route": "/docs/components/segmented-tray"
+        }
+      },
+      "signature": "<T extends string = string>({ options, value, onChange, className, \"aria-label\": ariaLabel, fillOnPhone, }: SegmentedTrayProps<T>): JSX.Element",
+      "props": "SegmentedTrayProps<T>",
+      "propsFields": [
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the group.",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "fillOnPhone",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "On a phone the tray spans its row and the segments share it equally, so stacked trays line up.",
+          "source": "src/primitives/segmented-tray.tsx",
+          "default": "false"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: T) => void",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "SegmentedTrayOption<T>[]",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "Currently selected value (controlled).",
+          "source": "src/primitives/segmented-tray.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "SegmentedTrayOption",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segmented-tray.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentedTrayOption } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "icon",
+          "required": false,
+          "type": "LucideIcon | undefined",
+          "description": "Optional Lucide icon shown before the label.",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Display text for the segment.",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "The value reported to `onChange` when selected.",
+          "source": "src/primitives/segmented-tray.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "SegmentedTrayProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/segmented-tray.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SegmentedTrayProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the group.",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "fillOnPhone",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "On a phone the tray spans its row and the segments share it equally, so stacked trays line up.",
+          "source": "src/primitives/segmented-tray.tsx",
+          "default": "false"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: T) => void",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "SegmentedTrayOption<T>[]",
+          "description": "",
+          "source": "src/primitives/segmented-tray.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "Currently selected value (controlled).",
+          "source": "src/primitives/segmented-tray.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Select",
       "kind": "component",
       "typeOnly": false,
@@ -9710,6 +9969,78 @@
       },
       "signature": "(props: React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>): React.ReactNode",
       "props": "React.HTMLAttributes<HTMLTableRowElement> & React.RefAttributes<HTMLTableRowElement>",
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "UnitValue",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/unit-value.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { UnitValue } from \"@yuhuanowo/yunui\";",
+      "description": "A figure with its unit: tabular digits, then the unit smaller and muted after one space, so a\ncolumn of \"3.3 GB\" / \"512 MB\" lines up on the number. Formatting (rounding, which unit) is the\nhost's; this only draws it.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/unit-value.mdx",
+          "route": "/docs/components/unit-value"
+        }
+      },
+      "signature": "({ value, unit, className, ...rest }: UnitValueProps): JSX.Element",
+      "props": "UnitValueProps",
+      "propsFields": [
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The unit after it (\"GB\", \"tok/s\"); omitted when empty.",
+          "source": "src/primitives/unit-value.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The figure, already formatted by the host (\"3.3\", \"1,204\").",
+          "source": "src/primitives/unit-value.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "UnitValueProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/unit-value.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { UnitValueProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "unit",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The unit after it (\"GB\", \"tok/s\"); omitted when empty.",
+          "source": "src/primitives/unit-value.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "ReactNode",
+          "description": "The figure, already formatted by the host (\"3.3\", \"1,204\").",
+          "source": "src/primitives/unit-value.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {

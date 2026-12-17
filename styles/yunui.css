@@ -4297,3 +4297,18 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 .yunui-text-shimmer[data-active="false"] {
   color: var(--yunui-text-shimmer-settled, var(--text-primary));
 }
+
+/* SegmentedTray: a recessed track with a raised selected segment, legible in light and dark. */
+:root {
+  --tray-track: var(--bg-elevated);
+  --tray-selected: var(--bg-card);
+  --tray-selected-ring: var(--border-subtle);
+}
+.dark,
+[data-theme="dark"],
+.true-black,
+[data-theme="true-black"] {
+  --tray-track: color-mix(in srgb, var(--bg-base) 55%, var(--bg-elevated));
+  --tray-selected: color-mix(in srgb, var(--text-primary) 13%, var(--bg-elevated));
+  --tray-selected-ring: var(--border-default);
+}

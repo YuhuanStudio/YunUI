@@ -1,7 +1,7 @@
 "use client";
 import { ImageLightbox } from './chunk-3C6YWFH6.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-DFGXL7MF.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, MotionNumber } from './chunk-OTOKICQJ.js';
 import './chunk-AVXIR7ZQ.js';
 export { Footer, Navbar } from './chunk-J6N4ITHH.js';
 import './chunk-D5XE3X2D.js';
@@ -2163,7 +2163,7 @@ function SettingRow({ title, description, control, stack = true, divider = true,
           /* @__PURE__ */ jsx("div", { className: "text-sm font-medium", children: title }),
           description && /* @__PURE__ */ jsx("div", { className: "text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word", children: description })
         ] }),
-        control != null && /* @__PURE__ */ jsx("div", { className: cn(stack ? "min-w-0 sm:shrink-0" : "shrink-0"), children: control })
+        control != null && /* @__PURE__ */ jsx("div", { className: cn(stack ? "min-w-0 sm:max-w-[60%] sm:shrink-0 [&>*]:max-w-full" : "shrink-0"), children: control })
       ]
     }
   );

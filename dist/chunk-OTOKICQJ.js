@@ -1,6 +1,6 @@
 "use client";
 import { Sparkline, monotonePath } from './chunk-AVXIR7ZQ.js';
-import { Spinner, ScrollFade } from './chunk-CYRP37W6.js';
+import { Tabs, TabsList, TabsTrigger, Spinner, ScrollFade } from './chunk-CYRP37W6.js';
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-K3INISWS.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
@@ -432,6 +432,69 @@ function SegmentedSelect({
       ]
     }
   );
+}
+function SegmentedTray({
+  options,
+  value,
+  onChange,
+  className,
+  "aria-label": ariaLabel,
+  fillOnPhone = false
+}) {
+  return /* @__PURE__ */ jsx(Tabs, { value, onValueChange: (v) => onChange(v), className: cn(fillOnPhone && "max-sm:w-full", className), children: /* @__PURE__ */ jsx(
+    TabsList,
+    {
+      indicator: true,
+      "aria-label": ariaLabel,
+      "data-yunui": "segmented-tray",
+      className: cn("h-8 flex-wrap gap-0.5 rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5 max-sm:h-10", fillOnPhone && "max-sm:w-full"),
+      children: options.map(({ value: v, label, icon: Icon }) => /* @__PURE__ */ jsxs(
+        TabsTrigger,
+        {
+          value: v,
+          className: cn(
+            "h-7 gap-1.5 rounded-md px-2.5 py-0 text-xs max-sm:h-9",
+            fillOnPhone && "max-sm:flex-1",
+            "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none",
+            "data-[state=inactive]:text-muted-foreground"
+          ),
+          children: [
+            Icon && /* @__PURE__ */ jsx(Icon, { size: 13 }),
+            label
+          ]
+        },
+        v
+      ))
+    }
+  ) });
+}
+function IconTile({ size = "md", shape = "rounded", bordered = false, className, children, ...rest }) {
+  const labelled = rest["aria-label"] != null;
+  return /* @__PURE__ */ jsx(
+    "span",
+    {
+      "data-yunui": "icon-tile",
+      "aria-hidden": labelled ? void 0 : true,
+      className: cn(
+        "inline-flex shrink-0 items-center justify-center text-muted-foreground",
+        size === "sm" ? "size-7" : "size-9",
+        shape === "circle" ? "rounded-full bg-muted" : "rounded-lg bg-(--bg-elevated)",
+        bordered && "border border-border",
+        className
+      ),
+      ...rest,
+      children
+    }
+  );
+}
+function UnitValue({ value, unit, className, ...rest }) {
+  return /* @__PURE__ */ jsxs("span", { "data-yunui": "unit-value", className: cn("tabular-nums", className), ...rest, children: [
+    value,
+    unit ? /* @__PURE__ */ jsxs("span", { className: "text-xs font-normal text-muted-foreground", children: [
+      " ",
+      unit
+    ] }) : null
+  ] });
 }
 function useSlidingPill(selector, deps) {
   const containerRef = useRef(null);
@@ -2710,6 +2773,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-DFGXL7MF.js.map
-//# sourceMappingURL=chunk-DFGXL7MF.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, IconTile, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, SegmentedTray, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, UnitValue, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-OTOKICQJ.js.map
+//# sourceMappingURL=chunk-OTOKICQJ.js.map
