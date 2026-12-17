@@ -5,7 +5,7 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Spinner, Scro
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-F7LTFBJS.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
-import * as React5 from 'react';
+import * as React6 from 'react';
 import { forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -465,7 +465,7 @@ function SegmentedMultiSelect({
     );
   }) });
 }
-var Toolbar = React5.forwardRef(
+var Toolbar = React6.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
       onKeyDown?.(e);
@@ -505,7 +505,7 @@ var Toolbar = React5.forwardRef(
   }
 );
 Toolbar.displayName = "Toolbar";
-var ToolbarItem = React5.forwardRef(
+var ToolbarItem = React6.forwardRef(
   ({ icon, label, showLabel = false, pressed, emphasis = false, tooltipSide = "top", className, type, children, ...props }, ref) => {
     const button = /* @__PURE__ */ jsxs(
       "button",
@@ -538,7 +538,7 @@ var ToolbarItem = React5.forwardRef(
   }
 );
 ToolbarItem.displayName = "ToolbarItem";
-var ChoiceCard = React5.forwardRef(
+var ChoiceCard = React6.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -564,7 +564,7 @@ var ChoiceCard = React5.forwardRef(
 );
 ChoiceCard.displayName = "ChoiceCard";
 function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }) {
-  const refs = React5.useRef([]);
+  const refs = React6.useRef([]);
   const current = Math.max(0, palettes.findIndex((p) => p === value));
   const move = (to) => {
     const i = (to + palettes.length) % palettes.length;
@@ -686,11 +686,11 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
     }
   );
 }
-var ListItem = React5.forwardRef(
+var ListItem = React6.forwardRef(
   ({ className, asChild, children, ...props }, ref) => {
     const classes = cn("dropdown-item w-full justify-start text-left hover:bg-muted", className);
-    if (asChild && React5.isValidElement(children)) {
-      return React5.cloneElement(children, {
+    if (asChild && React6.isValidElement(children)) {
+      return React6.cloneElement(children, {
         className: cn(classes, children.props.className)
       });
     }
@@ -740,6 +740,74 @@ function ShinyButton({
   }
   return /* @__PURE__ */ jsx("button", { type: "button", onClick, className: focusCls, children: ButtonContent });
 }
+var VARIANT = { secondary: "btn-secondary", ghost: "btn-ghost", outline: "btn-outline", destructive: "btn-red" };
+var SIZE = { sm: "btn-sm", md: "", lg: "btn-lg" };
+var HoldButton = React6.forwardRef(
+  ({ onHold, duration = 3e3, variant = "secondary", size = "md", className, children, disabled, ...props }, ref) => {
+    const [holding, setHolding] = React6.useState(false);
+    const timer = React6.useRef(null);
+    const fire = React6.useRef(onHold);
+    fire.current = onHold;
+    const stop = React6.useCallback(() => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      setHolding(false);
+    }, []);
+    const start = React6.useCallback(() => {
+      if (disabled || timer.current) return;
+      setHolding(true);
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        setHolding(false);
+        fire.current();
+      }, duration);
+    }, [disabled, duration]);
+    React6.useEffect(() => stop, [stop]);
+    return /* @__PURE__ */ jsxs(
+      "button",
+      {
+        ref,
+        type: "button",
+        disabled,
+        "data-holding": holding || void 0,
+        className: cn("btn relative overflow-hidden select-none touch-none", VARIANT[variant], SIZE[size], className),
+        onPointerDown: (e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          start();
+        },
+        onPointerUp: stop,
+        onPointerCancel: stop,
+        onLostPointerCapture: stop,
+        onKeyDown: (e) => {
+          if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+            e.preventDefault();
+            start();
+          }
+        },
+        onKeyUp: (e) => (e.key === " " || e.key === "Enter") && stop(),
+        onBlur: stop,
+        onContextMenu: (e) => e.preventDefault(),
+        ...props,
+        children: [
+          /* @__PURE__ */ jsx(
+            "span",
+            {
+              "aria-hidden": true,
+              className: "pointer-events-none absolute inset-y-0 left-0 bg-current opacity-15 motion-reduce:transition-none",
+              style: {
+                width: holding ? "100%" : "0%",
+                transition: holding ? `width ${duration}ms linear` : "width 150ms ease-out"
+              }
+            }
+          ),
+          /* @__PURE__ */ jsx("span", { className: "relative inline-flex items-center gap-2", children })
+        ]
+      }
+    );
+  }
+);
+HoldButton.displayName = "HoldButton";
 function Marquee({
   className,
   reverse,
@@ -854,7 +922,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
   );
 });
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
-var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React6.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -868,7 +936,7 @@ var ScrollArea = React5.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React5.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React6.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -2816,6 +2884,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
-//# sourceMappingURL=chunk-QMZDXFPQ.js.map
-//# sourceMappingURL=chunk-QMZDXFPQ.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HoldButton, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
+//# sourceMappingURL=chunk-N5BO6LS2.js.map
+//# sourceMappingURL=chunk-N5BO6LS2.js.map

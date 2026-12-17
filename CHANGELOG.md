@@ -13,6 +13,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### From Nook
 
+- `HoldButton`: a button that acts only after being held (pointer, or Space / Enter) for `duration` ms, filling from the left while held; letting go early cancels. For steps that shouldn't happen by a slip — giving up a locked focus, ending early, wiping.
+
 - `FloatingPanel` / `useFloatingPosition` `boundaryRef`: keep a floating panel inside an element's left and right edges as well as the viewport's (a menu in a sheet inset from the screen edge). `ChatComposer`'s model menu stays inside the composer with it; it ran 8 px past the companion sheet on phones.
 
 - `Pressable`: an unstyled `<button>` (focus ring, `type="button"` by default, no look of its own) for controls the app draws itself, so a consumer never needs a raw `<button>` to pass `yunui audit --strict`.

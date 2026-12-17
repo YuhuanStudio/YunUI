@@ -20,6 +20,7 @@ export { NavItem, type NavItemProps } from "./primitives/nav-item";
 export { ListItem, type ListItemProps } from "./primitives/list-item";
 export { EmptyValue, type EmptyValueProps } from "./primitives/empty-value";
 export { ShinyButton } from "./primitives/shiny-button";
+export { HoldButton, type HoldButtonProps } from "./primitives/hold-button";
 export { TextShimmer, type TextShimmerProps } from "./primitives/text-shimmer";
 export { Marquee } from "./primitives/marquee";
 export { BentoGrid, BentoCard } from "./primitives/bento-grid";

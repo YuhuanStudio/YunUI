@@ -2,7 +2,7 @@
 import { capabilityBadgeColor, capabilityIconColor } from './chunk-OZIDZFMF.js';
 import { ImageLightbox } from './chunk-NMC4RJ55.js';
 import { codeLineCount, previewCode, translateCodeBlockLabel, codeLineCountLabel, restoreCodeBlockScroll, scheduleCodeBlockScrollRestore, CODE_BLOCK_FOLD_THRESHOLD, captureCodeBlockScroll } from './chunk-FJ52MVRF.js';
-import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, Switch, MotionNumber } from './chunk-QMZDXFPQ.js';
+import { useSlidingPill, Collapsible, CollapsibleTrigger, CollapsibleContent, Switch, MotionNumber } from './chunk-N5BO6LS2.js';
 import './chunk-AVXIR7ZQ.js';
 import './chunk-J2FHO24F.js';
 export { BRAND_ICONS, BrandTile, Footer, IconTile, Navbar, OAUTH_ICONS, OAuthButtons } from './chunk-OGYH45ZE.js';
