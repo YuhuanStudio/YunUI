@@ -10956,6 +10956,840 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentChat",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentChat } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.\nIt is fully host-driven. The host maps its own stream and state to messages (streamed text, reasoning, tool entries, sources,\nrun status, questions), composer props and callbacks; the component holds no data, requests nothing and runs no model.\nCompose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,\nAgentTimeline, ApprovalQuestion, ChatSources.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
+      "props": "AgentChatProps",
+      "propsFields": [
+        {
+          "name": "assistantAvatar",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The assistant's avatar; the default is YunUI's.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "More rows after the messages, or the whole transcript when the host lays it out itself (a compare grid).",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "composer",
+          "required": true,
+          "type": "ChatComposerProps",
+          "description": "The composer; value, models, commands, sources and attachments are all host state.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "empty",
+          "required": false,
+          "type": "React.ReactNode | AgentChatEmptyState",
+          "description": "Shown while there is nothing to show.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "footnote",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A line under the composer.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A ChatHeader (or any node) above the transcript.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "jumpToLatestLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "liftEmpty",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Sit the empty state a little above the middle (a full page); off inside a dialog.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "messages",
+          "required": true,
+          "type": "readonly AgentChatMessage[]",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "notices",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Notices pinned between the transcript and the composer.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderContent",
+          "required": false,
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderReasoning",
+          "required": false,
+          "type": "((text: string) => React.ReactNode) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "wide",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A wider column for side-by-side replies.",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatEmptyState",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatEmptyState } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "groupLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onPick",
+          "required": false,
+          "type": "((text: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "suggestions",
+          "required": false,
+          "type": "readonly string[] | undefined",
+          "description": "Starter prompts; picking one calls `onPick`.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatMessage",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatMessage } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Answer actions (copy, retry, feedback) on the same row as the sources control.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "attachments",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A user message's attachments (images, documents), above its text.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "badges",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Chips after the name (generation stats, model, mode).",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "content",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The answer text. Paced for display while `streaming`.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown instead of an empty answer once the reply has finished with no text.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Anything below the answer: confidence view, notes, limits.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "name",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onApprove",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onReject",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "questions",
+          "required": false,
+          "type": "ApprovalQuestionProps | undefined",
+          "description": "A host-owned question flow (ApprovalQuestion) shown under the timeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "reasoning",
+          "required": false,
+          "type": "AgentChatReasoning | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "role",
+          "required": true,
+          "type": "\"user\" | \"assistant\"",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "type": "readonly StreamingSource[] | undefined",
+          "description": "Cited pages: they become the \"N sources\" control on the answer row.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sourcesLabels",
+          "required": false,
+          "type": "ChatSourcesLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "AgentChatStatus | undefined",
+          "description": "The run-status badge beside the name.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "AgentTimelineEntry[] | undefined",
+          "description": "Tool calls, tasks and approvals as one AgentTimeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "toolsLabels",
+          "required": false,
+          "type": "AgentTimelineLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "assistantAvatar",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The assistant's avatar; the default is YunUI's.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "More rows after the messages, or the whole transcript when the host lays it out itself (a compare grid).",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "composer",
+          "required": true,
+          "type": "ChatComposerProps",
+          "description": "The composer; value, models, commands, sources and attachments are all host state.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "data-testid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "empty",
+          "required": false,
+          "type": "React.ReactNode | AgentChatEmptyState",
+          "description": "Shown while there is nothing to show.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "footnote",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A line under the composer.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A ChatHeader (or any node) above the transcript.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "jumpToLatestLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "liftEmpty",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Sit the empty state a little above the middle (a full page); off inside a dialog.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "messages",
+          "required": true,
+          "type": "readonly AgentChatMessage[]",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "notices",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Notices pinned between the transcript and the composer.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderContent",
+          "required": false,
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderReasoning",
+          "required": false,
+          "type": "((text: string) => React.ReactNode) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "wide",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A wider column for side-by-side replies.",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatReasoning",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatReasoning } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The model's reasoning for a reply. While it streams with no answer yet the block is open, then it folds; a click wins.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "content",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "doneLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "\"Thought for 4 s\", once reasoning has finished.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ThinkingBlockLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "steps",
+          "required": false,
+          "type": "readonly ThinkingBlockStep[] | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Reasoning text is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatStatus",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatStatus } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The one activity the run is in now, shown beside the assistant's name. Host-owned; `elapsed` is a host-formatted string.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "elapsed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "phase",
+          "required": false,
+          "type": "AgentRunState | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentReply",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentReply } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The body of an assistant reply: reasoning, tool timeline, answer text and the answer row (actions plus \"N sources\").\nUsed by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
+      "props": "AgentReplyProps",
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Answer actions (copy, retry, feedback) on the same row as the sources control.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "content",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The answer text. Paced for display while `streaming`.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown instead of an empty answer once the reply has finished with no text.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Anything below the answer: confidence view, notes, limits.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onApprove",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onReject",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "questions",
+          "required": false,
+          "type": "ApprovalQuestionProps | undefined",
+          "description": "A host-owned question flow (ApprovalQuestion) shown under the timeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "reasoning",
+          "required": false,
+          "type": "AgentChatReasoning | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderContent",
+          "required": false,
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderReasoning",
+          "required": false,
+          "type": "((text: string) => React.ReactNode) | undefined",
+          "description": "Render the reasoning text. Plain by default.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "type": "readonly StreamingSource[] | undefined",
+          "description": "Cited pages: they become the \"N sources\" control on the answer row.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sourcesLabels",
+          "required": false,
+          "type": "ChatSourcesLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "AgentTimelineEntry[] | undefined",
+          "description": "Tool calls, tasks and approvals as one AgentTimeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "toolsLabels",
+          "required": false,
+          "type": "AgentTimelineLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentReplyProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentReplyProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Answer actions (copy, retry, feedback) on the same row as the sources control.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "content",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The answer text. Paced for display while `streaming`.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Shown instead of an empty answer once the reply has finished with no text.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Anything below the answer: confidence view, notes, limits.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onApprove",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onReject",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "questions",
+          "required": false,
+          "type": "ApprovalQuestionProps | undefined",
+          "description": "A host-owned question flow (ApprovalQuestion) shown under the timeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "reasoning",
+          "required": false,
+          "type": "AgentChatReasoning | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderContent",
+          "required": false,
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderReasoning",
+          "required": false,
+          "type": "((text: string) => React.ReactNode) | undefined",
+          "description": "Render the reasoning text. Plain by default.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "type": "readonly StreamingSource[] | undefined",
+          "description": "Cited pages: they become the \"N sources\" control on the answer row.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "sourcesLabels",
+          "required": false,
+          "type": "ChatSourcesLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "streaming",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The answer is still arriving.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "AgentTimelineEntry[] | undefined",
+          "description": "Tool calls, tasks and approvals as one AgentTimeline.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "toolsLabels",
+          "required": false,
+          "type": "AgentTimelineLabels | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentRunPhase",
       "kind": "type",
       "typeOnly": true,
