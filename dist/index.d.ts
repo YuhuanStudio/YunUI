@@ -9,11 +9,13 @@ import * as ProgressPrimitive from '@radix-ui/react-progress';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import { LucideIcon } from 'lucide-react';
+import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
+export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
+import { c as SparklineTone } from './sparkline-CTznokYG.js';
+export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-CTznokYG.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
-export { M as MetricChartGroup, a as MetricChartGroupProps, c as Sparkline, d as SparklineProps, e as SparklineTone, u as useMetricGroup } from './sparkline-vy5ec5C6.js';
-export { B as BarMark, a as BarSegment, S as SegmentTone, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
 import { ToasterProps } from 'sonner';
 import { ClassValue } from 'clsx';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
@@ -1065,6 +1067,327 @@ interface SegmentedTrayProps<T extends string = string> {
  * bordered-button variant that can also balance wrapped lines.
  */
 declare function SegmentedTray<T extends string = string>({ options, value, onChange, className, "aria-label": ariaLabel, fillOnPhone, }: SegmentedTrayProps<T>): React$1.JSX.Element;
+
+interface HugWidthProps {
+    children: ReactNode;
+    /** How long the content must stay narrower before the box gives room back (ms). @defaultValue 6000 */
+    holdMs?: number;
+    /** Where the content sits inside room the box holds: a number is "right", so its digits stay put. */
+    align?: "right";
+    className?: string;
+}
+/**
+ * A box that hugs its content and keeps its width steady while the content changes. It is as wide as
+ * the widest content of the last `holdMs`: it grows at once when a digit or a word needs room and gives
+ * the room back only after the content stayed narrower for the whole hold, so a settled reading has no
+ * dead space and a flickering one does not resize per sample. The width is never animated. Use it for
+ * one number (see `LiveNumber`, `HeldText`); around a whole sentence it would hold the whole sentence's
+ * room. Nested inside another `HugWidth` it is a plain box (two observers would resize each other).
+ */
+declare function HugWidth({ children, holdMs, align, className }: HugWidthProps): React$1.JSX.Element;
+
+interface HeldTextProps {
+    /** Text with numbers in it ("11.2 / 59.6 GB", "last 254 tok/s · 5s"). */
+    text: string;
+    /** Hold time of each number's width (ms). @defaultValue 8000 */
+    holdMs?: number;
+}
+/**
+ * Text with numbers in it for a place where the box shows (a status pill). Each number holds its own
+ * width (`HugWidth`: grows at once, gives the room back after `holdMs` of being narrower), so a count
+ * that crosses a digit boundary moves the text by one digit instead of resizing the whole pill, and no
+ * room is held beyond one digit. Words around the numbers take their natural width. When the text takes
+ * another shape (another phase, another sentence) the numbers start over, so a new state hugs at once.
+ */
+declare function HeldText({ text, holdMs }: HeldTextProps): React$1.JSX.Element;
+
+interface LiveNumberProps {
+    /** The reading; `null` is a reading that went away. */
+    value: number | null;
+    /** Fraction digits when `format` is not given. @defaultValue 0 */
+    digits?: number;
+    /** Another request, another phase: when this changes the new value is drawn at once. */
+    jumpKey?: string | number | null;
+    /** Draw a value as text. Defaults to `toLocaleString(locale)` with `digits` fraction digits. */
+    format?: (value: number) => string;
+    /** Locale for the default format. */
+    locale?: string;
+    /** Text for a reading that went away. @defaultValue "—" */
+    emptyText?: string;
+    /** Minimum time between two drawn values (ms). @defaultValue 240 (about 4 Hz) */
+    intervalMs?: number;
+    className?: string;
+}
+/**
+ * A live reading drawn with tabular digits so its width does not move (a new digit count moves it by one
+ * digit only: it holds its own width, see `HugWidth`), at a pace a person can read: a new sample is drawn
+ * at once if the last draw is at least `intervalMs` old, else the newest sample is drawn when that
+ * interval ends. It never counts through values that were not reported (no per-frame glide) and never
+ * invents a sample. Writes go straight to the DOM, no React render. On `jumpKey` change, under reduced
+ * motion, and for a reading that goes away, the new value is shown at once.
+ */
+declare function LiveNumber({ value, digits, jumpKey, format, locale, emptyText, intervalMs, className }: LiveNumberProps): React$1.JSX.Element;
+
+interface StableHeightProps {
+    /** The active tab key: a change starts a hold. */
+    watch: string;
+    /** Classes for the box itself (its place in the parent layout, e.g. min-w-0). */
+    className?: string;
+    /** Classes for the element that holds the panels (spacing between them, e.g. space-y-6). */
+    panelsClassName?: string;
+    children: ReactNode;
+}
+declare function StableHeight({ watch, className, panelsClassName, children, }: StableHeightProps): React$1.JSX.Element;
+
+interface PresenceProps {
+    show: boolean;
+    /** How long the exit lasts before the content unmounts (ms); match `--dur-instant`. @defaultValue 120 */
+    exitMs?: number;
+    /**
+     * Data (not the user) decides when this comes and goes: animate only while the screen is calm
+     * (`BurstGovernor`); a block that flips with every update is drawn and dropped in place.
+     */
+    adaptive?: boolean;
+    className?: string;
+    children: ReactNode;
+}
+/**
+ * Keeps `children` mounted for the exit animation: it enters with YunUI's `motion-enter` (data-state
+ * "open") and, when `show` turns false, leaves with `motion-exit` (data-state "closing") before it
+ * unmounts. The last content shown stays while closing, since the data behind it may already be gone.
+ * Under reduced motion it mounts and unmounts at once.
+ */
+declare function Presence({ show, exitMs, adaptive, className, children }: PresenceProps): React$1.JSX.Element | null;
+
+interface SkeletonSwapProps {
+    /** False while loading: the skeleton shows. */
+    ready: boolean;
+    skeleton: ReactNode;
+    children: ReactNode;
+    className?: string;
+}
+/**
+ * Skeleton to content without a pop and without a layout shift. While `ready` is false the skeleton
+ * shows. When it turns true the content takes the same grid cell and arrives with `motion-enter` while
+ * the skeleton leaves with `motion-exit` under it; the cell is as tall as the taller of the two, so
+ * nothing around it moves. Content that is ready on first paint renders alone with no entrance, and
+ * later updates never replay anything.
+ */
+declare function SkeletonSwap({ ready, skeleton, children, className }: SkeletonSwapProps): React$1.JSX.Element;
+
+interface LiveBarFixedSegment {
+    /** Share of the whole, 0..1. */
+    fraction: number;
+    tone?: SegmentTone;
+    /** Shown in the tooltip. */
+    label?: string;
+}
+interface LiveBarProps {
+    /** Segments drawn as given, before the live one (a cache hit before the computed part). */
+    fixed?: LiveBarFixedSegment[];
+    /** The moving segment's share of the whole, 0..1; it eases toward each new value and never passes it. */
+    live: number;
+    tone?: SegmentTone;
+    /** A new key (another request) lowers the bar at once. */
+    resetKey?: string | number | null;
+    /** Accessible name. */
+    label: string;
+    /** What the moving segment is ("computed so far"); shown in the tooltip. */
+    liveLabel?: string;
+    /** Spoken value ("2,500 of 4,000 tokens"). */
+    valueText?: string;
+    /** Bar thickness in px (same as `SegmentedBar`). @defaultValue 8 */
+    height?: number;
+    className?: string;
+}
+/**
+ * A `SegmentedBar` for something in progress: fixed segments are drawn as given, the last segment follows
+ * `live`, easing toward each real sample (never extrapolating, never past it) on one shared animation
+ * frame. Motion is by `transform` only, so frames cost no layout and no React render; under reduced
+ * motion each sample is drawn as it is. It is a `progressbar`, with the track, radius and tone tokens of
+ * `SegmentedBar`.
+ */
+declare function LiveBar({ fixed, live, tone, resetKey, label, liveLabel, valueText, height, className }: LiveBarProps): React$1.JSX.Element;
+
+interface TimedPoint {
+    /** Epoch milliseconds. */
+    t: number;
+    v: number;
+}
+interface SparkGeometry {
+    /** Line up to the second-newest point; x is in viewBox units RELATIVE TO THE NEWEST POINT (<= 0). */
+    line: string;
+    /** Same line closed down to the baseline, for the area fill. */
+    area: string;
+    /** The newest segment (previous point to newest), drawn apart so it can fade in. */
+    tail: string;
+    /** viewBox units per millisecond: the time axis scale. */
+    pxPerMs: number;
+    /** The upper bound the values were scaled against. */
+    max: number;
+}
+/**
+ * Geometry for a time-true sparkline. The x axis is wall-clock time: a point's distance from the
+ * newest point is its age difference times `pxPerMs`, so the whole line can slide left smoothly by a
+ * transform while real time passes, and a new sample just extends it on the right. Points older than
+ * `windowMs` before the newest one are dropped. Values are scaled to `max` (defaults to the largest
+ * value, floor 1) with 0 at the bottom; y grows downwards like SVG.
+ */
+declare function sparkGeometry(points: readonly TimedPoint[], windowMs: number, width: number, height: number, max?: number): SparkGeometry | null;
+/** How far to slide the line left, in viewBox units, `ageMs` after its newest sample arrived. */
+declare const slide: (ageMs: number, pxPerMs: number) => number;
+
+interface LiveSparklineProps {
+    /** Samples with their wall-clock time (epoch ms), oldest first. Fewer than 2 draws nothing. */
+    points: readonly TimedPoint[];
+    /** The time window drawn (ms). @defaultValue 60000 */
+    windowMs?: number;
+    width?: number;
+    height?: number;
+    tone?: SparklineTone;
+    /** Fill the area under the line with a vertical gradient. */
+    area?: boolean;
+    /** Upper bound of the value axis; defaults to the largest value. */
+    max?: number;
+    /** Accessible name. */
+    label: string;
+    className?: string;
+}
+/**
+ * A `Sparkline` whose time axis is wall-clock: between samples the whole line slides left by a transform
+ * (one shared animation frame, no React render per frame) and a new sample extends it on the right, with
+ * no per-sample animation. The line is rebuilt only when a sample arrives. Under reduced motion it does
+ * not slide. Tones, stroke and area wash follow `Sparkline`.
+ */
+declare function LiveSparkline({ points, windowMs, width, height, tone, area, max, label, className }: LiveSparklineProps): React$1.JSX.Element | null;
+
+/**
+ * One requestAnimationFrame loop for every live number, bar and chart. Subscribers run once per
+ * frame with the frame time; the loop sleeps when nobody is subscribed. Nothing here touches React:
+ * subscribers write to the DOM (text, transform, CSS variables) themselves, so a frame costs no
+ * re-render. The clock is injectable, so tests drive time by hand.
+ */
+interface Clock {
+    now(): number;
+    request(cb: (t: number) => void): number;
+    cancel(id: number): void;
+}
+type Frame = (now: number) => void;
+declare class Ticker {
+    private subs;
+    private id;
+    readonly clock: Clock;
+    constructor(clock?: Clock);
+    get size(): number;
+    get running(): boolean;
+    subscribe(fn: Frame): () => void;
+    private frame;
+}
+declare const ticker: Ticker;
+/** prefers-reduced-motion: reduce. Read on every use, so a change in system settings applies live. */
+declare const reducedMotion: () => boolean;
+
+/**
+ * The rate rule for animations that data changes would start (a row arriving, a row ending, a block
+ * appearing, a list making room). A monitoring screen under a burst cannot play one motion per
+ * update: the eye reads it as constant twitching. So every such animation asks first, and the
+ * answer is yes only while the screen is calm: at most `max` were asked for within the last
+ * `windowMs`. Every ask counts, granted or not, so a storm that keeps coming stays refused until
+ * it has been quiet for `windowMs`; then the next arrival animates again (a row after a quiet
+ * spell, a state change on a calm screen). A refused animation is not delayed or replayed: the
+ * change is simply drawn in place. Time is passed in, so tests drive it.
+ */
+declare class BurstGovernor {
+    private asks;
+    readonly windowMs: number;
+    readonly max: number;
+    constructor(windowMs?: number, max?: number);
+    /** May an animation start now? */
+    permit(now: number): boolean;
+}
+/** Data-driven animations ask here: calm screen and motion allowed. */
+declare const mayAnimate: () => boolean;
+
+/**
+ * The width rule for a live reading that has to hug its content yet not follow every tick.
+ *
+ * The box is as wide as its widest content over the last `holdMs`: it grows the moment the content
+ * needs more room (a new digit, a longer phase word) and shrinks only after the content has been
+ * narrower for the whole hold (6 s by default), and then only down to the widest it was during that hold. A value
+ * that flickers around a digit boundary (99 / 100, 9.9 / 10.1) therefore settles on the wider width
+ * instead of resizing with every sample; a value that really changed for good gives its room back
+ * after `holdMs`, so a settled pill carries no dead space. A shrink that is undone soon after (the
+ * content needed the room again within the hold) doubles the hold, up to 8x, so a reading that keeps
+ * returning to its wide form stops giving the room away; a shrink that is not undone for a long
+ * while restores the base hold. Time is passed in, so tests drive it.
+ */
+declare class WidthRatchet {
+    private current;
+    private below;
+    private since;
+    private peak;
+    private hold;
+    private shrunkAt;
+    readonly holdMs: number;
+    readonly tol: number;
+    /** Room smaller than this is not given back: sub-pixel and font-load noise, not a digit. */
+    readonly shrinkTol: number;
+    constructor(holdMs?: number, tol?: number, shrinkTol?: number);
+    get width(): number | null;
+    /** Feed the content's natural width; returns the width the box should have now. */
+    observe(natural: number, now: number): number;
+    /** Apply a pending shrink whose hold has run out; returns the width to use. */
+    settle(now: number): number;
+    /** Milliseconds until a pending shrink is due, or null when nothing is waiting. */
+    dueIn(now: number): number | null;
+}
+
+/** The fastest a number meant to be READ changes on screen: about 4 Hz. Charts and bars run faster. */
+declare const READOUT_MS = 240;
+/**
+ * Pace for a text readout. A sample is drawn at once when the last draw is at least `minMs` old,
+ * otherwise the newest sample waits for the end of the interval (older ones are dropped, never
+ * drawn late). `now` is passed in so tests drive it.
+ */
+declare class Readout<T> {
+    private last;
+    private pending;
+    readonly minMs: number;
+    constructor(minMs?: number);
+    /** A new sample: the value to draw now, or null when it has to wait (see `dueIn`). */
+    offer(value: T, now: number): T | null;
+    /** Draw immediately and restart the interval (another request, another phase). */
+    jump(value: T, now: number): T;
+    /** The waiting sample, once its interval is over. */
+    flush(now: number): T | null;
+    /** Milliseconds until the waiting sample may be drawn, or null when none is waiting. */
+    dueIn(now: number): number | null;
+}
+
+/**
+ * A progress fraction that glides to each real sample and never past it.
+ *
+ * The bar is a fact (how much of the prompt the engine has processed), so it is drawn at most
+ * at the latest sample: no extrapolation from a rate. Between two real samples it eases toward
+ * the newer one (`settle` seconds time constant); a sample below the drawn value lowers it at
+ * once, because showing more than the engine reported would be wrong.
+ */
+declare class BarModel {
+    private sample;
+    private sampleAt;
+    private drawn;
+    private lastFrame;
+    private readonly settle;
+    /** `settle`: the time constant (s) with which the drawn value closes on the latest sample. */
+    constructor(value: number, now: number, settle?: number);
+    /** A new real sample at `now` (ms). */
+    push(value: number, now: number): void;
+    /** Another request or phase: show `value` at once. */
+    reset(value: number, now: number): void;
+    /** The fraction to draw at frame time `now`: the latest sample, eased toward, never past. */
+    frame(now: number): number;
+    get settled(): boolean;
+}
 
 interface IconTileProps extends HTMLAttributes<HTMLSpanElement> {
     /** `md` is a 36 px tile for a section header; `sm` a 28 px tile for a table or list row. @defaultValue "md" */
@@ -2192,4 +2515,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, IconButton, IconTile, type IconTileProps, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, type SegmentedOption, SegmentedSelect, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, Slider, type SpacingScale, Spinner, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, staggerContainer, staggerItem, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HugWidth, type HugWidthProps, IconButton, IconTile, type IconTileProps, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, type SegmentedOption, SegmentedSelect, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StatusIndicator, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, WidthRatchet, YUNUI_PALETTES, YUNUI_THEME_PRESETS, type YunUIAccentSource, type YunUIColorScheme, type YunUIPalette, type YunUISolid, type YunUISurface, type YunUITheme, type YunUIThemePreset, type YunUIThemePresetName, applyTheme, balancedBreaks, cn, fadeIn, hasMoreBelow, mayAnimate, meterPosition, readTheme, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition, useYunUITheme };

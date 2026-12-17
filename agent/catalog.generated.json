@@ -893,6 +893,22 @@
     },
     {
       "entry": ".",
+      "name": "BarModel",
+      "kind": "class",
+      "typeOnly": false,
+      "source": "src/live/bar-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { BarModel } from \"@yuhuanowo/yunui\";",
+      "description": "A progress fraction that glides to each real sample and never past it.\n\nThe bar is a fact (how much of the prompt the engine has processed), so it is drawn at most\nat the latest sample: no extrapolation from a rate. Between two real samples it eases toward\nthe newer one (`settle` seconds time constant); a sample below the drawn value lowers it at\nonce, because showing more than the engine reported would be wrong.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
+    },
+    {
+      "entry": ".",
       "name": "BarSegment",
       "kind": "type",
       "typeOnly": true,
@@ -1199,6 +1215,22 @@
       "signature": "({ children, className, ...props }: React.ComponentPropsWithoutRef<\"li\">): React.JSX.Element",
       "props": "Omit<React.DetailedHTMLProps<React.LiHTMLAttributes<HTMLLIElement>, HTMLLIElement>, \"ref\">",
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "BurstGovernor",
+      "kind": "class",
+      "typeOnly": false,
+      "source": "src/live/burst-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { BurstGovernor } from \"@yuhuanowo/yunui\";",
+      "description": "The rate rule for animations that data changes would start (a row arriving, a row ending, a block\nappearing, a list making room). A monitoring screen under a burst cannot play one motion per\nupdate: the eye reads it as constant twitching. So every such animation asks first, and the\nanswer is yes only while the screen is calm: at most `max` were asked for within the last\n`windowMs`. Every ask counts, granted or not, so a storm that keeps coming stays refused until\nit has been quiet for `windowMs`; then the next arrival animates again (a row after a quiet\nspell, a state change on a calm screen). A refused animation is not delayed or replayed: the\nchange is simply drawn in place. Time is passed in, so tests drive it.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
     },
     {
       "entry": ".",
@@ -1604,6 +1636,45 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "Clock",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/ticker.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { Clock } from \"@yuhuanowo/yunui\";",
+      "description": "One requestAnimationFrame loop for every live number, bar and chart. Subscribers run once per\nframe with the frame time; the loop sleeps when nobody is subscribed. Nothing here touches React:\nsubscribers write to the DOM (text, transform, CSS variables) themselves, so a frame costs no\nre-render. The clock is injectable, so tests drive time by hand.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "cancel",
+          "required": true,
+          "type": "(id: number) => void",
+          "description": "",
+          "source": "src/live/ticker.ts"
+        },
+        {
+          "name": "now",
+          "required": true,
+          "type": "() => number",
+          "description": "",
+          "source": "src/live/ticker.ts"
+        },
+        {
+          "name": "request",
+          "required": true,
+          "type": "(cb: (t: number) => void) => number",
+          "description": "",
+          "source": "src/live/ticker.ts"
+        }
+      ]
     },
     {
       "entry": ".",
@@ -4533,6 +4604,178 @@
     },
     {
       "entry": ".",
+      "name": "HeldText",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/held-text.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HeldText } from \"@yuhuanowo/yunui\";",
+      "description": "Text with numbers in it for a place where the box shows (a status pill). Each number holds its own\nwidth (`HugWidth`: grows at once, gives the room back after `holdMs` of being narrower), so a count\nthat crosses a digit boundary moves the text by one digit instead of resizing the whole pill, and no\nroom is held beyond one digit. Words around the numbers take their natural width. When the text takes\nanother shape (another phase, another sentence) the numbers start over, so a new state hugs at once.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/held-text.mdx",
+          "route": "/docs/components/held-text"
+        }
+      },
+      "signature": "({ text, holdMs }: HeldTextProps): JSX.Element",
+      "props": "HeldTextProps",
+      "propsFields": [
+        {
+          "name": "holdMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Hold time of each number's width (ms).",
+          "source": "src/live/held-text.tsx",
+          "default": "8000"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "type": "string",
+          "description": "Text with numbers in it (\"11.2 / 59.6 GB\", \"last 254 tok/s · 5s\").",
+          "source": "src/live/held-text.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "HeldTextProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/held-text.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { HeldTextProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "holdMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Hold time of each number's width (ms).",
+          "source": "src/live/held-text.tsx",
+          "default": "8000"
+        },
+        {
+          "name": "text",
+          "required": true,
+          "type": "string",
+          "description": "Text with numbers in it (\"11.2 / 59.6 GB\", \"last 254 tok/s · 5s\").",
+          "source": "src/live/held-text.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "HugWidth",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/hug-width.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HugWidth } from \"@yuhuanowo/yunui\";",
+      "description": "A box that hugs its content and keeps its width steady while the content changes. It is as wide as\nthe widest content of the last `holdMs`: it grows at once when a digit or a word needs room and gives\nthe room back only after the content stayed narrower for the whole hold, so a settled reading has no\ndead space and a flickering one does not resize per sample. The width is never animated. Use it for\none number (see `LiveNumber`, `HeldText`); around a whole sentence it would hold the whole sentence's\nroom. Nested inside another `HugWidth` it is a plain box (two observers would resize each other).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/hug-width.mdx",
+          "route": "/docs/components/hug-width"
+        }
+      },
+      "signature": "({ children, holdMs, align, className }: HugWidthProps): JSX.Element",
+      "props": "HugWidthProps",
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"right\" | undefined",
+          "description": "Where the content sits inside room the box holds: a number is \"right\", so its digits stay put.",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "holdMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long the content must stay narrower before the box gives room back (ms).",
+          "source": "src/live/hug-width.tsx",
+          "default": "6000"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "HugWidthProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/hug-width.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { HugWidthProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"right\" | undefined",
+          "description": "Where the content sits inside room the box holds: a number is \"right\", so its digits stay put.",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/hug-width.tsx"
+        },
+        {
+          "name": "holdMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long the content must stay narrower before the box gives room back (ms).",
+          "source": "src/live/hug-width.tsx",
+          "default": "6000"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "IconButton",
       "kind": "component",
       "typeOnly": false,
@@ -4952,6 +5195,545 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "LiveBar",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/live-bar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { LiveBar } from \"@yuhuanowo/yunui\";",
+      "description": "A `SegmentedBar` for something in progress: fixed segments are drawn as given, the last segment follows\n`live`, easing toward each real sample (never extrapolating, never past it) on one shared animation\nframe. Motion is by `transform` only, so frames cost no layout and no React render; under reduced\nmotion each sample is drawn as it is. It is a `progressbar`, with the track, radius and tone tokens of\n`SegmentedBar`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/live-bar.mdx",
+          "route": "/docs/components/live-bar"
+        }
+      },
+      "signature": "({ fixed, live, tone, resetKey, label, liveLabel, valueText, height, className }: LiveBarProps): JSX.Element",
+      "props": "LiveBarProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "fixed",
+          "required": false,
+          "type": "LiveBarFixedSegment[] | undefined",
+          "description": "Segments drawn as given, before the live one (a cache hit before the computed part).",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Bar thickness in px (same as `SegmentedBar`).",
+          "source": "src/live/live-bar.tsx",
+          "default": "8"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "live",
+          "required": true,
+          "type": "number",
+          "description": "The moving segment's share of the whole, 0..1; it eases toward each new value and never passes it.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "liveLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the moving segment is (\"computed so far\"); shown in the tooltip.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | null | undefined",
+          "description": "A new key (another request) lowers the bar at once.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Spoken value (\"2,500 of 4,000 tokens\").",
+          "source": "src/live/live-bar.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveBarFixedSegment",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/live-bar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { LiveBarFixedSegment } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "fraction",
+          "required": true,
+          "type": "number",
+          "description": "Share of the whole, 0..1.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Shown in the tooltip.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "",
+          "source": "src/live/live-bar.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveBarProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/live-bar.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { LiveBarProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "fixed",
+          "required": false,
+          "type": "LiveBarFixedSegment[] | undefined",
+          "description": "Segments drawn as given, before the live one (a cache hit before the computed part).",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Bar thickness in px (same as `SegmentedBar`).",
+          "source": "src/live/live-bar.tsx",
+          "default": "8"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "live",
+          "required": true,
+          "type": "number",
+          "description": "The moving segment's share of the whole, 0..1; it eases toward each new value and never passes it.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "liveLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the moving segment is (\"computed so far\"); shown in the tooltip.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | null | undefined",
+          "description": "A new key (another request) lowers the bar at once.",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "",
+          "source": "src/live/live-bar.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Spoken value (\"2,500 of 4,000 tokens\").",
+          "source": "src/live/live-bar.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveNumber",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/live-number.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { LiveNumber } from \"@yuhuanowo/yunui\";",
+      "description": "A live reading drawn with tabular digits so its width does not move (a new digit count moves it by one\ndigit only: it holds its own width, see `HugWidth`), at a pace a person can read: a new sample is drawn\nat once if the last draw is at least `intervalMs` old, else the newest sample is drawn when that\ninterval ends. It never counts through values that were not reported (no per-frame glide) and never\ninvents a sample. Writes go straight to the DOM, no React render. On `jumpKey` change, under reduced\nmotion, and for a reading that goes away, the new value is shown at once.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/live-number.mdx",
+          "route": "/docs/components/live-number"
+        }
+      },
+      "signature": "({ value, digits, jumpKey, format, locale, emptyText, intervalMs, className }: LiveNumberProps): JSX.Element",
+      "props": "LiveNumberProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "digits",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fraction digits when `format` is not given.",
+          "source": "src/live/live-number.tsx",
+          "default": "0"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Text for a reading that went away.",
+          "source": "src/live/live-number.tsx",
+          "default": "\"—\""
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "((value: number) => string) | undefined",
+          "description": "Draw a value as text. Defaults to `toLocaleString(locale)` with `digits` fraction digits.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "intervalMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Minimum time between two drawn values (ms).",
+          "source": "src/live/live-number.tsx",
+          "default": "240 (about 4 Hz)"
+        },
+        {
+          "name": "jumpKey",
+          "required": false,
+          "type": "string | number | null | undefined",
+          "description": "Another request, another phase: when this changes the new value is drawn at once.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Locale for the default format.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number | null",
+          "description": "The reading; `null` is a reading that went away.",
+          "source": "src/live/live-number.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveNumberProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/live-number.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { LiveNumberProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "digits",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Fraction digits when `format` is not given.",
+          "source": "src/live/live-number.tsx",
+          "default": "0"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Text for a reading that went away.",
+          "source": "src/live/live-number.tsx",
+          "default": "\"—\""
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "((value: number) => string) | undefined",
+          "description": "Draw a value as text. Defaults to `toLocaleString(locale)` with `digits` fraction digits.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "intervalMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Minimum time between two drawn values (ms).",
+          "source": "src/live/live-number.tsx",
+          "default": "240 (about 4 Hz)"
+        },
+        {
+          "name": "jumpKey",
+          "required": false,
+          "type": "string | number | null | undefined",
+          "description": "Another request, another phase: when this changes the new value is drawn at once.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Locale for the default format.",
+          "source": "src/live/live-number.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "number | null",
+          "description": "The reading; `null` is a reading that went away.",
+          "source": "src/live/live-number.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveSparkline",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/live-sparkline.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { LiveSparkline } from \"@yuhuanowo/yunui\";",
+      "description": "A `Sparkline` whose time axis is wall-clock: between samples the whole line slides left by a transform\n(one shared animation frame, no React render per frame) and a new sample extends it on the right, with\nno per-sample animation. The line is rebuilt only when a sample arrives. Under reduced motion it does\nnot slide. Tones, stroke and area wash follow `Sparkline`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/live-sparkline.mdx",
+          "route": "/docs/components/live-sparkline"
+        }
+      },
+      "signature": "({ points, windowMs, width, height, tone, area, max, label, className }: LiveSparklineProps): JSX.Element | null",
+      "props": "LiveSparklineProps",
+      "propsFields": [
+        {
+          "name": "area",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fill the area under the line with a vertical gradient.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Upper bound of the value axis; defaults to the largest value.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "points",
+          "required": true,
+          "type": "readonly TimedPoint[]",
+          "description": "Samples with their wall-clock time (epoch ms), oldest first. Fewer than 2 draws nothing.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SparklineTone | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "windowMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The time window drawn (ms).",
+          "source": "src/live/live-sparkline.tsx",
+          "default": "60000"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "LiveSparklineProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/live-sparkline.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { LiveSparklineProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "area",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Fill the area under the line with a vertical gradient.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "height",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Upper bound of the value axis; defaults to the largest value.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "points",
+          "required": true,
+          "type": "readonly TimedPoint[]",
+          "description": "Samples with their wall-clock time (epoch ms), oldest first. Fewer than 2 draws nothing.",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SparklineTone | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "width",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/live/live-sparkline.tsx"
+        },
+        {
+          "name": "windowMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The time window drawn (ms).",
+          "source": "src/live/live-sparkline.tsx",
+          "default": "60000"
+        }
+      ]
     },
     {
       "entry": ".",
@@ -6293,6 +7075,120 @@
     },
     {
       "entry": ".",
+      "name": "Presence",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/presence.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Presence } from \"@yuhuanowo/yunui\";",
+      "description": "Keeps `children` mounted for the exit animation: it enters with YunUI's `motion-enter` (data-state\n\"open\") and, when `show` turns false, leaves with `motion-exit` (data-state \"closing\") before it\nunmounts. The last content shown stays while closing, since the data behind it may already be gone.\nUnder reduced motion it mounts and unmounts at once.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/presence.mdx",
+          "route": "/docs/components/presence"
+        }
+      },
+      "signature": "({ show, exitMs, adaptive, className, children }: PresenceProps): JSX.Element | null",
+      "props": "PresenceProps",
+      "propsFields": [
+        {
+          "name": "adaptive",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Data (not the user) decides when this comes and goes: animate only while the screen is calm\n(`BurstGovernor`); a block that flips with every update is drawn and dropped in place.",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "exitMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long the exit lasts before the content unmounts (ms); match `--dur-instant`.",
+          "source": "src/live/presence.tsx",
+          "default": "120"
+        },
+        {
+          "name": "show",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PresenceProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/presence.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PresenceProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "adaptive",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Data (not the user) decides when this comes and goes: animate only while the screen is calm\n(`BurstGovernor`); a block that flips with every update is drawn and dropped in place.",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        },
+        {
+          "name": "exitMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long the exit lasts before the content unmounts (ms); match `--dur-instant`.",
+          "source": "src/live/presence.tsx",
+          "default": "120"
+        },
+        {
+          "name": "show",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/live/presence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Progress",
       "kind": "component",
       "typeOnly": false,
@@ -6339,6 +7235,22 @@
     },
     {
       "entry": ".",
+      "name": "READOUT_MS",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/live/readout-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { READOUT_MS } from \"@yuhuanowo/yunui\";",
+      "description": "The fastest a number meant to be READ changes on screen: about 4 Hz. Charts and bars run faster.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
+    },
+    {
+      "entry": ".",
       "name": "RadioGroup",
       "kind": "component",
       "typeOnly": false,
@@ -6378,6 +7290,22 @@
       "signature": "(props: Omit<RadioGroupPrimitive.RadioGroupItemProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
       "props": "Omit<RadioGroupPrimitive.RadioGroupItemProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "Readout",
+      "kind": "class",
+      "typeOnly": false,
+      "source": "src/live/readout-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Readout } from \"@yuhuanowo/yunui\";",
+      "description": "Pace for a text readout. A sample is drawn at once when the last draw is at least `minMs` old,\notherwise the newest sample waits for the end of the interval (older ones are dropped, never\ndrawn late). `now` is passed in so tests drive it.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
     },
     {
       "entry": ".",
@@ -7875,6 +8803,104 @@
     },
     {
       "entry": ".",
+      "name": "SkeletonSwap",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/skeleton-swap.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { SkeletonSwap } from \"@yuhuanowo/yunui\";",
+      "description": "Skeleton to content without a pop and without a layout shift. While `ready` is false the skeleton\nshows. When it turns true the content takes the same grid cell and arrives with `motion-enter` while\nthe skeleton leaves with `motion-exit` under it; the cell is as tall as the taller of the two, so\nnothing around it moves. Content that is ready on first paint renders alone with no entrance, and\nlater updates never replay anything.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/skeleton-swap.mdx",
+          "route": "/docs/components/skeleton-swap"
+        }
+      },
+      "signature": "({ ready, skeleton, children, className }: SkeletonSwapProps): JSX.Element",
+      "props": "SkeletonSwapProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "ready",
+          "required": true,
+          "type": "boolean",
+          "description": "False while loading: the skeleton shows.",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "skeleton",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "SkeletonSwapProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/skeleton-swap.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { SkeletonSwapProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "ready",
+          "required": true,
+          "type": "boolean",
+          "description": "False while loading: the skeleton shows.",
+          "source": "src/live/skeleton-swap.tsx"
+        },
+        {
+          "name": "skeleton",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/skeleton-swap.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Slider",
       "kind": "component",
       "typeOnly": false,
@@ -8168,6 +9194,104 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "StableHeight",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/live/stable-height.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { StableHeight } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/stable-height.mdx",
+          "route": "/docs/components/stable-height"
+        }
+      },
+      "signature": "({ watch, className, panelsClassName, children, }: StableHeightProps): JSX.Element",
+      "props": "StableHeightProps",
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes for the box itself (its place in the parent layout, e.g. min-w-0).",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "panelsClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes for the element that holds the panels (spacing between them, e.g. space-y-6).",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "watch",
+          "required": true,
+          "type": "string",
+          "description": "The active tab key: a change starts a hold.",
+          "source": "src/live/stable-height.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StableHeightProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/stable-height.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StableHeightProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "children",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes for the box itself (its place in the parent layout, e.g. min-w-0).",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "panelsClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Classes for the element that holds the panels (spacing between them, e.g. space-y-6).",
+          "source": "src/live/stable-height.tsx"
+        },
+        {
+          "name": "watch",
+          "required": true,
+          "type": "string",
+          "description": "The active tab key: a change starts a hold.",
+          "source": "src/live/stable-height.tsx"
+        }
+      ]
     },
     {
       "entry": ".",
@@ -9290,6 +10414,22 @@
     },
     {
       "entry": ".",
+      "name": "Ticker",
+      "kind": "class",
+      "typeOnly": false,
+      "source": "src/live/ticker.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Ticker } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
+    },
+    {
+      "entry": ".",
       "name": "TimeSeriesChart",
       "kind": "component",
       "typeOnly": false,
@@ -9784,6 +10924,38 @@
     },
     {
       "entry": ".",
+      "name": "TimedPoint",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/live/spark-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { TimedPoint } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "t",
+          "required": true,
+          "type": "number",
+          "description": "Epoch milliseconds.",
+          "source": "src/live/spark-core.ts"
+        },
+        {
+          "name": "v",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/live/spark-core.ts"
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "ToastAction",
       "kind": "type",
       "typeOnly": true,
@@ -10059,6 +11231,22 @@
         }
       },
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "WidthRatchet",
+      "kind": "class",
+      "typeOnly": false,
+      "source": "src/live/hug-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { WidthRatchet } from \"@yuhuanowo/yunui\";",
+      "description": "The width rule for a live reading that has to hug its content yet not follow every tick.\n\nThe box is as wide as its widest content over the last `holdMs`: it grows the moment the content\nneeds more room (a new digit, a longer phase word) and shrinks only after the content has been\nnarrower for the whole hold (6 s by default), and then only down to the widest it was during that hold. A value\nthat flickers around a digit boundary (99 / 100, 9.9 / 10.1) therefore settles on the wider width\ninstead of resizing with every sample; a value that really changed for good gives its room back\nafter `holdMs`, so a settled pill carries no dead space. A shrink that is undone soon after (the\ncontent needed the room again within the hold) doubles the hold, up to 8x, so a reading that keeps\nreturning to its wide form stops giving the room away; a shrink that is not undone for a long\nwhile restores the base hold. Time is passed in, so tests drive it.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
     },
     {
       "entry": ".",
@@ -10393,6 +11581,23 @@
     },
     {
       "entry": ".",
+      "name": "mayAnimate",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/live/burst-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { mayAnimate } from \"@yuhuanowo/yunui\";",
+      "description": "Data-driven animations ask here: calm screen and motion allowed.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(): boolean"
+    },
+    {
+      "entry": ".",
       "name": "meterPosition",
       "kind": "function",
       "typeOnly": false,
@@ -10427,6 +11632,23 @@
     },
     {
       "entry": ".",
+      "name": "reducedMotion",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/live/ticker.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { reducedMotion } from \"@yuhuanowo/yunui\";",
+      "description": "prefers-reduced-motion: reduce. Read on every use, so a change in system settings applies live.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(): boolean"
+    },
+    {
+      "entry": ".",
       "name": "runViewTransition",
       "kind": "function",
       "typeOnly": false,
@@ -10458,6 +11680,40 @@
         }
       },
       "signature": "(index: number, segments: number, warnAt: number | null, dangerAt: number | null): SegmentBand"
+    },
+    {
+      "entry": ".",
+      "name": "slide",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/live/spark-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { slide } from \"@yuhuanowo/yunui\";",
+      "description": "How far to slide the line left, in viewBox units, `ageMs` after its newest sample arrived.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(ageMs: number, pxPerMs: number): number"
+    },
+    {
+      "entry": ".",
+      "name": "sparkGeometry",
+      "kind": "function",
+      "typeOnly": false,
+      "source": "src/live/spark-core.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { sparkGeometry } from \"@yuhuanowo/yunui\";",
+      "description": "Geometry for a time-true sparkline. The x axis is wall-clock time: a point's distance from the\nnewest point is its age difference times `pxPerMs`, so the whole line can slide left smoothly by a\ntransform while real time passes, and a new sample just extends it on the right. Points older than\n`windowMs` before the newest one are dropped. Values are scaled to `max` (defaults to the largest\nvalue, floor 1) with 0 at the bottom; y grows downwards like SVG.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(points: readonly TimedPoint[], windowMs: number, width: number, height: number, max?: number): SparkGeometry | null"
     },
     {
       "entry": ".",
@@ -10500,6 +11756,22 @@
       "source": "src/primitives/index.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { staggerItem } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      }
+    },
+    {
+      "entry": ".",
+      "name": "ticker",
+      "kind": "constant",
+      "typeOnly": false,
+      "source": "src/live/ticker.ts",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { ticker } from \"@yuhuanowo/yunui\";",
       "description": "",
       "docs": {
         "overview": {

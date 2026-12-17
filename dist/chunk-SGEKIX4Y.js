@@ -5,7 +5,7 @@ import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-K3INISW
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React from 'react';
-import { forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useCallback } from 'react';
+import { createContext, forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useContext, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as Primitive from '@radix-ui/react-collapsible';
@@ -452,6 +452,7 @@ function SegmentedTray({
         TabsTrigger,
         {
           value: v,
+          "aria-controls": void 0,
           className: cn(
             "h-7 gap-1.5 rounded-md px-2.5 py-0 text-xs max-sm:h-9",
             fillOnPhone && "max-sm:flex-1",
@@ -467,6 +468,573 @@ function SegmentedTray({
       ))
     }
   ) });
+}
+
+// src/live/hug-core.ts
+var WidthRatchet = class {
+  current = null;
+  below = false;
+  since = 0;
+  peak = 0;
+  hold;
+  shrunkAt = -Infinity;
+  holdMs;
+  tol;
+  /** Room smaller than this is not given back: sub-pixel and font-load noise, not a digit. */
+  shrinkTol;
+  constructor(holdMs = 6e3, tol = 0.5, shrinkTol = tol) {
+    this.holdMs = holdMs;
+    this.hold = holdMs;
+    this.tol = tol;
+    this.shrinkTol = shrinkTol;
+  }
+  get width() {
+    return this.current;
+  }
+  /** Feed the content's natural width; returns the width the box should have now. */
+  observe(natural, now) {
+    if (this.current == null || natural > this.current + this.tol) {
+      if (this.current != null) {
+        const since = now - this.shrunkAt;
+        if (since < this.hold)
+          this.hold = Math.min(this.hold * 2, this.holdMs * 8);
+        else if (since > this.hold * 4) this.hold = this.holdMs;
+      }
+      this.current = natural;
+      this.below = false;
+      return natural;
+    }
+    if (natural >= this.current - this.shrinkTol) {
+      this.below = false;
+      return this.current;
+    }
+    if (!this.below) {
+      this.below = true;
+      this.since = now;
+      this.peak = natural;
+    } else this.peak = Math.max(this.peak, natural);
+    return this.settle(now);
+  }
+  /** Apply a pending shrink whose hold has run out; returns the width to use. */
+  settle(now) {
+    if (this.current != null && this.below && now - this.since >= this.hold) {
+      this.current = this.peak;
+      this.shrunkAt = now;
+      this.below = false;
+    }
+    return this.current ?? 0;
+  }
+  /** Milliseconds until a pending shrink is due, or null when nothing is waiting. */
+  dueIn(now) {
+    return this.below ? Math.max(0, this.since + this.hold - now) : null;
+  }
+};
+var Hugged = createContext(false);
+function HugWidth({ children, holdMs = 6e3, align, className }) {
+  const nested = useContext(Hugged);
+  const outer = useRef(null);
+  const inner = useRef(null);
+  useLayoutEffect(() => {
+    const box = outer.current;
+    const content = inner.current;
+    if (nested || !box || !content || typeof ResizeObserver === "undefined") return;
+    const ratchet = new WidthRatchet(holdMs, 0.5, 1.5);
+    let timer = null;
+    const apply = (w) => {
+      box.style.width = `${w}px`;
+    };
+    const arm = (now) => {
+      if (timer != null) clearTimeout(timer);
+      timer = null;
+      const due = ratchet.dueIn(now);
+      if (due != null)
+        timer = setTimeout(() => {
+          const t = performance.now();
+          apply(ratchet.settle(t));
+          arm(t);
+        }, due + 5);
+    };
+    const measure = () => {
+      const now = performance.now();
+      const natural = Math.ceil(content.getBoundingClientRect().width * 4) / 4;
+      apply(ratchet.observe(natural, now));
+      arm(now);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+      if (timer != null) clearTimeout(timer);
+    };
+  }, [holdMs, nested]);
+  return /* @__PURE__ */ jsx("span", { ref: outer, "data-yunui": "hug-width", className: cn("inline-block", align === "right" && "text-right", className), children: /* @__PURE__ */ jsx("span", { ref: inner, "data-hug-natural": "", className: "inline-block whitespace-nowrap", children: /* @__PURE__ */ jsx(Hugged.Provider, { value: true, children }) }) });
+}
+var NUMBER = /(\d[\d.,]*\d|\d)/;
+function HeldText({ text, holdMs = 8e3 }) {
+  const parts = text.split(NUMBER);
+  if (parts.length === 1) return /* @__PURE__ */ jsx(Fragment, { children: text });
+  const shape = text.replace(new RegExp(NUMBER, "g"), "#");
+  let n = 0;
+  return /* @__PURE__ */ jsx(Fragment, { children: parts.map(
+    (part, i) => i % 2 === 0 ? part : /* @__PURE__ */ jsx(HugWidth, { align: "right", holdMs, className: "tabular-nums", children: part }, `${shape}|${n++}`)
+  ) });
+}
+
+// src/live/readout-core.ts
+var READOUT_MS = 240;
+var Readout = class {
+  last = -Infinity;
+  pending = null;
+  minMs;
+  constructor(minMs = READOUT_MS) {
+    this.minMs = minMs;
+  }
+  /** A new sample: the value to draw now, or null when it has to wait (see `dueIn`). */
+  offer(value, now) {
+    if (now - this.last >= this.minMs) {
+      this.last = now;
+      this.pending = null;
+      return value;
+    }
+    this.pending = { value };
+    return null;
+  }
+  /** Draw immediately and restart the interval (another request, another phase). */
+  jump(value, now) {
+    this.last = now;
+    this.pending = null;
+    return value;
+  }
+  /** The waiting sample, once its interval is over. */
+  flush(now) {
+    if (!this.pending || now - this.last < this.minMs) return null;
+    const { value } = this.pending;
+    this.pending = null;
+    this.last = now;
+    return value;
+  }
+  /** Milliseconds until the waiting sample may be drawn, or null when none is waiting. */
+  dueIn(now) {
+    return this.pending ? Math.max(0, this.last + this.minMs - now) : null;
+  }
+};
+
+// src/live/ticker.ts
+var browserClock = {
+  now: () => performance.now(),
+  request: (cb) => requestAnimationFrame(cb),
+  cancel: (id) => cancelAnimationFrame(id)
+};
+var Ticker = class {
+  subs = /* @__PURE__ */ new Set();
+  id = null;
+  clock;
+  constructor(clock = browserClock) {
+    this.clock = clock;
+  }
+  get size() {
+    return this.subs.size;
+  }
+  get running() {
+    return this.id !== null;
+  }
+  subscribe(fn) {
+    this.subs.add(fn);
+    if (this.id === null) this.id = this.clock.request(this.frame);
+    return () => {
+      this.subs.delete(fn);
+    };
+  }
+  frame = (t) => {
+    this.id = null;
+    if (!this.subs.size) return;
+    for (const fn of [...this.subs]) fn(t);
+    if (this.subs.size) this.id = this.clock.request(this.frame);
+  };
+};
+var ticker = new Ticker();
+var reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function LiveNumber({ value, digits = 0, jumpKey, format: format2, locale, emptyText = "\u2014", intervalMs, className }) {
+  const el = useRef(null);
+  const readout = useRef(new Readout(intervalMs));
+  const key = useRef(jumpKey);
+  const shown = useRef(void 0);
+  const timer = useRef(null);
+  const draw = (v) => {
+    shown.current = v;
+    if (el.current)
+      el.current.textContent = v == null ? emptyText : format2 ? format2(v) : v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+  const stop = () => {
+    if (timer.current != null) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useLayoutEffect(() => {
+    const now = performance.now();
+    if (value == null || reducedMotion() || key.current !== jumpKey || value === shown.current) {
+      key.current = jumpKey;
+      stop();
+      draw(readout.current.jump(value, now));
+      return;
+    }
+    const v = readout.current.offer(value, now);
+    if (v != null) {
+      stop();
+      draw(v);
+      return;
+    }
+    const fire = () => {
+      timer.current = null;
+      const t = performance.now();
+      const next = readout.current.flush(t);
+      if (next != null) draw(next);
+      else {
+        const wait = readout.current.dueIn(t);
+        if (wait != null) timer.current = setTimeout(fire, wait);
+      }
+    };
+    if (timer.current == null) timer.current = setTimeout(fire, readout.current.dueIn(now) ?? 0);
+  }, [value, jumpKey, digits, locale]);
+  useLayoutEffect(() => stop, []);
+  return /* @__PURE__ */ jsx(HugWidth, { align: "right", holdMs: 8e3, children: /* @__PURE__ */ jsx("span", { ref: el, "data-yunui": "live-number", className: cn("tabular-nums", className) }) });
+}
+function scrollParent(el) {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o === "auto" || o === "scroll") return p;
+  }
+  return null;
+}
+function StableHeight({
+  watch,
+  className,
+  panelsClassName,
+  children
+}) {
+  const outer = useRef(null);
+  const inner = useRef(null);
+  const first = useRef(true);
+  const [min, setMin] = useState(0);
+  const previous = useRef(0);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setMin(previous.current);
+  }, [watch]);
+  useEffect(() => {
+    const el = outer.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      previous.current = el.getBoundingClientRect().height;
+    });
+    ro.observe(el);
+    previous.current = el.getBoundingClientRect().height;
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!min) return;
+    const sp = scrollParent(outer.current);
+    if (!sp) return;
+    const check = () => {
+      const natural = inner.current;
+      const box = outer.current;
+      if (!natural || !box) return;
+      const bottom = natural.getBoundingClientRect().bottom - sp.getBoundingClientRect().top + sp.scrollTop;
+      if (sp.scrollTop + sp.clientHeight <= bottom) setMin(0);
+    };
+    sp.addEventListener("scroll", check, { passive: true });
+    return () => sp.removeEventListener("scroll", check);
+  }, [min]);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref: outer,
+      "data-yunui": "stable-height",
+      className,
+      style: min ? { minHeight: min } : void 0,
+      children: /* @__PURE__ */ jsx("div", { ref: inner, className: panelsClassName, children })
+    }
+  );
+}
+
+// src/live/burst-core.ts
+var BurstGovernor = class {
+  asks = [];
+  windowMs;
+  max;
+  constructor(windowMs = 2e3, max = 2) {
+    this.windowMs = windowMs;
+    this.max = max;
+  }
+  /** May an animation start now? */
+  permit(now) {
+    this.asks = this.asks.filter((t) => now - t < this.windowMs);
+    const calm = this.asks.length < this.max;
+    this.asks.push(now);
+    return calm;
+  }
+};
+var governor = new BurstGovernor();
+var mayAnimate = () => !reducedMotion() && governor.permit(performance.now());
+function Presence({ show, exitMs = 120, adaptive = false, className, children }) {
+  const [mounted, setMounted] = useState(show);
+  const [prev, setPrev] = useState(show);
+  const [still, setStill] = useState(false);
+  if (prev !== show) {
+    setPrev(show);
+    setStill(adaptive && !mayAnimate());
+  }
+  const last = useRef(children);
+  if (show) last.current = children;
+  useEffect(() => {
+    if (show) {
+      setMounted(true);
+      return;
+    }
+    if (reducedMotion() || still) {
+      setMounted(false);
+      return;
+    }
+    const id = setTimeout(() => setMounted(false), exitMs);
+    return () => clearTimeout(id);
+  }, [show, exitMs, still]);
+  if (!show && (!mounted || still)) return null;
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-yunui": "presence",
+      "data-state": show ? "open" : "closing",
+      className: cn(show ? still ? "" : "motion-enter" : "motion-exit pointer-events-none", className),
+      children: last.current
+    }
+  );
+}
+function SkeletonSwap({ ready, skeleton, children, className }) {
+  const hadSkeleton = useRef(!ready);
+  const [skeletonGone, setSkeletonGone] = useState(ready);
+  if (!ready) {
+    hadSkeleton.current = true;
+    if (skeletonGone) setSkeletonGone(false);
+  }
+  if (!hadSkeleton.current) return /* @__PURE__ */ jsx(Fragment, { children });
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "skeleton-swap", "data-swap": ready ? "ready" : "loading", className: cn("grid", className), children: [
+    !skeletonGone && /* @__PURE__ */ jsx(
+      "div",
+      {
+        "aria-hidden": "true",
+        style: { gridArea: "1 / 1" },
+        className: ready ? "motion-exit pointer-events-none" : void 0,
+        onAnimationEnd: () => ready && setSkeletonGone(true),
+        children: skeleton
+      }
+    ),
+    ready && /* @__PURE__ */ jsx("div", { style: { gridArea: "1 / 1" }, className: "motion-enter min-w-0", children })
+  ] });
+}
+
+// src/live/bar-core.ts
+var clamp01 = (k) => k < 0 ? 0 : k > 1 ? 1 : k;
+var BarModel = class {
+  sample;
+  sampleAt;
+  drawn;
+  lastFrame;
+  settle;
+  /** `settle`: the time constant (s) with which the drawn value closes on the latest sample. */
+  constructor(value, now, settle = 0.06) {
+    this.sample = this.drawn = clamp01(value);
+    this.sampleAt = this.lastFrame = now;
+    this.settle = settle;
+  }
+  /** A new real sample at `now` (ms). */
+  push(value, now) {
+    this.sample = clamp01(value);
+    this.sampleAt = now;
+    if (this.drawn > this.sample) this.drawn = this.sample;
+  }
+  /** Another request or phase: show `value` at once. */
+  reset(value, now) {
+    this.sample = this.drawn = clamp01(value);
+    this.sampleAt = this.lastFrame = now;
+  }
+  /** The fraction to draw at frame time `now`: the latest sample, eased toward, never past. */
+  frame(now) {
+    const dt = Math.max(0, (now - this.lastFrame) / 1e3);
+    this.lastFrame = now;
+    if (this.sample > this.drawn) {
+      const k = 1 - Math.exp(-dt / this.settle);
+      this.drawn = Math.min(
+        this.sample,
+        this.drawn + (this.sample - this.drawn) * k
+      );
+    }
+    return this.drawn;
+  }
+  get settled() {
+    return Math.abs(this.drawn - this.sample) < 5e-4;
+  }
+};
+var TONE_VAR = {
+  accent: "var(--color-accent)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  info: "var(--info)",
+  neutral: "var(--color-muted-foreground)"
+};
+function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, liveLabel, valueText: valueText2, height = 8, className }) {
+  const fill = useRef(null);
+  const model = useRef(null);
+  const key = useRef(resetKey);
+  const off = useRef(null);
+  const offset = Math.min(1, fixed.reduce((a, f) => a + Math.max(0, f.fraction), 0));
+  const room = Math.max(0, 1 - offset);
+  const target = Math.min(room, Math.max(0, live));
+  useLayoutEffect(() => {
+    const paint = (frac) => {
+      if (fill.current) fill.current.style.transform = `translateX(${offset * 100}%) scaleX(${frac})`;
+    };
+    const stop = () => {
+      off.current?.();
+      off.current = null;
+    };
+    const now = performance.now();
+    if (!model.current) model.current = new BarModel(target, now);
+    const m = model.current;
+    if (reducedMotion() || key.current !== resetKey) {
+      key.current = resetKey;
+      stop();
+      m.reset(target, now);
+      paint(target);
+      return;
+    }
+    m.push(target, now);
+    paint(m.frame(now));
+    if (!off.current)
+      off.current = ticker.subscribe((t) => {
+        paint(Math.min(room, m.frame(t)));
+        if (m.settled) stop();
+      });
+  }, [target, offset, resetKey]);
+  useLayoutEffect(
+    () => () => {
+      off.current?.();
+      off.current = null;
+    },
+    []
+  );
+  const filled = Math.round((offset + target) * 100);
+  const tip = fixed.filter((f) => f.label && f.fraction > 0).map((f) => f.label).concat(liveLabel && target > 0 ? [liveLabel] : []).join(" \xB7 ");
+  let at = 0;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      role: "progressbar",
+      "aria-label": label,
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": filled,
+      "aria-valuetext": valueText2,
+      title: tip || valueText2,
+      "data-yunui": "live-bar",
+      className: cn("relative w-full overflow-hidden rounded-full bg-muted", className),
+      style: { height },
+      children: [
+        fixed.map((f, i) => {
+          const w = Math.min(1 - at, Math.max(0, f.fraction));
+          const left = at;
+          at += w;
+          return w > 0 ? /* @__PURE__ */ jsx(
+            "span",
+            {
+              "data-tone": f.tone ?? "neutral",
+              className: "absolute inset-y-0 left-0 w-full origin-left",
+              style: { backgroundColor: TONE_VAR[f.tone ?? "neutral"], transform: `translateX(${left * 100}%) scaleX(${w})` }
+            },
+            i
+          ) : null;
+        }),
+        /* @__PURE__ */ jsx(
+          "span",
+          {
+            ref: fill,
+            "data-tone": tone,
+            className: "absolute inset-y-0 left-0 w-full origin-left will-change-transform",
+            style: { backgroundColor: TONE_VAR[tone], transform: "scaleX(0)" }
+          }
+        )
+      ]
+    }
+  );
+}
+
+// src/live/spark-core.ts
+function sparkGeometry(points, windowMs, width, height, max) {
+  if (points.length < 2) return null;
+  const newest = points[points.length - 1].t;
+  const kept = points.filter((p) => p.t >= newest - windowMs);
+  if (kept.length < 2) return null;
+  const top = max ?? Math.max(1, ...kept.map((p) => p.v));
+  const pxPerMs = width / windowMs;
+  const pad = 1;
+  const y = (v) => pad + (height - 2 * pad) * (1 - Math.min(1, Math.max(0, v / top)));
+  const x = (t) => (t - newest) * pxPerMs;
+  const fmt = (n) => Math.round(n * 100) / 100;
+  const pts = kept.map((p) => `${fmt(x(p.t))},${fmt(y(p.v))}`);
+  const full = "M" + pts.join("L");
+  const line = "M" + pts.slice(0, -1).join("L");
+  const first = x(kept[0].t);
+  const area = `${full}L0,${height}L${fmt(first)},${height}Z`;
+  const prev = kept[kept.length - 2];
+  const last = kept[kept.length - 1];
+  const tail = `M${fmt(x(prev.t))},${fmt(y(prev.v))}L0,${fmt(y(last.v))}`;
+  return { line, area, tail, pxPerMs, max: top };
+}
+var slide = (ageMs, pxPerMs) => -Math.max(0, ageMs) * pxPerMs;
+var TONE_VAR2 = {
+  accent: "var(--color-accent)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  error: "var(--error)",
+  info: "var(--info)",
+  neutral: "var(--color-muted-foreground)"
+};
+function LiveSparkline({ points, windowMs = 6e4, width = 160, height = 32, tone = "accent", area = false, max, label, className }) {
+  const gid = useId();
+  const g = useRef(null);
+  const newest = points.length ? points[points.length - 1].t : 0;
+  const geo = useMemo(
+    () => sparkGeometry(points, windowMs, width, height, max),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [newest, points.length, windowMs, width, height, max]
+  );
+  const pxPerMs = geo?.pxPerMs ?? 0;
+  useLayoutEffect(() => {
+    if (!geo) return;
+    const place = (shift) => {
+      if (g.current) g.current.style.transform = `translateX(${(width + shift).toFixed(2)}px)`;
+    };
+    place(0);
+    if (reducedMotion()) return;
+    const born = performance.now() - Math.max(0, Date.now() - newest);
+    return ticker.subscribe((now) => place(slide(now - born, pxPerMs)));
+  }, [newest, geo, width, pxPerMs]);
+  if (!geo) return null;
+  const color = TONE_VAR2[tone];
+  return /* @__PURE__ */ jsxs("svg", { role: "img", "aria-label": label, viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", className, "data-yunui": "live-sparkline", children: [
+    area && /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id: gid, x1: "0", y1: "0", x2: "0", y2: "1", children: [
+      /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: color, stopOpacity: 0.08 }),
+      /* @__PURE__ */ jsx("stop", { offset: "100%", stopColor: color, stopOpacity: 0 })
+    ] }) }),
+    /* @__PURE__ */ jsxs("g", { ref: g, children: [
+      area && /* @__PURE__ */ jsx("path", { d: geo.area, fill: `url(#${gid})`, stroke: "none" }),
+      /* @__PURE__ */ jsx("path", { d: geo.line, fill: "none", stroke: color, strokeWidth: 1.25, strokeLinejoin: "round", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" }),
+      /* @__PURE__ */ jsx("path", { d: geo.tail, fill: "none", stroke: color, strokeWidth: 1.25, strokeLinecap: "round", vectorEffect: "non-scaling-stroke" }, newest)
+    ] })
+  ] });
 }
 function IconTile({ size = "md", shape = "rounded", bordered = false, className, children, ...rest }) {
   const labelled = rest["aria-label"] != null;
@@ -1079,12 +1647,12 @@ var TONE = {
   error: "var(--error)",
   neutral: "var(--color-muted-foreground)"
 };
-var clamp01 = (n) => Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+var clamp012 = (n) => Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
 function stackedFractions(segments, total) {
   if (!(total > 0)) return segments.map(() => 0);
   let left = 1;
   return segments.map((s) => {
-    const f = Math.min(left, clamp01(s.value / total));
+    const f = Math.min(left, clamp012(s.value / total));
     left -= f;
     return f;
   });
@@ -1120,7 +1688,7 @@ function StackedProgress({ segments, total, label, valueText: valueText2, height
     }
   );
 }
-var TONE_VAR = {
+var TONE_VAR3 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1140,7 +1708,7 @@ function Gauge({
   className
 }) {
   const pct = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
-  const stroke = color ?? TONE_VAR[tone];
+  const stroke = color ?? TONE_VAR3[tone];
   const r = (size - thickness) / 2;
   const c = 2 * Math.PI * r;
   const dash = pct / 100 * c;
@@ -1188,7 +1756,7 @@ function Gauge({
     }
   );
 }
-var TONE_VAR2 = {
+var TONE_VAR4 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1196,8 +1764,8 @@ var TONE_VAR2 = {
   info: "var(--info)",
   neutral: "var(--color-muted-foreground)"
 };
-var markColor = (m) => m.color ?? (m.tone ? TONE_VAR2[m.tone] : "var(--color-foreground)");
-var segColor = (s) => s.color ?? TONE_VAR2[s.tone ?? "accent"];
+var markColor = (m) => m.color ?? (m.tone ? TONE_VAR4[m.tone] : "var(--color-foreground)");
+var segColor = (s) => s.color ?? TONE_VAR4[s.tone ?? "accent"];
 function SegmentedBar({
   segments,
   total,
@@ -1287,11 +1855,11 @@ var TONE_COLOR = {
   error: "var(--error)",
   neutral: "var(--color-muted-foreground)"
 };
-function clamp012(value) {
+function clamp013(value) {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 }
 function meterPosition(value, curve = "linear") {
-  const v = clamp012(value);
+  const v = clamp013(value);
   if (curve === "linear" || v <= 0) return v;
   const db = Math.max(-60, Math.min(0, 20 * Math.log10(v)));
   if (curve === "log") return (db + 60) / 60;
@@ -1320,7 +1888,7 @@ function SegmentMeter({
   const position = meterPosition(value, curve);
   const filled = position * count;
   const holdIndex = Math.floor(meterPosition(hold, curve) * count);
-  const percent = Math.round(clamp012(value) * 100);
+  const percent = Math.round(clamp013(value) * 100);
   const cells = [];
   for (let index = 0; index < count; index += 1) {
     const band = segmentBand(index, count, warnAt, dangerAt);
@@ -1435,7 +2003,7 @@ function FileDropzone({
     }
   );
 }
-var TONE_VAR3 = {
+var TONE_VAR5 = {
   accent: "var(--color-accent)",
   success: "var(--success)",
   warning: "var(--warning)",
@@ -1462,7 +2030,7 @@ function AreaChart({
   className
 }) {
   const gradientId = useId();
-  const stroke = color ?? TONE_VAR3[tone];
+  const stroke = color ?? TONE_VAR5[tone];
   const containerRef = useRef(null);
   const [width, setWidth] = useState(0);
   const [hovered, setHovered] = useState(null);
@@ -2773,6 +3341,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, IconTile, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, SegmentedTray, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, UnitValue, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, meterPosition, readTheme, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
-//# sourceMappingURL=chunk-OTOKICQJ.js.map
-//# sourceMappingURL=chunk-OTOKICQJ.js.map
+export { AnimatedNumber, AreaChart, BarChart, BarModel, BentoCard, BentoGrid, BurstGovernor, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HeldText, HugWidth, IconTile, ListItem, LiveBar, LiveNumber, LiveSparkline, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, Presence, READOUT_MS, Readout, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedSelect, SegmentedTray, ShinyButton, SkeletonSwap, StableHeight, StackedProgress, Switch, Ticker, TimeSeriesChart, Toaster, UnitValue, WidthRatchet, YUNUI_PALETTES, YUNUI_THEME_PRESETS, applyTheme, balancedBreaks, mayAnimate, meterPosition, readTheme, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, ticker, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition, useYunUITheme };
+//# sourceMappingURL=chunk-SGEKIX4Y.js.map
+//# sourceMappingURL=chunk-SGEKIX4Y.js.map
