@@ -684,7 +684,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"default\" | \"success\" | \"warning\" | \"info\" | \"error\" | \"secondary\" | \"outline\" | \"destructive\" | undefined",
+          "type": "\"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"success\" | \"warning\" | \"info\" | \"error\" | undefined",
           "description": "Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.\nPlus structural variants for shadcn-style call sites: `secondary`,\n`outline`, and `destructive` (alias of `error`).",
           "source": "src/primitives/index.tsx"
         }
@@ -1276,7 +1276,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"red\" | \"amber\" | \"link\" | \"default\" | \"accent\" | \"brand\" | \"secondary\" | \"outline\" | \"destructive\" | \"primary\" | \"ghost\" | undefined",
+          "type": "\"red\" | \"amber\" | \"link\" | \"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | \"default\" | \"accent\" | \"brand\" | \"primary\" | undefined",
           "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
           "source": "src/primitives/index.tsx",
           "default": "\"default\""
@@ -5419,6 +5419,108 @@
           "source": "src/primitives/distribution-charts.tsx"
         }
       ]
+    },
+    {
+      "entry": ".",
+      "name": "HoldButton",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/hold-button.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { HoldButton } from \"@yuhuanowo/yunui\";",
+      "description": "A button for a step that should not happen by a slip — giving up, ending early, wiping: it acts only after\nbeing held (pointer, or Space / Enter) for `duration`, and fills from the left while held; letting go early\ncancels. Under reduced motion the fill steps instead of sliding, and the hold is still required.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: HoldButtonProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "HoldButtonProps & React.RefAttributes<HTMLButtonElement>",
+      "propsFields": [
+        {
+          "name": "duration",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long it must be held, in ms.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "3000"
+        },
+        {
+          "name": "onHold",
+          "required": true,
+          "type": "() => void",
+          "description": "Called once the button has been held for `duration` ms without letting go.",
+          "source": "src/primitives/hold-button.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+          "description": "Size, as Button.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | undefined",
+          "description": "Visual style, as Button.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "\"secondary\""
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "HoldButtonProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/hold-button.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { HoldButtonProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "duration",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How long it must be held, in ms.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "3000"
+        },
+        {
+          "name": "onHold",
+          "required": true,
+          "type": "() => void",
+          "description": "Called once the button has been held for `duration` ms without letting go.",
+          "source": "src/primitives/hold-button.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+          "description": "Size, as Button.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | undefined",
+          "description": "Visual style, as Button.",
+          "source": "src/primitives/hold-button.tsx",
+          "default": "\"secondary\""
+        }
+      ],
+      "inheritsExternalProps": true
     },
     {
       "entry": ".",
@@ -14724,7 +14826,7 @@
         {
           "name": "color",
           "required": false,
-          "type": "\"secondary\" | \"outline\" | \"primary\" | \"ghost\" | null | undefined",
+          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"primary\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },
@@ -14738,7 +14840,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"secondary\" | \"outline\" | \"primary\" | \"ghost\" | null | undefined",
+          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"primary\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         }
@@ -20993,7 +21095,7 @@
         {
           "name": "badgeTone",
           "required": false,
-          "type": "\"success\" | \"warning\" | \"info\" | \"neutral\" | \"destructive\" | undefined",
+          "type": "\"destructive\" | \"success\" | \"warning\" | \"info\" | \"neutral\" | undefined",
           "description": "",
           "source": "src/chat/chat-context-cards.tsx"
         },
