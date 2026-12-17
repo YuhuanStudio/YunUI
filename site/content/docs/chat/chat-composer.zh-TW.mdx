@@ -59,6 +59,8 @@ const modelItems: ChatComposerModel[] = [
 
 **相容性：**現有 `value`、`onChange`、`onSend`、`onStop`、`loading`、附件和工具列屬性維持原有行為。舊版 `sendLabel`、`stopLabel` 仍可使用；若同時傳入舊屬性與 `labels.send` / `labels.stop`，以 `labels` 為準。
 
+- `onFiles`：貼到輸入框或拖放到輸入框的檔案（host 負責驗證，並透過 `attachments` 顯示）；`onEditLast`：在空輸入框按 ↑。見[編輯、版本與檔案](/docs/chat/message-edit)。
+
 ## 屬性
 
 <PropsTable name="ChatComposer" />

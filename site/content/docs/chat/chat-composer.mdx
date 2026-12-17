@@ -59,6 +59,8 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 
 **Compatibility:** existing `value`, `onChange`, `onSend`, `onStop`, `loading`, attachment, and toolbar props keep their behavior. Legacy `sendLabel` and `stopLabel` remain accepted; when both an old prop and `labels.send` / `labels.stop` are provided, `labels` takes precedence.
 
+- `onFiles`: files pasted into the prompt or dropped on the composer (the host validates and shows them through `attachments`); `onEditLast`: Up Arrow in an empty prompt. See [Edit, versions and files](/docs/chat/message-edit).
+
 ## Props
 
 <PropsTable name="ChatComposer" />

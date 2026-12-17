@@ -9,6 +9,7 @@ import {
   type ChatComposerProps,
 } from "../chat/chat-composer";
 import { ChatMessage } from "../chat/chat-message";
+import { MessageEditButton, MessageEditor, MessageVersions, type MessageEditorLabels, type MessageVersionsProps } from "../chat/message-edit";
 import { ChatMessageList } from "../chat/chat-message-list";
 import { ChatSources, type ChatSourcesLabels } from "../chat/chat-sources";
 import type { StreamingSource } from "../chat/chat-streaming-text";
@@ -168,7 +169,18 @@ export interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
   status?: AgentChatStatus;
   /** A user message's attachments (images, documents), above its text. */
   attachments?: React.ReactNode;
+  /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
+  edit?: AgentChatEdit;
+  /** More than one version of this row (a regenerated reply, an edited prompt): shows the "2 / 3" switcher. */
+  versions?: MessageVersionsProps;
   className?: string;
+}
+
+export interface AgentChatEdit {
+  onSubmit: (text: string) => void;
+  /** Disable the pencil, e.g. while a reply streams. */
+  disabled?: boolean;
+  labels?: MessageEditorLabels & { open?: string };
 }
 
 export interface AgentChatEmptyState {
@@ -185,6 +197,9 @@ export interface AgentChatEmptyState {
 }
 
 export interface AgentChatProps {
+  /** The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it. */
+  editingId?: string | null;
+  onEditingChange?: (id: string | null) => void;
   /** A ChatHeader (or any node) above the transcript. */
   header?: React.ReactNode;
   messages: readonly AgentChatMessage[];
@@ -268,9 +283,14 @@ export function AgentChat({
   wide = false,
   liftEmpty = true,
   dockClassName,
+  editingId: editingControlled,
+  onEditingChange,
   className,
   "data-testid": testId,
 }: AgentChatProps) {
+  const [editingLocal, setEditingLocal] = React.useState<string | null>(null);
+  const editingId = editingControlled !== undefined ? editingControlled : editingLocal;
+  const setEditing = (id: string | null) => { setEditingLocal(id); onEditingChange?.(id); };
   const hasTurns = messages.length > 0 || Boolean(children);
   const emptyNode = isEmptyState(empty) ? <ChatEmptyState {...empty} /> : empty;
   return (
@@ -286,13 +306,35 @@ export function AgentChat({
             {hasTurns ? (
               <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
                 {messages.map((message) => {
-                  const { id, role, name, badges, status, attachments, className: messageClass, content, ...reply } = message;
-                  return role === "user" ? (
-                    <ChatMessage key={id} role="user" density="compact" className={messageClass}>
-                      {attachments}
-                      {content}
-                    </ChatMessage>
-                  ) : (
+                  const { id, role, name, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
+                  const versionsNode = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
+                  if (role === "user") {
+                    const editing = Boolean(edit) && editingId === id;
+                    const userActions = versionsNode || edit ? (
+                      <>
+                        {versionsNode}
+                        {edit ? <MessageEditButton label={edit.labels?.open ?? "Edit message"} disabled={edit.disabled} onClick={() => setEditing(id)} /> : null}
+                      </>
+                    ) : undefined;
+                    return (
+                      <ChatMessage key={id} role="user" density="compact" className={messageClass} actions={editing ? undefined : userActions}>
+                        {editing && edit ? (
+                          <MessageEditor
+                            value={typeof content === "string" ? content : ""}
+                            labels={edit.labels}
+                            onCancel={() => setEditing(null)}
+                            onSubmit={(text) => { setEditing(null); edit.onSubmit(text); }}
+                          />
+                        ) : (
+                          <>
+                            {attachments}
+                            {content}
+                          </>
+                        )}
+                      </ChatMessage>
+                    );
+                  }
+                  return (
                     <ChatMessage
                       key={id}
                       role="assistant"
@@ -310,7 +352,7 @@ export function AgentChat({
                         ) : undefined
                       }
                     >
-                      <AgentReply {...reply} content={content} renderContent={reply.renderContent ?? renderContent} renderReasoning={reply.renderReasoning ?? renderReasoning} />
+                      <AgentReply {...reply} actions={versionsNode || reply.actions ? <>{versionsNode}{reply.actions}</> : undefined} content={content} renderContent={reply.renderContent ?? renderContent} renderReasoning={reply.renderReasoning ?? renderReasoning} />
                     </ChatMessage>
                   );
                 })}
