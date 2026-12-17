@@ -756,7 +756,7 @@ function AgentChat({
                   density: "compact",
                   name,
                   avatar: assistantAvatar,
-                  className: messageClass,
+                  className: cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass),
                   badges: status || badges ? /* @__PURE__ */ jsxs(Fragment, { children: [
                     status ? /* @__PURE__ */ jsx(AgentRunStatus, { label: status.label, phase: status.phase, active: status.active, elapsed: status.elapsed }) : null,
                     badges
