@@ -139,7 +139,8 @@ export function AgentReply({
   );
 }
 
-export interface AgentChatMessage extends Omit<AgentReplyProps, "className" | "renderContent" | "renderReasoning"> {
+/** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
+export interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
   id: string;
   role: "user" | "assistant";
   name?: React.ReactNode;
@@ -161,6 +162,8 @@ export interface AgentChatEmptyState {
   onPick?: (text: string) => void;
   disabled?: boolean;
   groupLabel?: string;
+  /** `data-testid` of the starter-prompt group. */
+  testId?: string;
 }
 
 export interface AgentChatProps {
@@ -194,7 +197,7 @@ function isEmptyState(value: unknown): value is AgentChatEmptyState {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
 
-function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel }: AgentChatEmptyState) {
+function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       {icon ? <div className="text-muted-foreground">{icon}</div> : null}
@@ -203,7 +206,7 @@ function EmptyState({ icon, title, description, suggestions = [], onPick, disabl
         {description ? <p className="text-[13px] text-muted-foreground">{description}</p> : null}
       </div>
       {suggestions.length > 0 ? (
-        <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel}>
+        <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
           {suggestions.map((text) => (
             <Button
               key={text}
@@ -284,7 +287,7 @@ export function AgentChat({
                         ) : undefined
                       }
                     >
-                      <AgentReply {...reply} content={content} renderContent={renderContent} renderReasoning={renderReasoning} />
+                      <AgentReply {...reply} content={content} renderContent={reply.renderContent ?? renderContent} renderReasoning={reply.renderReasoning ?? renderReasoning} />
                     </ChatMessage>
                   );
                 })}

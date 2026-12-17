@@ -694,14 +694,14 @@ function AgentReply({
 function isEmptyState(value) {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
-function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel }) {
+function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }) {
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-3 text-center", children: [
     icon ? /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: icon }) : null,
     /* @__PURE__ */ jsxs("div", { className: "space-y-1", children: [
       /* @__PURE__ */ jsx("p", { className: "text-base font-semibold", children: title }),
       description ? /* @__PURE__ */ jsx("p", { className: "text-[13px] text-muted-foreground", children: description }) : null
     ] }),
-    suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, children: suggestions.map((text) => /* @__PURE__ */ jsx(
+    suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, "data-testid": testId, children: suggestions.map((text) => /* @__PURE__ */ jsx(
       Button,
       {
         size: "sm",
@@ -761,7 +761,7 @@ function AgentChat({
                     status ? /* @__PURE__ */ jsx(AgentRunStatus, { label: status.label, phase: status.phase, active: status.active, elapsed: status.elapsed }) : null,
                     badges
                   ] }) : void 0,
-                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, content, renderContent, renderReasoning })
+                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, content, renderContent: reply.renderContent ?? renderContent, renderReasoning: reply.renderReasoning ?? renderReasoning })
                 },
                 id
               );

@@ -348,7 +348,8 @@ interface AgentReplyProps {
  * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
  */
 declare function AgentReply({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element;
-interface AgentChatMessage extends Omit<AgentReplyProps, "className" | "renderContent" | "renderReasoning"> {
+/** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
+interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     id: string;
     role: "user" | "assistant";
     name?: React.ReactNode;
@@ -369,6 +370,8 @@ interface AgentChatEmptyState {
     onPick?: (text: string) => void;
     disabled?: boolean;
     groupLabel?: string;
+    /** `data-testid` of the starter-prompt group. */
+    testId?: string;
 }
 interface AgentChatProps {
     /** A ChatHeader (or any node) above the transcript. */
