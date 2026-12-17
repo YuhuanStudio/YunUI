@@ -327,7 +327,7 @@ function TaskRow({ block, labels, onToggleRow }) {
     ] }, detail.id)) }) }) : null
   ] });
 }
-function ApprovalRow({ block, isLast, onApprove, onReject, labels }) {
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labels }) {
   return /* @__PURE__ */ jsxs("div", { className: "min-w-0 py-1.5", "data-yunui": "agent-approval-row", "data-last": isLast || void 0, "aria-busy": block.busy || void 0, children: [
     /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
       /* @__PURE__ */ jsx(CircleAlert, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
@@ -341,6 +341,9 @@ function ApprovalRow({ block, isLast, onApprove, onReject, labels }) {
       /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "primary", disabled: block.disabled || block.busy || !onApprove, onClick: () => {
         if (!block.disabled && !block.busy) onApprove?.(block.id);
       }, children: block.allowLabel }),
+      block.alwaysLabel && onApproveAlways ? /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "secondary", disabled: block.disabled || block.busy, onClick: () => {
+        if (!block.disabled && !block.busy) onApproveAlways(block.id);
+      }, children: block.alwaysLabel }) : null,
       /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "outline", disabled: block.disabled || block.busy || !onReject, onClick: () => {
         if (!block.disabled && !block.busy) onReject?.(block.id);
       }, children: block.denyLabel }),
@@ -353,6 +356,7 @@ function AgentTimeline({
   renderContent,
   onApprove,
   onReject,
+  onApproveAlways,
   labels,
   open,
   defaultOpen = true,
@@ -403,7 +407,7 @@ function AgentTimeline({
       if (block.kind === "reasoning") return /* @__PURE__ */ jsx(ReasoningRow, { block, labels: labels ?? {}, onToggleRow, renderContent }, block.id);
       if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff }, block.id);
       if (block.kind === "task") return /* @__PURE__ */ jsx(TaskRow, { block, labels: labels ?? {}, onToggleRow }, block.id);
-      return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onReject, labels }, block.id);
+      return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onApproveAlways, onReject, labels }, block.id);
     }) }) })
   ] });
 }
@@ -756,6 +760,7 @@ function AgentReply({
   toolsLabels,
   onApprove,
   onReject,
+  onApproveAlways,
   questions,
   sources,
   sourcesLabels,
@@ -786,7 +791,7 @@ function AgentReply({
         onOpenChange: setUserOpen
       }
     ) : null,
-    tools && tools.length > 0 ? /* @__PURE__ */ jsx(AgentTimeline, { blocks: tools, labels: toolsLabels, onApprove, onReject }) : null,
+    tools && tools.length > 0 ? /* @__PURE__ */ jsx(AgentTimeline, { blocks: tools, labels: toolsLabels, onApprove, onReject, onApproveAlways }) : null,
     showText ? content && structured && !streaming ? /* @__PURE__ */ jsx(JsonView, { value: content, ...structured }) : content ? renderContent ? renderContent(shown, { streaming: streaming && !!content, sources }) : /* @__PURE__ */ jsx("p", { className: "whitespace-pre-wrap text-sm leading-7", children: shown }) : /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground", children: emptyText }) : null,
     questions ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-reply-questions", children: /* @__PURE__ */ jsx(ApprovalQuestion, { ...questions }) }) : null,
     confidence && confidence.tokens.length > 0 ? /* @__PURE__ */ jsx(TokenConfidence, { ...confidence }) : null,

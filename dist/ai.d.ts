@@ -131,6 +131,8 @@ type AgentTimelineBlock = {
     argsText?: string;
     allowLabel: string;
     denyLabel: string;
+    /** A third answer between allow and deny: allow now and for the rest of the session (host decides what "always" covers). Shown only with `onApproveAlways`. */
+    alwaysLabel?: string;
     decision?: "approved" | "rejected";
     decidedLabel?: string;
     /** Host-controlled in-flight acknowledgement; does not imply a decision. */
@@ -193,6 +195,8 @@ interface AgentTimelineProps {
     renderContent?: (text: string) => ReactNode;
     onApprove?: (id: string) => void;
     onReject?: (id: string) => void;
+    /** Answer of the optional third approval button (`alwaysLabel`). */
+    onApproveAlways?: (id: string) => void;
     labels?: AgentTimelineLabels;
     /** Controlled run summary. Without onOpenChange it is read-only. */
     open?: boolean;
@@ -203,7 +207,7 @@ interface AgentTimelineProps {
     onToggleDiff?: (id: string, open: boolean) => void;
     className?: string;
 }
-declare function AgentTimeline({ blocks, renderContent, onApprove, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, className, }: AgentTimelineProps): React.JSX.Element | null;
+declare function AgentTimeline({ blocks, renderContent, onApprove, onReject, onApproveAlways, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, className, }: AgentTimelineProps): React.JSX.Element | null;
 
 /** A stable-id answer choice in a host-owned questionnaire. */
 interface ApprovalQuestionOption {
@@ -349,6 +353,8 @@ interface AgentReplyProps {
     toolsLabels?: AgentTimelineLabels;
     onApprove?: (id: string) => void;
     onReject?: (id: string) => void;
+    /** The optional third approval answer (`alwaysLabel` on an approval block). */
+    onApproveAlways?: (id: string) => void;
     /** A host-owned question flow (ApprovalQuestion) shown under the timeline. */
     questions?: ApprovalQuestionProps;
     /** Cited pages: they become the "N sources" control on the answer row. */
@@ -377,7 +383,7 @@ interface AgentReplyProps {
  * The body of an assistant reply: reasoning, tool timeline, answer text and the answer row (actions plus "N sources").
  * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
  */
-declare function AgentReply({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element;
+declare function AgentReply({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element;
 /** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
 interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     id: string;

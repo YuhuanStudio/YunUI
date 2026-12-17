@@ -57,6 +57,8 @@ export interface AgentReplyProps {
   toolsLabels?: AgentTimelineLabels;
   onApprove?: (id: string) => void;
   onReject?: (id: string) => void;
+  /** The optional third approval answer (`alwaysLabel` on an approval block). */
+  onApproveAlways?: (id: string) => void;
   /** A host-owned question flow (ApprovalQuestion) shown under the timeline. */
   questions?: ApprovalQuestionProps;
   /** Cited pages: they become the "N sources" control on the answer row. */
@@ -91,6 +93,7 @@ export function AgentReply({
   toolsLabels,
   onApprove,
   onReject,
+  onApproveAlways,
   questions,
   sources,
   sourcesLabels,
@@ -123,7 +126,7 @@ export function AgentReply({
         />
       ) : null}
       {tools && tools.length > 0 ? (
-        <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} />
+        <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
       ) : null}
       {showText ? (
         content && structured && !streaming ? (

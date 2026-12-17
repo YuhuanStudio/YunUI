@@ -79,6 +79,8 @@ export type AgentTimelineBlock =
           /** A host tool-decision request; distinct from the ApprovalQuestion survey component. */
           kind: "approval"; id: string; title: string; verb: string; message?: string
           argsText?: string; allowLabel: string; denyLabel: string
+          /** A third answer between allow and deny: allow now and for the rest of the session (host decides what "always" covers). Shown only with `onApproveAlways`. */
+          alwaysLabel?: string
           decision?: "approved" | "rejected"; decidedLabel?: string
           /** Host-controlled in-flight acknowledgement; does not imply a decision. */
           busy?: boolean
@@ -142,6 +144,8 @@ export interface AgentTimelineProps {
     renderContent?: (text: string) => ReactNode;
     onApprove?: (id: string) => void;
     onReject?: (id: string) => void;
+    /** Answer of the optional third approval button (`alwaysLabel`). */
+    onApproveAlways?: (id: string) => void;
     labels?: AgentTimelineLabels;
     /** Controlled run summary. Without onOpenChange it is read-only. */
     open?: boolean;
@@ -391,7 +395,7 @@ function TaskRow({ block, labels, onToggleRow }: {
     );
 }
 
-function ApprovalRow({ block, isLast, onApprove, onReject, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onReject?: (id: string) => void; labels?: AgentTimelineLabels }) {
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; labels?: AgentTimelineLabels }) {
     return (
         <div className="min-w-0 py-1.5" data-yunui="agent-approval-row" data-last={isLast || undefined} aria-busy={block.busy || undefined}>
             <div className="flex min-w-0 items-center gap-2">
@@ -407,6 +411,7 @@ function ApprovalRow({ block, isLast, onApprove, onReject, labels }: { block: Ex
             {!block.decision ? (
                 <div className="ml-6 mt-2 flex flex-wrap items-center gap-2">
                     <Button type="button" size="sm" variant="primary" disabled={block.disabled || block.busy || !onApprove} onClick={() => { if (!block.disabled && !block.busy) onApprove?.(block.id); }}>{block.allowLabel}</Button>
+                    {block.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="secondary" disabled={block.disabled || block.busy} onClick={() => { if (!block.disabled && !block.busy) onApproveAlways(block.id); }}>{block.alwaysLabel}</Button> : null}
                     <Button type="button" size="sm" variant="outline" disabled={block.disabled || block.busy || !onReject} onClick={() => { if (!block.disabled && !block.busy) onReject?.(block.id); }}>{block.denyLabel}</Button>
                     {block.busy ? <span role="status" className="text-xs text-muted-foreground">{labels?.waitingForHost ?? "Waiting for host…"}</span> : null}
                 </div>
@@ -420,6 +425,7 @@ export function AgentTimeline({
     renderContent,
     onApprove,
     onReject,
+    onApproveAlways,
     labels,
     open,
     defaultOpen = true,
@@ -472,7 +478,7 @@ export function AgentTimeline({
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
                         if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} />;
                         if (block.kind === "task") return <TaskRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
-                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onReject={onReject} labels={labels} />;
+                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} labels={labels} />;
                     })}
                 </div>
             </Collapse>
