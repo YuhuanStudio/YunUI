@@ -16999,7 +16999,7 @@
           "route": "/docs/chat"
         }
       },
-      "signature": "({ sources, open, defaultOpen, onOpenChange, labels, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">): React.JSX.Element | null",
+      "signature": "({ sources, open, defaultOpen, onOpenChange, labels, leading, className, ...props }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">): React.JSX.Element | null",
       "props": "ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, \"children\">",
       "propsFields": [
         {
@@ -17021,6 +17021,13 @@
           "required": false,
           "type": "ChatSourcesLabels | undefined",
           "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "leading",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Answer actions (copy, retry, feedback) shown on the same row, before the sources control.",
           "source": "src/chat/chat-sources.tsx"
         },
         {
@@ -17114,6 +17121,13 @@
           "required": false,
           "type": "ChatSourcesLabels | undefined",
           "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "leading",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Answer actions (copy, retry, feedback) shown on the same row, before the sources control.",
           "source": "src/chat/chat-sources.tsx"
         },
         {
@@ -17707,6 +17721,100 @@
           "route": "/docs/chat"
         }
       }
+    },
+    {
+      "entry": "./chat",
+      "name": "SourceFavicon",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/chat-sources.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { SourceFavicon } from \"@yuhuanowo/yunui/chat\";",
+      "description": "A source's favicon, or a neutral globe tile when none is known; shared by `ChatSources` and host citation chips.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ src, size, round, className }: SourceFaviconProps): React.JSX.Element",
+      "props": "SourceFaviconProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "round",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Round the tile (stacked in the disclosure) instead of a soft square.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Pixel size of the square tile.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "src",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Icon URL (http/https or same-origin). Without one, or when it fails to load, a neutral globe tile shows.",
+          "source": "src/chat/chat-sources.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "SourceFaviconProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-sources.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { SourceFaviconProps } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "round",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Round the tile (stacked in the disclosure) instead of a soft square.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Pixel size of the square tile.",
+          "source": "src/chat/chat-sources.tsx"
+        },
+        {
+          "name": "src",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Icon URL (http/https or same-origin). Without one, or when it fails to load, a neutral globe tile shows.",
+          "source": "src/chat/chat-sources.tsx"
+        }
+      ]
     },
     {
       "entry": "./chat",
