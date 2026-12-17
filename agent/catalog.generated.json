@@ -13958,6 +13958,13 @@
       },
       "propsFields": [
         {
+          "name": "approval",
+          "required": false,
+          "type": "AgentTimelineToolApproval | undefined",
+          "description": "An approval for this call, shown inside the row: it opens while pending and keeps its Allowed / Denied badge after.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
           "name": "command",
           "required": false,
           "type": "string | undefined",
@@ -14628,6 +14635,94 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentTimelineToolApproval",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-timeline.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentTimelineToolApproval } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A decision the host needs before (or has made about) a tool call, folded into that call's row.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "allowLabel",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "alwaysLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Third answer, shown only with `onApproveAlways`.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "argsText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What will happen: a diff, a command. Shown in the row's details.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "busy",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The host is delivering the answer.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "decidedLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "decision",
+          "required": false,
+          "type": "\"approved\" | \"rejected\" | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "denyLabel",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the host's callbacks receive; defaults to the tool entry's id.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "message",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Text above the arguments, e.g. why the tool wants to run.",
+          "source": "src/ai/agent-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentTimelineToolDetail",
       "kind": "type",
       "typeOnly": true,
@@ -14688,6 +14783,13 @@
         }
       },
       "propsFields": [
+        {
+          "name": "approval",
+          "required": false,
+          "type": "AgentTimelineToolApproval | undefined",
+          "description": "An approval for this call, shown inside the row: it opens while pending and keeps its Allowed / Denied badge after.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
         {
           "name": "command",
           "required": false,
