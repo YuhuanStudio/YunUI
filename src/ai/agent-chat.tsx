@@ -274,7 +274,7 @@ export function AgentChat({
     <div data-yunui="agent-chat" className={cn("flex min-h-0 flex-1 flex-col", className)} data-testid={testId} data-empty={hasTurns ? undefined : ""}>
       {header}
       <div className={cn("flex min-h-0 flex-1 flex-col", !hasTurns && "justify-center", !hasTurns && liftEmpty && "pb-[6vh]")}>
-        <div className={cn("flex min-h-0 flex-col", hasTurns ? "flex-1" : "flex-none")}>
+        <div className={cn("flex min-h-0 flex-col", hasTurns ? "flex-1" : "shrink")}>
           <ChatMessageList
             jumpToLatestLabel={jumpToLatestLabel}
             className="px-4 md:px-6"
