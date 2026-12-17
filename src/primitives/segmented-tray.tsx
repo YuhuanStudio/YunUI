@@ -56,6 +56,8 @@ export function SegmentedTray<T extends string = string>({
                     <TabsTrigger
                         key={v}
                         value={v}
+                        // No tab panels are rendered: Radix would point aria-controls at a panel that does not exist.
+                        aria-controls={undefined}
                         className={cn(
                             "h-7 gap-1.5 rounded-md px-2.5 py-0 text-xs max-sm:h-9",
                             fillOnPhone && "max-sm:flex-1",

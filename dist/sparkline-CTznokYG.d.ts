@@ -64,4 +64,4 @@ interface SparklineTipProps extends SparklineProps {
  */
 declare function SparklineTip({ readout, className, data, width, height, strokeWidth, min, max, tone, color, ...rest }: SparklineTipProps): React$1.JSX.Element;
 
-export { MetricChartGroup as M, SparklineTip as S, type MetricChartGroupProps as a, type SparklineTipProps as b, Sparkline as c, type SparklineProps as d, type SparklineTone as e, useMetricGroup as u };
+export { MetricChartGroup as M, SparklineTip as S, type MetricChartGroupProps as a, type SparklineTipProps as b, type SparklineTone as c, Sparkline as d, type SparklineProps as e, useMetricGroup as u };
