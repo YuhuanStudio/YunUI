@@ -6103,6 +6103,57 @@
       "description": ""
     }
   ],
+  "ShortcutSheet": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "groups",
+      "type": "readonly ShortcutGroup[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Groups lay out in two columns from `sm` up, in order."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "Sidebar": [
     {
       "name": "appName",

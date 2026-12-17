@@ -1,0 +1,23 @@
+The keyboard-shortcuts help overlay: a dialog with grouped rows of what a key does and the keys themselves. It is presentational; the host owns the bindings and when the sheet opens (usually `?`).
+
+## Import
+
+```tsx
+import { ShortcutSheet } from "@yuhuanowo/yunui/patterns";
+```
+
+## Interactive example
+
+The sheet opens from a button here; the groups are host data.
+
+<ComponentPreview title="ShortcutSheet">
+  <ShortcutSheetDemo />
+</ComponentPreview>
+
+## Design language
+
+It is a standard `Dialog` with `Kbd` keys (muted, bordered, mono) and `text-muted-foreground` labels in two columns from `sm` up; no new surface, colour or radius.
+
+## Props
+
+<PropsTable name="ShortcutSheet" />

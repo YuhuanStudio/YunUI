@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "yunui";
 import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
 import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, AgentChat, type SelectionActionsState, type DiffTableState, type AgentChatMessage } from "yunui/ai";
-import { TokenConfidence } from "yunui/patterns";
+import { TokenConfidence, ShortcutSheet } from "yunui/patterns";
 import { CodeBlock } from "yunui/content";
 
 const sources = [{ id: "guide", name: "Release guide", domain: "YunUI docs", href: "/docs/chat" }, { id: "api", name: "Public API", domain: "YunUI docs", href: "/docs/ai/agent-timeline" }];
@@ -199,6 +199,27 @@ export function MessageEditDemo() {
         />
       </div>
       <p role="status" className="text-xs text-muted-foreground">{event}</p>
+    </div>
+  );
+}
+
+/** ShortcutSheet opened by a button (a host usually binds "?"). */
+export function ShortcutSheetDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-full" data-testid="shortcut-sheet-demo">
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Show shortcuts</Button>
+      <ShortcutSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Keyboard shortcuts"
+        description="Active when the focus is outside a text box."
+        closeLabel="Close"
+        groups={[
+          { title: "General", items: [{ label: "Command palette", keys: ["⌘", "K"] }, { label: "Show this sheet", keys: ["?"] }, { label: "Close a dialog", keys: ["Esc"] }] },
+          { title: "Chat", items: [{ label: "Send", keys: ["Enter"] }, { label: "New line", keys: ["Shift", "Enter"] }, { label: "Edit the last message", keys: ["↑"] }] },
+        ]}
+      />
     </div>
   );
 }

@@ -13,6 +13,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `ShortcutSheet` (`@yuhuanowo/yunui/patterns`): the keyboard-shortcuts help overlay, a `Dialog` of grouped "what it does" rows with `Kbd` keys. Docs page `patterns/shortcut-sheet` in three locales.
 - `ChatAttachmentList`: several `ChatAttachment`s as one labelled, wrapping list (the composer's queued files, a sent message's files).
 - `AgentChat` rows: `edit` on a user row (pencil, inline `MessageEditor`, `editingId` / `onEditingChange` for a host-opened editor) and `versions` on any row (the "2 / 3" `MessageVersions` switcher). Exported with `MessageEditButton` from `@yuhuanowo/yunui/chat`. `ChatComposer`: `onFiles` (files pasted into the prompt or dropped on the composer, with a dashed drop hint and `labels.drop`) and `onEditLast` (Up Arrow in an empty prompt). Docs page `chat/message-edit` in three locales.
 - `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
