@@ -477,7 +477,7 @@ export function ChatComposer({
             const item = sourceItemsResolved.find((source) => source.id === id);
             if (!item) return null;
             return (
-              <span key={id} className="inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11.5px] text-muted-foreground">
+              <span key={id} className="inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground">
                 {item.icon}<span className="max-w-48 truncate">{item.label}</span>
                 <button type="button" disabled={disabled || !onSourceToggle} aria-label={menuLabels.removeSource(item.label)} onClick={() => onSourceToggle?.(id, false)} className="-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X size={12}/></button>
               </span>

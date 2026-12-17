@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
-import { Button } from "../primitives";
+import { Button, EmptyState } from "../primitives";
 import {
   ChatComposer,
   type ChatComposerProps,
@@ -23,6 +23,8 @@ import {
   ApprovalQuestion,
   type ApprovalQuestionProps,
 } from "./approval-question";
+import { TokenConfidence, type TokenConfidenceProps } from "../patterns/token-confidence";
+import { JsonView, type JsonViewProps } from "./json-view";
 import { ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockStep } from "./thinking-block";
 
 /** The one activity the run is in now, shown beside the assistant's name. Host-owned; `elapsed` is a host-formatted string. */
@@ -62,7 +64,11 @@ export interface AgentReplyProps {
   sourcesLabels?: ChatSourcesLabels;
   /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
   actions?: React.ReactNode;
-  /** Anything below the answer: confidence view, notes, limits. */
+  /** Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover. */
+  confidence?: Pick<TokenConfidenceProps, "tokens" | "labels">;
+  /** The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text. */
+  structured?: Pick<JsonViewProps, "labels" | "invalid" | "onCopy" | "defaultDepth">;
+  /** Anything below the answer: notes, limits. */
   footer?: React.ReactNode;
   /** Shown instead of an empty answer once the reply has finished with no text. */
   emptyText?: React.ReactNode;
@@ -89,6 +95,8 @@ export function AgentReply({
   sources,
   sourcesLabels,
   actions,
+  confidence,
+  structured,
   footer,
   emptyText,
   renderContent,
@@ -102,7 +110,7 @@ export function AgentReply({
   const showText = Boolean(content) || (!streaming && !reasoning && emptyText != null);
   return (
     <div data-yunui="agent-reply" className={cn("min-w-0 space-y-2", className)}>
-      {reasoning?.content || reasoning?.steps?.length ? (
+      {reasoning?.content?.trim() || reasoning?.steps?.length ? (
         <ThinkingBlock
           content={reasoning.content}
           isStreaming={Boolean(reasoning.streaming)}
@@ -118,7 +126,9 @@ export function AgentReply({
         <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} />
       ) : null}
       {showText ? (
-        content ? (
+        content && structured && !streaming ? (
+          <JsonView value={content} {...structured} />
+        ) : content ? (
           renderContent ? (
             renderContent(shown, { streaming: streaming && !!content, sources })
           ) : (
@@ -128,7 +138,12 @@ export function AgentReply({
           <p className="text-sm text-muted-foreground">{emptyText}</p>
         )
       ) : null}
-      {questions ? <ApprovalQuestion {...questions} /> : null}
+      {questions ? (
+        <div data-yunui="agent-reply-questions">
+          <ApprovalQuestion {...questions} />
+        </div>
+      ) : null}
+      {confidence && confidence.tokens.length > 0 ? <TokenConfidence {...confidence} /> : null}
       {footer}
       {sources && sources.length > 0 ? (
         <ChatSources sources={sources} labels={sourcesLabels} leading={actions} data-testid="agent-reply-sources" />
@@ -197,31 +212,32 @@ function isEmptyState(value: unknown): value is AgentChatEmptyState {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
 
-function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
+function ChatEmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      {icon ? <div className="text-muted-foreground">{icon}</div> : null}
-      <div className="space-y-1">
-        <p className="text-base font-semibold">{title}</p>
-        {description ? <p className="text-[13px] text-muted-foreground">{description}</p> : null}
-      </div>
-      {suggestions.length > 0 ? (
-        <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
-          {suggestions.map((text) => (
-            <Button
-              key={text}
-              size="sm"
-              variant="secondary"
-              className="h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center"
-              disabled={disabled}
-              onClick={() => onPick?.(text)}
-            >
-              {text}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <EmptyState
+      className="py-6"
+      icon={icon}
+      title={title}
+      description={description}
+      action={
+        suggestions.length > 0 ? (
+          <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
+            {suggestions.map((text) => (
+              <Button
+                key={text}
+                size="sm"
+                variant="secondary"
+                className="h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center"
+                disabled={disabled}
+                onClick={() => onPick?.(text)}
+              >
+                {text}
+              </Button>
+            ))}
+          </div>
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -250,7 +266,7 @@ export function AgentChat({
   "data-testid": testId,
 }: AgentChatProps) {
   const hasTurns = messages.length > 0 || Boolean(children);
-  const emptyNode = isEmptyState(empty) ? <EmptyState {...empty} /> : empty;
+  const emptyNode = isEmptyState(empty) ? <ChatEmptyState {...empty} /> : empty;
   return (
     <div data-yunui="agent-chat" className={cn("flex min-h-0 flex-1 flex-col", className)} data-testid={testId} data-empty={hasTurns ? undefined : ""}>
       {header}
@@ -297,7 +313,7 @@ export function AgentChat({
             ) : null}
           </ChatMessageList>
         </div>
-        <div className="shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom),var(--island-clear,0px))] pt-2 sm:px-6" data-chat-dock="">
+        <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6" data-chat-dock="">
           <div className="mx-auto w-full max-w-[820px]">
             {notices}
             <ChatComposer {...composer} />

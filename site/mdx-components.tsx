@@ -1,4 +1,4 @@
-import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo } from "@/components/docs/conversation-units";
+import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo } from "@/components/docs/conversation-units";
 import type { MDXComponents } from "mdx/types";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { ComponentPreview } from "@/components/docs/component-preview";
@@ -111,7 +111,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     pre: MdxPre,
     ComponentPreview,
     PropsTable,
-    StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo,
+    StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo,
     StatCardDemo,
     SwitchDemo,
     NumberInputDemo,

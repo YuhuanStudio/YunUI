@@ -1,0 +1,27 @@
+`AgentReply` is the body of an assistant reply: reasoning, the tool timeline, the answer and the answer row. It also takes `confidence` (per-token probabilities, the top alternatives on hover) and `structured` (a finished JSON answer as a collapsible tree with copy, `JsonView`). `AgentCompare` lays N replies out side by side. The host runs the models and supplies every value.
+
+## Import
+
+```tsx
+import { AgentReply, AgentCompare, JsonView } from "@yuhuanowo/yunui/ai";
+```
+
+## Interactive example
+
+The values are fixtures; no request is sent.
+
+<ComponentPreview compactPadding title="AgentReply">
+  <AgentReplyExtrasDemo />
+</ComponentPreview>
+
+## AgentReply props
+
+<PropsTable name="AgentReply" />
+
+## JsonView props
+
+<PropsTable name="JsonView" />
+
+## AgentCompare props
+
+<PropsTable name="AgentCompare" />
