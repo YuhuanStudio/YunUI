@@ -92,7 +92,7 @@ export function ChatMessage({
       {isUser ? (
         <>
           <div className="flex min-w-0 max-w-[560px] flex-col items-end gap-1.5">
-            <div className="min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground">
+            <div className="min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-2 has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-ring">
               {(name != null || badges || timestamp != null) && (
                 <div className="mb-1 flex min-w-0 items-center justify-end gap-2 text-[10.5px] leading-4 text-muted-foreground">
                   {name != null && <span className="truncate font-medium">{name}</span>}
