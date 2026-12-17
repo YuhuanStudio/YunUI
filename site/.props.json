@@ -2206,6 +2206,22 @@
       "description": ""
     }
   ],
+  "ChatAttachmentList": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One `ChatAttachment` per child; each is wrapped in a list item."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the list (\"Files to send\")."
+    }
+  ],
   "ChatComposer": [
     {
       "name": "allowSendEmpty",

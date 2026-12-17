@@ -40,6 +40,8 @@ export {
 
 export {
   ChatAttachment,
+  ChatAttachmentList,
+  type ChatAttachmentListProps,
   type ChatAttachmentProps,
   type ChatAttachmentStatus,
 } from "./chat-attachment";
