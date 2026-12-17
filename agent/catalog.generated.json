@@ -12850,6 +12850,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "onApproveAlways",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "The optional third approval answer (`alwaysLabel` on an approval block).",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "onReject",
           "required": false,
           "type": "((id: string) => void) | undefined",
@@ -13340,7 +13347,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
+      "signature": "({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
       "props": "AgentReplyProps",
       "propsFields": [
         {
@@ -13390,6 +13397,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onApproveAlways",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "The optional third approval answer (`alwaysLabel` on an approval block).",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13534,6 +13548,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onApproveAlways",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "The optional third approval answer (`alwaysLabel` on an approval block).",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -13785,7 +13806,7 @@
           "route": "/docs/ai/agent-timeline"
         }
       },
-      "signature": "({ blocks, renderContent, onApprove, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, className, }: AgentTimelineProps): JSX.Element | null",
+      "signature": "({ blocks, renderContent, onApprove, onReject, onApproveAlways, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, className, }: AgentTimelineProps): JSX.Element | null",
       "props": "AgentTimelineProps",
       "propsFields": [
         {
@@ -13821,6 +13842,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onApproveAlways",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "Answer of the optional third approval button (`alwaysLabel`).",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -14341,6 +14369,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onApproveAlways",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "Answer of the optional third approval button (`alwaysLabel`).",
           "source": "src/ai/agent-timeline.tsx"
         },
         {

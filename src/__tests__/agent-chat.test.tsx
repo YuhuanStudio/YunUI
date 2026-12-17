@@ -136,3 +136,22 @@ describe("AgentCompare", () => {
     expect(screen.getByText("summary row")).toBeInTheDocument();
   });
 });
+
+describe("AgentTimeline approval with a third answer", () => {
+  it("shows allow-for-session only when the host handles it, and answers once, always or reject", async () => {
+    const { AgentTimeline } = await import("../ai/agent-timeline");
+    const block = { kind: "approval" as const, id: "a1", title: "Edit calc.py", verb: "edit", allowLabel: "Allow", denyLabel: "Deny", alwaysLabel: "Allow edits this session", argsText: "-a - b\n+a + b" };
+    const onApprove = vi.fn();
+    const onApproveAlways = vi.fn();
+    const onReject = vi.fn();
+    const { rerender } = render(<AgentTimeline blocks={[block]} onApprove={onApprove} onReject={onReject} />);
+    expect(screen.queryByRole("button", { name: "Allow edits this session" })).toBeNull();
+    rerender(<AgentTimeline blocks={[block]} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />);
+    await userEvent.click(screen.getByRole("button", { name: "Allow edits this session" }));
+    await userEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deny" }));
+    expect(onApproveAlways).toHaveBeenCalledWith("a1");
+    expect(onApprove).toHaveBeenCalledWith("a1");
+    expect(onReject).toHaveBeenCalledWith("a1");
+  });
+});
