@@ -526,9 +526,9 @@ function ChatMessage({
         /* @__PURE__ */ jsx("div", { className: "mt-0.5 shrink-0", children: avatar ?? (role === "assistant" ? /* @__PURE__ */ jsx("div", { className: "flex h-7 w-7 items-center justify-center rounded-[9px] bg-foreground text-background shadow-sm", children: /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: "h-3.5 w-3.5 text-background" }) }) : /* @__PURE__ */ jsx(Avatar, { className: "h-7 w-7", children: /* @__PURE__ */ jsx(AvatarFallback, { className: "border border-border/70 bg-muted/70", children: /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: cn("h-3.5 w-3.5", cfg.icn) }) }) })) }),
         /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-foreground", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex min-h-6 items-start justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", children: [
-              /* @__PURE__ */ jsx("div", { className: "text-[13px] font-semibold leading-6 text-foreground", children: name ?? cfg.label }),
-              badges && /* @__PURE__ */ jsx("div", { className: "flex min-w-0 flex-wrap items-center gap-1 text-xs", children: badges })
+            /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-start gap-x-2", children: [
+              /* @__PURE__ */ jsx("div", { className: "shrink-0 text-[13px] font-semibold leading-6 text-foreground", children: name ?? cfg.label }),
+              badges && /* @__PURE__ */ jsx("div", { className: "flex min-h-6 min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-xs", children: badges })
             ] }),
             timestamp != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 whitespace-nowrap text-[11px] leading-6 text-muted-foreground", children: timestamp })
           ] }),
@@ -878,5 +878,5 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
 }
 
 export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-W6JM2GBN.js.map
-//# sourceMappingURL=chunk-W6JM2GBN.js.map
+//# sourceMappingURL=chunk-3C4TCTKS.js.map
+//# sourceMappingURL=chunk-3C4TCTKS.js.map
