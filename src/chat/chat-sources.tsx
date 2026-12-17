@@ -79,6 +79,8 @@ export function ChatSources({
   const canChange = !controlled || Boolean(onOpenChange);
   const unit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
   const summary = labels?.summary ?? `${sources.length} ${unit}`;
+  // Overlapping tiles only read when each has its own icon; without icons one neutral globe stands for them all.
+  const iconed = sources.filter((source) => getSafeChatImage(source.image)).slice(0, 4);
   const toggleId = `${baseId}-toggle`;
   const listId = `${baseId}-list`;
   const toggle = () => {
@@ -101,9 +103,11 @@ export function ChatSources({
         className="flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className="flex -space-x-1">
-          {sources.slice(0, 4).map((source) => (
-            <SourceFavicon key={source.id} src={source.image} size={16} round className="ring-2 ring-background" />
-          ))}
+          {iconed.length > 0 ? (
+            iconed.map((source) => <SourceFavicon key={source.id} src={source.image} size={16} round className="ring-2 ring-background" />)
+          ) : (
+            <SourceFavicon round size={16} />
+          )}
         </span>
         <span>{summary}</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("transition-transform", isOpen && "rotate-180")}>
