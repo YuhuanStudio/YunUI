@@ -37,6 +37,7 @@ export { PageLayout, type PageLayoutProps } from "./page-layout";
 export { Footer, type FooterProps, type FooterSection, type FooterLink, type FooterSocial } from "../ai/footer";
 export { PageLoadingState, PageErrorState, PageEmptyState } from "./page-state";
 export { StatCard } from "./stat-card";
+export { ShortcutSheet, type ShortcutSheetProps, type ShortcutGroup, type ShortcutItem } from "./shortcut-sheet";
 export { FellowsBanner, type FellowsBannerProps } from "./fellows-banner";
 export { ErrorBoundary, type ErrorBoundaryLabels } from "./error-boundary";
 export { AccountLockedCard, type AccountLockedCardProps } from "./account-locked-card";

@@ -42,3 +42,16 @@ for (const theme of ["light", "dark"] as const) for (const width of [390, 1440])
     expect(errors.map(e => e.slice(0, 1500))).toEqual([]);
   });
 }
+
+test("shortcut sheet opens from the docs demo and lists its keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/docs/patterns/shortcut-sheet");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Show shortcuts" }).click();
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog.getByText("Edit the last message")).toBeVisible();
+  await expect(dialog.locator("kbd")).toHaveCount(8);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});

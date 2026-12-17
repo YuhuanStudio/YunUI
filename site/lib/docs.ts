@@ -1114,6 +1114,16 @@ export const docs: DocEntry[] = [
     "navbar generic navigation header menu direct use reuse",
   ),
   pat(
+    "shortcut-sheet",
+    { en: "Shortcut Sheet", "zh-CN": "快捷键面板", "zh-TW": "快速鍵面板" },
+    {
+      en: "The keyboard-shortcuts help overlay: grouped rows of what a key does and its keys.",
+      "zh-CN": "键盘快捷键说明浮层：按组列出每个按键的作用与按键。",
+      "zh-TW": "鍵盤快速鍵說明浮層：依群組列出每個按鍵的作用與按鍵。",
+    },
+    "shortcut sheet keyboard shortcuts help overlay dialog kbd keys",
+  ),
+  pat(
     "stat-card",
     { en: "Stat Card", "zh-CN": "统计卡片", "zh-TW": "統計卡片" },
     {
@@ -2169,6 +2179,7 @@ export const groups: DocGroup[] = [
     pages: [
       "patterns",
       "patterns/stat-card",
+      "patterns/shortcut-sheet",
       "patterns/faq",
       "patterns/fellows-banner",
       "patterns/page-header",
