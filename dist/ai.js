@@ -232,10 +232,13 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }) {
     expandable ? /* @__PURE__ */ jsx(Collapse, { id: title, open: disclosure.open, children: /* @__PURE__ */ jsx("div", { "data-yunui": "agent-timeline-reasoning-content", className: "ml-8 border-l border-border pl-3 pr-2 py-2 text-sm leading-relaxed text-muted-foreground", children: renderContent ? renderContent(block.content) : /* @__PURE__ */ jsx("div", { className: "whitespace-pre-wrap", children: block.content }) }) }) : null
   ] });
 }
-function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }) {
+  const approval = block.approval;
+  const pending = Boolean(approval && !approval.decision);
+  const approvalId = approval?.id ?? block.id;
   const instanceId = useId();
-  const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length);
-  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
+  const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length || approval);
+  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending ? true : void 0), onToggleRow });
   const [openDiff, setOpenDiff] = useState(null);
   const Icon = ICONS[block.icon ?? "tool"];
   const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
@@ -253,6 +256,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
           /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
           /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-medium text-foreground", children: block.verb }),
           block.summary || block.command ? /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11.5px] text-muted-foreground", children: block.summary ?? block.command }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1" }),
+          approval?.decision ? /* @__PURE__ */ jsx(Badge, { variant: approval.decision === "approved" ? "success" : "error", children: approval.decidedLabel ?? approval.decision }) : null,
           statusIcon(block.status),
           /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
           expandable ? /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, size: 14, className: cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180") }) : null
@@ -260,6 +264,20 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
       }
     ),
     expandable ? /* @__PURE__ */ jsx(Collapse, { id: detailId, open: disclosure.open, children: /* @__PURE__ */ jsxs("div", { className: "ml-6 mr-2 mt-0.5 border-l border-border/70 py-1.5 pl-3", children: [
+      approval?.message != null ? /* @__PURE__ */ jsx("p", { className: "mb-1.5 text-[12.5px] text-muted-foreground", children: approval.message }) : null,
+      approval?.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": `${block.verb}: ${block.summary ?? block.command ?? ""}`, className: "mb-1.5 max-h-60 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: approval.argsText }) : null,
+      pending && approval ? /* @__PURE__ */ jsxs("div", { className: "mb-2 flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "primary", disabled: approval.disabled || approval.busy || !onApprove, onClick: () => {
+          if (!approval.disabled && !approval.busy) onApprove?.(approvalId);
+        }, children: approval.allowLabel }),
+        approval.alwaysLabel && onApproveAlways ? /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "secondary", disabled: approval.disabled || approval.busy, onClick: () => {
+          if (!approval.disabled && !approval.busy) onApproveAlways(approvalId);
+        }, children: approval.alwaysLabel }) : null,
+        /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "outline", disabled: approval.disabled || approval.busy || !onReject, onClick: () => {
+          if (!approval.disabled && !approval.busy) onReject?.(approvalId);
+        }, children: approval.denyLabel }),
+        approval.busy ? /* @__PURE__ */ jsx("span", { role: "status", className: "text-xs text-muted-foreground", children: labels.waitingForHost ?? "Waiting for host\u2026" }) : null
+      ] }) : null,
       block.command ? /* @__PURE__ */ jsxs("div", { className: "mb-1.5 font-mono text-xs text-foreground/80", children: [
         "$ ",
         block.command
@@ -405,7 +423,7 @@ function AgentTimeline({
     ),
     /* @__PURE__ */ jsx(Collapse, { open: isOpen, id: contentId, children: /* @__PURE__ */ jsx("div", { className: "mt-1 flex min-w-0 flex-col gap-0.5", children: visible.map((block, index) => {
       if (block.kind === "reasoning") return /* @__PURE__ */ jsx(ReasoningRow, { block, labels: labels ?? {}, onToggleRow, renderContent }, block.id);
-      if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff }, block.id);
+      if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }, block.id);
       if (block.kind === "task") return /* @__PURE__ */ jsx(TaskRow, { block, labels: labels ?? {}, onToggleRow }, block.id);
       return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onApproveAlways, onReject, labels }, block.id);
     }) }) })
