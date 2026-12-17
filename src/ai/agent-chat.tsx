@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
-import { Button } from "../primitives";
+import { Button, EmptyState } from "../primitives";
 import {
   ChatComposer,
   type ChatComposerProps,
@@ -128,7 +128,11 @@ export function AgentReply({
           <p className="text-sm text-muted-foreground">{emptyText}</p>
         )
       ) : null}
-      {questions ? <ApprovalQuestion {...questions} /> : null}
+      {questions ? (
+        <div data-yunui="agent-reply-questions">
+          <ApprovalQuestion {...questions} />
+        </div>
+      ) : null}
       {footer}
       {sources && sources.length > 0 ? (
         <ChatSources sources={sources} labels={sourcesLabels} leading={actions} data-testid="agent-reply-sources" />
@@ -197,31 +201,32 @@ function isEmptyState(value: unknown): value is AgentChatEmptyState {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
 
-function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
+function ChatEmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      {icon ? <div className="text-muted-foreground">{icon}</div> : null}
-      <div className="space-y-1">
-        <p className="text-base font-semibold">{title}</p>
-        {description ? <p className="text-[13px] text-muted-foreground">{description}</p> : null}
-      </div>
-      {suggestions.length > 0 ? (
-        <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
-          {suggestions.map((text) => (
-            <Button
-              key={text}
-              size="sm"
-              variant="secondary"
-              className="h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center"
-              disabled={disabled}
-              onClick={() => onPick?.(text)}
-            >
-              {text}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <EmptyState
+      className="py-6"
+      icon={icon}
+      title={title}
+      description={description}
+      action={
+        suggestions.length > 0 ? (
+          <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
+            {suggestions.map((text) => (
+              <Button
+                key={text}
+                size="sm"
+                variant="secondary"
+                className="h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center"
+                disabled={disabled}
+                onClick={() => onPick?.(text)}
+              >
+                {text}
+              </Button>
+            ))}
+          </div>
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -250,7 +255,7 @@ export function AgentChat({
   "data-testid": testId,
 }: AgentChatProps) {
   const hasTurns = messages.length > 0 || Boolean(children);
-  const emptyNode = isEmptyState(empty) ? <EmptyState {...empty} /> : empty;
+  const emptyNode = isEmptyState(empty) ? <ChatEmptyState {...empty} /> : empty;
   return (
     <div data-yunui="agent-chat" className={cn("flex min-h-0 flex-1 flex-col", className)} data-testid={testId} data-empty={hasTurns ? undefined : ""}>
       {header}
@@ -297,7 +302,7 @@ export function AgentChat({
             ) : null}
           </ChatMessageList>
         </div>
-        <div className="shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom),var(--island-clear,0px))] pt-2 sm:px-6" data-chat-dock="">
+        <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6" data-chat-dock="">
           <div className="mx-auto w-full max-w-[820px]">
             {notices}
             <ChatComposer {...composer} />

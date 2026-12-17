@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "yunui";
-import { StreamingText, ContextCards, type StreamingTextProps } from "yunui/chat";
+import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
 import { SelectionActions, DiffTable, type SelectionActionsState, type DiffTableState } from "yunui/ai";
 
 const sources = [{ id: "guide", name: "Release guide", domain: "YunUI docs", href: "/docs/chat" }, { id: "api", name: "Public API", domain: "YunUI docs", href: "/docs/ai/agent-timeline" }];
@@ -82,6 +82,40 @@ export function ConversationUnitsDemo({ onHostEvent }: { onHostEvent?: (message:
           onHostEvent?.(`Host rejected proposed changes: ${ids.join(", ")}.`);
         }}
       />
+    </div>
+  );
+}
+
+const sourceList = [
+  { id: "guide", name: "Release guide", domain: "docs.example", href: "/docs/chat" },
+  { id: "api", name: "Public API reference", domain: "api.example", href: "/docs/ai/agent-timeline" },
+  { id: "notes", name: "Implementation notes", domain: "notes.example", href: "/docs/chat/streaming-text" },
+];
+
+/** ChatSources beside StreamingText, its nearest sibling: the same disclosure for token answers and for Markdown answers. */
+export function ChatSourcesDemo() {
+  const [event, setEvent] = useState("The host owns the answer actions.");
+  return (
+    <div className="w-full space-y-6" data-testid="chat-sources-demo">
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">StreamingText (token answer, sources built in)</p>
+        <StreamingText content={[{ id: "a", text: "The route renders in every locale." }]} sources={sourceList} onAction={(action) => setEvent(`Host action requested: ${action}`)} />
+      </div>
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">ChatSources (any answer body, host actions on the same row)</p>
+        <p className="text-[13px] leading-relaxed">The route renders in every locale.</p>
+        <ChatSources
+          sources={sourceList}
+          leading={<>
+            <Button variant="ghost" size="sm" onClick={() => setEvent("Host action requested: copy")}>Copy</Button>
+            <Button variant="ghost" size="sm" onClick={() => setEvent("Host action requested: retry")}>Retry</Button>
+          </>}
+        />
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <SourceFavicon /> <span>SourceFavicon without an icon URL: a neutral globe tile</span>
+      </div>
+      <p role="status" className="text-xs text-muted-foreground">{event}</p>
     </div>
   );
 }
