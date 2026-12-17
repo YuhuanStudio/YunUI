@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { l as StreamingSource, h as ChatSourcesLabels, f as ChatComposerProps } from './chat-sources-CcJQQuYj.js';
+import { r as StreamingSource, h as ChatSourcesLabels, k as MessageEditorLabels, o as MessageVersionsProps, f as ChatComposerProps } from './chat-sources-BfovU4hS.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
@@ -415,7 +415,19 @@ interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     status?: AgentChatStatus;
     /** A user message's attachments (images, documents), above its text. */
     attachments?: React.ReactNode;
+    /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
+    edit?: AgentChatEdit;
+    /** More than one version of this row (a regenerated reply, an edited prompt): shows the "2 / 3" switcher. */
+    versions?: MessageVersionsProps;
     className?: string;
+}
+interface AgentChatEdit {
+    onSubmit: (text: string) => void;
+    /** Disable the pencil, e.g. while a reply streams. */
+    disabled?: boolean;
+    labels?: MessageEditorLabels & {
+        open?: string;
+    };
 }
 interface AgentChatEmptyState {
     icon?: React.ReactNode;
@@ -430,6 +442,9 @@ interface AgentChatEmptyState {
     testId?: string;
 }
 interface AgentChatProps {
+    /** The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it. */
+    editingId?: string | null;
+    onEditingChange?: (id: string | null) => void;
     /** A ChatHeader (or any node) above the transcript. */
     header?: React.ReactNode;
     messages: readonly AgentChatMessage[];
@@ -464,7 +479,7 @@ interface AgentChatProps {
  * Compose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,
  * AgentTimeline, ApprovalQuestion, ChatSources.
  */
-declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
+declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
 
 interface AgentCompareColumn {
     id: string;
@@ -830,4 +845,4 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentChat, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentReply, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderIconImg, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentReply, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, PROVIDER_ICON_SLUGS, ProviderIconImg, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };

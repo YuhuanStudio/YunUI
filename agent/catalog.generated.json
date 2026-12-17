@@ -12572,7 +12572,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
+      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
       "props": "AgentChatProps",
       "propsFields": [
         {
@@ -12615,6 +12615,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "editingId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -12667,6 +12674,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "onEditingChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "renderContent",
           "required": false,
           "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
@@ -12685,6 +12699,45 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "A wider column for side-by-side replies.",
+          "source": "src/ai/agent-chat.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentChatEdit",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-chat.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentChatEdit } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Disable the pencil, e.g. while a reply streams.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "(MessageEditorLabels & { open?: string; }) | undefined",
+          "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onSubmit",
+          "required": true,
+          "type": "(text: string) => void",
+          "description": "",
           "source": "src/ai/agent-chat.tsx"
         }
       ]
@@ -12822,6 +12875,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "edit",
+          "required": false,
+          "type": "AgentChatEdit | undefined",
+          "description": "A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "emptyText",
           "required": false,
           "type": "React.ReactNode",
@@ -12953,6 +13013,13 @@
           "type": "AgentTimelineLabels | undefined",
           "description": "",
           "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "versions",
+          "required": false,
+          "type": "MessageVersionsProps | undefined",
+          "description": "More than one version of this row (a regenerated reply, an edited prompt): shows the \"2 / 3\" switcher.",
+          "source": "src/ai/agent-chat.tsx"
         }
       ]
     },
@@ -13015,6 +13082,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "editingId",
+          "required": false,
+          "type": "string | null | undefined",
+          "description": "The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "empty",
           "required": false,
           "type": "React.ReactNode | AgentChatEmptyState",
@@ -13061,6 +13135,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Notices pinned between the transcript and the composer.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onEditingChange",
+          "required": false,
+          "type": "((id: string | null) => void) | undefined",
+          "description": "",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -18774,7 +18855,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -18854,6 +18935,20 @@
           "required": false,
           "type": "((item: ChatComposerCommand) => void) | undefined",
           "description": "Host callback for semantic command selection.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onEditLast",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onFiles",
+          "required": false,
+          "type": "((files: File[]) => void) | undefined",
+          "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -19038,6 +19133,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "drop",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The line shown over the composer while files are dragged onto it.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Drop files to attach\""
         },
         {
           "name": "model",
@@ -19421,6 +19524,20 @@
           "required": false,
           "type": "((item: ChatComposerCommand) => void) | undefined",
           "description": "Host callback for semantic command selection.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onEditLast",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onFiles",
+          "required": false,
+          "type": "((files: File[]) => void) | undefined",
+          "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -20707,6 +20824,348 @@
           "route": "/docs/chat"
         }
       }
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageEditButton",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { MessageEditButton } from \"@yuhuanowo/yunui/chat\";",
+      "description": "The pencil under a sent message that opens its editor.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ label, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string; }): React.JSX.Element",
+      "props": "React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string; }",
+      "propsFields": [
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        }
+      ],
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageEditor",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { MessageEditor } from \"@yuhuanowo/yunui/chat\";",
+      "description": "An inline editor for a sent message. Cmd/Ctrl+Enter saves, Escape cancels; saving an empty or unchanged text is\ndisabled. It sits where the message was, in the same muted bubble.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ value, onSubmit, onCancel, labels, className }: MessageEditorProps): React.JSX.Element",
+      "props": "MessageEditorProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "MessageEditorLabels | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onCancel",
+          "required": true,
+          "type": "() => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onSubmit",
+          "required": true,
+          "type": "(text: string) => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "The message text to start from.",
+          "source": "src/chat/message-edit.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageEditorLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { MessageEditorLabels } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "cancel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Cancel\""
+        },
+        {
+          "name": "field",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the text box.",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Edit message\""
+        },
+        {
+          "name": "save",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Save and send\""
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageEditorProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { MessageEditorProps } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "MessageEditorLabels | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onCancel",
+          "required": true,
+          "type": "() => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onSubmit",
+          "required": true,
+          "type": "(text: string) => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "The message text to start from.",
+          "source": "src/chat/message-edit.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageVersions",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import { MessageVersions } from \"@yuhuanowo/yunui/chat\";",
+      "description": "The \"‹ 2 / 3 ›\" switcher under a message that has more than one version (a regenerated reply, an edited prompt).\nPresentational: the host owns the versions and which one is shown.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "signature": "({ index, count, onChange, disabled, labels, className }: MessageVersionsProps): React.JSX.Element | null",
+      "props": "MessageVersionsProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "count",
+          "required": true,
+          "type": "number",
+          "description": "How many versions the message has. Nothing renders below two.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Stop switching while a reply is streaming.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "index",
+          "required": true,
+          "type": "number",
+          "description": "Zero-based index of the version on screen.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "MessageVersionsLabels | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(index: number) => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageVersionsLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { MessageVersionsLabels } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "group",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the whole control.",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Message versions\""
+        },
+        {
+          "name": "next",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Next version\""
+        },
+        {
+          "name": "previous",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Previous version\""
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "MessageVersionsProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/message-edit.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { MessageVersionsProps } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "count",
+          "required": true,
+          "type": "number",
+          "description": "How many versions the message has. Nothing renders below two.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Stop switching while a reply is streaming.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "index",
+          "required": true,
+          "type": "number",
+          "description": "Zero-based index of the version on screen.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "MessageVersionsLabels | undefined",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(index: number) => void",
+          "description": "",
+          "source": "src/chat/message-edit.tsx"
+        }
+      ]
     },
     {
       "entry": "./chat",

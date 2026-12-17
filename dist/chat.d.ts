@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, S as SourceFavicon, j as SourceFaviconProps, k as StreamingAction, l as StreamingSource, m as StreamingText, n as StreamingTextLabels, o as StreamingTextProps, p as StreamingTextState, q as StreamingToken } from './chat-sources-CcJQQuYj.js';
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, M as MessageEditButton, j as MessageEditor, k as MessageEditorLabels, l as MessageEditorProps, m as MessageVersions, n as MessageVersionsLabels, o as MessageVersionsProps, S as SourceFavicon, p as SourceFaviconProps, q as StreamingAction, r as StreamingSource, s as StreamingText, t as StreamingTextLabels, u as StreamingTextProps, v as StreamingTextState, w as StreamingToken } from './chat-sources-BfovU4hS.js';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
