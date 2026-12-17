@@ -1,4 +1,5 @@
 "use client";
+import { useStreamReveal, ChatSources, ChatMessageList, ChatMessage, ChatComposer } from './chunk-GFD56RGE.js';
 export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-J6N4ITHH.js';
 import { TextShimmer } from './chunk-D5XE3X2D.js';
 import { Button, RadioGroup, RadioGroupItem, Checkbox, Badge } from './chunk-CYRP37W6.js';
@@ -9,6 +10,7 @@ import { ProviderIcon } from './chunk-ZBRV6NHL.js';
 export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ZBRV6NHL.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
+import * as React from 'react';
 import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
 import { Sparkles, ChevronDown, X, ArrowRight, Check, CircleAlert, Clock3, Loader2, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, RotateCcw, FileText, Terminal, Pencil, Wrench, Image, Globe, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
@@ -645,6 +647,136 @@ function AgentRunStatus({
       ]
     }
   );
+}
+function AgentReply({
+  content = "",
+  streaming = false,
+  reasoning,
+  tools,
+  toolsLabels,
+  onApprove,
+  onReject,
+  questions,
+  sources,
+  sourcesLabels,
+  actions,
+  footer,
+  emptyText,
+  renderContent,
+  renderReasoning,
+  className
+}) {
+  const [userOpen, setUserOpen] = useState(null);
+  const shown = useStreamReveal(content, { active: streaming && !!content });
+  const reasoningOpen = userOpen ?? (streaming && !content);
+  const showText = Boolean(content) || !streaming && !reasoning && emptyText != null;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-reply", className: cn("min-w-0 space-y-2", className), children: [
+    reasoning?.content || reasoning?.steps?.length ? /* @__PURE__ */ jsx(
+      ThinkingBlock,
+      {
+        content: reasoning.content,
+        isStreaming: Boolean(reasoning.streaming),
+        doneLabel: reasoning.doneLabel,
+        steps: reasoning.steps,
+        labels: reasoning.labels,
+        renderContent: renderReasoning,
+        open: reasoningOpen,
+        onOpenChange: setUserOpen
+      }
+    ) : null,
+    tools && tools.length > 0 ? /* @__PURE__ */ jsx(AgentTimeline, { blocks: tools, labels: toolsLabels, onApprove, onReject }) : null,
+    showText ? content ? renderContent ? renderContent(shown, { streaming: streaming && !!content, sources }) : /* @__PURE__ */ jsx("p", { className: "whitespace-pre-wrap text-sm leading-7", children: shown }) : /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground", children: emptyText }) : null,
+    questions ? /* @__PURE__ */ jsx(ApprovalQuestion, { ...questions }) : null,
+    footer,
+    sources && sources.length > 0 ? /* @__PURE__ */ jsx(ChatSources, { sources, labels: sourcesLabels, leading: actions, "data-testid": "agent-reply-sources" }) : actions ? /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground", children: actions }) : null
+  ] });
+}
+function isEmptyState(value) {
+  return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
+}
+function EmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }) {
+  return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-3 text-center", children: [
+    icon ? /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: icon }) : null,
+    /* @__PURE__ */ jsxs("div", { className: "space-y-1", children: [
+      /* @__PURE__ */ jsx("p", { className: "text-base font-semibold", children: title }),
+      description ? /* @__PURE__ */ jsx("p", { className: "text-[13px] text-muted-foreground", children: description }) : null
+    ] }),
+    suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, "data-testid": testId, children: suggestions.map((text) => /* @__PURE__ */ jsx(
+      Button,
+      {
+        size: "sm",
+        variant: "secondary",
+        className: "h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center",
+        disabled,
+        onClick: () => onPick?.(text),
+        children: text
+      },
+      text
+    )) }) : null
+  ] });
+}
+function AgentChat({
+  header,
+  messages,
+  children,
+  empty,
+  composer,
+  notices,
+  footnote,
+  renderContent,
+  renderReasoning,
+  assistantAvatar,
+  jumpToLatestLabel,
+  wide = false,
+  liftEmpty = true,
+  className,
+  "data-testid": testId
+}) {
+  const hasTurns = messages.length > 0 || Boolean(children);
+  const emptyNode = isEmptyState(empty) ? /* @__PURE__ */ jsx(EmptyState, { ...empty }) : empty;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-chat", className: cn("flex min-h-0 flex-1 flex-col", className), "data-testid": testId, "data-empty": hasTurns ? void 0 : "", children: [
+    header,
+    /* @__PURE__ */ jsxs("div", { className: cn("flex min-h-0 flex-1 flex-col", !hasTurns && "justify-center", !hasTurns && liftEmpty && "pb-[6vh]"), children: [
+      /* @__PURE__ */ jsx("div", { className: cn("flex min-h-0 flex-col", hasTurns ? "flex-1" : "flex-none"), children: /* @__PURE__ */ jsx(
+        ChatMessageList,
+        {
+          jumpToLatestLabel,
+          className: "px-4 md:px-6",
+          empty: emptyNode ? /* @__PURE__ */ jsx("div", { className: "w-full max-w-xl px-1 py-6", children: emptyNode }) : void 0,
+          children: hasTurns ? /* @__PURE__ */ jsxs("div", { className: cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl"), "data-chat-column": "", children: [
+            messages.map((message) => {
+              const { id, role, name, badges, status, attachments, className: messageClass, content, ...reply } = message;
+              return role === "user" ? /* @__PURE__ */ jsxs(ChatMessage, { role: "user", density: "compact", className: messageClass, children: [
+                attachments,
+                content
+              ] }, id) : /* @__PURE__ */ jsx(
+                ChatMessage,
+                {
+                  role: "assistant",
+                  density: "compact",
+                  name,
+                  avatar: assistantAvatar,
+                  className: cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass),
+                  badges: status || badges ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                    status ? /* @__PURE__ */ jsx(AgentRunStatus, { label: status.label, phase: status.phase, active: status.active, elapsed: status.elapsed }) : null,
+                    badges
+                  ] }) : void 0,
+                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, content, renderContent: reply.renderContent ?? renderContent, renderReasoning: reply.renderReasoning ?? renderReasoning })
+                },
+                id
+              );
+            }),
+            children
+          ] }) : null
+        }
+      ) }),
+      /* @__PURE__ */ jsx("div", { className: "shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom),var(--island-clear,0px))] pt-2 sm:px-6", "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
+        notices,
+        /* @__PURE__ */ jsx(ChatComposer, { ...composer }),
+        footnote
+      ] }) })
+    ] })
+  ] });
 }
 var CATEGORY_TONE = {
   accent: "bg-accent",
@@ -1525,6 +1657,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentRunStatus, AgentTimeline, ApprovalQuestion, DiffTable, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
+export { AccountMenu, AgentChat, AgentReply, AgentRunStatus, AgentTimeline, ApprovalQuestion, DiffTable, ModelManagerCard, ModelTypeIcon, ProviderIconImg, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

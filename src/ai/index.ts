@@ -55,6 +55,16 @@ export {
     type ApprovalQuestionLabels,
 } from "./approval-question";
 export {
+    AgentChat,
+    AgentReply,
+    type AgentChatProps,
+    type AgentChatMessage,
+    type AgentChatStatus,
+    type AgentChatReasoning,
+    type AgentChatEmptyState,
+    type AgentReplyProps,
+} from "./agent-chat";
+export {
     AgentRunStatus,
     type AgentRunStatusProps,
     type AgentRunPhase,
