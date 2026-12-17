@@ -748,6 +748,7 @@ function ChatSources({
   const canChange = !controlled || Boolean(onOpenChange);
   const unit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
   const summary = labels?.summary ?? `${sources.length} ${unit}`;
+  const iconed = sources.filter((source) => getSafeChatImage(source.image)).slice(0, 4);
   const toggleId = `${baseId}-toggle`;
   const listId = `${baseId}-list`;
   const toggle = () => {
@@ -769,7 +770,7 @@ function ChatSources({
           onClick: toggle,
           className: "flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           children: [
-            /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: sources.slice(0, 4).map((source) => /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16, round: true, className: "ring-2 ring-background" }, source.id)) }),
+            /* @__PURE__ */ jsx("span", { className: "flex -space-x-1", children: iconed.length > 0 ? iconed.map((source) => /* @__PURE__ */ jsx(SourceFavicon, { src: source.image, size: 16, round: true, className: "ring-2 ring-background" }, source.id)) : /* @__PURE__ */ jsx(SourceFavicon, { round: true, size: 16 }) }),
             /* @__PURE__ */ jsx("span", { children: summary }),
             /* @__PURE__ */ jsx("svg", { width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", className: cn("transition-transform", isOpen && "rotate-180"), children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
           ]
@@ -877,5 +878,5 @@ function useStreamReveal(text, { active, intervalMs = 34, wordsPerCommit = 3, dr
 }
 
 export { ChatComposer, ChatMessage, ChatMessageList, ChatSources, ContextCards, SourceFavicon, encodeChatId, getSafeChatHref, getSafeChatImage, nextRevealEnd, useStreamReveal };
-//# sourceMappingURL=chunk-GFD56RGE.js.map
-//# sourceMappingURL=chunk-GFD56RGE.js.map
+//# sourceMappingURL=chunk-RU374P2D.js.map
+//# sourceMappingURL=chunk-RU374P2D.js.map
