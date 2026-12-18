@@ -800,13 +800,13 @@ function ProviderIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadius()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
+          className: `${getRadius()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: "object-cover", onError: () => setCustomError(true) })
         }
       );
     }
-    return /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: `object-contain ${className}`, onError: () => setCustomError(true) });
+    return /* @__PURE__ */ jsx("img", { src: effectiveIconUrl, alt: provider, width: size, height: size, className: `shrink-0 object-contain ${className}`, onError: () => setCustomError(true) });
   }
   const iconPath = applyIconBase(getIconPath(provider), iconBasePath);
   const getRadiusClass = () => {
@@ -819,7 +819,7 @@ function ProviderIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
+          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx(
             Image,
@@ -843,7 +843,7 @@ function ProviderIconStateful({
         alt: provider,
         width: size,
         height: size,
-        className: `object-contain ${className}`,
+        className: `shrink-0 object-contain ${className}`,
         unoptimized: true,
         onError: () => setPathError(true)
       }
@@ -853,7 +853,7 @@ function ProviderIconStateful({
     return /* @__PURE__ */ jsx(
       "div",
       {
-        className: `${getRadiusClass()} bg-tile flex items-center justify-center ${className}`,
+        className: `${getRadiusClass()} bg-tile flex shrink-0 items-center justify-center ${className}`,
         style: { width: size, height: size },
         children: /* @__PURE__ */ jsx("span", { className: "font-semibold text-foreground/70", style: { fontSize: Math.max(9, Math.round(size * 0.45)) }, children: (provider || "?").charAt(0).toUpperCase() })
       }
@@ -1028,7 +1028,7 @@ function ModelIconStateful({
       return /* @__PURE__ */ jsx(
         "div",
         {
-          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
+          className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`,
           style: { width: size, height: size },
           children: /* @__PURE__ */ jsx(
             Image,
@@ -1052,7 +1052,7 @@ function ModelIconStateful({
         alt: provider,
         width: size,
         height: size,
-        className: `object-contain ${className}`,
+        className: `shrink-0 object-contain ${className}`,
         unoptimized: true,
         onError: handleError
       }
@@ -1067,7 +1067,7 @@ function ModelIconStateful({
         return /* @__PURE__ */ jsx(
           "div",
           {
-            className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`,
+            className: `${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`,
             style: { width: size, height: size },
             children: /* @__PURE__ */ jsx(
               Image,
@@ -1091,7 +1091,7 @@ function ModelIconStateful({
           alt: developer,
           width: size,
           height: size,
-          className: `object-contain ${className}`,
+          className: `shrink-0 object-contain ${className}`,
           unoptimized: true,
           onError: handleError
         }
@@ -1111,5 +1111,5 @@ function ModelAvatar({
 }
 
 export { CapabilitySelector, ModelAvatar, ModelIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, audioCapabilityConfig, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, imageCapabilityConfig, llmCapabilityConfig, musicCapabilityConfig, normalizeProviderId, realtimeCapabilityConfig, threedCapabilityConfig, videoCapabilityConfig };
-//# sourceMappingURL=chunk-P773UCSC.js.map
-//# sourceMappingURL=chunk-P773UCSC.js.map
+//# sourceMappingURL=chunk-PWWKYRSS.js.map
+//# sourceMappingURL=chunk-PWWKYRSS.js.map

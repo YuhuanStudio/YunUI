@@ -129,3 +129,5 @@ for (const cat of ["providers", "models", "apps"]) syncCategory(cat);
 copyAllAvatars();
 writeSlugSet();
 fixIconMaps();
+// the lobe originals are up to 2659 px; brand icons are shown at 16–128 px
+if (apply) await import("./shrink-icons.mjs");

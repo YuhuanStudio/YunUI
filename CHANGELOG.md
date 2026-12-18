@@ -13,6 +13,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ### From Nook
 
+- `ModelAvatar` / `ModelIcon` / `ProviderAvatar` / `ProviderIcon`: `shrink-0`. Beside a long name in a narrow flex row the tile was squeezed into a tall box and its white background showed above and below the logo.
+
+- `SelectTrigger`: one line — a long value is cut with an ellipsis instead of wrapping into a two-line box (it overflowed the trigger's fixed height); the chevron no longer shrinks.
+
 - `HoldButton`: a button that acts only after being held (pointer, or Space / Enter) for `duration` ms, filling from the left while held; letting go early cancels. For steps that shouldn't happen by a slip — giving up a locked focus, ending early, wiping.
 
 - `FloatingPanel` / `useFloatingPosition` `boundaryRef`: keep a floating panel inside an element's left and right edges as well as the viewport's (a menu in a sheet inset from the screen edge). `ChatComposer`'s model menu stays inside the composer with it; it ran 8 px past the companion sheet on phones.
