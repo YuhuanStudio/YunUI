@@ -68,3 +68,24 @@ describe("developer from a model card", () => {
         expect(getModelIconPath("Hexgrad", "Kokoro-82M-bf16")).toBeNull();
     });
 });
+
+describe("icons never shrink in a flex row", () => {
+  // a long model name beside an avatar in a narrow row squeezed the tile into a tall box, and its white
+  // background showed above and below the logo
+  it("every avatar tile and bare icon is shrink-0", async () => {
+    const { ModelAvatar, ProviderAvatar } = await import("../ai/provider-icons");
+    const { container } = render(
+      <YunUIProvider adapters={{ iconBasePath: "/i" }}>
+        <span style={{ display: "flex", width: 40 }}>
+          <ModelAvatar developer="qwen" provider="qwen" size={18} />
+          <span>Qwen3 TTS 12Hz, a long enough name to squeeze the row</span>
+        </span>
+        <ProviderAvatar provider="openai" size={18} />
+        <ProviderIcon provider="openai" size={18} />
+      </YunUIProvider>,
+    );
+    const tiles = container.querySelectorAll(".bg-white, .bg-tile, img.object-contain");
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const el of tiles) expect(el.className).toContain("shrink-0");
+  });
+});

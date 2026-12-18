@@ -434,7 +434,7 @@ function ProviderIconStateful({
             const getRadius = () => (size <= 14 ? 'rounded-sm' : size <= 20 ? 'rounded-md' : 'rounded-lg');
             return (
                 <div
-                    className={`${getRadius()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`}
+                    className={`${getRadius()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`}
                     style={{ width: size, height: size }}
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -443,7 +443,7 @@ function ProviderIconStateful({
             );
         }
         // eslint-disable-next-line @next/next/no-img-element
-        return <img src={effectiveIconUrl} alt={provider} width={size} height={size} className={`object-contain ${className}`} onError={() => setCustomError(true)} />;
+        return <img src={effectiveIconUrl} alt={provider} width={size} height={size} className={`shrink-0 object-contain ${className}`} onError={() => setCustomError(true)} />;
     }
 
     const iconPath = applyIconBase(getIconPath(provider), iconBasePath);
@@ -459,7 +459,7 @@ function ProviderIconStateful({
         if (rounded) {
             return (
                 <div
-                    className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`}
+                    className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`}
                     style={{ width: size, height: size }}
                 >
                     <Image
@@ -481,7 +481,7 @@ function ProviderIconStateful({
                 alt={provider}
                 width={size}
                 height={size}
-                className={`object-contain ${className}`}
+                className={`shrink-0 object-contain ${className}`}
                 unoptimized
                 onError={() => setPathError(true)}
             />
@@ -492,7 +492,7 @@ function ProviderIconStateful({
     if (rounded) {
         return (
             <div
-                className={`${getRadiusClass()} bg-tile flex items-center justify-center ${className}`}
+                className={`${getRadiusClass()} bg-tile flex shrink-0 items-center justify-center ${className}`}
                 style={{ width: size, height: size }}
             >
                 <span className="font-semibold text-foreground/70" style={{ fontSize: Math.max(9, Math.round(size * 0.45)) }}>{(provider || "?").charAt(0).toUpperCase()}</span>
@@ -736,7 +736,7 @@ function ModelIconStateful({
         if (rounded) {
             return (
                 <div
-                    className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`}
+                    className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`}
                     style={{ width: size, height: size }}
                 >
                     <Image
@@ -758,7 +758,7 @@ function ModelIconStateful({
                 alt={provider}
                 width={size}
                 height={size}
-                className={`object-contain ${className}`}
+                className={`shrink-0 object-contain ${className}`}
                 unoptimized
                 onError={handleError}
             />
@@ -776,7 +776,7 @@ function ModelIconStateful({
             if (rounded) {
                 return (
                     <div
-                        className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex items-center justify-center ${className}`}
+                        className={`${getRadiusClass()} overflow-hidden bg-white ring-1 ring-inset ring-black/5 flex shrink-0 items-center justify-center ${className}`}
                         style={{ width: size, height: size }}
                     >
                         <Image
@@ -798,7 +798,7 @@ function ModelIconStateful({
                     alt={developer}
                     width={size}
                     height={size}
-                    className={`object-contain ${className}`}
+                    className={`shrink-0 object-contain ${className}`}
                     unoptimized
                     onError={handleError}
                 />
