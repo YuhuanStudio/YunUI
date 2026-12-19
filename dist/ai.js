@@ -7,8 +7,8 @@ import { Button, RadioGroup, RadioGroupItem, Checkbox, Card, Badge, EmptyState }
 export { LanguageSwitcher } from './chunk-6DIHWX73.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import { useDismissOnOutside, FloatingPanel } from './chunk-K3INISWS.js';
-import { ProviderIcon } from './chunk-ZBRV6NHL.js';
-export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ZBRV6NHL.js';
+import { ProviderIcon } from './chunk-U7SWNBPR.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-U7SWNBPR.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import * as React from 'react';
