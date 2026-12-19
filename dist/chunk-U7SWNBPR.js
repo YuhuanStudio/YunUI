@@ -1022,7 +1022,7 @@ function ModelIconStateful({
     return "rounded-lg";
   };
   if (failedPriority < 1 && iconUrl && iconUrl.trim()) {
-    const src = iconUrl.startsWith("http") ? getProxiedImageUrl(iconUrl) : iconUrl.startsWith("/") ? iconUrl : `${iconBasePath}/models/${iconUrl}`;
+    const src = iconUrl.startsWith("http") ? getProxiedImageUrl(iconUrl) : iconUrl.startsWith("/") || iconUrl.startsWith("blob:") || iconUrl.startsWith("data:") ? iconUrl : `${iconBasePath}/models/${iconUrl}`;
     const handleError = () => setFailedPriority(1);
     if (rounded) {
       return /* @__PURE__ */ jsx(
@@ -1111,5 +1111,5 @@ function ModelAvatar({
 }
 
 export { CapabilitySelector, ModelAvatar, ModelIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, audioCapabilityConfig, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, imageCapabilityConfig, llmCapabilityConfig, musicCapabilityConfig, normalizeProviderId, realtimeCapabilityConfig, threedCapabilityConfig, videoCapabilityConfig };
-//# sourceMappingURL=chunk-ZBRV6NHL.js.map
-//# sourceMappingURL=chunk-ZBRV6NHL.js.map
+//# sourceMappingURL=chunk-U7SWNBPR.js.map
+//# sourceMappingURL=chunk-U7SWNBPR.js.map
