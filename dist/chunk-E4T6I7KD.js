@@ -1,8 +1,9 @@
 "use client";
 import { Sparkline, monotonePath } from './chunk-AVXIR7ZQ.js';
 import { YUNUI_PALETTES } from './chunk-J2FHO24F.js';
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Spinner, ScrollFade } from './chunk-DFLGHZP4.js';
-import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-F7LTFBJS.js';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Spinner, ScrollFade } from './chunk-K5ATTQT7.js';
+import { isComposingKey } from './chunk-GSE44BC6.js';
+import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-GXUE57DC.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import * as React6 from 'react';
@@ -107,7 +108,7 @@ function CustomSelect({
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 48) onLoadMore();
   };
   const handleKeyDown = (e) => {
-    if (disabled) return;
+    if (disabled || isComposingKey(e)) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -1007,6 +1008,7 @@ var Switch = forwardRef(
         onClick: () => !disabled && onCheckedChange(!checked),
         disabled,
         className: `
+                    relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
@@ -2710,6 +2712,7 @@ function CommandPalette({
     [onClose]
   );
   const onKeyDown = (event) => {
+    if (isComposingKey(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       onClose();
@@ -2885,5 +2888,5 @@ function useCommandPaletteShortcut(onOpen) {
 }
 
 export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HoldButton, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
-//# sourceMappingURL=chunk-DIURSH2J.js.map
-//# sourceMappingURL=chunk-DIURSH2J.js.map
+//# sourceMappingURL=chunk-E4T6I7KD.js.map
+//# sourceMappingURL=chunk-E4T6I7KD.js.map

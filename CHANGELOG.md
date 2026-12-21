@@ -11,7 +11,17 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-22
+
 ### From Nook
+
+- `Checkbox`, `Switch`: on a touch screen the pressable area reaches 12 px past the control (they are 18 and 16 px tall). The Markdown heading link shows without hover there.
+- `FloatingPanel` / `useFloatingPosition`: scrolling a list inside the panel threw it back to the top. Every scroll, the panel's own included, triggered a measure, and the measure lifted the height cap, which resets the scroll offset. The panel's own scroll no longer measures, and a measure keeps the offset. Seen in `ChatComposer`'s model menu and `LanguageSwitcher`.
+- `ChatComposer`: a press inside the model menu that leaves focus nowhere (a group label; any option in Safari, which does not focus a clicked button) no longer closes it.
+- `FloatingPanel` carries `data-yunui-floating`, so a host surface that closes on an outside press can tell the panel is its own.
+- `LanguageSwitcher`, `ModelSelect` / `ModelPicker`: Escape on an open list inside a dialog closes the list, not the dialog with it.
+- `Combobox`, `CustomSelect`, `ModelPicker`, `CommandPalette`: a key that belongs to an input method is left to it. Enter to pick a Chinese candidate created or chose an option from the half-typed text.
+- `Combobox`: Escape closes an open list wherever focus is (a press on the list's edge takes it off the input) and is used up there, so it does not also close the surface around it.
 
 - `ModelAvatar` / `ModelIcon` / `ProviderAvatar` / `ProviderIcon`: `shrink-0`. Beside a long name in a narrow flex row the tile was squeezed into a tall box and its white background showed above and below the logo.
 

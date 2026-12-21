@@ -1,6 +1,7 @@
 "use client";
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { useDismissOnOutside, FloatingPanel } from './chunk-F7LTFBJS.js';
+import { isComposingKey } from './chunk-GSE44BC6.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-GXUE57DC.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { memo, useId, useMemo, useState, useEffect, useRef } from 'react';
 import { Check, Pin, ChevronDown, X, Search, Sparkles, Filter } from 'lucide-react';
@@ -121,15 +122,15 @@ function PickerShell({
   useEffect(() => {
     if (!isOpen) return;
     const onEscape = (event) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       if (event.target?.closest?.("[data-yunui=model-picker-filter-menu]")) return;
       event.preventDefault();
       event.stopPropagation();
       setIsOpen(false);
       requestAnimationFrame(() => triggerRef.current?.focus());
     };
-    document.addEventListener("keydown", onEscape, true);
-    return () => document.removeEventListener("keydown", onEscape, true);
+    window.addEventListener("keydown", onEscape, true);
+    return () => window.removeEventListener("keydown", onEscape, true);
   }, [isOpen]);
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -246,6 +247,7 @@ function PickerShell({
   }, [activeIndex, isOpen, enabledOptions]);
   const activeId = enabledOptions[activeIndex]?.id;
   const onSearchKeyDown = (e) => {
+    if (isComposingKey(e)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, enabledOptions.length - 1));

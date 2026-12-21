@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../lib/composing";
 import {
     useCallback,
     useEffect,
@@ -126,6 +127,7 @@ export function CommandPalette({
     );
 
     const onKeyDown = (event: React.KeyboardEvent) => {
+        if (isComposingKey(event)) return;
         if (event.key === "Escape") {
             event.preventDefault();
             onClose();

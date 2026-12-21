@@ -56,6 +56,7 @@ export function LanguageSwitcher({
     // Close on Escape + restore focus to the trigger. A document-level listener
     // (not a container onKeyDown) because WebKit/Safari on macOS doesn't focus a
     // <button> on click, so focus wouldn't be inside the container to bubble from.
+    // On window, capturing: a dialog around it listens on the document, and would close first.
     useEffect(() => {
         if (!isOpen) return;
         const onKey = (e: KeyboardEvent) => {
@@ -66,8 +67,8 @@ export function LanguageSwitcher({
                 triggerRef.current?.focus();
             }
         };
-        document.addEventListener("keydown", onKey, true);
-        return () => document.removeEventListener("keydown", onKey, true);
+        window.addEventListener("keydown", onKey, true);
+        return () => window.removeEventListener("keydown", onKey, true);
     }, [isOpen]);
 
     const handleLocaleChange = (newLocale: string) => {

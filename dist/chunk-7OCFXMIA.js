@@ -1,5 +1,5 @@
 "use client";
-import { useDismissOnOutside, FloatingPanel } from './chunk-F7LTFBJS.js';
+import { useDismissOnOutside, FloatingPanel } from './chunk-GXUE57DC.js';
 import { Globe } from 'lucide-react';
 import { useState, useRef, useId, useMemo, useEffect } from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
@@ -32,8 +32,8 @@ function LanguageSwitcher({
         triggerRef.current?.focus();
       }
     };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [isOpen]);
   const handleLocaleChange = (newLocale) => {
     if (pending) return;
@@ -108,5 +108,5 @@ function LanguageSwitcher({
 var language_switcher_default = LanguageSwitcher;
 
 export { LanguageSwitcher, language_switcher_default };
-//# sourceMappingURL=chunk-OR4MHMWF.js.map
-//# sourceMappingURL=chunk-OR4MHMWF.js.map
+//# sourceMappingURL=chunk-7OCFXMIA.js.map
+//# sourceMappingURL=chunk-7OCFXMIA.js.map

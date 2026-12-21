@@ -2206,6 +2206,7 @@ interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
  * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
  * so pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
+ * A host surface that closes on an outside press finds the panel by `[data-yunui-floating]`.
  */
 declare const FloatingPanel: React$1.ForwardRefExoticComponent<FloatingPanelProps & React$1.RefAttributes<HTMLDivElement>>;
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ChatComposer } from "../chat/chat-composer";
 
@@ -70,5 +70,26 @@ describe("ChatComposer menus", () => {
     fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
     const list = screen.getAllByRole("listbox").find((el) => el.getAttribute("aria-label") !== null) as HTMLElement;
     expect(list.parentElement?.className ?? "").not.toContain("relative");
+  });
+
+  it("keeps the model list open when a press inside it leaves focus nowhere (WebKit does not focus a clicked button)", () => {
+    const onModelChange = vi.fn();
+    const models = [{ id: "a", label: "Model A" }, { id: "b", label: "Model B" }];
+    const { container } = render(<ChatComposer value="" onChange={() => {}} onSend={() => {}} modelItems={models} selectedModelId="a" onModelChange={onModelChange} />);
+    fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
+    const a = screen.getByRole("option", { name: "Model A" });
+    act(() => a.focus());
+    fireEvent.pointerDown(screen.getByRole("option", { name: "Model B" }));
+    fireEvent.blur(a, { relatedTarget: null });
+    fireEvent.click(screen.getByRole("option", { name: "Model B" }));
+    expect(onModelChange).toHaveBeenCalledWith("b");
+  });
+
+  it("still closes the model list when focus moves out of it", () => {
+    const models = [{ id: "a", label: "Model A" }, { id: "b", label: "Model B" }];
+    const { container } = render(<><ChatComposer value="" onChange={() => {}} onSend={() => {}} modelItems={models} selectedModelId="a" onModelChange={() => {}} /><button>elsewhere</button></>);
+    fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
+    fireEvent.blur(screen.getByRole("option", { name: "Model A" }), { relatedTarget: screen.getByRole("button", { name: "elsewhere" }) });
+    expect(screen.queryByRole("option", { name: "Model A" })).toBeNull();
   });
 });

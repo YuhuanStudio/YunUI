@@ -460,7 +460,7 @@ function HeadingAnchor({ id }: { id: string }) {
       href={`#${id}`}
       onClick={handleClick}
       className={cn(
-        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity rounded outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity rounded outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "text-(--text-tertiary) hover:text-(--text-primary)",
         copied && "text-success",
       )}

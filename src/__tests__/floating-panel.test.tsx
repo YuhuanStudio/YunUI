@@ -267,5 +267,40 @@ describe("floating dropdown panels", () => {
     await waitFor(() => expect(panel.style.left).toBe("16px")); // lined up with the sheet's edge, not 8 px out of it
     expect(Number.parseFloat(panel.style.maxWidth)).toBe(358);
   });
-});
 
+  it("keeps a scrolled list where it was: scrolling it, or a measure, does not throw it back to the top", async () => {
+    viewport(800, 400, 256, 900); // 900 px of options, so the panel is capped and scrolls
+    function Menu() {
+      const anchor = useRef<HTMLDivElement>(null);
+      return (
+        <div>
+          <div ref={anchor} data-testid="anchor" />
+          <FloatingPanel anchorRef={anchor} data-testid="panel" style={{ overflow: "auto" }}>
+            options
+          </FloatingPanel>
+        </div>
+      );
+    }
+    render(<Menu />);
+    screen.getByTestId("anchor").getBoundingClientRect = () => rect(40, 20, 100);
+    const panel = screen.getByTestId("panel");
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(panel.style.maxHeight).not.toBe(""));
+    // a browser clamps the offset to 0 when it lays the panel out with nothing overflowing (the cap lifted for a
+    // measure, which reads scrollHeight), and the offset stays 0 after the cap returns
+    let offset = 0;
+    Object.defineProperty(panel, "scrollTop", { configurable: true, get: () => offset, set: (v: number) => { offset = v; } });
+    Object.defineProperty(panel, "scrollHeight", {
+      configurable: true,
+      get: () => {
+        if (panel.style.maxHeight === "") offset = 0;
+        return 900;
+      },
+    });
+    panel.scrollTop = 300;
+    fireEvent.scroll(panel);
+    fireEvent(window, new Event("resize"));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(panel.scrollTop).toBe(300);
+  });
+});

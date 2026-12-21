@@ -87,7 +87,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 id={id}
                 onClick={() => !disabled && onCheckedChange(!checked)}
                 disabled={disabled}
+                // a finger needs more than a 16px track: on touch the pressable area reaches past it
                 className={`
+                    relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background

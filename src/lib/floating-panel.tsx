@@ -143,10 +143,14 @@ export function useFloatingPosition(
             // The natural height, measured without the cap this hook applied last time: a
             // capped flex column reports its capped height, which would read as "fits" and
             // drop the cap on the next frame (a flicker between capped and uncapped).
+            // Lifting the cap makes the panel tall enough to hold everything, so the browser clamps its
+            // scroll offset to 0; put it back, or the list jumps to its top on every measure.
             const appliedCap = el.style.maxHeight;
+            const scrolled = el.scrollTop;
             el.style.maxHeight = "";
             const natural = el.scrollHeight;
             el.style.maxHeight = appliedCap;
+            if (el.scrollTop !== scrolled) el.scrollTop = scrolled;
             // Keep the side the panel already took while it still suits, so filtering a
             // list (which shrinks the content) does not make the panel jump across the anchor.
             const fits = (room: number) => room >= natural;
@@ -185,19 +189,24 @@ export function useFloatingPosition(
                 compute();
             });
         };
+        // The panel scrolling its own list moves nothing it hangs from: only a scroll outside it does.
+        const onScroll = (event: Event) => {
+            if (event.target instanceof Node && el.contains(event.target)) return;
+            scheduleMeasure();
+        };
 
         compute();
         const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
         resizeObserver?.observe(el);
         resizeObserver?.observe(anchor);
         window.addEventListener("resize", compute);
-        window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+        window.addEventListener("scroll", onScroll, { capture: true, passive: true });
         window.visualViewport?.addEventListener("resize", scheduleMeasure);
         return () => {
             if (frame) cancelAnimationFrame(frame);
             resizeObserver?.disconnect();
             window.removeEventListener("resize", compute);
-            window.removeEventListener("scroll", scheduleMeasure, true);
+            window.removeEventListener("scroll", onScroll, true);
             window.visualViewport?.removeEventListener("resize", scheduleMeasure);
         };
     }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef]);
@@ -228,6 +237,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
  * so pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
+ * A host surface that closes on an outside press finds the panel by `[data-yunui-floating]`.
  */
 export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(function FloatingPanel(
     { anchorRef, align, gutter, offset, matchWidth, boundaryRef, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
@@ -296,7 +306,7 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         ...style,
     };
     return createPortal(
-        <div ref={setRef} data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
+        <div ref={setRef} data-yunui-floating="" data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
             <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusBefore} />
             {children}
             <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusAfter} />
