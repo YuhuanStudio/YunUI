@@ -1,11 +1,12 @@
 "use client";
 import { useContentDarkMode, CodeBlock, InlineCode } from './chunk-BXFDJQGB.js';
 export { CodeBlock, InlineCode } from './chunk-BXFDJQGB.js';
-import { ImageLightbox } from './chunk-NMC4RJ55.js';
-export { ImageLightbox } from './chunk-NMC4RJ55.js';
+import { ImageLightbox } from './chunk-KHNZPBX5.js';
+export { ImageLightbox } from './chunk-KHNZPBX5.js';
 import { useContentT } from './chunk-FJ52MVRF.js';
-import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-DFLGHZP4.js';
-import './chunk-F7LTFBJS.js';
+import { Alert, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './chunk-K5ATTQT7.js';
+import './chunk-GSE44BC6.js';
+import './chunk-GXUE57DC.js';
 import './chunk-P6LU2FWV.js';
 import './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
@@ -928,7 +929,7 @@ function HeadingAnchor({ id }) {
       href: `#${id}`,
       onClick: handleClick,
       className: cn(
-        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity rounded outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity rounded outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "text-(--text-tertiary) hover:text-(--text-primary)",
         copied && "text-success"
       ),

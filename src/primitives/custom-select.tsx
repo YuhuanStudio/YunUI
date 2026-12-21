@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../lib/composing";
 import { useState, useRef, useEffect, useId, useMemo, type KeyboardEvent } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useYunUI } from "../adapters/context";
@@ -183,7 +184,7 @@ export function CustomSelect({
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (disabled) return;
+        if (disabled || isComposingKey(e)) return;
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault();

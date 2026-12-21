@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../lib/composing";
 import { useState, useRef, useEffect, useId, useMemo, type ReactNode } from "react";
 import { X, ChevronDown } from "lucide-react";
 import { useYunUI } from "../adapters/context";
@@ -85,7 +86,7 @@ export function Combobox({
         setInputValue(selectedDisplayValue);
     }, [selectedDisplayValue]);
 
-    // Escape is handled separately below (it also restores focus to the trigger),
+    // Escape is handled separately below (it is used up there),
     // so this only takes the outside-press half.
     useDismissOnOutside(
         isOpen,
@@ -96,6 +97,21 @@ export function Combobox({
         containerRef,
         { escape: false, extraRefs: insideRefs },
     );
+
+    // On window (before a dialog's own listener on the document), not the input: a press on the list's edge or scrollbar takes focus off the input. The press
+    // is used up here, so it closes the list only and not the surface the field sits on.
+    useEffect(() => {
+        if (!isOpen) return;
+        const onEscape = (e: globalThis.KeyboardEvent) => {
+            if (e.key !== "Escape" || isComposingKey(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setIsOpen(false);
+            setInputValue(selectedDisplayValue);
+        };
+        window.addEventListener("keydown", onEscape, true);
+        return () => window.removeEventListener("keydown", onEscape, true);
+    }, [isOpen, selectedDisplayValue]);
 
     // Reset the keyboard highlight when the list changes or the panel closes —
     // start at "no highlight" (-1) so the ring only appears after an arrow press.
@@ -132,6 +148,7 @@ export function Combobox({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isComposingKey(e)) return;
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault();
@@ -158,10 +175,6 @@ export function Combobox({
                 } else if (filteredOptions.length > 0) {
                     handleSelect(filteredOptions[0].value);
                 }
-                break;
-            case "Escape":
-                setIsOpen(false);
-                setInputValue(selectedDisplayValue);
                 break;
         }
     };

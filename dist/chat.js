@@ -1,8 +1,9 @@
 "use client";
-export { GenerationStats, formatCostUsd, formatTokenCount } from './chunk-VX444Q5I.js';
-import { Avatar, AvatarFallback, Button, Badge } from './chunk-DFLGHZP4.js';
+export { GenerationStats, formatCostUsd, formatTokenCount } from './chunk-YT5FAN4N.js';
+import { Avatar, AvatarFallback, Button, Badge } from './chunk-K5ATTQT7.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
-import { FloatingPanel } from './chunk-F7LTFBJS.js';
+import './chunk-GSE44BC6.js';
+import { FloatingPanel } from './chunk-GXUE57DC.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import { Sparkles, User, ArrowDown, X, AtSign, Command, ChevronDown, ArrowUp, Square, Check, FileText, Loader2, AlertCircle, Globe } from 'lucide-react';
@@ -278,6 +279,7 @@ function ChatComposer({
   const rootRef = useRef(null);
   const modelTriggerRef = useRef(null);
   const modelMenuRef = useRef(null);
+  const pressedInModelMenu = useRef(false);
   const modelAnchorRef = useRef(null);
   const modelOptionRefs = useRef({});
   const pendingSelectionRef = useRef(null);
@@ -386,6 +388,7 @@ function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event) => {
+      pressedInModelMenu.current = !!modelMenuRef.current?.contains(event.target);
       if (!rootRef.current?.contains(event.target) && !modelMenuRef.current?.contains(event.target)) {
         setExplicitMenu(null);
         setDismissed(true);
@@ -519,6 +522,19 @@ function ChatComposer({
       moveModelFocus(activeModelId, event.key === "ArrowDown" ? 1 : -1);
     }
   };
+  const onModelMenuBlur = (event) => {
+    const to = event.relatedTarget;
+    if (event.currentTarget.contains(to)) return;
+    if (to === null && pressedInModelMenu.current) {
+      const left = event.target;
+      requestAnimationFrame(() => {
+        if (left.isConnected && (document.activeElement === document.body || document.activeElement === null)) left.focus({ preventScroll: true });
+      });
+      return;
+    }
+    setExplicitMenu(null);
+    setDismissed(true);
+  };
   const renderModelOption = (item) => {
     const unavailable = item.disabled || !onModelChange;
     const optionId = `${modelListId}-option-${safeId(item.id)}`;
@@ -616,12 +632,7 @@ function ChatComposer({
             selectedModels?.label ?? menuLabels.model,
             /* @__PURE__ */ jsx(ChevronDown, { size: 12 })
           ] }),
-          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, boundaryRef: rootRef, align: "end", maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: (event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              setExplicitMenu(null);
-              setDismissed(true);
-            }
-          }, className: "z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
+          menu === "models" && /* @__PURE__ */ jsx(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, boundaryRef: rootRef, align: "end", maxHeightLimit: "18rem", id: modelListId, role: modelItems.length ? "listbox" : "status", "aria-label": menuLabels.model, onKeyDown: onModelMenuKeyDown, onBlurCapture: onModelMenuBlur, className: "z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg", children: modelItems.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-3 py-2 text-xs text-muted-foreground", children: menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
             group.label && /* @__PURE__ */ jsx("div", { className: "px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground", children: group.label }),
             group.items.map(renderModelOption)
           ] }, group.key || "ungrouped")) })

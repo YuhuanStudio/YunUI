@@ -1,5 +1,6 @@
 "use client";
-import { useScrollableTabStop, useFocusTrap, useEscapeKey, useBodyScrollLock, useModalBehavior, useDismissOnOutside, FloatingPanel } from './chunk-F7LTFBJS.js';
+import { isComposingKey } from './chunk-GSE44BC6.js';
+import { useScrollableTabStop, useFocusTrap, useEscapeKey, useBodyScrollLock, useModalBehavior, useDismissOnOutside, FloatingPanel } from './chunk-GXUE57DC.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
 import * as React10 from 'react';
@@ -460,6 +461,7 @@ var Checkbox = forwardRef(
         onClick: () => !disabled && onCheckedChange?.(checked !== true),
         disabled,
         className: `
+                    relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
                     size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
@@ -515,6 +517,18 @@ function Combobox({
     { escape: false, extraRefs: insideRefs }
   );
   useEffect(() => {
+    if (!isOpen) return;
+    const onEscape = (e) => {
+      if (e.key !== "Escape" || isComposingKey(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setIsOpen(false);
+      setInputValue(selectedDisplayValue);
+    };
+    window.addEventListener("keydown", onEscape, true);
+    return () => window.removeEventListener("keydown", onEscape, true);
+  }, [isOpen, selectedDisplayValue]);
+  useEffect(() => {
     setHighlighted(-1);
   }, [inputValue, isOpen]);
   const filteredOptions = inputValue ? options.filter(
@@ -534,6 +548,7 @@ function Combobox({
     setIsOpen(true);
   };
   const handleKeyDown = (e) => {
+    if (isComposingKey(e)) return;
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -566,10 +581,6 @@ function Combobox({
         } else if (filteredOptions.length > 0) {
           handleSelect(filteredOptions[0].value);
         }
-        break;
-      case "Escape":
-        setIsOpen(false);
-        setInputValue(selectedDisplayValue);
         break;
     }
   };
@@ -2945,5 +2956,5 @@ function Modal({
 }
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Calendar, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Chip, Column, Combobox, ConfirmModal, DatePicker, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, Flex, Grid, IconButton, InlineCode, InlineStatus, Input, Kbd, Label3 as Label, Modal, NumberInput, PageLoader, Pagination, PasswordInput, Popover, PopoverAnchor, PopoverClose2 as PopoverClose, PopoverContent, PopoverTrigger, Pressable, Progress, RadioGroup, RadioGroupItem, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollFade, SearchInput, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator3 as Separator, Sheet, Skeleton, Slider, Spinner, Stack, StatusIndicator, Steps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, calendarDay, fadeIn, hasMoreBelow, staggerContainer, staggerItem };
-//# sourceMappingURL=chunk-DFLGHZP4.js.map
-//# sourceMappingURL=chunk-DFLGHZP4.js.map
+//# sourceMappingURL=chunk-K5ATTQT7.js.map
+//# sourceMappingURL=chunk-K5ATTQT7.js.map

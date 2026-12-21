@@ -260,9 +260,11 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
       const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
       const above = Math.max(0, Math.floor(a.top - offset - gutter));
       const appliedCap = el.style.maxHeight;
+      const scrolled = el.scrollTop;
       el.style.maxHeight = "";
       const natural = el.scrollHeight;
       el.style.maxHeight = appliedCap;
+      if (el.scrollTop !== scrolled) el.scrollTop = scrolled;
       const fits = (room2) => room2 >= natural;
       const placement = placementRef.current === "top" ? fits(above) || above >= below ? "top" : "bottom" : fits(below) || below >= above ? "bottom" : "top";
       placementRef.current = placement;
@@ -287,18 +289,22 @@ function useFloatingPosition(open, anchorRef, panelRef, opts) {
         compute();
       });
     };
+    const onScroll = (event) => {
+      if (event.target instanceof Node && el.contains(event.target)) return;
+      scheduleMeasure();
+    };
     compute();
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
     resizeObserver?.observe(el);
     resizeObserver?.observe(anchor);
     window.addEventListener("resize", compute);
-    window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", compute);
-      window.removeEventListener("scroll", scheduleMeasure, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
   }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef]);
@@ -356,7 +362,7 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
     ...style
   };
   return createPortal(
-    /* @__PURE__ */ jsxs("div", { ref: setRef, "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children: [
+    /* @__PURE__ */ jsxs("div", { ref: setRef, "data-yunui-floating": "", "data-placement": pos.placement, style: floating, onKeyDown: handleKeyDown, ...rest, children: [
       /* @__PURE__ */ jsx("span", { tabIndex: 0, "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusBefore }),
       children,
       /* @__PURE__ */ jsx("span", { tabIndex: 0, "data-yunui-focus-sentinel": "", style: SENTINEL_STYLE, onFocus: focusAfter })
@@ -366,5 +372,5 @@ var FloatingPanel = forwardRef(function FloatingPanel2({ anchorRef, align, gutte
 });
 
 export { FloatingPanel, useBodyScrollLock, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop };
-//# sourceMappingURL=chunk-F7LTFBJS.js.map
-//# sourceMappingURL=chunk-F7LTFBJS.js.map
+//# sourceMappingURL=chunk-GXUE57DC.js.map
+//# sourceMappingURL=chunk-GXUE57DC.js.map

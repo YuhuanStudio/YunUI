@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../lib/composing";
 import { useState, useMemo, useRef, useEffect, useId, memo, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Search, Pin, X, Sparkles, Check, Filter } from "lucide-react";
@@ -106,7 +107,7 @@ export function PickerShell({
     useEffect(() => {
         if (!isOpen) return;
         const onEscape = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return;
+            if (event.key !== "Escape" || isComposingKey(event)) return;
             // A filter menu open inside the panel closes first.
             if ((event.target as HTMLElement | null)?.closest?.("[data-yunui=model-picker-filter-menu]")) return;
             event.preventDefault();
@@ -114,8 +115,8 @@ export function PickerShell({
             setIsOpen(false);
             requestAnimationFrame(() => triggerRef.current?.focus());
         };
-        document.addEventListener("keydown", onEscape, true);
-        return () => document.removeEventListener("keydown", onEscape, true);
+        window.addEventListener("keydown", onEscape, true);
+        return () => window.removeEventListener("keydown", onEscape, true);
     }, [isOpen]);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
@@ -258,6 +259,7 @@ export function PickerShell({
     }, [activeIndex, isOpen, enabledOptions]);
     const activeId = enabledOptions[activeIndex]?.id;
     const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isComposingKey(e)) return;
         if (e.key === "ArrowDown") {
             e.preventDefault();
             setActiveIndex((i) => Math.min(i + 1, enabledOptions.length - 1));
