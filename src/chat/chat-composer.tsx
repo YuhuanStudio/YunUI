@@ -133,12 +133,24 @@ function tokenEnd(value: string, start: number, caret: number) {
   return Math.max(start + 1, end);
 }
 
+/** How well an item answers what was typed: its name from the start, a word of it, any part of it, then its description. */
+function matchRank(item: TextMenuItem, q: string, kind: "sources" | "commands") {
+  const names = [item.label, item.id].map((n) => (kind === "commands" ? n.replace(/^\/+/, "") : n).toLowerCase());
+  if (names.includes(q)) return 0;
+  if (names.some((n) => n.startsWith(q))) return 1;
+  if (names.some((n) => n.split(/[\s:_./-]+/).some((w) => w.startsWith(q)))) return 2;
+  if (names.some((n) => n.includes(q))) return 3;
+  return kind === "commands" && typeof item.description === "string" && item.description.toLowerCase().includes(q) ? 4 : -1;
+}
+
 function matchingItems(items: readonly TextMenuItem[], query: string, kind: "sources" | "commands") {
   const q = query.toLowerCase();
-  return items.filter((item) => {
-    const label = kind === "commands" ? item.label.replace(/^\/+/, "") : item.label;
-    return !q || label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
-  });
+  if (!q) return [...items];
+  return items
+    .map((item, i) => ({ item, i, rank: matchRank(item, q, kind) }))
+    .filter((x) => x.rank >= 0)
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((x) => x.item);
 }
 
 const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
@@ -270,7 +282,8 @@ export function ChatComposer({
     }
     return false;
   }), [menuItems, menu, onSourceToggle, onCommandSelect]);
-  const activeItem = selectableItems[activeIndex];
+  // while a name is being typed the best match is the one Enter and Tab take, as in a terminal
+  const activeItem = selectableItems[activeIndex < 0 && query ? 0 : activeIndex];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem
     ? `${textListId}-option-${safeId(activeItem.id)}`
@@ -362,11 +375,18 @@ export function ChatComposer({
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && selectableItems.length) {
         e.preventDefault();
         setActiveIndex((current) => e.key === "ArrowDown"
-          ? (current + 1) % selectableItems.length
+          ? ((current < 0 && query ? 0 : current) + 1) % selectableItems.length
           : (current < 0 ? selectableItems.length - 1 : (current + selectableItems.length - 1) % selectableItems.length));
         return;
       }
-      if (e.key === "Enter" && !e.shiftKey) {
+      // typed out in full: choosing it would change nothing, so Enter sends
+      const typed = menu === "commands" && !!query && activeIndex < 0 && (activeItem as ChatComposerCommand | undefined)?.insertText?.trim().toLowerCase() === `/${query}`;
+      if (e.key === "Tab" && !e.shiftKey && activeItem) {
+        e.preventDefault();
+        chooseTextItem(activeItem);
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && !typed) {
         e.preventDefault();
         if (activeItem) {
           chooseTextItem(activeItem);

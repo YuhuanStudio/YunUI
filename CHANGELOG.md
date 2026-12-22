@@ -16,6 +16,8 @@ patch = fixes, anything may change between 0.x releases).
 ### From Nook
 
 - `StepSlider`: a few named steps along one scale (effort, quality, detail), chosen by sliding. A round white knob in a sunken track that fills with the brand colour and a field of small flickering squares, livelier the higher it goes, empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at the ends and springs into place; a chosen step sends a wave through the squares, the step's name rolls, and the last step breathes. The value changes on letting go; a cancelled drag changes nothing. Arrow keys, Page Up / Down, Home / End. Under reduced motion it moves without any of this.
+- `ChatComposer`: the `/` and `@` menus list the best match first (the whole name, its start, a word in it, any part of it, then a command's description). While a name is being typed the best match is the active one: Enter and Tab take it, and a command typed out in full is sent by Enter.
+- `ChatNudgeBubble` `avoid`: a selector for things the bubble must not lie over (a player beside the dock). It rises above them, or steps to their right where there is no room above, drops its arrow while moved, and follows when they appear, move or go.
 
 ## [0.2.20] - 2026-12-22
 

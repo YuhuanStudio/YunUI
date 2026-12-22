@@ -20824,7 +20824,7 @@
           "route": "/docs/chat"
         }
       },
-      "signature": "({ label, text, action, onReply, onDismiss, variant, anchor, placement, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element",
+      "signature": "({ label, text, action, onReply, onDismiss, variant, anchor, placement, avoid, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element",
       "props": "ChatNudgeBubbleProps",
       "propsFields": [
         {
@@ -20846,6 +20846,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them).",
+          "source": "src/chat/chat-nudge-bubble.tsx"
+        },
+        {
+          "name": "avoid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A selector for things the bubble must not lie over (a player beside the dock). It rises above the ones in its way, or\nsteps to their right where there is no room above, and follows when they appear, move or go.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {
@@ -20944,6 +20951,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them).",
+          "source": "src/chat/chat-nudge-bubble.tsx"
+        },
+        {
+          "name": "avoid",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A selector for things the bubble must not lie over (a player beside the dock). It rises above the ones in its way, or\nsteps to their right where there is no room above, and follows when they appear, move or go.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {

@@ -451,6 +451,11 @@ interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     anchor?: ChatNudgeAnchor;
     /** Which side of the anchor. `auto` picks above unless there is no room. @defaultValue "auto" */
     placement?: "top" | "bottom" | "auto";
+    /**
+     * A selector for things the bubble must not lie over (a player beside the dock). It rises above the ones in its way, or
+     * steps to their right where there is no room above, and follows when they appear, move or go.
+     */
+    avoid?: string;
     /** Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them). */
     autoDismissMs?: number;
     labels?: {
@@ -467,7 +472,7 @@ interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  * banner; as an `inline` card it sits in the thread. Presentational: the host
  * decides when it shows, what the buttons do, and where the words are kept.
  */
-declare function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant, anchor, placement, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element;
+declare function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant, anchor, placement, avoid, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element;
 
 /**
  * Where the next reveal commit ends: `words` whole words past `from`, cut after the
