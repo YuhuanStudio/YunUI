@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ChatComposer } from "../chat/chat-composer";
@@ -91,5 +92,44 @@ describe("ChatComposer menus", () => {
     fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
     fireEvent.blur(screen.getByRole("option", { name: "Model A" }), { relatedTarget: screen.getByRole("button", { name: "elsewhere" }) });
     expect(screen.queryByRole("option", { name: "Model A" })).toBeNull();
+  });
+});
+
+describe("ChatComposer commands, as in a terminal", () => {
+  const commands = [
+    { id: "a", label: "/preview", insertText: "/preview " },
+    { id: "b", label: "/handout-view", insertText: "/handout-view " },
+    { id: "c", label: "/view", insertText: "/view " },
+    { id: "d", label: "/notes", description: "a view of the week", insertText: "/notes " },
+  ];
+  function Host({ onSend }: { onSend: () => void }) {
+    const [value, setValue] = useState("");
+    return <ChatComposer value={value} onChange={setValue} onSend={onSend} commandItems={commands} />;
+  }
+  const type = (value: string) => {
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value, selectionStart: value.length, selectionEnd: value.length } });
+    return input;
+  };
+
+  it("lists the best match first: the name, its start, a word in it, any part, then the description", () => {
+    render(<Host onSend={() => {}} />);
+    type("/view");
+    expect(screen.getAllByRole("option").map((o) => commands.find((c) => o.textContent?.startsWith(c.label))?.label)).toEqual(["/view", "/handout-view", "/preview", "/notes"]);
+  });
+
+  it("Tab and Enter take the best match; a name typed in full is sent", () => {
+    const onSend = vi.fn();
+    render(<Host onSend={onSend} />);
+    let input = type("/hand");
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(input.value).toBe("/handout-view ");
+    input = type("/no");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input.value).toBe("/notes ");
+    expect(onSend).not.toHaveBeenCalled();
+    input = type("/view");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onSend).toHaveBeenCalledOnce();
   });
 });

@@ -226,12 +226,18 @@ function tokenEnd(value, start, caret) {
   while (end < value.length && /[\p{L}\p{N}._-]/u.test(value[end])) end += 1;
   return Math.max(start + 1, end);
 }
+function matchRank(item, q, kind) {
+  const names = [item.label, item.id].map((n) => (kind === "commands" ? n.replace(/^\/+/, "") : n).toLowerCase());
+  if (names.includes(q)) return 0;
+  if (names.some((n) => n.startsWith(q))) return 1;
+  if (names.some((n) => n.split(/[\s:_./-]+/).some((w) => w.startsWith(q)))) return 2;
+  if (names.some((n) => n.includes(q))) return 3;
+  return kind === "commands" && typeof item.description === "string" && item.description.toLowerCase().includes(q) ? 4 : -1;
+}
 function matchingItems(items, query, kind) {
   const q = query.toLowerCase();
-  return items.filter((item) => {
-    const label = kind === "commands" ? item.label.replace(/^\/+/, "") : item.label;
-    return !q || label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
-  });
+  if (!q) return [...items];
+  return items.map((item, i) => ({ item, i, rank: matchRank(item, q, kind) })).filter((x) => x.rank >= 0).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.item);
 }
 var DEFAULT_MENU_LABELS = {
   prompt: "Message prompt",
@@ -349,7 +355,7 @@ function ChatComposer({
     }
     return false;
   }), [menuItems, menu, onSourceToggle, onCommandSelect]);
-  const activeItem = selectableItems[activeIndex];
+  const activeItem = selectableItems[activeIndex < 0 && query ? 0 : activeIndex];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem ? `${textListId}-option-${safeId(activeItem.id)}` : void 0;
   const selectedModels = modelItemsResolved.find((item) => item.id === selectedModelId);
@@ -438,10 +444,16 @@ function ChatComposer({
     if (menu === "sources" || menu === "commands") {
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && selectableItems.length) {
         e.preventDefault();
-        setActiveIndex((current) => e.key === "ArrowDown" ? (current + 1) % selectableItems.length : current < 0 ? selectableItems.length - 1 : (current + selectableItems.length - 1) % selectableItems.length);
+        setActiveIndex((current) => e.key === "ArrowDown" ? ((current < 0 && query ? 0 : current) + 1) % selectableItems.length : current < 0 ? selectableItems.length - 1 : (current + selectableItems.length - 1) % selectableItems.length);
         return;
       }
-      if (e.key === "Enter" && !e.shiftKey) {
+      const typed = menu === "commands" && !!query && activeIndex < 0 && activeItem?.insertText?.trim().toLowerCase() === `/${query}`;
+      if (e.key === "Tab" && !e.shiftKey && activeItem) {
+        e.preventDefault();
+        chooseTextItem(activeItem);
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && !typed) {
         e.preventDefault();
         if (activeItem) {
           chooseTextItem(activeItem);
@@ -1049,7 +1061,20 @@ function rectOf(anchor) {
   const r = "getBoundingClientRect" in anchor ? anchor.getBoundingClientRect() : anchor;
   return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
 }
-function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "bubble", anchor, placement = "auto", autoDismissMs, labels, className, ...rest }) {
+function clear(at, w, h, selector) {
+  const rects = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  const hit = (p) => rects.filter((r) => p.left < r.right && p.left + w > r.left && p.top < r.bottom && p.top + h > r.top);
+  let up = at;
+  for (let i = 0; i <= rects.length; i++) {
+    const over = hit(up);
+    if (!over.length) return up;
+    up = { left: at.left, top: Math.min(...over.map((r) => r.top)) - GAP - h };
+    if (up.top < MARGIN) break;
+  }
+  const beside = { left: Math.max(...hit(at).map((r) => r.right)) + GAP, top: at.top };
+  return beside.left + w + MARGIN <= innerWidth && !hit(beside).length ? beside : at;
+}
+function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "bubble", anchor, placement = "auto", avoid, autoDismissMs, labels, className, ...rest }) {
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
   useEffect(() => {
@@ -1084,6 +1109,7 @@ function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "b
       onDismiss,
       anchor,
       placement,
+      avoid,
       labels,
       className,
       rest
@@ -1098,6 +1124,7 @@ function BubbleBody({
   onDismiss,
   anchor,
   placement,
+  avoid,
   labels,
   className,
   rest
@@ -1118,18 +1145,22 @@ function BubbleBody({
       const left = Math.min(Math.max(MARGIN, cx - 30), Math.max(MARGIN, innerWidth - w - MARGIN));
       const roomAbove = a.top - GAP - h >= MARGIN;
       const side = placement === "top" ? "top" : placement === "bottom" ? "bottom" : roomAbove ? "top" : "bottom";
-      const top = side === "top" ? a.top - GAP - h : a.bottom + GAP;
-      setPos({ left, top: Math.max(MARGIN, top), arrowLeft: Math.min(Math.max(14, cx - left), w - 14), side });
+      const at = { left, top: Math.max(MARGIN, side === "top" ? a.top - GAP - h : a.bottom + GAP) };
+      const free = avoid ? clear(at, w, h, avoid) : at;
+      const next = { ...free, arrowLeft: Math.min(Math.max(14, cx - left), w - 14), side, moved: free.left !== at.left || free.top !== at.top };
+      setPos((was) => was && Object.keys(next).every((k) => was[k] === next[k]) ? was : next);
     };
     place();
+    const follow = avoid ? setInterval(place, 200) : void 0;
     addEventListener("resize", place);
     const ro = typeof ResizeObserver !== "undefined" && box.current ? new ResizeObserver(place) : null;
     if (ro && box.current) ro.observe(box.current);
     return () => {
       removeEventListener("resize", place);
+      clearInterval(follow);
       ro?.disconnect();
     };
-  }, [mounted, anchor, placement, text, label]);
+  }, [mounted, anchor, placement, avoid, text, label]);
   if (!mounted) return null;
   const body = /* @__PURE__ */ jsx(
     "div",
@@ -1161,7 +1192,7 @@ function BubbleBody({
           actionButton,
           onReply && /* @__PURE__ */ jsx(Button, { size: "sm", variant: "ghost", className: "h-7 px-2.5 text-xs", onClick: onReply, children: labels?.reply ?? "Reply" })
         ] }),
-        /* @__PURE__ */ jsx(
+        !pos?.moved && /* @__PURE__ */ jsx(
           "span",
           {
             "aria-hidden": true,

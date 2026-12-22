@@ -36,6 +36,11 @@ export interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivE
   anchor?: ChatNudgeAnchor;
   /** Which side of the anchor. `auto` picks above unless there is no room. @defaultValue "auto" */
   placement?: "top" | "bottom" | "auto";
+  /**
+   * A selector for things the bubble must not lie over (a player beside the dock). It rises above the ones in its way, or
+   * steps to their right where there is no room above, and follows when they appear, move or go.
+   */
+  avoid?: string;
   /** Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them). */
   autoDismissMs?: number;
   labels?: {
@@ -60,13 +65,28 @@ function rectOf(anchor: ChatNudgeAnchor): { left: number; right: number; top: nu
   return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
 }
 
+/** The nearest place that covers none of `selector`: higher, or to the right; where neither fits, where it was. */
+function clear(at: { left: number; top: number }, w: number, h: number, selector: string) {
+  const rects = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  const hit = (p: { left: number; top: number }) => rects.filter((r) => p.left < r.right && p.left + w > r.left && p.top < r.bottom && p.top + h > r.top);
+  let up = at;
+  for (let i = 0; i <= rects.length; i++) {
+    const over = hit(up);
+    if (!over.length) return up;
+    up = { left: at.left, top: Math.min(...over.map((r) => r.top)) - GAP - h };
+    if (up.top < MARGIN) break;
+  }
+  const beside = { left: Math.max(...hit(at).map((r) => r.right)) + GAP, top: at.top };
+  return beside.left + w + MARGIN <= innerWidth && !hit(beside).length ? beside : at;
+}
+
 /**
  * The assistant speaking up on its own. As a `bubble` it floats beside the thing it
  * belongs to (a dock icon) with an arrow, like someone next to you rather than a
  * banner; as an `inline` card it sits in the thread. Presentational: the host
  * decides when it shows, what the buttons do, and where the words are kept.
  */
-export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "bubble", anchor, placement = "auto", autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps) {
+export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, variant = "bubble", anchor, placement = "auto", avoid, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps) {
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
   useEffect(() => {
@@ -114,6 +134,7 @@ export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, varia
       onDismiss={onDismiss}
       anchor={anchor}
       placement={placement}
+      avoid={avoid}
       labels={labels}
       className={className}
       rest={rest}
@@ -129,12 +150,13 @@ function BubbleBody({
   onDismiss,
   anchor,
   placement,
+  avoid,
   labels,
   className,
   rest,
-}: Pick<ChatNudgeBubbleProps, "label" | "text" | "onReply" | "onDismiss" | "anchor" | "labels" | "className"> & { rest: React.HTMLAttributes<HTMLDivElement>; actionButton: React.ReactNode; placement: NonNullable<ChatNudgeBubbleProps["placement"]> }) {
+}: Pick<ChatNudgeBubbleProps, "label" | "text" | "onReply" | "onDismiss" | "anchor" | "avoid" | "labels" | "className"> & { rest: React.HTMLAttributes<HTMLDivElement>; actionButton: React.ReactNode; placement: NonNullable<ChatNudgeBubbleProps["placement"]> }) {
   const box = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; arrowLeft: number; side: "top" | "bottom" } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; arrowLeft: number; side: "top" | "bottom"; moved: boolean } | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -150,18 +172,23 @@ function BubbleBody({
       const left = Math.min(Math.max(MARGIN, cx - 30), Math.max(MARGIN, innerWidth - w - MARGIN));
       const roomAbove = a.top - GAP - h >= MARGIN;
       const side = placement === "top" ? "top" : placement === "bottom" ? "bottom" : roomAbove ? "top" : "bottom";
-      const top = side === "top" ? a.top - GAP - h : a.bottom + GAP;
-      setPos({ left, top: Math.max(MARGIN, top), arrowLeft: Math.min(Math.max(14, cx - left), w - 14), side });
+      const at = { left, top: Math.max(MARGIN, side === "top" ? a.top - GAP - h : a.bottom + GAP) };
+      const free = avoid ? clear(at, w, h, avoid) : at;
+      const next = { ...free, arrowLeft: Math.min(Math.max(14, cx - left), w - 14), side, moved: free.left !== at.left || free.top !== at.top } as const;
+      setPos((was) => (was && (Object.keys(next) as (keyof typeof next)[]).every((k) => was[k] === next[k]) ? was : next));
     };
     place();
+    // what it steps aside for comes, goes and slides without telling anyone
+    const follow = avoid ? setInterval(place, 200) : undefined;
     addEventListener("resize", place);
     const ro = typeof ResizeObserver !== "undefined" && box.current ? new ResizeObserver(place) : null;
     if (ro && box.current) ro.observe(box.current);
     return () => {
       removeEventListener("resize", place);
+      clearInterval(follow);
       ro?.disconnect();
     };
-  }, [mounted, anchor, placement, text, label]);
+  }, [mounted, anchor, placement, avoid, text, label]);
 
   if (!mounted) return null;
   const body = (
@@ -206,12 +233,15 @@ function BubbleBody({
             )}
           </div>
         )}
-        <span
-          aria-hidden
-          data-arrow
-          className={cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover/90", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r")}
-          style={{ left: pos?.arrowLeft ?? 0 }}
-        />
+        {/* moved aside, it would point at the thing it made way for */}
+        {!pos?.moved && (
+          <span
+            aria-hidden
+            data-arrow
+            className={cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover/90", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r")}
+            style={{ left: pos?.arrowLeft ?? 0 }}
+          />
+        )}
       </div>
     </div>
   );
