@@ -11,6 +11,12 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-22
+
+### From Nook
+
+- `StepSlider`: a few named steps along one scale (effort, quality, detail), chosen by sliding. A round white knob in a sunken track that fills with the brand colour and a field of small flickering squares, livelier the higher it goes, empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at the ends and springs into place; a chosen step sends a wave through the squares, the step's name rolls, and the last step breathes. The value changes on letting go; a cancelled drag changes nothing. Arrow keys, Page Up / Down, Home / End. Under reduced motion it moves without any of this.
+
 ## [0.2.20] - 2026-12-22
 
 ### From Nook
