@@ -6,7 +6,7 @@ import { isComposingKey } from './chunk-GSE44BC6.js';
 import { useDismissOnOutside, FloatingPanel, usePresence } from './chunk-GXUE57DC.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
-import * as React6 from 'react';
+import * as React7 from 'react';
 import { forwardRef, useState, useEffect, useRef, useMemo, useId, useLayoutEffect, useCallback } from 'react';
 import { ChevronDown, Search, Loader2, X, ArrowRight, AlertTriangle, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
@@ -466,7 +466,7 @@ function SegmentedMultiSelect({
     );
   }) });
 }
-var Toolbar = React6.forwardRef(
+var Toolbar = React7.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, children, ...props }, ref) => {
     const onKey = (e) => {
       onKeyDown?.(e);
@@ -506,7 +506,7 @@ var Toolbar = React6.forwardRef(
   }
 );
 Toolbar.displayName = "Toolbar";
-var ToolbarItem = React6.forwardRef(
+var ToolbarItem = React7.forwardRef(
   ({ icon, label, showLabel = false, pressed, emphasis = false, tooltipSide = "top", className, type, children, ...props }, ref) => {
     const button = /* @__PURE__ */ jsxs(
       "button",
@@ -539,7 +539,7 @@ var ToolbarItem = React6.forwardRef(
   }
 );
 ToolbarItem.displayName = "ToolbarItem";
-var ChoiceCard = React6.forwardRef(
+var ChoiceCard = React7.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -565,7 +565,7 @@ var ChoiceCard = React6.forwardRef(
 );
 ChoiceCard.displayName = "ChoiceCard";
 function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }) {
-  const refs = React6.useRef([]);
+  const refs = React7.useRef([]);
   const current = Math.max(0, palettes.findIndex((p) => p === value));
   const move = (to) => {
     const i = (to + palettes.length) % palettes.length;
@@ -687,11 +687,11 @@ function NavItem({ label, icon, href, onClick, active = false, expanded, chevron
     }
   );
 }
-var ListItem = React6.forwardRef(
+var ListItem = React7.forwardRef(
   ({ className, asChild, children, ...props }, ref) => {
     const classes = cn("dropdown-item w-full justify-start text-left hover:bg-muted", className);
-    if (asChild && React6.isValidElement(children)) {
-      return React6.cloneElement(children, {
+    if (asChild && React7.isValidElement(children)) {
+      return React7.cloneElement(children, {
         className: cn(classes, children.props.className)
       });
     }
@@ -743,18 +743,18 @@ function ShinyButton({
 }
 var VARIANT = { secondary: "btn-secondary", ghost: "btn-ghost", outline: "btn-outline", destructive: "btn-red" };
 var SIZE = { sm: "btn-sm", md: "", lg: "btn-lg" };
-var HoldButton = React6.forwardRef(
+var HoldButton = React7.forwardRef(
   ({ onHold, duration = 3e3, variant = "secondary", size = "md", className, children, disabled, ...props }, ref) => {
-    const [holding, setHolding] = React6.useState(false);
-    const timer = React6.useRef(null);
-    const fire = React6.useRef(onHold);
+    const [holding, setHolding] = React7.useState(false);
+    const timer = React7.useRef(null);
+    const fire = React7.useRef(onHold);
     fire.current = onHold;
-    const stop = React6.useCallback(() => {
+    const stop = React7.useCallback(() => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;
       setHolding(false);
     }, []);
-    const start = React6.useCallback(() => {
+    const start = React7.useCallback(() => {
       if (disabled || timer.current) return;
       setHolding(true);
       timer.current = setTimeout(() => {
@@ -763,7 +763,7 @@ var HoldButton = React6.forwardRef(
         fire.current();
       }, duration);
     }, [disabled, duration]);
-    React6.useEffect(() => stop, [stop]);
+    React7.useEffect(() => stop, [stop]);
     return /* @__PURE__ */ jsxs(
       "button",
       {
@@ -809,6 +809,270 @@ var HoldButton = React6.forwardRef(
   }
 );
 HoldButton.displayName = "HoldButton";
+var INSET = 14;
+var CELL = 4;
+var PITCH = 5;
+var clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+var noise = (x, y) => {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+var reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function paint(canvas, m, last, now, still) {
+  const ctx = canvas.getContext?.("2d");
+  if (!ctx) return;
+  const { clientWidth: w, clientHeight: h } = canvas;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const [cw, ch] = [Math.round(w * dpr), Math.round(h * dpr)];
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw;
+    canvas.height = ch;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const strength = clamp(m.x / last, 0, 1);
+  const at = (x) => INSET + (w - INSET * 2) * x / last;
+  const knob = at(m.x);
+  const end = strength > 0.01 ? knob + INSET : 0;
+  const rows = Math.floor(h / PITCH);
+  const top = (h - rows * PITCH + (PITCH - CELL)) / 2;
+  const ink = getComputedStyle(canvas).color;
+  const stir = Math.min(0.35, Math.abs(m.v) * 0.05);
+  const age = m.wave && !still ? (now - m.wave.at) / 620 : 1;
+  const front = m.wave && age < 1 ? { x: at(m.wave.x), r: (1 - (1 - age) ** 2) * w * (0.28 + 0.55 * m.wave.power), a: (1 - age) * (0.35 + 0.65 * m.wave.power) } : null;
+  const band = strength > 0.99 && !still ? now / 2400 % 1.5 * w : -1;
+  for (const inside of [true, false]) {
+    if (inside ? !end : !front) continue;
+    ctx.save();
+    ctx.beginPath();
+    if (inside) ctx.roundRect?.(0, 0, end, h, h / 2);
+    else ctx.rect(end, 0, w - end, h);
+    ctx.clip();
+    for (let c = 0; c * PITCH < w; c++) {
+      const x = c * PITCH + 0.5;
+      if (inside ? x >= end : x + CELL <= end) continue;
+      const near = end ? clamp((x + CELL) / end, 0, 1) : 0;
+      for (let r = 0; r < rows; r++) {
+        const seed = noise(c, r);
+        let lit = 0;
+        if (inside) {
+          const flicker = 0.5 + 0.5 * Math.sin(now / (420 + 620 * noise(r, c)) + seed * 6.28);
+          lit = near * (0.35 + 0.65 * strength) - seed * 0.75 + flicker * 0.32 + stir;
+          if (band >= 0) lit += Math.max(0, 1 - Math.abs(x - band) / 26) * 0.5;
+        }
+        if (front) {
+          const d = Math.hypot(x - front.x, top + r * PITCH - h / 2);
+          lit += Math.max(0, 1 - Math.abs(d - front.r) / 16) * front.a * (0.45 + seed * 0.75);
+        }
+        if (lit <= 0.02) continue;
+        ctx.globalAlpha = Math.min(inside ? 0.68 : 0.75, lit * 0.8);
+        ctx.fillStyle = inside ? "#fff" : ink;
+        ctx.fillRect(x, top + r * PITCH, CELL, CELL);
+      }
+    }
+    ctx.restore();
+  }
+}
+function StepSlider({ label, steps, value, onValueChange, disabled, className }) {
+  const last = Math.max(1, steps.length - 1);
+  const at = Math.max(
+    0,
+    steps.findIndex((s) => s.value === value)
+  );
+  const [preview, setPreview] = React7.useState(null);
+  const [over, setOver] = React7.useState(null);
+  const shown = preview ?? at;
+  const from = React7.useRef(shown);
+  const rise = shown >= from.current;
+  React7.useEffect(() => {
+    from.current = shown;
+  }, [shown]);
+  const root = React7.useRef(null);
+  const canvas = React7.useRef(null);
+  const m = React7.useRef({ x: at, to: at, v: 0, dragging: false, over: 0, wave: null }).current;
+  const frame = React7.useRef(0);
+  const clock = React7.useRef({ last: 0, drawn: 0 }).current;
+  const write = React7.useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    const speed = Math.min(1, Math.abs(m.v) / 14);
+    const pull = Math.abs(m.over);
+    el.style.setProperty("--p", String(clamp(m.x / last, 0, 1)));
+    el.style.setProperty("--sx", String(1 + speed * 0.32 + pull * 0.12));
+    el.style.setProperty("--sy", String(1 - speed * 0.16 - pull * 0.08));
+    el.style.setProperty("--pull", String(m.over));
+  }, [last, m]);
+  const tick = React7.useCallback(
+    (now) => {
+      const dt = Math.min(0.032, (now - (clock.last || now)) / 1e3);
+      clock.last = now;
+      const [k, c] = m.dragging ? [900, 52] : [420, 27];
+      m.v += ((m.to - m.x) * k - m.v * c) * dt;
+      m.x += m.v * dt;
+      if (!m.dragging) m.over += -m.over * Math.min(1, dt * 14);
+      const moving = m.dragging || Math.abs(m.to - m.x) > 1e-3 || Math.abs(m.v) > 0.01 || Math.abs(m.over) > 4e-3;
+      if (!moving) {
+        m.x = m.to;
+        m.v = 0;
+        m.over = 0;
+      }
+      write();
+      const waving = !!m.wave && now - m.wave.at < 620;
+      if (canvas.current && (moving || waving || now - clock.drawn > 48)) {
+        clock.drawn = now;
+        paint(canvas.current, m, last, now, false);
+      }
+      frame.current = moving || waving || m.x > 0 ? requestAnimationFrame(tick) : 0;
+      if (!frame.current) clock.last = 0;
+    },
+    [clock, last, m, write]
+  );
+  const run = React7.useCallback(() => {
+    if (reduced()) {
+      m.x = m.to;
+      m.v = 0;
+      m.over = 0;
+      write();
+      if (canvas.current) paint(canvas.current, m, last, 1200, true);
+    } else if (!frame.current) frame.current = requestAnimationFrame(tick);
+  }, [last, m, tick, write]);
+  React7.useLayoutEffect(() => {
+    if (!m.dragging) m.to = at;
+    run();
+  }, [at, m, run]);
+  React7.useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    },
+    []
+  );
+  const wave = (i) => {
+    m.wave = { x: i, at: typeof performance === "undefined" ? 0 : performance.now(), power: i / last };
+  };
+  const choose = (i) => {
+    const next = steps[i];
+    if (!next) return;
+    m.to = i;
+    if (i !== at) {
+      wave(i);
+      onValueChange(next.value);
+    }
+    run();
+  };
+  const place = (clientX) => {
+    const r = root.current.getBoundingClientRect();
+    return (clientX - r.left - INSET) / Math.max(1, r.width - INSET * 2) * last;
+  };
+  const grab = React7.useRef(null);
+  const follow = (clientX) => {
+    const raw = place(clientX);
+    const held = clamp(raw, 0, last);
+    const near = Math.round(held);
+    const off = held - near;
+    m.to = near + Math.sign(off) * 0.5 * (Math.abs(off) * 2) ** 1.7;
+    m.over = raw === held ? 0 : Math.sign(raw - held) * (1 - 1 / (1 + Math.abs(raw - held) * 1.2));
+    const g = grab.current;
+    if (g && near !== g.near) {
+      g.near = near;
+      wave(near);
+      setPreview(near);
+      navigator.vibrate?.(near === last ? 14 : 6);
+    }
+    run();
+  };
+  const drop = (commit) => {
+    const g = grab.current;
+    if (!g) return;
+    grab.current = null;
+    m.dragging = false;
+    setPreview(null);
+    if (commit) choose(g.near);
+    else {
+      m.to = at;
+      run();
+    }
+  };
+  const roll = "motion-reduce:animate-none";
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "step-slider", className: cn("w-full", disabled && "opacity-50", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "mb-1.5 flex items-baseline justify-between gap-3 text-sm", children: [
+      /* @__PURE__ */ jsx("span", { className: "text-foreground", children: label }),
+      /* @__PURE__ */ jsx("span", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("span", { "data-rise": rise, className: cn("yunui-step-name block font-semibold", roll, shown === 0 ? "text-muted-foreground" : "yunui-step-ink"), children: steps[shown]?.label }, shown) })
+    ] }),
+    /* @__PURE__ */ jsxs(
+      "div",
+      {
+        ref: root,
+        "data-dragging": preview !== null || void 0,
+        "data-last": shown === last || void 0,
+        className: cn("yunui-step group/step relative flex h-9 touch-none select-none items-center", disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"),
+        style: { ["--p"]: at / last },
+        onPointerDown: (e) => {
+          if (disabled || e.button !== 0 || grab.current) return;
+          e.preventDefault();
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          e.currentTarget.querySelector("[role=slider]")?.focus({ preventScroll: true });
+          grab.current = { id: e.pointerId, near: at };
+          m.dragging = true;
+          setOver(null);
+          setPreview(at);
+          follow(e.clientX);
+        },
+        onPointerMove: (e) => {
+          if (grab.current?.id === e.pointerId) follow(e.clientX);
+          else if (!disabled && e.pointerType === "mouse") setOver(Math.round(clamp(place(e.clientX), 0, last)));
+        },
+        onPointerUp: (e) => grab.current?.id === e.pointerId && drop(true),
+        onPointerCancel: (e) => grab.current?.id === e.pointerId && drop(false),
+        onLostPointerCapture: (e) => grab.current?.id === e.pointerId && drop(false),
+        onPointerLeave: () => setOver(null),
+        children: [
+          /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "yunui-step-track absolute inset-x-0 h-7 overflow-hidden rounded-full", children: [
+            /* @__PURE__ */ jsx("span", { className: "yunui-step-fill absolute inset-y-0 left-0 rounded-full" }),
+            /* @__PURE__ */ jsx("canvas", { ref: canvas, className: "yunui-step-pixels absolute inset-0 size-full" }),
+            steps.map((s, i) => /* @__PURE__ */ jsx(
+              "span",
+              {
+                "data-stop": "",
+                className: cn(
+                  "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[scale,background-color] duration-(--dur-fast)",
+                  i < shown ? "bg-white/60" : "bg-muted-foreground/45",
+                  over === i && preview === null && i !== shown && "scale-[2]"
+                ),
+                style: { left: `calc(${INSET}px + (100% - ${INSET * 2}px) * ${i / last})` }
+              },
+              s.value
+            ))
+          ] }),
+          /* @__PURE__ */ jsx(
+            "span",
+            {
+              role: "slider",
+              tabIndex: disabled ? -1 : 0,
+              "aria-label": label,
+              "aria-orientation": "horizontal",
+              "aria-valuemin": 0,
+              "aria-valuemax": last,
+              "aria-valuenow": shown,
+              "aria-valuetext": steps[shown]?.label,
+              "aria-disabled": disabled || void 0,
+              className: "yunui-step-knob absolute size-[22px] rounded-full bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              onKeyDown: (e) => {
+                if (disabled || grab.current) return;
+                const i = { ArrowRight: at + 1, ArrowUp: at + 1, PageUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, PageDown: at - 1, Home: 0, End: last }[e.key];
+                if (i === void 0) return;
+                e.preventDefault();
+                const next = clamp(i, 0, last);
+                if (next === at && i !== at) m.over = Math.sign(i - at) * 0.5;
+                choose(next);
+              }
+            }
+          )
+        ]
+      }
+    )
+  ] });
+}
 function Marquee({
   className,
   reverse,
@@ -923,7 +1187,7 @@ var CollapsibleContent2 = forwardRef(({ children, ...props }, ref) => {
   );
 });
 CollapsibleContent2.displayName = Primitive.CollapsibleContent.displayName;
-var ScrollArea = React6.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var ScrollArea = React7.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   ScrollAreaPrimitive.Root,
   {
     ref,
@@ -937,7 +1201,7 @@ var ScrollArea = React6.forwardRef(({ className, children, ...props }, ref) => /
   }
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-var ScrollBar = React6.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = React7.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -1132,8 +1396,8 @@ function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format: f
 async function runViewTransition(update, kind = "page") {
   const doc = typeof document === "undefined" ? void 0 : document;
   const start = doc?.startViewTransition;
-  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  if (!doc || typeof start !== "function" || reduced) {
+  const reduced2 = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  if (!doc || typeof start !== "function" || reduced2) {
     if (kind === "theme" && doc) {
       doc.documentElement.dataset.yunuiVt = "theme";
       update();
@@ -2887,6 +3151,6 @@ function useCommandPaletteShortcut(onOpen) {
   }, [onOpen]);
 }
 
-export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HoldButton, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
-//# sourceMappingURL=chunk-E4T6I7KD.js.map
-//# sourceMappingURL=chunk-E4T6I7KD.js.map
+export { AnimatedNumber, AreaChart, BarChart, BentoCard, BentoGrid, ChoiceCard, Collapsible, CollapsibleContent2 as CollapsibleContent, CollapsibleTrigger2 as CollapsibleTrigger, CommandPalette, CustomSelect, DonutChart, EmptyValue, FileDropzone, Gauge, Heatmap, HoldButton, ListItem, Marquee, MetricHero, MotionNumber, NavItem, NavTabs, PaletteSwatches, ScrollArea, ScrollBar, SegmentMeter, SegmentedBar, SegmentedMultiSelect, SegmentedSelect, ShinyButton, StackedProgress, StepSlider, Switch, TimeSeriesChart, Toaster, Toolbar, ToolbarItem, balancedBreaks, meterPosition, runViewTransition, segmentBand, stackedFractions, toast, useAnchoredPosition, useCommandPaletteShortcut, useSlidingPill, useViewTransition };
+//# sourceMappingURL=chunk-7CRD27PI.js.map
+//# sourceMappingURL=chunk-7CRD27PI.js.map

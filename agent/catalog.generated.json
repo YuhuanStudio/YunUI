@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@yuhuanowo/yunui",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "generator": "scripts/gen-agent-catalog.mjs",
   "generatedFrom": [
     {
@@ -9437,6 +9437,160 @@
         }
       ],
       "inheritsExternalProps": true
+    },
+    {
+      "entry": ".",
+      "name": "StepSlider",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/step-slider.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { StepSlider } from \"@yuhuanowo/yunui\";",
+      "description": "A few named steps along one scale — effort, quality, detail — chosen by sliding. The setting's name and the chosen\nstep on top; below, a track that fills with the brand colour and a field of small squares, livelier the higher it goes,\nand is empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at\nthe ends and springs into place; choosing a step sends a wave through the squares, and the last step keeps glowing.\nDrag, press a stop, or use the arrow keys, Home and End. Under reduced motion it moves without any of this. For steps\nwith no order between them use `SegmentedSelect`; for a number, `Slider`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "<T extends string = string>({ label, steps, value, onValueChange, disabled, className }: StepSliderProps<T>): React.JSX.Element",
+      "props": "StepSliderProps<T>",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "What is being set (\"Effort\", \"Quality\"): shown at the top left, and the control's accessible name.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "onValueChange",
+          "required": true,
+          "type": "(value: T) => void",
+          "description": "Called when a step is chosen: on letting go, on a press, on a key. While dragging only the slider previews it.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "steps",
+          "required": true,
+          "type": "readonly StepSliderStep<T>[]",
+          "description": "The steps from least to most, at least two. The first is the resting state: an empty track.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StepSliderProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/step-slider.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StepSliderProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "What is being set (\"Effort\", \"Quality\"): shown at the top left, and the control's accessible name.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "onValueChange",
+          "required": true,
+          "type": "(value: T) => void",
+          "description": "Called when a step is chosen: on letting go, on a press, on a key. While dragging only the slider previews it.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "steps",
+          "required": true,
+          "type": "readonly StepSliderStep<T>[]",
+          "description": "The steps from least to most, at least two. The first is the resting state: an empty track.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StepSliderStep",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/step-slider.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { StepSliderStep } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Its name, shown at the top right while it is chosen and announced to assistive technology.",
+          "source": "src/primitives/step-slider.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "T",
+          "description": "",
+          "source": "src/primitives/step-slider.tsx"
+        }
+      ]
     },
     {
       "entry": ".",
