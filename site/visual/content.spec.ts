@@ -19,14 +19,17 @@ for (const theme of ["light", "dark", "true-black"]) {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveClass(new RegExp(`(^| )${theme}( |$)`));
       const preview = page.locator(".shiki-wrapper").first();
+      // Code is coloured when it comes near the screen, not before.
+      // The plain block is replaced by the coloured one meanwhile, so the scroll is tried until one holds.
+      await expect(async () => page.locator("pre.yunui-code-scroll").first().scrollIntoViewIfNeeded({ timeout: 1_000 })).toPass();
       await expect(preview.locator(`pre.github-${theme === "light" ? "light" : "dark"}-default .line span`).first()).toBeVisible();
       const diagram = page.locator(".mermaid-container").first();
-      await expect(diagram.locator("svg")).toBeVisible();
+      await expect(diagram.locator("svg").first()).toBeVisible();
       await preview.scrollIntoViewIfNeeded();
       await page.screenshot({ path: testInfo.outputPath("content.png") });
       await diagram.scrollIntoViewIfNeeded();
       await page.screenshot({ path: testInfo.outputPath("diagram.png") });
-      await diagram.focus();
+      await diagram.getByRole("button", { name: "Zoom diagram" }).focus();
       await page.keyboard.press("Enter");
       const dialog = page.getByRole("dialog", { name: "Image preview" });
       await expect(dialog).toBeVisible();
@@ -34,11 +37,12 @@ for (const theme of ["light", "dark", "true-black"]) {
       await expect.poll(() => dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
       await dialog.getByRole("button").last().focus();
       await page.keyboard.press("Tab");
-      await expect(dialog.getByRole("button").first()).toBeFocused();
+      // Tab goes round inside: to the first button, or to the drawing where it is wide enough to scroll.
+      expect(await dialog.evaluate(el => el.contains(document.activeElement) && el !== document.activeElement)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath("lightbox.png") });
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
-      await expect(diagram).toBeFocused();
+      await expect(diagram.getByRole("button", { name: "Zoom diagram" })).toBeFocused();
       await page.keyboard.press("Space");
       await expect(dialog).toBeVisible();
       await page.keyboard.press("Escape");
@@ -241,7 +245,7 @@ test("CodeBlock disclosure preserves real ChatMessageList and window scroll posi
   await expect(states.getByRole("button", { name: "Done", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   const messageList = demo.locator('[data-scroll-container="true"]');
-  const longBlockRoot = demo.getByText("all-routes.ts", { exact: true }).locator("xpath=../..");
+  const longBlockRoot = demo.getByText("all-routes.ts", { exact: true }).locator("xpath=../../..");
   const longBlock = longBlockRoot.getByRole("button", { name: "Show all 80 lines" });
   await longBlock.scrollIntoViewIfNeeded();
   await expect.poll(() => messageList.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
@@ -292,7 +296,7 @@ test("narrow ChatMessage CodeBlock keeps its filename visible and wraps header c
   await expect(states.getByRole("button", { name: "Done", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   const filename = demo.getByText("route-checks.ts", { exact: true });
-  const codeBlock = filename.locator("xpath=../..");
+  const codeBlock = filename.locator("xpath=../../..");
   await expect(filename).toBeVisible();
   const header = codeBlock.locator(":scope > div").first();
   const labelMetrics = await filename.evaluate(element => ({

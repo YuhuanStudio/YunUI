@@ -90,7 +90,10 @@ for (const theme of ["light", "dark"] as const) {
     expect(geometry.menu.right).toBeLessThanOrEqual(viewportWidth);
     expect(geometry.menu.width).toBeLessThanOrEqual(menuCap + 1);
 
-    const active = (name: string) => expect.poll(async () => (await trigger.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
+    // Without a search box the list takes the focus, and it names the highlighted row.
+    const list = menu.getByRole("listbox");
+    await expect(list).toBeFocused();
+    const active = (name: string) => expect.poll(async () => (await list.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
     await active("Reasoning model");
     await page.keyboard.press("ArrowDown");
     const last = menu.getByRole("option", { name: "Fast model" });
@@ -161,7 +164,10 @@ for (const theme of ["light", "dark"] as const) {
       expect(geometry.menu.top).toBeGreaterThanOrEqual(geometry.bounds.top + 7);
       expect(geometry.menu.bottom).toBeLessThanOrEqual(geometry.bounds.bottom - 7);
 
-      const active = (name: string) => expect.poll(async () => (await trigger.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
+      // Without a search box the list takes the focus, and it names the highlighted row.
+    const list = menu.getByRole("listbox");
+    await expect(list).toBeFocused();
+    const active = (name: string) => expect.poll(async () => (await list.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
       await active("Reasoning model");
       await page.keyboard.press("ArrowDown");
       await active("Fast model");

@@ -216,7 +216,9 @@ async function stands(page: Page, button: Locator, panel: Locator, edge: "start"
     const off = edge === "start" ? p!.x - b!.x : p!.x + p!.width - (b!.x + b!.width);
     // Shifted only where there is no room: then it keeps to the window's side.
     const view = page.viewportSize()!.width;
-    const pushed = p!.x <= 13 || p!.x + p!.width >= view - 13;
+    // no room to line up: at the edge of the screen, or held at the composer's side (the model list's boundary)
+    const box = (await page.getByTestId("agent-workspace").locator("[data-yunui=chat-composer]").boundingBox())!;
+    const pushed = p!.x <= 13 || p!.x + p!.width >= view - 13 || Math.abs(p!.x - box.x) <= 2 || (view < 500 && p!.width > view - 90);
     return gap >= 4 && gap <= 10 && (Math.abs(off) <= 2 || pushed) ? "stands" : `gap ${gap.toFixed(1)}, ${edge} edge off by ${off.toFixed(1)}`;
   }, { message: name }).toBe("stands");
 }
