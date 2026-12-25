@@ -1,4 +1,5 @@
 import * as libraryDemos from "@/components/docs/library-demos";
+import * as languageDemos from "@/components/docs/language-demos";
 import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo, MessageEditDemo, ShortcutSheetDemo } from "@/components/docs/conversation-units";
 import type { MDXComponents } from "mdx/types";
 import defaultMdxComponents from "fumadocs-ui/mdx";
@@ -115,6 +116,20 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     pre: MdxPre,
     ComponentPreview,
     PropsTable,
+    PickerSingleDemo: languageDemos.PickerSingleDemo,
+    PickerMultipleDemo: languageDemos.PickerMultipleDemo,
+    PickerCustomDemo: languageDemos.PickerCustomDemo,
+    PickerFilterDemo: languageDemos.PickerFilterDemo,
+    PickerGhostDemo: languageDemos.PickerGhostDemo,
+    SegmentedOneDemo: languageDemos.SegmentedOneDemo,
+    SegmentedSeveralDemo: languageDemos.SegmentedSeveralDemo,
+    SegmentedWrapDemo: languageDemos.SegmentedWrapDemo,
+    StateEmptyDemo: languageDemos.StateEmptyDemo,
+    StateLoadingDemo: languageDemos.StateLoadingDemo,
+    StateErrorDemo: languageDemos.StateErrorDemo,
+    StateSizesDemo: languageDemos.StateSizesDemo,
+    RowListDemo: languageDemos.RowListDemo,
+    AgentPlanDocsDemo: languageDemos.AgentPlanDocsDemo,
     StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo, MessageEditDemo, ShortcutSheetDemo,
     StatCardDemo,
     SwitchDemo,

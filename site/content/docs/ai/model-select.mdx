@@ -1,5 +1,7 @@
 import { ModelSelect } from "yunui/pickers";
 
+`ModelSelect` is [Picker](/docs/components/picker) for one value, taking a model's field names. It still works and is not being removed.
+
 A searchable, groupable model picker. It is fully controlled — you own the `value` (and, optionally, the `pinned` list) and update them from `onChange` / `onTogglePin`. Each option is a slot-driven `ModelSelectOption`, so the icons, capability glyphs, badges, and detail rows are host-rendered and stay framework-agnostic.
 
 ## Import
@@ -10,7 +12,7 @@ import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 
 ## Basic
 
-Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`). The panel always opens below the trigger, and the selected row carries a check mark.
+Hold the selected id in state and pass it back via `onChange`. Pinning is optional and controlled the same way — supply `pinned` plus `onTogglePin`. The trigger width comes from `className` (defaults to `w-64`). The panel always opens below the trigger, and the selected row has the line at its left.
 
 <ComponentPreview
   title="Basic"

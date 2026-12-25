@@ -82,7 +82,7 @@ export function SettingsGroup({ title, footer, action, children, className }: Se
                     {action}
                 </div>
             )}
-            <div className="flex-1 rounded-2xl border border-border bg-muted-soft px-4">{children}</div>
+            <div className="flex-1 rounded-2xl border border-border bg-card px-4">{children}</div>
             {footer != null && <p className="m-0 px-1 text-xs text-muted-foreground">{footer}</p>}
         </section>
     );

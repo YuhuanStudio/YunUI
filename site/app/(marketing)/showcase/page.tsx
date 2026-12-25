@@ -15,9 +15,11 @@ import {
   Kbd,
   Label,
   Checkbox,
+  Chip,
   Switch,
   CustomSelect,
   SegmentedSelect,
+  SegmentedTray,
   Toolbar,
   ToolbarItem,
   ChoiceCard,
@@ -256,7 +258,6 @@ import {
   PauseCircle,
   CheckCircle,
   Clock,
-  Square,
   FileCode,
   ListChecks,
   AudioLines,
@@ -291,7 +292,7 @@ function ToolbarDemo() {
     { id: "focus", label: "Focus", icon: Activity },
   ];
   return (
-    <div className="relative flex h-44 w-full max-w-xl flex-col items-center justify-end gap-2 overflow-hidden rounded-xl bg-[linear-gradient(160deg,#1e293b,#334155_45%,#c2410c)] p-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="relative flex h-44 w-full max-w-xl flex-col items-center justify-end gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#1e293b,#334155_45%,#c2410c)] p-4 sm:flex-row sm:items-end sm:justify-between">
       <Toolbar label="Room tools">
         {tools.map((x) => (
           <ToolbarItem key={x.id} label={x.label} icon={<x.icon />} pressed={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} />
@@ -335,20 +336,13 @@ function Demo({ title, description, code, children }: { title: string; descripti
           {description && <p className="text-caption mt-0.5">{description}</p>}
         </div>
         {code && (
-          <div className="flex items-center gap-0.5 rounded-lg bg-(--bg-elevated) p-0.5 text-xs shrink-0">
-            <button
-              onClick={() => setView("preview")}
-              className={`px-2.5 py-1 rounded-md transition-colors ${view === "preview" ? "bg-card shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {t("toggle.preview")}
-            </button>
-            <button
-              onClick={() => setView("code")}
-              className={`px-2.5 py-1 rounded-md transition-colors ${view === "code" ? "bg-card shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {t("toggle.code")}
-            </button>
-          </div>
+          <SegmentedTray
+            aria-label={title}
+            value={view}
+            onChange={setView}
+            options={[{ value: "preview", label: t("toggle.preview") }, { value: "code", label: t("toggle.code") }]}
+            className="shrink-0"
+          />
         )}
       </div>
       {showCode ? (
@@ -464,25 +458,18 @@ function SidebarCollapseDemo() {
         <div className="flex items-center gap-3 px-4 h-14 border-b border-border shrink-0">
           {/* Re-open button slides into the header once the sidebar (and its own
               collapse button) goes off-canvas. */}
-          <button
-            onClick={() => setCollapsed(false)}
-            aria-label={t("toggleSidebar")}
-            className="h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all overflow-hidden"
-            style={{
-              width: collapsed ? 36 : 0,
-              opacity: collapsed ? 1 : 0,
-              marginRight: collapsed ? 0 : -12,
-              pointerEvents: collapsed ? "auto" : "none",
-            }}
+          <div
+            className="overflow-hidden transition-all"
+            style={{ width: collapsed ? 36 : 0, opacity: collapsed ? 1 : 0, marginRight: collapsed ? 0 : -12, visibility: collapsed ? "visible" : "hidden" }}
           >
-            <PanelLeft size={16} className="shrink-0" />
-          </button>
+            <IconButton label={t("toggleSidebar")} icon={<PanelLeft />} onClick={() => setCollapsed(false)} />
+          </div>
           <div className="h-3.5 w-36 rounded-md bg-muted" />
           <div className="ml-auto w-8 h-8 rounded-full bg-muted shrink-0" />
         </div>
         <div className="flex-1 p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-20 rounded-xl bg-muted/60 border border-border" />
+            <div key={i} className="h-20 rounded-xl border border-border bg-muted-soft" />
           ))}
         </div>
       </div>
@@ -627,9 +614,6 @@ function NewInputsDemo() {
 }
 
 function ProviderCardGridDemo() {
-  const CardBadge = ({ children, color }: { children: ReactNode; color: string }) => (
-    <span className={`px-2 py-0.5 rounded-md text-xs font-medium flex items-center gap-1.5 ${color}`}>{children}</span>
-  );
   const Card = ({
     provider, name, latency, latencyClass, models, badges,
   }: { provider: string; name: string; latency: string; latencyClass: string; models: number; badges: ReactNode }) => (
@@ -645,17 +629,15 @@ function ProviderCardGridDemo() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1 shrink-0 text-muted-foreground">
-          <Activity size={16} />
-          <Pencil size={16} />
+        <div className="flex items-center gap-1 shrink-0">
+          <IconButton size="sm" label="Test connection" icon={<Activity />} />
+          <IconButton size="sm" label="Edit provider" icon={<Pencil />} />
         </div>
       </div>
       <div className="flex flex-wrap gap-2">{badges}</div>
       <div className="card-footer flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{models} models</span>
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium badge-success">
-          <Power size={14} />Enabled
-        </span>
+        <Badge variant="success" icon={<Power />}>Enabled</Badge>
       </div>
     </div>
   );
@@ -665,8 +647,8 @@ function ProviderCardGridDemo() {
         provider="anthropic" name="Claude Code" latency="50ms" latencyClass="text-success" models={10}
         badges={
           <>
-            <CardBadge color="bg-blue-500/10 text-blue-600 dark:text-blue-400"><Server size={12} />Local Provider</CardBadge>
-            <CardBadge color="bg-slate-500/10 text-slate-600 dark:text-slate-400"><Cpu size={12} />Built-in adapter</CardBadge>
+            <Badge icon={<Server />}>Local Provider</Badge>
+            <Badge icon={<Cpu />}>Built-in adapter</Badge>
           </>
         }
       />
@@ -674,9 +656,9 @@ function ProviderCardGridDemo() {
         provider="cloudflare" name="Cloudflare Worker" latency="1588ms" latencyClass="text-error" models={95}
         badges={
           <>
-            <CardBadge color="badge-success dark:text-green-400"><KeyRound size={12} />Key Configured</CardBadge>
-            <CardBadge color="bg-muted text-muted-foreground max-w-44"><Globe size={12} /><span className="truncate">https://api.cloudflare.com/…</span></CardBadge>
-            <CardBadge color="bg-slate-500/10 text-slate-600 dark:text-slate-400"><Cpu size={12} />Built-in adapter</CardBadge>
+            <Badge variant="success" icon={<KeyRound />}>Key Configured</Badge>
+            <Badge icon={<Globe />} className="max-w-44" title="https://api.cloudflare.com/…"><span className="truncate">https://api.cloudflare.com/…</span></Badge>
+            <Badge icon={<Cpu />}>Built-in adapter</Badge>
           </>
         }
       />
@@ -744,21 +726,21 @@ function ModelSelectDemo() {
         {m.caps.includes("vision") && <CapabilityIcon capability="vision" />}
         {m.caps.includes("thinking") && <CapabilityIcon capability="thinking" />}
         {m.caps.includes("functions") && <CapabilityIcon capability="function_calling" />}
-        {m.deprecated && <span title="Deprecated"><AlertTriangle size={14} className="text-orange-500 shrink-0" /></span>}
-        {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-warning shrink-0" /></span>}
+        {m.deprecated && <span title="Deprecated"><AlertTriangle size={14} className="text-warning shrink-0" /></span>}
+        {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-muted-foreground shrink-0" /></span>}
       </>
     ),
     detail: (
       <>
         <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-          <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">{m.id}</span>
+          <span className="font-mono bg-muted px-1.5 py-0.5 rounded-md text-2xs">{m.id}</span>
           {(m.aliases ?? []).map((a) => (
-            <span key={a} className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-[11px] text-muted-foreground/70">{a}</span>
+            <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-md text-2xs text-muted-foreground">{a}</span>
           ))}
         </div>
         {/* Specs line: context window first, then pricing when toggled on. */}
-        <div className="text-[10px] text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-          <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium" title="Context window">{m.context}</span>
+        <div className="text-2xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
+          <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium" title="Context window">{m.context}</span>
           {showPricing && m.price && (
             <>
               <span>In: ${m.price.in}/M</span>
@@ -808,15 +790,15 @@ function IconGalleryDemo() {
       {/* Inline gridTemplateColumns (not a Tailwind arbitrary grid-cols-[…]
           class) — Safari mis-parsed the escaped repeat()/minmax() class and
           collapsed the grid to a single centered column. */}
-      <div tabIndex={0} className="grid gap-3 max-h-96 overflow-y-auto pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(74px, 1fr))" }}>
+      <div tabIndex={0} className="grid gap-3 max-h-96 overflow-y-auto pr-1 rounded-lg focus-ring-inset" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(74px, 1fr))" }}>
         {shown.map((slug) => (
-          <div key={slug} className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-(--bg-hover) transition-colors">
+          <div key={slug} className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-hover transition-colors">
             {/* Subtle inset ring so dark brand tiles (openai/github) keep a visible
                 edge against a dark background instead of blending in. */}
             <div className="rounded-lg ring-1 ring-inset ring-foreground/10">
               <ProviderAvatar provider={slug} size={40} />
             </div>
-            <span className="text-[10px] text-muted-foreground truncate max-w-full" title={slug}>{slug}</span>
+            <span className="text-2xs text-muted-foreground truncate max-w-full" title={slug}>{slug}</span>
           </div>
         ))}
         {shown.length === 0 && <p className="text-sm text-muted-foreground col-span-full py-6 text-center">No icon matches “{q}”.</p>}
@@ -872,36 +854,21 @@ function ThemeControls() {
             via <code className="text-xs">useYunUITheme()</code>.
           </p>
         </div>
-        <div className="flex items-center gap-0.5 rounded-lg bg-card p-0.5 text-xs shrink-0">
-          <button
-            type="button"
-            onClick={() => setTheme({ accentSource: "mono" })}
-            className={`px-2.5 py-1 rounded-md transition-colors ${!brandOn ? "bg-(--bg-elevated) shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            Mono
-          </button>
-          <button
-            type="button"
-            onClick={() => setTheme({ accentSource: "brand", brand: active })}
-            className={`px-2.5 py-1 rounded-md transition-colors ${brandOn ? "bg-(--bg-elevated) shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            Brand
-          </button>
-        </div>
+        <SegmentedTray
+          aria-label="Accent source"
+          value={brandOn ? "brand" : "mono"}
+          onChange={(source) => setTheme(source === "brand" ? { accentSource: "brand", brand: active } : { accentSource: "mono" })}
+          options={[{ value: "mono", label: "Mono" }, { value: "brand", label: "Brand" }]}
+          className="shrink-0"
+        />
       </div>
 
       {/* Curated multi-color presets (brand + accent + neutral in one click). */}
       <div className="flex flex-wrap gap-2">
         {presets.map(([key, p]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() =>
+          <Chip key={key} pressed={activePreset === key} onClick={() =>
               setTheme({ accentSource: "brand", brand: p.brand, accent: p.accent, neutral: p.neutral })
-            }
-            aria-pressed={activePreset === key}
-            className={`group flex items-center gap-2 rounded-full border pl-1.5 pr-3 py-1 text-xs transition-colors ${activePreset === key ? "border-foreground bg-card" : "border-border hover:bg-card"}`}
-          >
+            }>
             <span className="relative inline-block h-4 w-7 shrink-0">
               <span
                 className="absolute left-0 top-0 h-4 w-4 rounded-full ring-1 ring-(--bg-elevated)"
@@ -913,7 +880,7 @@ function ThemeControls() {
               />
             </span>
             {p.label}
-          </button>
+          </Chip>
         ))}
       </div>
 
@@ -997,13 +964,9 @@ export default function Showcase() {
         {/* In-page category nav (anchor links) */}
         <nav className="mt-6 flex flex-wrap gap-2">
           {CATEGORY_NAV.map((c) => (
-            <a
-              key={c.href}
-              href={c.href}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-(--bg-elevated) text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
-            >
-              {c.label}
-            </a>
+            <Chip key={c.href} asChild>
+              <a href={c.href}>{c.label}</a>
+            </Chip>
           ))}
         </nav>
         <ThemeControls />
@@ -1113,7 +1076,7 @@ export default function Showcase() {
             { icon: KeyRound, title: t("demos.dashboard.quickApiKeys") },
             { icon: Activity, title: t("demos.dashboard.quickAnalytics") },
           ].map((q) => (
-            <button key={q.title} className="card-interactive card p-4 flex items-center gap-3 text-left">
+            <button key={q.title} type="button" className="card-interactive card p-4 flex items-center gap-3 text-left focus-ring">
               <q.icon className="w-5 h-5 text-muted-foreground" />
               <span className="font-medium text-sm">{q.title}</span>
             </button>
@@ -1483,10 +1446,10 @@ export default function Showcase() {
           </div>
         </Demo>
         <Demo title="Table" description="The Table primitive carrying a dense, many-column admin model row (icons, id chips, badge groups, multi-line price, row actions). Scrolls horizontally when the columns outgrow the viewport.">
-          <Table containerClassName="rounded-xl border border-border">
+          <Table containerClassName="rounded-2xl border border-border">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-8"><Square size={18} className="text-muted-foreground" /></TableHead>
+                <TableHead className="w-8"><Checkbox aria-label="Select all rows" /></TableHead>
                 <TableHead>名稱</TableHead>
                 <TableHead>供應商</TableHead>
                 <TableHead>開發者</TableHead>
@@ -1506,7 +1469,7 @@ export default function Showcase() {
               ].map((r) => (
                 <TableRow key={r.name} className="group">
                   <TableCell>
-                    <button aria-label="Select row" className="p-1 hover:bg-muted rounded-sm transition-colors"><Square size={18} className="text-muted-foreground" /></button>
+                    <Checkbox aria-label={`Select ${r.name}`} />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-start gap-3">
@@ -1535,7 +1498,7 @@ export default function Showcase() {
                     <div className="flex items-center gap-2"><ModelTypeIcon type={r.type} size={16} /><span className="text-sm capitalize">{r.typeLabel}</span></div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium badge-success"><CheckCircle size={12} />Approved</span>
+                    <Badge variant="success" icon={<CheckCircle />}>Approved</Badge>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground"><span className="text-sm">{r.ctx}</span></TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground"><span className="text-sm">{r.maxOut}</span></TableCell>
@@ -1547,11 +1510,11 @@ export default function Showcase() {
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-1 text-muted-foreground">
-                      <button className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors" title="編輯" aria-label="編輯"><Pencil size={14} /></button>
-                      <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="停用" aria-label="停用"><Power size={14} /></button>
-                      <button className="p-1.5 rounded-lg hover:bg-muted transition-colors" title="標記棄用" aria-label="標記棄用"><Eye size={14} /></button>
-                      <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="暫停" aria-label="暫停"><PauseCircle size={14} /></button>
-                      <button className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-error transition-colors" title="刪除" aria-label="刪除"><Trash2 size={14} /></button>
+                      <IconButton size="sm" label="編輯" icon={<Pencil />} />
+                      <IconButton size="sm" label="停用" icon={<Power />} />
+                      <IconButton size="sm" label="標記棄用" icon={<Eye />} />
+                      <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
+                      <IconButton size="sm" label="刪除" icon={<Trash2 />} />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -1572,17 +1535,17 @@ export default function Showcase() {
                 <IDBadge text="claude-opus-agent" />
               </>}
               actions={<>
-                <button className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors" title="編輯" aria-label="編輯"><Pencil size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="停用" aria-label="停用"><Power size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-muted hover:text-foreground transition-colors" title="標記棄用" aria-label="標記棄用"><Eye size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="暫停" aria-label="暫停"><PauseCircle size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-error transition-colors" title="刪除" aria-label="刪除"><Trash2 size={15} /></button>
+                <IconButton size="sm" label="編輯" icon={<Pencil />} />
+                <IconButton size="sm" label="停用" icon={<Power />} />
+                <IconButton size="sm" label="標記棄用" icon={<Eye />} />
+                <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
+                <IconButton size="sm" label="刪除" icon={<Trash2 />} />
               </>}
               fields={[
                 { label: "供應商 / Provider", value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="claude" size={18} rounded />Claude Code</span> },
                 { label: "開發者 / Developer", value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="anthropic" size={18} rounded />Anthropic</span> },
                 { label: "類型 / Type", value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="chat" size={16} />Chat</span> },
-                { label: "狀態 / Status", value: <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium badge-success"><CheckCircle size={12} />Approved</span> },
+                { label: "狀態 / Status", value: <Badge variant="success" icon={<CheckCircle />}>Approved</Badge> },
                 { label: "上下文 / 解析度", value: <span className="text-sm text-muted-foreground">200.00K</span> },
                 { label: "最大輸出 TOKEN", value: <span className="text-sm text-muted-foreground">128.00K</span> },
                 { label: "價格（輸入/輸出）", value: <span className="font-mono text-sm text-muted-foreground">5.00K / 25.00K</span>, full: true },
@@ -1595,16 +1558,16 @@ export default function Showcase() {
               icon={<ProviderIcon provider="flux" size={40} rounded />}
               name="FLUX.1 Kontext"
               nameBadges={<>
-                <span className="badge flex items-center gap-1 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"><FileCode size={10} />YAML</span>
-                <span className="badge badge-warning flex items-center gap-1"><PauseCircle size={10} />Suspended</span>
+                <Badge icon={<FileCode />}>YAML</Badge>
+                <Badge variant="warning" icon={<PauseCircle />}>Suspended</Badge>
               </>}
               ids={<IDBadge text="fal/flux-kontext" />}
               actions={<>
-                <button className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors" title="編輯" aria-label="編輯"><Pencil size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="停用" aria-label="停用"><Power size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-muted hover:text-foreground transition-colors" title="標記棄用" aria-label="標記棄用"><Eye size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-warning transition-colors" title="暫停" aria-label="暫停"><PauseCircle size={15} /></button>
-                <button className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-error transition-colors" title="刪除" aria-label="刪除"><Trash2 size={15} /></button>
+                <IconButton size="sm" label="編輯" icon={<Pencil />} />
+                <IconButton size="sm" label="停用" icon={<Power />} />
+                <IconButton size="sm" label="標記棄用" icon={<Eye />} />
+                <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
+                <IconButton size="sm" label="刪除" icon={<Trash2 />} />
               </>}
               fields={[
                 { label: "供應商 / Provider", value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="fal" size={18} rounded />fal.ai</span> },
@@ -1660,7 +1623,7 @@ export default function Showcase() {
               <Button variant="outline">{t("demos.collapsible.toggle")}</Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="mt-3 p-4 rounded-xl border border-border text-caption">{t("demos.collapsible.hidden")}</div>
+              <div className="mt-3 p-4 rounded-2xl border border-border bg-card text-caption">{t("demos.collapsible.hidden")}</div>
             </CollapsibleContent>
           </Collapsible>
         </Demo>
@@ -1719,7 +1682,7 @@ export default function Showcase() {
             <Gauge ariaLabel="Example gauge" value={38} tone="success" />
             <Gauge ariaLabel="Example gauge" value={71} tone="warning" />
             <Gauge ariaLabel="Example gauge" value={94} tone="error" size={88} thickness={8} />
-            <Gauge ariaLabel="Example gauge" value={64} tone="info" size={96} label={<div className="text-center"><div className="text-lg font-bold">64%</div><div className="text-[10px] text-muted-foreground">CACHE</div></div>} />
+            <Gauge ariaLabel="Example gauge" value={64} tone="info" size={96} label={<div className="text-center"><div className="text-lg font-bold">64%</div><div className="text-2xs text-muted-foreground">CACHE</div></div>} />
           </div>
         </Demo>
         <Demo title="SegmentedBar" description="A proportional multi-segment bar for memory allocation or a request mix, with an optional legend.">
@@ -1771,16 +1734,16 @@ export default function Showcase() {
         </Demo>
         <Demo title={t("demos.pageStates.title")} description={t("demos.pageStates.description")}>
           <div className="grid sm:grid-cols-3 gap-3 w-full">
-            <div className="rounded-xl border border-border"><PageLoadingState message={t("demos.pageStates.loading")} /></div>
-            <div className="rounded-xl border border-border"><PageErrorState message={t("demos.pageStates.errorMsg")} onRetry={() => toast.info(t("demos.pageStates.retrying"))} /></div>
-            <div className="rounded-xl border border-border"><PageEmptyState icon={Inbox} title={t("demos.pageStates.emptyTitle")} description={t("demos.pageStates.emptyDesc")} action={<Button size="sm" variant="primary">{t("demos.pageStates.add")}</Button>} /></div>
+            <div className="rounded-2xl border border-border bg-card"><PageLoadingState message={t("demos.pageStates.loading")} /></div>
+            <div className="rounded-2xl border border-border bg-card"><PageErrorState message={t("demos.pageStates.errorMsg")} onRetry={() => toast.info(t("demos.pageStates.retrying"))} /></div>
+            <div className="rounded-2xl border border-border bg-card"><PageEmptyState icon={Inbox} title={t("demos.pageStates.emptyTitle")} description={t("demos.pageStates.emptyDesc")} action={<Button size="sm" variant="primary">{t("demos.pageStates.add")}</Button>} /></div>
           </div>
         </Demo>
         <Demo title={t("demos.mediaStates.title")} description={t("demos.mediaStates.description")}>
           <div className="grid sm:grid-cols-3 gap-3 w-full">
-            <div className="rounded-xl border border-border"><MediaLoadingState message={t("demos.mediaStates.generating")} /></div>
-            <div className="rounded-xl border border-border"><MediaErrorState message={t("demos.mediaStates.errorMsg")} onRetry={() => toast.info(t("demos.mediaStates.retrying"))} /></div>
-            <div className="rounded-xl border border-border"><MediaEmptyState icon={ImageIcon} title={t("demos.mediaStates.emptyTitle")} description={t("demos.mediaStates.emptyDesc")} action={<Button size="sm" variant="primary">{t("demos.mediaStates.generate")}</Button>} /></div>
+            <div className="rounded-2xl border border-border bg-card"><MediaLoadingState message={t("demos.mediaStates.generating")} /></div>
+            <div className="rounded-2xl border border-border bg-card"><MediaErrorState message={t("demos.mediaStates.errorMsg")} onRetry={() => toast.info(t("demos.mediaStates.retrying"))} /></div>
+            <div className="rounded-2xl border border-border bg-card"><MediaEmptyState icon={ImageIcon} title={t("demos.mediaStates.emptyTitle")} description={t("demos.mediaStates.emptyDesc")} action={<Button size="sm" variant="primary">{t("demos.mediaStates.generate")}</Button>} /></div>
           </div>
         </Demo>
         <Demo title="Text shimmer">
@@ -2123,7 +2086,7 @@ export default function Showcase() {
           </div>
         </Demo>
         <Demo title={t("demos.docsActions.title")} description={t("demos.docsActions.description")}>
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-card px-1 py-1">
+          <div className="flex items-center gap-1 rounded-xl border border-border bg-card px-1 py-1">
             <LLMCopyButton markdownUrl="/docs/overview.md" />
             <ViewOptions markdownUrl="/docs/overview.md" githubUrl="https://github.com/YuhuanStudio/YunUI" />
           </div>

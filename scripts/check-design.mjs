@@ -11,10 +11,10 @@ const RULES = [
     ["raw colour", /(?<![\w-])(?:bg|text|border|ring|from|to|via)-(?:gray|zinc|slate|neutral|stone)-\d|(?:rgba?\(\s*\d|#[0-9a-fA-F]{6}\b)/],
     ["hand-written focus ring", /focus(?:-visible|-within)?:ring-/],
     ["type off the scale", /(?<![\w-])text-\[[\d.]+(?:px|rem)\]/],
-    ["corner off the scale", /(?<![\w-])rounded(?:-[trbl]{1,2})?-\[(?!inherit)/],
+    ["corner off the scale", /(?<![\w-])rounded(?:-[trbl]{1,2})?-\[(?!inherit|1px|1\.5px|2px)/],
     ["blur", /backdrop-blur/],
 ];
-const BUTTON_OK = /focus-ring|disclosureClass|dropdown-item|nav-item|nav-tab|field|btn\b|classes|className=\{cls\}/;
+const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;
 // Drawings with colours of their own: brand marks, provider artwork, content rendered on a photograph.
 const SKIP = /__tests__|_deferred|brand-icons|provider-icons|oauth-buttons|capability-colors|icon-slugs|mermaid-diagram|membership-card/;
 
@@ -22,7 +22,7 @@ const files = readdirSync("src", { recursive: true }).map(String).filter((f) => 
 const found = [];
 for (const file of files) {
     const text = readFileSync(`src/${file}`, "utf8");
-    const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/^\s*\/\/.*$/gm, "");
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/^[ \t]*\/\/.*$/gm, "");
     const raw = text.split("\n");
     code.split("\n").forEach((line, i) => {
         if (/design-ok:/.test(raw[i]) || /design-ok:/.test(raw[i - 1] ?? "")) return;

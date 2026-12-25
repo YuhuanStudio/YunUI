@@ -12,12 +12,14 @@
  * container's left padding; `code` is sized to its widest line (below) so this
  * background spans the whole line even when the block scrolls horizontally. */
 .highlighted-line {
-  /* Keep syntax tokens above AA on the tinted canvas (12% put red at 4.17:1
-   * in light mode). The solid leading rail still marks the highlighted line. */
-  background-color: color-mix(in oklab, var(--accent, #6366f1) 4%, transparent);
-  /* Drawn over the block's own padding: a border and a negative margin moved the code itself 5px left. */
-  box-shadow: -5px 0 0 color-mix(in oklab, var(--accent, #6366f1) 4%, transparent), -8px 0 0 var(--line-ink, var(--accent, #6366f1));
+  /* The line at the block's own edge, over its 12px of padding: the code itself does not move. Syntax colours
+   * stay above AA on a tint this light (12% put red at 4.17:1 in light mode). */
   display: block;
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  background:
+    linear-gradient(var(--line-ink), var(--line-ink)) left / var(--line) 100% no-repeat,
+    color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
 
 /* Line numbers */
@@ -112,7 +114,35 @@
   margin-right: 0.5rem;
 }
 
-/* KaTeX */
+/* KaTeX
+ * rehype-katex renders with its own KaTeX 0.16, whose size classes the 0.18 stylesheet no longer has: superscripts came
+ * out full size. The same ratios, for either version. */
+.katex .sizing.reset-size1 { --katex-from: 0.5; }
+.katex .sizing.size1 { --katex-to: 0.5; }
+.katex .sizing.reset-size2 { --katex-from: 0.6; }
+.katex .sizing.size2 { --katex-to: 0.6; }
+.katex .sizing.reset-size3 { --katex-from: 0.7; }
+.katex .sizing.size3 { --katex-to: 0.7; }
+.katex .sizing.reset-size4 { --katex-from: 0.8; }
+.katex .sizing.size4 { --katex-to: 0.8; }
+.katex .sizing.reset-size5 { --katex-from: 0.9; }
+.katex .sizing.size5 { --katex-to: 0.9; }
+.katex .sizing.reset-size6 { --katex-from: 1; }
+.katex .sizing.size6 { --katex-to: 1; }
+.katex .sizing.reset-size7 { --katex-from: 1.2; }
+.katex .sizing.size7 { --katex-to: 1.2; }
+.katex .sizing.reset-size8 { --katex-from: 1.44; }
+.katex .sizing.size8 { --katex-to: 1.44; }
+.katex .sizing.reset-size9 { --katex-from: 1.728; }
+.katex .sizing.size9 { --katex-to: 1.728; }
+.katex .sizing.reset-size10 { --katex-from: 2.074; }
+.katex .sizing.size10 { --katex-to: 2.074; }
+.katex .sizing.reset-size11 { --katex-from: 2.488; }
+.katex .sizing.size11 { --katex-to: 2.488; }
+.katex .sizing[class*="reset-size"] {
+  font-size: calc(var(--katex-to) / var(--katex-from) * 1em);
+}
+
 .katex-display {
   margin: 0.75rem 0 !important;
   /* Room for what stands above the line box (superscripts were cut off). */

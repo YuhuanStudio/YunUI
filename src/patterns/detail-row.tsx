@@ -52,7 +52,7 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
             <dd
                 title={fullText}
                 className={cn(
-                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-2xs leading-snug text-foreground",
+                    "yunui-fine-print m-0 min-w-0 flex-1 [overflow-wrap:anywhere] text-right text-2xs leading-snug text-foreground",
                     mono && "font-mono font-medium tabular-nums"
                 )}
                 style={{ ...clampStyle(maxLines), color: TONE_COLOR[tone] }}

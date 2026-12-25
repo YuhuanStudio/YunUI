@@ -1,4 +1,4 @@
-助理產出內容的精簡卡片。`kind` 決定標誌，讓筆記、資料包、測驗與來源在各處一致。`variant="row"` 是沒有邊框的同一列，用於清單。
+助理產出或用到的內容的精簡卡片：文件、程式碼、網頁、資料、圖片等。`kind` 決定標誌，讓同一種內容在各處一致。`variant="row"` 是沒有邊框的同一列，用於清單。
 
 ## 匯入
 
@@ -16,15 +16,30 @@ import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
 
 ```tsx
 <ArtifactCard
-  kind="note"
+  kind="document"
   title="Release notes"
-  meta="Note · 4 sections"
+  meta="Document · 4 sections"
   onOpen={open}
   openLabel="Open the release notes"
 />
 ```
 
 `ArtifactKindTile` 與 `ArtifactKindIcon` 只繪製標誌，供自有版面使用。
+
+## 類型與預覽
+
+`document`, `code`, `web`, `data`, `image`, `video`, `audio`, `chart`, `file`, `diff`, `source`, `note`, `pack`, `quiz`。認不得的類型用文件標誌，所以直接放伺服器傳來的值也安全。`icon` 優先於 `kind`。
+
+`preview` 是標題下方的內容預覽（縮圖或幾行文字），超出高度會裁掉。只有 `card` 樣式會顯示。
+
+```tsx
+<ArtifactCard
+  kind="web"
+  title="Pricing page"
+  meta="Web · draft"
+  preview={<img src={thumbnail} alt="Pricing page preview" />}
+/>
+```
 
 ## 屬性
 

@@ -1,6 +1,8 @@
 import { EmptyState, Button } from "yunui";
 import { Inbox, SearchX } from "lucide-react";
 
+`EmptyState` is now [StateMessage](/docs/components/state-message) for "nothing here". It still works and is not being removed.
+
 A centered "nothing here" placeholder for empty lists, no-results screens, and zero-data states. It stacks an optional `icon`, a required `title`, an optional `description`, and an optional `action` slot (e.g. a primary button) so the user knows what to do next.
 
 ## Import
@@ -52,7 +54,7 @@ import { Button } from "@yuhuanowo/yunui";
 
 ## Inline size
 
-`size="inline"` is the compact variant for a card or pane that has nothing in it: a 26 px light glyph over a 13 px tertiary message, centred, at most 260 px wide. A card holding one line of grey text reads as a bug; a glyph above the sentence makes the emptiness look deliberate. `title` is the message; `description` is an optional second line. The default size is unchanged.
+`size="inline"` is one quiet message for a pane with nothing in it: an icon tile over 13px text, centred, at most 260px wide. `title` is the message and `description` an optional second line. `size="compact"` is left aligned, for a small card.
 
 <ComponentPreview title="Inline empty state">
   <EmptyStateInlineDemo />

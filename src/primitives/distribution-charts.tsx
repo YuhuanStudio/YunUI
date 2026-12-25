@@ -165,8 +165,8 @@ export function BarChart({
         {showAxis && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 top-6 text-2xs tabular-nums text-muted-foreground">
             <span className="absolute inset-x-0 top-0 border-t border-hairline" />
-            <span className="absolute left-0 top-0 -translate-y-1/2 bg-card pr-1">{valueText(max, formatValue)}</span>
-            <span className="absolute bottom-0 left-0 translate-y-1/2 bg-card pr-1">0</span>
+            <span className="absolute left-0 top-0 -translate-y-1/2 pr-1">{valueText(max, formatValue)}</span>
+            <span className="absolute bottom-0 left-0 translate-y-1/2 pr-1">0</span>
           </div>
         )}
         <span aria-hidden="true" className="absolute inset-x-0 bottom-6 border-t border-border" />
@@ -398,7 +398,7 @@ export function Heatmap({
     <div className={cn("min-w-0", className)}>
       {/* one grid for the whole table (rows are display:contents), so every column
           lines up — separate per-row grids sized their 1fr tracks independently */}
-      <div className={cn("max-w-full overflow-x-auto overflow-y-hidden", !compact && "rounded-lg border border-hairline")}>
+      <div className={cn("max-w-full overflow-x-auto overflow-y-hidden", !compact && "rounded-xl border border-border bg-card")}>
         <div
           ref={gridRef}
           role="grid"

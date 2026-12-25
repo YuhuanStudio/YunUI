@@ -1,0 +1,89 @@
+从列表里挑选的唯一控件：单选或多选、直接列出或可搜索、本地或由服务器搜索、分组、筛选、置顶，或允许自行输入。这些都是 prop，所以产品里每个列表的打开方式、读法和键盘操作都一样。数据由你提供，行的版面由 YunUI 决定。
+
+## 导入
+
+```tsx
+import { Picker } from "@yuhuanowo/yunui";
+```
+
+```tsx
+import { Picker, type PickerOption } from "@yuhuanowo/yunui";
+
+const options: PickerOption[] = [
+  { value: "tpe", label: "Taipei", group: "asia", groupLabel: "Asia" },
+  { value: "fra", label: "Frankfurt", group: "europe", groupLabel: "Europe" },
+];
+
+<Picker aria-label="Region" options={options} value={region} onChange={setRegion} />
+
+// Several values: `value` is a list.
+<Picker multiple max={3} options={options} value={regions} onChange={setRegions} />
+```
+
+## 单选
+
+选项达到九个时出现搜索框（`searchable="auto"`）。选中的行只在左侧画线，不打勾。带 `group` 的行归在标题下，`description`、`meta`、`icon`、`marks` 填入行内。
+
+<ComponentPreview title="单选">
+  <PickerSingleDemo />
+</ComponentPreview>
+
+## 多选
+
+`multiple` 在字段里显示标签，面板保持打开。`max` 限制数量，`maxChips`（默认 3）以外的收成“+N”，`clearable` 在字段里加清除按钮。
+
+<ComponentPreview title="多选">
+  <PickerMultipleDemo />
+</ComponentPreview>
+
+## 自定义值
+
+`allowCustom` 让输入的文字本身成为一个值，并打开搜索框。传函数可决定哪些文字算数。
+
+<ComponentPreview title="自定义值">
+  <PickerCustomDemo />
+</ComponentPreview>
+
+## 筛选与置顶
+
+`filters` 收在搜索框旁的按钮里，启用的条件须全部符合。分组不止一个且选项超过八个时，分组也列在那里。`onTogglePin` 让每行出现置顶按钮，`pinned` 的行排在最前。
+
+<ComponentPreview title="筛选与置顶">
+  <PickerFilterDemo />
+</ComponentPreview>
+
+## Ghost
+
+`variant="ghost"` 是没有外框的文字，放在工具栏或输入框里。`size` 为 `md`（36px）或 `sm`（28px）。
+
+<ComponentPreview title="Ghost">
+  <PickerGhostDemo />
+</ComponentPreview>
+
+## 服务器搜索与分页
+
+传了 `onSearch`，搜索就由宿主负责。
+
+```tsx
+<Picker
+  options={results}
+  value={repo}
+  onChange={setRepo}
+  onSearch={search}        // debounced; nothing is filtered in the browser
+  loading={loading}
+  hasMore={hasMore}
+  onLoadMore={loadMore}
+/>
+```
+
+## 键盘
+
+方向键移动、Enter 选取，停用的行会跳过。有搜索框时，没有高亮行就按 Enter 取第一个结果；搜索框空着按 Backspace 移除最后一个标签。Escape 只关闭列表，不会连外层对话框一起关掉。
+
+## 建立在它之上的组件
+
+[CustomSelect](/docs/components/custom-select)、[ModelSelect](/docs/ai/model-select) 和 [ModelMultiSelect](/docs/ai/model-multi-select) 就是换了 prop 名称的 `Picker`，[Combobox](/docs/components/combobox) 画的是同样的行。它们照常可用。内置文字都能用 `labels` 替换。
+
+## 属性
+
+<PropsTable name="Picker" />

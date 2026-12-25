@@ -1,5 +1,7 @@
 import { ModelMultiSelect } from "yunui/pickers";
 
+`ModelMultiSelect` is [Picker](/docs/components/picker) with `multiple`, taking a model's field names. It still works and is not being removed.
+
 A picker for choosing several models at once, with the same panel as `ModelSelect` (it opens below the trigger). It takes the same `ModelSelectOption` shape as `ModelSelect`, but `value` is a list of ids and `onChange` receives the whole next list. The trigger shows the selection as removable chips (icon + name) with a clear-all button and collapses the extra ones into "+N"; the panel stays open while you toggle rows.
 
 ## Import
@@ -10,7 +12,7 @@ import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
 
 ## Basic
 
-Hold the id list in state. Selected rows show a check mark; there is no per-group "select all". The footer shows the count and a clear button.
+Hold the id list in state. Selected rows have the line at their left; there is no per-group "select all". The footer shows the count and a clear button.
 
 <ComponentPreview
   title="Basic"

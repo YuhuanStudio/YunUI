@@ -13,10 +13,21 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- One design language across the library, documented in the new `design-language` page: one set of names (`text-foreground` / `soft` / `muted-foreground` / `faint`, `bg-hover`, `bg-selected`, `bg-muted-soft`, `border-hairline`, `border-edge`, `surface-*`, `focus-ring`, `field-focus`), sizes `text-2xs` / `text-ui`, `shadow-raised` / `shadow-overlay`, and four control heights (24 / 28 / 36 / 44). `scripts/check-design.mjs` checks new code against it.
+- `Picker`: one control for choosing from a list (one value or several, search, server search and paging, custom values, filters, pins, ghost variant).
+- `Segmented`: one on (a sliding tray, or balanced lines with `wrap` / `fill`) or `multiple` (chips).
+- `StateMessage`: empty, loading and error, in `line`, `panel`, `section` and `screen` sizes.
+- `RowList` (`/patterns`): several `LinkRow`, `ConnectedAccountRow` or `SessionItem` rows on one surface; `useInRowList` for your own rows.
+- `AgentPlan` (`/ai`): the agent's to-do list with a status and note per item.
+- `AgentReply` / `AgentChat`: `parts` draws a reply in order (text, reasoning, tools, plan, question, artifact, job, node); `messages[].avatar` gives a row its own avatar. Type `AgentReplyPart`.
+- `ArtifactCard`: fourteen kinds (`document`, `code`, `web`, `data`, `image` and others; an unknown one falls back to `document`) and `preview`.
+- `AgentJobCard`: one line for the title and status, a hairline for progress, compact steps that fold once the job is over.
+- `Pagination` works without `totalPages` (previous, "Page n", next) and has `showLabels`.
+- New replaceable strings: `labels.waiting` (`AgentTimeline`), `labels.empty` (`DiffTable`), `labels.items` (`JsonView`), `labels.latencyName` (`GenerationStats`), `labels.error` (`AudioPlayer`), `labels.readingTime` (`BlogCard`), `labels` / `locale` (`BlogPostHeader`), `emptyLabel` (`ColumnChart`), `label` (`Spinner`, `BreadcrumbEllipsis`). `TraceTimeline` has `title` and `surface`.
 - `ShortcutSheet` (`@yuhuanowo/yunui/patterns`): the keyboard-shortcuts help overlay, a `Dialog` of grouped "what it does" rows with `Kbd` keys. Docs page `patterns/shortcut-sheet` in three locales.
 - `ChatAttachmentList`: several `ChatAttachment`s as one labelled, wrapping list (the composer's queued files, a sent message's files).
 - `AgentChat` rows: `edit` on a user row (pencil, inline `MessageEditor`, `editingId` / `onEditingChange` for a host-opened editor) and `versions` on any row (the "2 / 3" `MessageVersions` switcher). Exported with `MessageEditButton` from `@yuhuanowo/yunui/chat`. `ChatComposer`: `onFiles` (files pasted into the prompt or dropped on the composer, with a dashed drop hint and `labels.drop`) and `onEditLast` (Up Arrow in an empty prompt). Docs page `chat/message-edit` in three locales.
-- `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
+- `SegmentedTray`: `Segmented` for one value, with `fillOnPhone`. The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
 - `LiveBar`, `LiveNumber`, `LiveSparkline`, `HugWidth`, `HeldText`, `StableHeight`, `Presence`, `SkeletonSwap` and the live-motion cores they share (`ticker`, `reducedMotion`, `BurstGovernor`, `WidthRatchet`, `Readout`, `BarModel`, `sparkGeometry`): live readings and bars drawn at a readable pace on one shared animation frame, widths that hold steady, and enter / exit built on the system's `motion-enter` / `motion-exit`. `LiveBar` and `LiveSparkline` follow `SegmentedBar` and `Sparkline` (track, tones, stroke).
 - `IconTile` is exported from the core entry too, and is one component in both: `size` takes px or `"sm"` / `"md"` (28 / 36 px), with new `shape="circle"`, `bordered` and host attributes. The default look is unchanged.
 - `GenerationStats` `variant="inline"` also draws `model`, `inputTokens`, `outputTokens`, `firstTokenMs` and `costUsd`, and honours `formatLatency`.
@@ -26,12 +37,19 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
-- `ShinyButton` is 42 px tall (was 48) with less side padding. `MemoryGroup` labels are `h3`.
-- `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 42 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
-- `AgentTimeline`: a tool row is one line of text with its mark right after it (no grey bar across the row), rows are 28 px, a single tool call has no "1 step" line above it, an answered approval folds, and only Allow is outlined.
+- **Smaller, tighter sizes.** `Card` pads 16 px (was 20) with a 14 px title (was 16); page titles are 24 px (were 32); `MarketingHero` titles top out at 60 px (were 72). Tables, rows, menus and notes use 13 / 11 px text, and many controls are 28 or 36 px. Check screens that depend on the old heights.
+- A chosen row is marked by the line at its left and nothing else: check marks are gone from `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `ModelSelect`, `ModelMultiSelect`, the `ChatComposer` menus and other lists.
+- `SegmentedSelect` without `wrap` or `fill` is now a tray and a **tab list** (`role="tab"`, `aria-selected`), not a group of pressed buttons. Tests that query it by button need updating.
+- Wrappers keep their names and props and now draw the shared component: `CustomSelect`, `ModelSelect`, `ModelMultiSelect` (`Picker`; `Combobox` draws its rows), `SegmentedSelect`, `SegmentedMultiSelect`, `SegmentedTray` (`Segmented`), `BlogPagination`, `SimplePagination` (`Pagination`), `EmptyState`, `PageLoadingState`, `PageErrorState`, `PageEmptyState`, `PageLoader`, `TableState` (`StateMessage`).
+- `useT` without a provider returns built-in English, not the key. A host's own `useT` is unchanged.
+- Dialogs, sheets, modals and the command palette share one header, footer and scrim. The toolbar, bento cards, feature cards and dialogs no longer blur what is behind them.
+- Charts share one tooltip, legend, track and empty state.
+- `ShinyButton` is 44 px tall (was 48), the `lg` button. `MemoryGroup` labels are `h3`.
+- `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 44 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
+- `AgentTimeline`, `ToolCall`, `ThinkingBlock` and `AgentJobCard` share one row: 32 px, a 14 px mark, the chevron at the end, the line at the left breathing while it runs (no spinner), and words for failed, waiting and denied. An answered approval folds. Allow is the one solid button, and the order is Allow, Deny everywhere.
 - `AgentJobCard`: one line for the title and status, a hairline for progress, compact steps that fold once the job is over (they stayed open).
-- `QuizCard`, `MistakeCard`: options are plain rows that tint when chosen, and a result is an icon and text instead of red and green boxes. The labels no longer add a full-width colon.
-- `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions and the follow-ups of `StreamingText` are small secondary buttons. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
+- `QuizCard` and `MistakeCard` are learning components, moved to `src/ai/learning` (imports are unchanged) and grouped apart in the docs. The radio or checkbox is the only mark of a choice, and a result is an icon and text. The labels no longer add a full-width colon.
+- `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions are centred outline pills; the follow-ups of `StreamingText` are quiet lines with an arrow. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
 - `StepSlider` fills with the foreground colour, like `Slider`; the brand colour is opt-in with `data-accent-source="brand"`.
 - `ChatNudgeBubble` is opaque, like every other YunUI panel.
 - `ModelSelect` / `ModelMultiSelect`: from 200 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
@@ -39,12 +57,31 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `Button asChild` and `asChild` on `Chip` and `ListItem` dropped the child's props (`Button` also its ref).
+- `Modal`, `ConfirmModal`: the closing animation cancelled itself, a backdrop press did not reach `onBackdropClick`, Escape closed stacked modals together or closed a modal under an open popover, and `ConfirmModal` ignored `size`.
+- `CommandPalette` trapped no focus and reset its cursor on every parent render. `DatePicker` opened on a heading button, so arrow keys did nothing. `Navbar`'s mobile menu did not close on an outside press or Escape.
+- `FileDropzone` flickered while dragging over its children and opened the file picker from inner controls. `HoldButton` still fired after being disabled mid-hold, and a host `onBlur` replaced its cancel.
+- `Toast` stayed white on dark pages. `Tabs` too long for their row hid the first tabs.
+- `AudioPlayer` did not handle a rejected `play()` or a broken source. `CodeDemo` broke its cURL and JavaScript output on a quote or backslash. `DocsPageActions` copied a 404 page. `QuotaRow` kept a stale value after the host changed it.
+- `ChatComposer` menus clipped text on phones; `GenerationStats`' tooltip could not be reached on touch; `ImageLightbox` rotated or zoomed on Cmd+R / Cmd+-; `MarkdownRenderer` re-parsed the whole answer on every token and lost table column alignment; `CodeBlock` blinked and highlighted again on every render.
+- `TraceTimeline` wrapped its last axis label. `AreaChart`, `MetricChart` and `ColumnChart` clipped end points or edge labels; charts stop their animation frames off screen.
+- Hover-only actions (`MediaGallery`, notifications, `IDBadge` copy feedback) are reachable on touch and by keyboard.
 - `ChatMessage`: a user's message lines up with the reply column and the composer in a container wider than 820 px. It sat at the container's edge.
 - `StreamingText` with `renderContent` showed two carets when the renderer draws its own.
 - Provider icons match whole name tokens, as developer icons already do: a provider id that merely contains a known name no longer shows its icon.
 - `ChatComposer`: the border and the "Drop files" hint of a file being dragged over it used a class that emitted no CSS.
 - Docs: the AgentLoading, ToolCall and ScrollArea pages answered 500.
 - `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
+
+### Removed
+
+Global classes and keyframes in `styles/yunui.css` that no YunUI component used. A host that wrote these class names itself needs its own copy.
+
+- Animation: `.animate-fade`, `.animate-float`, `.animate-slide`, `.fade-in-up`, `.scale-in`, `.delay-1`–`5`, `.stagger-1`–`6`, `.typewriter-text`, `.typing-cursor`, `.counter-animate`, `.particle`, `.magnetic`, `.underline-animated`, `.badge-pulse`, `.btn-shimmer`, `.yunui-pop-in`.
+- Decoration: `.hero-gradient`, `.gradient-card`, `.gradient-card-inner`, `.gradient-text-animated`, `.glow-text`, `.glow-hover`, `.glow-accent`, `.border-glow`, `.grid-pattern`, `.noise-overlay`, `.blur-circle`, `.blur-circle-1` / `-2`, `.pricing-featured`, `.glass-dark`, `.glass-card-enhanced`, `.input-glass`.
+- Surfaces, text and states: `.bg-surface`, `.bg-surface-elevated` / `-hover` / `-active`, `.bg-overlay`, `.text-default`, `.text-subtle`, `.text-inverted`, `.hover-surface`, `.hover-surface-strong`, `.divide-hairline`, `.scrollbar-hide`, `.modal-backdrop`, `.modal-content`, `.tab-active`, `.tab-inactive`, `.table-row-hover`, `.toggle-track`, `.toggle-thumb`, `.empty-icon`, the `.syntax-*` colours, and the true-black overrides of `ring-offset-white`, `from-gray-900`, `to-gray-800`.
+- `MetricChart` internals: `.yunui-metric-head`, `-empty`, `-key`, `-legend*`, `-tip*`, `-tool*`.
+- Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
 
 ## [0.2.21] - 2026-12-22
 

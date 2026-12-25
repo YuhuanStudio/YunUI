@@ -1,4 +1,5 @@
 import { ChatHeader } from "yunui/chat";
+import { StatusIndicator } from "yunui";
 import { Button } from "yunui";
 
 響應式聊天標頭外殼，含 `left`、`status` 與 `actions` 插槽；窄螢幕時各插槽會換行。把標題、模型選擇器（如 YunUI 的 `ModelSelect`）、模式膠囊或開關組合進插槽——或者傳入 `children` 完全覆蓋插槽版面。
@@ -15,15 +16,10 @@ import { ChatHeader } from "@yuhuanowo/yunui/chat";
   title="ChatHeader"
   code={`import { ChatHeader } from "@yuhuanowo/yunui/chat";`}
 >
-  <div className="w-full max-w-2xl rounded-xl border overflow-hidden">
+  <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-card">
     <ChatHeader
       left={<span className="text-sm font-medium">New chat</span>}
-      status={
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          gpt-4o
-        </span>
-      }
+      status={<StatusIndicator status="online">gpt-4o</StatusIndicator>}
       actions={<Button variant="ghost" size="sm">Share</Button>}
     />
   </div>

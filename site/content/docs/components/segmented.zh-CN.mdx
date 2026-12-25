@@ -1,0 +1,42 @@
+少数几个一直看得见的选项。超过五个左右请用 [Picker](/docs/components/picker)；页面分区请用 [NavTabs](/docs/components/nav-tabs)。
+
+## 导入
+
+```tsx
+import { Segmented } from "@yuhuanowo/yunui";
+
+<Segmented aria-label="View" value={view} onChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
+<Segmented<string> multiple aria-label="Repeat on" value={days} onChange={setDays} options={dayOptions} />
+```
+
+## 单选
+
+一条底槽，高亮块滑到选中的分段。对键盘和辅助技术来说它是标签列表，但没有标签面板。`fillOnPhone` 让底槽在手机上占满整行。
+
+<ComponentPreview title="单选">
+  <SegmentedOneDemo />
+</ComponentPreview>
+
+## 多选
+
+`multiple` 画成分开的标签，每个是带 `aria-pressed` 的按钮。
+
+<ComponentPreview title="多选">
+  <SegmentedSeveralDemo />
+</ComponentPreview>
+
+## 换行与填满
+
+`wrap` 把过长的一行分成均匀的几行（三加三，而不是五加一）。`fill` 再让同一行的分段等宽，并隐含 `wrap`。这两种是一组按压按钮，不是标签列表。
+
+<ComponentPreview title="换行与填满">
+  <SegmentedWrapDemo />
+</ComponentPreview>
+
+## 建立在它之上的组件
+
+[SegmentedTray](/docs/components/segmented-tray) 和 [SegmentedSelect](/docs/components/segmented-select)（含 `SegmentedMultiSelect`）是沿用旧名称的 `Segmented`。
+
+## 属性
+
+<PropsTable name="Segmented" />

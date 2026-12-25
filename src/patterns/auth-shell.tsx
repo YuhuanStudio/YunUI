@@ -112,7 +112,7 @@ export function AuthShell({
                     )}
 
                     {error ? (
-                        <div role="alert" className="mb-4 p-3 bg-error-soft text-error text-sm rounded-lg border border-error-soft">
+                        <div role="alert" className="mb-4 rounded-xl border p-3 text-sm text-error surface-error">
                             {error}
                         </div>
                     ) : null}

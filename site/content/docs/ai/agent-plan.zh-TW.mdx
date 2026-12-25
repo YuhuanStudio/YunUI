@@ -1,0 +1,37 @@
+Agent 工作時維護的待辦清單：每項一行，可附一句說明，並顯示完成了幾項。項目與狀態由 host 掌握。它也可以作為回覆的一部分，見 [AgentReply](/docs/chat/agent-reply)。
+
+## 匯入
+
+```tsx
+import { AgentPlan } from "@yuhuanowo/yunui/ai";
+
+<AgentPlan
+  items={[
+    { id: "read", label: "Read the failing test", status: "done" },
+    { id: "fix", label: "Change the parser", status: "active" },
+    { id: "test", label: "Run the tests", status: "pending" },
+  ]}
+/>
+```
+
+## 範例
+
+<ComponentPreview title="AgentPlan">
+  <AgentPlanDocsDemo />
+</ComponentPreview>
+
+## 狀態
+
+| `status` | 外觀 |
+| --- | --- |
+| `pending` | 時鐘標記 |
+| `active` | 左側的線呼吸，前面是圓點 |
+| `done` | 勾號，文字變淡 |
+| `skipped` | 短橫線，文字劃掉 |
+| `failed` | 錯誤標記 |
+
+`note` 多一行說明。清單可以收合；工作結束時不會自己收起來。用 `open` / `onOpenChange` 控制開合，用 `labels` 替換標題、計數和螢幕報讀的狀態文字。
+
+## 屬性
+
+<PropsTable name="AgentPlan" />

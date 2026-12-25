@@ -42,6 +42,13 @@ Current implementation, proof and historical draft status are indexed in
 [research/INDEX.md](research/INDEX.md). Historical pending labels do not override
 later owner approval; excluded workspace designs remain excluded.
 
+## Components
+
+Agent surfaces are general (coding, research, operations, browsing); a product's
+own domain never sets their defaults.
+New components follow the design rules (`site/content/docs/design-language.mdx`)
+and `node scripts/check-design.mjs` must pass.
+
 ## Publication
 
 Releases/deployments require current owner authorization. Publication is on

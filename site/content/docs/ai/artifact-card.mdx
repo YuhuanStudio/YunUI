@@ -1,4 +1,4 @@
-A compact card for something an assistant made. `kind` picks its mark, so a note, a pack, a quiz and a source look the same everywhere. `variant="row"` is the same line without a border, for a list.
+A compact card for something an assistant made or used: a document, code, a web page, data, an image. `kind` picks its mark, so each kind looks the same everywhere. `variant="row"` is the same line without a border, for a list.
 
 ## Import
 
@@ -16,15 +16,30 @@ import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
 
 ```tsx
 <ArtifactCard
-  kind="note"
+  kind="document"
   title="Release notes"
-  meta="Note · 4 sections"
+  meta="Document · 4 sections"
   onOpen={open}
   openLabel="Open the release notes"
 />
 ```
 
 `ArtifactKindTile` and `ArtifactKindIcon` draw the mark alone, for a place with its own layout.
+
+## Kinds and preview
+
+`document`, `code`, `web`, `data`, `image`, `video`, `audio`, `chart`, `file`, `diff`, `source`, `note`, `pack`, `quiz`. An unknown kind gets the document mark, so a value from a server is safe. `icon` wins over `kind`.
+
+`preview` is a look inside under the title, a thumbnail or a few lines, clipped to a short block. Only the `card` variant shows it.
+
+```tsx
+<ArtifactCard
+  kind="web"
+  title="Pricing page"
+  meta="Web · draft"
+  preview={<img src={thumbnail} alt="Pricing page preview" />}
+/>
+```
 
 ## Props
 

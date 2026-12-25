@@ -1,0 +1,76 @@
+YunUI 每个组件都遵守的规则。做自己的页面时也适用；本仓库的新组件必须符合，`node scripts/check-design.mjs` 要通过。
+
+## 名称
+
+每个用途只有一个名称。主题只换名称背后的值，所以组件里不写 `dark:` 颜色、色号或 `rgba()`。文字对比至少 4.5:1。
+
+| 用途 | 类名 |
+| --- | --- |
+| 文字（faint 只用于图形，不用于文字） | `text-foreground` `text-soft` `text-muted-foreground` `text-faint` |
+| 状态文字 | `text-success` `text-warning` `text-error` `text-info` |
+| 底色 | `bg-background` `bg-card` `bg-popover` `bg-muted` `bg-muted-soft` `bg-tile` |
+| 交互状态 | `bg-hover` `bg-selected` |
+| 状态提示框（配合 `border`） | `surface-info` `surface-success` `surface-warning` `surface-error` |
+| 线 | `border-border` `border-hairline` `border-edge` |
+| 唯一的实心操作，跟随品牌色 | `primary` |
+
+## 四种高度
+
+| px | 用于 |
+| --- | --- |
+| 24 | 最小点击目标、行内操作 |
+| 28 | 卡片、工具栏、列表里的控件 |
+| 36 | 默认控件 |
+| 44 | 带第二行的行 |
+
+## 圆角
+
+框里的框用较小的圆角。
+
+| 类名 | px | 用于 |
+| --- | --- | --- |
+| `rounded-md` | 6 | 小标记 |
+| `rounded-lg` | 8 | 小控件、行 |
+| `rounded-xl` | 10 | 控件 |
+| `rounded-2xl` | 14 | 卡片、面板、对话框 |
+
+## 字号
+
+标题用 semibold，控件用 medium。图标：小字旁 12px，12–13px 文字旁和行内 14px，14px 文字旁 16px。间距取 4、6、8、12、16、20、24；卡片内距 16（紧凑 12）。页面标题 24px。
+
+| 类名 | px | 用于 |
+| --- | --- | --- |
+| `text-2xs` | 11 | 最小的附注 |
+| `text-xs` | 12 | 说明 |
+| `text-ui` | 13 | 界面文字 |
+| `text-sm` | 14 | 阅读文字、卡片标题 |
+| `text-base` | 16 | 区块标题 |
+
+## 基础零件
+
+先用这些拼，再考虑自己画。字段、按钮和行的样式来自库内部的零件文件，请使用下表导出的组件。
+
+| 需要 | 使用 |
+| --- | --- |
+| 字段 | `fieldClass`, `FieldError` |
+| 按钮 | `Button`, `IconButton` |
+| 菜单或侧边栏里的行 | `dropdown-item`, `nav-item` |
+| 挑选 | `Picker`, `Segmented`, `Chip`, `Pagination` |
+| 浮层 | `Dialog`, `Sheet`, `Popover` |
+| 空白、加载、失败、状态 | `StateMessage`, `Badge` |
+
+## 选中只有一个记号
+
+菜单、列表和侧边栏里，选中的行只在左侧画线，不打勾，也不另加底色。对勾只表示完成、已复制、答对，或是复选框。一个画面只有一个实心按钮；框里不套框；边框和阴影二选一。颜色只用于状态、品牌标志和数据。
+
+## 动效
+
+只有状态改变才会动，时长 120–200ms，开启减少动态效果时完全不动。执行中用呼吸的线或文字微光；只有别处看不出在等待时才用转圈。
+
+## 属性命名
+
+`size` 为 `sm | md | lg`，`tone` 为 `neutral | success | warning | error | info`，开合用 `open` / `onOpenChange`，文字通过 `labels` 替换。少数组件有自己的档位，见各自的属性表。已有的 prop 不删除、不改名。
+
+## 刻意保留
+
+左侧的线和标签页下的横条；滑动高亮（Segmented、Sidebar、NavTabs）；逐位滚动的数字；StepSlider 的像素；FeatureCard 与 BentoCard 上缘的光；按钮扫光；流式文字淡入与光标；TextShimmer；手绘风的 Mermaid；StatusPill；大写的 `Label`；ModelCard、ModelManagerCard、CapabilitySelector 的版式。

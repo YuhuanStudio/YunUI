@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { balancedBreaks } from "../lib/balanced-breaks";
@@ -26,7 +26,8 @@ interface SegmentedBaseProps<T> {
 export interface SegmentedSingleProps<T = string> extends SegmentedBaseProps<T> {
     multiple?: false;
     value: T;
-    onChange: (value: T) => void;
+    /** `T` comes from the options and the value, so a state setter can be passed as it is. */
+    onChange: (value: NoInfer<T>) => void;
     /** Break a long row into balanced lines (three and three, never five and one). */
     wrap?: boolean;
     /** Give the segments of a line equal widths, flush on both edges. Implies `wrap`. */
@@ -39,7 +40,7 @@ export interface SegmentedMultipleProps<T = string> extends SegmentedBaseProps<T
     /** Any number can be on: separate chips instead of one tray. */
     multiple: true;
     value: T[];
-    onChange: (value: T[]) => void;
+    onChange: (value: NoInfer<T>[]) => void;
 }
 
 export type SegmentedProps<T = string> = SegmentedSingleProps<T> | SegmentedMultipleProps<T>;
@@ -53,6 +54,9 @@ const motion = "transition-[color,background-color] duration-(--dur-fast) ease-(
  * A few choices that stay in sight. One of them on is a tray with a sliding highlight; `multiple` makes them
  * separate chips. For more than about five choices use `Picker`; for page sections use `NavTabs`.
  */
+// Overloads and not the union: against the union, `T` was inferred from `value` as the whole array.
+export function Segmented<T = string>(props: SegmentedMultipleProps<T>): ReactElement;
+export function Segmented<T = string>(props: SegmentedSingleProps<T>): ReactElement;
 export function Segmented<T = string>(props: SegmentedProps<T>) {
     const { options, disabled = false, className } = props;
     if (props.multiple) {

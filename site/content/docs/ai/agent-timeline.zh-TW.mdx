@@ -26,7 +26,7 @@ import { AgentTimeline } from "@yuhuanowo/yunui/ai";
 
 ## 工具狀態與巢狀
 
-`status` 決定節點外觀：`running` 以品牌色旋轉載入符號、`done` 顯示勾選、`error` 會將該列與主控台改為紅色。設定 `indent` 可將一列往內縮排一層——例如將子代理步驟置於派發它的呼叫之下。
+`status` 決定這一列的樣子：`running` 左側的線呼吸、標題微光，`done` 顯示小勾號，`error` 和等待核准一樣用文字寫明。設定 `indent` 可將一列往內縮排一層——例如將子代理步驟置於派發它的呼叫之下。
 
 <ComponentPreview title="工具狀態與巢狀">
   <div className="w-full max-w-xl">
@@ -93,6 +93,8 @@ const blocks: AgentTimelineEntry[] = [
 ## 列上的動作與進行中
 
 工具列的 `action` 在該列旁邊、展開按鈕之外放一個 host 控制項（例如替 agent 做過的事放「復原」）。`active` 讓摘要列在執行中閃光；標成 `active` 的推理列在還沒有文字時也會顯示。
+
+`labels.waiting` 是等待核准的呼叫上顯示的文字。
 
 ## 屬性
 

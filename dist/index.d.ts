@@ -1,5 +1,5 @@
 import * as React$1 from 'react';
-import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, RefObject } from 'react';
+import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, ReactElement, RefObject } from 'react';
 import { ClassValue } from 'clsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SelectPrimitive from '@radix-ui/react-select';
@@ -874,7 +874,7 @@ declare function Combobox({ options, value, onChange, placeholder, labels, class
  * open one can be closed) or `type="multiple"` to allow several open at once.
  * Full keyboard a11y (arrow keys, Home/End, Enter/Space) comes from Radix.
  */
-declare const Accordion: React$1.ForwardRefExoticComponent<(AccordionPrimitive.AccordionSingleProps | AccordionPrimitive.AccordionMultipleProps) & React$1.RefAttributes<HTMLDivElement>>;
+declare const Accordion: React$1.ForwardRefExoticComponent<(Omit<AccordionPrimitive.AccordionSingleProps & React$1.RefAttributes<HTMLDivElement>, "ref"> | Omit<AccordionPrimitive.AccordionMultipleProps & React$1.RefAttributes<HTMLDivElement>, "ref">) & React$1.RefAttributes<HTMLDivElement>>;
 /** A single collapsible section. Give each a unique `value`. */
 declare const AccordionItem: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Clickable header that toggles its section; shows a chevron that rotates when open. */
@@ -1302,7 +1302,8 @@ interface SegmentedBaseProps<T> {
 interface SegmentedSingleProps<T = string> extends SegmentedBaseProps<T> {
     multiple?: false;
     value: T;
-    onChange: (value: T) => void;
+    /** `T` comes from the options and the value, so a state setter can be passed as it is. */
+    onChange: (value: NoInfer<T>) => void;
     /** Break a long row into balanced lines (three and three, never five and one). */
     wrap?: boolean;
     /** Give the segments of a line equal widths, flush on both edges. Implies `wrap`. */
@@ -1314,14 +1315,15 @@ interface SegmentedMultipleProps<T = string> extends SegmentedBaseProps<T> {
     /** Any number can be on: separate chips instead of one tray. */
     multiple: true;
     value: T[];
-    onChange: (value: T[]) => void;
+    onChange: (value: NoInfer<T>[]) => void;
 }
 type SegmentedProps<T = string> = SegmentedSingleProps<T> | SegmentedMultipleProps<T>;
 /**
  * A few choices that stay in sight. One of them on is a tray with a sliding highlight; `multiple` makes them
  * separate chips. For more than about five choices use `Picker`; for page sections use `NavTabs`.
  */
-declare function Segmented<T = string>(props: SegmentedProps<T>): React$1.JSX.Element;
+declare function Segmented<T = string>(props: SegmentedMultipleProps<T>): ReactElement;
+declare function Segmented<T = string>(props: SegmentedSingleProps<T>): ReactElement;
 
 type SegmentedOption<T = string> = SegmentedItem<T>;
 interface SegmentedSelectProps<T = string> {

@@ -29,7 +29,7 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await open(page, width, theme);
     const ws = workspace(page);
     await clean(page, "empty");
-    const scenario = (name: string) => ws.getByRole("group", { name: "Scenario" }).getByRole("button", { name, exact: true });
+    const scenario = (name: string) => ws.getByRole("navigation", { name: "Scenario" }).getByRole("button", { name, exact: true });
 
     // coding, the first shown: a plan, edits, a failing test, a fix, a permission to push
     await ws.getByRole("button", { name: "The date range picker drops the last day. Fix it." }).click();

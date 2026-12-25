@@ -123,7 +123,7 @@ export function ArchiveCalendar({
                 <span className="text-xs tabular-nums text-muted-foreground">{formatCount(filled)}</span>
               )}
             </div>
-            <div className="grid grid-cols-7 justify-items-center gap-y-0.5" role="presentation">
+            <div className="grid grid-cols-7 justify-items-center gap-1" role="presentation">
               {weekdays.map((label, i) => (
                 <div
                   key={`${label}-${i}`}
@@ -150,7 +150,7 @@ export function ArchiveCalendar({
                       // caught by npm run a11y. What separates a day with an
                       // issue from one without is the border and the weight, not
                       // how faint the number is.
-                      className="grid size-8 place-items-center text-xs tabular-nums text-muted-foreground"
+                      className="grid size-7 place-items-center text-xs tabular-nums text-muted-foreground"
                     >
                       {day}
                     </div>
@@ -161,7 +161,7 @@ export function ArchiveCalendar({
                     key={date}
                     href={href(date)}
                     // The day of `Calendar`: 32px, over the WCAG 2.2 minimum of 24.
-                    className="grid size-8 place-items-center rounded-lg border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
+                    className="grid size-7 place-items-center rounded-lg border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
                     aria-label={formatDayLabel(date)}
                   >
                     {day}

@@ -17,9 +17,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   code={`import { CodeBlock } from "@yuhuanowo/yunui/content";`}
 >
   <div className="w-full max-w-xl text-left">
-    <CodeBlock language="tsx" filename="button.tsx" showLineNumbers highlightLines={[2]}>{`export function Button({ label }: { label: string }) {
-  return <button className="btn btn-primary">{label}</button>;
-}`}</CodeBlock>
+    <CodeBlock language="tsx" filename="button.tsx" showLineNumbers highlightLines={[2]}>{'export function Button({ label }: { label: string }) {\n  return <Button variant="primary">{label}</Button>;\n}'}</CodeBlock>
   </div>
 </ComponentPreview>
 

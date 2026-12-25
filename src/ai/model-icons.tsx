@@ -23,20 +23,20 @@ export function ProviderIconImg({ provider, size = 16 }: { provider: string; siz
  * (cyan-500 is 2.4:1). Same reasoning as ai/capability-colors.ts.
  */
 const MODEL_TYPE_ICONS: Record<string, ReactElement<{ size?: number }>> = {
-    chat: <MessageSquare size={16} className="text-blue-600" />,
-    completion: <FileText size={16} className="text-gray-600" />,
-    embedding: <Hash size={16} className="text-purple-600" />,
-    image_generation: <Palette size={16} className="text-pink-600" />,
-    audio: <Headphones size={16} className="text-orange-600" />,
-    tts: <Volume2 size={16} className="text-green-600" />,
-    stt: <Mic size={16} className="text-red-600" />,
-    video: <Video size={16} className="text-cyan-600" />,
-    video_generation: <Video size={16} className="text-cyan-600" />,
-    music_generation: <Music size={16} className="text-orange-600" />,
-    rerank: <Shuffle size={16} className="text-indigo-600" />,
-    moderation: <Shield size={16} className="text-yellow-600" />,
-    "3d": <Box size={16} className="text-amber-600" />,
-    realtime: <Radio size={16} className="text-yellow-600" />,
+    chat: <MessageSquare size={16} className="text-blue-600 dark:text-blue-400" />,
+    completion: <FileText size={16} className="text-muted-foreground" />,
+    embedding: <Hash size={16} className="text-purple-600 dark:text-purple-400" />,
+    image_generation: <Palette size={16} className="text-pink-600 dark:text-pink-400" />,
+    audio: <Headphones size={16} className="text-orange-600 dark:text-orange-400" />,
+    tts: <Volume2 size={16} className="text-green-600 dark:text-green-400" />,
+    stt: <Mic size={16} className="text-red-600 dark:text-red-400" />,
+    video: <Video size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    video_generation: <Video size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    music_generation: <Music size={16} className="text-orange-600 dark:text-orange-400" />,
+    rerank: <Shuffle size={16} className="text-indigo-600 dark:text-indigo-400" />,
+    moderation: <Shield size={16} className="text-yellow-600 dark:text-yellow-400" />,
+    "3d": <Box size={16} className="text-amber-600 dark:text-amber-400" />,
+    realtime: <Radio size={16} className="text-yellow-600 dark:text-yellow-400" />,
 };
 
 /** Capability/type icon for a model (chat, embedding, tts, …). */

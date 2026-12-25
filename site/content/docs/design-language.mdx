@@ -1,0 +1,76 @@
+The rules every YunUI component follows. Use them for your own screens too, and new components in this repository must follow them: `node scripts/check-design.mjs` has to pass.
+
+## Names
+
+One name for each role. Themes change the values behind them, so a component writes no `dark:` colour, hex or `rgba()`. Text keeps 4.5:1.
+
+| Role | Utilities |
+| --- | --- |
+| Ink (faint is for marks, never text) | `text-foreground` `text-soft` `text-muted-foreground` `text-faint` |
+| Status ink | `text-success` `text-warning` `text-error` `text-info` |
+| Surface | `bg-background` `bg-card` `bg-popover` `bg-muted` `bg-muted-soft` `bg-tile` |
+| State | `bg-hover` `bg-selected` |
+| Status boxes (with `border`) | `surface-info` `surface-success` `surface-warning` `surface-error` |
+| Line | `border-border` `border-hairline` `border-edge` |
+| The one solid action, follows the brand | `primary` |
+
+## Four heights
+
+| px | For |
+| --- | --- |
+| 24 | Smallest target, inline actions |
+| 28 | Controls inside a card, toolbar or list |
+| 36 | Default control |
+| 44 | Rows with a second line |
+
+## Corners
+
+A box inside a box has the smaller radius.
+
+| Utility | px | For |
+| --- | --- | --- |
+| `rounded-md` | 6 | Marks |
+| `rounded-lg` | 8 | Small controls, rows |
+| `rounded-xl` | 10 | Controls |
+| `rounded-2xl` | 14 | Cards, panels, dialogs |
+
+## Type
+
+Titles are semibold, controls medium. Icons are 12px in fine print, 14px beside 12-13px text and in rows, 16px beside 14px text. Spacing steps are 4, 6, 8, 12, 16, 20, 24; cards pad 16 (dense 12). Page titles are 24px.
+
+| Utility | px | For |
+| --- | --- | --- |
+| `text-2xs` | 11 | Fine print |
+| `text-xs` | 12 | Notes |
+| `text-ui` | 13 | Interface text |
+| `text-sm` | 14 | Reading text, titles in a card |
+| `text-base` | 16 | Section titles |
+
+## Parts
+
+Build from these before drawing something new. Fields, actions and rows come from the library's internal parts file, so use the exported components listed here.
+
+| Need | Use |
+| --- | --- |
+| A field | `fieldClass`, `FieldError` |
+| A button | `Button`, `IconButton` |
+| A row in a menu or sidebar | `dropdown-item`, `nav-item` |
+| Choosing | `Picker`, `Segmented`, `Chip`, `Pagination` |
+| Something floating | `Dialog`, `Sheet`, `Popover` |
+| Empty, loading, error, status | `StateMessage`, `Badge` |
+
+## A chosen row has one mark
+
+The line at the left marks a chosen row in menus, lists and sidebars. No check mark and no extra fill. A check means done, copied, correct, or a checkbox. A view has one solid button, no box sits inside a box, and a surface has a border or a shadow, not both. Colour is for status, brand marks and data.
+
+## Motion
+
+Something moves only because its state changed, for 120-200ms, and never under reduced motion. Running work shows the line breathing or shimmering text; a spinner appears only where nothing else shows the wait.
+
+## Props
+
+`size` is `sm | md | lg`, `tone` is `neutral | success | warning | error | info`, open state is `open` / `onOpenChange`, and text is replaced through `labels`. A few components have their own steps; their props tables list them. An existing prop is never removed or renamed.
+
+## Kept on purpose
+
+The line at the left and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider's pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; uppercase `Label`; the layouts of ModelCard, ModelManagerCard and CapabilitySelector.

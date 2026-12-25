@@ -1,5 +1,7 @@
 import { ModelMultiSelect } from "yunui/pickers";
 
+`ModelMultiSelect` 就是带 `multiple` 的 [Picker](/docs/components/picker)，只是改用模型的字段名称。它照常可用，不会移除。
+
 一次选择多个模型的选择器，面板与 `ModelSelect` 相同（在触发器下方展开）。它使用与 `ModelSelect` 相同的 `ModelSelectOption`，但 `value` 是 id 列表，`onChange` 收到完整的下一个列表。触发器以可移除的标签（图标 + 名称）与全部清除按钮显示已选项，多余的折叠为“+N”；切换行时面板保持打开。
 
 ## 导入
@@ -10,7 +12,7 @@ import { ModelMultiSelect } from "@yuhuanowo/yunui/pickers";
 
 ## 基本用法
 
-用 state 保存 id 列表。已选的行显示勾选标记；没有分组“全选”。页脚显示数量与清除按钮。
+用 state 保存 id 列表。已选的行在左侧有一条线；没有分组“全选”。页脚显示数量与清除按钮。
 
 <ComponentPreview
   title="基本用法"

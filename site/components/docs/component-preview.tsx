@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { SegmentedTray } from "yunui";
 import { CodeBlock } from "yunui/patterns";
 
 /**
@@ -37,27 +38,18 @@ export function ComponentPreview({
     <div className="my-6 not-prose" data-docs-preview="">
       {(title || code) && (
         <div className="flex items-end justify-between gap-3 mb-3">
-          <div>
+          <div className="min-w-0">
             {title && <p className="text-sm font-medium">{title}</p>}
             {description && <p className="text-caption mt-0.5">{description}</p>}
           </div>
           {code && (
-            <div className="flex items-center gap-0.5 rounded-lg bg-(--bg-elevated) p-0.5 text-xs shrink-0">
-              <button
-                type="button"
-                onClick={() => setView("preview")}
-                className={`px-2.5 py-1 rounded-md transition-colors ${view === "preview" ? "bg-card shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("code")}
-                className={`px-2.5 py-1 rounded-md transition-colors ${view === "code" ? "bg-card shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                Code
-              </button>
-            </div>
+            <SegmentedTray
+              aria-label={title ? `${title}: view` : "View"}
+              value={view}
+              onChange={setView}
+              options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]}
+              className="shrink-0"
+            />
           )}
         </div>
       )}

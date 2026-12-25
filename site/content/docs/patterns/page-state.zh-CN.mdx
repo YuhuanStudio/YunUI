@@ -1,6 +1,8 @@
 import { PageLoadingState, PageErrorState, PageEmptyState } from "yunui/patterns";
 import { Button } from "yunui";
 
+`PageLoadingState`、`PageErrorState`、`PageEmptyState` 现在就是换了页面用 prop 名称的 [StateMessage](/docs/components/state-message)。它们照常可用，不会移除。
+
 三个居中、占满区块的占位组件，对应常见的页面生命周期：加载中、错误和空状态。它们共享一致的间距与排版，因此页面在数据加载过程中可以干净地在它们之间切换。
 
 ## 导入
@@ -24,7 +26,7 @@ import { PageLoadingState, PageErrorState, PageEmptyState } from "@yuhuanowo/yun
 
 ## PageErrorState
 
-带可选重试链接的居中错误 `message`（当提供 `onRetry` 时显示）。
+带可选重试按钮的居中错误 `message`（当提供 `onRetry` 时显示）。
 
 <ComponentPreview
   title="PageErrorState"

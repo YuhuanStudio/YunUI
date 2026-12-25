@@ -75,7 +75,7 @@ export function StateMessage({
             data-size={size}
             role={status === "error" ? "alert" : undefined}
             aria-busy={status === "loading" || undefined}
-            className={cn("mx-auto flex items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-3", size === "screen" && "max-w-none", className)}
+            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-3", size === "screen" && "max-w-none", className)}
             {...props}
         >
             {mark}

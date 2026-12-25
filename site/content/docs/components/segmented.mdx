@@ -1,0 +1,42 @@
+A few choices that stay in sight. For more than about five use [Picker](/docs/components/picker); for sections of a page use [NavTabs](/docs/components/nav-tabs).
+
+## Import
+
+```tsx
+import { Segmented } from "@yuhuanowo/yunui";
+
+<Segmented aria-label="View" value={view} onChange={setView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} />
+<Segmented<string> multiple aria-label="Repeat on" value={days} onChange={setDays} options={dayOptions} />
+```
+
+## One on
+
+A tray with a highlight that slides to the chosen segment. It is a tab list to the keyboard and to assistive tech, with no tab panels. `fillOnPhone` makes the tray span its row on a phone.
+
+<ComponentPreview title="One on">
+  <SegmentedOneDemo />
+</ComponentPreview>
+
+## Several on
+
+`multiple` draws separate chips, each a button with `aria-pressed`.
+
+<ComponentPreview title="Several on">
+  <SegmentedSeveralDemo />
+</ComponentPreview>
+
+## Wrap and fill
+
+`wrap` breaks a long row into balanced lines (three and three, not five and one). `fill` also gives the segments on a line equal widths and implies `wrap`. These two are a group of pressed buttons, not a tab list.
+
+<ComponentPreview title="Wrap and fill">
+  <SegmentedWrapDemo />
+</ComponentPreview>
+
+## Components built on it
+
+[SegmentedTray](/docs/components/segmented-tray) and [SegmentedSelect](/docs/components/segmented-select) (with `SegmentedMultiSelect`) are `Segmented` under their earlier names.
+
+## Props
+
+<PropsTable name="Segmented" />

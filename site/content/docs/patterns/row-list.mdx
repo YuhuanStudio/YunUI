@@ -1,0 +1,30 @@
+Several rows on one surface, divided by hairlines, so that three rows are not three boxes.
+
+## Import
+
+```tsx
+import { LinkRow, RowList } from "@yuhuanowo/yunui/patterns";
+
+<RowList aria-label="Help">
+  <LinkRow href="/docs" title="Documentation" />
+  <LinkRow href="/keys" title="API keys" />
+</RowList>
+```
+
+## Example
+
+<ComponentPreview title="RowList">
+  <RowListDemo />
+</ComponentPreview>
+
+## Rows that join
+
+[LinkRow](/docs/patterns/link-row), [ConnectedAccountRow](/docs/patterns/connected-account-row) and [SessionItem](/docs/patterns/session-item) draw their own box when alone and none inside a `RowList`. A row of your own can do the same with `useInRowList`. Do not give a row a border class inside a list: it overrides the hairline.
+
+```tsx
+const listed = useInRowList(); // true: draw no border, corner or background
+```
+
+## Props
+
+<PropsTable name="RowList" />

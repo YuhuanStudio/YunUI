@@ -1,0 +1,89 @@
+One control for choosing from a list: one value or several, plain or searchable, local or server-backed, grouped, filtered, pinned, or open to a typed value. All of these are props, so every list in a product opens, reads and answers the keyboard the same way. You supply the data; YunUI draws the rows.
+
+## Import
+
+```tsx
+import { Picker } from "@yuhuanowo/yunui";
+```
+
+```tsx
+import { Picker, type PickerOption } from "@yuhuanowo/yunui";
+
+const options: PickerOption[] = [
+  { value: "tpe", label: "Taipei", group: "asia", groupLabel: "Asia" },
+  { value: "fra", label: "Frankfurt", group: "europe", groupLabel: "Europe" },
+];
+
+<Picker aria-label="Region" options={options} value={region} onChange={setRegion} />
+
+// Several values: `value` is a list.
+<Picker multiple max={3} options={options} value={regions} onChange={setRegions} />
+```
+
+## One value
+
+A search box appears from nine options (`searchable="auto"`). The chosen row has the line at its left and no check mark. Rows with a `group` sit under headings, and `description`, `meta`, `icon` and `marks` fill the row.
+
+<ComponentPreview title="One value">
+  <PickerSingleDemo />
+</ComponentPreview>
+
+## Several values
+
+`multiple` shows chips in the field and keeps the panel open. `max` caps the choice, `maxChips` (default 3) folds the rest into "+N", and `clearable` adds a clear button to the field.
+
+<ComponentPreview title="Several values">
+  <PickerMultipleDemo />
+</ComponentPreview>
+
+## Custom values
+
+`allowCustom` offers the typed text as a value of its own and turns the search box on. Pass a function to decide which texts qualify.
+
+<ComponentPreview title="Custom values">
+  <PickerCustomDemo />
+</ComponentPreview>
+
+## Filters and pinned rows
+
+`filters` sit behind the button beside the search box; every active filter must pass. With several groups and more than eight options the groups are listed there too. `onTogglePin` shows a pin on each row and `pinned` rows come first.
+
+<ComponentPreview title="Filters and pinned rows">
+  <PickerFilterDemo />
+</ComponentPreview>
+
+## Ghost
+
+`variant="ghost"` is bare text for a toolbar or a composer. `size` is `md` (36px) or `sm` (28px).
+
+<ComponentPreview title="Ghost">
+  <PickerGhostDemo />
+</ComponentPreview>
+
+## Server search and paging
+
+With `onSearch` the host does the searching.
+
+```tsx
+<Picker
+  options={results}
+  value={repo}
+  onChange={setRepo}
+  onSearch={search}        // debounced; nothing is filtered in the browser
+  loading={loading}
+  hasMore={hasMore}
+  onLoadMore={loadMore}
+/>
+```
+
+## Keyboard
+
+Arrow keys move and Enter chooses, with disabled rows skipped. With a search box, Enter takes the first match when nothing is highlighted, and Backspace in an empty search removes the last chip. Escape closes only the list, not a dialog around it.
+
+## Components built on it
+
+[CustomSelect](/docs/components/custom-select), [ModelSelect](/docs/ai/model-select) and [ModelMultiSelect](/docs/ai/model-multi-select) are `Picker` with their own prop names, and [Combobox](/docs/components/combobox) draws the same rows. They keep working. Replace any built-in text through `labels`.
+
+## Props
+
+<PropsTable name="Picker" />

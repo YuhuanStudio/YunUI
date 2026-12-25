@@ -1,0 +1,56 @@
+內容本該出現的位置上顯示的東西：這裡沒有內容、正在載入，或載入失敗。三種狀態用同一個元件，所以標記、字級和間距一致。
+
+## 匯入
+
+```tsx
+import { StateMessage } from "@yuhuanowo/yunui";
+
+<StateMessage status="error" title="Could not load runs" onRetry={reload} />
+```
+
+## 空白
+
+`status` 的預設值。`icon` 放在圖示底塊裡，`action` 在文字下方。
+
+<ComponentPreview title="空白">
+  <StateEmptyDemo />
+</ComponentPreview>
+
+## 載入中
+
+顯示轉圈，並設定 `aria-busy`。
+
+<ComponentPreview title="載入中">
+  <StateLoadingDemo />
+</ComponentPreview>
+
+## 失敗
+
+以 alert 播報。`onRetry` 加上按鈕，`retryLabel` 是按鈕文字，`retrying` 時停用。
+
+<ComponentPreview title="失敗">
+  <StateErrorDemo />
+</ComponentPreview>
+
+## 尺寸
+
+依它所在的空間選擇。
+
+| `size` | 用於 |
+| --- | --- |
+| `line` | 表格或欄位 |
+| `panel` | 面板或卡片 |
+| `section` | 頁面的一個區塊（預設） |
+| `screen` | 整個螢幕 |
+
+<ComponentPreview title="尺寸">
+  <StateSizesDemo />
+</ComponentPreview>
+
+## 建立在它之上的元件
+
+[EmptyState](/docs/components/empty-state)、[PageLoadingState、PageErrorState、PageEmptyState](/docs/patterns/page-state)、[PageLoader](/docs/components/page-loader) 和 `TableState` 都使用它。
+
+## 屬性
+
+<PropsTable name="StateMessage" />

@@ -14,6 +14,29 @@ import { AgentReply, AgentCompare, JsonView } from "@yuhuanowo/yunui/ai";
   <AgentReplyExtrasDemo />
 </ComponentPreview>
 
+## 依順序排列的 parts
+
+回覆在說話和做事之間來回時，傳 `parts`。類型有 `text`、`reasoning`、`tools`、`plan`、`question`、`artifact`、`job`、`node`，各自接收所繪元件的 props。傳了 `parts` 就不再繪製 `reasoning`、`tools`、`content`、`questions`；來源與操作仍在最後。每個 `id` 要保持穩定，已完成部分的陣列和回呼在兩次算繪之間要是同一個物件。
+
+在 `AgentChat` 裡，`messages[].avatar` 讓某一列用自己的頭像，適合多個助理的對話。
+
+```tsx
+import { AgentChat, type AgentChatMessage } from "@yuhuanowo/yunui/ai";
+
+const reply: AgentChatMessage = {
+  id: "r1",
+  role: "assistant",
+  name: "Reviewer",
+  avatar: <ReviewerAvatar />,
+  parts: [
+    { id: "t1", type: "text", content: "I will check the parser first." },
+    { id: "w1", type: "tools", entries },
+    { id: "t2", type: "text", content: "One test fails. This is the fix.", streaming: true },
+    { id: "a1", type: "artifact", kind: "diff", title: "parser.ts", meta: "+12 −3" },
+  ],
+};
+```
+
 ## AgentReply 屬性
 
 <PropsTable name="AgentReply" />

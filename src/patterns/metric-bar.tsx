@@ -37,7 +37,7 @@ export function MetricBar({ icon, label, value, percentage, color, className }: 
                     <span title={typeof label === "string" ? label : undefined} className="truncate text-ui font-medium">{label}</span>
                     {value != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{value}</span>}
                 </div>
-                <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="h-1.5 bg-selected rounded-full overflow-hidden">
                     <div
                         role="progressbar"
                         // The bar had a visible label beside it and no accessible

@@ -1,0 +1,56 @@
+内容本该出现的位置上显示的东西：这里没有内容、正在加载，或加载失败。三种状态用同一个组件，所以标记、字号和间距一致。
+
+## 导入
+
+```tsx
+import { StateMessage } from "@yuhuanowo/yunui";
+
+<StateMessage status="error" title="Could not load runs" onRetry={reload} />
+```
+
+## 空白
+
+`status` 的默认值。`icon` 放在图标底块里，`action` 在文字下方。
+
+<ComponentPreview title="空白">
+  <StateEmptyDemo />
+</ComponentPreview>
+
+## 加载中
+
+显示转圈，并设置 `aria-busy`。
+
+<ComponentPreview title="加载中">
+  <StateLoadingDemo />
+</ComponentPreview>
+
+## 失败
+
+以 alert 播报。`onRetry` 加上按钮，`retryLabel` 是按钮文字，`retrying` 时停用。
+
+<ComponentPreview title="失败">
+  <StateErrorDemo />
+</ComponentPreview>
+
+## 尺寸
+
+按它所在的空间选择。
+
+| `size` | 用于 |
+| --- | --- |
+| `line` | 表格或字段 |
+| `panel` | 面板或卡片 |
+| `section` | 页面的一个区块（默认） |
+| `screen` | 整个屏幕 |
+
+<ComponentPreview title="尺寸">
+  <StateSizesDemo />
+</ComponentPreview>
+
+## 建立在它之上的组件
+
+[EmptyState](/docs/components/empty-state)、[PageLoadingState、PageErrorState、PageEmptyState](/docs/patterns/page-state)、[PageLoader](/docs/components/page-loader) 和 `TableState` 都使用它。
+
+## 属性
+
+<PropsTable name="StateMessage" />

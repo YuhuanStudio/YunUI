@@ -1,0 +1,56 @@
+What stands where content would be: nothing here, on its way, or failed. One component for all three, so they share a mark, a text size and a spacing.
+
+## Import
+
+```tsx
+import { StateMessage } from "@yuhuanowo/yunui";
+
+<StateMessage status="error" title="Could not load runs" onRetry={reload} />
+```
+
+## Empty
+
+The default `status`. `icon` goes in a tile, and `action` sits under the text.
+
+<ComponentPreview title="Empty">
+  <StateEmptyDemo />
+</ComponentPreview>
+
+## Loading
+
+Shows a spinner and sets `aria-busy`.
+
+<ComponentPreview title="Loading">
+  <StateLoadingDemo />
+</ComponentPreview>
+
+## Error
+
+Announced as an alert. `onRetry` adds a button, `retryLabel` names it and `retrying` disables it.
+
+<ComponentPreview title="Error">
+  <StateErrorDemo />
+</ComponentPreview>
+
+## Sizes
+
+Pick the size by the room it stands in.
+
+| `size` | For |
+| --- | --- |
+| `line` | A table or a field |
+| `panel` | A panel or card |
+| `section` | A section of a page (default) |
+| `screen` | The whole screen |
+
+<ComponentPreview title="Sizes">
+  <StateSizesDemo />
+</ComponentPreview>
+
+## Components built on it
+
+[EmptyState](/docs/components/empty-state), [PageLoadingState, PageErrorState, PageEmptyState](/docs/patterns/page-state), [PageLoader](/docs/components/page-loader) and `TableState` use it.
+
+## Props
+
+<PropsTable name="StateMessage" />

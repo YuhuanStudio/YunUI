@@ -1,0 +1,74 @@
+"use client";
+import { capabilityIconColor } from './chunk-KFMQFIHV.js';
+import { Badge } from './chunk-KOVRVDTN.js';
+import { useYunUI } from './chunk-PQGWA4C6.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { Award, Waves, SlidersHorizontal, Layers, Fingerprint, Ban, DatabaseZap, Image, Brain, Eye, Code, MessageSquare, XCircle, Zap, CheckCircle, Clock, FileText, FileCode, EyeOff } from 'lucide-react';
+import { jsx } from 'react/jsx-runtime';
+
+function FellowBadge({ variant = "inline", className = "" }) {
+  const t = useYunUI().useT("components.badges");
+  return /* @__PURE__ */ jsx(Badge, { icon: /* @__PURE__ */ jsx(Award, { className: "text-warning" }), className: cn(variant === "inline" && "bg-transparent px-0", className), children: t("fellow") });
+}
+function CapabilityBadge({ capability, short = false }) {
+  const t = useYunUI().useT("components.badges");
+  const configs = {
+    chat: { icon: MessageSquare, iconColor: capabilityIconColor("chat"), labelKey: "chat" },
+    streaming: { icon: Waves, iconColor: capabilityIconColor("streaming"), labelKey: "streaming" },
+    function_calling: { icon: Code, iconColor: capabilityIconColor("function_calling"), labelKey: "functionCalling" },
+    vision: { icon: Eye, iconColor: capabilityIconColor("vision"), labelKey: "vision" },
+    thinking: { icon: Brain, iconColor: capabilityIconColor("thinking"), labelKey: "thinking" },
+    image_edit: { icon: Image, iconColor: capabilityIconColor("image_edit"), labelKey: "imageEdit" },
+    // Whether the model CAN reuse a cached prompt — a separate question from what caching
+    // costs. An unquoted or zero cache price says nothing about the capability.
+    prompt_caching: { icon: DatabaseZap, iconColor: capabilityIconColor("prompt_caching"), labelKey: "promptCaching" },
+    context_caching: { icon: DatabaseZap, iconColor: capabilityIconColor("context_caching"), labelKey: "contextCaching" },
+    negative_prompt: { icon: Ban, iconColor: capabilityIconColor("negative_prompt"), labelKey: "negativePrompt" },
+    seed_control: { icon: Fingerprint, iconColor: capabilityIconColor("seed_control"), labelKey: "seedControl" },
+    lora: { icon: Layers, iconColor: capabilityIconColor("lora"), labelKey: "loraSupport" },
+    guidance_scale: { icon: SlidersHorizontal, iconColor: capabilityIconColor("guidance_scale"), labelKey: "guidanceScale" },
+    strength: { icon: SlidersHorizontal, iconColor: capabilityIconColor("strength"), labelKey: "strength" },
+    batch: { icon: Waves, iconColor: capabilityIconColor("batch"), labelKey: "batchGeneration" }
+  };
+  const config = configs[capability];
+  if (!config) return null;
+  const Icon = config.icon;
+  return /* @__PURE__ */ jsx(Badge, { icon: /* @__PURE__ */ jsx(Icon, { className: config.iconColor }), children: t(config.labelKey) });
+}
+function StatusBadge({ status, size = "sm" }) {
+  const t = useYunUI().useT("components.badges");
+  const configs = {
+    pending: { icon: Clock, variant: "warning", labelKey: "pending" },
+    approved: { icon: CheckCircle, variant: "success", labelKey: "approved" },
+    auto_approved: { icon: Zap, variant: "info", labelKey: "autoApproved" },
+    rejected: { icon: XCircle, variant: "error", labelKey: "rejected" }
+  };
+  const config = configs[status];
+  if (!config) return null;
+  const Icon = config.icon;
+  return /* @__PURE__ */ jsx(Badge, { variant: config.variant, icon: /* @__PURE__ */ jsx(Icon, {}), className: cn(size === "md" && "h-6 px-2 text-xs"), children: t(config.labelKey) });
+}
+function SourceBadge({ source, showIcon = true }) {
+  const t = useYunUI().useT("common.badge");
+  const configs = {
+    yaml: { icon: FileCode, label: t("yaml") },
+    api: { icon: FileText, label: t("api") }
+  };
+  const config = configs[source.toLowerCase()];
+  if (!config) return null;
+  const Icon = config.icon;
+  return /* @__PURE__ */ jsx(Badge, { icon: showIcon && /* @__PURE__ */ jsx(Icon, {}), children: config.label });
+}
+function ActiveBadge({ isActive }) {
+  const t = useYunUI().useT("components.badges");
+  return /* @__PURE__ */ jsx(Badge, { variant: isActive ? "success" : "default", icon: isActive ? /* @__PURE__ */ jsx(Eye, {}) : /* @__PURE__ */ jsx(EyeOff, {}), children: isActive ? t("active") : t("inactive") });
+}
+function DeprecatedBadge({ isDeprecated }) {
+  const t = useYunUI().useT("components.badges");
+  if (!isDeprecated) return null;
+  return /* @__PURE__ */ jsx(Badge, { children: t("deprecated") });
+}
+
+export { ActiveBadge, CapabilityBadge, DeprecatedBadge, FellowBadge, SourceBadge, StatusBadge };
+//# sourceMappingURL=chunk-LUUM4T6I.js.map
+//# sourceMappingURL=chunk-LUUM4T6I.js.map

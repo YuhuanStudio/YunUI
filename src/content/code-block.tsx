@@ -10,6 +10,7 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { cn } from "../lib/cn";
+import { codeHeaderClass } from "../patterns/code-block-header";
 import { Chevron, disclosureClass, TextAction } from "../primitives/parts";
 import { copyToClipboard } from "../lib/clipboard";
 import { useContentT } from "./use-content-t";
@@ -486,10 +487,10 @@ export function CodeBlock({
         className,
       )}
     >
-      <div className="flex h-9 min-w-0 items-center gap-2 border-b border-hairline bg-muted-soft pl-3 pr-1">
+      <div className={codeHeaderClass}>
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-xs font-medium text-soft",
+            "min-w-0 truncate text-xs font-medium text-soft",
             filename && "font-mono",
           )}
           title={filename || displayLanguage}
@@ -509,7 +510,7 @@ export function CodeBlock({
             {scrollCueLabel} <span aria-hidden="true">→</span>
           </span>
         )}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {onEdit && (
             <TextAction size="md" className="text-soft" onClick={handleEdit} aria-label={editLabel}>
               <Edit3 aria-hidden />
@@ -546,7 +547,8 @@ export function CodeBlock({
           </pre>
         ) : (
           <div
-            className="shiki-wrapper text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!"
+            // the second class opts out of the padding Fumadocs gives every highlighted line
+            className="shiki-wrapper not-fumadocs-codeblock text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!"
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
           />
         )}

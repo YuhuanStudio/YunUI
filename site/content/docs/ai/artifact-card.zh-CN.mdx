@@ -1,4 +1,4 @@
-助手产出内容的精简卡片。`kind` 决定标志，让笔记、资料包、测验与来源在各处一致。`variant="row"` 是没有边框的同一行，用于列表。
+助理产出或用到的内容的紧凑卡片：文档、代码、网页、数据、图片等。`kind` 决定标记，让同一种内容在各处一致。`variant="row"` 是没有边框的同一行，用于列表。
 
 ## 导入
 
@@ -16,15 +16,30 @@ import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
 
 ```tsx
 <ArtifactCard
-  kind="note"
+  kind="document"
   title="Release notes"
-  meta="Note · 4 sections"
+  meta="Document · 4 sections"
   onOpen={open}
   openLabel="Open the release notes"
 />
 ```
 
 `ArtifactKindTile` 与 `ArtifactKindIcon` 只绘制标志，供自有布局使用。
+
+## 类型与预览
+
+`document`, `code`, `web`, `data`, `image`, `video`, `audio`, `chart`, `file`, `diff`, `source`, `note`, `pack`, `quiz`。认不得的类型用文档标记，所以直接放服务器传来的值也安全。`icon` 优先于 `kind`。
+
+`preview` 是标题下方的内容预览（缩略图或几行文字），超出高度会裁掉。只有 `card` 样式会显示。
+
+```tsx
+<ArtifactCard
+  kind="web"
+  title="Pricing page"
+  meta="Web · draft"
+  preview={<img src={thumbnail} alt="Pricing page preview" />}
+/>
+```
 
 ## 属性
 

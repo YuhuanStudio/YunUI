@@ -1,0 +1,37 @@
+The to-do list an agent keeps while it works: one line per item, an optional note, and how many are done. The host owns the items and their status. It can also be a part of a reply, see [AgentReply](/docs/chat/agent-reply).
+
+## Import
+
+```tsx
+import { AgentPlan } from "@yuhuanowo/yunui/ai";
+
+<AgentPlan
+  items={[
+    { id: "read", label: "Read the failing test", status: "done" },
+    { id: "fix", label: "Change the parser", status: "active" },
+    { id: "test", label: "Run the tests", status: "pending" },
+  ]}
+/>
+```
+
+## Example
+
+<ComponentPreview title="AgentPlan">
+  <AgentPlanDocsDemo />
+</ComponentPreview>
+
+## Statuses
+
+| `status` | Looks |
+| --- | --- |
+| `pending` | Clock mark |
+| `active` | The line at the left breathes, with a dot |
+| `done` | Check mark, muted text |
+| `skipped` | Dash, struck through |
+| `failed` | Error mark |
+
+`note` adds a second line. The list folds; it stays as the reader left it when the work finishes. Use `open` / `onOpenChange` to control it, and `labels` for the title, the count and the spoken statuses.
+
+## Props
+
+<PropsTable name="AgentPlan" />

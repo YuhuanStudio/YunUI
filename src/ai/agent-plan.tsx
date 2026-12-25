@@ -70,7 +70,7 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
   };
   return (
     <div data-yunui="agent-plan" className={cn("min-w-0", className)}>
-      <button type="button" aria-expanded={isOpen} aria-controls={listId} disabled={open !== undefined && !onOpenChange} onClick={toggle} className={cn(disclosureClass, "w-fit max-w-full pl-5")}>
+      <button type="button" aria-expanded={isOpen} aria-controls={listId} disabled={open !== undefined && !onOpenChange} onClick={toggle} className={cn(disclosureClass, "w-fit max-w-full pl-3")}>
         <ListChecks aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="min-w-0 truncate font-medium">{labels?.title ?? "Plan"}</span>{" "}
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{labels?.count?.(done, items.length) ?? `${done} of ${items.length}`}</span>
@@ -78,8 +78,8 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
       </button>
       <ul id={listId} hidden={!isOpen}>
         {items.map((item) => (
-          <li key={item.id} data-status={item.status} aria-current={item.status === "active" ? "step" : undefined} className={cn("relative flex gap-2 pl-5 pr-2", item.note != null ? "min-h-11 py-1" : "min-h-8 py-1.5")}>
-            {item.status === "active" && <NavStateIndicator active running />}
+          <li key={item.id} data-status={item.status} aria-current={item.status === "active" ? "step" : undefined} className={cn("relative flex gap-2 pl-3 pr-2", item.note != null ? "min-h-11 py-1" : "min-h-8 py-1.5")}>
+            {item.status === "active" && <NavStateIndicator active running style={{ left: 0 }} />}
             <span className="flex h-5 w-3.5 shrink-0 items-center justify-center">
               {item.status === "skipped" ? <Minus aria-hidden className="size-3.5 text-muted-foreground" /> : stateMark(STATE[item.status])}
             </span>
