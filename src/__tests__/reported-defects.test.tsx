@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +46,4 @@ describe("Picker without a search box", () => {
   });
 });
 
-describe("brand colour", () => {
-  const css = readFileSync("styles/yunui.css", "utf8");
-  // Whether each part really takes the brand is measured in a browser: site/visual/brand.spec.ts.
-});
+// Whether each part takes the brand is measured in a browser: site/visual/brand.spec.ts and gray-brand.spec.ts.
