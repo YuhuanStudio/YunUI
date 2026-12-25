@@ -133,9 +133,12 @@ for (const width of [390, 1440]) {
     await ws.getByRole("button", { name: /^Select a model/ }).click();
     const menu = page.locator('[data-yunui="chat-composer-models"]');
     await menu.getByRole("combobox", { name: "Search models…" }).fill("sonnet");
-    await menu.getByRole("slider", { name: "Effort" }).press("End");
     await menu.getByRole("option", { name: /Claude Sonnet 5\.6/ }).click();
-    await expect(ws.getByRole("button", { name: "Select a model: Claude Sonnet 5.6 · High" })).toBeVisible();
+    await expect(ws.getByRole("button", { name: "Select a model: Claude Sonnet 5.6" })).toBeVisible();
+    await ws.getByRole("button", { name: /^Effort: / }).click();
+    await page.getByRole("slider", { name: "Effort" }).press("End");
+    await page.keyboard.press("Escape");
+    await expect(ws.getByRole("button", { name: "Effort: High" })).toBeFocused();
 
     await ws.getByRole("button", { name: "Voice input" }).click();
     await expect(ws.getByRole("button", { name: "Voice input" })).toHaveAttribute("aria-pressed", "true");

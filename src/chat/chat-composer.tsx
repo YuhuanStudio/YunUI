@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AtSign, ArrowUp, Mic, Plus, Square, SquareSlash, X } from "lucide-react";
+import { Brain, AtSign, ArrowUp, Mic, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, panelClass, TextAction } from "../primitives/parts";
 import { Picker } from "../primitives/picker";
 import { StateMessage } from "../primitives/state-message";
+import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { StepSlider } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
 
@@ -50,7 +51,7 @@ export interface ChatComposerTool {
   disabled?: boolean;
 }
 
-/** How hard the model should think, chosen at the foot of the model menu and named in its trigger. */
+/** How hard the model should think: a button of its own after the model, which opens a slider. */
 export interface ChatComposerEffort {
   value: string;
   options: readonly { value: string; label: string }[];
@@ -120,7 +121,7 @@ export interface ChatComposerProps {
   /** Draws a microphone button. */
   onVoice?: () => void;
   recording?: boolean;
-  /** Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`. */
+  /** Reasoning effort, beside the model. Leave it out for a model that has none. */
   effort?: ChatComposerEffort;
   /** Optional host-owned source list. Supplying `[]` renders the localized empty state. */
   sourceItems?: readonly ChatComposerMenuItem[];
@@ -546,9 +547,10 @@ export function ChatComposer({
     const row = rowRef.current;
     const left = leftRef.current;
     if (!row || !left || !row.clientWidth || fold >= maxFold) return;
-    const right = 28 + (meter ? 32 : 0) + (onVoice ? 32 : 0) + (modelItems ? (effort ? 190 : 150) : 0);
+    const right = 28 + (meter ? 32 : 0) + (onVoice ? 32 : 0) + (modelItems ? 150 : 0) + (effort ? 80 : 0);
     if (left.scrollWidth + right + 8 > row.clientWidth) setFolded({ key: foldKey, level: fold + 1 });
-  });
+    // Only what can change a width: without the list this forced a layout on every keystroke.
+  }, [foldKey, fold, maxFold, meter, onVoice, !!modelItems, !!effort, toolbar]);
   useEffect(() => {
     const row = rowRef.current;
     if (!row || typeof ResizeObserver === "undefined") return;
@@ -703,13 +705,23 @@ export function ChatComposer({
               options={modelItems.map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !onModelChange }))}
               value={modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : ""}
               onChange={(id) => onModelChange?.(id)}
-              note={effortLabel}
               disabled={disabled}
               labels={{ placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }}
-              // How hard it thinks goes with which model it is, and has a scale of its own.
-              footer={effort && effort.options.length > 1 ? <StepSlider label={effort.label ?? "Effort"} steps={effort.options} value={effort.value} onValueChange={effort.onChange} /> : undefined}
-              className={cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&_[data-note]]:hidden")}
+              className={cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&>button>svg:last-child]:hidden")}
             />
+          )}
+          {effort && effort.options.length > 1 && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <TextAction size="md" disabled={disabled} data-yunui="chat-composer-effort" aria-label={`${effort.label ?? "Effort"}: ${effortLabel ?? ""}`} title={effort.label ?? "Effort"} className={cn(menusFolded || toolsFolded ? roundClass : "gap-1.5 px-2", "data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
+                  <Brain aria-hidden />
+                  {!(menusFolded || toolsFolded) && <span>{effortLabel}</span>}
+                </TextAction>
+              </PopoverTrigger>
+              <PopoverContent side="top" align="end" sideOffset={8} collisionPadding={8} className="w-64">
+                <StepSlider label={effort.label ?? "Effort"} steps={effort.options} value={effort.value} onValueChange={effort.onChange} />
+              </PopoverContent>
+            </Popover>
           )}
           {onVoice && (
             <TextAction size="md" disabled={disabled} aria-pressed={recording} aria-label={labels?.voice ?? "Voice input"} title={labels?.voice ?? "Voice input"} onClick={onVoice} className={recording ? "gap-1.5 bg-selected px-2.5 text-foreground" : roundClass}>

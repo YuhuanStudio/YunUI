@@ -105,18 +105,30 @@ describe("ChatComposer voice and meter", () => {
 describe("ChatComposer model menu", () => {
   const models = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, label: `Model ${i}`, meta: "128K", marks: <span title="Vision" /> }));
 
-  it("names the effort in the trigger and changes it without closing", async () => {
+  it("keeps effort out of the model menu, in a button and a panel of its own", async () => {
     const onChange = vi.fn();
-    render(<ChatComposer {...base} modelItems={models.slice(0, 2)} selectedModelId="m0" onModelChange={() => {}}
-      effort={{ value: "high", onChange, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] }} />);
-    const trigger = screen.getByRole("button", { name: "Select a model: Model 0 · High" });
-    expect(trigger).toHaveTextContent("Model 0High");
+    const models2 = models.slice(0, 2);
+    const effort = { value: "high", onChange, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] };
+    const { rerender } = render(<ChatComposer {...base} modelItems={models2} selectedModelId="m0" onModelChange={() => {}} effort={effort} />);
+    const model = screen.getByRole("button", { name: "Select a model: Model 0" });
+    await userEvent.click(model);
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+
+    const trigger = screen.getByRole("button", { name: "Effort: High" });
     await userEvent.click(trigger);
     const slider = screen.getByRole("slider", { name: "Effort" });
     expect(slider).toHaveAttribute("aria-valuetext", "High");
     fireEvent.keyDown(slider, { key: "ArrowLeft" });
     expect(onChange).toHaveBeenCalledWith("low");
     expect(screen.getByRole("slider", { name: "Effort" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    rerender(<ChatComposer {...base} modelItems={models2} selectedModelId="m1" onModelChange={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^Effort/ })).not.toBeInTheDocument();
   });
 
   it("searches from nine models: arrows reach the rows, Enter takes the first match", async () => {
