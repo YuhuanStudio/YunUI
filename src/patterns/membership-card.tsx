@@ -20,7 +20,7 @@ export interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
      * lucide icon sized `w-48 h-48`; the component positions it.
      */
     watermark?: ReactNode;
-    /** Small uppercase caption above the status line. */
+    /** Small caption above the status line. */
     label?: ReactNode;
     /** The membership's headline state — "Active", "Renews in 12 days". */
     status?: ReactNode;
@@ -99,7 +99,7 @@ export function MembershipCard({
                 <div className="flex items-end justify-between gap-4">
                     <div>
                         {label != null && (
-                            <div className="text-2xs uppercase tracking-[0.12em] opacity-80 mb-1">
+                            <div className="text-2xs opacity-80 mb-1">
                                 {label}
                             </div>
                         )}

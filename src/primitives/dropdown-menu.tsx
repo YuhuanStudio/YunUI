@@ -19,7 +19,7 @@ export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 /** Groups DropdownMenuRadioItems into a single-choice set. */
 export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
-/** Item that opens a nested submenu. `inset` adds left padding to align with checkable items. */
+/** Item that opens a nested submenu. `inset` adds left padding to line up with rows that have an icon. */
 export const DropdownMenuSubTrigger = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.SubTrigger>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
@@ -79,7 +79,7 @@ export const DropdownMenuContent = React.forwardRef<
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
-/** A clickable menu action. `inset` adds left padding to align with checkable items. */
+/** A clickable menu action. `inset` adds left padding to line up with rows that have an icon. */
 export const DropdownMenuItem = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Item>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
@@ -138,7 +138,7 @@ export const DropdownMenuRadioItem = React.forwardRef<
 ));
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
-/** Non-interactive section heading inside the menu. `inset` indents it to align with items. */
+/** Non-interactive section heading inside the menu. `inset` indents it to line up with rows that have an icon. */
 export const DropdownMenuLabel = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Label>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Sparkles } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { agentIndent, AgentDisclosure, AgentRowLine, AgentStatus, stateMark } from "./agent-row";
@@ -118,9 +117,8 @@ export function ThinkingBlock({
     })[status];
 
     return (
-        <section className="@container/think my-2 w-full min-w-0" data-yunui="thinking-block">
+        <section className="@container/think w-full min-w-0" data-yunui="thinking-block">
             <AgentRowLine
-                mark={<Sparkles aria-hidden className="size-3.5" />}
                 title={isStreaming ? copy.title : (doneLabel ?? copy.title)}
                 live={isStreaming}
                 titleProps={isStreaming ? { role: "status" } : undefined}
@@ -136,27 +134,33 @@ export function ThinkingBlock({
             <AgentDisclosure id={contentId} open={isOpen}>
                 {steps.length ? (
                     <ol aria-label={copy.title} className="m-0 ml-[1.375rem] flex min-w-0 list-none flex-col p-0">
-                        {steps.map((step) => (
+                        {steps.map((step) => {
+                            // With a step chosen, its open detail says which; the line beside a step only means running.
+                            const chooses = Boolean(onStepSelect) && selectedStepId !== undefined;
+                            const shown = step.detail != null && (!chooses || selectedStepId === step.id);
+                            return (
                             <li key={step.id} data-yunui="thinking-block-step" className="min-w-0">
                                 <AgentRowLine
                                     as={onStepSelect ? "button" : "div"}
                                     mark={stateMark(step.status)}
                                     title={step.label}
                                     live={step.status === "running"}
-                                    marked={onStepSelect ? selectedStepId === step.id : false}
                                     titleClassName={cn("font-normal", step.mono && "font-mono text-xs")}
                                     status={<AgentStatus marked state={step.status} label={statusLabel(step.status)} />}
                                     meta={step.meta}
                                     // A narrow column puts the meta under the label.
                                     metaClassName="col-start-2 max-w-full whitespace-normal break-words @min-[360px]/think:col-start-3 @min-[360px]/think:max-w-[10rem] @min-[360px]/think:text-right"
                                     metaProps={{ "data-yunui": "thinking-block-step-meta" }}
-                                    className="grid grid-cols-[0.875rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto]"
+                                    open={chooses && step.detail != null ? shown : undefined}
+                                    className="grid grid-cols-[0.875rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto] data-[chosen-bare]:bg-selected"
                                     aria-pressed={onStepSelect ? selectedStepId === step.id : undefined}
+                                    data-chosen-bare={chooses && selectedStepId === step.id && step.detail == null ? "" : undefined}
                                     onClick={onStepSelect ? () => onStepSelect(step.id) : undefined}
                                 />
-                                {step.detail != null ? <div data-yunui="thinking-block-step-detail" className={cn("pb-1 pr-2 text-xs leading-relaxed text-muted-foreground", agentIndent(true))}>{step.detail}</div> : null}
+                                {shown ? <div data-yunui="thinking-block-step-detail" className={cn("pb-1 pr-2 text-xs leading-relaxed text-muted-foreground", agentIndent(true))}>{step.detail}</div> : null}
                             </li>
-                        ))}
+                            );
+                        })}
                     </ol>
                 ) : content ? (
                     <div className={cn("py-1 pr-2 text-ui leading-relaxed text-muted-foreground", agentIndent(true))}>

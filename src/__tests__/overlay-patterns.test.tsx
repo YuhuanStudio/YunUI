@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,7 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../primitives";
-import { ConfirmCloseDialog } from "../primitives/modal/ConfirmCloseDialog";
 import { FAQ } from "../patterns";
 import { YunUIProvider } from "../adapters/context";
 
@@ -90,15 +90,6 @@ describe("Modal", () => {
     );
     expect(screen.getByRole("dialog").className).toContain("pointer-events-auto");
     unmount();
-
-    renderWithProvider(
-      <ConfirmCloseDialog
-        isOpen
-        onDiscard={() => {}}
-        onKeepEditing={() => {}}
-      />
-    );
-    expect(screen.getByRole("dialog").className).toContain("pointer-events-auto");
   });
 
   it("renders the optional subtitle and footer", () => {
@@ -195,38 +186,43 @@ describe("FAQ", () => {
     expect(screen.getByRole("button", { name: /Is it free\?/ })).toBeInTheDocument();
   });
 
-  it("renders answers (always in the DOM; visibility is CSS-driven)", () => {
+  const panel = (answer: string) => screen.getByText(answer).closest("[data-state]") as HTMLElement;
+  const shut = (el: HTMLElement) => [el.dataset.state, el.hasAttribute("inert")];
+
+  it("renders answers (always in the DOM, the shut ones inert)", () => {
     render(<FAQ items={items} />);
-    expect(screen.getByText("A component library.")).toBeInTheDocument();
-    expect(screen.getByText("Yes, Apache-2.0.")).toBeInTheDocument();
+    expect(shut(panel("A component library."))).toEqual(["open", false]);
+    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
   });
 
-  it("opens the first item by default (expanded panel)", () => {
+  it("opens the first item by default (expanded button)", () => {
     render(<FAQ items={items} />);
-    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
-    expect(firstAnswerPanel.dataset.open).toBe("true");
+    expect(screen.getByRole("button", { name: /What is YunUI\?/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /Is it free\?/ })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("toggles an item open and closed on click", async () => {
+  it("toggles an item open and closed on click, one at a time", async () => {
     const user = userEvent.setup();
     render(<FAQ items={items} defaultOpenIndex={null} />);
-
-    const secondAnswerPanel = screen.getByText("Yes, Apache-2.0.").closest(".motion-collapse") as HTMLElement;
-    expect(secondAnswerPanel.dataset.open).toBe("false");
-
-    const secondButton = screen.getByRole("button", { name: /Is it free\?/ });
-
-    await user.click(secondButton);
-    expect(secondAnswerPanel.dataset.open).toBe("true");
-
-    await user.click(secondButton);
-    expect(secondAnswerPanel.dataset.open).toBe("false");
+    const second = screen.getByRole("button", { name: /Is it free\?/ });
+    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
+    await user.click(second);
+    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["open", false]);
+    await user.click(screen.getByRole("button", { name: /What is YunUI\?/ }));
+    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
+    await user.click(screen.getByRole("button", { name: /What is YunUI\?/ }));
+    expect(shut(panel("A component library."))).toEqual(["closed", true]);
   });
 
   it("supports defaultOpenIndex=null (all collapsed initially)", () => {
     render(<FAQ items={items} defaultOpenIndex={null} />);
-    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
-    expect(firstAnswerPanel.dataset.open).toBe("false");
+    for (const button of screen.getAllByRole("button")) expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("renders the shut answers on the server too", () => {
+    const html = renderToString(<FAQ items={items} />);
+    expect(html).toContain("Yes, Apache-2.0.");
+    expect(html).toContain("inert");
   });
 });
 

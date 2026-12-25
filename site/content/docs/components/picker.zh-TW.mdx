@@ -30,7 +30,7 @@ const options: PickerOption[] = [
 
 ## 多選
 
-`multiple` 在欄位裡顯示標籤，面板保持開啟。`max` 限制數量，`maxChips`（預設 3）以外的收成「+N」，`clearable` 在欄位裡加清除按鈕。
+`multiple` 在欄位裡顯示標籤，面板保持開啟。`max` 限制數量，`maxChips`（預設 3）以外的收成「+N」（窄欄位裡標籤會窄於 80px 時，收起更多），`clearable` 在欄位裡加清除按鈕。
 
 <ComponentPreview title="多選">
   <PickerMultipleDemo />
@@ -46,7 +46,7 @@ const options: PickerOption[] = [
 
 ## 篩選與釘選
 
-`filters` 收在搜尋框旁的按鈕裡，啟用的條件須全部符合。這個按鈕屬於搜尋列，所以短清單要設 `searchable` 才會顯示篩選。分組不只一個且選項超過八個時，分組也列在那裡。
+`filters` 收在搜尋框旁的按鈕裡，啟用的條件須全部符合。傳入 `filters` 就會顯示搜尋列，與選項數量無關。分組不只一個且選項超過八個時，分組也列在那裡。
 
 `pinned` 的列排在最前面，歸在自己的標題下，掛在左側線位置的一條細軌上；選取的列處，細軌變成粗實線。`onTogglePin` 在每列末端加釘選按鈕。指標指向該列或按鈕取得焦點時顯示，觸控螢幕上一直顯示。
 

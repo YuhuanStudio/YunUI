@@ -67,7 +67,7 @@ export function AvatarUploader({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={src} alt="" className="size-full rounded-full object-cover ring-1 ring-border transition-shadow duration-(--dur-fast) group-hover:ring-edge" />
             ) : (
-                <span className={cn("flex size-full items-center justify-center rounded-full bg-tile font-semibold text-foreground", initials)}>
+                <span className={cn("flex size-full items-center justify-center rounded-full bg-tile font-semibold text-foreground", initials, uploading && "text-transparent")}>
                     {fallback}
                 </span>
             )}

@@ -456,14 +456,6 @@
   --brand-ink: var(--function-brand-700);
   --accent-ink: var(--function-accent-700);
 }
-/* Gray has no colour to give: what is pressed stays the ink, as without a brand. */
-[data-accent-source="brand"][data-brand="gray"],
-[data-accent-source="brand"][data-brand="gray"] :is(.dark, .true-black) {
-  --brand-solid-strong: var(--text-primary);
-  --brand-solid-medium: color-mix(in srgb, var(--text-primary) 86%, var(--bg-base));
-  --brand-on-solid-strong: var(--bg-base);
-  --brand-ink: var(--text-primary);
-}
 [data-accent-source="brand"] ::selection {
   background: var(--accent-alpha-medium);
 }
@@ -1820,7 +1812,8 @@ select.input option,
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--border-strong);
+  /* seen at rest, and clearly weaker than the chosen row's solid line */
+  background: color-mix(in srgb, var(--color-foreground) 40%, transparent);
   pointer-events: none;
 }
 .yunui-pin-row[data-pinned]:first-child::after,
@@ -3634,4 +3627,14 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   --tray-track: color-mix(in srgb, var(--bg-base) 55%, var(--bg-elevated));
   --tray-selected: color-mix(in srgb, var(--text-primary) 13%, var(--bg-elevated));
   --tray-selected-ring: var(--border-default);
+}
+
+/* Gray has no colour to give: what is pressed stays the ink, as without a brand. Outside every layer, or
+   the unlayered tokens in tokens.css win. */
+[data-accent-source="brand"][data-brand="gray"],
+[data-accent-source="brand"][data-brand="gray"] :is(.dark, .true-black) {
+  --brand-solid-strong: var(--text-primary);
+  --brand-solid-medium: color-mix(in srgb, var(--text-primary) 86%, var(--bg-base));
+  --brand-on-solid-strong: var(--bg-base);
+  --brand-ink: var(--text-primary);
 }

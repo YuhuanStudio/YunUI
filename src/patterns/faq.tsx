@@ -1,6 +1,5 @@
 "use client";
-import { useId, useState } from "react";
-import { Chevron } from "../primitives/parts";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../primitives/accordion";
 
 export interface FAQItem {
     /** The question heading. */
@@ -16,36 +15,18 @@ export interface FAQProps {
     defaultOpenIndex?: number | null;
 }
 
-/** Accordion list of questions where one item expands at a time. */
+/** Accordion list of questions where one item expands at a time. Shut answers stay in the page. */
 export function FAQ({ items, defaultOpenIndex = 0 }: FAQProps) {
-    const [openIndex, setOpenIndex] = useState<number | null>(defaultOpenIndex);
-    const id = useId();
-
     return (
-        <div className="mx-auto max-w-3xl divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
-            {items.map((faq, i) => {
-                const open = openIndex === i;
-                return (
-                    <div key={i}>
-                        <button
-                            type="button"
-                            onClick={() => setOpenIndex(open ? null : i)}
-                            aria-expanded={open}
-                            aria-controls={`${id}-${i}`}
-                            className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left hover:[&>svg]:text-foreground focus-ring-inset"
-                        >
-                            <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">{faq.question}</span>
-                            <Chevron open={open} />
-                        </button>
-
-                        <div id={`${id}-${i}`} className="motion-collapse" data-open={open} inert={!open}>
-                            <div>
-                                <div className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">{faq.answer}</div>
-                            </div>
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
+        <Accordion type="single" collapsible defaultValue={defaultOpenIndex === null ? undefined : String(defaultOpenIndex)} className="mx-auto max-w-3xl">
+            {items.map((faq, i) => (
+                <AccordionItem key={i} value={String(i)}>
+                    <AccordionTrigger className="gap-3">
+                        <span className="flex-1 break-words text-foreground">{faq.question}</span>
+                    </AccordionTrigger>
+                    <AccordionContent keepMounted>{faq.answer}</AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
     );
 }

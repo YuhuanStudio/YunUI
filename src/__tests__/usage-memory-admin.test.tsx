@@ -21,10 +21,10 @@ describe("shared stat formatters", () => {
 });
 
 describe("ModelUsageRow", () => {
-  it("shows calls, tokens and cost with English defaults", () => {
-    render(<ModelUsageRow name="claude-x" detail="chat" calls={3} tokens={2570} usd={0.5} />);
+  it("shows calls, tokens in the short form and cost with English defaults", () => {
+    render(<ModelUsageRow name="claude-x" detail="chat" calls={3} tokens={26_400} usd={0.5} />);
     expect(screen.getByText("claude-x")).toBeInTheDocument();
-    expect(screen.getByText("3 calls · 2.57K tokens · $0.50")).toBeInTheDocument();
+    expect(screen.getByText("3 calls · 26.4K tokens · $0.50")).toBeInTheDocument();
   });
   it("uses the host's labels and formatters, and shows — for an unknown price", () => {
     render(<ModelUsageRow name="m" calls={1} tokens={10} usd={null} labels={{ calls: (n) => `${n} 次`, tokens: (n) => `${n} 個` }} formatCost={(v) => (v == null ? "未知" : `$${v}`)} share={40} />);

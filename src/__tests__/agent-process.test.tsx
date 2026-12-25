@@ -208,7 +208,7 @@ describe("D3 agent process integrations", () => {
     expect(screen.getByText("2 sources read")).toBeInTheDocument();
   });
 
-  it("collects stable question and option IDs, advances only on explicit Next, and submits host answers", () => {
+  it("collects stable question and option IDs, never sends by itself, and submits host answers", () => {
     render(<HostedQuestionnaire />);
     fireEvent.click(screen.getByLabelText("Small"));
     expect(screen.getByRole("heading", { name: "Choose scope" })).toBeInTheDocument();
@@ -232,6 +232,7 @@ describe("D3 agent process integrations", () => {
         onAnswersChange={vi.fn()}
         onSubmit={onSubmit}
         submitting
+        onSkip={vi.fn()}
       />,
     );
     expect(screen.getByRole("region")).toHaveAttribute("aria-busy", "true");

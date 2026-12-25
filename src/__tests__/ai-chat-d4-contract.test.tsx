@@ -6,7 +6,7 @@ import { ApprovalQuestion } from "../ai/approval-question";
 import { ThinkingBlock } from "../ai/thinking-block";
 
 describe("approved D4 chat component structure", () => {
-  it("renders host-fed thinking as a compact sparkle disclosure with an inert closed trace", () => {
+  it("renders host-fed thinking as a compact disclosure with no mark and an inert closed trace", () => {
     const onOpenChange = vi.fn();
     render(
       <ThinkingBlock
@@ -23,7 +23,8 @@ describe("approved D4 chat component structure", () => {
     expect(section).toHaveAttribute("data-yunui", "thinking-block");
     expect(section?.className).not.toMatch(/border|shadow|bg-card/);
     const trigger = screen.getByRole("button", { name: /Checking the source/ });
-    expect(trigger.querySelector("svg.lucide-sparkles")).toBeInTheDocument();
+    // the sparkle belongs to the avatar; thinking is a chevron-only row
+    expect(trigger.querySelector("svg.lucide-sparkles")).toBeNull();
     const trace = section?.querySelector("[aria-hidden='true'][inert]");
     expect(trace).toBeInTheDocument();
     fireEvent.click(trigger);

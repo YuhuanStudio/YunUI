@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, CircleAlert, ListChecks, Minus, Square, X } from "lucide-react";
+import { Check, ListChecks, Minus, Square } from "lucide-react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { Button } from "../primitives/button";
@@ -36,7 +36,7 @@ export interface AgentPlanLabels {
   failed?: string;
   /** The status word in the header. Defaults "Running", "Waiting for you", "Stopped", "Finished", "Failed". */
   status?: Partial<Record<AgentPlanRunStatus, string>>;
-  /** Default "Step 2 of 5". */
+  /** @deprecated Not drawn: the count in the header says it. */
   step?: (current: number, total: number) => string;
   /** Default "Stopped after 2 of 5". */
   stoppedAfter?: (done: number, total: number) => string;
@@ -61,7 +61,7 @@ export interface AgentPlanProps {
   elapsedMs?: number;
   /** A status word in the header; `done` also says the plan is complete. */
   status?: AgentPlanRunStatus;
-  /** Puts a foot under the list with "Step 2 of 5" and Stop. */
+  /** Puts Stop at the end of the header while the plan runs or waits. */
   onStop?: () => void;
   /** A complete plan (`status="done"`, or a timed one with every step done or skipped) folds to one line. @defaultValue true */
   collapseWhenDone?: boolean;
@@ -81,12 +81,8 @@ const INK: Record<AgentPlanStatus, string> = {
 };
 
 const RUN_WORDS: Record<AgentPlanRunStatus, string> = { running: "Running", waiting: "Waiting for you", stopped: "Stopped", done: "Finished", failed: "Failed" };
-const RUN_MARKS: Partial<Record<AgentPlanRunStatus, React.ReactNode>> = {
-  waiting: <CircleAlert aria-hidden className="size-3 text-warning" />,
-  failed: <CircleAlert aria-hidden className="size-3 text-error" />,
-  stopped: <X aria-hidden className="size-3 text-muted-foreground" />,
-  done: <Check aria-hidden className="size-3 text-muted-foreground" />,
-};
+/** Running says nothing in the head: the count, the time and the breathing line beside the step already do. */
+const RUN_STATES: Partial<Record<AgentPlanRunStatus, AgentRowState>> = { waiting: "waiting", failed: "failed", stopped: "cancelled", done: "done" };
 
 function clock(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -115,14 +111,14 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
     onOpenChange?.(!isOpen);
   };
   const time = elapsedMs === undefined ? undefined : clock(elapsedMs);
-  const activeIndex = items.findIndex((item) => item.status === "active");
-  const current = activeIndex >= 0 ? activeIndex + 1 : Math.min(items.filter((item) => item.status !== "pending").length + 1, items.length);
   const stopped = status === "stopped";
-  const canStop = onStop && (status === undefined || status === "running" || status === "waiting");
-  const foot = !complete && (Boolean(onStop) || status === "running" || status === "waiting" || stopped);
+  const canStop = onStop && !complete && (status === undefined || status === "running" || status === "waiting");
+  const runState = status && RUN_STATES[status];
+  const runWords = status ? labels?.status?.[status] ?? RUN_WORDS[status] : undefined;
   return (
     <div data-yunui="agent-plan" className={cn("min-w-0", className)}>
-      <button type="button" aria-expanded={isOpen} aria-controls={listId} disabled={open !== undefined && !onOpenChange} onClick={toggle} className={cn(disclosureClass, "w-fit max-w-full pl-3")}>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+      <button type="button" aria-expanded={isOpen} aria-controls={listId} disabled={open !== undefined && !onOpenChange} onClick={toggle} className={cn(disclosureClass, "w-fit min-w-0 max-w-full pl-3")}>
         {oneLine ? (
           <>
             <Check aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
@@ -136,13 +132,24 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
           <>
             <ListChecks aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate font-medium">{labels?.title ?? "Plan"}</span>{" "}
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{labels?.count?.(done, items.length) ?? `${done} of ${items.length}`}</span>
-            {status ? <span data-run-status={status} className="flex shrink-0 items-center gap-1 text-xs text-soft">{RUN_MARKS[status]}{labels?.status?.[status] ?? RUN_WORDS[status]}</span> : null}
+            {stopped ? null : <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{labels?.count?.(done, items.length) ?? `${done} of ${items.length}`}</span>}
+            {status ? (
+              runState
+                ? <span data-run-status={status} className="flex min-w-0 items-center gap-1 text-xs text-soft">{stateMark(runState)}<span className="truncate">{stopped ? labels?.stoppedAfter?.(done, items.length) ?? `Stopped after ${done} of ${items.length}` : runWords}</span></span>
+                : <span data-run-status={status} className="sr-only">{runWords}</span>
+            ) : null}
             {time ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{time}</span> : null}
           </>
         )}
         <Chevron open={isOpen} />
       </button>
+      {canStop ? (
+        <Button type="button" size="sm" variant="ghost" onClick={onStop} className="shrink-0">
+          <Square aria-hidden className="size-3 fill-current" />
+          {labels?.stop ?? "Stop"}
+        </Button>
+      ) : null}
+      </div>
       <ul id={listId} hidden={!isOpen}>
         {items.map((item) => (
           <li key={item.id} data-status={item.status} aria-current={item.status === "active" ? "step" : undefined} className={cn("relative flex gap-2 pl-3 pr-2", item.note != null ? "min-h-11 py-1" : "min-h-8 py-1.5")}>
@@ -159,19 +166,6 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
           </li>
         ))}
       </ul>
-      {foot ? (
-        <div data-yunui="agent-plan-foot" className="mt-1 flex min-h-9 items-center justify-between gap-2 border-t border-hairline pl-3 pr-1 pt-1">
-          <span className="min-w-0 truncate text-xs tabular-nums text-muted-foreground">
-            {stopped ? labels?.stoppedAfter?.(done, items.length) ?? `Stopped after ${done} of ${items.length}` : labels?.step?.(current, items.length) ?? `Step ${current} of ${items.length}`}
-          </span>
-          {canStop ? (
-            <Button type="button" size="sm" variant="ghost" onClick={onStop}>
-              <Square aria-hidden className="size-3 fill-current" />
-              {labels?.stop ?? "Stop"}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }

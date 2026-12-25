@@ -21,8 +21,7 @@ describe("the light menus (useMenu)", () => {
         expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
 
-    // Focus is not checked: the menu is portalled to <body>, so the trap of a dialog keeps focus on the trigger.
-    it("inside a dialog, Escape shuts the menu and leaves the dialog", async () => {
+    it("inside a dialog the rows take the focus, and Escape shuts the menu only", async () => {
         const user = userEvent.setup();
         render(
             <Dialog open>
@@ -32,10 +31,12 @@ describe("the light menus (useMenu)", () => {
                 </DialogContent>
             </Dialog>,
         );
-        await user.click(trigger());
-        expect(screen.getByRole("menu")).toBeInTheDocument();
+        const button = trigger();
+        await user.click(button);
+        await waitFor(() => expect(rows()[0]).toHaveFocus());
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("menu")).not.toBeInTheDocument();
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+        expect(button).toHaveFocus();
     });
 });

@@ -5,7 +5,11 @@ import { StateMessage } from "../primitives/state-message";
 
 export interface ErrorBoundaryLabels {
   title?: string;
-  message?: string;
+  /**
+   * The sentence under the title. The error's own message is never shown unless a function returns it.
+   * @defaultValue "An unexpected error occurred."
+   */
+  message?: string | ((error: Error) => string);
   retry?: string;
 }
 
@@ -37,7 +41,7 @@ function ErrorFallback({
       status="error"
       as="h2"
       title={labels?.title ?? "Something went wrong"}
-      description={error?.message || labels?.message || "An unexpected error occurred."}
+      description={(typeof labels?.message === "function" ? error && labels.message(error) : labels?.message) || "An unexpected error occurred."}
       onRetry={onRetry}
       retryLabel={labels?.retry ?? "Try again"}
     />

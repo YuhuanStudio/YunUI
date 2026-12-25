@@ -37,7 +37,7 @@ Use `CapabilityIcon` for the inline glyphs shown after a model name — in rows,
 
 ## Capability badge
 
-`CapabilityBadge` is a plain `Badge` with the coloured glyph and a name. The label is resolved for you through the `YunUIProvider`'s `useT("components.badges")` adapter, so you pass only the `capability` — no `label` prop. `short` is accepted and has no effect. It covers the LLM and image capabilities plus `prompt_caching` and `context_caching`, and renders nothing for audio, video, 3D and realtime keys, which only `CapabilityIcon` draws.
+`CapabilityBadge` is a plain `Badge` with the coloured glyph and a name. The label is resolved for you through the `YunUIProvider`'s `useT("components.badges")` adapter, so you pass only the `capability` — no `label` prop. `short` is accepted and has no effect. It covers every capability `CapabilityIcon` knows, plus `prompt_caching` and `context_caching`, and renders nothing for an unknown key.
 
 <ComponentPreview
   title="Capability badge"

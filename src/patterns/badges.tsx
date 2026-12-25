@@ -5,6 +5,7 @@ import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
 import { Badge } from "../primitives/badge";
 import { capabilityIconColor } from "../ai/capability-colors";
+import { CapabilityIcon, isKnownCapability } from "../ai/capability-badge";
 
 /*
  * Six named badges, one drawing: `Badge`. Capabilities keep their colour in the glyph only; coloured text on a
@@ -19,6 +20,16 @@ export function FellowBadge({ variant = "inline", className = "" }: { variant?: 
         </Badge>
     );
 }
+
+const MEDIA_LABEL_KEYS: Record<string, string> = {
+    tts: "tts",
+    stt: "stt",
+    audio_translation: "audioTranslation",
+    video_generation: "videoGeneration",
+    music_generation: "musicGeneration",
+    threed_generation: "threedGeneration",
+    realtime_voice: "realtimeVoice",
+};
 
 // Capability badge with color and icon
 export function CapabilityBadge({ capability, short = false }: { capability: string; short?: boolean }) {
@@ -44,14 +55,15 @@ export function CapabilityBadge({ capability, short = false }: { capability: str
         batch: { icon: Waves, iconColor: capabilityIconColor("batch"), labelKey: "batchGeneration" },
     };
 
-    const config = configs[capability];
-    if (!config) return null;
+    const config = Object.hasOwn(configs, capability) ? configs[capability] : undefined;
+    if (config) {
+        const Icon = config.icon;
+        return <Badge icon={<Icon className={config.iconColor} />}>{t(config.labelKey)}</Badge>;
+    }
+    // Every other capability `CapabilityIcon` knows (audio, video, music, 3D, realtime) is drawn with its glyph.
+    if (!isKnownCapability(capability) || !Object.hasOwn(MEDIA_LABEL_KEYS, capability)) return null;
 
-    const Icon = config.icon;
-
-    return (
-        <Badge icon={<Icon className={config.iconColor} />}>{t(config.labelKey)}</Badge>
-    );
+    return <Badge icon={<CapabilityIcon capability={capability} />}>{t(MEDIA_LABEL_KEYS[capability])}</Badge>;
 }
 
 // Status badge for approval status

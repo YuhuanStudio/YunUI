@@ -10,7 +10,7 @@ import { ConfirmModal } from "@yuhuanowo/yunui";
 
 ## 基础用法
 
-将 `isOpen` 保存在 state 中，在 `onConfirm` 里执行你的操作，并通过 `onClose` 关闭。`variant`（`danger` / `warning` / `info` / `success`，默认 `warning`）决定图标及其颜色。确认按钮在 `danger` 时为红色，`warning` 时为琥珀色，其余为实心主按钮。焦点从确认按钮开始，`isLoading` 期间任何方式都关不掉对话框。它与 `Dialog`、`Modal`、`Sheet` 共用标题区、底部和遮罩。
+将 `isOpen` 保存在 state 中，在 `onConfirm` 里执行你的操作，并通过 `onClose` 关闭。`variant`（`danger` / `warning` / `info` / `success`，默认 `warning`）决定图标及其颜色。确认按钮在 `danger` 时为红色，`warning` 时为琥珀色，其余为实心主按钮。`danger` 和 `warning` 时焦点从取消按钮开始，连按两次 Enter 不会确认任何操作；`info` 和 `success` 时焦点从确认按钮开始。`isLoading` 期间任何方式都关不掉对话框。它与 `Dialog`、`Modal`、`Sheet` 共用标题区、底部和遮罩。
 
 <ComponentPreview title="确认操作">
   <ConfirmModalDemo />

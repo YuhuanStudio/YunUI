@@ -30,7 +30,7 @@ const options: PickerOption[] = [
 
 ## 多选
 
-`multiple` 在字段里显示标签，面板保持打开。`max` 限制数量，`maxChips`（默认 3）以外的收成“+N”，`clearable` 在字段里加清除按钮。
+`multiple` 在字段里显示标签，面板保持打开。`max` 限制数量，`maxChips`（默认 3）以外的收成“+N”（窄字段里标签会窄于 80px 时，收起更多），`clearable` 在字段里加清除按钮。
 
 <ComponentPreview title="多选">
   <PickerMultipleDemo />
@@ -46,7 +46,7 @@ const options: PickerOption[] = [
 
 ## 筛选与置顶
 
-`filters` 收在搜索框旁的按钮里，启用的条件须全部符合。这个按钮属于搜索行，所以短列表要设 `searchable` 才会显示筛选。分组不止一个且选项超过八个时，分组也列在那里。
+`filters` 收在搜索框旁的按钮里，启用的条件须全部符合。传入 `filters` 就会显示搜索行，与选项数量无关。分组不止一个且选项超过八个时，分组也列在那里。
 
 `pinned` 的行排在最前，归在自己的标题下，挂在左侧线位置的一条细轨上；选中的行处，细轨变成粗实线。`onTogglePin` 在每行末端加置顶按钮。指针指向该行或按钮获得焦点时显示，触屏上一直显示。
 

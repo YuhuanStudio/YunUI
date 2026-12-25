@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-Cq1_r1HD.js';
+import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-DUe0RY2p.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
@@ -8,7 +8,7 @@ import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
 import { P as PickerOption } from './picker-CGCYVMmH.js';
-import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
+import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
 type ThinkingStepStatus = "pending" | "running" | "done" | "failed" | "cancelled";
@@ -243,6 +243,10 @@ interface AgentTimelineLabels {
     waiting?: string;
     /** A paused task. @defaultValue "Paused" */
     paused?: string;
+    /** A decided request, where the block has no `decidedLabel`. @defaultValue "Approved" */
+    approved?: string;
+    /** @defaultValue "Denied" */
+    rejected?: string;
     /** @defaultValue "Expired" */
     expired?: string;
     /** The line under an expired request. @defaultValue "Expired · nobody answered in time" */
@@ -453,7 +457,7 @@ interface AgentPlanLabels {
     failed?: string;
     /** The status word in the header. Defaults "Running", "Waiting for you", "Stopped", "Finished", "Failed". */
     status?: Partial<Record<AgentPlanRunStatus, string>>;
-    /** Default "Step 2 of 5". */
+    /** @deprecated Not drawn: the count in the header says it. */
     step?: (current: number, total: number) => string;
     /** Default "Stopped after 2 of 5". */
     stoppedAfter?: (done: number, total: number) => string;
@@ -477,7 +481,7 @@ interface AgentPlanProps {
     elapsedMs?: number;
     /** A status word in the header; `done` also says the plan is complete. */
     status?: AgentPlanRunStatus;
-    /** Puts a foot under the list with "Step 2 of 5" and Stop. */
+    /** Puts Stop at the end of the header while the plan runs or waits. */
     onStop?: () => void;
     /** A complete plan (`status="done"`, or a timed one with every step done or skipped) folds to one line. @defaultValue true */
     collapseWhenDone?: boolean;
@@ -1008,7 +1012,7 @@ interface AccountMenuUser {
     name?: string | null;
     /** Shown under the name in the menu header. */
     email?: string | null;
-    /** Avatar image URL; a glyph is shown when absent. */
+    /** Avatar image URL; initials from the name or email are shown when absent. */
     avatarUrl?: string | null;
 }
 interface AccountMenuItem {
@@ -1333,7 +1337,7 @@ declare function MistakeCard({ prompt, given, answer, explanation, meta, onResol
 interface ModelUsageRowLabels {
     /** "12 calls". Default English with a singular. */
     calls?: (n: number) => string;
-    /** "3.40K tokens". Default `${formatTokenCount(n)} tokens`. */
+    /** "3.4K tokens". Default `${formatTokensShort(n)} tokens`. */
     tokens?: (n: number) => string;
 }
 interface ModelUsageRowProps {
@@ -1348,7 +1352,7 @@ interface ModelUsageRowProps {
     usd?: number | null;
     /** 0–100: this row's share of the whole, drawn as a thin bar under the line. */
     share?: number;
-    /** Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`). */
+    /** Replace the number formatting (default: `formatTokensShort`, `formatCostUsd(usd, 2)`). */
     formatTokens?: (n: number) => string;
     formatCost?: (usd: number | null) => string;
     labels?: ModelUsageRowLabels;
@@ -1356,7 +1360,7 @@ interface ModelUsageRowProps {
 }
 /**
  * One model's line in a usage list: its mark and name, what it did, and calls ·
- * tokens · cost, formatted the way `GenerationStats` formats them. Presentational;
+ * tokens · cost, in the short form every usage surface shows. Presentational;
  * the host sums its own data.
  */
 declare function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, formatTokens, formatCost, labels, className }: ModelUsageRowProps): React.JSX.Element;

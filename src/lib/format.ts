@@ -1,6 +1,15 @@
 // Figures written the same way wherever they appear. Dates are in `format-date.ts`, chart ticks in `chart-math.ts`.
 
-/** 2570 → "2.57K", 1_200_000 → "1.20M". The one token-count format of every YunUI stat. */
+// Token counts come in two forms. A surface that sums usage up (ContextMeter, ContextBreakdown, UsageDialog,
+// ModelUsageRow) reads the short one. A figure that runs while a reply arrives (GenerationStats, live numbers)
+// keeps two decimals, so its digits do not jump in and out.
+
+/** 1200 → "1.2K", 26_400 → "26.4K", 1_200_000 → "1.2M". */
+export function formatTokensShort(n: number): string {
+    return n >= 999_500 ? `${Number((n / 1_000_000).toPrecision(3))}M` : n >= 1_000 ? `${Number((n / 1_000).toPrecision(3))}K` : `${n}`;
+}
+
+/** 2570 → "2.57K", 1_200_000 → "1.20M". The running figure. */
 export function formatTokenCount(n: number): string {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
     if (n >= 1_000) return `${(n / 1_000).toFixed(2)}K`;

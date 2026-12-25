@@ -18,6 +18,7 @@ import { IDBadge } from "./id-badge";
 import { capabilityIconColor } from "./capability-colors";
 import { Badge } from "../primitives/badge";
 
+// `chat` is left out on purpose: every model this card lists chats, so the glyph would say nothing.
 const CAPABILITY_ICONS: Record<string, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string }> = {
   streaming: { color: capabilityIconColor("streaming"), icon: Waves },
   vision: { color: capabilityIconColor("vision"), icon: Eye },

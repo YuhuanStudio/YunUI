@@ -16,8 +16,8 @@ const ENGLISH: Record<string, Record<string, string>> = {
     "common.theme": {
         toggle: "Toggle theme",
         light: "Light",
-        zincDark: "Zinc Dark",
-        trueBlack: "True Black",
+        zincDark: "Dark",
+        trueBlack: "Black",
         system: "System"
     },
     "common.badge": {
@@ -67,6 +67,13 @@ const ENGLISH: Record<string, Record<string, string>> = {
         guidanceScale: "Guidance Scale",
         strength: "Strength",
         batchGeneration: "Batch Generation",
+        tts: "Text-to-Speech",
+        stt: "Speech-to-Text",
+        audioTranslation: "Audio Translation",
+        videoGeneration: "Video Generation",
+        musicGeneration: "Music Generation",
+        threedGeneration: "3D Generation",
+        realtimeVoice: "Realtime Voice",
         pending: "Pending",
         approved: "Approved",
         autoApproved: "Auto Approved",
@@ -100,12 +107,6 @@ const ENGLISH: Record<string, Record<string, string>> = {
     "components.modal": {
         close: "Close",
         unsaved: "Unsaved"
-    },
-    "components.confirmCloseDialog": {
-        title: "Discard changes?",
-        message: "Your changes have not been saved.",
-        keepEditing: "Keep editing",
-        discardChanges: "Discard"
     },
     common: {
         copy: "Copy",

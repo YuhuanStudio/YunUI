@@ -172,8 +172,8 @@ export function AgentJobStoppingDemo() {
 }
 
 const QUESTIONS: ApprovalQuestionData[] = [
-  { id: "format", title: "Which format should the report use?", type: "single", notes: { placeholder: "Anything else to keep in mind" }, options: [{ id: "short", label: "One page" }, { id: "full", label: "Full report" }] },
-  { id: "audience", title: "Who will read it?", type: "multiple", required: false, options: [{ id: "team", label: "The team" }, { id: "leads", label: "Team leads" }] },
+  { id: "format", title: "Which format should the report use?", type: "single", options: [{ id: "short", label: "One page" }, { id: "full", label: "Full report" }] },
+  { id: "audience", title: "Who will read it?", type: "multiple", required: false, notes: { placeholder: "Anything else to keep in mind" }, options: [{ id: "team", label: "The team" }, { id: "leads", label: "Team leads" }] },
 ];
 
 export function ApprovalQuestionPagesDemo() {

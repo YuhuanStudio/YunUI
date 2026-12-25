@@ -14,7 +14,6 @@ export * from "./constants";
 export * from "./types";
 export { Modal } from "./Modal";
 export { ConfirmModal, DeleteConfirmModal, RegenerateConfirmModal } from "./ConfirmModal";
-export { ConfirmCloseDialog } from "./ConfirmCloseDialog";
 
 // Re-export hooks for convenience
 export { useModalBehavior, useEscapeKey, useBodyScrollLock } from "../../lib/hooks";

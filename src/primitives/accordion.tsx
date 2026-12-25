@@ -40,7 +40,7 @@ export const AccordionTrigger = React.forwardRef<
     React.ComponentRef<typeof AccordionPrimitive.Trigger>,
     React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="m-0 flex">
         <AccordionPrimitive.Trigger
             ref={ref}
             className={cn(
@@ -60,6 +60,12 @@ export const AccordionTrigger = React.forwardRef<
 ));
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
+/** The closed body of a `keepMounted` section: in the page, out of reach of Tab and of a screen reader. */
+const InertWhenClosed = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { "data-state"?: string }>(
+    (props, ref) => <div ref={ref} {...props} inert={props["data-state"] === "closed"} />
+);
+InertWhenClosed.displayName = "InertWhenClosed";
+
 /**
  * Collapsible panel body. Animates its height open/closed with a keyframe on the
  * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
@@ -67,21 +73,32 @@ AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
  */
 export const AccordionContent = React.forwardRef<
     React.ComponentRef<typeof AccordionPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-    <AccordionPrimitive.Content
-        ref={ref}
-        className={cn(
-            "grid text-sm text-muted-foreground",
-            "yunui-rows-motion",
-            "data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
-            className
-        )}
-        {...props}
-    >
+    Omit<React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>, "forceMount" | "asChild"> & {
+        /** Closed content stays in the page (server-rendered, found by crawlers), inert. */
+        keepMounted?: boolean;
+    }
+>(({ className, children, keepMounted = false, ...props }, ref) => {
+    const body = (
         <div className="overflow-hidden">
             <div className="px-4 pb-4 leading-relaxed">{children}</div>
         </div>
-    </AccordionPrimitive.Content>
-));
+    );
+    return (
+        <AccordionPrimitive.Content
+            ref={ref}
+            className={cn(
+                "grid text-sm text-muted-foreground",
+                "yunui-rows-motion",
+                "data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
+                // Kept in the page there is no unmount to clip it: hold the closed track shut and unseen.
+                keepMounted && "data-[state=closed]:opacity-0",
+                className
+            )}
+            {...(keepMounted ? { forceMount: true as const, asChild: true } : null)}
+            {...props}
+        >
+            {keepMounted ? <InertWhenClosed>{body}</InertWhenClosed> : body}
+        </AccordionPrimitive.Content>
+    );
+});
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;

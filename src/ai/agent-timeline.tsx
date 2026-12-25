@@ -2,12 +2,12 @@
 
 import { useId, useState, type ReactNode } from "react";
 import {
-    FileText, Globe, Image as ImageIcon, Pencil, Search, Sparkles, Terminal, Wrench,
+    Brain, FileText, Globe, Image as ImageIcon, Pencil, Search, Terminal, Wrench,
 } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
-import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentAnswer, type AgentRowState } from "./agent-row";
+import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, Fit, stateMark, type AgentAnswer, type AgentRowState } from "./agent-row";
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
@@ -182,6 +182,10 @@ export interface AgentTimelineLabels {
     waiting?: string;
     /** A paused task. @defaultValue "Paused" */
     paused?: string;
+    /** A decided request, where the block has no `decidedLabel`. @defaultValue "Approved" */
+    approved?: string;
+    /** @defaultValue "Denied" */
+    rejected?: string;
     /** @defaultValue "Expired" */
     expired?: string;
     /** The line under an expired request. @defaultValue "Expired · nobody answered in time" */
@@ -231,7 +235,7 @@ const ICONS: Record<AgentTimelineEntryIconName, typeof Terminal> = {
     image: ImageIcon,
     file: FileText,
     tool: Wrench,
-    think: Sparkles,
+    think: Brain,
     write: Pencil,
     run: Terminal,
     read: FileText,
@@ -270,7 +274,7 @@ export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskSt
     if (status === "done") return labels.completed ?? "Completed";
     if (status === "failed") return labels.failed ?? "Failed";
     if (status === "cancelled") return labels.cancelled ?? "Cancelled";
-    if (status === "error") return labels.error ?? "Error";
+    if (status === "error") return labels.error ?? labels.failed ?? "Failed";
     if (status === "pending") return labels.pending ?? "Pending";
     if (status === "paused") return labels.paused ?? "Paused";
     return labels.running ?? "Running";
@@ -295,7 +299,7 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
     return (
         <div data-yunui="agent-timeline-reasoning-disclosure" className="min-w-0">
             <AgentRowLine
-                mark={<Sparkles aria-hidden className="size-3.5" />}
+                mark={<Brain aria-hidden className="size-3.5" />}
                 title={block.label}
                 live={block.active}
                 titleProps={block.active ? { "data-agent-timeline-active": "true" } : undefined}
@@ -318,8 +322,15 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
 }
 
 /** Allowed and expired stay quiet; a refusal is said in red. */
-function Decision({ decision, label }: { decision: "approved" | "rejected" | "expired"; label?: string }) {
-    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "rejected" ? "text-soft" : "text-muted-foreground")}>{label ?? decision}</span>;
+const DECISION_WORDS = { approved: "Approved", rejected: "Denied", expired: "Expired" } as const;
+
+function Decision({ decision, label, labels }: { decision: "approved" | "rejected" | "expired"; label?: string; labels: AgentTimelineLabels }) {
+    const words = label ?? labels[decision] ?? DECISION_WORDS[decision];
+    return (
+        <span data-decision={decision} title={words} className={cn("flex min-w-0 shrink-[100000] items-center text-xs", decision === "rejected" ? "text-soft" : "text-muted-foreground")}>
+            <Fit>{words}</Fit>
+        </span>
+    );
 }
 
 /** What became of a request nobody answered, and the one way on. */
@@ -357,6 +368,8 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending || expired ? true : undefined), onToggleRow });
     const [openDiff, setOpenDiff] = useState<string | null>(null);
     const Icon = ICONS[block.icon ?? "tool"];
+    // A call that waits for the person cannot be folded away: its answers would go with it.
+    const open = pending || disclosure.open;
     const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
     const summary = block.summary ?? block.command;
     const outputName = labels.toolOutput?.(block.verb) ?? `${block.verb} output`;
@@ -365,14 +378,17 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
         <div className={cn("min-w-0", block.indent && "ml-5")} data-yunui="agent-tool-row" onKeyDown={pending ? onAnswerKey : undefined}>
             <div className="flex min-w-0 items-center gap-1">
                 <AgentRowLine
+                    as={pending ? "div" : "button"}
                     mark={<span aria-hidden className="flex">{block.iconNode ?? <Icon className="size-3.5" />}</span>}
+                    // What is being asked for is never cut.
+                    titleClassName={pending ? "whitespace-normal! break-words leading-5" : undefined}
                     title={block.verb}
                     live={block.status === "running" && !pending}
                     marked={pending}
                     note={summary}
                     status={
                         <>
-                            {approval?.decision ? <Decision decision={approval.decision} label={expired ? labels.expired ?? "Expired" : approval.decidedLabel} /> : null}
+                            {approval?.decision ? <Decision decision={approval.decision} label={expired ? undefined : approval.decidedLabel} labels={labels} /> : null}
                             {pending
                                 ? <AgentStatus state="waiting" label={labels.waiting ?? "Waiting for approval"} />
                                 : approval?.decision === "rejected" || expired
@@ -381,16 +397,16 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                         </>
                     }
                     meta={pending ? queueText(approval?.queue, labels) : undefined}
-                    open={expandable ? disclosure.open : undefined}
+                    open={expandable && !pending ? disclosure.open : undefined}
                     disabled={!expandable || !disclosure.canToggle}
-                    aria-expanded={expandable ? disclosure.open : undefined}
-                    aria-controls={expandable ? detailId : undefined}
+                    aria-expanded={expandable && !pending ? disclosure.open : undefined}
+                    aria-controls={expandable && !pending ? detailId : undefined}
                     onClick={disclosure.toggle}
                 />
                 {block.action != null ? <div data-yunui="agent-tool-row-action" className="flex shrink-0 items-center">{block.action}</div> : null}
             </div>
             {expandable ? (
-                <AgentDisclosure id={detailId} open={disclosure.open}>
+                <AgentDisclosure id={detailId} open={open}>
                     <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true))}>
                         {approval?.message != null ? <p className="m-0 text-ui text-muted-foreground">{approval.message}</p> : null}
                         {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}>{approval.argsText}</pre> : null}
@@ -510,13 +526,15 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAs
             <AgentRowLine
                 as="div"
                 mark={stateMark(block.decision === "approved" ? "done" : block.decision === "rejected" ? "cancelled" : expired ? "pending" : "waiting")}
+                // What is being asked for is never cut: the title wraps.
                 title={block.title}
+                titleClassName="whitespace-normal! break-words leading-5"
                 marked={!block.decision}
                 note={block.verb ? <span className="font-mono text-xs">{block.verb}</span> : undefined}
                 status={expired
                     ? null
                     : block.decision
-                        ? <Decision decision={block.decision} label={block.decidedLabel} />
+                        ? <Decision decision={block.decision} label={block.decidedLabel} labels={labels ?? {}} />
                         : <AgentStatus marked state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
                 meta={block.decision ? undefined : queueText(block.queue, labels ?? {})}
             />
@@ -566,8 +584,10 @@ export function AgentTimeline({
     const contentId = `${useId()}-timeline-content`;
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
     const controlled = open !== undefined;
-    const isOpen = controlled ? open : internalOpen;
-    const canToggle = !controlled || Boolean(onOpenChange);
+    const waits = blocks.some((block) => block.kind === "approval" ? !block.decision : block.kind === "tool" && "approval" in block && Boolean(block.approval && !block.approval.decision));
+    // Nothing that waits for an answer can be folded away.
+    const isOpen = waits || (controlled ? open : internalOpen);
+    const canToggle = !waits && (!controlled || Boolean(onOpenChange));
     const visible = blocks.filter((block) => !(block.kind === "reasoning" && !block.content.trim() && !block.active));
     if (!visible.length) return null;
 
@@ -592,18 +612,18 @@ export function AgentTimeline({
     return (
         <div className={cn("flex min-w-0 flex-col", className)} data-yunui="agent-timeline">
             {showSummary ? <AgentRowLine
-                mark={<Sparkles aria-hidden className="size-3.5" />}
                 title={summary}
                 live={active}
                 titleProps={active ? { "data-agent-timeline-active": "true" } : undefined}
-                open={isOpen}
+                open={waits ? undefined : isOpen}
                 disabled={!canToggle}
-                aria-expanded={isOpen}
-                aria-controls={contentId}
+                aria-expanded={waits ? undefined : isOpen}
+                aria-controls={waits ? undefined : contentId}
                 onClick={requestOpen}
             /> : null}
             <AgentDisclosure open={isOpen} id={contentId}>
-                <div className="mt-0.5 flex min-w-0 flex-col gap-0.5">
+                {/* One pitch for every row; what belongs to the summary stands a mark's width in from it. */}
+                <div className={cn("flex min-w-0 flex-col", showSummary && "pl-[1.375rem]")}>
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
                         if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAskAgain={onAskAgain} />;

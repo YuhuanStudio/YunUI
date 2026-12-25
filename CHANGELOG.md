@@ -42,6 +42,7 @@ patch = fixes, anything may change between 0.x releases).
 - `AgentTimeline`: tasks can `wrap` and be `"paused"`; an approval takes `content`, `choice`, `queue` and `keyHints` (number keys answer).
 - `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
 - `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
+- `CapabilityBadge` draws the audio, video, music, 3D and realtime capabilities. `AgentTimeline`: `labels.approved` and `labels.rejected`.
 - `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
 - `Picker`: `footer` may be a node, always shown.
 
@@ -72,6 +73,10 @@ patch = fixes, anything may change between 0.x releases).
 - **Colour themes reach the components.** With a brand set, buttons, links, active rows and tabs follow it, and the neutral palettes tint the greys. A brand's solid fill in light mode is now its 500 step.
 - Rows that carry the line at the left (`.dropdown-item`, `.nav-item`, `Picker`, `Sidebar`, menus) have the same 14 px at both ends, set by `--row-x`. They had 20 px at the left and 8 to 12 at the right.
 - The source and command menus of `ChatComposer` are at most 28 rem wide, with the description beside the name where it fits.
+- `ConfirmModal`: `danger` and `warning` open with the focus on Cancel, so a second Enter destroys nothing. `info` and `success` open on the confirm button.
+- `ErrorBoundary` never shows the error's own message. `labels.message` may be `(error) => string` for a host that wants it.
+- Deprecated, since they never had an effect: `SelectScrollUpButton`, `SelectScrollDownButton`, and `solid` and `surface` in `applyTheme()`.
+- `Picker` chips fold into "+N" by the field's width.
 - A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
 - The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
 - `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
@@ -105,6 +110,9 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
 - Menus and popovers inside a shadow root closed on a press inside themselves.
 - Under a brand colour, `Progress`, `Slider`, the line under the current `Navbar` link and the chosen `Segmented` tab stayed in the ink: the brand rule was in the components layer and lost to a utility class on the same element. They now read `--fill-ink`, `--line-ink` and `--brand-ink`.
+- `Picker`: `filters` show with a short list too, and a list with pinned rows opens at its top.
+- `HoldButton` filled at once under reduced motion. `StableHeight` did not let go when the page itself scrolled. `StatusIsland` left before its exit had ended.
+- `Modal`, `ConfirmModal`, `Sheet`: the description and the body read as one paragraph; 12 px stand between them.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 

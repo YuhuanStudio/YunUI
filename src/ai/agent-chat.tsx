@@ -197,6 +197,21 @@ function hasSomething(part: AgentReplyPart) {
   return true;
 }
 
+type Live = Pick<AgentReplyProps, "parts" | "tools" | "reasoning">;
+const entryShows = (entry: AgentTimelineEntry) => entry.kind === "approval" ? !entry.decision
+  : entry.kind === "task" ? entry.status === "running"
+    : entry.kind === "reasoning" ? Boolean(entry.active)
+      : entry.status === "running" || ("approval" in entry && Boolean(entry.approval && !entry.approval.decision));
+
+/** Something in the reply already shows what is going on: reasoning, a tool row, a plan step or a job. */
+function showsActivity({ parts, tools, reasoning }: Live) {
+  if (!parts) return Boolean(reasoning?.streaming || tools?.some(entryShows));
+  return parts.some((part) => part.type === "reasoning" ? Boolean(part.streaming)
+    : part.type === "tools" ? part.entries.some(entryShows)
+      : part.type === "plan" ? part.status !== "stopped" && part.status !== "failed" && part.status !== "done" && part.items.some((item) => item.status === "active")
+        : part.type === "job" && (part.status === "running" || part.status === "stopping"));
+}
+
 /** A handler with one identity for the life of the reply, so a host's inline callback does not redraw every part. */
 function useStableHandler(handler: ((id: string) => void) | undefined) {
   const latest = React.useRef(handler);
@@ -220,7 +235,8 @@ function Parts({ parts, renderContent, renderReasoning, sources, structured, onA
         const turn = index > 0 && (part.type === "text") !== (shown[index - 1].type === "text");
         const text = part.type === "text";
         return (
-          <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : "mt-2"), HANGS.has(part.type) && "-ml-3")}>
+          // Rows of work follow one another at the rows' own pitch.
+          <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : HANGS.has(part.type) && HANGS.has(shown[index - 1].type) ? undefined : "mt-2"), HANGS.has(part.type) && "-ml-3")}>
             <Part
               part={part}
               renderContent={text ? renderContent : undefined}
@@ -437,7 +453,12 @@ const Row = React.memo(function Row({ id, role, name, avatar, badges, status, at
       badges={
         status || badges ? (
           <>
-            {status ? <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} className="min-h-6 py-0" /> : null}
+            {status ? (
+              // Said once: while the reply itself shows the activity, this one is only heard.
+              <span className={showsActivity(reply) ? "sr-only" : "contents"}>
+                <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} className="min-h-6 py-0" />
+              </span>
+            ) : null}
             {badges}
           </>
         ) : undefined

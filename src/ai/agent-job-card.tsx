@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleHelp, Clock3, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { Button } from "../primitives/button";
@@ -76,7 +76,7 @@ export interface AgentJobCardProps {
 }
 
 const PHASE: Record<"running" | "stopping" | "done" | "failed" | "cancelled", AgentRunState> = { running: "acting", stopping: "acting", done: "completed", failed: "failed", cancelled: "cancelled" };
-const HELD = { queued: Clock3, waiting: CircleHelp, paused: Pause } as const;
+const HELD = { queued: "pending", waiting: "waiting", paused: "paused" } as const;
 const HELD_WORDS = { queued: "Queued", waiting: "Needs you", paused: "Paused" };
 
 const isHeld = (status: AgentJobStatus): status is keyof typeof HELD => status in HELD;
@@ -87,13 +87,9 @@ function subStatusWords(status: AgentJobStatus, labels: AgentJobCardLabels) {
   return stepStatusText(status, labels);
 }
 
-/** The mark of a step or a sub-job: the one every row of an agent's work has, and a pause or clock for a held one. */
+/** The mark of a step or a sub-job: the one every row of an agent's work has for its state. */
 function rowMark(status: AgentJobStatus | "pending") {
-  if (status === "queued" || status === "paused") {
-    const Icon = HELD[status];
-    return <Icon aria-hidden className="size-3.5 text-muted-foreground" />;
-  }
-  return stateMark(status === "stopping" ? "running" : status);
+  return stateMark(isHeld(status as AgentJobStatus) ? HELD[status as keyof typeof HELD] : status === "stopping" ? "running" : status as Exclude<typeof status, "queued" | "waiting" | "paused" | "stopping">);
 }
 
 function SubJobRow({ job, depth, labels }: { job: AgentSubJob; depth: number; labels: AgentJobCardLabels }) {
@@ -148,7 +144,6 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
     ? L.subJobs?.(jobs.length) ?? `${jobs.length} ${jobs.length === 1 ? "sub-task" : "sub-tasks"}`
     : L.summary?.(counts) ?? (running ? `Step ${Math.min(done + 1, Math.max(total, 1))} of ${Math.max(total, 1)}` : `${steps.length} ${steps.length === 1 ? "step" : "steps"}`);
   const pct = Math.max(4, Math.round(((done + 0.5) / Math.max(1, total)) * 100));
-  const Held = isHeld(status) ? HELD[status] : null;
 
   return (
     <div
@@ -166,9 +161,9 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
               <span title={typeof title === "string" ? title : undefined} className="truncate">{title}</span>
             </span>
           )}
-          {isHeld(status) && Held ? (
+          {isHeld(status) ? (
             <span role="status" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-              <Held aria-hidden className={cn("size-3.5 shrink-0", status === "waiting" && "text-warning")} />
+              {rowMark(status)}
               <span title={statusText} className={cn("truncate", status === "waiting" && "font-medium text-foreground")}>{statusText ?? L[status] ?? HELD_WORDS[status]}</span>
             </span>
           ) : !isHeld(status) && (statusText != null || stopping) ? (

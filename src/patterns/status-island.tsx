@@ -27,7 +27,7 @@ import { ScrollFade } from "../primitives/scroll-fade";
 // dims it, and is only as tall as its content (capped at 70vh, scrolling inside).
 //
 // The component owns placement (anchored above the trigger, flipped to a card with 12 px
-// side margins on phones), the 150 ms opacity/scale morph from the trigger, Esc and
+// side margins on phones), the opacity/scale morph from the trigger, Esc and
 // outside-press close, a focus trap that hands focus back to the trigger, and swipe-down
 // to dismiss on phones. The host owns the content and the open state.
 // =====================================================
@@ -61,6 +61,13 @@ function measure(anchor: HTMLElement | null, width: number): Placement | null {
     return { phone, left, width: phone ? null : cardWidth, bottom, maxHeight, originX };
 }
 
+/** The longest transition an element declares, in ms. 0 without one. */
+function transitionMs(el: HTMLElement | null): number {
+    if (!el) return 0;
+    const all = getComputedStyle(el).transitionDuration.split(",").map((v) => parseFloat(v) * (v.trim().endsWith("ms") ? 1 : 1000) || 0);
+    return Math.max(0, ...all);
+}
+
 export interface StatusIslandProps {
     open: boolean;
     /** Esc, an outside press, a swipe down, or a nav row asked to close. */
@@ -82,6 +89,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     const [place, setPlace] = useState<Placement | null>(null);
     const [drag, setDrag] = useState(0);
     const panelRef = useRef<HTMLDivElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ id: number; y: number } | null>(null);
     const wasOpen = useRef(false);
 
@@ -111,7 +119,8 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         }
         setShown(false);
         setDrag(0);
-        const id = window.setTimeout(() => setPresent(false), 150);
+        // Stay until the exit has played: as long as the card's own transition says (--dur-base; none under reduced motion).
+        const id = window.setTimeout(() => setPresent(false), transitionMs(cardRef.current));
         return () => window.clearTimeout(id);
     }, [open]);
 
@@ -231,6 +240,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
             style={style}
         >
             <div
+                ref={cardRef}
                 className={cn(
                     "flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
                     visible ? "scale-100 opacity-100" : "scale-95 opacity-0",

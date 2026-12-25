@@ -80,7 +80,7 @@ export function ContextComposerDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div className="w-full max-w-xl">
-      <ChatComposer value={value} onChange={setValue} onSend={() => setValue("")} toolbar={<ContextMeter {...context(438_000)} onOpenDetails={() => setOpen(true)} />} />
+      <ChatComposer value={value} onChange={setValue} onSend={() => setValue("")} meter={<ContextMeter {...context(438_000)} onOpenDetails={() => setOpen(true)} />} />
       <UsageDialog open={open} onOpenChange={setOpen} context={context(438_000)} {...usage} />
     </div>
   );

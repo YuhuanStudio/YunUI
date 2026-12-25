@@ -81,7 +81,7 @@ export const SelectContent = React.forwardRef<
 ));
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 
-/** A selectable option in the dropdown (shows a check when selected). */
+/** A selectable option in the dropdown. The line at its left marks the chosen one. */
 export const SelectItem = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Item>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
@@ -127,7 +127,11 @@ export const SelectSeparator = React.forwardRef<
 ));
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
 
-/** Auto-scroll affordance shown at the top of a long, scrollable list. */
+/**
+ * Auto-scroll affordance shown at the top of a long, scrollable list.
+ * @deprecated `SelectContent` scrolls by itself. It puts its children inside the scrolling viewport,
+ * where this button does not work: it has no place to go. Do not use it.
+ */
 export const SelectScrollUpButton = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.ScrollUpButton>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>
@@ -142,7 +146,11 @@ export const SelectScrollUpButton = React.forwardRef<
 ));
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
 
-/** Auto-scroll affordance shown at the bottom of a long, scrollable list. */
+/**
+ * Auto-scroll affordance shown at the bottom of a long, scrollable list.
+ * @deprecated `SelectContent` scrolls by itself. It puts its children inside the scrolling viewport,
+ * where this button does not work: it has no place to go. Do not use it.
+ */
 export const SelectScrollDownButton = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.ScrollDownButton>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>

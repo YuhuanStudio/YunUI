@@ -18,7 +18,7 @@ import { StableHeight } from "@yuhuanowo/yunui";
 
 只處理版面，沒有外觀。`className` 決定方塊在父層的位置，`panelsClassName` 決定面板間距。
 
-只有當區域位於可捲動元素（`overflow-y: auto` 或 `scroll`）內時，鎖定才會提前解除。如果捲動的是整份文件，高度會一直保持，直到元件卸載或再次切換分頁。
+無論捲動的是整個頁面，還是包住該區域的元素（`overflow-y: auto` 或 `scroll`），鎖定都會解除。
 
 ## 屬性
 

@@ -71,7 +71,7 @@ describe("Sheet card layout", () => {
 
 describe("floating surfaces are solid (no translucent blur over the scrim)", () => {
     it("popover, dropdown and modal panels use the solid popover fill; scrims do not blur", () => {
-        for (const f of ["../primitives/popover.tsx", "../primitives/modal/Modal.tsx", "../primitives/index.tsx", "../primitives/modal/ConfirmModal.tsx", "../primitives/modal/ConfirmCloseDialog.tsx"]) {
+        for (const f of ["../primitives/popover.tsx", "../primitives/modal/Modal.tsx", "../primitives/index.tsx", "../primitives/modal/ConfirmModal.tsx"]) {
             const src = readFileSync(new URL(f, import.meta.url).pathname, "utf8");
             expect(src, f).not.toMatch(/bg-popover\/85/);
             expect(src, f).not.toMatch(/bg-black\/\d+ backdrop-blur/);

@@ -1,6 +1,30 @@
 import type { NextConfig } from "next";
 import { resolve } from "node:path";
 import createMDX from "@next/mdx";
+import { execFileSync } from "node:child_process";
+import { watch } from "node:fs";
+
+// The docs' lazy components are written from the demo files and the MDX pages (scripts/gen-lazy.mjs): here, so
+// that every build and dev server has them, and again in dev when one of those files changes.
+function generateLazy() {
+  try {
+    execFileSync(process.execPath, [resolve(import.meta.dirname, "scripts/gen-lazy.mjs")], { stdio: "inherit" });
+  } catch (error) {
+    if (process.env.NODE_ENV === "production") throw error;
+  }
+}
+generateLazy();
+const watching = globalThis as { yunuiLazyWatch?: boolean };
+if (process.env.NODE_ENV === "development" && !watching.yunuiLazyWatch) {
+  watching.yunuiLazyWatch = true;
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const later = (file: string | null) => {
+    if (!file || !/\.(mdx|tsx)$/.test(file) || file.startsWith("lazy/")) return;
+    clearTimeout(pending);
+    pending = setTimeout(generateLazy, 200);
+  };
+  for (const folder of ["components/docs", "content/docs"]) watch(resolve(import.meta.dirname, folder), { recursive: true }, (_, file) => later(file)).unref();
+}
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for Docker: emits `.next/standalone` (server.js +
@@ -44,7 +68,7 @@ const plugin = (p: string) => resolve(import.meta.dirname, "lib/mdx-plugins", p)
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [plugin("remark-demo-source.mjs"), plugin("remark-gfm.mjs"), plugin("remark-heading.mjs")],
+    remarkPlugins: [plugin("remark-demo-source.mjs"), plugin("remark-lazy-imports.mjs"), plugin("remark-gfm.mjs"), plugin("remark-heading.mjs")],
     rehypePlugins: [[plugin("rehype-toc.mjs"), { exportToc: true }]],
   },
 });

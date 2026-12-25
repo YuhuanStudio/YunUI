@@ -253,7 +253,7 @@ export const docs: DocEntry[] = [
   aiDoc(
     "agent-avatar",
     { en: "AgentAvatar", "zh-CN": "AgentAvatar", "zh-TW": "AgentAvatar" },
-    { en: "A face for an agent, generated from a seed.", "zh-CN": "由种子生成的 Agent 头像。", "zh-TW": "由種子產生的 Agent 頭像。" },
+    { en: "An abstract mark for an agent, generated from a seed.", "zh-CN": "由种子生成的 Agent 标记。", "zh-TW": "由種子產生的代理標記。" },
     "agent avatar mark seed squares identicon working waiting",
   ),
   aiDoc(

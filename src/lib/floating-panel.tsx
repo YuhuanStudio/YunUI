@@ -34,6 +34,8 @@ export interface FloatingPosition {
     placement: "top" | "bottom";
     /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
     hidden?: boolean;
+    /** Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it. */
+    zIndex?: number;
 }
 
 export interface FloatingOptions {
@@ -55,6 +57,16 @@ export interface FloatingOptions {
 const INITIAL: FloatingPosition = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
 
 const CLIPS = /(auto|scroll|hidden|clip|overlay)/;
+
+/** The highest stacking order the anchor sits in, when it is above the 50 of a panel; the panel is later in the page, so equal wins. */
+function layerOf(anchor: HTMLElement) {
+    let top = 50;
+    for (let p: HTMLElement | null = anchor; p && p !== document.body; p = p.parentElement) {
+        const z = Number(getComputedStyle(p).zIndex);
+        if (z > top) top = z;
+    }
+    return top > 50 ? top : undefined;
+}
 
 /** True when the anchor is entirely outside the viewport or outside a scroll / clipping ancestor. */
 function anchorOutOfView(anchor: HTMLElement, a: DOMRect, view: { width: number; height: number }) {
@@ -168,6 +180,7 @@ export function useFloatingPosition(
                 placement,
                 width: matchWidth ? width : undefined,
                 hidden: anchorOutOfView(anchor, a, view) || undefined,
+                zIndex: layerOf(anchor),
                 ...(placement === "bottom"
                     ? { top: Math.round(a.bottom + offset) }
                     : { bottom: Math.round(view.height - a.top + offset) }),
@@ -175,7 +188,7 @@ export function useFloatingPosition(
             setPos((cur) => (
                 cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom
                 && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth
-                && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden
+                && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden && cur.zIndex === next.zIndex
                     ? cur
                     : next
             ));
@@ -232,6 +245,28 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /**
+ * A modal surface takes anything outside its own element for "outside", and this panel is on `<body>`: a focus trap
+ * pulls the focus back from it, and a scroll lock eats the wheel over its list. Both listen on `document`, so the
+ * events that concern the panel stop at `<body>`, after React has had them. (The panel stays on `<body>`: inside a
+ * dialog its transform would displace a fixed panel and its overflow would clip it.)
+ */
+function useOwnEvents(panelRef: RefObject<HTMLElement | null>) {
+    useEffect(() => {
+        const panel = panelRef.current;
+        if (!panel) return;
+        const ours = (node: EventTarget | null | undefined) => node instanceof Node && panel.contains(node);
+        const stop = (event: Event) => {
+            if (ours(event.composedPath()[0]) || ours((event as FocusEvent).relatedTarget)) event.stopPropagation();
+        };
+        const types = ["focusin", "focusout", "wheel", "touchmove"];
+        for (const type of types) document.body.addEventListener(type, stop, { passive: true });
+        return () => {
+            for (const type of types) document.body.removeEventListener(type, stop);
+        };
+    }, [panelRef]);
+}
+
+/**
  * A dropdown panel that floats: rendered into `document.body` with `position: fixed`
  * (never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.
  * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
@@ -250,6 +285,7 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         else if (forwardedRef) forwardedRef.current = node;
     }, [forwardedRef]);
     const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth, boundaryRef });
+    useOwnEvents(panelRef);
 
     // The panel is the last child of <body>, so the browser's Tab order no longer runs trigger ->
     // panel -> next control. Hand focus across the two ends by hand: backwards goes to the trigger,
@@ -300,6 +336,7 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         width: pos.width,
         maxHeight,
         transformOrigin: pos.placement === "top" ? "bottom" : "top",
+        zIndex: pos.zIndex,
         // A modal dialog sets `pointer-events: none` on body; the panel is its own layer.
         pointerEvents: pos.hidden ? "none" : "auto",
         visibility: pos.hidden ? "hidden" : undefined,

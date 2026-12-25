@@ -37,7 +37,7 @@ import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 
 ## 能力徽章
 
-`CapabilityBadge` 是一个普通 `Badge`，带彩色图示和名称。标签会通过 `YunUIProvider` 的 `useT("components.badges")` 适配器自动解析，因此你只需传入 `capability`——无需 `label` 属性。`short` 仍可传入，但没有效果。它支持 LLM 与图像能力，以及 `prompt_caching` 和 `context_caching`；音频、视频、3D 与实时能力不渲染任何内容，这些只有 `CapabilityIcon` 能画。
+`CapabilityBadge` 是一个普通 `Badge`，带彩色图示和名称。标签会通过 `YunUIProvider` 的 `useT("components.badges")` 适配器自动解析，因此你只需传入 `capability`——无需 `label` 属性。`short` 仍可传入，但没有效果。它支持 `CapabilityIcon` 认识的所有能力，以及 `prompt_caching` 和 `context_caching`；未知的键不渲染任何内容。
 
 <ComponentPreview
   title="能力徽章"

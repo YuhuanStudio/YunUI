@@ -55,6 +55,7 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
     const t = useYunUI().useT('components.confirmModal');
     const confirmButtonRef = useRef<HTMLButtonElement>(null);
+    const cancelButtonRef = useRef<HTMLButtonElement>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [isClosing, setIsClosing] = useState(false);
     const config = variantConfig[variant];
@@ -98,11 +99,12 @@ export function ConfirmModal({
             zIndex={Z_INDEX.CONFIRM_DIALOG}
             showCloseButton={false}
             isClosing={isClosing}
-            initialFocusRef={confirmButtonRef}
+            // A second Enter from whoever opened it must not destroy anything: only a harmless confirm takes the focus.
+            initialFocusRef={variant === "info" || variant === "success" ? confirmButtonRef : cancelButtonRef}
             mark={<span aria-hidden="true" className={cn("flex h-7 shrink-0 items-center [&_svg]:size-4", config.tone)}>{icon || <Icon />}</span>}
             footer={
                 <>
-                    <Button type="button" onClick={handleClose} disabled={isLoading} variant="secondary">
+                    <Button type="button" ref={cancelButtonRef} onClick={handleClose} disabled={isLoading} variant="secondary">
                         {cancelText ?? t('cancel')}
                     </Button>
                     <Button type="button" ref={confirmButtonRef} onClick={onConfirm} loading={isLoading} variant={config.buttonVariant}>

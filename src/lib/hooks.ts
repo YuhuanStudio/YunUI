@@ -253,7 +253,8 @@ export function useFocusTrap(
         (first ?? container).focus?.();
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Tab") return;
+            // A floating list opened from in here sees to its own Tab.
+            if (event.key !== "Tab" || (document.activeElement as Element | null)?.closest?.("[data-yunui-floating]")) return;
             const items = getFocusable();
             if (items.length === 0) {
                 event.preventDefault();

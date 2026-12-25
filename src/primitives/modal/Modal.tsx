@@ -39,7 +39,7 @@ import { useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
 import { cn } from "../../lib/cn";
 import { dialogClass } from "../parts";
 import { SIZE_CLASSES, Z_INDEX, ANIMATION_DURATION, DEFAULT_MAX_HEIGHT } from "./constants";
-import { footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./anatomy";
+import { bodyTopClass, footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./anatomy";
 import type { ModalProps } from "./types";
 import { useYunUI } from "../../adapters/context";
 
@@ -195,7 +195,7 @@ export function ModalShell({
                 </div>
 
                 <ScrollFade
-                    className={cn("min-h-0 flex-1 px-5 pb-5 pt-1", mark && "pl-11")}
+                    className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!subtitle), mark && "pl-11")}
                     onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
                 >
                     {children}

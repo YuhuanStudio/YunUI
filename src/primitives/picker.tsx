@@ -218,7 +218,8 @@ export function Picker(props: PickerProps) {
     const grouped = options.some((o) => o.group);
     const panelWidth = props.panelWidth ?? (grouped || variant === "ghost" ? "auto" : "anchor");
     const remote = !!onSearch;
-    const showSearch = remote || !!allowCustom || (searchable === "auto" ? options.length > 8 : searchable);
+    // The filter button stands in the search row, so filters bring the row with them.
+    const showSearch = remote || !!allowCustom || !!filters?.length || (searchable === "auto" ? options.length > 8 : searchable);
 
     const [openState, setOpen] = useState(false);
     const isOpen = openState && !disabled;
@@ -350,13 +351,19 @@ export function Picker(props: PickerProps) {
             // WebKit does not focus a pressed button, and without focus the arrows go nowhere.
             // Without a search box the list takes the focus: only it, not a button, may name the highlighted row.
             (showSearch ? inputRef.current : listboxEl())?.focus({ preventScroll: true });
-            if (firstSelected) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
+            // With pinned rows the list opens at its top: they are there to be seen first.
+            if (firstSelected && !sections.top.length) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
         }, 0);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen]);
+    /** An arrow, Home or End was pressed since the panel opened. */
+    const moved = useRef(false);
     useEffect(() => {
-        if (!isOpen || !activeValue) return;
+        if (!isOpen) moved.current = false;
+    }, [isOpen]);
+    useEffect(() => {
+        if (!isOpen || !activeValue || (sections.top.length && !moved.current)) return;
         listRef.current?.querySelector(`[data-model-id="${CSS.escape(activeValue)}"]`)?.scrollIntoView?.({ block: "nearest" });
     }, [activeValue, isOpen]);
 
@@ -371,11 +378,11 @@ export function Picker(props: PickerProps) {
             return;
         }
         switch (e.key) {
-            case "ArrowDown": e.preventDefault(); return setCursor((i) => Math.min(i + 1, last));
-            case "ArrowUp": e.preventDefault(); return setCursor((i) => (i < 0 ? last : Math.max(i - 1, 0)));
+            case "ArrowDown": e.preventDefault(); moved.current = true; return setCursor((i) => Math.min(i + 1, last));
+            case "ArrowUp": e.preventDefault(); moved.current = true; return setCursor((i) => (i < 0 ? last : Math.max(i - 1, 0)));
             // In a text box these move the caret, unless a row is already highlighted.
-            case "Home": if (!showSearch || cursor >= 0) { e.preventDefault(); setCursor(0); } return;
-            case "End": if (!showSearch || cursor >= 0) { e.preventDefault(); setCursor(last); } return;
+            case "Home": if (!showSearch || cursor >= 0) { e.preventDefault(); moved.current = true; setCursor(0); } return;
+            case "End": if (!showSearch || cursor >= 0) { e.preventDefault(); moved.current = true; setCursor(last); } return;
             case "Enter": {
                 e.preventDefault();
                 const row = enabled[cursor];
@@ -469,17 +476,35 @@ export function Picker(props: PickerProps) {
     };
     const chevron = <Chevron open={isOpen} />;
 
+    // How many chips the field holds at CHIP_FLOOR or wider; the rest are counted in "+N". 0 width = not measured.
+    const chipsRef = useRef<HTMLSpanElement>(null);
+    const [chipRoom, setChipRoom] = useState(0);
+    const measured = !!multiple && variant === "field"; // a ghost field is as wide as its chips
+    useLayoutEffect(() => {
+        const el = chipsRef.current;
+        if (!measured || !el) return;
+        const measure = () => setChipRoom(el.clientWidth);
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [measured]);
+    let shownChips = Math.max(0, Math.min(maxChips, values.length));
+    const needs = (n: number) => n * CHIP_FLOOR + Math.max(0, n - 1) * CHIP_GAP + (n < values.length ? CHIP_GAP + MORE_ROOM : 0);
+    while (chipRoom > 0 && shownChips > 0 && needs(shownChips) > chipRoom) shownChips -= 1;
+
     return (
         <div ref={rootRef} className={cn("relative", variant === "ghost" ? "w-fit max-w-full" : "w-full", className)} onKeyDown={onKeyDown}>
             {multiple ? (
                 <div data-yunui="picker-field" onClick={toggle} className={cn(field, "cursor-pointer gap-1 pr-1.5", values.length > 0 && "pl-1.5", "field-focus-within")}>
-                    <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+                    <span ref={chipsRef} className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
                         {values.length === 0 && <span className="truncate text-muted-foreground">{L.placeholder}</span>}
-                        {values.slice(0, Math.max(0, maxChips)).map((value) => {
+                        {values.slice(0, shownChips).map((value) => {
                             const o = byValue.get(value);
                             const label = o?.label ?? value;
                             return (
-                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-0 shrink items-center gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
+                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-20 shrink items-center justify-between gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
                                     {o?.icon && <Mark>{o.icon}</Mark>}
                                     <span className="min-w-0 max-w-36 truncate">{label}</span>
                                     <IconAction label={L.removeChip(label)} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn("[&_svg]:size-3", size === "sm" && "size-5")}>
@@ -488,14 +513,15 @@ export function Picker(props: PickerProps) {
                                 </span>
                             );
                         })}
-                        {values.length > maxChips && (
-                            <span title={values.slice(maxChips).map((v) => byValue.get(v)?.label ?? v).join(", ")} className="shrink-0 px-1 text-xs tabular-nums text-muted-foreground">
-                                {L.moreCount(values.length - maxChips)}
+                        {values.length > shownChips && (
+                            <span title={values.slice(shownChips).map((v) => byValue.get(v)?.label ?? v).join(", ")} className="shrink-0 px-1 text-xs tabular-nums text-muted-foreground">
+                                {L.moreCount(values.length - shownChips)}
                             </span>
                         )}
                     </span>
+                    {/* The open panel has its own Clear. Hidden, not removed, so the chips do not move. */}
                     {clearable && values.length > 0 && (
-                        <IconAction label={L.clearAll} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit([]); }}>
+                        <IconAction label={L.clearAll} disabled={disabled} className={cn(isOpen && "invisible")} onClick={(e) => { e.stopPropagation(); emit([]); }}>
                             <X size={13} aria-hidden />
                         </IconAction>
                     )}
@@ -596,7 +622,7 @@ export function Picker(props: PickerProps) {
                         {/* A listbox holds options only: with pin buttons in the rows it stands apart and owns them. */}
                         {onTogglePin && <div ref={ownerRef} {...listbox} className="outline-none" />}
                         {sections.top.length > 0 && (
-                            <Section title={L.pinned}>{sections.top.map((o) => row(o, true))}</Section>
+                            <Section title={L.pinned} still>{sections.top.map((o) => row(o, true))}</Section>
                         )}
                         {sections.rest.map(([key, rows], at) => (
                             <Section key={key} title={key && groups.size + (sections.top.length ? 1 : 0) > 1 ? groups.get(key)?.label : undefined}>
@@ -628,11 +654,12 @@ export function Picker(props: PickerProps) {
                             <div className="flex justify-center py-3 text-muted-foreground"><SpinnerGlyph size={14} /></div>
                         )}
                     </div>
+                    {/* The foot starts where the rows' text does: their --row-x inside the list's 4px. */}
                     {typeof footer === "function"
-                        ? visible.length > 0 && <div className="shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
-                        : footer != null && <div data-yunui="picker-foot" className="shrink-0 border-t border-hairline p-3">{footer}</div>}
+                        ? visible.length > 0 && <div className="shrink-0 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
+                        : footer != null && <div data-yunui="picker-foot" className="shrink-0 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] py-3">{footer}</div>}
                     {multiple && (
-                        <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 border-t border-hairline pl-3 pr-1.5 text-xs text-muted-foreground">
+                        <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] text-xs text-muted-foreground">
                             <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>
                             {atMax && <span className="truncate">{L.maxReached}</span>}
                             {values.length > 0 && (
@@ -646,17 +673,23 @@ export function Picker(props: PickerProps) {
     );
 }
 
+/** The narrowest a chip is drawn (min-w-20), the space between two, and the room "+N" takes. */
+const CHIP_FLOOR = 80;
+const CHIP_GAP = 4;
+const MORE_ROOM = 24;
+
 /** Leading mark in a fixed box, so names line up whatever the host's artwork measures. */
 /** A leading icon is decoration: the words beside it are the name. */
 function Mark({ children }: { children: ReactNode }) {
     return <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{children}</span>;
 }
 
-function Section({ title, children }: { title?: string; children: ReactNode }) {
+/** \`still\`: the heading scrolls away with its rows, so it never stands over another group as if empty. */
+function Section({ title, still, children }: { title?: string; still?: boolean; children: ReactNode }) {
     return (
         <div role="presentation" className="[&+&]:mt-1">
             {title && (
-                <div aria-hidden="true" data-yunui="picker-heading" className="sticky -top-1 z-10 truncate bg-popover pl-(--row-x) pr-(--row-x) pb-1 pt-2 text-2xs font-medium text-muted-foreground">{title}</div>
+                <div aria-hidden="true" data-yunui="picker-heading" className={cn("truncate bg-popover pl-(--row-x) pr-(--row-x) pb-1 pt-2 text-2xs font-medium text-muted-foreground", !still && "sticky -top-1 z-10")}>{title}</div>
             )}
             {children}
         </div>
