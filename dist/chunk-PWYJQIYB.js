@@ -12,7 +12,7 @@ import { useStreamReveal } from './chunk-RWPYSXVN.js';
 import { ChatMessageList } from './chunk-YOQ6QYVB.js';
 import { ChatMessage } from './chunk-OWDGFPOL.js';
 import { ChatSources } from './chunk-BGTP5BRL.js';
-import { ChatComposer } from './chunk-YDDVRAPZ.js';
+import { ChatComposer } from './chunk-W2D6MQER.js';
 import { ChatEmptyState } from './chunk-TDY47UT7.js';
 import { TokenConfidence } from './chunk-YTMUYLM2.js';
 import { cn } from './chunk-B6TUHL4I.js';
@@ -271,5 +271,5 @@ function AgentChat({
 }
 
 export { AgentChat, AgentReply };
-//# sourceMappingURL=chunk-VISFFXP4.js.map
-//# sourceMappingURL=chunk-VISFFXP4.js.map
+//# sourceMappingURL=chunk-PWYJQIYB.js.map
+//# sourceMappingURL=chunk-PWYJQIYB.js.map

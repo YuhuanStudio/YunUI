@@ -17,7 +17,7 @@ var ToolbarItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
           "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-ui font-medium whitespace-nowrap transition-colors duration-(--dur-fast) ease-(--ease-standard)",
           "disabled:pointer-events-none disabled:opacity-50 focus-ring",
           showLabel || children ? "px-3" : "w-9",
-          emphasis ? "bg-foreground text-background hover:bg-foreground/90" : pressed ? "bg-selected text-foreground" : "text-muted-foreground hover:bg-hover hover:text-foreground",
+          emphasis ? "bg-primary text-primary-foreground hover:bg-primary/90" : pressed ? "bg-selected text-foreground" : "text-muted-foreground hover:bg-hover hover:text-foreground",
           "[&_svg]:size-4 [&_svg]:shrink-0",
           className
         ),
@@ -39,5 +39,5 @@ var ToolbarItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
 
 
 export { ToolbarItem };
-//# sourceMappingURL=chunk-ZDR7B5UE.js.map
-//# sourceMappingURL=chunk-ZDR7B5UE.js.map
+//# sourceMappingURL=chunk-ARHPMJZH.js.map
+//# sourceMappingURL=chunk-ARHPMJZH.js.map

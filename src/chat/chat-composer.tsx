@@ -704,7 +704,7 @@ export function ChatComposer({
               aria-label={loading ? stopButtonLabel : sendButtonLabel}
               className={cn(
                 "flex size-7 items-center justify-center rounded-full focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
-                loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
+                loading || canSend ? "bg-primary text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
               )}
             >
               <span aria-hidden className="relative grid h-4 w-4 place-items-center">

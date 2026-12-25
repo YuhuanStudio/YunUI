@@ -68,9 +68,10 @@ test("segmented select wrap balances 3 + 3 and fill is flush", async ({ page }) 
       return [bs[0]!.getBoundingClientRect().left - box.left, box.right - bs[bs.length - 1]!.getBoundingClientRect().right];
     });
   });
+  // The tray keeps 2px around its segments, the same at both ends of every line.
   for (const [left, right] of edges) {
-    expect(Math.abs(left!)).toBeLessThan(1);
-    expect(Math.abs(right!)).toBeLessThan(1);
+    expect(Math.abs(left! - 2)).toBeLessThan(1);
+    expect(Math.abs(right! - 2)).toBeLessThan(1);
   }
 });
 

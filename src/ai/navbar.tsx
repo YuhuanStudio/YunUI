@@ -246,7 +246,7 @@ export function Navbar({
                         </Link>
                         <Link
                             href={signupHref}
-                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-full hover:bg-foreground/90 hover:shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
+                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-full hover:bg-primary/90 hover:shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
                         >
                             {signUp}
                         </Link>

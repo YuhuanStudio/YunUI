@@ -41,7 +41,7 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                     "disabled:pointer-events-none disabled:opacity-50 focus-ring",
                     showLabel || children ? "px-3" : "w-9",
                     emphasis
-                        ? "bg-foreground text-background hover:bg-foreground/90"
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
                         : pressed
                           ? "bg-selected text-foreground"
                           : "text-muted-foreground hover:bg-hover hover:text-foreground",

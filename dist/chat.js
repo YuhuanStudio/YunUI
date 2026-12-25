@@ -10,7 +10,7 @@ export { nextRevealEnd, useStreamReveal } from './chunk-RWPYSXVN.js';
 export { ChatMessageList } from './chunk-YOQ6QYVB.js';
 export { ChatMessage } from './chunk-OWDGFPOL.js';
 export { ChatSources, SourceFavicon } from './chunk-BGTP5BRL.js';
-export { ChatComposer } from './chunk-YDDVRAPZ.js';
+export { ChatComposer } from './chunk-W2D6MQER.js';
 export { ChatAttachment, ChatAttachmentList } from './chunk-YW62ZRVT.js';
 export { ChatEmptyState } from './chunk-TDY47UT7.js';
 import './chunk-KNONNYVM.js';

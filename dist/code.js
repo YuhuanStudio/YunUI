@@ -1,6 +1,6 @@
 "use client";
 import './chunk-F4FHXTYD.js';
-export { CodeBlock, InlineCode } from './chunk-2EXEXJTQ.js';
+export { CodeBlock, InlineCode } from './chunk-A37NBJAU.js';
 import './chunk-YYRWZR4N.js';
 import './chunk-TVYQ5JX7.js';
 import './chunk-LJGBPNNP.js';

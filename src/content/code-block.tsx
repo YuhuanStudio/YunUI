@@ -502,7 +502,7 @@ export function CodeBlock({
             {displayLanguage}
           </span>
         )}
-        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
+        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground max-sm:hidden">
           {t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
         </span>
         {code.split("\n").some((line) => line.length > 72) && (

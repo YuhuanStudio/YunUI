@@ -1094,8 +1094,8 @@
       "name": "columns",
       "type": "2 | 3 | 4",
       "required": false,
-      "defaultValue": "4",
-      "description": "Grid column count."
+      "defaultValue": null,
+      "description": "@deprecated No effect: the chips wrap at their own width, so no name is cut off."
     },
     {
       "name": "disabled",
@@ -6063,7 +6063,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Glyph shown in the tinted icon tile above the title."
+      "description": "Glyph above the title."
     },
     {
       "name": "title",
@@ -7878,8 +7878,8 @@
       "name": "inline",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
-      "description": "Compact layout: icon + label on one row, value below (admin insights style)."
+      "defaultValue": null,
+      "description": "@deprecated No effect: every stat card has one layout now."
     },
     {
       "name": "label",
@@ -7900,7 +7900,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Semantic color tint for the card + value (amber/emerald/blue/red/purple)."
+      "description": "Colour of the number: `success`, `warning`, `error`, `info` or `accent`."
     },
     {
       "name": "trend",
@@ -7920,8 +7920,8 @@
       "name": "valueFirst",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
-      "description": "Value-first layout: big number on top, label beneath (analytics / admin stats style)."
+      "defaultValue": null,
+      "description": "@deprecated No effect: every stat card has one layout now."
     }
   ],
   "StatusIsland": [
@@ -8500,7 +8500,7 @@
       "type": "ReactNode",
       "required": true,
       "defaultValue": null,
-      "description": "The uppercase 11px label above a card."
+      "description": "The small label above a card."
     }
   ],
   "Alert": [
@@ -10761,7 +10761,7 @@
       "type": "\"xs\" | \"sm\"",
       "required": false,
       "defaultValue": "xs",
-      "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought."
+      "description": "`xs` (default) is the 12px label; `sm` is 13px, for denser forms\nwhere the label sits directly above a full-height input and 12px reads as\nan afterthought."
     }
   ],
   "DropdownMenuSubTrigger": [
@@ -11123,8 +11123,8 @@
       "name": "uppercase",
       "type": "boolean",
       "required": false,
-      "defaultValue": "true",
-      "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare."
+      "defaultValue": "false",
+      "description": "`true` sets capitals with tracking."
     }
   ],
   "TableCell": [
@@ -12625,29 +12625,15 @@
       "description": ""
     },
     {
-      "name": "fill",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Give the segments of a line equal widths, flush on both edges. Implies `wrap`."
-    },
-    {
-      "name": "fillOnPhone",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "On a phone the tray spans its row and the segments share it."
-    },
-    {
       "name": "multiple",
-      "type": "boolean",
-      "required": false,
+      "type": "true",
+      "required": true,
       "defaultValue": null,
       "description": "Any number can be on: separate chips instead of one tray."
     },
     {
       "name": "onChange",
-      "type": "((value: T) => void) | ((value: T[]) => void)",
+      "type": "(value: NoInfer<T>[]) => void",
       "required": true,
       "defaultValue": null,
       "description": ""
@@ -12661,17 +12647,10 @@
     },
     {
       "name": "value",
-      "type": "T | T[]",
+      "type": "T[]",
       "required": true,
       "defaultValue": null,
       "description": ""
-    },
-    {
-      "name": "wrap",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Break a long row into balanced lines (three and three, never five and one)."
     }
   ],
   "ShinyButton": [

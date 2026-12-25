@@ -1,5 +1,5 @@
 "use client";
-import { Segmented } from './chunk-UMUDVVUH.js';
+import { Segmented } from './chunk-XJE5NAQ3.js';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-VM6XVZIJ.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import { useId, useState, useMemo, useRef, useCallback } from 'react';
@@ -308,5 +308,5 @@ function TraceTimeline({
 }
 
 export { TraceTimeline };
-//# sourceMappingURL=chunk-JIWUN3IO.js.map
-//# sourceMappingURL=chunk-JIWUN3IO.js.map
+//# sourceMappingURL=chunk-WQ6EPMKE.js.map
+//# sourceMappingURL=chunk-WQ6EPMKE.js.map
