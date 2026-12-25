@@ -33,7 +33,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
-- **Pages download only the components they use.** Each source module is now a chunk of its own, so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
+- `ModelSelect` / `ModelMultiSelect`: from 200 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
+- **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
 
 ## [0.2.21] - 2026-12-22
 
