@@ -1,6 +1,6 @@
 "use client";
 import { isConnectorOn, ComposerConnectorList } from './chunk-LQUKWYRY.js';
-import { ChatAttachment } from './chunk-BWG2GZHO.js';
+import { ChatAttachment } from './chunk-CKOTBV3M.js';
 import { StepSlider } from './chunk-72SCWMWM.js';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem } from './chunk-D3ESNB4G.js';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './chunk-L6EYNVWJ.js';
@@ -682,5 +682,5 @@ function ChatComposer({
 }
 
 export { ChatComposer };
-//# sourceMappingURL=chunk-UW6I55IN.js.map
-//# sourceMappingURL=chunk-UW6I55IN.js.map
+//# sourceMappingURL=chunk-WJWBC4XV.js.map
+//# sourceMappingURL=chunk-WJWBC4XV.js.map

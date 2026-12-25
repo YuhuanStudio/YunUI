@@ -41,7 +41,7 @@ function ChatAttachment({
       status === "loading" && boundedProgress !== void 0 ? /* @__PURE__ */ jsx(Progress, { value: boundedProgress, label: title, indicatorClassName: "bg-primary", className: "absolute inset-x-2 bottom-0.5 w-auto bg-border", style: { height: 2 } }) : null,
       actions ? (
         // On the picture, so it needs a ground of its own.
-        /* @__PURE__ */ jsx("div", { className: "absolute right-1 top-1 flex rounded-full bg-black/60 [&_button]:hit-area [&_button]:size-5 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:size-3", children: actions })
+        /* @__PURE__ */ jsx("div", { className: "absolute right-1 top-1 flex rounded-full bg-black/60 [&_button]:relative [&_button]:after:absolute [&_button]:after:-inset-0.5 [&_button]:after:content-[''] [&_button]:size-5 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:size-3", children: actions })
       ) : null
     ] });
   }
@@ -75,5 +75,5 @@ function ChatAttachmentList({ label, children, className, ...props }) {
 }
 
 export { ChatAttachment, ChatAttachmentList };
-//# sourceMappingURL=chunk-BWG2GZHO.js.map
-//# sourceMappingURL=chunk-BWG2GZHO.js.map
+//# sourceMappingURL=chunk-CKOTBV3M.js.map
+//# sourceMappingURL=chunk-CKOTBV3M.js.map
