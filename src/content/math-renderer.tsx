@@ -61,7 +61,7 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
     return (
       <span
         className={cn(
-          "items-center gap-1 rounded-md border surface-error px-1.5 text-xs text-error [overflow-wrap:anywhere]",
+          "items-center gap-1 rounded-full border surface-error px-1.5 text-xs text-error [overflow-wrap:anywhere]",
           block ? "my-2 flex justify-center py-2" : "inline-flex",
           className,
         )}

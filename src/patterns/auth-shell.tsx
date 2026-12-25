@@ -80,7 +80,7 @@ export function AuthShell({
             <div className={cn("w-full", width === "sm" ? "max-w-sm" : "max-w-md")}>
                 {brand != null &&
                     (homeHref ? (
-                        <Link href={homeHref} className={cn(brandRowClass, "rounded-lg focus-ring")}>
+                        <Link href={homeHref} className={cn(brandRowClass, "rounded-full focus-ring")}>
                             {brand}
                         </Link>
                     ) : (

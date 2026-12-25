@@ -134,7 +134,7 @@ export function LanguageSwitcher({
                     ref={triggerRef}
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-hover transition-colors disabled:opacity-50 focus-ring"
+                    className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-hover transition-colors disabled:opacity-50 focus-ring"
                     disabled={pending}
                     aria-label={`${label}: ${currentLabel}`}
                     aria-expanded={isOpen}

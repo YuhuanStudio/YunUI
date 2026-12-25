@@ -883,13 +883,13 @@ interface CapabilitySelectorProps {
     disabled?: boolean;
     /** Button size: `sm` or `md` (default). */
     size?: "sm" | "md";
-    /** Grid column count. @defaultValue 4 */
+    /** @deprecated No effect: the chips wrap at their own width, so no name is cut off. */
     columns?: 2 | 3 | 4;
     /** Filters which capability set is shown (e.g. "image_generation", "audio", "video"). Defaults to the LLM set. */
     modelType?: string;
 }
-/** Multi-select grid of toggleable model capabilities; the option set adapts to `modelType`. */
-declare function CapabilitySelector({ selected, onChange, disabled, size, columns, modelType }: CapabilitySelectorProps): React.JSX.Element;
+/** Multi-select chips for model capabilities; the option set adapts to `modelType`. */
+declare function CapabilitySelector({ selected, onChange, disabled, size, modelType }: CapabilitySelectorProps): React.JSX.Element;
 
 /**
  * Rounded provider icon — a thin alias over the canonical {@link ProviderIcon}

@@ -352,6 +352,6 @@ describe("AgentTimeline approval third choice", () => {
     });
     it("shows no third button without alwaysLabel", () => {
         render(<AgentTimeline blocks={[{ kind: "approval", id: "a1", title: "Search", verb: "web", allowLabel: "Once", denyLabel: "No" }]} onApprove={() => {}} onReject={() => {}} onApproveAlways={() => {}} />);
-        expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["1 step", "Once", "No"]);
+        expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Once", "No"]);
     });
 });

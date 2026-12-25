@@ -214,7 +214,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
                       onKey(e, day);
                     }}
                     className={cn(
-                      "relative flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors",
+                      "relative flex flex-col items-center justify-center rounded-full tabular-nums transition-colors",
                       sm ? "size-7 text-2xs" : "size-8 text-xs",
                       "focus-ring",
                       isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",

@@ -436,7 +436,10 @@ interface BadgeProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     /** Glyph before the text, drawn at 12px. */
     icon?: React$1.ReactNode;
 }
-/** Small inline pill for status/labels, with semantic + structural variants. */
+/**
+ * A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a
+ * coloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.
+ */
 declare function Badge({ className, variant, icon, children, ...props }: BadgeProps): React$1.JSX.Element;
 
 interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
@@ -497,7 +500,7 @@ interface InlineStatusProps {
     size?: number;
     className?: string;
 }
-/** A compact inline async-job status: a (spinning) icon plus a label or percent.
+/** An async job in one line: a coloured mark, then a label or percent in ordinary ink, as `Badge`.
  *  For a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`. */
 declare function InlineStatus({ status, label, progress, size, className }: InlineStatusProps): React$1.JSX.Element;
 
@@ -768,14 +771,14 @@ declare const Pressable: React$1.ForwardRefExoticComponent<React$1.ButtonHTMLAtt
 
 interface LabelProps extends React$1.LabelHTMLAttributes<HTMLLabelElement> {
     /**
-     * `xs` (default) is the compact 11px label; `sm` is 12px, for denser forms
-     * where the label sits directly above a full-height input and 11px reads as
+     * `xs` (default) is the 12px label; `sm` is 13px, for denser forms
+     * where the label sits directly above a full-height input and 12px reads as
      * an afterthought.
      * @defaultValue "xs"
      */
     size?: "xs" | "sm";
 }
-/** Uppercase, muted form-field label. */
+/** Muted form-field label. */
 declare function Label({ className, size, ...props }: LabelProps): React$1.JSX.Element;
 
 /** Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts. */
@@ -1020,7 +1023,7 @@ declare const TableFooter: React$1.ForwardRefExoticComponent<React$1.HTMLAttribu
 /** Table row (`<tr>`) with a divider and hover highlight. */
 declare const TableRow: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableRowElement> & React$1.RefAttributes<HTMLTableRowElement>>;
 /**
- * Column header cell (`<th>`): uppercase, muted, small.
+ * Column header cell (`<th>`): muted, small.
  *
  * Pass `onSort` to make it a sort control — the content renders as a button with an
  * asc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's
@@ -1031,7 +1034,7 @@ declare const TableHead: React$1.ForwardRefExoticComponent<React$1.ThHTMLAttribu
     onSort?: () => void;
     sortDirection?: "asc" | "desc" | false;
     align?: "left" | "right" | "center";
-    /** `true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare. */
+    /** `true` sets capitals with tracking. @defaultValue false */
     uppercase?: boolean;
 } & React$1.RefAttributes<HTMLTableCellElement>>;
 /** Standard data cell (`<td>`). */

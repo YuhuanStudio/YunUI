@@ -193,7 +193,7 @@ export function MessageEditDemo() {
             placeholder: "Paste or drop a file; press Up Arrow to edit the last message",
             onFiles: (picked) => setFiles((f) => [...f, ...picked.map((file) => file.name)]),
             onEditLast: () => setEditing("u"),
-            attachments: files.map((name) => <span key={name} className="inline-flex h-6 items-center rounded-md bg-muted px-1.5 text-xs text-muted-foreground">{name}</span>),
+            attachments: files.map((name) => <span key={name} className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-xs text-muted-foreground">{name}</span>),
             labels: { drop: "Drop files to attach" },
           }}
         />

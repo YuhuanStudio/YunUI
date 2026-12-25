@@ -58,7 +58,7 @@ export function QuotaRow({ name, subtitle, badges, limits = [], blocked, onBlock
           defaultValue={l.value ?? ""}
           placeholder={l.placeholder}
           aria-label={l.ariaLabel}
-          className="h-7 w-20 rounded-lg px-2.5 tabular-nums md:text-xs"
+          className="h-7 w-20 rounded-full px-3 tabular-nums md:text-xs"
           onBlur={(e) => l.onCommit(e.target.value === "" ? null : Number(e.target.value))}
         />
       ))}

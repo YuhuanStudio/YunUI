@@ -1,7 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import { Plus as PlusIcon } from "lucide-react";
-import { cn } from "../lib/cn";
+import { Chevron } from "../primitives/parts";
 
 export interface FAQItem {
     /** The question heading. */
@@ -33,10 +32,10 @@ export function FAQ({ items, defaultOpenIndex = 0 }: FAQProps) {
                             onClick={() => setOpenIndex(open ? null : i)}
                             aria-expanded={open}
                             aria-controls={`${id}-${i}`}
-                            className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset"
+                            className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset"
                         >
                             <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">{faq.question}</span>
-                            <PlusIcon aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none", open && "rotate-45")} />
+                            <Chevron open={open} />
                         </button>
 
                         <div id={`${id}-${i}`} className="motion-collapse" data-open={open} inert={!open}>

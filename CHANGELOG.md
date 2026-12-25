@@ -37,6 +37,11 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- **Round shapes (what looks different after upgrading).** Buttons, fields, chips, tabs and other one-line controls and labels are capsules; cards, panels, dialogs and textareas turn on 18 px, rows and boxes inside them on 12 px. `rounded-xl` / `2xl` / `3xl` are now 12 / 18 / 24 px, including in your own markup.
+- A `Badge` status variant is a coloured dot and ordinary words, with no tinted box.
+- No capitals with tracking: table heads, `Label`, `.text-label` and section names are sentence case. `TableHead` `uppercase` is now off by default.
+- `StatCard` has one layout (icon and label, number, note) and `tone` colours only the number. `inline` and `valueFirst` are still accepted and have no effect.
+- Pages, headers and footers stand on one page colour.
 - **Smaller, tighter sizes.** `Card` pads 16 px (was 20) with a 14 px title (was 16); page titles are 24 px (were 32); `MarketingHero` titles top out at 60 px (were 72). Tables, rows, menus and notes use 13 / 11 px text, and many controls are 28 or 36 px. Check screens that depend on the old heights.
 - A chosen row is marked by the line at its left and nothing else: check marks are gone from `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `ModelSelect`, `ModelMultiSelect`, the `ChatComposer` menus and other lists.
 - `SegmentedSelect` without `wrap` or `fill` is now a tray and a **tab list** (`role="tab"`, `aria-selected`), not a group of pressed buttons. Tests that query it by button need updating.

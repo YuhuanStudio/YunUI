@@ -233,17 +233,17 @@ describe("FAQ", () => {
 describe("Badge (primitive)", () => {
   const variantClass: Record<string, string> = {
     default: "bg-hover",
-    success: "bg-success-soft",
-    warning: "bg-warning-soft",
-    error: "bg-error-soft",
-    info: "bg-info-soft",
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-error",
+    info: "text-info",
   };
 
   it("applies the shared base classes", () => {
     render(<Badge>base</Badge>);
     const el = screen.getByText("base");
     expect(el.className).toContain("inline-flex");
-    expect(el.className).toContain("rounded-md");
+    expect(el.className).toContain("rounded-full");
     expect(el.className).toContain("text-2xs");
     expect(el.className).toContain("font-medium");
   });
@@ -261,7 +261,9 @@ describe("Badge (primitive)", () => {
           {variant}
         </Badge>
       );
-      expect(screen.getByText(variant).className).toContain(klass);
+      const el = screen.getByText(variant);
+      // a status colours its dot, a label its capsule
+      expect((el.firstElementChild ?? el).className).toContain(klass);
     }
   );
 

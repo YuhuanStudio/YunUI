@@ -22,7 +22,7 @@
 
 ## 目前有效的記錄
 
-- [地基重整提案](design-iteration/FOUNDATION.zh-TW.md)（2026-12-25，**待 owner 批准**）：為什麼會亂、四層結構、不准動的特徵、搬遷順序。
+- [地基重整提案](design-iteration/FOUNDATION.zh-TW.md)（2026-12-25，**owner 已批准圓潤方向**）：為什麼會亂、四層結構、不准動的特徵、搬遷順序。形狀與圓角值見 [設計規則](design-iteration/RULES.md)。
 
 | 內容 | 入口 |
 | --- | --- |

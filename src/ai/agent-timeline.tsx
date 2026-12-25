@@ -307,7 +307,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
     const summary = block.summary ?? block.command;
     const outputName = labels.toolOutput?.(block.verb) ?? `${block.verb} output`;
-    const fileChip = "inline-flex h-6 max-w-full items-center gap-2 rounded-md bg-muted px-2 font-mono text-2xs font-normal text-soft";
+    const fileChip = "inline-flex h-6 max-w-full items-center gap-2 rounded-full bg-muted px-2.5 font-mono text-2xs font-normal text-soft";
     return (
         <div className={cn("min-w-0", block.indent && "ml-5")} data-yunui="agent-tool-row">
             <div className="flex min-w-0 items-center gap-1">
@@ -516,8 +516,8 @@ export function AgentTimeline({
         onOpenChange?.(next);
     };
 
-    // One tool call says it all in its own row: a "1 step" line above it would only repeat it.
-    const showSummary = controlled || !defaultOpen || active || visible.length > 1 || visible[0].kind !== "tool";
+    // One tool call, or one call waiting for an answer, says it all in its own row.
+    const showSummary = controlled || !defaultOpen || active || visible.length > 1 || !["tool", "approval"].includes(visible[0].kind);
     return (
         <div className={cn("flex min-w-0 flex-col", className)} data-yunui="agent-timeline">
             {showSummary ? <AgentRowLine

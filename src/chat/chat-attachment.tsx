@@ -38,7 +38,7 @@ export function ChatAttachment({
   return (
     <div
       className={cn(
-        "group relative flex min-h-8 min-w-0 items-center gap-2 rounded-lg border px-2 py-1 text-foreground",
+        "group relative flex min-h-8 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-foreground",
         // Was a bare `error` colour name with an alpha modifier, which emits
         // nothing: `error` is a CSS custom property, not a registered Tailwind
         // palette colour, so the tint was invisible. The `-soft` helpers are real.

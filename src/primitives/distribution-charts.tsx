@@ -398,7 +398,7 @@ export function Heatmap({
     <div className={cn("min-w-0", className)}>
       {/* one grid for the whole table (rows are display:contents), so every column
           lines up — separate per-row grids sized their 1fr tracks independently */}
-      <div className={cn("max-w-full overflow-x-auto overflow-y-hidden", !compact && "rounded-xl border border-border bg-card")}>
+      <div className={cn("max-w-full overflow-x-auto overflow-y-hidden", !compact && "rounded-2xl border border-border bg-card")}>
         <div
           ref={gridRef}
           role="grid"

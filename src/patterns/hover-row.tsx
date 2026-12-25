@@ -11,7 +11,7 @@ import { cn } from "../lib/cn";
 // =====================================================
 
 const BASE =
-    "block min-h-8 w-full rounded-lg px-2 py-1.5 text-left text-ui transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-hover";
+    "block min-h-8 w-full rounded-xl px-2 py-1.5 text-left text-ui transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-hover";
 const FOCUS = "focus-ring-inset";
 
 export type HoverRowProps =

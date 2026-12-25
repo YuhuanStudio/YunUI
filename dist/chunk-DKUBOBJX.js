@@ -1,0 +1,48 @@
+"use client";
+import { MotionNumber } from './chunk-J2Y5WQEP.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { jsxs, jsx } from 'react/jsx-runtime';
+
+var TONES = {
+  warning: "text-warning",
+  success: "text-success",
+  info: "text-info",
+  error: "text-error",
+  accent: "text-(--accent)",
+  // Colour names from before the semantic ones.
+  amber: "text-warning",
+  emerald: "text-success",
+  blue: "text-info",
+  red: "text-error",
+  purple: "text-(--accent)"
+};
+function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, compact = false, className }) {
+  const value = typeof rawValue === "string" || typeof rawValue === "number" ? /* @__PURE__ */ jsx(MotionNumber, { value: rawValue }) : rawValue;
+  const up = (trend?.direction ?? (trend?.positive ? "up" : "down")) === "up";
+  return /* @__PURE__ */ jsxs("div", { className: cn("stat-card min-w-0 animate-enter", compact ? "p-3" : "p-4", className), style: delay ? { animationDelay: `${delay}ms` } : void 0, children: [
+    /* @__PURE__ */ jsxs("div", { className: "yunui-stat-toprow mb-1.5 flex min-w-0 items-center gap-1.5", children: [
+      Icon && /* @__PURE__ */ jsx(Icon, { size: 14, "aria-hidden": true, className: "shrink-0 text-muted-foreground" }),
+      /* @__PURE__ */ jsx("div", { className: "text-label min-w-0 break-words", children: label }),
+      trend && /* @__PURE__ */ jsxs(
+        "div",
+        {
+          className: cn(
+            "ml-auto flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums",
+            trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error"
+          ),
+          children: [
+            up ? /* @__PURE__ */ jsx(ArrowUpRight, { size: 14, "aria-hidden": true }) : /* @__PURE__ */ jsx(ArrowDownRight, { size: 14, "aria-hidden": true }),
+            trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: cn("yunui-stat-value min-w-0 break-words text-2xl font-semibold tabular-nums tracking-tight", tone && TONES[tone]), children: value }),
+    subtext && /* @__PURE__ */ jsx("div", { title: typeof subtext === "string" ? subtext : void 0, className: "yunui-stat-sub mt-1 text-xs text-muted-foreground", children: subtext })
+  ] });
+}
+
+export { StatCard };
+//# sourceMappingURL=chunk-DKUBOBJX.js.map
+//# sourceMappingURL=chunk-DKUBOBJX.js.map

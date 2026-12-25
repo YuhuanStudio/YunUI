@@ -7,7 +7,7 @@ import { TextAction } from "../primitives/parts";
 
 // The look of `TextAction`, for the two of these that are links.
 const linkClass =
-  "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-2xs font-medium text-muted-foreground no-underline transition-colors hover:bg-hover hover:text-foreground focus-ring";
+  "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-2xs font-medium text-muted-foreground no-underline transition-colors hover:bg-hover hover:text-foreground focus-ring";
 
 export interface LLMCopyButtonProps {
   markdownUrl: string;

@@ -22,32 +22,37 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
     icon?: React.ReactNode;
 }
 
-/** Small inline pill for status/labels, with semantic + structural variants. */
-export function Badge({ className, variant = "default", icon, children, ...props }: BadgeProps) {
-    // Token-driven semantic tints (see .bg-*-soft / .text-* helpers in yunui.css)
-    // so a Badge, an Alert and a status dot all read the same red/green/amber.
-    const variants = {
-        default: "bg-hover text-soft",
-        success: "bg-success-soft text-success",
-        warning: "bg-warning-soft text-warning",
-        error: "bg-error-soft text-error",
-        info: "bg-info-soft text-info",
-        // Structural (shadcn-compatible) variants:
-        secondary: "bg-hover text-soft",
-        outline: "ring-1 ring-inset ring-border text-foreground",
-        destructive: "bg-error-soft text-error",
-    };
+const LABEL = {
+    default: "bg-hover text-soft",
+    secondary: "bg-hover text-soft",
+    outline: "ring-1 ring-inset ring-border text-foreground",
+} as const;
 
+const STATUS = {
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-error",
+    destructive: "text-error",
+    info: "text-info",
+} as const;
+
+/**
+ * A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a
+ * coloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.
+ */
+export function Badge({ className, variant = "default", icon, children, ...props }: BadgeProps) {
+    const status = variant in STATUS ? STATUS[variant as keyof typeof STATUS] : undefined;
     return (
         <span
+            data-variant={variant}
             className={cn(
-                "inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-2xs font-medium [&>svg]:size-3 [&>svg]:shrink-0",
-                variants[variant],
+                "inline-flex h-5 shrink-0 items-center whitespace-nowrap text-2xs font-medium [&_svg]:size-3 [&_svg]:shrink-0",
+                status ? "gap-1.5 text-soft" : cn("gap-1 rounded-full px-2", LABEL[variant as keyof typeof LABEL]),
                 className
             )}
             {...props}
         >
-            {icon}
+            {status ? <span aria-hidden="true" className={cn("inline-flex shrink-0", status)}>{icon || <span className="size-1.5 rounded-full bg-current" />}</span> : icon}
             {children}
         </span>
     );

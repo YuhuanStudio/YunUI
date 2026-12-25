@@ -25,8 +25,8 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
-    md: "h-9 w-9 rounded-xl [&_svg]:size-4",
-    sm: "h-7 w-7 rounded-lg [&_svg]:size-3.5",
+    md: "h-9 w-9 rounded-full [&_svg]:size-4",
+    sm: "h-7 w-7 rounded-full [&_svg]:size-3.5",
     xs: "h-[11px] w-[11px] rounded-sm hit-area",
 };
 

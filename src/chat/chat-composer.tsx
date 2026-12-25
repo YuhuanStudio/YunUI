@@ -694,7 +694,7 @@ export function ChatComposer({
           )}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
               spring, and an optional ring around it fills with the reply's progress. */}
-          <span className="relative shrink-0 rounded-lg">
+          <span className="relative shrink-0 rounded-full">
             {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
             <button
               type="button"
@@ -703,7 +703,7 @@ export function ChatComposer({
               onClick={loading ? onStop : () => canSend && onSend()}
               aria-label={loading ? stopButtonLabel : sendButtonLabel}
               className={cn(
-                "flex size-7 items-center justify-center rounded-lg focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                "flex size-7 items-center justify-center rounded-full focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
                 loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
               )}
             >

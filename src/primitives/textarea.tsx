@@ -25,7 +25,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                     aria-describedby={describedByIds}
                     className={cn(
                         fieldClass({ invalid: !!error }),
-                        "h-auto resize-none py-2",
+                        "h-auto resize-none rounded-2xl py-2",
                         className
                     )}
                     {...props}

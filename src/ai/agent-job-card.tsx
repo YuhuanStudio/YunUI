@@ -108,7 +108,7 @@ function SubJobRow({ job, depth, labels }: { job: AgentSubJob; depth: number; la
     <li data-status={job.status} className="relative">
       {job.status === "running" && <NavStateIndicator active running style={{ left: 8 + depth * 20 }} />}
       {job.onOpen ? (
-        <button type="button" onClick={job.onOpen} className={cn(row, "rounded-lg transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")} style={style}>{inner}</button>
+        <button type="button" onClick={job.onOpen} className={cn(row, "rounded-xl transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")} style={style}>{inner}</button>
       ) : (
         <div className={row} style={style}>{inner}</div>
       )}

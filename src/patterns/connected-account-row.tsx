@@ -62,7 +62,7 @@ export function ConnectedAccountRow({
                     <IconTile size={32} className="text-foreground">{icon}</IconTile>
                 )}
                 {badge != null && !repeats && (
-                    <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-md border border-border bg-popover [&>svg]:size-2.5">
+                    <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border border-border bg-popover [&>svg]:size-2.5">
                         {badge}
                     </span>
                 )}

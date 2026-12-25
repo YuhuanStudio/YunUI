@@ -1,0 +1,129 @@
+"use client";
+import { balancedBreaks } from './chunk-M2YBZP5N.js';
+import { Tabs, TabsList, TabsTrigger } from './chunk-SXRKLNHW.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { useRef, useState, useLayoutEffect } from 'react';
+import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+
+var GAP = 2;
+var track = "rounded-2xl bg-(--tray-track,var(--bg-elevated)) p-0.5";
+var segment = "inline-flex h-6 items-center justify-center gap-1.5 rounded-full px-2.5 py-0 text-xs font-medium whitespace-nowrap";
+var motion = "transition-[color,background-color] duration-(--dur-fast) ease-(--ease-standard) focus-ring";
+function Segmented(props) {
+  const { options, disabled = false, className } = props;
+  if (props.multiple) {
+    return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": props["aria-label"], className: cn("flex flex-wrap gap-1", className), children: options.map((opt) => {
+      const on = props.value.includes(opt.value);
+      return /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          disabled,
+          "aria-pressed": on,
+          title: opt.desc,
+          onClick: () => props.onChange(on ? props.value.filter((v) => v !== opt.value) : [...props.value, opt.value]),
+          className: cn(segment, motion, "h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-foreground text-background" : "bg-hover text-soft hover:bg-selected hover:text-foreground"),
+          children: [
+            opt.icon && /* @__PURE__ */ jsx(opt.icon, { size: 13, "aria-hidden": true }),
+            opt.label
+          ]
+        },
+        String(opt.value)
+      );
+    }) });
+  }
+  if (props.wrap || props.fill) return /* @__PURE__ */ jsx(BalancedSegments, { ...props });
+  const at = options.findIndex((o) => o.value === props.value);
+  return /* @__PURE__ */ jsx(Tabs, { value: String(at), onValueChange: (index) => props.onChange(options[Number(index)].value), className: cn("w-fit max-w-full", props.fillOnPhone && "max-sm:w-full", className), children: /* @__PURE__ */ jsx(
+    TabsList,
+    {
+      indicator: true,
+      "aria-label": props["aria-label"],
+      "data-yunui": "segmented",
+      className: cn(track, "h-auto max-w-full flex-wrap justify-start gap-0.5 overflow-visible", props.fillOnPhone && "max-sm:w-full"),
+      children: options.map(({ value, label, icon: Icon, desc }, index) => /* @__PURE__ */ jsxs(
+        TabsTrigger,
+        {
+          value: String(index),
+          disabled,
+          title: desc,
+          "aria-controls": void 0,
+          className: cn(
+            segment,
+            "max-sm:h-8",
+            props.fillOnPhone && "max-sm:flex-1",
+            "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=inactive]:text-soft"
+          ),
+          children: [
+            Icon && /* @__PURE__ */ jsx(Icon, { size: 13, "aria-hidden": true }),
+            label
+          ]
+        },
+        String(value)
+      ))
+    }
+  ) });
+}
+function BalancedSegments({ options, value, onChange, disabled, fill, className, "aria-label": label }) {
+  const containerRef = useRef(null);
+  const measureRef = useRef(null);
+  const [lines, setLines] = useState(null);
+  const signature = options.map((opt) => `${String(opt.value)}\0${opt.label}`).join("");
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const measure = measureRef.current;
+    if (!container || !measure) return;
+    const compute = () => {
+      const available = container.getBoundingClientRect().width - 4;
+      const widths = Array.from(measure.children, (child) => child.getBoundingClientRect().width);
+      if (!(available > 0) || widths.some((w) => !(w > 0))) return setLines(null);
+      const next = balancedBreaks(widths, available, GAP, true);
+      setLines((prev) => prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+    };
+    compute();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", compute);
+      return () => window.removeEventListener("resize", compute);
+    }
+    const observer = new ResizeObserver(compute);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [signature]);
+  const body = (opt) => /* @__PURE__ */ jsxs(Fragment, { children: [
+    opt.icon && /* @__PURE__ */ jsx(opt.icon, { size: 13, "aria-hidden": true }),
+    opt.label
+  ] });
+  return /* @__PURE__ */ jsxs("div", { ref: containerRef, role: "group", "aria-label": label, "data-yunui": "segmented-select", "data-layout": fill ? "fill" : "wrap", className: cn("relative w-full", className), children: [
+    /* @__PURE__ */ jsx("div", { ref: measureRef, "aria-hidden": "true", "data-yunui": "segmented-measure", className: "pointer-events-none invisible absolute left-0 top-0 flex h-0 overflow-hidden", children: options.map((opt) => /* @__PURE__ */ jsx("span", { className: cn(segment, "shrink-0"), children: body(opt) }, String(opt.value))) }),
+    /* @__PURE__ */ jsx("div", { className: cn(track, "flex flex-col gap-0.5", !fill && "w-fit max-w-full"), children: (lines ?? [options.map((_, i) => i)]).map((line) => /* @__PURE__ */ jsx(
+      "div",
+      {
+        "data-line": "",
+        className: cn(lines === null ? "flex flex-wrap gap-0.5" : fill ? "grid gap-0.5" : "flex gap-0.5"),
+        style: lines !== null && fill ? { gridTemplateColumns: `repeat(${line.length}, minmax(0, 1fr))` } : void 0,
+        children: line.map((i) => {
+          const opt = options[i];
+          const on = value === opt.value;
+          return /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              disabled,
+              "aria-pressed": on,
+              title: opt.desc,
+              onClick: () => onChange(opt.value),
+              className: cn(segment, motion, "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground"),
+              children: body(opt)
+            },
+            String(opt.value)
+          );
+        })
+      },
+      line.join("-")
+    )) })
+  ] });
+}
+
+export { Segmented };
+//# sourceMappingURL=chunk-UMUDVVUH.js.map
+//# sourceMappingURL=chunk-UMUDVVUH.js.map

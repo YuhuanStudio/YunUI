@@ -15,7 +15,7 @@ import { TextShimmer } from "../primitives/text-shimmer";
 export type AgentRowState = "pending" | "running" | "done" | "failed" | "waiting" | "cancelled";
 
 /** The one quiet block for arguments, commands and output. */
-export const agentMonoClass = "m-0 max-h-72 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted-soft px-2.5 py-2 font-mono text-xs leading-relaxed text-soft focus-ring-inset";
+export const agentMonoClass = "m-0 max-h-72 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-muted-soft px-2.5 py-2 font-mono text-xs leading-relaxed text-soft focus-ring-inset";
 
 /** The mark of a row that has no glyph of its own (a task, a step): its state. */
 export function stateMark(state: AgentRowState) {

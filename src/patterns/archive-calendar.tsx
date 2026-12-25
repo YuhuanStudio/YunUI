@@ -161,7 +161,7 @@ export function ArchiveCalendar({
                     key={date}
                     href={href(date)}
                     // The day of `Calendar`: 32px, over the WCAG 2.2 minimum of 24.
-                    className="grid size-7 place-items-center rounded-lg border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
+                    className="grid size-7 place-items-center rounded-full border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
                     aria-label={formatDayLabel(date)}
                   >
                     {day}

@@ -61,21 +61,21 @@ export function StatusIndicator({
         online: "bg-(--success)",
         // Token, not `zinc-400`: every other state in this map is token-driven,
         // and a raw palette value would not follow a theme.
-        offline: "bg-muted-foreground/60",
+        offline: "bg-faint",
         busy: "bg-(--error)",
         away: "bg-(--warning)",
         neutral: "bg-muted-foreground",
     }[status];
     return (
-        <span className={cn("inline-flex items-center gap-1.5 text-sm", className)} {...props}>
-            <span className="relative flex h-2 w-2 shrink-0">
+        <span className={cn("inline-flex items-center gap-1.5 text-ui text-soft", className)} {...props}>
+            <span className="relative flex size-1.5 shrink-0">
                 {pulse && (
                     <span
                         aria-hidden="true"
                         className={cn("absolute inline-flex h-full w-full animate-ping rounded-full opacity-75", color)}
                     />
                 )}
-                <span className={cn("relative inline-flex h-2 w-2 rounded-full", color)} />
+                <span className={cn("relative inline-flex size-1.5 rounded-full", color)} />
             </span>
             {children}
         </span>

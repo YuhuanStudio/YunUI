@@ -216,21 +216,22 @@ describe("NavItem", () => {
 });
 
 describe("TableHead uppercase", () => {
-  it("is uppercase and tracked by default", () => {
+  it("is normal case by default, and capitals on request", () => {
     render(
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
+            <TableHead uppercase>Id</TableHead>
           </TableRow>
         </TableHeader>
       </Table>
     );
-    const th = screen.getByRole("columnheader", { name: "Name" });
-    expect(th).toHaveClass("uppercase", "tracking-wider");
+    expect(screen.getByRole("columnheader", { name: "Name" })).not.toHaveClass("uppercase");
+    expect(screen.getByRole("columnheader", { name: "Id" })).toHaveClass("uppercase", "tracking-wider");
   });
 
-  it("uppercase={false} is normal case, normal tracking, font-normal", () => {
+  it("uppercase={false} is normal case, normal tracking", () => {
     render(
       <Table>
         <TableHeader>
@@ -247,7 +248,7 @@ describe("TableHead uppercase", () => {
     );
     const th = screen.getByRole("columnheader", { name: "Model" });
     expect(th).not.toHaveClass("uppercase", "tracking-wider");
-    expect(th).toHaveClass("normal-case", "tracking-normal", "font-normal");
+    expect(th).toHaveClass("normal-case", "tracking-normal");
   });
 
   it("uppercase={false} also applies to a sortable header's button", () => {

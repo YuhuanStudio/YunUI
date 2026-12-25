@@ -45,7 +45,7 @@ export function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }
                 {tabs.map((tab) => {
                     const active = tab.key === activeKey;
                     // 36px like Tabs. No touch ::after: it would take over the one that draws the tab's bar.
-                    const cls = `nav-tab h-9 shrink-0 rounded-xl ${active ? "active" : ""}`;
+                    const cls = `nav-tab h-9 shrink-0 rounded-full ${active ? "active" : ""}`;
                     return tab.href ? (
                         <Link key={tab.key} href={tab.href} className={cls} data-no-tap-target="" aria-current={active ? "page" : undefined}>
                             {tab.label}

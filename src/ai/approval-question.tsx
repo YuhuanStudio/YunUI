@@ -167,7 +167,7 @@ export function ApprovalQuestion({
         const labelId = `${inputId}-label`;
         const placeholder = question.other?.placeholder ?? copy.otherPlaceholder;
         return (
-            <div key={option.id} className={cn("rounded-lg transition-colors", !off && "hover:bg-hover")}>
+            <div key={option.id} className={cn("rounded-xl transition-colors", !off && "hover:bg-hover")}>
                 <label htmlFor={inputId} className={cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50")}>
                     {single
                         ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" />

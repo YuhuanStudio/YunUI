@@ -460,9 +460,9 @@ export function ToastDemo() {
 export function StatCardVariantsDemo() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
-      <StatCard inline icon={Coins} label="Pending" value="12" tone="amber" />
-      <StatCard valueFirst label="Approved" value="248" tone="emerald" />
-      <StatCard label="Rejected" value="3" subtext="Last 24h" tone="red" />
+      <StatCard icon={Coins} label="Pending" value="12" tone="warning" />
+      <StatCard compact label="Approved" value="248" tone="success" />
+      <StatCard label="Rejected" value="3" subtext="Last 24h" tone="error" />
     </div>
   );
 }
@@ -946,11 +946,11 @@ export function ModelSelectDemo() {
     ),
     detail: (
       <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-        <span className="font-mono bg-muted px-1.5 py-0.5 rounded-md text-2xs">{m.id}</span>
+        <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
         {(m.aliases ?? []).map((a) => (
-          <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-md text-2xs text-muted-foreground">{a}</span>
+          <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-full text-2xs text-muted-foreground">{a}</span>
         ))}
-        <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium" title="Context window">{m.context}</span>
+        <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
       </div>
     ),
   }));

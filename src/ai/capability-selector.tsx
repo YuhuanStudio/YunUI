@@ -4,7 +4,8 @@ import { MessageSquare, Waves, Code, Eye, Brain, Ban, Fingerprint, Layers, Slide
 import { useYunUI } from "../adapters/context";
 
 /*
- * Light-mode ink is -700, not -600. These pills sit on a 10% tint of the same
+ * `color` is no longer drawn here: a chosen capability is solid ink, as every other chip. It stays for hosts that
+ * import these lists. Light-mode ink is -700, not -600. These pills sit on a 10% tint of the same
  * hue, and axe measured the -600 inks below the 4.5:1 AA floor on the brighter
  * ones (amber 2.96:1, cyan 3.29:1) against the tint. Dark mode keeps -400,
  * where the tint is on a dark surface and the contrast runs the other way.
@@ -20,7 +21,7 @@ interface CapabilitySelectorProps {
     disabled?: boolean;
     /** Button size: `sm` or `md` (default). */
     size?: "sm" | "md";
-    /** Grid column count. @defaultValue 4 */
+    /** @deprecated No effect: the chips wrap at their own width, so no name is cut off. */
     columns?: 2 | 3 | 4;
     /** Filters which capability set is shown (e.g. "image_generation", "audio", "video"). Defaults to the LLM set. */
     modelType?: string;
@@ -67,8 +68,8 @@ const realtimeCapabilityConfig = [
     { value: "realtime_voice", icon: Radio, iconColor: "text-yellow-600 dark:text-yellow-400", color: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20 hover:bg-yellow-500/20" },
 ];
 
-/** Multi-select grid of toggleable model capabilities; the option set adapts to `modelType`. */
-export function CapabilitySelector({ selected, onChange, disabled = false, size = "md", columns = 4, modelType }: CapabilitySelectorProps) {
+/** Multi-select chips for model capabilities; the option set adapts to `modelType`. */
+export function CapabilitySelector({ selected, onChange, disabled = false, size = "md", modelType }: CapabilitySelectorProps) {
     const t = useYunUI().useT("capabilities");
 
     const toggleCapability = (cap: string) => {
@@ -118,22 +119,11 @@ export function CapabilitySelector({ selected, onChange, disabled = false, size 
 
     const capabilityOptions = getCapabilities();
 
-    const sizeClasses = size === "sm" ? "min-h-9 px-2 py-1.5 text-xs gap-1.5" : "min-h-11 px-3 py-2 text-ui gap-2";
+    const sizeClasses = size === "sm" ? "h-7 px-3 text-xs gap-1.5" : "h-9 px-3.5 text-ui gap-2";
     const iconSize = 14;
 
-    // Mobile-first ramp (static classes for purging): fewer columns on a phone,
-    // the requested count at sm+ — so capability chips don't crush on narrow screens.
-    const gridColsClass = {
-        1: "grid-cols-1",
-        2: "grid-cols-2",
-        3: "grid-cols-2 sm:grid-cols-3",
-        4: "grid-cols-2 sm:grid-cols-4",
-        5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
-        6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
-    }[columns] || "grid-cols-2 sm:grid-cols-3";
-
     return (
-        <div className={`grid ${gridColsClass} gap-2`}>
+        <div className="flex flex-wrap gap-1.5">
             {capabilityOptions.map(cap => {
                 const isSelected = selected.includes(cap.value);
                 const Icon = cap.icon;
@@ -144,14 +134,14 @@ export function CapabilitySelector({ selected, onChange, disabled = false, size 
                         onClick={() => toggleCapability(cap.value)}
                         disabled={disabled}
                         aria-pressed={isSelected}
-                        className={`rounded-lg border text-left transition-colors flex min-w-0 items-center focus-ring ${sizeClasses} ${
+                        className={`rounded-full text-left transition-colors inline-flex max-w-full items-center focus-ring ${sizeClasses} ${
                             isSelected
-                                ? cap.color
-                                : "bg-background border-border hover:bg-hover"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-hover text-soft hover:bg-selected hover:text-foreground"
                         } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                         <Icon size={iconSize} className={`${isSelected ? "" : cap.iconColor} shrink-0`} />
-                        <span className="min-w-0 break-words font-medium">{cap.label}</span>
+                        <span className="min-w-0 truncate font-medium" title={cap.label}>{cap.label}</span>
                     </button>
                 );
             })}

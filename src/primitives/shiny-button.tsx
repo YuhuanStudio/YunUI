@@ -41,7 +41,7 @@ export function ShinyButton({
     // Keyboard focus ring lives on the actual focusable element (the anchor /
     // button), not the inner styled div, so it shows for keyboard users.
     const focusCls =
-        "inline-flex rounded-xl focus-ring";
+        "inline-flex rounded-full focus-ring";
 
     if (href) {
         return <Link href={href} onClick={onClick} className={focusCls}>{ButtonContent}</Link>;

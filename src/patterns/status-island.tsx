@@ -370,7 +370,7 @@ export function StatusIslandNavRow({ label, detail, href, onClick, className }: 
         </>
     );
     const cls = cn(
-        "flex min-h-8 w-full items-center gap-2 rounded-lg px-2 py-1 text-left no-underline transition-colors duration-(--dur-fast) ease-out hover:bg-hover active:bg-selected focus-ring-inset",
+        "flex min-h-8 w-full items-center gap-2 rounded-xl px-2 py-1 text-left no-underline transition-colors duration-(--dur-fast) ease-out hover:bg-hover active:bg-selected focus-ring-inset",
         className,
     );
     const row =

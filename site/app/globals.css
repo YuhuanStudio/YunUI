@@ -29,3 +29,51 @@
 :root:not(.dark) {
   --color-fd-muted-foreground: #525252;
 }
+
+/* Fumadocs chrome on YunUI's page colour and shapes. Unlayered, so it beats fumadocs' utilities. */
+html:root[class] {
+  --color-fd-background: var(--bg-window);
+}
+
+#nd-sidebar,
+#nd-subnav {
+  background-color: var(--bg-window);
+}
+
+[data-search],
+[data-search-full],
+:is(#nd-sidebar, #nd-sidebar-mobile, #nd-subnav) button {
+  border-radius: 9999px;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] :is(a, button),
+[data-radix-popper-content-wrapper] button.rounded-lg,
+[role="dialog"].max-w-screen-sm button.rounded-lg {
+  border-radius: var(--radius-xl);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) div.border:has(> a, > [data-theme-toggle]) {
+  border-radius: 9999px;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) div.border:has(> [data-theme-toggle]:only-child) {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+#nd-page :is([data-card], a.rounded-lg.border, div.rounded-xl.border.shadow-md),
+#nd-page .prose table:not(.not-prose table),
+#nd-page .prose img:not(.not-prose img),
+[data-radix-popper-content-wrapper] > .rounded-xl,
+[role="dialog"].max-w-screen-sm {
+  border-radius: var(--radius-2xl);
+}
+
+#nd-page div.rounded-xl.border.shadow-md {
+  box-shadow: none;
+}
+
+#nd-page .prose :not(pre) > code:not(.not-prose code) {
+  border-radius: var(--radius-md);
+}

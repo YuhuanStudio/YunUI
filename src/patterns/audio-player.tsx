@@ -113,7 +113,7 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
             download={downloadName}
             aria-label={labels?.download ?? "Download audio"}
             title={labels?.download ?? "Download audio"}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
           >
             <Download size={14} aria-hidden />
           </a>

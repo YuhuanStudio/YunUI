@@ -71,7 +71,7 @@ export function StatusBadge({ status, size = "sm" }: { status: string; size?: "s
     const Icon = config.icon;
 
     return (
-        <Badge variant={config.variant} icon={<Icon />} className={cn(size === "md" && "h-6 px-2 text-xs")}>{t(config.labelKey)}</Badge>
+        <Badge variant={config.variant} icon={<Icon />} className={cn(size === "md" && "h-6 text-xs")}>{t(config.labelKey)}</Badge>
     );
 }
 

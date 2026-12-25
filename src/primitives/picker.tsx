@@ -166,7 +166,7 @@ export interface PickerMultipleProps extends PickerBaseProps {
 export type PickerProps = PickerSingleProps | PickerMultipleProps;
 
 const focusRing = "focus-ring";
-const miniButton = cn("inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground", focusRing);
+const miniButton = cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground", focusRing);
 
 const pickerPanelClass = cn(panelClass, "flex flex-col motion-pop");
 
@@ -443,7 +443,7 @@ export function Picker(props: PickerProps) {
     };
     const field = cn(
         "flex w-full items-center gap-2 text-left transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)",
-        size === "sm" ? "h-7 rounded-lg px-2 text-xs" : "h-9 rounded-xl px-3 text-sm",
+        size === "sm" ? "h-7 rounded-full px-3 text-xs" : "h-9 rounded-full px-3.5 text-sm",
         variant === "field" ? "border border-border bg-card hover:border-edge" : "hover:bg-hover",
         isOpen && (variant === "field" ? "border-edge" : "bg-hover"),
         disabled && "pointer-events-none opacity-50",
@@ -467,7 +467,7 @@ export function Picker(props: PickerProps) {
                             const o = byValue.get(value);
                             const label = o?.label ?? value;
                             return (
-                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-0 shrink items-center gap-1 rounded-md bg-hover pl-1.5 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
+                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-0 shrink items-center gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
                                     {o?.icon && <Mark>{o.icon}</Mark>}
                                     <span className="min-w-0 max-w-36 truncate">{label}</span>
                                     <IconAction label={L.removeChip(label)} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn("[&_svg]:size-3", size === "sm" && "size-5")}>

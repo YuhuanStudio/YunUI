@@ -35,9 +35,12 @@ describe("Card", () => {
 });
 
 describe("Badge", () => {
-  it("applies the semantic variant color", () => {
+  it("says a status with a coloured dot and ordinary words, not a tinted box", () => {
     render(<Badge variant="success">ok</Badge>);
-    expect(screen.getByText("ok").className).toContain("bg-success-soft");
+    const badge = screen.getByText("ok");
+    expect(badge.firstElementChild).toHaveClass("text-success");
+    expect(badge).toHaveClass("text-soft");
+    expect(badge.className).not.toMatch(/bg-/);
   });
 });
 

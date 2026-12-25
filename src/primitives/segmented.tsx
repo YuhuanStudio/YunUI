@@ -46,8 +46,8 @@ export interface SegmentedMultipleProps<T = string> extends SegmentedBaseProps<T
 export type SegmentedProps<T = string> = SegmentedSingleProps<T> | SegmentedMultipleProps<T>;
 
 const GAP = 2;
-const track = "rounded-lg bg-(--tray-track,var(--bg-elevated)) p-0.5";
-const segment = "inline-flex h-6 items-center justify-center gap-1.5 rounded-md px-2.5 py-0 text-xs font-medium whitespace-nowrap";
+const track = "rounded-2xl bg-(--tray-track,var(--bg-elevated)) p-0.5";
+const segment = "inline-flex h-6 items-center justify-center gap-1.5 rounded-full px-2.5 py-0 text-xs font-medium whitespace-nowrap";
 const motion = "transition-[color,background-color] duration-(--dur-fast) ease-(--ease-standard) focus-ring";
 
 /**
@@ -72,7 +72,7 @@ export function Segmented<T = string>(props: SegmentedProps<T>) {
                             aria-pressed={on}
                             title={opt.desc}
                             onClick={() => props.onChange(on ? props.value.filter((v) => v !== opt.value) : [...props.value, opt.value])}
-                            className={cn(segment, motion, "h-7 min-w-9 rounded-lg disabled:pointer-events-none disabled:opacity-50", on ? "bg-foreground text-background" : "bg-hover text-soft hover:bg-selected hover:text-foreground")}
+                            className={cn(segment, motion, "h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-foreground text-background" : "bg-hover text-soft hover:bg-selected hover:text-foreground")}
                         >
                             {opt.icon && <opt.icon size={13} aria-hidden />}
                             {opt.label}

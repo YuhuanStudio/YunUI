@@ -44,7 +44,7 @@ export interface BlogLabels {
 
 /** A tag that goes somewhere: 24px, quiet. Shared with `BlogPostHeader`. */
 export const blogTagClass =
-  "inline-flex h-6 max-w-full items-center truncate rounded-md bg-hover px-2 text-xs text-soft transition-colors hover:bg-selected hover:text-foreground focus-ring";
+  "inline-flex h-6 max-w-full items-center truncate rounded-full bg-hover px-2.5 text-xs text-soft transition-colors hover:bg-selected hover:text-foreground focus-ring";
 
 /** Blog post preview card with cover image, category, meta (date/reading time/author), and tags. */
 export function BlogCard({

@@ -160,7 +160,7 @@ export function ModelCard({
       </div>
 
       {/* Footer: developer + context/tier/price */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-2xs text-muted-foreground pt-3 border-t border-border">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-2xs text-muted-foreground pt-3 border-t border-hairline">
         <span className="flex items-center gap-1.5 min-w-0">
           {developer?.iconUrl && (
             <span className="shrink-0 overflow-hidden rounded-md bg-muted" style={{ width: 12, height: 12 }}>
@@ -169,12 +169,10 @@ export function ModelCard({
           )}
           {developer?.label && <span className="truncate min-w-0">{developer.label}</span>}
         </span>
-        <div className="flex items-center gap-2">
-          {context && <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium">{context}</span>}
+        <div className="flex min-h-5 items-center gap-2">
+          {context && <Badge>{context}</Badge>}
           {tier && tier !== "free" && (
-            <span className="bg-warning-soft text-warning px-1.5 py-0.5 rounded-md font-medium">
-              {tier}
-            </span>
+            <Badge variant="outline">{tier}</Badge>
           )}
           {price != null && <span className="font-mono">{price}</span>}
         </div>

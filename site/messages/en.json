@@ -253,7 +253,8 @@
       "typeScale": {
         "title": "Type scale",
         "body": "Body — the default paragraph rhythm and color.",
-        "caption": "Caption — secondary supporting text."
+        "caption": "Caption — secondary supporting text.",
+        "label": "Label · sentence case"
       },
       "surfaces": {
         "title": "Surfaces",

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { MarkdownRenderer } from "yunui/content";
+import { Eyebrow } from "yunui/patterns";
 import { version as PKG_VERSION } from "yunui/package.json";
 import { CHANGELOG_MD } from "@/lib/changelog.generated";
 
@@ -17,9 +18,7 @@ export default function ChangelogPage() {
     // <main>, and nesting a second one gives /changelog two "main" landmarks.
     <div className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
       <header className="mb-10 border-b border-border pb-8">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-(--accent-muted) bg-(--accent-subtle)/80 px-3 py-1 text-xs font-medium">
-          v{PKG_VERSION}
-        </div>
+        <Eyebrow className="mb-3">v{PKG_VERSION}</Eyebrow>
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{t("title")}</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">{t("subtitle")}</p>
       </header>

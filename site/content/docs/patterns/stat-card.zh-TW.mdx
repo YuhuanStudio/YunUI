@@ -1,7 +1,7 @@
 import { StatCard } from "yunui/patterns";
 import { Coins } from "lucide-react";
 
-標準的儀表板指標卡片——一個元件涵蓋所有統計情境。它支援可選的前置 `icon`、`trend` 趨勢指示（向上/綠色或向下/紅色）、語意化的 `tone` 色調，以及 `inline` / `valueFirst` 版面變體，因此精簡的彩色色塊與豐富的趨勢卡片都共用同一個來源。
+標準的儀表板指標卡片——一個元件涵蓋所有統計情境。它支援可選的前置 `icon`、`trend` 趨勢指示（向上/綠色或向下/紅色）、說明文字 `subtext`，以及替數值上色的語意 `tone`。所有卡片都是同一種版面。
 
 ## 匯入
 
@@ -23,15 +23,15 @@ import { Coins } from "lucide-react";
   <StatCardDemo />
 </ComponentPreview>
 
-## 版面變體
+## 色調與密度
 
-`inline` 把圖示與標籤放在同一列、數值顯示於下方，而 `valueFirst` 則以大數字開頭。兩者都可以接收 `tone` 以取得語意化的顏色色調。
+`tone` 只替數值上色，`compact` 內距較小。舊的 `inline` 和 `valueFirst` 仍可傳入，但沒有任何效果。
 
 <ComponentPreview
   title="變體"
-  code={`<StatCard inline icon={Coins} label="Pending" value="12" tone="amber" />
-<StatCard valueFirst label="Approved" value="248" tone="emerald" />
-<StatCard label="Rejected" value="3" subtext="Last 24h" tone="red" />`}
+  code={`<StatCard icon={Coins} label="Pending" value="12" tone="warning" />
+<StatCard compact label="Approved" value="248" tone="success" />
+<StatCard label="Rejected" value="3" subtext="Last 24h" tone="error" />`}
 >
   <StatCardVariantsDemo />
 </ComponentPreview>

@@ -1,7 +1,7 @@
 import { StatCard } from "yunui/patterns";
 import { Coins } from "lucide-react";
 
-The canonical dashboard metric tile — one component for every stat. It supports an optional leading `icon`, a `trend` indicator (up/green or down/red), a semantic `tone` tint, and `inline` / `valueFirst` layout variants, so compact colored tiles and rich trend cards all share a single source.
+The canonical dashboard metric tile — one component for every stat. It supports an optional leading `icon`, a `trend` indicator (up/green or down/red), a `subtext` note and a semantic `tone` for the number. Every card has the same layout.
 
 ## Import
 
@@ -23,15 +23,15 @@ import { Coins } from "lucide-react";
   <StatCardDemo />
 </ComponentPreview>
 
-## Layout variants
+## Tones and density
 
-`inline` puts the icon and label on one row with the value beneath, while `valueFirst` leads with the big number. Both also accept a `tone` for a semantic color tint.
+`tone` colours only the number, and `compact` uses less padding. The older `inline` and `valueFirst` props are still accepted and do nothing.
 
 <ComponentPreview
   title="Variants"
-  code={`<StatCard inline icon={Coins} label="Pending" value="12" tone="amber" />
-<StatCard valueFirst label="Approved" value="248" tone="emerald" />
-<StatCard label="Rejected" value="3" subtext="Last 24h" tone="red" />`}
+  code={`<StatCard icon={Coins} label="Pending" value="12" tone="warning" />
+<StatCard compact label="Approved" value="248" tone="success" />
+<StatCard label="Rejected" value="3" subtext="Last 24h" tone="error" />`}
 >
   <StatCardVariantsDemo />
 </ComponentPreview>

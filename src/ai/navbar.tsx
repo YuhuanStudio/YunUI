@@ -191,7 +191,7 @@ export function Navbar({
             className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-raised flex items-center justify-between${className ? ` ${className}` : ""}`}
         >
             {/* Logo */}
-            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 -mx-2 hover:bg-hover transition-colors duration-(--dur-base)">
+            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-full px-2 py-1 -mx-2 hover:bg-hover transition-colors duration-(--dur-base)">
                 {brand ?? (
                     <>
                         <Image src={logoSrc} alt="" width={28} height={28} className="w-7 h-7 shrink-0" />
@@ -246,7 +246,7 @@ export function Navbar({
                         </Link>
                         <Link
                             href={signupHref}
-                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 hover:shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
+                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-full hover:bg-foreground/90 hover:shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
                         >
                             {signUp}
                         </Link>

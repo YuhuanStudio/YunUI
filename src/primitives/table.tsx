@@ -123,7 +123,7 @@ export const TableRow = React.forwardRef<
 TableRow.displayName = "TableRow";
 
 /**
- * Column header cell (`<th>`): uppercase, muted, small.
+ * Column header cell (`<th>`): muted, small.
  *
  * Pass `onSort` to make it a sort control — the content renders as a button with an
  * asc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's
@@ -136,15 +136,16 @@ export const TableHead = React.forwardRef<
         onSort?: () => void;
         sortDirection?: "asc" | "desc" | false;
         align?: "left" | "right" | "center";
-        /** `true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare. */
+        /** `true` sets capitals with tracking. @defaultValue false */
         uppercase?: boolean;
     }
->(({ className, onSort, sortDirection, align = "left", uppercase = true, children, ...props }, ref) => {
+>(({ className, onSort, sortDirection, align = "left", uppercase = false, children, ...props }, ref) => {
     const alignClass =
         align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
     const caseClass = uppercase
+        // design-ok: capitals only when the host asks for them
         ? "text-2xs font-medium uppercase tracking-wider"
-        : "text-xs font-normal normal-case tracking-normal";
+        : "text-xs font-medium normal-case tracking-normal";
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
         // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
@@ -176,7 +177,8 @@ export const TableHead = React.forwardRef<
                 onClick={onSort}
                 className={cn(
                     "hit-area -mx-1.5",
-                    uppercase ? "uppercase tracking-wider" : "text-xs font-normal normal-case tracking-normal",
+                    // design-ok: as its heading
+                    uppercase ? "uppercase tracking-wider" : "text-xs font-medium normal-case tracking-normal",
                 )}
             >
                 {children}
