@@ -727,9 +727,13 @@ function ModelIconStateful({
 
     // Priority 1: Model's own icon_url
     if (failedPriority < 1 && iconUrl && iconUrl.trim()) {
+        // blob: and data: URLs are complete images the host already holds (an authenticated fetch turned
+        // into an object URL); they are used as given, never proxied or joined to the icon base path.
         const src = iconUrl.startsWith("http")
             ? getProxiedImageUrl(iconUrl)
-            : (iconUrl.startsWith("/") ? iconUrl : `${iconBasePath}/models/${iconUrl}`);
+            : (iconUrl.startsWith("/") || iconUrl.startsWith("blob:") || iconUrl.startsWith("data:")
+                ? iconUrl
+                : `${iconBasePath}/models/${iconUrl}`);
 
         const handleError = () => setFailedPriority(1);
 

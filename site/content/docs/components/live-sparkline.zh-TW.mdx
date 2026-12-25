@@ -1,0 +1,23 @@
+import { LiveSparkline } from "yunui";
+
+時間軸為實際時鐘的 `Sparkline`。取樣之間整條線以 transform 向左滑動（共用一個動畫幀，每幀不重新渲染 React），新取樣在右側延伸，不對每筆取樣做動畫。取樣帶有時間（`{ t, v }`），只繪製 `windowMs` 之內的部分。在減少動態效果下不滑動。
+
+## 匯入
+
+```tsx
+import { LiveSparkline } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="LiveSparkline">
+  <LiveSparklineDemo />
+</ComponentPreview>
+
+## 設計語言
+
+沿用 `Sparkline`：相同的色調角色、1.25 的線寬與圓角端點與接點、8% 到 0% 的面積漸層。主控台原本的 28% 漸層與 1.5 線寬已移除。動作是線性的時間滑動而非緩動，因為它代表真實時間。
+
+## 屬性
+
+<PropsTable name="LiveSparkline" />

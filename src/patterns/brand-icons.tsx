@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { cn } from "../lib/cn";
+import { IconTile, type IconTileProps } from "../primitives/icon-tile";
 import { OAUTH_ICONS } from "./oauth-buttons";
 
 // =====================================================
@@ -37,36 +37,8 @@ export const BRAND_ICONS = {
 
 export type BrandId = keyof typeof BRAND_ICONS;
 
-export interface IconTileProps {
-    /** Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>. */
-    children: ReactNode;
-    /** Tile edge in px. @defaultValue 36 */
-    size?: number;
-    className?: string;
-    /** Accessible name; omit when the tile sits next to a visible label. */
-    label?: string;
-}
-
-/** Radius steps match ProviderIcon / ModelIcon's rounded tiles. */
-const radius = (size: number) => (size <= 14 ? "rounded-sm" : size <= 20 ? "rounded-md" : size <= 28 ? "rounded-lg" : "rounded-xl");
-
-/**
- * YunUI's rounded-square icon tile: a muted square that holds a glyph or a brand mark,
- * sized so the icon sits at about half the tile.
- */
-export function IconTile({ children, size = 36, className, label }: IconTileProps) {
-    const inner = Math.round(size * 0.5);
-    return (
-        <span
-            role={label ? "img" : undefined}
-            aria-label={label}
-            className={cn("inline-flex shrink-0 items-center justify-center bg-tile text-muted-foreground", radius(size), className)}
-            style={{ width: size, height: size, ["--yunui-tile-icon" as string]: `${inner}px` }}
-        >
-            <span className="flex items-center justify-center [&>svg]:size-(--yunui-tile-icon) [&>img]:size-(--yunui-tile-icon)">{children}</span>
-        </span>
-    );
-}
+// One IconTile for the whole package: it lives in the core entry and stays importable from here.
+export { IconTile, type IconTileProps };
 
 /** A service's mark in an IconTile (`<BrandTile brand="spotify" />`). */
 export function BrandTile({ brand, size = 36, className, labelled = false }: { brand: BrandId; size?: number; className?: string; labelled?: boolean }) {

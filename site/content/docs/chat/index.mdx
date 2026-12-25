@@ -23,17 +23,19 @@ import {
 
 ## Everything together
 
-The workspace preview composes public `ChatHeader`, `ChatMessageList`, `ChatMessage`, `ChatComposer`, `AgentRunStatus`, `AgentTimeline`, `ApprovalQuestion`, and `MarkdownRenderer` exports. Its source/model lists and five agent states are local documentation fixtures; no message or tool request is sent.
+The workspace preview is the exported `AgentChat` component (`@yuhuanowo/yunui/ai`). It is fully host-driven: the host maps its own stream and state to `messages` (streamed text, reasoning, tool entries, sources, run status, questions), `composer` props and callbacks, and renders Markdown through `renderContent`. The component holds no data and runs no model. Its source/model lists and five agent states are local documentation fixtures; no message or tool request is sent. `AgentReply` is the same reply body on its own, for a compare column or any place outside a transcript, and `ChatSources` is the "N sources" control with `SourceFavicon`.
 
 <ComponentPreview
   compactPadding
   title="Chat workspace"
-  code={`import { ChatMessage, ChatMessageList, ChatComposer, ChatHeader } from "@yuhuanowo/yunui/chat";\nimport { AgentRunStatus, AgentTimeline, ApprovalQuestion } from "@yuhuanowo/yunui/ai";\nimport { MarkdownRenderer } from "@yuhuanowo/yunui/content";`}
+  code={`import { ChatHeader } from "@yuhuanowo/yunui/chat";\nimport { AgentChat } from "@yuhuanowo/yunui/ai";\nimport { MarkdownRenderer } from "@yuhuanowo/yunui/content";`}
 >
   <ChatDemo />
 </ComponentPreview>
 
 ## The pieces
+
+- [Agent Chat](/docs/chat) — `AgentChat` and `AgentReply`, the whole workspace and a single reply, both host-driven.
 
 Each block is exported standalone so you can assemble your own layout:
 
@@ -50,3 +52,11 @@ Each block is exported standalone so you can assemble your own layout:
 - [ContextCards](/docs/chat/context-cards)
 - [SelectionActions](/docs/ai/selection-actions)
 - [DiffTable](/docs/ai/diff-table)
+
+## AgentChat props
+
+<PropsTable name="AgentChat" />
+
+## AgentReply props
+
+<PropsTable name="AgentReply" />

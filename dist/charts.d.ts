@@ -1,5 +1,5 @@
 import * as React from 'react';
-export { M as MetricChartGroup, a as MetricChartGroupProps, S as SparklineTip, b as SparklineTipProps, u as useMetricGroup } from './sparkline-vy5ec5C6.js';
+export { M as MetricChartGroup, a as MetricChartGroupProps, S as SparklineTip, b as SparklineTipProps, u as useMetricGroup } from './sparkline-CTznokYG.js';
 
 interface MetricPoint {
     /** Numeric x (epoch milliseconds for time charts). */

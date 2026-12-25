@@ -86,3 +86,28 @@ export function ChatAttachment({
     </div>
   );
 }
+
+export interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement> {
+  /** Accessible name of the list ("Files to send"). */
+  label: string;
+  /** One `ChatAttachment` per child; each is wrapped in a list item. */
+  children?: React.ReactNode;
+}
+
+/**
+ * Several attachments in one wrapping row: a labelled list with even gaps, for the composer's queued files or a sent
+ * message's files. Renders nothing when it has no children.
+ */
+export function ChatAttachmentList({ label, children, className, ...props }: ChatAttachmentListProps) {
+  const items = React.Children.toArray(children);
+  if (items.length === 0) return null;
+  return (
+    <ul data-yunui="chat-attachment-list" aria-label={label} className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)} {...props}>
+      {items.map((item, i) => (
+        <li key={React.isValidElement(item) && item.key != null ? item.key : i} className="min-w-0 max-w-full">
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}

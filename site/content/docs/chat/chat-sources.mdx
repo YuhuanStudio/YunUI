@@ -1,0 +1,28 @@
+Replaces nothing in `StreamingText`: that component keeps its built-in disclosure for token answers. `ChatSources` is the same row for answers the host renders itself (for example Markdown), with the host's actions (copy, retry, feedback) on the same row through `leading`. `SourceFavicon` is the icon tile; without an icon URL it shows a neutral globe.
+
+## Import
+
+```tsx
+import { ChatSources, SourceFavicon } from "@yuhuanowo/yunui/chat";
+```
+
+## Interactive example
+
+The sources are host data; no request is sent.
+
+<ComponentPreview compactPadding title="ChatSources">
+  <ChatSourcesDemo />
+</ComponentPreview>
+
+## Composition
+
+```tsx
+<ChatSources
+  sources={[{ id: "guide", name: "Guide", domain: "docs.example", href: "/guide" }]}
+  leading={<button type="button">Copy</button>}
+/>
+```
+
+## Props
+
+<PropsTable name="ChatSources" />

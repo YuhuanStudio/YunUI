@@ -1,0 +1,23 @@
+import { SkeletonSwap } from "yunui";
+
+从骨架屏换成内容，不闪烁也不位移布局。`ready` 为 false 时显示骨架；变为 true 时内容占用同一个格子，以 `motion-enter` 进场，骨架则在其下以 `motion-exit` 退场；格子高度取两者较高者，因此周围不会移动。首次绘制就已就绪的内容单独呈现、没有进场，之后的更新也不会重播任何动画。
+
+## 导入
+
+```tsx
+import { SkeletonSwap } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="SkeletonSwap">
+  <SkeletonSwapDemo />
+</ComponentPreview>
+
+## 设计语言
+
+搭配 YunUI 的 `Skeleton`，并使用系统的 `motion-enter` / `motion-exit` class（`--dur-base`、`--dur-instant`、`--ease-out`、`--ease-in`）。同格堆叠的做法来自控制台，动态则改为系统的样式。
+
+## 属性
+
+<PropsTable name="SkeletonSwap" />

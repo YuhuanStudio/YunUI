@@ -1,0 +1,61 @@
+已发送的消息可以编辑后重新发送，重新生成的回复会保留上一个版本，文件可以粘贴或拖放到输入框。`AgentChat` 负责呈现这一切；版本由 host 保存，重发的含义也由 host 决定。
+
+## 导入
+
+```tsx
+import { AgentChat } from "@yuhuanowo/yunui/ai";
+import { MessageVersions, MessageEditor, MessageEditButton } from "@yuhuanowo/yunui/chat";
+```
+
+## 互动示例
+
+在空的输入框按 ↑ 编辑上一条消息，用 Cmd 或 Ctrl+Enter 保存、Escape 取消；重新生成回复后会出现「1 / 2」切换器；也可把文件拖放到输入框。数据只在本地，不会送出任何请求。
+
+<ComponentPreview compactPadding title="编辑、版本与文件">
+  <MessageEditDemo />
+</ComponentPreview>
+
+## 组合方式
+
+```tsx
+<AgentChat
+  editingId={editing}
+  onEditingChange={setEditing}
+  messages={[
+    {
+      id: "u1",
+      role: "user",
+      content: prompt.text,
+      edit: { onSubmit: (text) => resendFrom("u1", text) },
+      versions: { index: prompt.index, count: prompt.count, onChange: showPrompt },
+    },
+    {
+      id: "a1",
+      role: "assistant",
+      content: reply.text,
+      versions: { index: reply.index, count: reply.count, onChange: showReply },
+    },
+  ]}
+  composer={{
+    value, onChange, onSend,
+    onFiles: (files) => attach(files),
+    onEditLast: () => setEditing(lastUserId),
+  }}
+/>
+```
+
+- 用户行的 `edit` 会显示铅笔按钮与行内编辑器；空白或未修改的文字不能保存。
+- 任何一行的 `versions` 都会显示「2 / 3」切换器；少于两个版本时不渲染；回复串流中由 host 用 `disabled` 停用切换。
+- `onFiles` 接收粘贴到输入框或拖放到输入框上的文件，纯文字粘贴不受影响；host 负责校验文件并通过 `attachments` 显示。
+- 在空输入框按 ↑ 会触发 `onEditLast`；用 `editingId` 打开编辑器。
+- 每个文案都有英文默认值，可用 `labels` 覆盖。
+
+## 设计语言
+
+切换器与铅笔沿用输入框工具列的安静次要图标按钮（24 px 目标、`text-xs`、取自 token 的焦点环）；编辑器位于消息自己的 muted 气泡内，没有引入新的表面或颜色；拖放提示是在输入框卡片色上的虚线 `border-strong` 外框。
+
+## 属性
+
+<PropsTable name="MessageVersions" />
+
+<PropsTable name="MessageEditor" />

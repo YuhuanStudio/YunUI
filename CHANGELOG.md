@@ -11,6 +11,23 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Added
+
+- `ShortcutSheet` (`@yuhuanowo/yunui/patterns`): the keyboard-shortcuts help overlay, a `Dialog` of grouped "what it does" rows with `Kbd` keys. Docs page `patterns/shortcut-sheet` in three locales.
+- `ChatAttachmentList`: several `ChatAttachment`s as one labelled, wrapping list (the composer's queued files, a sent message's files).
+- `AgentChat` rows: `edit` on a user row (pencil, inline `MessageEditor`, `editingId` / `onEditingChange` for a host-opened editor) and `versions` on any row (the "2 / 3" `MessageVersions` switcher). Exported with `MessageEditButton` from `@yuhuanowo/yunui/chat`. `ChatComposer`: `onFiles` (files pasted into the prompt or dropped on the composer, with a dashed drop hint and `labels.drop`) and `onEditLast` (Up Arrow in an empty prompt). Docs page `chat/message-edit` in three locales.
+- `SegmentedTray`: a segmented control drawn as one recessed tray with a sliding highlight on the selected segment (a `Tabs` list with the indicator; `fillOnPhone`). The `--tray-track`, `--tray-selected` and `--tray-selected-ring` tokens are defined in the stylesheet for light, dark and true-black.
+- `LiveBar`, `LiveNumber`, `LiveSparkline`, `HugWidth`, `HeldText`, `StableHeight`, `Presence`, `SkeletonSwap` and the live-motion cores they share (`ticker`, `reducedMotion`, `BurstGovernor`, `WidthRatchet`, `Readout`, `BarModel`, `sparkGeometry`): live readings and bars drawn at a readable pace on one shared animation frame, widths that hold steady, and enter / exit built on the system's `motion-enter` / `motion-exit`. `LiveBar` and `LiveSparkline` follow `SegmentedBar` and `Sparkline` (track, tones, stroke).
+- `IconTile` is exported from the core entry too, and is one component in both: `size` takes px or `"sm"` / `"md"` (28 / 36 px), with new `shape="circle"`, `bordered` and host attributes. The default look is unchanged.
+- `GenerationStats` `variant="inline"` also draws `model`, `inputTokens`, `outputTokens`, `firstTokenMs` and `costUsd`, and honours `formatLatency`.
+- `UnitValue`: a figure with a smaller, muted unit after it, on tabular digits.
+- `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.
+- `GenerationStats` `variant="inline"`: the reply's numbers as one muted line split by "·" (in, out, tok/s, TTFT, total, think time), with `estimated`, `waitingLabel`, `formatNumber` and new labels (`in`, `out`, `think`, `seconds`). `live` draws streaming numbers at a readable pace (at most every `LIVE_READING_INTERVAL_MS` = 240 ms, ending on the last reported value) in a box that only grows while live. `details` / `detailsNote` / `detailsLabel` add a focusable tooltip with the exact numbers. The chips variant is unchanged.
+
+### Fixed
+
+- `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
+
 ## [0.2.21] - 2026-12-22
 
 ### From Nook

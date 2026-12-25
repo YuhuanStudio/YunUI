@@ -35,12 +35,16 @@ export {
   GenerationStats,
   formatTokenCount,
   formatCostUsd,
+  LIVE_READING_INTERVAL_MS,
+  type GenerationStatsDetail,
   type GenerationStatsProps,
   type GenerationStatsLabels,
 } from "./generation-stats";
 
 export {
   ChatAttachment,
+  ChatAttachmentList,
+  type ChatAttachmentListProps,
   type ChatAttachmentProps,
   type ChatAttachmentStatus,
 } from "./chat-attachment";
@@ -75,6 +79,24 @@ export {
   type ChatNudgeAction,
   type ChatNudgeAnchor,
 } from "./chat-nudge-bubble";
+
+export {
+  MessageVersions,
+  MessageEditor,
+  MessageEditButton,
+  type MessageVersionsProps,
+  type MessageVersionsLabels,
+  type MessageEditorProps,
+  type MessageEditorLabels,
+} from "./message-edit";
+
+export {
+  ChatSources,
+  SourceFavicon,
+  type SourceFaviconProps,
+  type ChatSourcesProps,
+  type ChatSourcesLabels,
+} from "./chat-sources";
 
 export {
   useStreamReveal,

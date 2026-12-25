@@ -1,0 +1,61 @@
+A sent message can be edited and resent, a regenerated reply keeps the one before it, and files can be pasted or dropped onto the composer. `AgentChat` draws all of it; the host owns the versions and decides what a resend means.
+
+## Import
+
+```tsx
+import { AgentChat } from "@yuhuanowo/yunui/ai";
+import { MessageVersions, MessageEditor, MessageEditButton } from "@yuhuanowo/yunui/chat";
+```
+
+## Interactive example
+
+Press Up Arrow in the empty composer to edit the last message, use Cmd or Ctrl+Enter to save and Escape to cancel, regenerate the reply to get a "1 / 2" switcher, and drop a file on the composer. The data is local; nothing is sent.
+
+<ComponentPreview compactPadding title="Edit, versions and files">
+  <MessageEditDemo />
+</ComponentPreview>
+
+## Composition
+
+```tsx
+<AgentChat
+  editingId={editing}
+  onEditingChange={setEditing}
+  messages={[
+    {
+      id: "u1",
+      role: "user",
+      content: prompt.text,
+      edit: { onSubmit: (text) => resendFrom("u1", text) },
+      versions: { index: prompt.index, count: prompt.count, onChange: showPrompt },
+    },
+    {
+      id: "a1",
+      role: "assistant",
+      content: reply.text,
+      versions: { index: reply.index, count: reply.count, onChange: showReply },
+    },
+  ]}
+  composer={{
+    value, onChange, onSend,
+    onFiles: (files) => attach(files),
+    onEditLast: () => setEditing(lastUserId),
+  }}
+/>
+```
+
+- `edit` on a user row shows the pencil and the inline editor. Saving an empty or unchanged text is disabled.
+- `versions` on any row shows the "2 / 3" switcher. It renders nothing below two versions; switching is disabled by the host with `disabled` while a reply streams.
+- `onFiles` receives files pasted into the prompt or dropped on the composer. Plain-text paste is untouched. The host validates the files and shows them through `attachments`.
+- `onEditLast` fires on Up Arrow in an empty prompt; open the editor with `editingId`.
+- Every string has an English default and a `labels` override.
+
+## Design language
+
+The switcher and pencil are the quiet muted icon buttons used by the composer toolbar (24 px target, `text-xs`, focus ring from tokens); the editor sits in the message's own muted bubble, so no new surface or colour is introduced. The drop hint is a dashed `border-strong` outline on the composer's card colour.
+
+## Props
+
+<PropsTable name="MessageVersions" />
+
+<PropsTable name="MessageEditor" />

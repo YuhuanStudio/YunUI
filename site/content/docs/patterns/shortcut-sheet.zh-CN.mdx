@@ -1,0 +1,23 @@
+键盘快捷键说明浮层：一个对话框，按组列出每个按键的作用与按键本身。它只负责呈现；按键绑定与何时打开（通常是 `?`）由 host 决定。
+
+## 导入
+
+```tsx
+import { ShortcutSheet } from "@yuhuanowo/yunui/patterns";
+```
+
+## 互动示例
+
+这里用按钮打开浮层；分组内容是 host 数据。
+
+<ComponentPreview title="ShortcutSheet">
+  <ShortcutSheetDemo />
+</ComponentPreview>
+
+## 设计语言
+
+使用标准 `Dialog` 与 `Kbd`（次要色、边框、等宽字）按键，标签为 `text-muted-foreground`，`sm` 以上分两栏；没有新的表面、颜色或圆角。
+
+## 属性
+
+<PropsTable name="ShortcutSheet" />

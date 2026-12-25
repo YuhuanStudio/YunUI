@@ -1,0 +1,23 @@
+import { StableHeight } from "yunui";
+
+包住标签页区域。切换标签页时，区域会保持原本的高度：旧面板卸载后，较矮的新面板会让浏览器夹住滚动位置，使标签栏从指针下方移开。当用户滚到新面板自身高度足以覆盖的位置，或页面改变时，锁定即解除；在那之前较矮的面板下方会有一些空白。
+
+## 导入
+
+```tsx
+import { StableHeight } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="StableHeight">
+  <StableHeightDemo />
+</ComponentPreview>
+
+## 设计语言
+
+只处理布局，没有外观。`className` 决定方块在父层的位置，`panelsClassName` 决定面板间距，与 `PageLayout` 相同的分工。
+
+## 属性
+
+<PropsTable name="StableHeight" />

@@ -52,7 +52,8 @@
   --color-muted-foreground: var(--text-tertiary);
 
   --color-accent: var(--accent);
-  --color-accent-foreground: #ffffff;
+  /* follows the theme: --accent flips from near-black (light) to near-white (dark), so its foreground must flip too */
+  --color-accent-foreground: var(--accent-foreground);
 
   --color-popover: var(--bg-elevated);
   --color-popover-foreground: var(--text-primary);
@@ -173,6 +174,7 @@
 
   /* Accent */
   --accent: #18181b;
+  --accent-foreground: #ffffff;
   --accent-subtle: #f4f4f5;
   --accent-muted: #e4e4e7;
 
@@ -242,6 +244,7 @@
 
   /* Accent */
   --accent: #fafafa;
+  --accent-foreground: #18181b;
   --accent-subtle: #27272a;
   --accent-muted: #3f3f46;
 
@@ -298,6 +301,7 @@
 
   /* Accent - Softer white */
   --accent: #d4d4d8;
+  --accent-foreground: #0a0a0a;
   --accent-subtle: #1a1a1a;
   --accent-muted: #27272a;
 
@@ -4427,4 +4431,19 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 }
 .yunui-text-shimmer[data-active="false"] {
   color: var(--yunui-text-shimmer-settled, var(--text-primary));
+}
+
+/* SegmentedTray: a recessed track with a raised selected segment, legible in light and dark. */
+:root {
+  --tray-track: var(--bg-elevated);
+  --tray-selected: var(--bg-card);
+  --tray-selected-ring: var(--border-subtle);
+}
+.dark,
+[data-theme="dark"],
+.true-black,
+[data-theme="true-black"] {
+  --tray-track: color-mix(in srgb, var(--bg-base) 55%, var(--bg-elevated));
+  --tray-selected: color-mix(in srgb, var(--text-primary) 13%, var(--bg-elevated));
+  --tray-selected-ring: var(--border-default);
 }

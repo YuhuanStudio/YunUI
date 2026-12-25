@@ -1,0 +1,27 @@
+`AgentReply` 是助手回答的内容：推理、工具时间线、答案与回答行。它也接受 `confidence`（逐 token 概率，悬停显示候选）与 `structured`（完成的 JSON 答案以可折叠树状呈现，可复制，即 `JsonView`）。`AgentCompare` 将 N 则回答并排。模型由 host 执行，所有值由 host 提供。
+
+## 导入
+
+```tsx
+import { AgentReply, AgentCompare, JsonView } from "@yuhuanowo/yunui/ai";
+```
+
+## 互动范例
+
+数值为示例，不会送出请求。
+
+<ComponentPreview compactPadding title="AgentReply">
+  <AgentReplyExtrasDemo />
+</ComponentPreview>
+
+## AgentReply 属性
+
+<PropsTable name="AgentReply" />
+
+## JsonView 属性
+
+<PropsTable name="JsonView" />
+
+## AgentCompare 属性
+
+<PropsTable name="AgentCompare" />

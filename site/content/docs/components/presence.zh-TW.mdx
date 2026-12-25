@@ -1,0 +1,23 @@
+import { Presence } from "yunui";
+
+讓 `children` 為退場動畫保持掛載：以 YunUI 的 `motion-enter`（`data-state="open"`）進場，`show` 變為 false 時以 `motion-exit`（`data-state="closing"`）退場後才卸載。關閉期間會保留最後顯示的內容，因為背後的資料可能已經消失。使用 `adaptive`（由資料而非使用者決定出現與消失）時，只在畫面平靜時才有動畫；每次更新都翻轉的區塊會直接原地繪製與移除。在減少動態效果下會立即掛載與卸載。
+
+## 匯入
+
+```tsx
+import { Presence } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="Presence">
+  <PresenceDemo />
+</ComponentPreview>
+
+## 設計語言
+
+使用 YunUI 自己的 `motion-enter` / `motion-exit` class，因此時長（進場 `--dur-base`、退場 `--dur-instant`）、緩動（`--ease-out`、`--ease-in`）與減少動態效果的重設都屬於系統。主控台另外的 `live-presence` 關鍵影格已移除。
+
+## 屬性
+
+<PropsTable name="Presence" />

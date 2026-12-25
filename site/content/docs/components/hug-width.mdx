@@ -1,0 +1,23 @@
+import { HugWidth } from "yunui";
+
+A box that hugs its content and keeps its width steady while the content changes. It is as wide as the widest content of the last `holdMs`: it grows at once when a digit or a word needs room and gives the room back only after the content stayed narrower for the whole hold, so a settled reading has no dead space and a flickering one does not resize per sample. The width is never animated. Use it around one number; nested inside another `HugWidth` it is a plain box.
+
+## Import
+
+```tsx
+import { HugWidth } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="HugWidth">
+  <HugWidthDemo />
+</ComponentPreview>
+
+## Design language
+
+No appearance of its own (an inline box that passes your classes through). The width step is deliberately instant: YunUI's motion tokens are for visible transitions, and animating a width that changes by one digit would read as jitter.
+
+## Props
+
+<PropsTable name="HugWidth" />

@@ -125,7 +125,7 @@ export function ChatMessage({
       {isUser ? (
         <>
           <div className="flex min-w-0 max-w-[560px] flex-col items-end gap-1.5">
-            <div className="min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground">
+            <div className="min-w-0 max-w-full rounded-xl bg-muted px-3.5 py-2 text-[13px] leading-[1.5] text-foreground has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-2 has-[[data-yunui=message-editor]_textarea:focus-visible]:ring-ring">
               {(name != null || badges || timestamp != null) && (
                 <div className="mb-1 flex min-w-0 items-center justify-end gap-2 text-[10.5px] leading-4 text-muted-foreground">
                   {name != null && <span className="truncate font-medium">{name}</span>}
@@ -158,9 +158,11 @@ export function ChatMessage({
 
           <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-foreground">
             <div className="flex min-h-6 items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <div className="text-[13px] font-semibold leading-6 text-foreground">{name ?? cfg.label}</div>
-                {badges && <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">{badges}</div>}
+              {/* The name keeps its line; the badges start beside it and wrap among themselves, so a long run of stats
+                  does not jump below the name as one block on a narrow screen. */}
+              <div className="flex min-w-0 items-start gap-x-2">
+                <div className="shrink-0 text-[13px] font-semibold leading-6 text-foreground">{name ?? cfg.label}</div>
+                {badges && <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-xs">{badges}</div>}
               </div>
               {timestamp != null && <span className="shrink-0 whitespace-nowrap text-[11px] leading-6 text-muted-foreground">{timestamp}</span>}
             </div>

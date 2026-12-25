@@ -36,6 +36,7 @@ export {
     type AgentTimelineEntryIconName,
     type AgentTimelineToolStatus,
     type AgentTimelineToolEntryBlock,
+    type AgentTimelineToolApproval,
     type AgentTimelineTaskStatus,
     type AgentTimelineToolDetail,
     type AgentTimelineTaskDetail,
@@ -55,6 +56,19 @@ export {
     type ApprovalQuestionAnswers,
     type ApprovalQuestionLabels,
 } from "./approval-question";
+export {
+    AgentChat,
+    AgentReply,
+    type AgentChatProps,
+    type AgentChatMessage,
+    type AgentChatStatus,
+    type AgentChatReasoning,
+    type AgentChatEmptyState,
+    type AgentChatEdit,
+    type AgentReplyProps,
+} from "./agent-chat";
+export { AgentCompare, type AgentCompareProps, type AgentCompareColumn } from "./agent-compare";
+export { JsonView, type JsonViewProps, type JsonViewLabels } from "./json-view";
 export {
     AgentRunStatus,
     type AgentRunStatusProps,
