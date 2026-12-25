@@ -126,7 +126,7 @@ describe("page states, compact and tiled", () => {
   it("compact shrinks the room and the icon sits in a rounded tile", () => {
     const { container } = render(<PageEmptyState compact icon={() => <svg data-testid="i" />} title="Nothing" />);
     expect(container.firstElementChild!.className).toContain("py-5");
-    expect(screen.getByTestId("i").parentElement!.className).toContain("rounded-xl");
+    expect(screen.getByTestId("i").closest('[data-yunui="icon-tile"]')).not.toBeNull();
     render(<PageLoadingState compact message="Loading" />);
     expect(screen.getByText("Loading")).toBeInTheDocument();
   });

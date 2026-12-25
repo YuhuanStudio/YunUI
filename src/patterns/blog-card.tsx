@@ -60,7 +60,7 @@ export function BlogCard({
       {/* Stretched link covers the whole card for the main navigation, so the
           card body isn't an interactive element wrapping other interactive
           elements (the tag chips below sit above it via z-10). */}
-      <Link href={url} aria-label={title} className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[inherit]" />
+      <Link href={url} aria-label={title} className="absolute inset-0 z-0 rounded-[inherit] focus-ring" />
         {/* Cover Image - always render with fixed aspect ratio */}
         <div className="aspect-video w-full overflow-hidden bg-muted flex-shrink-0">
           {coverImage ? (
@@ -70,7 +70,7 @@ export function BlogCard({
               className="w-full h-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
+            <div className="w-full h-full flex items-center justify-center text-faint">
               <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
               </svg>
@@ -124,7 +124,7 @@ export function BlogCard({
                 <Link
                   key={tag}
                   href={`/blog?tag=${tag}`}
-                  className="text-xs bg-muted px-2 py-0.5 rounded hover:bg-muted/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="text-xs bg-muted px-2 py-0.5 rounded hover:bg-selected transition-colors cursor-pointer focus-ring"
                 >
                   #{tag}
                 </Link>

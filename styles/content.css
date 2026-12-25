@@ -15,9 +15,8 @@
   /* Keep syntax tokens above AA on the tinted canvas (12% put red at 4.17:1
    * in light mode). The solid leading rail still marks the highlighted line. */
   background-color: color-mix(in oklab, var(--accent, #6366f1) 4%, transparent);
-  border-left: 3px solid var(--accent, #6366f1);
-  margin-left: -16px;
-  padding-left: 13px;
+  /* Drawn over the block's own padding: a border and a negative margin moved the code itself 5px left. */
+  box-shadow: -5px 0 0 color-mix(in oklab, var(--accent, #6366f1) 4%, transparent), -8px 0 0 var(--line-ink, var(--accent, #6366f1));
   display: block;
 }
 
@@ -30,8 +29,8 @@
   counter-increment: line;
   content: counter(line);
   display: inline-block;
-  width: 2rem;
-  margin-right: 1rem;
+  width: 1.5rem;
+  margin-right: 0.875rem;
   text-align: right;
   color: color-mix(in oklab, currentColor 45%, transparent);
   font-size: 0.75rem;
@@ -115,7 +114,9 @@
 
 /* KaTeX */
 .katex-display {
-  margin: 1rem 0 !important;
+  margin: 0.75rem 0 !important;
+  /* Room for what stands above the line box (superscripts were cut off). */
+  padding: 0.25rem 0;
   overflow-x: auto;
   overflow-y: hidden;
 }

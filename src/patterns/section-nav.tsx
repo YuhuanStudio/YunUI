@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "../lib/cn";
+import { NavStateIndicator } from "./nav-state-indicator";
 
 export interface SectionNavItem {
   /** Element id to scroll to; also the observed target. */
@@ -77,12 +78,11 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
                 href={`#${item.id}`}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "group flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors",
-                  isActive
-                    ? "bg-foreground/5 font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                  "nav-item justify-between gap-2",
+                  isActive && "active",
                 )}
               >
+                <NavStateIndicator active={isActive} />
                 <span className="truncate">{item.label}</span>
                 {item.count !== undefined && (
                   <span

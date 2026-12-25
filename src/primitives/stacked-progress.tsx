@@ -71,7 +71,7 @@ export function StackedProgress({ segments, total, label, valueText, height = 4,
             aria-valuetext={valueText}
             title={tip || valueText}
             data-yunui="stacked-progress"
-            className={cn("flex w-full overflow-hidden rounded-full bg-(--bg-elevated)", className)}
+            className={cn("flex w-full overflow-hidden rounded-full bg-muted", className)}
             style={{ height }}
         >
             {segments.map((s, i) =>

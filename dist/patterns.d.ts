@@ -152,7 +152,8 @@ interface BlogPaginationProps {
         next?: string;
     };
 }
-declare function BlogPagination({ currentPage, totalPages, onPageChange, labels, }: BlogPaginationProps): React$1.JSX.Element | null;
+/** `Pagination` with the words beside its arrows. */
+declare function BlogPagination({ currentPage, totalPages, onPageChange, labels }: BlogPaginationProps): React$1.JSX.Element;
 
 interface ReadingProgressProps {
     /** Scroll distance, in px, before the control appears. */
@@ -197,10 +198,8 @@ interface SimplePaginationProps {
         page?: (n: number) => ReactNode;
     };
 }
-/** Prev / page-indicator / next pager for cursor- or has-more-style lists where
- *  the total page count isn't known (so numbered pages aren't possible). Matches
- *  `BlogPagination`'s ghost-button styling. */
-declare function SimplePagination({ currentPage, hasPrevious, hasNext, onPrevious, onNext, labels, }: SimplePaginationProps): React$1.JSX.Element;
+/** `Pagination` for a list with no known total. */
+declare function SimplePagination({ currentPage, hasPrevious, hasNext, onPrevious, onNext, labels }: SimplePaginationProps): React$1.JSX.Element;
 
 interface CategoryFilterProps {
     categories: string[];
@@ -210,7 +209,8 @@ interface CategoryFilterProps {
     /** Localized label for the "all posts" button; defaults to English. */
     allLabel?: string;
 }
-declare function CategoryFilter({ categories, selectedCategory, onSelect, allLabel, }: CategoryFilterProps): React$1.JSX.Element;
+/** One row of `Chip`s: every category, and "all" first. */
+declare function CategoryFilter({ categories, selectedCategory, onSelect, allLabel }: CategoryFilterProps): React$1.JSX.Element;
 
 interface SidebarNavItem {
     /** Link text. */
@@ -316,12 +316,12 @@ interface PageLayoutProps {
 declare function PageLayout({ children, navbar, footer, hideFooter, transparentBg, mainClassName, mainId, className, }: PageLayoutProps): React$1.JSX.Element;
 
 interface PageLoadingStateProps {
-    /** Optional text shown beside the spinner. */
+    /** Optional text shown under the spinner. */
     message?: string;
     /** Less vertical room, for a loading line inside a panel or settings group. */
     compact?: boolean;
 }
-/** Centered in-page loading state (spinner + optional message). */
+/** `StateMessage` for a page or panel that is loading. */
 declare function PageLoadingState({ message, compact }: PageLoadingStateProps): React$1.JSX.Element;
 interface PageErrorStateProps {
     /** Error message to display. */
@@ -333,7 +333,7 @@ interface PageErrorStateProps {
     /** Less vertical room, for an error inside a panel or settings group. */
     compact?: boolean;
 }
-/** Centered, compact in-page error state with an optional retry action. */
+/** `StateMessage` for a page or panel that failed, with an optional retry. */
 declare function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps): React$1.JSX.Element;
 interface PageEmptyStateProps {
     /** Optional icon component shown above the title. */
@@ -347,7 +347,7 @@ interface PageEmptyStateProps {
     /** Less vertical room, for an empty line inside a panel or settings group. */
     compact?: boolean;
 }
-/** Centered in-page empty state with an icon, title, description, and optional action. */
+/** `StateMessage` for a page or panel with nothing in it. */
 declare function PageEmptyState({ icon: Icon, title, description, action, compact }: PageEmptyStateProps): React$1.JSX.Element;
 
 declare const TONES: Record<string, {
@@ -504,13 +504,13 @@ interface MediaEmptyStateProps {
     /** Action slot (e.g. a button) below the text. */
     action?: ReactNode;
 }
-/** Empty state for media pages (icon, title, description, optional action). */
+/** `StateMessage` for a media page with nothing in it. */
 declare function MediaEmptyState({ icon: Icon, title, description, action }: MediaEmptyStateProps): React$1.JSX.Element;
-/** Loading state for media pages (spinning sync icon + message, falls back to i18n default). */
+/** `StateMessage` for a media page that is loading (falls back to the i18n default). */
 declare function MediaLoadingState({ message }: {
     message?: string;
 }): React$1.JSX.Element;
-/** Error state for media pages with an optional retry button. */
+/** `StateMessage` for a media page that failed, with an optional retry. */
 declare function MediaErrorState({ message, onRetry }: {
     message: string;
     onRetry?: () => void;
@@ -723,7 +723,7 @@ interface BannerProps {
     icon?: ReactNode;
     /** The banner headline. */
     title: ReactNode;
-    /** Secondary text shown inline after the title (hidden on mobile). */
+    /** Secondary text after the title; under it on a phone. */
     description?: ReactNode;
     /** Small right-aligned meta (e.g. a relative timestamp). */
     meta?: ReactNode;
@@ -1305,12 +1305,6 @@ interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
 }
 /**
  * The single muted line an empty or loading table/panel shows in place of rows.
- *
- * Yunxin repeats this shape **39 times** across its dashboard and admin pages —
- * as `card p-8 text-center text-muted-foreground`, as `p-8 …`, and as `py-8 …`,
- * i.e. three spellings of one idea. This is deliberately *not*
- * {@link EmptyState}: that is the big icon + title + description + action block
- * for a whole screen; this is the one-line cell inside a table.
  */
 declare function TableState({ children, loading, surface, className, ...props }: TableStateProps): React$1.JSX.Element;
 interface StatGridProps extends HTMLAttributes<HTMLDivElement> {

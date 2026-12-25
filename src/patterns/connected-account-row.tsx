@@ -46,7 +46,7 @@ export function ConnectedAccountRow({
     className,
 }: ConnectedAccountRowProps) {
     return (
-        <div className={cn("flex items-center gap-3 p-3 rounded-xl bg-(--bg-elevated) border border-border", className)}>
+        <div className={cn("flex items-center gap-3 p-3 rounded-2xl bg-card border border-border", className)}>
             <div className="relative shrink-0">
                 {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -55,7 +55,7 @@ export function ConnectedAccountRow({
                     <div className="w-9 h-9 rounded-xl bg-tile flex items-center justify-center [&>svg]:size-[18px]">{icon}</div>
                 )}
                 {badge != null && (
-                    <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md bg-(--bg-elevated) border border-border flex items-center justify-center [&>svg]:size-3">
+                    <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md bg-muted border border-border flex items-center justify-center [&>svg]:size-3">
                         {badge}
                     </div>
                 )}
@@ -63,11 +63,11 @@ export function ConnectedAccountRow({
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium capitalize">{name}</span>
-                    {subname != null && <span className="text-xs text-(--text-secondary) truncate">· {subname}</span>}
+                    {subname != null && <span className="text-xs text-soft truncate">· {subname}</span>}
                 </div>
-                {detail != null && <div className="line-clamp-2 text-xs text-(--text-tertiary)">{detail}</div>}
+                {detail != null && <div className="line-clamp-2 text-xs text-muted-foreground">{detail}</div>}
                 {time != null && (
-                    <div className="text-[10px] text-(--text-tertiary) flex items-center gap-1 mt-0.5">
+                    <div className="text-2xs text-muted-foreground flex items-center gap-1 mt-0.5">
                         <Clock size={8} />
                         {time}
                     </div>
@@ -80,7 +80,7 @@ export function ConnectedAccountRow({
                     disabled={unlinking}
                     title={unlinkLabel}
                     aria-label={unlinkLabel}
-                    className="p-1.5 hover:bg-error-soft rounded text-(--text-tertiary) hover:text-error transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="p-1.5 hover:bg-error-soft rounded text-muted-foreground hover:text-error transition-colors shrink-0 focus-ring"
                 >
                     {unlinking ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
                 </button>

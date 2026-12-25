@@ -45,7 +45,7 @@ describe("StatusPill", () => {
         const item = screen.getByRole("listitem");
         expect(item.className).toContain("rounded-full");
         expect(item.className).toContain("border-border");
-        expect(item.className).toContain("bg-(--bg-elevated)");
+        expect(item.className).toContain("bg-muted");
         const dot = container.querySelector("li > span[aria-hidden]") as HTMLElement;
         expect(dot.className).toContain("size-1.5");
         expect(dot.style.backgroundColor).toBe("var(--success)");

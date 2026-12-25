@@ -214,7 +214,7 @@ export function MarkdownRenderer({
             href={href}
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
-            className="text-(--text-primary) underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
+            className="text-foreground underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
             {...props}
           >
             {children}
@@ -263,7 +263,7 @@ export function MarkdownRenderer({
         }
 
         return (
-          <blockquote className="border-l-4 border-(--border-default) pl-4 my-4 italic text-(--text-secondary)">
+          <blockquote className="border-l-[3px] border-edge pl-4 my-4 text-soft">
             {children}
           </blockquote>
         );
@@ -271,17 +271,17 @@ export function MarkdownRenderer({
 
       table: ({ children }) => (
         <div className="card my-4 overflow-x-auto" tabIndex={0}>
-          <table className="min-w-full divide-y divide-(--border-hairline)">{children}</table>
+          <table className="min-w-full divide-y divide-hairline">{children}</table>
         </div>
       ),
-      thead: ({ children }) => <thead className="bg-(--bg-elevated)">{children}</thead>,
+      thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
       th: ({ children }) => (
-        <th className="px-4 py-2 text-left text-sm font-semibold text-(--text-primary)">
+        <th className="px-4 py-2 text-left text-sm font-semibold text-foreground">
           {children}
         </th>
       ),
       td: ({ children }) => (
-        <td className="px-4 py-2 text-sm border-t border-(--border-hairline)">{children}</td>
+        <td className="px-4 py-2 text-sm border-t border-hairline">{children}</td>
       ),
 
       ul: ({ children }) => (
@@ -323,7 +323,7 @@ export function MarkdownRenderer({
               aria-hidden="true"
               tabIndex={-1}
               // `accent-*` colours the native checkbox tick (text-* does not).
-              className="mt-1 h-4 w-4 rounded border-(--border-hairline) accent-(--accent) focus:ring-ring"
+              className="mt-1 h-4 w-4 rounded border-hairline accent-(--accent) focus:ring-ring"
               {...props}
             />
           );
@@ -331,16 +331,16 @@ export function MarkdownRenderer({
         return <input type={type} {...props} />;
       },
 
-      hr: () => <hr className="my-6 border-t border-(--border-hairline)" />,
+      hr: () => <hr className="my-6 border-t border-hairline" />,
 
       kbd: ({ children }) => (
-        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-(--bg-elevated) border border-(--border-default) rounded shadow-sm">
+        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-muted border border-border rounded shadow-sm">
           {children}
         </kbd>
       ),
 
       mark: ({ children }) => (
-        <mark className="bg-warning-soft text-(--text-primary) px-0.5 rounded">
+        <mark className="bg-warning-soft text-foreground px-0.5 rounded">
           {children}
         </mark>
       ),
@@ -351,7 +351,7 @@ export function MarkdownRenderer({
         </details>
       ),
       summary: ({ children }) => (
-        <summary className="px-4 py-3 cursor-pointer select-none font-medium hover:bg-(--accent-subtle) transition-colors">
+        <summary className="px-4 py-3 cursor-pointer select-none font-medium hover:bg-hover transition-colors">
           {children}
         </summary>
       ),
@@ -369,7 +369,7 @@ export function MarkdownRenderer({
       sup: ({ children }) => <sup className="text-xs">{children}</sup>,
 
       del: ({ children }) => (
-        <del className="text-(--text-tertiary) line-through">{children}</del>
+        <del className="text-muted-foreground line-through">{children}</del>
       ),
     }),
     [onCodeEdit, renderLink, linkOrigin, blockRemoteImages],
@@ -385,7 +385,7 @@ export function MarkdownRenderer({
         // shoved off their icon, and code blocks looked different inside prose vs
         // out. `not-prose` makes our mappings the single source of truth, even
         // when a host app wraps the output in `.prose`.
-        "not-prose text-sm leading-relaxed text-(--text-primary)",
+        "not-prose text-sm leading-relaxed text-foreground",
         className,
       )}
     >
@@ -431,7 +431,7 @@ function RemoteImageLink({ src, alt }: { src: unknown; alt?: string }) {
       target="_blank"
       rel="noopener noreferrer nofollow"
       data-remote-image="blocked"
-      className="text-(--text-primary) underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
+      className="text-foreground underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
     >
       {alt ? `${alt} (${host})` : host}
       <ExternalLink className="w-3 h-3 inline-block ml-0.5" />
@@ -460,8 +460,8 @@ function HeadingAnchor({ id }: { id: string }) {
       href={`#${id}`}
       onClick={handleClick}
       className={cn(
-        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity rounded outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        "text-(--text-tertiary) hover:text-(--text-primary)",
+        "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity rounded focus-ring",
+        "text-muted-foreground hover:text-foreground",
         copied && "text-success",
       )}
       aria-label={t("linkToHeading", "Copy link to this heading")}

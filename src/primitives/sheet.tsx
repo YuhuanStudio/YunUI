@@ -121,7 +121,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                            instead of a flat edge-to-edge white slab. */
                         className={cn(
                             "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
-                            "bg-background shadow-2xl flex flex-col overflow-hidden rounded-2xl border border-border outline-none",
+                            "bg-background shadow-overlay flex flex-col overflow-hidden rounded-2xl border border-border outline-none",
                             "transition-[transform,opacity] motion-reduce:transition-none",
                             shown && open
                                 ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
@@ -143,14 +143,14 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             <div className="sm:hidden flex justify-center pt-2" aria-hidden="true" data-sheet-grabber>
                                 <span className="h-1 w-9 rounded-full bg-border" />
                             </div>
-                            <div className="flex items-start gap-3 px-5 pt-3 pb-3 border-b border-border/60">
+                            <div className="flex min-h-12 items-center gap-3 border-b border-hairline px-5 py-2">
                                 <div className="min-w-0 flex-1">
                                     {title && <h2 id={titleId} className="text-sm font-semibold tracking-tight leading-5">{title}</h2>}
                                     {description && <p className="mt-0.5 text-xs text-muted-foreground leading-4">{description}</p>}
                                 </div>
                                 <button
                                     onClick={onClose}
-                                    className="-mr-1.5 -mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-(--dur-fast) ease-out"
+                                    className="-mr-1.5 grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground active:bg-muted transition-colors duration-(--dur-fast) ease-out focus-ring"
                                     aria-label={closeLabel ?? "Close"}
                                 >
                                     <X size={16} />
@@ -162,7 +162,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             edges (e.g. settings drawers). */}
                         <ScrollFade className="min-h-0 flex-1 px-5 py-4">{children}</ScrollFade>
                         {footer && (
-                            <div data-sheet-footer className="shrink-0 flex items-center justify-end gap-2 border-t border-border/60 bg-background px-5 py-3">
+                            <div data-sheet-footer className="shrink-0 flex items-center justify-end gap-2 border-t border-hairline bg-background px-5 py-3">
                                 {footer}
                             </div>
                         )}

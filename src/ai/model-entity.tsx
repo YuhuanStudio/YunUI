@@ -84,7 +84,7 @@ export function ModelEntity({
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 {size === "header" && eyebrow != null && eyebrow !== false && (
-                    <div className="text-xs leading-4 text-(--text-secondary) truncate">{eyebrow}</div>
+                    <div className="text-xs leading-4 text-soft truncate">{eyebrow}</div>
                 )}
                 <div className="flex min-w-0 items-center gap-1.5">
                     <Name className={cn("m-0 min-w-0", NAME_CLASS[size], clip ? "truncate" : "break-words")}>{name}</Name>

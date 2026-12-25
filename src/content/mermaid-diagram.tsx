@@ -188,12 +188,12 @@ export function MermaidDiagram({
             <p className="text-sm font-medium text-error">
               {t("mermaidError", "Diagram error")}
             </p>
-            <p className="text-xs text-(--text-tertiary) mt-1">{error}</p>
+            <p className="text-xs text-muted-foreground mt-1">{error}</p>
             <details className="mt-2">
-              <summary className="text-xs text-(--text-tertiary) cursor-pointer hover:text-(--text-primary)">
+              <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
                 {t("viewSource", "View source")}
               </summary>
-              <pre className="mt-2 p-2 bg-(--bg-elevated) rounded text-xs overflow-auto" tabIndex={0}>
+              <pre className="mt-2 p-2 bg-muted rounded text-xs overflow-auto" tabIndex={0}>
                 {chart}
               </pre>
             </details>
@@ -211,7 +211,7 @@ export function MermaidDiagram({
           className,
         )}
       >
-        <div className="flex items-center gap-2 text-(--text-tertiary)">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
           <span className="text-sm">{t("renderingDiagram", "Rendering diagram…")}</span>
         </div>
@@ -251,7 +251,7 @@ export function MermaidDiagram({
           {/* Theme-matched panel so a light-theme diagram (dark strokes) stays
               readable on the lightbox's dark backdrop, and vice-versa. */}
           <div
-            className="bg-(--bg-card) rounded-2xl p-6 shadow-2xl border border-white/10 w-[86vw] max-w-[1100px] [&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh]"
+            className="bg-card rounded-2xl p-6 shadow-overlay border border-white/10 w-[86vw] max-w-[1100px] [&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh]"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </ImageLightbox>

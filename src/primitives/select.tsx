@@ -4,6 +4,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../lib/cn";
+import { fieldClass, panelClass, rowHeadingClass } from "./parts";
 
 /**
  * Radix Select root — a styled native-feeling single-select. Compose with Select* parts.
@@ -28,7 +29,7 @@ export const SelectGroup = SelectPrimitive.Group;
 export const SelectTrigger = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Trigger>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
-        /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+        /** `md` (default) is the 36 px trigger; `sm` is a 28 px compact trigger for dense toolbars. */
         size?: "md" | "sm";
     }
 >(({ className, children, size = "md", ...props }, ref) => (
@@ -36,18 +37,15 @@ export const SelectTrigger = React.forwardRef<
         ref={ref}
         className={cn(
             // one line: a long value is cut with an ellipsis, never wrapped into a taller box; the chevron keeps its size
-            "flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-3 text-sm [&>span]:min-w-0 [&>span]:truncate",
-            size === "sm" ? "h-8" : "h-10",
-            "placeholder:text-muted-foreground",
-            "focus:outline-none focus:ring-2 focus:ring-ring/20",
-            "disabled:cursor-not-allowed disabled:opacity-50",
+            fieldClass({ size }),
+            "flex items-center justify-between gap-2 whitespace-nowrap text-left [&>span]:min-w-0 [&>span]:truncate",
             className
         )}
         {...props}
     >
         {children}
         <SelectPrimitive.Icon asChild>
-            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
 ));
@@ -63,8 +61,8 @@ export const SelectContent = React.forwardRef<
             ref={ref}
             position={position}
             className={cn(
-                "relative z-50 min-w-32 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5",
-                "motion-pop",
+                panelClass,
+                "relative min-w-32 motion-pop",
                 position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
                 className
             )}
@@ -110,7 +108,7 @@ export const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <SelectPrimitive.Label
         ref={ref}
-        className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)}
+        className={cn(rowHeadingClass, className)}
         {...props}
     />
 ));

@@ -24,7 +24,7 @@ export function SourceFavicon({ src, size = 16, round = false, className }: Sour
   const { Image } = useYunUI();
   const [failed, setFailed] = useState<string>();
   const image = getSafeChatImage(src);
-  const tile = cn("shrink-0 bg-muted", round ? "rounded-full" : "rounded-[4px]", className);
+  const tile = cn("shrink-0 bg-muted", round ? "rounded-full" : "rounded-sm", className);
   return image && failed !== image ? (
     <Image src={image} alt="" width={size} height={size} className={cn("source-avatar", tile)} style={{ width: size, height: size }} onError={() => setFailed(image)} />
   ) : (
@@ -100,7 +100,7 @@ export function ChatSources({
         aria-controls={listId}
         disabled={!canChange}
         onClick={toggle}
-        className="flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-ring"
       >
         <span className="flex -space-x-1">
           {iconed.length > 0 ? (
@@ -131,15 +131,15 @@ export function ChatSources({
               const row = (
                 <>
                   <SourceFavicon src={source.image} size={16} />
-                  <span className="min-w-0 truncate text-[13px] text-foreground">{source.name}</span>
-                  {source.domain ? <span className="ml-auto shrink-0 pl-3 text-[12px] text-muted-foreground">{source.domain}</span> : null}
+                  <span className="min-w-0 truncate text-ui text-foreground">{source.name}</span>
+                  {source.domain ? <span className="ml-auto shrink-0 pl-3 text-xs text-muted-foreground">{source.domain}</span> : null}
                 </>
               );
               const rowClass = "flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors";
               return (
                 <li key={source.id}>
                   {safeHref ? (
-                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className={cn(rowClass, "hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>{row}</Link>
+                    <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className={cn(rowClass, "hover:bg-hover focus-ring")}>{row}</Link>
                   ) : (
                     <div className={rowClass}>{row}</div>
                   )}

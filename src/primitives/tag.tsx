@@ -16,7 +16,7 @@ export function Tag({ className, children, onRemove, removeLabel, ...props }: Ta
     return (
         <span
             className={cn(
-                "inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80",
+                "inline-flex items-center gap-1 rounded-md bg-hover px-2 py-0.5 text-xs font-medium text-soft",
                 className
             )}
             {...props}
@@ -27,7 +27,7 @@ export function Tag({ className, children, onRemove, removeLabel, ...props }: Ta
                     type="button"
                     onClick={onRemove}
                     aria-label={removeLabel ?? "Remove"}
-                    className="-mr-0.5 rounded-sm p-0.5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="-mr-0.5 rounded-sm p-0.5 text-muted-foreground hover:bg-selected hover:text-foreground focus-ring"
                 >
                     <X className="h-3 w-3" />
                 </button>

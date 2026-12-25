@@ -159,7 +159,7 @@ export const ContentImage = React.memo(function ContentImage({
       }}
     >
       {!loaded && !failed && (
-        <span className="absolute inset-0 flex items-center justify-center bg-(--bg-elevated) rounded-xl" aria-hidden="true">
+        <span className="absolute inset-0 flex items-center justify-center bg-muted rounded-xl" aria-hidden="true">
           <span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin block" />
         </span>
       )}
@@ -178,10 +178,10 @@ export const ContentImage = React.memo(function ContentImage({
         src={requestedGeneration === generation ? srcString : undefined}
         srcSet={requestedGeneration === generation ? srcSetString : undefined}
         className={cn(
-          "max-w-full h-auto rounded-xl shadow-sm border border-(--border-hairline) transition-opacity duration-(--dur-slow)",
+          "max-w-full h-auto rounded-xl shadow-sm border border-hairline transition-opacity duration-(--dur-slow)",
           loaded ? "opacity-100" : "opacity-0",
           canZoom && "cursor-zoom-in",
-          canZoom && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+          canZoom && "focus-ring-inset",
           failed && "hidden",
           className,
         )}

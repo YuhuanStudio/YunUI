@@ -252,7 +252,7 @@ export function TraceTimeline({
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={cn(
-                "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors focus-ring",
                 view === v && "bg-background text-foreground shadow-sm",
               )}
             >
@@ -304,16 +304,16 @@ export function TraceTimeline({
         </Table>
       ) : (
         <div className="overflow-x-auto">
-          <div className="min-w-[32rem]">
+          <div className="min-w-[32rem] pr-px">
             {/* time axis */}
             <div className="flex items-end gap-3 pb-1">
               <div className="w-24 shrink-0" />
-              <div className="yunui-fine-print relative h-4 flex-1 text-[10px] tabular-nums text-muted-foreground" aria-hidden>
+              <div className="yunui-fine-print relative h-4 flex-1 text-2xs tabular-nums text-muted-foreground" aria-hidden>
                 {Array.from({ length: TICKS + 1 }, (_, i) => (
                   <span
                     key={i}
                     className={cn(
-                      "absolute top-0",
+                      "absolute top-0 whitespace-nowrap",
                       i === 0 ? "" : i === TICKS ? "-translate-x-full" : "-translate-x-1/2",
                     )}
                     style={{ left: `${(i / TICKS) * 100}%` }}
@@ -329,12 +329,12 @@ export function TraceTimeline({
                 const row = byTrack.get(t.id) ?? [];
                 const open = row.filter((s) => s.detail != null && expanded.includes(s.id));
                 return (
-                  <div key={t.id} className="border-t border-border/60 py-1.5">
+                  <div key={t.id} className="border-t border-hairline py-1.5">
                     <div className="flex items-center gap-3">
                       <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
                         {t.label}
                       </div>
-                      <div className="relative h-7 flex-1 rounded-md bg-muted/40">
+                      <div className="relative h-7 flex-1 rounded-md bg-muted-soft">
                         {markers
                           .filter((m) => finite(m.at) && (!m.track || m.track === t.id))
                           .map((m) => (
@@ -381,7 +381,7 @@ export function TraceTimeline({
                               onClick={() => toggle(s)}
                               onKeyDown={(e) => onKeyDown(e, s)}
                               className={cn(
-                                "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
                               )}
@@ -404,7 +404,7 @@ export function TraceTimeline({
                         id={`${uid}-${s.id}`}
                         role="region"
                         aria-label={s.label}
-                        className="mt-1.5 ml-27 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+                        className="mt-1.5 ml-27 rounded-lg border border-border bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
                       >
                         <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
                           <span
@@ -440,7 +440,7 @@ export function TraceTimeline({
                   style={{ backgroundColor: markerColor(m) }}
                 />
                 <span>{m.label}</span>
-                <span className="font-medium tabular-nums text-foreground/80">{formatTime(m.at)}</span>
+                <span className="font-medium tabular-nums text-soft">{formatTime(m.at)}</span>
               </div>
             ))}
         </div>

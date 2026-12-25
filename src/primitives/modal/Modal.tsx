@@ -194,7 +194,7 @@ export function Modal({
                 ref={modalRef}
                 className={cn(
                     // Glassy surface (not the solid .card) to match Sheet/Dialog/navbar.
-                    "relative w-full rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
+                    "relative w-full rounded-2xl border border-border bg-popover shadow-overlay flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
                     sizeClass,
                     isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
                     className
@@ -204,7 +204,7 @@ export function Modal({
                 tabIndex={-1}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-hairline shrink-0">
                     <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                             <h2 id="modal-title" className="text-base font-semibold truncate">
@@ -234,13 +234,13 @@ export function Modal({
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex-1 overflow-y-auto p-5">
                     {children}
                 </div>
 
                 {/* Footer */}
                 {footer && (
-                    <div className="p-4 border-t border-border bg-muted/20 shrink-0">
+                    <div className="px-5 py-3 border-t border-hairline shrink-0">
                         {footer}
                     </div>
                 )}

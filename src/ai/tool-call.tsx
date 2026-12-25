@@ -14,6 +14,7 @@ import {
 } from "react";
 import { Check, ChevronDown, CircleAlert, Copy, Loader2, RotateCcw, ShieldQuestion, Ban } from "lucide-react";
 import { cn } from "../lib/cn";
+import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { mergeLabels } from "../lib/merge-labels";
 import { TextShimmer } from "../primitives/text-shimmer";
 
@@ -120,7 +121,7 @@ function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; l
   const shown = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label;
   return (
     // Fixed-width slot: the label swaps in place so the row never changes width.
-    <button type="button" onClick={onClick} className="inline-flex h-6 min-w-[4.5rem] items-center justify-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <button type="button" onClick={onClick} className="inline-flex h-6 min-w-[4.5rem] items-center justify-center gap-1 rounded-md px-1.5 text-2xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">
       <span key={state} className="yunui-swap-in inline-flex items-center gap-1">
         {state === "copied" ? <Check aria-hidden className="h-3 w-3 text-(--success)" /> : <Copy aria-hidden className="h-3 w-3" />}
         {shown}
@@ -138,12 +139,12 @@ function Block({ title, text, maxLines, labels }: { title: string; text: string;
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-muted-foreground">{title}</span>
+        <span className="text-2xs font-medium text-muted-foreground">{title}</span>
         <CopyButton text={text} label={labels.copy} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
       </div>
-      <pre tabIndex={0} className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/50 px-2.5 py-2 font-mono text-[11.5px] leading-relaxed text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{shown}</pre>
+      <pre tabIndex={0} className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted px-2.5 py-2 font-mono text-xs leading-relaxed text-foreground focus-ring">{shown}</pre>
       {long ? (
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1 text-2xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
           {expanded ? labels.showLess : labels.showMore}
         </button>
       ) : null}
@@ -206,15 +207,17 @@ export function ToolCall({
 
   const detailsId = `${baseId}-details`;
   return (
-    <div data-yunui="tool-call" data-status={status} style={{ ["--i" as string]: index }} className={cn("min-w-0 rounded-xl", status === "approval" && "ring-1 ring-primary/50", className)}>
-      <div className="flex min-h-9 items-center gap-2 px-2 py-1">
+    <div data-yunui="tool-call" data-status={status} style={{ ["--i" as string]: index }} className={cn("relative min-w-0 rounded-xl", status === "approval" && "ring-1 ring-border", className)}>
+      <div className="relative flex min-h-9 items-center gap-2 py-1 pl-5 pr-2">
+        {/* The line breathes beside the call that is running, and stands still beside the one that waits for you. */}
+        <NavStateIndicator active={status === "running" || status === "approval"} running={status === "running"} />
         <button
           type="button"
           onClick={toggle}
           aria-expanded={hasDetails ? isOpen : undefined}
           aria-controls={hasDetails ? detailsId : undefined}
           disabled={!hasDetails}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-ui disabled:cursor-default focus-ring"
         >
           {mark ? <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground" aria-hidden>{mark}</span> : null}
           {status === "running" ? (
@@ -222,16 +225,16 @@ export function ToolCall({
           ) : (
             <span className={cn("min-w-0 truncate", status === "success" ? "text-foreground" : status === "denied" ? "text-muted-foreground line-through decoration-muted-foreground/40" : "text-foreground")}>{title}</span>
           )}
-          {meta ? <span className="ml-auto shrink-0 pl-2 text-[11.5px] tabular-nums text-muted-foreground">{meta}</span> : null}
+          {meta ? <span className="ml-auto shrink-0 pl-2 text-xs tabular-nums text-muted-foreground">{meta}</span> : null}
         </button>
         {status === "approval" ? (
           <span className="flex shrink-0 items-center gap-1">
-            <button type="button" disabled={!onDeny} onClick={onDeny} className="h-7 rounded-lg px-2.5 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{copy.deny}</button>
-            <button type="button" disabled={!onApprove} onClick={onApprove} className="h-7 rounded-lg bg-foreground px-2.5 text-[12px] text-background transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{copy.allow}</button>
+            <button type="button" disabled={!onDeny} onClick={onDeny} className="h-7 rounded-lg px-2.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:opacity-50 focus-ring">{copy.deny}</button>
+            <button type="button" disabled={!onApprove} onClick={onApprove} className="h-7 rounded-lg bg-foreground px-2.5 text-xs text-background transition-opacity hover:opacity-90 disabled:opacity-50 focus-ring">{copy.allow}</button>
           </span>
         ) : null}
         {status === "error" && onRetry ? (
-          <button type="button" onClick={onRetry} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-[12px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <button type="button" onClick={onRetry} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-xs text-foreground transition-colors hover:bg-hover focus-ring">
             <RotateCcw aria-hidden className="h-3 w-3" />
             {copy.retry}
           </button>
@@ -239,11 +242,11 @@ export function ToolCall({
         <StatusIcon status={status} />
         {hasDetails ? <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--ease-spring)", isOpen && "rotate-180")} /> : null}
       </div>
-      {reason ? <p className="px-2 pb-1.5 pl-8 text-[12px] leading-snug text-muted-foreground">{reason}</p> : null}
+      {reason ? <p className="px-2 pb-1.5 pl-11 text-xs leading-snug text-muted-foreground">{reason}</p> : null}
       {hasDetails ? (
         <div id={detailsId} data-open={isOpen} inert={!isOpen} aria-hidden={!isOpen} className="yunui-disclosure">
           <div>
-            <div className="flex flex-col gap-2.5 px-2 pb-2.5 pt-1">
+            <div className="flex flex-col gap-2.5 pb-2.5 pl-5 pr-2 pt-1">
               {input ? <Block title={copy.input} text={input} maxLines={maxLines} labels={copy} /> : null}
               {output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null}
             </div>
@@ -333,7 +336,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
   const headline = approval > 0 ? copy.waiting : running > 0 ? copy.using(calls.length) : copy.used(calls.length);
   const listId = `${baseId}-list`;
   return (
-    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card/40", className)}>
+    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card", className)}>
       <button
         type="button"
         aria-expanded={isOpen}
@@ -342,11 +345,11 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
           touched.current = true;
           set(!isOpen);
         }}
-        className="flex min-h-10 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-10 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-ui focus-ring"
       >
         {marks ? <span className="flex -space-x-1.5 text-muted-foreground" aria-hidden>{marks}</span> : null}
         {busy ? <TextShimmer text={headline} className="min-w-0 truncate text-foreground" /> : <span key="done" className="yunui-swap-in min-w-0 truncate text-foreground">{headline}</span>}
-        <span className="ml-auto flex shrink-0 items-center gap-2 text-[11.5px] tabular-nums text-muted-foreground">
+        <span className="ml-auto flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">
           {failed > 0 ? <span className="text-(--error)">{copy.failed(failed)}</span> : null}
           {duration && !busy ? <span>{duration}</span> : null}
         </span>
@@ -354,7 +357,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
       </button>
       <div id={listId} data-open={isOpen} inert={!isOpen} aria-hidden={!isOpen} className="yunui-disclosure">
         <div>
-          <div className="border-t border-border/70 py-1">
+          <div className="border-t border-hairline py-1">
             {calls.map((call, i) => (
               <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
                 <Fragment>{call}</Fragment>

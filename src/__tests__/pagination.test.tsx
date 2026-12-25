@@ -71,7 +71,7 @@ describe("Pagination", () => {
         // distant pages collapsed
         expect(screen.queryByRole("button", { name: "Go to page 10" })).toBeNull();
         // two ellipsis gaps (one each side)
-        expect(screen.getAllByText("…")).toHaveLength(2);
+        expect(document.querySelectorAll("nav > span[aria-hidden]")).toHaveLength(2);
     });
 
     it("respects a wider siblingCount", () => {

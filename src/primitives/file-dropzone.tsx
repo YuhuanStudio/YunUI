@@ -87,7 +87,7 @@ export function FileDropzone({
         "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
         disabled
           ? "cursor-not-allowed opacity-50 border-border"
-          : "cursor-pointer border-border hover:border-accent hover:bg-muted/40",
+          : "cursor-pointer border-border hover:border-accent hover:bg-hover",
         dragging && !disabled && "border-accent bg-accent/10",
         className,
       )}

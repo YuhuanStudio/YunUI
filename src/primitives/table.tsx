@@ -47,7 +47,7 @@ export const Table = React.forwardRef<
         tabIndex={tabIndex}
         role={tabIndex === 0 && scrollLabel ? "region" : undefined}
         aria-label={tabIndex === 0 ? scrollLabel : undefined}
-        className={cn("relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg", containerClassName)}
+        className={cn("relative w-full overflow-x-auto rounded-lg focus-ring", containerClassName)}
     >
         <table
             ref={ref}
@@ -70,7 +70,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <thead
         ref={ref}
-        className={cn("[&_tr]:border-b [&_tr]:border-(--border-default)", className)}
+        className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
         {...props}
     />
 ));
@@ -97,7 +97,7 @@ export const TableFooter = React.forwardRef<
     <tfoot
         ref={ref}
         className={cn(
-            "border-t border-(--border-default) bg-muted/30 font-medium [&>tr]:last:border-b-0",
+            "border-t border-border bg-muted-soft font-medium [&>tr]:last:border-b-0",
             className
         )}
         {...props}
@@ -113,7 +113,7 @@ export const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            "border-b border-(--border-default) transition-colors hover:bg-(--bg-hover) data-[state=selected]:bg-muted",
+            "border-b border-border transition-colors hover:bg-hover data-[state=selected]:bg-muted",
             className
         )}
         {...props}
@@ -142,7 +142,7 @@ export const TableHead = React.forwardRef<
     const alignClass =
         align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
     const caseClass = uppercase
-        ? "text-[11px] font-medium uppercase tracking-wider"
+        ? "text-2xs font-medium uppercase tracking-wider"
         : "text-xs font-normal normal-case tracking-normal";
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
@@ -176,7 +176,7 @@ export const TableHead = React.forwardRef<
                 type="button"
                 onClick={onSort}
                 className={cn(
-                    "inline-flex w-full items-center gap-1 transition-colors hover:text-foreground",
+                    "hit-area inline-flex w-full items-center gap-1 rounded transition-colors hover:text-foreground focus-ring",
                     uppercase ? "uppercase tracking-wider" : "normal-case tracking-normal",
                     justify
                 )}
@@ -185,7 +185,7 @@ export const TableHead = React.forwardRef<
                 <Icon
                     size={12}
                     aria-hidden
-                    className={cn("shrink-0", sortDirection ? "text-primary" : "opacity-40")}
+                    className={cn("shrink-0", sortDirection ? "text-foreground" : "opacity-60")}
                 />
             </button>
         </th>

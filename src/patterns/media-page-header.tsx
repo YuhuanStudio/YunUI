@@ -2,6 +2,7 @@
 
 import { type ElementType, type ReactNode } from "react";
 import { RefreshCw, AlertCircle } from "lucide-react";
+import { StateMessage } from "../primitives/state-message";
 import { Button } from "../index";
 import { useYunUI } from "../adapters/context";
 
@@ -31,14 +32,14 @@ export function MediaPageHeader({ title, description, isSyncing, syncError, onSy
                     <h1 className="heading-xl">{title}</h1>
                     <p className="text-body mt-1">{description}</p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={onSync} disabled={isSyncing} className="text-muted-foreground hover:text-(--text-primary) active:text-(--text-primary) shrink-0 self-start sm:self-auto">
-                    <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} />
-                    <span className="ml-2">{isSyncing ? t("syncing") : t("sync")}</span>
+                <Button variant="ghost" size="sm" onClick={onSync} disabled={isSyncing} className="text-muted-foreground hover:text-foreground active:text-foreground shrink-0 self-start sm:self-auto">
+                    <RefreshCw size={14} className={isSyncing ? "animate-spin" : ""} />
+                    {isSyncing ? t("syncing") : t("sync")}
                 </Button>
             </div>
 
             {syncError && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-error-soft border border-error-soft text-error text-sm">
+                <div className="flex items-center gap-2 rounded-xl p-3 surface-error text-ui text-error">
                     <AlertCircle size={16} />
                     <span>{syncError}</span>
                 </div>
@@ -69,44 +70,19 @@ interface MediaEmptyStateProps {
     action?: ReactNode;
 }
 
-/** Empty state for media pages (icon, title, description, optional action). */
+/** `StateMessage` for a media page with nothing in it. */
 export function MediaEmptyState({ icon: Icon, title, description, action }: MediaEmptyStateProps) {
-    return (
-        <div className="empty-state py-16">
-            <Icon size={40} className="text-muted-foreground/40 mb-3" />
-            <div className="font-medium mb-1">{title}</div>
-            <div className="text-caption">{description}</div>
-            {action && <div className="mt-4">{action}</div>}
-        </div>
-    );
+    return <StateMessage icon={<Icon aria-hidden="true" />} title={title} description={description} action={action} />;
 }
 
-/** Loading state for media pages (spinning sync icon + message, falls back to i18n default). */
+/** `StateMessage` for a media page that is loading (falls back to the i18n default). */
 export function MediaLoadingState({ message }: { message?: string }) {
     const t = useYunUI().useT("components.mediaPageHeader");
-    const displayMessage = message ?? t("loading");
-    return (
-        <div className="flex items-center justify-center py-16">
-            <RefreshCw size={24} className="animate-spin text-muted-foreground" />
-            <span className="ml-3 text-muted-foreground">{displayMessage}</span>
-        </div>
-    );
+    return <StateMessage status="loading" title={message ?? t("loading")} />;
 }
 
-/** Error state for media pages with an optional retry button. */
+/** `StateMessage` for a media page that failed, with an optional retry. */
 export function MediaErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
     const t = useYunUI().useT("components.mediaPageHeader");
-    return (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-            <AlertCircle size={40} className="text-error opacity-50 mb-3" />
-            <div className="font-medium text-error mb-1">{t("error")}</div>
-            <div className="text-caption mb-4">{message}</div>
-            {onRetry && (
-                <Button variant="outline" size="sm" onClick={onRetry}>
-                    <RefreshCw size={14} className="mr-2" />
-                    {t("retry")}
-                </Button>
-            )}
-        </div>
-    );
+    return <StateMessage status="error" title={t("error")} description={message} onRetry={onRetry} retryLabel={t("retry")} />;
 }

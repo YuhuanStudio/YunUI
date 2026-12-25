@@ -8,7 +8,7 @@ export function InlineCode({ className, ...props }: React.HTMLAttributes<HTMLEle
     return (
         <code
             className={cn(
-                "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground/90",
+                "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-soft",
                 className
             )}
             {...props}

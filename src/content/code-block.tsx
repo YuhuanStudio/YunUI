@@ -476,19 +476,19 @@ export function CodeBlock({
   }, [expanded, foldable]);
 
   const btnBase =
-    "inline-flex min-h-6 shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-(--text-secondary) transition-colors hover:bg-(--accent-subtle) outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "inline-flex min-h-6 shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-soft transition-colors hover:bg-hover focus-ring";
 
   return (
     <div
       className={cn(
-        "my-3 w-full min-w-0 overflow-hidden rounded-lg border border-(--border-hairline) bg-(--bg-base)",
+        "my-3 w-full min-w-0 overflow-hidden rounded-lg border border-hairline bg-background",
         className,
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-(--border-hairline) bg-(--bg-elevated) px-2 py-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-hairline bg-muted px-2 py-1.5">
         <span
           className={cn(
-            "min-w-0 flex-1 truncate font-mono text-xs font-medium text-(--text-secondary)",
+            "min-w-0 flex-1 truncate font-mono text-xs font-medium text-soft",
             filename && "min-w-32",
             !filename && "font-sans",
           )}
@@ -497,15 +497,15 @@ export function CodeBlock({
           {filename || displayLanguage}
         </span>
         {filename && (
-          <span className="shrink-0 rounded bg-(--bg-base) px-1.5 py-0.5 text-[10px] text-(--text-tertiary)">
+          <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-2xs text-muted-foreground">
             {displayLanguage}
           </span>
         )}
-        <span className="shrink-0 text-[10px] text-(--text-secondary)">
+        <span className="shrink-0 text-2xs text-soft">
           {t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
         </span>
         {code.split("\n").some((line) => line.length > 72) && (
-          <span className="shrink-0 text-[10px] text-(--text-secondary)">
+          <span className="shrink-0 text-2xs text-soft">
             {scrollCueLabel} <span aria-hidden="true">→</span>
           </span>
         )}
@@ -535,8 +535,8 @@ export function CodeBlock({
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-(--text-secondary)" />
-                <span className="text-(--text-secondary)">{t("copy", "Copy")}</span>
+                <Copy className="w-3.5 h-3.5 text-soft" />
+                <span className="text-soft">{t("copy", "Copy")}</span>
               </>
             )}
           </button>
@@ -563,7 +563,7 @@ export function CodeBlock({
           />
         )}
       </div>
-      {copyError && <p role="alert" className="border-t border-(--border-hairline) px-2 py-1 text-xs text-(--text-secondary)">{copyErrorLabel}</p>}
+      {copyError && <p role="alert" className="border-t border-hairline px-2 py-1 text-xs text-soft">{copyErrorLabel}</p>}
       {foldable && (
         <button
           ref={disclosureRef}
@@ -571,7 +571,7 @@ export function CodeBlock({
           aria-expanded={expanded}
           aria-controls={`${codeBlockId}-code`}
           onClick={toggleExpanded}
-          className="flex min-h-7 w-full items-center border-t border-(--border-hairline) px-2 py-1 text-left text-xs text-(--text-secondary) transition-colors hover:bg-(--accent-subtle) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex min-h-7 w-full items-center border-t border-hairline px-2 py-1 text-left text-xs text-soft transition-colors hover:bg-hover focus-ring-inset"
         >
           {expanded ? showLessLabel : showAllLabel}
         </button>
@@ -592,7 +592,7 @@ export function InlineCode({
     <code
       className={cn(
         "yunui-inline-code px-[3px] py-px rounded-sm text-[0.92em] font-mono",
-        "bg-(--accent-subtle) text-(--text-primary)",
+        "bg-(--accent-subtle) text-foreground",
         "wrap-break-word",
         className,
       )}

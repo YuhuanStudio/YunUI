@@ -38,13 +38,13 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                 aria-pressed={pressed}
                 className={cn(
                     "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease-standard)",
-                    "focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+                    "disabled:pointer-events-none disabled:opacity-50 focus-ring",
                     showLabel || children ? "px-3.5" : "w-9",
                     emphasis
                         ? "bg-foreground text-background hover:bg-foreground/90"
                         : pressed
                           ? "bg-muted text-foreground"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          : "text-muted-foreground hover:bg-hover hover:text-foreground",
                     "[&_svg]:size-[18px] [&_svg]:shrink-0",
                     className,
                 )}

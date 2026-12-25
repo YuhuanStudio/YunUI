@@ -52,14 +52,14 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 // a finger needs more than 18px: on touch the pressable area reaches past the box
                 className={`
                     relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
-                    size-[18px] shrink-0 rounded-[5px] border-2 flex items-center justify-center
+                    size-[18px] shrink-0 rounded-md border-2 flex items-center justify-center
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"
-                        : "border-(--border-strong) bg-transparent hover:border-primary/50"
+                        : "border-edge bg-transparent hover:border-primary/50"
                     }
-                    ${disabled ? (filled ? "opacity-60" : "bg-(--bg-elevated) opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
+                    ${disabled ? (filled ? "opacity-60" : "bg-muted opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
                     ${className}
                 `}
             >

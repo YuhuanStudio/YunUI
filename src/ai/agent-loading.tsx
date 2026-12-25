@@ -62,7 +62,7 @@ export function AgentLoading({ label, variant = "drive", startedAt, showElapsed 
     const { delays, duration, round } = PATTERNS[variant] ?? PATTERNS.drive;
     const seconds = useElapsed(startedAt, showElapsed);
     return (
-        <div role="status" aria-live="polite" data-yunui="agent-loading" data-variant={variant} className={cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-[13px] text-muted-foreground", className)} {...props}>
+        <div role="status" aria-live="polite" data-yunui="agent-loading" data-variant={variant} className={cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-ui text-muted-foreground", className)} {...props}>
             <span aria-hidden="true" className="grid size-3.5 shrink-0 grid-cols-[repeat(3,4px)] content-center justify-center gap-px">
                 {delays.map((delay, i) => (
                     <span
@@ -75,7 +75,7 @@ export function AgentLoading({ label, variant = "drive", startedAt, showElapsed 
             </span>
             <TextShimmer text={label} className="min-w-0 max-w-xl truncate font-medium text-foreground" />
             {showElapsed ? (
-                <span aria-hidden="true" data-yunui="agent-loading-elapsed" className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
+                <span aria-hidden="true" data-yunui="agent-loading-elapsed" className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
                     {formatElapsed(seconds)}
                 </span>
             ) : null}

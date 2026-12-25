@@ -22,43 +22,43 @@ const TONES: Record<BannerTone, { bg: string; border: string; text: string; icon
     // `--error`/`--success`, so a Banner and an Alert reading the same severity
     // rendered as two different hues and neither followed a brand theme.
     info: {
-        bg: "bg-info-soft",
-        border: "border-info-soft",
+        bg: "surface-info",
+        border: "border",
         text: "text-info",
         icon: "text-info",
         dismissHover: "hover:bg-info-soft",
         defaultIcon: <Info size={16} />,
     },
     warning: {
-        bg: "bg-warning-soft",
-        border: "border-warning-soft",
+        bg: "surface-warning",
+        border: "border",
         text: "text-warning",
         icon: "text-warning",
         dismissHover: "hover:bg-warning-soft",
         defaultIcon: <AlertTriangle size={16} />,
     },
     critical: {
-        bg: "bg-error-soft",
-        border: "border-error-soft",
+        bg: "surface-error",
+        border: "border",
         text: "text-error",
         icon: "text-error",
         dismissHover: "hover:bg-error-soft",
         defaultIcon: <AlertCircle size={16} />,
     },
     success: {
-        bg: "bg-success-soft",
-        border: "border-success-soft",
+        bg: "surface-success",
+        border: "border",
         text: "text-success",
         icon: "text-success",
         dismissHover: "hover:bg-success-soft",
         defaultIcon: <CheckCircle2 size={16} />,
     },
     neutral: {
-        bg: "bg-muted/40",
+        bg: "bg-card",
         border: "border-border",
         text: "text-foreground",
         icon: "text-muted-foreground",
-        dismissHover: "hover:bg-muted",
+        dismissHover: "hover:bg-hover",
         defaultIcon: <Info size={16} />,
     },
 };
@@ -70,7 +70,7 @@ export interface BannerProps {
     icon?: ReactNode;
     /** The banner headline. */
     title: ReactNode;
-    /** Secondary text shown inline after the title (hidden on mobile). */
+    /** Secondary text after the title; under it on a phone. */
     description?: ReactNode;
     /** Small right-aligned meta (e.g. a relative timestamp). */
     meta?: ReactNode;
@@ -102,25 +102,25 @@ export function Banner({
     const resolvedIcon = icon === undefined ? t.defaultIcon : icon;
 
     return (
-        <div role={role} className={cn("card", t.bg, t.border, className)}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+        <div role={role} className={cn("rounded-xl border", t.bg, t.border, className)}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
                 {resolvedIcon != null && <span className={cn("shrink-0", t.icon)} aria-hidden="true">{resolvedIcon}</span>}
                 <div className="min-w-[10rem] flex-1">
-                    <span className={cn("text-sm font-medium", t.text)}>{title}</span>
+                    <span className={cn("text-ui font-medium", t.text)}>{title}</span>
                     {description && (
-                        <span className={cn("text-sm ml-2 hidden sm:inline opacity-70", t.text)}>{description}</span>
+                        <span className={"ml-2 text-ui text-muted-foreground max-sm:ml-0 max-sm:block"}>{description}</span>
                     )}
                 </div>
-                {meta != null && <span className="text-[10px] text-muted-foreground shrink-0">{meta}</span>}
+                {meta != null && <span className="text-2xs text-muted-foreground shrink-0">{meta}</span>}
                 {actions && <div className="flex flex-wrap items-center gap-2 max-sm:w-full sm:shrink-0">{actions}</div>}
                 {dismissible && (
                     <button
                         type="button"
                         onClick={onDismiss}
                         aria-label={dismissLabel}
-                        className={cn("p-1 rounded-lg transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring", t.dismissHover)}
+                        className={cn("inline-flex size-6 items-center justify-center rounded-md transition-colors shrink-0 focus-ring", t.dismissHover)}
                     >
-                        <X size={14} className="text-muted-foreground/70" />
+                        <X size={14} className="text-muted-foreground" />
                     </button>
                 )}
             </div>

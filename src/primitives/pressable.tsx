@@ -14,7 +14,7 @@ export const Pressable = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAtt
         <button
             ref={ref}
             type={type}
-            className={cn("outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", className)}
+            className={cn("disabled:pointer-events-none disabled:opacity-50 focus-ring", className)}
             {...props}
         />
     )

@@ -61,7 +61,7 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                     // max-w-full: inline-flex sizes to content, so without it a long tab
                     // strip grows past its parent and drags the page sideways on narrow
                     // screens instead of engaging its own overflow-x-auto.
-                    "inline-flex h-11 max-w-full items-center justify-center rounded-xl bg-muted p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
+                    "inline-flex h-9 max-w-full items-center justify-center rounded-xl bg-(--tray-track,var(--bg-elevated)) p-[3px] flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
                     indicator && "relative",
                     className
                 )}
@@ -72,7 +72,7 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                         aria-hidden
                         data-yunui="tabs-indicator"
                         className={cn(
-                            "pointer-events-none absolute left-0 top-0 rounded-md bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
+                            "pointer-events-none absolute left-0 top-0 rounded-lg bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
                             armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
                         )}
                         style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
@@ -93,14 +93,14 @@ export const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex items-center justify-center gap-1.5 h-full whitespace-nowrap rounded-lg px-3 text-ui font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
+            "focus-ring",
             "disabled:pointer-events-none disabled:opacity-50",
-            "data-[state=active]:bg-card data-[state=active]:shadow-sm",
+            "data-[state=active]:bg-card data-[state=active]:shadow-xs",
             // Inactive tabs sit on bg-muted. The general muted-foreground token
             // is intentionally subtle and can fall just below WCAG AA on that
             // tinted surface, so tabs use a stronger foreground blend.
-            "data-[state=inactive]:text-foreground/70 data-[state=inactive]:hover:text-foreground",
+            "data-[state=inactive]:text-soft data-[state=inactive]:hover:text-foreground",
             "yunui-tab-trigger relative z-10",
             className
         )}

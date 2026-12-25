@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
+import { FieldError, fieldClass } from "./parts";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     /** Leading icon rendered inside the field on the left. */
@@ -36,22 +36,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                         aria-invalid={error ? true : undefined}
                         aria-describedby={describedByIds}
                         className={cn(
-                            "w-full h-10 px-4 bg-background border border-border rounded-xl text-base md:text-sm outline-none transition-colors",
-                            "placeholder:text-muted-foreground",
-                            "focus:border-ring focus:ring-2 focus:ring-ring/20",
-                            "disabled:opacity-50 disabled:cursor-not-allowed",
-                            icon && "pl-10",
-                            error ? "border-(--error) focus:border-(--error)" : "border-border",
+                            fieldClass({ invalid: !!error }),
+                            icon && "pl-9",
                             className
                         )}
                         {...props}
                     />
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
-                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
-                        {error}
-                    </p>
+                    <FieldError id={errorId}>{error}</FieldError>
                 )}
             </div>
         );

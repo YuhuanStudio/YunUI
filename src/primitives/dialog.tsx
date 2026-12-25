@@ -56,14 +56,14 @@ export const DialogContent = React.forwardRef<
                 "fixed left-[50%] top-[50%] z-50 w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%]",
                 // Dialogs may be nested above another modal. Keep the content
                 // surface opaque so labels and controls below never bleed through.
-                "bg-background border border-border rounded-2xl shadow-2xl p-6",
+                "bg-background border border-border rounded-2xl shadow-overlay p-6",
                 "yunui-dialog-motion",
                 className
             )}
             {...props}
         >
             {children}
-            <DialogPrimitive.Close aria-label={closeLabel ?? "Close"} className="absolute right-4 top-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <DialogPrimitive.Close aria-label={closeLabel ?? "Close"} className="absolute right-4 top-4 rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-hover transition-colors focus-ring">
                 <X className="h-4 w-4" />
             </DialogPrimitive.Close>
         </DialogPrimitive.Content>

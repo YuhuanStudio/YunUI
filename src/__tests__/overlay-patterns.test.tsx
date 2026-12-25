@@ -232,7 +232,7 @@ describe("FAQ", () => {
 
 describe("Badge (primitive)", () => {
   const variantClass: Record<string, string> = {
-    default: "bg-muted",
+    default: "bg-hover",
     success: "bg-success-soft",
     warning: "bg-warning-soft",
     error: "bg-error-soft",
@@ -244,13 +244,13 @@ describe("Badge (primitive)", () => {
     const el = screen.getByText("base");
     expect(el.className).toContain("inline-flex");
     expect(el.className).toContain("rounded-md");
-    expect(el.className).toContain("text-xs");
+    expect(el.className).toContain("text-2xs");
     expect(el.className).toContain("font-medium");
   });
 
   it("defaults to the `default` variant", () => {
     render(<Badge>plain</Badge>);
-    expect(screen.getByText("plain").className).toContain("bg-muted");
+    expect(screen.getByText("plain").className).toContain("bg-hover");
   });
 
   it.each(Object.entries(variantClass))(

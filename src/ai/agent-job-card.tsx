@@ -61,7 +61,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
       data-yunui="agent-job-card"
       data-status={status}
       aria-label={typeof title === "string" ? title : undefined}
-      className={cn("min-w-0 text-[13px]", !compact && "overflow-hidden rounded-xl border border-border bg-card text-card-foreground", className)}
+      className={cn("min-w-0 text-ui", !compact && "overflow-hidden rounded-xl border border-border bg-card text-foreground", className)}
     >
       <div className={cn("flex min-h-10 items-center gap-1", !compact && "pl-3 pr-1.5")}>
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 py-1">
@@ -87,7 +87,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
           />
         )}
       </div>
-      {running && total > 0 && <Progress value={pct} className="h-0.5 rounded-none bg-foreground/10" aria-label={L.progress ?? "Progress"} />}
+      {running && total > 0 && <Progress value={pct} className="h-0.5 rounded-none bg-selected" aria-label={L.progress ?? "Progress"} />}
       {steps.length > 0 && (
         <div
           id={stepsId}

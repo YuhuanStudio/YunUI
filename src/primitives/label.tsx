@@ -19,7 +19,7 @@ export function Label({ className, size = "xs", ...props }: LabelProps) {
         <label
             className={cn(
                 "font-medium text-muted-foreground uppercase tracking-wider block mb-2",
-                size === "xs" ? "text-[11px]" : "text-xs",
+                size === "xs" ? "text-2xs" : "text-xs",
                 className
             )}
             {...props}

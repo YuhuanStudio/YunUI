@@ -1,18 +1,14 @@
 "use client";
 
-import { useId, useMemo, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
-import { cn } from "../lib/cn";
+import { useMemo, type ReactNode } from "react";
 import { mergeLabels } from "../lib/merge-labels";
-import { PickerShell, type PickerLabels } from "./model-picker";
+import { cn } from "../lib/cn";
+import { Picker, type PickerFilter, type PickerOption } from "../primitives/picker";
 
 // =====================================================
-// MODEL SELECT (generic, domain-agnostic)
-// The searchable / grouped / filterable / pinnable model-picker MACHINERY,
-// extracted so apps don't each re-implement it. The consumer maps its domain
-// model to `ModelSelectOption` (supplying the per-row JSX as `icon`/`badges`/
-// `detail`/`meta`), and owns pinning + capability filters via props. No i18n,
-// no pricing, no app types live here.
+// MODEL SELECT
+// `Picker` with a model's field names. It has no layout of its own: badges, detail and meta are drawn by
+// the picker's row, at its sizes.
 // =====================================================
 
 export interface ModelSelectOption {
@@ -54,6 +50,7 @@ export interface ModelSelectLabels {
     search?: string;
     clearSearch?: string;
     clearFilters?: string;
+    /** Heading over the providers in the filter menu. */
     all?: string;
     /** Accessible name of the funnel button that holds the capability filters. */
     filters?: string;
@@ -89,6 +86,13 @@ export interface ModelSelectProps {
     /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
+    /** `md` 36px, `sm` 28px. */
+    size?: "sm" | "md";
+    /** `ghost` is bare text, for a toolbar or a composer. */
+    variant?: "field" | "ghost";
+    disabled?: boolean;
+    /** Accessible name when no visible label is tied to the field. */
+    "aria-label"?: string;
 }
 
 const DEFAULT_LABELS: Required<ModelSelectLabels> = {
@@ -96,7 +100,7 @@ const DEFAULT_LABELS: Required<ModelSelectLabels> = {
     search: "Search models…",
     clearSearch: "Clear",
     clearFilters: "Clear filters",
-    all: "All",
+    all: "Providers",
     filters: "Filters",
     pinned: "Pinned",
     noResults: "No models found",
@@ -104,69 +108,48 @@ const DEFAULT_LABELS: Required<ModelSelectLabels> = {
     unpin: "Unpin",
 };
 
-/** A generic, searchable model picker: provider grouping + provider/capability
- *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
-export function ModelSelect({
-    options,
-    value,
-    onChange,
-    className,
-    labels,
-    pinned,
-    onTogglePin,
-    filters,
-    renderFooter,
-    renderHeader,
-    filterResetKey,
-    align = "start",
-}: ModelSelectProps) {
-    const L: Required<ModelSelectLabels> = mergeLabels(DEFAULT_LABELS, labels);
-    const idPrefix = `yunui-ms-${useId()}`;
-    const selected = options.find((o) => o.id === value);
-    const selectedSet = useMemo(() => new Set(value ? [value] : []), [value]);
-    const pickerLabels: PickerLabels = L;
+/** The model's own field names, as the picker's. */
+export function toPickerOptions(options: ModelSelectOption[]): PickerOption[] {
+    return options.map((o) => ({
+        value: o.id,
+        label: o.label,
+        description: o.detail,
+        icon: o.icon,
+        marks: o.badges,
+        meta: o.meta,
+        group: o.group,
+        groupLabel: o.groupLabel,
+        groupIcon: o.groupIcon,
+        searchText: o.searchText,
+        disabled: o.disabled,
+    }));
+}
 
+export function toPickerFilters(filters: ModelSelectFilter[] | undefined, options: ModelSelectOption[]): PickerFilter[] | undefined {
+    if (!filters) return undefined;
+    const byId = new Map(options.map((o) => [o.id, o] as const));
+    return filters.map((f) => ({ key: f.key, title: f.title, node: f.node, match: (o) => f.match(byId.get(o.value)!) }));
+}
+
+/** Choose one model. The same control as `Picker`, taking a model's field names. */
+export function ModelSelect({ options, value, onChange, className, labels, filters, renderFooter, renderHeader, filterResetKey, ...rest }: ModelSelectProps) {
+    const L = mergeLabels(DEFAULT_LABELS, labels);
+    const pickerOptions = useMemo(() => toPickerOptions(options), [options]);
+    const pickerFilters = useMemo(() => toPickerFilters(filters, options), [filters, options]);
     return (
-        <PickerShell
-            options={options}
-            selected={selectedSet}
-            multi={false}
-            onPick={onChange}
-            className={className}
-            labels={pickerLabels}
-            pinned={pinned}
-            onTogglePin={onTogglePin}
-            filters={filters}
-            renderHeader={renderHeader}
-            renderFooter={renderFooter}
-            filterResetKey={filterResetKey}
-            align={align}
-            idPrefix={idPrefix}
+        <Picker
+            {...rest}
+            options={pickerOptions}
+            value={value}
+            onChange={onChange}
+            searchable
+            filters={pickerFilters}
+            header={renderHeader?.()}
+            footer={renderFooter}
+            resetKey={filterResetKey}
+            labels={{ ...L, groups: L.all }}
+            className={cn("w-64", className)}
             dataYunui="model-select-panel"
-            renderTrigger={({ isOpen, setIsOpen, triggerRef, listboxId }) => (
-                <button
-                    ref={triggerRef}
-                    type="button"
-                    onClick={() => setIsOpen((o) => !o)}
-                    aria-expanded={isOpen}
-                    aria-haspopup="listbox"
-                    aria-controls={isOpen ? listboxId : undefined}
-                    className={cn(
-                        "flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-left group transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) w-full shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        isOpen ? "border-ring/60 ring-2 ring-ring/25" : "border-border hover:border-ring",
-                    )}
-                >
-                    {selected ? (
-                        <>
-                            {selected.icon}
-                            <span className="flex-1 truncate text-sm font-medium">{selected.label}</span>
-                        </>
-                    ) : (
-                        <span className="flex-1 text-sm text-muted-foreground">{L.placeholder}</span>
-                    )}
-                    <ChevronDown size={14} className={cn("text-muted-foreground transition-transform shrink-0", isOpen && "rotate-180")} />
-                </button>
-            )}
         />
     );
 }

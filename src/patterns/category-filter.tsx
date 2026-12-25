@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "../index";
+import { Chip } from "../primitives/chip";
 
 interface CategoryFilterProps {
   categories: string[];
@@ -11,39 +11,13 @@ interface CategoryFilterProps {
   allLabel?: string;
 }
 
-export function CategoryFilter({
-  categories,
-  selectedCategory,
-  onSelect,
-  allLabel = "All Posts",
-}: CategoryFilterProps) {
-  const handleCategoryClick = onSelect;
-
+/** One row of `Chip`s: every category, and "all" first. */
+export function CategoryFilter({ categories, selectedCategory, onSelect, allLabel = "All Posts" }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap gap-2 mb-8">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => handleCategoryClick(null)}
-        aria-pressed={!selectedCategory}
-        className={!selectedCategory ? "font-semibold" : ""}
-        style={!selectedCategory ? { background: "var(--bg-elevated)", color: "var(--text-primary)" } : undefined}
-      >
-        {allLabel}
-      </Button>
-
+    <div className="mb-8 flex flex-wrap gap-1.5">
+      <Chip pressed={!selectedCategory} onClick={() => onSelect(null)}>{allLabel}</Chip>
       {categories.map((category) => (
-        <Button
-          key={category}
-          variant="ghost"
-          size="sm"
-          onClick={() => handleCategoryClick(category)}
-          aria-pressed={selectedCategory === category}
-          className={selectedCategory === category ? "font-semibold" : ""}
-          style={selectedCategory === category ? { background: "var(--bg-elevated)", color: "var(--text-primary)" } : undefined}
-        >
-          {category}
-        </Button>
+        <Chip key={category} pressed={selectedCategory === category} onClick={() => onSelect(category)}>{category}</Chip>
       ))}
     </div>
   );

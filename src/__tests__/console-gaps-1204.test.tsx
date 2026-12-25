@@ -49,9 +49,9 @@ describe("IconButton size and tooltip", () => {
     expect(screen.getByRole("button", { name: "Close" })).toHaveClass("p-2");
   });
 
-  it("size sm is a 32 px box and size xs an 11 px glyph box", () => {
+  it("size sm is a 28 px box and size xs an 11 px glyph box", () => {
     const { unmount } = render(<IconButton icon={<svg />} label="Docs" size="sm" />);
-    expect(screen.getByRole("button", { name: "Docs" })).toHaveClass("h-8", "w-8");
+    expect(screen.getByRole("button", { name: "Docs" })).toHaveClass("h-7", "w-7");
     unmount();
     render(<IconButton icon={<svg />} label="Dismiss" size="xs" />);
     expect(screen.getByRole("button", { name: "Dismiss" })).toHaveClass("h-[11px]", "w-[11px]");
@@ -115,7 +115,7 @@ describe("ListItem", () => {
   it("is a full-width, left-aligned dropdown-item button", () => {
     render(<ListItem>Result one</ListItem>);
     const btn = screen.getByRole("button", { name: "Result one" });
-    expect(btn).toHaveClass("dropdown-item", "w-full", "text-left", "hover:bg-muted");
+    expect(btn).toHaveClass("dropdown-item", "w-full", "text-left", "hover:bg-hover");
     expect(btn).toHaveAttribute("type", "button");
   });
 
@@ -147,7 +147,7 @@ describe("ListItem", () => {
 });
 
 describe("SelectTrigger size", () => {
-  it("defaults to the 40 px md trigger", () => {
+  it("defaults to the 36 px md trigger", () => {
     render(
       <Select defaultValue="a">
         <SelectTrigger aria-label="Default">
@@ -158,10 +158,10 @@ describe("SelectTrigger size", () => {
         </SelectContent>
       </Select>
     );
-    expect(screen.getByRole("combobox", { name: "Default" })).toHaveClass("h-10");
+    expect(screen.getByRole("combobox", { name: "Default" })).toHaveClass("h-9");
   });
 
-  it("size sm is the 32 px compact trigger and keeps aria-expanded", () => {
+  it("size sm is the 28 px compact trigger and keeps aria-expanded", () => {
     render(
       <Select defaultValue="a">
         <SelectTrigger size="sm" aria-label="Compact">
@@ -173,8 +173,8 @@ describe("SelectTrigger size", () => {
       </Select>
     );
     const trigger = screen.getByRole("combobox", { name: "Compact" });
-    expect(trigger).toHaveClass("h-8");
-    expect(trigger).not.toHaveClass("h-10");
+    expect(trigger).toHaveClass("h-7");
+    expect(trigger).not.toHaveClass("h-9");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -211,9 +211,9 @@ export function SelectionActions({
   return (
     <div className={cn("@container/selection w-full max-w-[460px]", className)} data-yunui="selection-actions" data-selection-state={state}>
       <div ref={hostRef} data-yunui="selection-actions-host" className="relative pb-12">
-        <p className="text-[13px] leading-relaxed text-foreground">
+        <p className="text-ui leading-relaxed text-foreground">
           {lead}
-          <span ref={selectionRef} data-yunui="selection-actions-selected" style={hasResult && resultText === "" ? { display: "inline-block", minWidth: 1, minHeight: "1em" } : undefined} className="box-decoration-clone rounded-[3px] bg-accent-subtle text-foreground">
+          <span ref={selectionRef} data-yunui="selection-actions-selected" style={hasResult && resultText === "" ? { display: "inline-block", minWidth: 1, minHeight: "1em" } : undefined} className="box-decoration-clone rounded-sm bg-accent-subtle text-foreground">
             {hasResult ? <span className="sr-only">{copy.result}: </span> : null}
             {visibleText}
           </span>
@@ -235,13 +235,13 @@ export function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-full border border-border bg-card p-1 font-sans text-foreground shadow-lg",
+              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-full border border-border bg-card p-1 font-sans text-foreground shadow-raised",
               state === "error" || state === "cancelled" || busy ? "min-h-9" : "h-9 overflow-hidden",
             )}
             style={maxBarWidth > 0 ? { maxWidth: maxBarWidth } : undefined}
           >
             {busy ? (
-              <span role="status" className="inline-flex min-w-0 max-w-full items-center gap-1.5 whitespace-normal break-words px-2.5 py-1 text-[12.5px] text-[var(--text-secondary)]">
+              <span role="status" className="inline-flex min-w-0 max-w-full items-center gap-1.5 whitespace-normal break-words px-2.5 py-1 text-ui text-soft">
                 <span aria-hidden="true" className="size-3 shrink-0 rounded-full border-[1.5px] border-border border-t-foreground motion-safe:animate-spin" />
                 {activity}…
               </span>
@@ -249,10 +249,10 @@ export function SelectionActions({
 
             {hasResult ? (
               <>
-                <Button type="button" variant="primary" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-[12.5px]" disabled={disabled || !onAccept} onClick={() => { if (resultText !== undefined) onAccept?.(resultText); }}>
+                <Button type="button" variant="primary" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled || !onAccept} onClick={() => { if (resultText !== undefined) onAccept?.(resultText); }}>
                   <Check aria-hidden="true" size={14} />{copy.keep}
                 </Button>
-                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-[12.5px]" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
+                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
                 <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
                 {onRetry ? <Button type="button" variant="ghost" size="icon" className="size-7 shrink-0 rounded-full p-0" disabled={disabled} aria-label={copy.retry} onClick={onRetry}><RefreshCw aria-hidden="true" size={14} /></Button> : null}
               </>
@@ -260,8 +260,8 @@ export function SelectionActions({
 
             {state === "error" || state === "cancelled" ? (
               <>
-                <span role="status" className="min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-[11px] leading-snug text-[var(--text-secondary)]">{state === "error" ? labels?.error ?? DEFAULT_LABELS.error : labels?.cancelled ?? DEFAULT_LABELS.cancelled}</span>
-                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-[12.5px]" disabled={disabled} onClick={onDismiss}>{copy.discard}</Button> : null}
+                <span role="status" className="min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-2xs leading-snug text-soft">{state === "error" ? labels?.error ?? DEFAULT_LABELS.error : labels?.cancelled ?? DEFAULT_LABELS.cancelled}</span>
+                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled} onClick={onDismiss}>{copy.discard}</Button> : null}
                 {onRetry ? <Button type="button" variant="ghost" size="icon" className="size-7 shrink-0 rounded-full p-0" disabled={disabled} aria-label={copy.retry} onClick={onRetry}><RefreshCw aria-hidden="true" size={14} /></Button> : null}
               </>
             ) : null}
@@ -281,9 +281,9 @@ export function SelectionActions({
                       aria-label={copy.placeholder}
                       placeholder={copy.placeholder}
                       disabled={disabled || !onAction}
-                      className="h-7 w-full min-w-0 bg-transparent py-0 pr-2.5 pl-3 text-[12.5px] text-foreground placeholder:text-muted-foreground focus:outline-none max-[420px]:pr-0 max-[420px]:pl-2 @max-[360px]/selection:pr-0 @max-[360px]/selection:pl-2"
+                      className="h-7 w-full min-w-0 bg-transparent py-0 pr-2.5 pl-3 text-ui text-foreground placeholder:text-muted-foreground focus:outline-none max-[420px]:pr-0 max-[420px]:pl-2 @max-[360px]/selection:pr-0 @max-[360px]/selection:pl-2"
                     />
-                    <button type="submit" aria-label={copy.submitInstruction} disabled={disabled || !onAction || !prompt.trim()} className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-40">
+                    <button type="submit" aria-label={copy.submitInstruction} disabled={disabled || !onAction || !prompt.trim()} className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-hover disabled:opacity-40">
                       <ArrowUp aria-hidden="true" size={13} />
                     </button>
                   </form>
@@ -300,7 +300,7 @@ export function SelectionActions({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 shrink-0 rounded-full px-2.5 text-[12px]"
+                      className="h-7 shrink-0 rounded-full px-2.5 text-xs"
                       disabled={disabled || !onAction}
                       onClick={() => run(item.action ?? item.id)}
                     >
@@ -317,7 +317,7 @@ export function SelectionActions({
                       aria-expanded={expanded}
                       disabled={disabled}
                       onClick={() => setExpanded(value => !value)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] hover:bg-hover active:scale-[0.96] focus-ring"
                     >
                       <ChevronRight aria-hidden="true" size={14} style={{ transform: expanded ? "rotate(180deg)" : undefined }} />
                     </button>

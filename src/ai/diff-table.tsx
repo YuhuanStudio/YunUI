@@ -69,7 +69,7 @@ function IncludedMark({ included, tone }: { included: boolean; tone: "error" | "
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-[background-color,color,transform] duration-(--dur-fast)",
+        "flex size-[18px] shrink-0 items-center justify-center rounded-md transition-[background-color,color,transform] duration-(--dur-fast)",
         included
           ? tone === "error" ? "bg-(--error) text-[var(--bg-base)]" : "bg-(--success) text-[var(--bg-base)]"
           : "bg-muted text-muted-foreground shadow-[0_0_0_1px_var(--border-default)]",
@@ -153,22 +153,22 @@ export function DiffTable({
           }
         } : undefined}
         className={cn(
-          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-ring-inset",
           tint,
           interactive && "cursor-pointer hover:brightness-[0.985]",
         )}
       >
-        <td className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[13px] font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone)}>
+        <td className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-ui font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone)}>
           {row.primary}
         </td>
         <td className="px-3 @max-[320px]/diff:px-2 py-2.5">
-          <span className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-muted px-2 @max-[320px]/diff:px-1.5 text-[11.5px] font-medium shadow-[0_0_0_1px_var(--border-default)]">
+          <span className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-muted px-2 @max-[320px]/diff:px-1.5 text-xs font-medium shadow-[0_0_0_1px_var(--border-default)]">
             {row.categoryTone ? <span className={cn("size-1.5 shrink-0 rounded-full", CATEGORY_TONE[row.categoryTone])} aria-hidden="true" /> : null}
-            <span className="min-w-0 truncate text-[var(--text-secondary)]">{row.category}</span>
+            <span className="min-w-0 truncate text-soft">{row.category}</span>
           </span>
         </td>
         <td
-          className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-[12.5px] text-[var(--text-secondary)] transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through")}
+          className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-ui text-soft transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through")}
           style={included && removed ? { textDecorationColor: "color-mix(in srgb, var(--error) 50%, transparent)" } : undefined}
         >
           <span className="flex items-center justify-between gap-2">
@@ -184,8 +184,8 @@ export function DiffTable({
     <div className={cn("@container/diff w-full max-w-[380px]", className)} data-yunui="diff-table" data-diff-state={state}>
       <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5">
-          <span className="min-w-0 text-[12.5px] font-medium text-foreground">{labels?.title ?? "Proposed changes"}</span>
-          {state === "idle" && changeCount > 0 ? <span className="shrink-0 text-[11px] text-[var(--text-secondary)]">{labels?.hint ?? "Select the changes to apply"}</span> : null}
+          <span className="min-w-0 text-ui font-medium text-foreground">{labels?.title ?? "Proposed changes"}</span>
+          {state === "idle" && changeCount > 0 ? <span className="shrink-0 text-2xs text-soft">{labels?.hint ?? "Select the changes to apply"}</span> : null}
         </div>
 
         <table className="w-full table-fixed border-collapse text-left">
@@ -197,7 +197,7 @@ export function DiffTable({
           <thead>
             <tr className="border-b border-border">
               {[labels?.primaryColumn ?? "Item", labels?.categoryColumn ?? "Category", labels?.secondaryColumn ?? "Details"].map((heading, index) => (
-                <th key={index} scope="col" className="px-3 @max-[320px]/diff:px-2 py-2.5 whitespace-nowrap text-[12px] font-medium text-[var(--text-secondary)]">{heading}</th>
+                <th key={index} scope="col" className="px-3 @max-[320px]/diff:px-2 py-2.5 whitespace-nowrap text-xs font-medium text-soft">{heading}</th>
               ))}
             </tr>
           </thead>
@@ -207,16 +207,16 @@ export function DiffTable({
         <div className="flex min-h-11 items-center justify-between gap-3 @max-[320px]/diff:flex-wrap border-t border-border px-2.5 py-2">
           {state === "idle" ? (
             <>
-              <span className="min-w-0 @max-[320px]/diff:w-full text-[11.5px] tabular-nums text-[var(--text-secondary)]" aria-live="polite">
+              <span className="min-w-0 @max-[320px]/diff:w-full text-xs tabular-nums text-soft" aria-live="polite">
                 {labels?.selectionSummary?.(removals, additions) ?? `${removals} ${removals === 1 ? "removal" : "removals"} · ${additions} ${additions === 1 ? "addition" : "additions"}`}
               </span>
               <span className="flex shrink-0 items-center gap-1.5 @max-[320px]/diff:ml-auto">
-                {onReject ? <Button type="button" variant="ghost" size="sm" className="h-7 rounded-full px-2.5 text-[12px]" onClick={() => onReject(selectedValues)}>{labels?.reject ?? "Reject"}</Button> : null}
+                {onReject ? <Button type="button" variant="ghost" size="sm" className="h-7 rounded-full px-2.5 text-xs" onClick={() => onReject(selectedValues)}>{labels?.reject ?? "Reject"}</Button> : null}
                 <Button
                   type="button"
                   variant="primary"
                   size="sm"
-                  className="h-7 rounded-full px-3 text-[12px]"
+                  className="h-7 rounded-full px-3 text-xs"
                   disabled={!onApply || changeCount === 0}
                   onClick={() => { if (onApply && changeCount > 0) onApply(selectedValues); }}
                 >
@@ -225,7 +225,7 @@ export function DiffTable({
               </span>
             </>
           ) : (
-            <span role="status" aria-live="polite" className="min-w-0 text-[11.5px] text-[var(--text-secondary)]">
+            <span role="status" aria-live="polite" className="min-w-0 text-xs text-soft">
               {statusMessage ?? requestStatus}
             </span>
           )}

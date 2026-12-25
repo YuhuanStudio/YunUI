@@ -313,7 +313,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                     aria-valuenow={shown}
                     aria-valuetext={steps[shown]?.label}
                     aria-disabled={disabled || undefined}
-                    className="yunui-step-knob absolute size-[22px] rounded-full bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="yunui-step-knob absolute size-[22px] rounded-full bg-white focus-ring"
                     onKeyDown={(e) => {
                         if (disabled || grab.current) return;
                         const i = { ArrowRight: at + 1, ArrowUp: at + 1, PageUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, PageDown: at - 1, Home: 0, End: last }[e.key];

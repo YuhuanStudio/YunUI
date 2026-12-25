@@ -45,10 +45,10 @@ const DOT: Record<StreamState, string> = {
 
 export function StreamHealth({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps) {
     return (
-        <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className)}>
+        <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl border border-border bg-card px-4 py-3", className)}>
             <header className="mb-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <h3 className="m-0 text-base font-semibold">{title}</h3>
+                    <h3 className="m-0 text-sm font-semibold">{title}</h3>
                     <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: DOT[state] }} />
                         {stateLabel}
@@ -58,14 +58,14 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
             </header>
             <dl className="m-0 grid gap-y-1">
                 {rows.map((r, i) => (
-                    <div key={i} className="flex items-baseline justify-between gap-3 text-[13px]">
+                    <div key={i} className="flex items-baseline justify-between gap-3 text-ui">
                         <dt className="text-muted-foreground">
                             {r.label}
-                            {r.source != null && <span className="ml-1.5 text-xs opacity-70">{r.source}</span>}
+                            {r.source != null && <span className="ml-1.5 text-xs">{r.source}</span>}
                         </dt>
                         <dd className="m-0 tabular-nums" title={r.value == null ? r.unknownTitle : undefined}>
                             {r.value == null ? "—" : r.value}
-                            {r.value != null && r.unit != null && <span className="text-xs text-muted-foreground">{r.unit}</span>}
+                            {r.value != null && r.unit != null && <span className="ml-0.5 text-xs text-muted-foreground">{r.unit}</span>}
                         </dd>
                     </div>
                 ))}

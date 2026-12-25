@@ -18,10 +18,10 @@ import { MotionNumber } from "../primitives/motion-number";
 // The colour-named keys are kept as aliases because they are already part of the
 // public API; prefer the semantic names in new code.
 const SEMANTIC_TONES = {
-    warning: { card: "border-warning-soft bg-warning-soft", value: "text-warning" },
-    success: { card: "border-success-soft bg-success-soft", value: "text-success" },
-    info: { card: "border-info-soft bg-info-soft", value: "text-info" },
-    error: { card: "border-error-soft bg-error-soft", value: "text-error" },
+    warning: { card: "surface-warning", value: "text-warning" },
+    success: { card: "surface-success", value: "text-success" },
+    info: { card: "surface-info", value: "text-info" },
+    error: { card: "surface-error", value: "text-error" },
     // No `.text-accent` helper exists (unlike the four status tones), so the
     // value colour reads the token directly rather than a dead utility class.
     accent: { card: "border-accent-soft bg-accent-soft", value: "text-(--accent)" },
@@ -79,8 +79,8 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
     const topRow = showTopRow ? (
         <div className="yunui-stat-toprow flex items-start justify-between mb-4">
             {Icon ? (
-                <div className="yunui-stat-icon w-10 h-10 rounded-xl bg-tile flex items-center justify-center">
-                    <Icon size={20} strokeWidth={1.5} className="text-muted-foreground" />
+                <div className="yunui-stat-icon size-8 rounded-lg bg-tile flex items-center justify-center">
+                    <Icon size={16} strokeWidth={1.75} className="text-muted-foreground" />
                 </div>
             ) : (
                 <span />
@@ -107,7 +107,7 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
     // background — measured 4.45:1 on the error tone, just under the 4.5:1 AA
     // floor. Toned cards get a slightly stronger ink; untinted ones are
     // unchanged, so the default look does not move.
-    const mutedInk = toneCfg ? "text-foreground/75" : "text-muted-foreground";
+    const mutedInk = toneCfg ? "text-soft" : "text-muted-foreground";
 
     // A plain string or number rolls digit by digit when it changes; a node is the host's own rendering.
     const value = typeof rawValue === "string" || typeof rawValue === "number" ? <MotionNumber value={rawValue} /> : rawValue;
@@ -116,7 +116,7 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
         return (
             <div className={cn("card p-4", toneCfg?.card, className)}>
                 <div className={cn("flex items-center gap-2 text-sm", mutedInk)}>
-                    {Icon && <Icon size={18} />}
+                    {Icon && <Icon size={16} strokeWidth={1.75} />}
                     <span>{label}</span>
                 </div>
                 <div className={cn("yunui-stat-value text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground")}>{value}</div>
@@ -138,7 +138,7 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
                     faintest step in the ramp, and knocking it to 60% put this
                     12px line at 2.42:1 on a white card — measured on Yunxin's
                     analytics stat grid. */}
-                {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className={cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-foreground/75" : "text-muted-foreground")}>{subtext}</div>}
+                {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className={cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-soft" : "text-muted-foreground")}>{subtext}</div>}
             </div>
         );
     }

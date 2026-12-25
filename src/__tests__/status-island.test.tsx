@@ -142,7 +142,7 @@ describe("StatusIsland details", () => {
         );
         const group = container.querySelector("[data-island-group]")!;
         expect(group.querySelectorAll("a")).toHaveLength(2);
-        expect(group.querySelector("a")!.className).not.toContain("bg-(--bg-elevated)");
+        expect(group.querySelector("a")!.className).not.toContain("bg-muted");
         const unit = container.querySelector('[data-slot="unit"]')!;
         expect(unit.className).toContain("text-xs");
         expect(unit.className).toContain("text-muted-foreground");

@@ -86,7 +86,7 @@ describe("SearchInput", () => {
 
   it("renders a compact (sm) variant", () => {
     const { container } = render(<SearchInput size="sm" value="" onChange={() => {}} />);
-    expect(container.querySelector("input")?.className).toContain("h-8");
+    expect(container.querySelector("input")?.className).toContain("h-7");
   });
 });
 

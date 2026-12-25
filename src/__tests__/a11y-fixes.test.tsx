@@ -14,8 +14,8 @@ import { CodeBlock } from "../patterns";
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-// 1. SegmentedSelect — each option is a <button type="button"> and the selected
-//    one reports aria-pressed="true" (others "false").
+// 1. SegmentedSelect — each option is a tab of one tray and the selected one
+//    reports aria-selected="true" (others "false").
 // -----------------------------------------------------------------------------
 describe("SegmentedSelect a11y", () => {
   const options = [
@@ -24,18 +24,18 @@ describe("SegmentedSelect a11y", () => {
     { value: "table", label: "Table" },
   ];
 
-  it("renders each option as type=button with aria-pressed reflecting selection", () => {
+  it("renders each option as a type=button tab with aria-selected reflecting selection", () => {
     render(<SegmentedSelect options={options} value="grid" onChange={() => {}} />);
 
-    const buttons = screen.getAllByRole("button");
+    const buttons = screen.getAllByRole("tab");
     expect(buttons).toHaveLength(3);
     for (const btn of buttons) {
       expect(btn).toHaveAttribute("type", "button");
     }
 
-    expect(screen.getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("tab", { name: "Grid" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "List" })).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByRole("tab", { name: "Table" })).toHaveAttribute("aria-selected", "false");
   });
 
   it("calls onChange with the clicked option's value", async () => {
@@ -43,12 +43,12 @@ describe("SegmentedSelect a11y", () => {
     const onChange = vi.fn();
     render(<SegmentedSelect options={options} value="grid" onChange={onChange} />);
 
-    await user.click(screen.getByRole("button", { name: "Table" }));
+    await user.click(screen.getByRole("tab", { name: "Table" }));
     expect(onChange).toHaveBeenCalledWith("table");
   });
 });
 describe("SegmentedSelect selected state", () => {
-  it("marks the selected option with a foreground outline the others lack", () => {
+  it("raises the selected option on the tray; the others lie flat", () => {
     render(
       <SegmentedSelect
         options={[
@@ -59,10 +59,10 @@ describe("SegmentedSelect selected state", () => {
         onChange={() => {}}
       />,
     );
-    const selected = screen.getByRole("button", { name: "Full" });
-    const other = screen.getByRole("button", { name: "Quick" });
-    expect(selected.className).toContain("border-foreground");
-    expect(other.className).not.toContain("border-foreground");
+    const selected = screen.getByRole("tab", { name: "Full" });
+    const other = screen.getByRole("tab", { name: "Quick" });
+    expect(selected).toHaveAttribute("data-state", "active");
+    expect(other).toHaveAttribute("data-state", "inactive");
   });
 });
 

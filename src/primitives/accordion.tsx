@@ -22,8 +22,8 @@ export const AccordionItem = React.forwardRef<
     <AccordionPrimitive.Item
         ref={ref}
         className={cn(
-            "rounded-xl border border-(--border-default) bg-(--bg-elevated) overflow-hidden",
-            "data-[state=open]:border-(--border-strong) transition-colors",
+            "rounded-xl border border-border bg-card overflow-hidden",
+            "data-[state=open]:border-edge transition-colors",
             className
         )}
         {...props}
@@ -41,8 +41,8 @@ export const AccordionTrigger = React.forwardRef<
             ref={ref}
             className={cn(
                 "flex flex-1 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-left",
-                "transition-colors hover:bg-(--bg-hover)",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20",
+                "transition-colors hover:bg-hover",
+                "focus-ring",
                 "disabled:cursor-not-allowed disabled:opacity-50",
                 "[&[data-state=open]>svg]:rotate-180",
                 className

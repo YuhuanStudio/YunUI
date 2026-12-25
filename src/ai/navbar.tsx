@@ -167,10 +167,10 @@ export function Navbar({
                anything inside it — which is why the mobile menu above is opaque rather than
                frosted. Verified by measurement, not by eye.) */
             aria-label={label}
-            className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-md flex items-center justify-between${className ? ` ${className}` : ""}`}
+            className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-raised flex items-center justify-between${className ? ` ${className}` : ""}`}
         >
             {/* Logo */}
-            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 -mx-2 hover:bg-foreground/5 transition-colors duration-(--dur-base)">
+            <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 -mx-2 hover:bg-hover transition-colors duration-(--dur-base)">
                 {brand ?? (
                     <>
                         <Image src={logoSrc} alt="" width={28} height={28} className="w-7 h-7 shrink-0" />
@@ -225,7 +225,7 @@ export function Navbar({
                         </Link>
                         <Link
                             href={signupHref}
-                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
+                            className="hidden @min-[720px]/yunui-nav:inline-block px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 hover:shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) whitespace-nowrap min-w-20 text-center yunui-accent-bg yunui-accent-on"
                         >
                             {signUp}
                         </Link>
@@ -237,7 +237,7 @@ export function Navbar({
                     <button
                         type="button"
                         onClick={() => setMenuOpen((o) => !o)}
-                        className="@min-[720px]/yunui-nav:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-foreground/5 transition-colors"
+                        className="@min-[720px]/yunui-nav:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-hover transition-colors"
                         aria-label={menuLabel}
                         aria-expanded={menuOpen}
                     >
@@ -261,14 +261,14 @@ export function Navbar({
                             while removing the NAV's changed it. So the blur here was never
                             real, and the 95% fill just let the page bleed through as
                             legible text behind the menu. */}
-                        <div className="@min-[720px]/yunui-nav:hidden absolute top-full left-0 right-0 mt-3 p-2 bg-popover border border-border rounded-2xl shadow-lg shadow-black/5 flex flex-col gap-0.5">
+                        <div className="@min-[720px]/yunui-nav:hidden absolute top-full left-0 right-0 mt-3 p-2 bg-popover border border-border rounded-2xl shadow-raised flex flex-col gap-0.5">
                         {mobileMenuHeader}
                         {links.map((link, index) => (
                             <Link
                                 key={`${index}:${link.href}:${link.label}`}
                                 href={link.href}
                                 onClick={() => setMenuOpen(false)}
-                                className={`px-4 py-2.5 rounded-xl text-sm transition-colors hover:bg-foreground/5 ${isActive(link.href) ? "text-foreground font-medium" : "text-muted-foreground"}`}
+                                className={`px-4 py-2.5 rounded-xl text-sm transition-colors hover:bg-hover ${isActive(link.href) ? "text-foreground font-medium" : "text-muted-foreground"}`}
                             >
                                 {link.label}
                             </Link>
@@ -283,7 +283,7 @@ export function Navbar({
                                 <Link
                                     href={loginHref}
                                     onClick={() => setMenuOpen(false)}
-                                    className="px-4 py-2.5 rounded-xl text-sm text-muted-foreground transition-colors hover:bg-foreground/5"
+                                    className="px-4 py-2.5 rounded-xl text-sm text-muted-foreground transition-colors hover:bg-hover"
                                 >
                                     {signIn}
                                 </Link>

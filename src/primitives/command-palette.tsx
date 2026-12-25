@@ -194,7 +194,7 @@ export function CommandPalette({
             <div
                 onKeyDown={onKeyDown}
                 className={cn(
-                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-lg shadow-black/5 transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
+                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
                     shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
                     className,
                 )}
@@ -208,7 +208,7 @@ export function CommandPalette({
                         placeholder={labels?.placeholder ?? "Search…"}
                         // 16px: anything smaller and iOS Safari zooms the page in
                         // when the field takes focus.
-                        className="h-12 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
+                        className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
                         autoComplete="off"
                         spellCheck={false}
                         role="combobox"
@@ -221,7 +221,7 @@ export function CommandPalette({
                         type="button"
                         onClick={onClose}
                         aria-label={labels?.close ?? "Close"}
-                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                     >
                         <X className="h-4 w-4" />
                     </button>
@@ -245,7 +245,7 @@ export function CommandPalette({
                         grouped.map((section, s) => (
                             <div key={section.group ?? s}>
                                 {section.group && (
-                                    <div className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                                    <div className="pb-1 pl-5 pr-3 pt-2 text-2xs font-medium text-muted-foreground">
                                         {section.group}
                                     </div>
                                 )}
@@ -254,8 +254,7 @@ export function CommandPalette({
                                     const active = index === cursor;
                                     const myIndex = index;
                                     const rowClass = cn(
-                                        "flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors outline-none",
-                                        active ? "bg-foreground/5" : "hover:bg-foreground/5",
+                                        "dropdown-item w-full items-start text-left outline-none",
                                     );
                                     const body = (
                                         <>
@@ -265,7 +264,7 @@ export function CommandPalette({
                                                 </span>
                                             )}
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm">{item.title}</span>
+                                                <span className="block truncate">{item.title}</span>
                                                 {item.description && (
                                                     <span className="text-caption block truncate">
                                                         {item.description}

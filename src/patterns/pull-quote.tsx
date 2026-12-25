@@ -29,7 +29,7 @@ export function PullQuote({
     return (
         <figure className={cn("mx-auto max-w-4xl text-center", className)} {...props}>
             {showIcon && (
-                <Quote aria-hidden className="mx-auto mb-6 h-8 w-8 text-muted-foreground/30" />
+                <Quote aria-hidden className="mx-auto mb-6 h-8 w-8 text-faint" />
             )}
             <blockquote className="bg-linear-to-r from-foreground to-muted-foreground/70 bg-clip-text text-2xl leading-snug font-semibold tracking-tight text-balance text-transparent md:text-3xl">
                 {children}

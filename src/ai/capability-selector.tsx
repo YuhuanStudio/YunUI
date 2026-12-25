@@ -147,7 +147,7 @@ export function CapabilitySelector({ selected, onChange, disabled = false, size 
                         className={`rounded-lg border text-left transition-colors flex items-center outline-none focus-visible:ring-2 focus-visible:ring-ring ${sizeClasses} ${
                             isSelected
                                 ? cap.color
-                                : "bg-background border-border hover:bg-muted/50"
+                                : "bg-background border-border hover:bg-hover"
                         } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                         <Icon size={iconSize} className={`${isSelected ? "" : cap.iconColor} shrink-0`} />

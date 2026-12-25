@@ -186,7 +186,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"success\" | \"warning\" | \"accent\" | \"info\" | \"error\" | \"neutral\" | undefined",
+          "type": "\"accent\" | \"success\" | \"warning\" | \"info\" | \"error\" | \"neutral\" | undefined",
           "description": "",
           "source": "src/primitives/alert.tsx"
         }
@@ -1301,14 +1301,14 @@
         {
           "name": "size",
           "required": false,
-          "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
+          "type": "\"sm\" | \"md\" | \"icon\" | \"lg\" | \"xs\" | undefined",
           "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36).",
           "source": "src/primitives/button.tsx"
         },
         {
           "name": "variant",
           "required": false,
-          "type": "\"red\" | \"amber\" | \"link\" | \"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | \"default\" | \"accent\" | \"brand\" | \"primary\" | undefined",
+          "type": "\"ghost\" | \"red\" | \"amber\" | \"link\" | \"accent\" | \"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"brand\" | \"primary\" | undefined",
           "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
           "source": "src/primitives/button.tsx",
           "default": "\"default\""
@@ -2271,7 +2271,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -2293,7 +2293,7 @@
         {
           "name": "justify",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\" | \"evenly\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"between\" | \"around\" | \"evenly\" | undefined",
           "description": "Main-axis distribution (`justify-content`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -2336,7 +2336,7 @@
       "source": "src/primitives/combobox.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Combobox } from \"@yuhuanowo/yunui\";",
-      "description": "Searchable, optionally creatable combobox — type to filter, Enter to pick or create.\nFor long lists where users type to narrow; see `Select`'s doc for \"which select do I use\".",
+      "description": "Searchable, optionally creatable combobox — type to filter, Enter to pick or create.\nThe field itself is typed in; `Picker` is the control for everything else, and draws these rows.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -2887,7 +2887,7 @@
       "source": "src/primitives/custom-select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CustomSelect } from \"@yuhuanowo/yunui\";",
-      "description": "Custom dropdown select with optional search, icons, descriptions, and full keyboard support.\nData-driven alternative to `Select`; see `Select`'s doc for \"which select do I use\".",
+      "description": "`Picker` for one value, as wide as its field and labelled through the adapter. New code can use `Picker` directly.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -2898,7 +2898,7 @@
           "route": "/docs/components/custom-select"
         }
       },
-      "signature": "({ options, value, onChange, placeholder, searchable, className, disabled, onSearch, searchDebounceMs, loading, onLoadMore, hasMore, }: CustomSelectProps): JSX.Element",
+      "signature": "({ options, placeholder, searchable, ...rest }: CustomSelectProps): JSX.Element",
       "props": "CustomSelectProps",
       "propsFields": [
         {
@@ -4480,7 +4480,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -4510,7 +4510,7 @@
         {
           "name": "justify",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\" | \"evenly\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"between\" | \"around\" | \"evenly\" | undefined",
           "description": "Main-axis distribution (`justify-content`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -4564,7 +4564,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -4594,7 +4594,7 @@
         {
           "name": "justify",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\" | \"evenly\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"between\" | \"around\" | \"evenly\" | undefined",
           "description": "Main-axis distribution (`justify-content`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -5139,7 +5139,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment of items within their cells (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -5226,7 +5226,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment of items within their cells (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -5623,7 +5623,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | undefined",
+          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"destructive\" | undefined",
           "description": "Visual style, as Button.",
           "source": "src/primitives/hold-button.tsx",
           "default": "\"secondary\""
@@ -5673,7 +5673,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | undefined",
+          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"destructive\" | undefined",
           "description": "Visual style, as Button.",
           "source": "src/primitives/hold-button.tsx",
           "default": "\"secondary\""
@@ -8162,6 +8162,1221 @@
     },
     {
       "entry": ".",
+      "name": "Picker",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import { Picker } from \"@yuhuanowo/yunui\";",
+      "description": "One control for choosing from a list. See the props: everything it can do is an option.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "signature": "(props: PickerProps): JSX.Element",
+      "props": "PickerProps",
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowCustom",
+          "required": false,
+          "type": "boolean | ((text: string) => boolean) | undefined",
+          "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the field when no visible label is tied to it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A button in the field that empties it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "dataYunui",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "PickerFilter<PickerOption>[] | undefined",
+          "description": "Filters behind the button beside the search box; groups are listed there too.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Under the list; receives the number of rows shown.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "hasMore",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Pinned above the search box, visible whatever the list holds.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "PickerLabels | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Options are on their way.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Largest number of values.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Chips shown before the rest become \"+N\".",
+          "source": "src/primitives/picker.tsx",
+          "default": "3"
+        },
+        {
+          "name": "multiple",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "((value: string) => void) | ((value: string[]) => void)",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onLoadMore",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called near the end of the list while `hasMore`.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onSearch",
+          "required": false,
+          "type": "((query: string) => void) | undefined",
+          "description": "The host does the searching: called with the text after a pause, and nothing is filtered here.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((value: string) => void) | undefined",
+          "description": "Shows the pin button on each row.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "PickerOption[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "panelWidth",
+          "required": false,
+          "type": "\"auto\" | \"anchor\" | undefined",
+          "description": "`anchor` keeps the panel as wide as the field; `auto` gives rich rows at least 320px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\" for grouped options, else \"anchor\""
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Change it to clear the search and the filters without closing the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "searchDebounceMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx",
+          "default": "250"
+        },
+        {
+          "name": "searchable",
+          "required": false,
+          "type": "boolean | \"auto\" | undefined",
+          "description": "A search box at the top of the panel. `\"auto\"` shows it from nine options.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` 36px, `sm` 28px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string | string[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"field\" | \"ghost\" | undefined",
+          "description": "`field` is the form control; `ghost` is bare text for a toolbar or a composer.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"field\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerFilter",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerFilter } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "key",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "match",
+          "required": true,
+          "type": "(option: O) => boolean",
+          "description": "Every active filter must pass.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "node",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Mark (or whole label, when there is no `title`) in the filter menu.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Row text in the filter menu. Falls back to `node`, then `key`.",
+          "source": "src/primitives/picker.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerLabels } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "clear",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`multiple`: the button that empties the selection, at the foot of the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearAll",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the clear button in the field.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearFilters",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearSearch",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "create",
+          "required": false,
+          "type": "((text: string) => string) | undefined",
+          "description": "`allowCustom`: the row that takes the typed text.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the filter button.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "groups",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Heading over the groups inside the filter menu.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "maxReached",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "moreCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "noResults",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "pin",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "placeholder",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "removeChip",
+          "required": false,
+          "type": "((label: string) => string) | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "search",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "selectedCount",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "`multiple`: the count at the foot of the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "unpin",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerMultipleProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerMultipleProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowCustom",
+          "required": false,
+          "type": "boolean | ((text: string) => boolean) | undefined",
+          "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the field when no visible label is tied to it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A button in the field that empties it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "dataYunui",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "PickerFilter<PickerOption>[] | undefined",
+          "description": "Filters behind the button beside the search box; groups are listed there too.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Under the list; receives the number of rows shown.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "hasMore",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Pinned above the search box, visible whatever the list holds.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "PickerLabels | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Options are on their way.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Largest number of values.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Chips shown before the rest become \"+N\".",
+          "source": "src/primitives/picker.tsx",
+          "default": "3"
+        },
+        {
+          "name": "multiple",
+          "required": true,
+          "type": "true",
+          "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: string[]) => void",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onLoadMore",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called near the end of the list while `hasMore`.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onSearch",
+          "required": false,
+          "type": "((query: string) => void) | undefined",
+          "description": "The host does the searching: called with the text after a pause, and nothing is filtered here.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((value: string) => void) | undefined",
+          "description": "Shows the pin button on each row.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "PickerOption[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "panelWidth",
+          "required": false,
+          "type": "\"auto\" | \"anchor\" | undefined",
+          "description": "`anchor` keeps the panel as wide as the field; `auto` gives rich rows at least 320px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\" for grouped options, else \"anchor\""
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Change it to clear the search and the filters without closing the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "searchDebounceMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx",
+          "default": "250"
+        },
+        {
+          "name": "searchable",
+          "required": false,
+          "type": "boolean | \"auto\" | undefined",
+          "description": "A search box at the top of the panel. `\"auto\"` shows it from nine options.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` 36px, `sm` 28px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"field\" | \"ghost\" | undefined",
+          "description": "`field` is the form control; `ghost` is bare text for a toolbar or a composer.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"field\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerOption",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerOption } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "ReactNode",
+          "description": "One muted line under the name. Clipped to one line whatever is passed.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "group",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Group key. Rows of one group sit under one heading.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "groupIcon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Mark beside the group's name in the filter menu.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "groupLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Heading text; defaults to `group`.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Leading mark, drawn in a fixed 20px box.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "The name: trigger text, first line of the row, and the main text searched.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Small glyphs after the name (capabilities, a warning). Drawn at 12px and muted.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Short trailing text: a size, a context length, why the row is off.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "searchText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Extra text the search looks at (ids, aliases).",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "Reported to `onChange`.",
+          "source": "src/primitives/picker.tsx"
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowCustom",
+          "required": false,
+          "type": "boolean | ((text: string) => boolean) | undefined",
+          "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the field when no visible label is tied to it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A button in the field that empties it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "dataYunui",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "PickerFilter<PickerOption>[] | undefined",
+          "description": "Filters behind the button beside the search box; groups are listed there too.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Under the list; receives the number of rows shown.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "hasMore",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Pinned above the search box, visible whatever the list holds.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "PickerLabels | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Options are on their way.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Largest number of values.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Chips shown before the rest become \"+N\".",
+          "source": "src/primitives/picker.tsx",
+          "default": "3"
+        },
+        {
+          "name": "multiple",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "((value: string) => void) | ((value: string[]) => void)",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onLoadMore",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called near the end of the list while `hasMore`.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onSearch",
+          "required": false,
+          "type": "((query: string) => void) | undefined",
+          "description": "The host does the searching: called with the text after a pause, and nothing is filtered here.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((value: string) => void) | undefined",
+          "description": "Shows the pin button on each row.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "PickerOption[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "panelWidth",
+          "required": false,
+          "type": "\"auto\" | \"anchor\" | undefined",
+          "description": "`anchor` keeps the panel as wide as the field; `auto` gives rich rows at least 320px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\" for grouped options, else \"anchor\""
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Change it to clear the search and the filters without closing the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "searchDebounceMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx",
+          "default": "250"
+        },
+        {
+          "name": "searchable",
+          "required": false,
+          "type": "boolean | \"auto\" | undefined",
+          "description": "A search box at the top of the panel. `\"auto\"` shows it from nine options.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` 36px, `sm` 28px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string | string[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"field\" | \"ghost\" | undefined",
+          "description": "`field` is the form control; `ghost` is bare text for a toolbar or a composer.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"field\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "PickerSingleProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/primitives/picker.tsx",
+      "declarationFile": "dist/index.d.ts",
+      "import": "import type { PickerSingleProps } from \"@yuhuanowo/yunui\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/components/index.mdx",
+          "route": "/docs/components"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"end\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "allowCustom",
+          "required": false,
+          "type": "boolean | ((text: string) => boolean) | undefined",
+          "description": "Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "aria-label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the field when no visible label is tied to it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "clearable",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A button in the field that empties it.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "dataYunui",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "filters",
+          "required": false,
+          "type": "PickerFilter<PickerOption>[] | undefined",
+          "description": "Filters behind the button beside the search box; groups are listed there too.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "((count: number) => ReactNode) | undefined",
+          "description": "Under the list; receives the number of rows shown.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "hasMore",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "header",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Pinned above the search box, visible whatever the list holds.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "PickerLabels | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Options are on their way.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "maxChips",
+          "required": false,
+          "type": "undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "multiple",
+          "required": false,
+          "type": "false | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: string) => void",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onLoadMore",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called near the end of the list while `hasMore`.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onSearch",
+          "required": false,
+          "type": "((query: string) => void) | undefined",
+          "description": "The host does the searching: called with the text after a pause, and nothing is filtered here.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "onTogglePin",
+          "required": false,
+          "type": "((value: string) => void) | undefined",
+          "description": "Shows the pin button on each row.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "PickerOption[]",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "panelWidth",
+          "required": false,
+          "type": "\"auto\" | \"anchor\" | undefined",
+          "description": "`anchor` keeps the panel as wide as the field; `auto` gives rich rows at least 320px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\" for grouped options, else \"anchor\""
+        },
+        {
+          "name": "pinned",
+          "required": false,
+          "type": "string[] | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "resetKey",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Change it to clear the search and the filters without closing the panel.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "searchDebounceMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx",
+          "default": "250"
+        },
+        {
+          "name": "searchable",
+          "required": false,
+          "type": "boolean | \"auto\" | undefined",
+          "description": "A search box at the top of the panel. `\"auto\"` shows it from nine options.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"auto\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`md` 36px, `sm` 28px.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"md\""
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "type": "\"field\" | \"ghost\" | undefined",
+          "description": "`field` is the form control; `ghost` is bare text for a toolbar or a composer.",
+          "source": "src/primitives/picker.tsx",
+          "default": "\"field\""
+        }
+      ]
+    },
+    {
+      "entry": ".",
       "name": "Popover",
       "kind": "component",
       "typeOnly": false,
@@ -8627,7 +9842,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -8649,7 +9864,7 @@
         {
           "name": "justify",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\" | \"evenly\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"between\" | \"around\" | \"evenly\" | undefined",
           "description": "Main-axis distribution (`justify-content`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -10012,7 +11227,7 @@
       "source": "src/primitives/shiny-button.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { ShinyButton } from \"@yuhuanowo/yunui\";",
-      "description": "CTA button with an animated shimmer sweep and a trailing arrow; renders a Link when `href` is set.",
+      "description": "The large primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -10599,7 +11814,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\" | undefined",
           "description": "Cross-axis alignment (`align-items`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -10621,7 +11836,7 @@
         {
           "name": "justify",
           "required": false,
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\" | \"evenly\" | undefined",
+          "type": "\"start\" | \"end\" | \"center\" | \"between\" | \"around\" | \"evenly\" | undefined",
           "description": "Main-axis distribution (`justify-content`).",
           "source": "src/primitives/layout.tsx"
         },
@@ -17931,7 +19146,7 @@
         {
           "name": "color",
           "required": false,
-          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"primary\" | null | undefined",
+          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"primary\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },
@@ -17945,7 +19160,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"secondary\" | \"ghost\" | \"outline\" | \"primary\" | null | undefined",
+          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"primary\" | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         }
@@ -24170,7 +25385,7 @@
         {
           "name": "placement",
           "required": false,
-          "type": "\"top\" | \"bottom\" | \"auto\" | undefined",
+          "type": "\"auto\" | \"top\" | \"bottom\" | undefined",
           "description": "Which side of the anchor. `auto` picks above unless there is no room.",
           "source": "src/chat/chat-nudge-bubble.tsx",
           "default": "\"auto\""
@@ -24275,7 +25490,7 @@
         {
           "name": "placement",
           "required": false,
-          "type": "\"top\" | \"bottom\" | \"auto\" | undefined",
+          "type": "\"auto\" | \"top\" | \"bottom\" | undefined",
           "description": "Which side of the anchor. `auto` picks above unless there is no room.",
           "source": "src/chat/chat-nudge-bubble.tsx",
           "default": "\"auto\""
@@ -28528,7 +29743,7 @@
           "name": "description",
           "required": false,
           "type": "ReactNode",
-          "description": "Secondary text shown inline after the title (hidden on mobile).",
+          "description": "Secondary text after the title; under it on a phone.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -28623,7 +29838,7 @@
           "name": "description",
           "required": false,
           "type": "ReactNode",
-          "description": "Secondary text shown inline after the title (hidden on mobile).",
+          "description": "Secondary text after the title; under it on a phone.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -29336,7 +30551,7 @@
       "source": "src/patterns/category-filter.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { CategoryFilter } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "",
+      "description": "One row of `Chip`s: every category, and \"all\" first.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -29347,7 +30562,7 @@
           "route": "/docs/patterns/category-filter"
         }
       },
-      "signature": "({ categories, selectedCategory, onSelect, allLabel, }: CategoryFilterProps): JSX.Element",
+      "signature": "({ categories, selectedCategory, onSelect, allLabel }: CategoryFilterProps): JSX.Element",
       "props": "CategoryFilterProps",
       "propsFields": [
         {

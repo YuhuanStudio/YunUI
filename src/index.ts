@@ -9,12 +9,15 @@
 export * from "./primitives/index";
 
 // Standalone primitives (imported directly in apps, not via the barrel).
+export { Picker, type PickerProps, type PickerSingleProps, type PickerMultipleProps, type PickerOption, type PickerFilter, type PickerLabels } from "./primitives/picker";
 export { CustomSelect, type SelectOption } from "./primitives/custom-select";
 export { SegmentedSelect, SegmentedMultiSelect, type SegmentedOption } from "./primitives/segmented-select";
 export { Toolbar, type ToolbarProps } from "./primitives/toolbar";
 export { ToolbarItem, type ToolbarItemProps } from "./primitives/toolbar-item";
 export { ChoiceCard, type ChoiceCardProps } from "./primitives/choice-card";
 export { PaletteSwatches, type PaletteSwatchesProps } from "./primitives/palette-swatches";
+export { Segmented, type SegmentedProps, type SegmentedSingleProps, type SegmentedMultipleProps, type SegmentedItem } from "./primitives/segmented";
+export { StateMessage, type StateMessageProps } from "./primitives/state-message";
 export { SegmentedTray, type SegmentedTrayProps, type SegmentedTrayOption } from "./primitives/segmented-tray";
 export * from "./live";
 export { IconTile, type IconTileProps } from "./primitives/icon-tile";

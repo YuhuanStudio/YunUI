@@ -16,9 +16,9 @@ describe("StreamingText sources", () => {
     const tiles = toggle.querySelectorAll("span[aria-hidden]");
     expect(tiles.length).toBe(3);
     expect([...tiles].map((t) => t.textContent)).toEqual(["W", "K", "E"]);
-    expect(tiles[0].className).toMatch(/rounded-\[4px\]/);
+    expect(tiles[0].className).toMatch(/rounded-sm/);
     expect(tiles[0].className).not.toMatch(/rounded-full/);
-    expect(tiles[0].className).toMatch(/text-\[10px\]/);
+    expect(tiles[0].className).toMatch(/text-2xs/);
   });
 
   it("shows one tile per site, so five pages from one site are one tile", () => {

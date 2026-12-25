@@ -38,6 +38,7 @@ interface ModelSelectLabels {
     search?: string;
     clearSearch?: string;
     clearFilters?: string;
+    /** Heading over the providers in the filter menu. */
     all?: string;
     /** Accessible name of the funnel button that holds the capability filters. */
     filters?: string;
@@ -72,10 +73,16 @@ interface ModelSelectProps {
     /** Which edge of the trigger the open panel aligns to. `"end"` right-aligns it (a picker near the right edge of a
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
+    /** `md` 36px, `sm` 28px. */
+    size?: "sm" | "md";
+    /** `ghost` is bare text, for a toolbar or a composer. */
+    variant?: "field" | "ghost";
+    disabled?: boolean;
+    /** Accessible name when no visible label is tied to the field. */
+    "aria-label"?: string;
 }
-/** A generic, searchable model picker: provider grouping + provider/capability
- *  filters + a pinned section + a styled dropdown. Domain-agnostic. */
-declare function ModelSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, renderFooter, renderHeader, filterResetKey, align, }: ModelSelectProps): React.JSX.Element;
+/** Choose one model. The same control as `Picker`, taking a model's field names. */
+declare function ModelSelect({ options, value, onChange, className, labels, filters, renderFooter, renderHeader, filterResetKey, ...rest }: ModelSelectProps): React.JSX.Element;
 
 interface ModelMultiSelectLabels {
     placeholder?: string;
@@ -126,9 +133,12 @@ interface ModelMultiSelectProps {
      *  clipped side panel). Defaults to `"start"`. */
     align?: "start" | "end";
     disabled?: boolean;
+    /** `md` 36px, `sm` 28px. */
+    size?: "sm" | "md";
+    /** Accessible name when no visible label is tied to the field. */
+    "aria-label"?: string;
 }
-/** A generic, searchable multi-model picker: removable chips in the trigger and a search-first
- *  popover with check-mark rows, provider tabs, filters, pinning and an optional selection cap. */
-declare function ModelMultiSelect({ options, value, onChange, className, labels, pinned, onTogglePin, filters, max, maxChips, renderFooter, renderHeader, align, disabled, }: ModelMultiSelectProps): React.JSX.Element;
+/** Choose several models. The same control as `Picker` with `multiple`, taking a model's field names. */
+declare function ModelMultiSelect({ options, className, labels, filters, renderFooter, renderHeader, ...rest }: ModelMultiSelectProps): React.JSX.Element;
 
 export { ModelMultiSelect, type ModelMultiSelectLabels, type ModelMultiSelectProps, ModelSelect, type ModelSelectFilter, type ModelSelectLabels, type ModelSelectOption, type ModelSelectProps };

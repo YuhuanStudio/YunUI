@@ -100,7 +100,7 @@ export function MetricHero({
           )}
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
-          <span aria-hidden className="text-4xl font-semibold leading-none tabular-nums text-foreground">
+          <span aria-hidden className={cn("text-4xl font-semibold leading-none tabular-nums", hasValue ? "text-foreground" : "text-muted-foreground")}>
             {hasValue ? <AnimatedNumber value={value} decimals={decimals} immediate={animate ? undefined : true} /> : "—"}
           </span>
           {unit != null && (

@@ -164,7 +164,7 @@ function MediaBody({
 
   if (kind === "audio") {
     return (
-      <div className="flex h-full w-full items-center bg-muted/40 px-3">
+      <div className="flex h-full w-full items-center bg-muted-soft px-3">
         <AudioPlayer src={item.url} className="w-full" />
       </div>
     );
@@ -238,7 +238,7 @@ function MediaCard({
       {(modelShort || item.meta) && (
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {modelShort && <span className="truncate">{modelShort}</span>}
-          {modelShort && item.meta && <span className="text-muted-foreground/40">&bull;</span>}
+          {modelShort && item.meta && <span className="text-muted-foreground">&middot;</span>}
           {item.meta}
         </div>
       )}
@@ -250,7 +250,7 @@ function MediaCard({
   // invisible against arbitrary photo content. Use solid, theme-aware circular
   // controls with a border + shadow that read on any image in light OR dark.
   const overlayBtn =
-    "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-md ring-1 ring-border backdrop-blur transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40";
+    "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-raised ring-1 ring-border backdrop-blur transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40";
 
   const actions = (onDownload || onDelete) &&
     (view === "grid" ? (
@@ -327,7 +327,7 @@ function MediaCard({
             {(modelShort || item.meta) && (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 {modelShort && <span className="truncate">{modelShort}</span>}
-                {modelShort && item.meta && <span className="text-muted-foreground/40">&bull;</span>}
+                {modelShort && item.meta && <span className="text-muted-foreground">&middot;</span>}
                 {item.meta}
               </div>
             )}
@@ -457,7 +457,7 @@ export function MediaGallery({
                 aria-pressed={view === "grid"}
                 className={cn(
                   "rounded-lg p-2 transition-colors",
-                  view === "grid" ? "bg-muted" : "hover:bg-muted/50",
+                  view === "grid" ? "bg-muted" : "hover:bg-hover",
                 )}
               >
                 <Grid size={16} />
@@ -469,7 +469,7 @@ export function MediaGallery({
                 aria-pressed={view === "list"}
                 className={cn(
                   "rounded-lg p-2 transition-colors",
-                  view === "list" ? "bg-muted" : "hover:bg-muted/50",
+                  view === "list" ? "bg-muted" : "hover:bg-hover",
                 )}
               >
                 <ListIcon size={16} />

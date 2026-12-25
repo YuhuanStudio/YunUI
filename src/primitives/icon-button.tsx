@@ -26,7 +26,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 
 const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
     md: "p-2",
-    sm: "h-8 w-8 p-0 inline-flex items-center justify-center",
+    sm: "h-7 w-7 p-0 inline-flex items-center justify-center",
     xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center hit-area",
 };
 
@@ -41,8 +41,8 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                 aria-pressed={pressed}
                 className={cn(
                     iconButtonSizes[size],
-                    "rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-lg text-muted-foreground hover:text-foreground hover:bg-hover transition-colors",
+                    "focus-ring",
                     pressed && "bg-muted text-foreground",
                     className
                 )}

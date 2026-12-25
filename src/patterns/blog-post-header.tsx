@@ -100,7 +100,7 @@ export function BlogPostHeader({
             <a
               key={tag}
               href={`/blog?tag=${tag}`}
-              className="text-xs bg-muted px-2 py-1 rounded hover:bg-muted/80 transition-colors"
+              className="text-xs bg-muted px-2 py-1 rounded hover:bg-selected transition-colors"
             >
               #{tag}
             </a>

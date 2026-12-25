@@ -127,10 +127,10 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
                 e.stopPropagation();
                 handleZoomOut();
               }}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
               title={`${t("zoomOut", "Zoom out")} (-)`}
             >
-              <ZoomOut className="w-5 h-5" />
+              <ZoomOut className="size-4" />
             </button>
             <span className="text-white text-sm min-w-15 text-center">
               {Math.round(scale * 100)}%
@@ -141,10 +141,10 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
                 e.stopPropagation();
                 handleZoomIn();
               }}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
               title={`${t("zoomIn", "Zoom in")} (+)`}
             >
-              <ZoomIn className="w-5 h-5" />
+              <ZoomIn className="size-4" />
             </button>
             <button
               type="button"
@@ -152,10 +152,10 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
                 e.stopPropagation();
                 handleRotate();
               }}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
               title={`${t("rotate", "Rotate")} (R)`}
             >
-              <RotateCw className="w-5 h-5" />
+              <RotateCw className="size-4" />
             </button>
             {src && (
               <button
@@ -164,19 +164,19 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
                   e.stopPropagation();
                   handleDownload();
                 }}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
                 title={t("download", "Download")}
               >
-                <Download className="w-5 h-5" />
+                <Download className="size-4" />
               </button>
             )}
             <button
               type="button"
               onClick={(event) => { event.stopPropagation(); onClose(); }}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors ml-2"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors ml-2"
               title={`${t("close", "Close")} (Esc)`}
             >
-              <X className="w-5 h-5" />
+              <X className="size-4" />
             </button>
           </div>
 

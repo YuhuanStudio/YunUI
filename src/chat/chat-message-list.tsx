@@ -137,7 +137,7 @@ export function ChatMessageList({
           aria-hidden={!away}
           data-yunui="jump-to-latest"
           data-visible={away}
-          className="absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-[12px] text-foreground shadow-md transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0"
+          className="absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-xs text-foreground shadow-raised transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 focus-ring"
         >
           <ArrowDown aria-hidden className="h-3.5 w-3.5" />
           {jumpToLatestLabel}

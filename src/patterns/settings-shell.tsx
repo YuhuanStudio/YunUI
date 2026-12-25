@@ -59,7 +59,7 @@ export function SettingsShell({
         <div className={cn("flex h-full min-h-0", className)}>
             <aside
                 className={cn(
-                    "hidden w-56 shrink-0 flex-col border-r border-border bg-muted/15 sm:flex",
+                    "hidden w-56 shrink-0 flex-col border-r border-border bg-muted-soft sm:flex",
                     sidebarClassName,
                 )}
             >
@@ -72,10 +72,10 @@ export function SettingsShell({
                         <section
                             key={group.key}
                             aria-label={typeof group.label === "string" ? group.label : undefined}
-                            className={cn(groupIndex > 0 && "mt-4 border-t border-border/70 pt-4")}
+                            className={cn(groupIndex > 0 && "mt-4 border-t border-hairline pt-4")}
                         >
                             {group.label ? (
-                                <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                                <div className="px-3 pb-1.5 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                                     {group.label}
                                 </div>
                             ) : null}
@@ -110,17 +110,17 @@ export function SettingsShell({
                 <div className="shrink-0 border-b border-border px-4 pb-3 pt-4 sm:hidden">
                     <div className="mb-3">{header}</div>
                     <Select value={value} onValueChange={onValueChange}>
-                        <SelectTrigger aria-label={navigationLabel} className="h-10 bg-background">
+                        <SelectTrigger aria-label={navigationLabel} className="h-9">
                             <span className="flex min-w-0 items-center gap-2">
                                 {ActiveIcon ? <ActiveIcon aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-muted-foreground" /> : null}
                                 <SelectValue />
                             </span>
                         </SelectTrigger>
-                        <SelectContent className="bg-popover backdrop-blur-none">
+                        <SelectContent className="bg-popover">
                             {groups.map((group) => (
                                 <div key={group.key}>
                                     {group.label ? (
-                                        <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                                        <div className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                                             {group.label}
                                         </div>
                                     ) : null}

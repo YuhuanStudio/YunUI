@@ -29,17 +29,17 @@ export function LinkRow({ icon, title, description, href, external, className }:
 
     const inner = (
         <>
-            {icon != null && <span className="text-(--text-tertiary) shrink-0">{icon}</span>}
+            {icon != null && <span className="text-muted-foreground shrink-0">{icon}</span>}
             <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium truncate">{title}</div>
-                {description && <div className="text-xs text-(--text-tertiary) truncate">{description}</div>}
+                {description && <div className="text-xs text-muted-foreground truncate">{description}</div>}
             </div>
-            <ChevronRight size={16} className="text-(--text-muted) shrink-0" />
+            <ChevronRight size={16} className="text-muted-foreground shrink-0" />
         </>
     );
 
     const cls = cn(
-        "flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-(--bg-elevated) transition-colors",
+        "flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-hover transition-colors",
         className,
     );
 

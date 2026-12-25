@@ -11,9 +11,9 @@ import { cn } from "../lib/cn";
 // =====================================================
 
 const BASE =
-    "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-accent-subtle";
+    "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-hover";
 const FOCUS =
-    "outline-none focus-visible:ring-2 focus-visible:ring-(--border-strong) focus-visible:ring-offset-0";
+    "focus-ring";
 
 export type HoverRowProps =
     | (HTMLAttributes<HTMLDivElement> & { onClick?: undefined })

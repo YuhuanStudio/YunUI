@@ -10,6 +10,7 @@
 import * as React from "react";
 import { CalendarDays, X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { fieldClass, IconAction } from "./parts";
 import { Calendar, calendarDay, type CalendarDay, type CalendarLabels } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -93,10 +94,8 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
             aria-label={ariaLabel}
             aria-haspopup="dialog"
             className={cn(
-              "flex w-full items-center gap-2 border border-border bg-background text-left outline-none transition-colors",
-              sm ? "h-8 rounded-lg px-3 text-sm" : "h-10 rounded-xl px-4 text-base md:text-sm",
-              "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 data-[state=open]:border-ring",
-              "disabled:cursor-not-allowed disabled:opacity-50",
+              fieldClass({ size }),
+              "flex items-center gap-2 text-left data-[state=open]:border-(--color-ring)",
               clearable && value && "pr-8",
             )}
           >
@@ -105,14 +104,9 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
           </button>
         </PopoverTrigger>
         {clearable && value && !disabled && (
-          <button
-            type="button"
-            aria-label={labels?.clear ?? "Clear"}
-            onClick={() => onChange("")}
-            className="absolute top-1/2 right-2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-(--bg-hover) hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-          >
-            <X className="size-3.5" />
-          </button>
+          <IconAction label={labels?.clear ?? "Clear"} onClick={() => onChange("")} className={cn("absolute top-1/2 -translate-y-1/2", sm ? "right-0.5" : "right-1.5")}>
+            <X aria-hidden />
+          </IconAction>
         )}
       </div>
       <PopoverContent align="start" className="w-auto min-w-0 p-3">

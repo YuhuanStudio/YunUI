@@ -27,7 +27,7 @@ export interface MessageVersionsProps {
 }
 
 const iconButton =
-  "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
 
 /**
  * The "‹ 2 / 3 ›" switcher under a message that has more than one version (a regenerated reply, an edited prompt).
@@ -111,7 +111,7 @@ export function MessageEditor({ value, onSubmit, onCancel, labels, className }: 
             onSubmit(text.trim());
           }
         }}
-        className="block max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-[13px] leading-[1.5] text-foreground focus:outline-none"
+        className="block max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-ui leading-[1.5] text-foreground focus:outline-none"
       />
       <div className="flex justify-end gap-1.5">
         <Button size="sm" variant="ghost" type="button" onClick={onCancel}>{labels?.cancel ?? "Cancel"}</Button>

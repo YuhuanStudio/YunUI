@@ -96,7 +96,7 @@ export function MarketingHero({
                         {facts.map((fact, i) => (
                             <span
                                 key={i}
-                                className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
+                                className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
                             >
                                 {fact}
                             </span>
@@ -108,7 +108,7 @@ export function MarketingHero({
                 <a
                     href={`#${scrollToId}`}
                     aria-label={scrollLabel}
-                    className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-bounce text-muted-foreground/60 transition-colors hover:text-foreground"
+                    className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-bounce text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ChevronDown className="h-5 w-5" />
                 </a>

@@ -24,12 +24,25 @@ export default function remarkDemoSource() {
       for (const child of node.children) {
         if (child.type === "mdxJsxFlowElement" && child.name === TARGET) {
           injectCode(child, source);
+          unwrapParagraphs(child);
         }
         walk(child);
       }
     };
     walk(tree);
   };
+}
+
+/**
+ * Markdown wraps the loose text and inline elements of a demo in a paragraph the author never wrote: a `<p>` inside a
+ * `<label>`, a `<p>` or a flex row, which breaks the layout shown and, nested in another `<p>`, hydration.
+ */
+function unwrapParagraphs(node) {
+  if (!Array.isArray(node.children)) return;
+  node.children = node.children.flatMap((child) => {
+    unwrapParagraphs(child);
+    return child.type === "paragraph" ? child.children : [child];
+  });
 }
 
 function injectCode(node, source) {

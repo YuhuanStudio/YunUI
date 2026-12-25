@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { cn } from "../lib/cn";
+import { FieldError, fieldBoxClass, IconAction } from "./parts";
 
 interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
     /** Current value (controlled). */
@@ -31,27 +32,17 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         const bump = (delta: number) => onChange?.(clamp(base + delta));
         const atMin = min != null && base <= min;
         const atMax = max != null && base >= max;
-        const stepBtn =
-            "flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
         return (
             <div>
                 <div
                     className={cn(
-                        "relative flex items-stretch rounded-xl border border-border bg-background transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20",
-                        error ? "border-(--error) focus:border-(--error)" : "border-border",
-                        disabled && "opacity-50",
+                        fieldBoxClass({ invalid: !!error, disabled }),
                         className
                     )}
                 >
-                    <button
-                        type="button"
-                        onClick={() => bump(-step)}
-                        disabled={disabled || atMin}
-                        aria-label={labels?.decrement ?? "Decrease"}
-                        className={cn(stepBtn, "rounded-l-xl")}
-                    >
-                        <Minus className="w-4 h-4" />
-                    </button>
+                    <IconAction label={labels?.decrement ?? "Decrease"} onClick={() => bump(-step)} disabled={disabled || atMin} className="mx-1">
+                        <Minus aria-hidden />
+                    </IconAction>
                     <input
                         ref={ref}
                         id={fieldId}
@@ -68,21 +59,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         className="yunui-number w-full min-w-0 bg-transparent px-1 text-center text-base md:text-sm outline-none"
                         {...props}
                     />
-                    <button
-                        type="button"
-                        onClick={() => bump(step)}
-                        disabled={disabled || atMax}
-                        aria-label={labels?.increment ?? "Increase"}
-                        className={cn(stepBtn, "rounded-r-xl")}
-                    >
-                        <Plus className="w-4 h-4" />
-                    </button>
+                    <IconAction label={labels?.increment ?? "Increase"} onClick={() => bump(step)} disabled={disabled || atMax} className="mx-1">
+                        <Plus aria-hidden />
+                    </IconAction>
                 </div>
                 {error && (
-                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
-                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
-                        {error}
-                    </p>
+                    <FieldError id={errorId}>{error}</FieldError>
                 )}
             </div>
         );

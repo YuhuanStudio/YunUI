@@ -76,7 +76,7 @@ describe("ContentImage", () => {
     expect(onLoad).toHaveBeenCalledOnce();
     expect(image).toHaveAttribute("role", "button");
     expect(image).toHaveAttribute("aria-label", "Zoom image: A forest");
-    expect(image.className).toContain("focus-visible:ring-inset");
+    expect(image.className).toContain("focus-ring-inset");
     image.focus();
     fireEvent.keyDown(image, { key: "Enter" });
 

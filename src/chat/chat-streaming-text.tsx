@@ -176,14 +176,14 @@ export function StreamingText({
 
   return (
     <div data-yunui="streaming-text" data-state={state} className={cn("w-full", className)}>
-      {isEmpty ? <p role="status" className="text-[13px] leading-relaxed text-muted-foreground">{label.empty}</p> : renderContent ? (
-        <div className="min-w-0 break-words text-[13px] leading-relaxed text-foreground">
+      {isEmpty ? <p role="status" className="text-ui leading-relaxed text-muted-foreground">{label.empty}</p> : renderContent ? (
+        <div className="min-w-0 break-words text-ui leading-relaxed text-foreground">
           {renderContent(visibleContent.map((token) => (token.cite || token.sourceId) && token.sourceId && sourceById.has(token.sourceId) ? `[${token.text.replace(/[\[\]]/g, "")}](${citationHref(token.sourceId)})` : token.text).join(""))}
           {state === "streaming" ? <span role="status" className="sr-only">{label.streaming}</span> : null}
-          {state === "streaming" ? <span aria-hidden="true" data-yunui="streaming-caret" className="ml-0.5 inline-block [[data-yunui-streaming]~&]:hidden h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" /> : null}
+          {state === "streaming" ? <span aria-hidden="true" data-yunui="streaming-caret" className="ml-0.5 inline-block [[data-yunui-streaming]~&]:hidden h-3 w-[3px] translate-y-0.5 rounded-[2px] bg-foreground streaming-cursor motion-reduce:animate-none" /> : null}
         </div>
       ) : (
-        <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground">
+        <p className="whitespace-pre-wrap break-words text-ui leading-relaxed text-foreground">
           {visibleContent.map((token, index) => {
             if (token.cite || token.sourceId) {
               const source = token.sourceId ? sourceById.get(token.sourceId) : undefined;
@@ -194,31 +194,31 @@ export function StreamingText({
               const chip = <><SourceImage Image={Image} source={source}/><span>{sourceLabel}</span></>;
               const citationContent = <>{token.text ? <span>{token.text}</span> : null}{chip}</>;
               return safeHref ? (
-                <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted/60 px-1 align-middle font-mono text-[10.5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{citationContent}</Link>
+                <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted px-1 align-middle font-mono text-2xs text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">{citationContent}</Link>
               ) : (
-                <span key={tokenKey} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted/60 px-1 align-middle font-mono text-[10.5px] text-muted-foreground">{token.text ? <span>{token.text}</span> : null}<SourceImage Image={Image} source={source}/><span className="sr-only">{source.name}</span><span>{sourceLabel}</span></span>
+                <span key={tokenKey} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted px-1 align-middle font-mono text-2xs text-muted-foreground">{token.text ? <span>{token.text}</span> : null}<SourceImage Image={Image} source={source}/><span className="sr-only">{source.name}</span><span>{sourceLabel}</span></span>
               );
             }
             return <span key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`} className={index >= fadeFrom ? "yunui-chunk-in" : undefined}>{token.text}</span>;
           })}
           {state === "streaming" ? <span role="status" className="sr-only">{label.streaming}</span> : null}
-          {state === "streaming" ? <span aria-hidden="true" className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground streaming-cursor motion-reduce:animate-none" /> : null}
+          {state === "streaming" ? <span aria-hidden="true" className="ml-0.5 inline-block h-3 w-[3px] translate-y-0.5 rounded-[2px] bg-foreground streaming-cursor motion-reduce:animate-none" /> : null}
         </p>
       )}
-      {stateMessage ? <p role="status" className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{stateMessage}</p> : null}
+      {stateMessage ? <p role="status" className="mt-1 text-xs leading-relaxed text-muted-foreground">{stateMessage}</p> : null}
       {stateMessage && errorActions ? <div data-yunui="streaming-error-actions" className="mt-2 flex flex-wrap items-center gap-2">{errorActions}</div> : null}
 
       {isComplete ? (
         <>
           <div className={cn("mt-2 flex items-center gap-0.5", revealActions === "hover" && "opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease-standard) focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100")} data-reveal={revealActions} role="group" aria-label={label.actions}>
             {ACTIONS.map(({ action, label: labelKey, path }) => (
-              <button key={action} type="button" aria-label={label[labelKey] as string} disabled={!onAction} onClick={() => onAction?.(action)} className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
+              <button key={action} type="button" aria-label={label[labelKey] as string} disabled={!onAction} onClick={() => onAction?.(action)} className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
               </button>
             ))}
             {extraActions}
             {hasSourceDisclosure ? (
-              <button id={sourceToggleId} type="button" aria-expanded={isSourcesOpen} aria-controls={sourceListId} aria-label={`${sources.length} ${label.sources}`} disabled={!canChangeSourcesOpen} onClick={() => setSourcesOpen(!isSourcesOpen)} className="ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
+              <button id={sourceToggleId} type="button" aria-expanded={isSourcesOpen} aria-controls={sourceListId} aria-label={`${sources.length} ${label.sources}`} disabled={!canChangeSourcesOpen} onClick={() => setSourcesOpen(!isSourcesOpen)} className="ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
                 {/* one rounded-square tile per site (a favicon, or the site's initial), up to three; the count says how many sources */}
                 <span className="flex -space-x-1">{sources.filter((s, i, all) => all.findIndex((o) => sourceKey(o) === sourceKey(s)) === i).slice(0, 3).map((source) => <SourceImage key={source.id} Image={Image} source={source} compact/>)}</span>
                 <span className="whitespace-nowrap">{sources.length} {label.sources}</span>
@@ -229,11 +229,11 @@ export function StreamingText({
 
           {hasSourceDisclosure ? (
             <div id={sourceListId} role="region" aria-labelledby={sourceToggleId} aria-hidden={!showSourceList} inert={!showSourceList} className="grid transition-[grid-template-rows,opacity] duration-(--dur-slow)" style={{ gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" }}>
-              <div className="overflow-hidden"><div className="mt-1.5 flex flex-col rounded-lg border border-border bg-muted/40 p-1">
+              <div className="overflow-hidden"><div className="mt-1.5 flex flex-col rounded-lg border border-border bg-muted-soft p-1">
                 {sources.map((source) => {
                   const safeHref = getSafeChatHref(source.href);
-                  const row = <><SourceImage Image={Image} source={source}/><span className="min-w-0 truncate">{source.name}</span><span className="ml-auto min-w-0 truncate font-mono text-[10.5px] text-muted-foreground">{source.domain}</span></>;
-                  return safeHref ? <Link key={source.id} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{row}</Link> : <div key={source.id} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-[12px] text-muted-foreground">{row}</div>;
+                  const row = <><SourceImage Image={Image} source={source}/><span className="min-w-0 truncate">{source.name}</span><span className="ml-auto min-w-0 truncate font-mono text-2xs text-muted-foreground">{source.domain}</span></>;
+                  return safeHref ? <Link key={source.id} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground">{row}</Link> : <div key={source.id} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground">{row}</div>;
                 })}
               </div></div>
             </div>
@@ -241,7 +241,7 @@ export function StreamingText({
 
           {followUps.length > 0 ? (
             <div className="mt-2.5">
-              <p className="text-[12px] font-medium text-muted-foreground">{label.followUps}</p>
+              <p className="text-xs font-medium text-muted-foreground">{label.followUps}</p>
               <SuggestionList className="mt-1.5" items={followUps} onPick={onFollowUp} idBase={`${baseId}-follow-up`} />
             </div>
           ) : null}
@@ -256,12 +256,12 @@ function SourceImage({ Image, source, compact = false }: { Image: ReturnType<typ
   const image = getSafeChatImage(source.image);
   // a rounded-square tile like every other mark in YunUI; in the stack each tile is ringed with the
   // surface colour so overlapping tiles stay distinct
-  const className = cn("shrink-0 rounded-[4px] bg-tile", compact ? "size-[18px] ring-2 ring-background" : "size-4");
+  const className = cn("shrink-0 rounded-sm bg-tile", compact ? "size-[18px] ring-2 ring-background" : "size-4");
   const size = compact ? 18 : 16;
   // the site's own name (wikipedia → W), not the host's first label (zh.wikipedia.org → Z), nor the title;
   // an address with no name (an IP, localhost) gets a globe
   const name = source.domain ? siteName(source.domain) : source.name.trim();
-  const tile = cn("inline-flex items-center justify-center font-semibold leading-none text-muted-foreground", className, compact ? "text-[10px]" : "text-[9px]");
+  const tile = cn("inline-flex items-center justify-center font-semibold leading-none text-muted-foreground", className, compact ? "text-2xs" : "text-2xs");
   if (image && failedImage !== image) return <Image src={image} alt="" width={size} height={size} className={cn("source-avatar object-cover", className)} onError={() => setFailedImage(image)} />;
   if (!name) return <span aria-hidden="true" className={tile}><Globe className={compact ? "size-3" : "size-2.5"} /></span>;
   return <span aria-hidden="true" className={tile}>{(Array.from(name)[0] ?? "").toUpperCase()}</span>;
