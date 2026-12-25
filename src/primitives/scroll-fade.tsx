@@ -44,7 +44,7 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
 ) {
     const innerRef = useRef<HTMLDivElement | null>(null);
 
-    const tabIndex = useScrollableTabStop(innerRef);
+    const tabIndex = useScrollableTabStop(innerRef, axis);
 
     const update = useCallback(() => {
         const el = innerRef.current;

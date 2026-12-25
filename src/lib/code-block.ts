@@ -77,7 +77,7 @@ export function restoreCodeBlockScroll(snapshot: CodeBlockScrollSnapshot): void 
     typeof window !== "undefined" &&
     (window.scrollX !== snapshot.windowX || window.scrollY !== snapshot.windowY)
   ) {
-    window.scrollTo(snapshot.windowX, snapshot.windowY);
+    window.scrollTo({ left: snapshot.windowX, top: snapshot.windowY, behavior: "instant" });
   }
 }
 

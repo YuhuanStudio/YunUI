@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -12,6 +12,7 @@ import rehypeSlug from "rehype-slug";
 import { Check, Link2, ExternalLink } from "lucide-react";
 import { useCopy } from "../lib/use-copy";
 import { cn } from "../lib/cn";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { Kbd } from "../primitives/kbd";
 import { useContentT } from "./use-content-t";
 import { CodeBlock, InlineCode, type CodeBlockEditPayload } from "./code-block";
@@ -71,6 +72,307 @@ export interface MarkdownRendererProps {
   diagramSize?: (chart: string) => { width: number; height: number } | undefined;
 }
 
+// What the host passes reaches the three elements that need it through these, not through the element map: a map made
+// again gives React new component types, and it then takes every paragraph, picture and code block of every answer
+// down and builds it anew, for each token, whenever a host writes `renderLink={(link) => …}` inline.
+const LinkHost = createContext<MarkdownRendererProps["renderLink"]>(undefined);
+const PageHost = createContext<{ linkOrigin?: string; blockRemoteImages: boolean }>({ blockRemoteImages: false });
+const CodeHost = createContext<{
+  onEdit?: (payload: CodeBlockEditPayload) => void;
+  diagramSize: (chart: string) => { width: number; height: number } | undefined;
+}>({ diagramSize: () => undefined });
+/** True inside the block that is still arriving with its code fence open. */
+const Unfinished = createContext(false);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function MarkdownCode({ children, className: codeClass }: any) {
+  const { onEdit, diagramSize } = useContext(CodeHost);
+  const unfinished = useContext(Unfinished);
+  const match = /language-(\w+)/.exec(codeClass || "");
+  const language = match ? match[1] : "";
+  const filenameClass = typeof codeClass === "string"
+    ? codeClass.split(/\s+/).find((token: string) => token.startsWith("filename-"))
+    : undefined;
+  const filename = filenameClass ? decodeCodeFilenameClass(filenameClass) : undefined;
+  const codeString = String(children).replace(/\n$/, "");
+
+  if (language === "mermaid" && !unfinished) {
+    return <MermaidDiagram chart={codeString} intrinsicSize={diagramSize(codeString)} />;
+  }
+
+  if (codeClass || codeString.includes("\n")) {
+    const showLineNumbers = codeClass?.includes("showLineNumbers");
+    const highlightMatch = codeClass?.match(/\{([^}]+)\}/);
+    const highlightLines = highlightMatch
+      ? parseLineHighlights(highlightMatch[1], codeString.split("\n").length)
+      : [];
+
+    return (
+      <CodeBlock
+        language={language}
+        showLineNumbers={showLineNumbers}
+        highlightLines={highlightLines}
+        filename={filename}
+        onEdit={onEdit}
+      >
+        {codeString}
+      </CodeBlock>
+    );
+  }
+
+  return <InlineCode>{children}</InlineCode>;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function MarkdownImage({ node: _node, ...props }: any) {
+  const { blockRemoteImages, linkOrigin } = useContext(PageHost);
+  if (blockRemoteImages && !isLocalImage(props.src, linkOrigin)) {
+    return <RemoteImageLink src={props.src} alt={props.alt} />;
+  }
+  // srcset could name a remote file the src check never saw
+  return <ContentImage {...props} srcSet={blockRemoteImages ? undefined : props.srcSet} />;
+}
+
+const MarkdownLink: Components["a"] = ({ href, children, node: _node, ...props }) => {
+  const { linkOrigin } = useContext(PageHost);
+  const renderLink = useContext(LinkHost);
+  let isExternal = Boolean(href && /^(https?:)?\/\//i.test(href));
+  if (isExternal && linkOrigin) {
+    try {
+      isExternal = new URL(href!, linkOrigin).origin !== new URL(linkOrigin).origin;
+    } catch {
+      // A malformed origin must not change server/client rendering.
+    }
+  }
+  const override = renderLink?.({ href, children, isExternal: Boolean(isExternal) });
+  if (override !== undefined) return override;
+
+  return (
+    <a
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      className="text-foreground underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
+      {...props}
+    >
+      {children}
+      {isExternal && (
+        <ExternalLink className="w-3 h-3 inline-block ml-0.5" />
+      )}
+    </a>
+  );
+};
+
+const ELEMENTS: Components = {
+  p: ({ children }) => (
+    <div className="mb-4 last:mb-0 leading-relaxed">{children}</div>
+  ),
+
+  h1: ({ children, id }) => (
+    <h1
+      id={id}
+      className="group flex items-center gap-2 text-2xl font-bold mt-8 mb-4 first:mt-0 scroll-mt-20"
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h1>
+  ),
+  h2: ({ children, id, className: headingClass }) => (
+    <h2
+      id={id}
+      className={cn("group flex items-center gap-2 text-xl font-bold mt-6 mb-3 scroll-mt-20", headingClass)}
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h2>
+  ),
+  h3: ({ children, id }) => (
+    <h3
+      id={id}
+      className="group flex items-center gap-2 text-lg font-semibold mt-5 mb-2 scroll-mt-20"
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h3>
+  ),
+  h4: ({ children, id }) => (
+    <h4
+      id={id}
+      className="group flex items-center gap-2 text-base font-semibold mt-4 mb-2 scroll-mt-20"
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h4>
+  ),
+  h5: ({ children, id }) => (
+    <h5
+      id={id}
+      className="group flex items-center gap-2 text-sm font-semibold mt-3 mb-1 scroll-mt-20"
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h5>
+  ),
+  h6: ({ children, id }) => (
+    <h6
+      id={id}
+      className="group flex items-center gap-2 text-sm font-medium mt-3 mb-1 scroll-mt-20"
+    >
+      {children}
+      {id && <HeadingAnchor id={id} />}
+    </h6>
+  ),
+
+  pre: ({ children }) => <>{children}</>,
+
+  blockquote: ({ children }) => {
+    const childArray = React.Children.toArray(children);
+    // react-markdown emits whitespace ("\n") text nodes between blocks, so the
+    // first child is often NOT the paragraph — find the first real element.
+    const firstEl = childArray.find((c) => React.isValidElement(c));
+
+    if (React.isValidElement<{ children?: React.ReactNode }>(firstEl)) {
+      const paraKids = React.Children.toArray(firstEl.props.children);
+      // The callout marker lives in the leading text run, before the first
+      // newline (GitHub puts `[!TYPE]` on its own line inside the quote).
+      const leadStr = typeof paraKids[0] === "string" ? paraKids[0] : "";
+      const { type: calloutType, title } = parseCalloutType(
+        leadStr.split("\n")[0].trim(),
+      );
+
+      if (calloutType) {
+        // Keep every non-marker node (inline code, emphasis, links…) intact:
+        // strip only the marker's line from the leading string, preserve the rest.
+        const rest = leadStr.includes("\n")
+          ? leadStr.slice(leadStr.indexOf("\n") + 1)
+          : "";
+        const body = [rest, ...paraKids.slice(1)];
+        const hasFirstPara = rest !== "" || paraKids.length > 1;
+        // Any further paragraphs/blocks in the quote (marker-only first line case).
+        const otherBlocks = childArray.filter(
+          (c) => c !== firstEl && React.isValidElement(c),
+        );
+
+        return (
+          <CalloutBlock type={calloutType} title={title || undefined}>
+            {hasFirstPara && <p>{body}</p>}
+            {otherBlocks}
+          </CalloutBlock>
+        );
+      }
+    }
+
+    return (
+      <blockquote className="border-l-[3px] border-edge pl-4 my-4 text-soft">
+        {children}
+      </blockquote>
+    );
+  },
+
+  table: ({ children }) => (
+    <div className="my-4 overflow-x-auto rounded-2xl border border-border bg-card focus-ring-inset" tabIndex={0}>
+      <table className="min-w-full">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-muted-soft">{children}</thead>,
+  // `style` carries the column's alignment
+  th: ({ children, style }) => (
+    <th style={style} className="px-3 py-2 text-left text-ui font-semibold text-foreground">
+      {children}
+    </th>
+  ),
+  td: ({ children, style }) => (
+    <td style={style} className="border-t border-hairline px-3 py-2 text-ui">{children}</td>
+  ),
+
+  ul: ({ children }) => (
+    <ul className="my-3 ml-6 list-disc space-y-1 [&>li]:pl-1">{children}</ul>
+  ),
+  ol: ({ children, start }) => (
+    <ol start={start} className="my-3 ml-6 list-decimal space-y-1 [&>li]:pl-1">
+      {children}
+    </ol>
+  ),
+  li: ({ children, className: liClass, id }) => {
+    const isTaskItem = liClass?.includes("task-list-item");
+    return (
+      <li
+        id={id}
+        className={cn(
+          "leading-relaxed",
+          // not a flex row: each piece of bold or code in the item would become a column of its own
+          isTaskItem && "relative -ml-6 list-none pl-[26px]!",
+        )}
+      >
+        {children}
+      </li>
+    );
+  },
+
+  input: ({ node: _node, type, checked, ...props }) => {
+    if (type === "checkbox") {
+      // Drawn like YunUI's Checkbox. It is a Markdown task marker, not a control: it cannot be toggled and
+      // has no name of its own (the text beside it carries the meaning), so it is hidden from assistive
+      // tech and skipped by Tab.
+      return (
+        <span aria-hidden="true" className="absolute left-0 top-0.5 flex size-[18px]">
+          <input
+            type="checkbox"
+            checked={checked}
+            readOnly
+            tabIndex={-1}
+            {...props}
+            className="peer pointer-events-none m-0 size-[18px] appearance-none rounded-md border-2 border-edge checked:border-primary checked:bg-primary"
+          />
+          <Check size={13} strokeWidth={3} className="pointer-events-none absolute left-[2.5px] top-[2.5px] hidden text-primary-foreground peer-checked:block" />
+        </span>
+      );
+    }
+    return <input type={type} {...props} />;
+  },
+
+  hr: () => <hr className="my-6 border-t border-hairline" />,
+
+  kbd: ({ children }) => <Kbd>{children}</Kbd>,
+
+  mark: ({ children }) => (
+    <mark className="rounded-sm bg-warning-soft px-0.5 text-foreground">
+      {children}
+    </mark>
+  ),
+
+  details: ({ children }) => (
+    <details className="my-4 overflow-hidden rounded-2xl border border-border bg-card px-3 open:pb-2">
+      {children}
+    </details>
+  ),
+  summary: ({ children }) => (
+    <summary className="-mx-3 cursor-pointer select-none px-3 py-2 font-medium transition-colors hover:bg-hover focus-ring-inset [details[open]>&]:mb-2">
+      {children}
+    </summary>
+  ),
+
+  abbr: ({ children, title }) => (
+    <abbr
+      title={title}
+      className="border-b border-dotted border-(--text-tertiary) cursor-help"
+    >
+      {children}
+    </abbr>
+  ),
+
+  sub: ({ children }) => <sub className="text-xs">{children}</sub>,
+  sup: ({ children }) => <sup className="text-xs">{children}</sup>,
+
+  del: ({ children }) => (
+    <del className="text-muted-foreground line-through">{children}</del>
+  ),
+
+  code: MarkdownCode,
+  img: MarkdownImage,
+  a: MarkdownLink,
+};
+
 /**
  * Full markdown renderer: GFM (tables, task lists, strikethrough), math (KaTeX),
  * Shiki code blocks, Mermaid diagrams, GitHub-style callouts, heading anchors,
@@ -89,291 +391,18 @@ export function MarkdownRenderer({
   diagramSize,
 }: MarkdownRendererProps) {
   // Each top-level block is parsed on its own, so a token re-parses only the block it lands in.
-  const blocks = useMemo(() => splitBlocks(content), [content]);
+  const { blocks, open } = useMemo(() => splitBlocks(content), [content]);
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; }, []);
-  const components: Components = useMemo(
-    () => ({
-      p: ({ children }) => (
-        <div className="mb-4 last:mb-0 leading-relaxed">{children}</div>
-      ),
-
-      h1: ({ children, id }) => (
-        <h1
-          id={id}
-          className="group flex items-center gap-2 text-2xl font-bold mt-8 mb-4 first:mt-0 scroll-mt-20"
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h1>
-      ),
-      h2: ({ children, id, className: headingClass }) => (
-        <h2
-          id={id}
-          className={cn("group flex items-center gap-2 text-xl font-bold mt-6 mb-3 scroll-mt-20", headingClass)}
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h2>
-      ),
-      h3: ({ children, id }) => (
-        <h3
-          id={id}
-          className="group flex items-center gap-2 text-lg font-semibold mt-5 mb-2 scroll-mt-20"
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h3>
-      ),
-      h4: ({ children, id }) => (
-        <h4
-          id={id}
-          className="group flex items-center gap-2 text-base font-semibold mt-4 mb-2 scroll-mt-20"
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h4>
-      ),
-      h5: ({ children, id }) => (
-        <h5
-          id={id}
-          className="group flex items-center gap-2 text-sm font-semibold mt-3 mb-1 scroll-mt-20"
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h5>
-      ),
-      h6: ({ children, id }) => (
-        <h6
-          id={id}
-          className="group flex items-center gap-2 text-sm font-medium mt-3 mb-1 scroll-mt-20"
-        >
-          {children}
-          {id && <HeadingAnchor id={id} />}
-        </h6>
-      ),
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      code: ({ children, className: codeClass }: any) => {
-        const match = /language-(\w+)/.exec(codeClass || "");
-        const language = match ? match[1] : "";
-        const filenameClass = typeof codeClass === "string"
-          ? codeClass.split(/\s+/).find((token: string) => token.startsWith("filename-"))
-          : undefined;
-        const filename = filenameClass ? decodeCodeFilenameClass(filenameClass) : undefined;
-        const codeString = String(children).replace(/\n$/, "");
-
-        if (language === "mermaid") {
-          return <MermaidDiagram chart={codeString} intrinsicSize={diagramSize?.(codeString)} />;
-        }
-
-        if (codeClass || codeString.includes("\n")) {
-          const showLineNumbers = codeClass?.includes("showLineNumbers");
-          const highlightMatch = codeClass?.match(/\{([^}]+)\}/);
-          const highlightLines = highlightMatch
-            ? parseLineHighlights(highlightMatch[1], codeString.split("\n").length)
-            : [];
-
-          return (
-            <CodeBlock
-              language={language}
-              showLineNumbers={showLineNumbers}
-              highlightLines={highlightLines}
-              filename={filename}
-              onEdit={onCodeEdit}
-            >
-              {codeString}
-            </CodeBlock>
-          );
-        }
-
-        return <InlineCode>{children}</InlineCode>;
-      },
-
-      pre: ({ children }) => <>{children}</>,
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      img: ({ node, ...props }: any) => {
-        if (blockRemoteImages && !isLocalImage(props.src, linkOrigin)) {
-          return <RemoteImageLink src={props.src} alt={props.alt} />;
-        }
-        // srcset could name a remote file the src check never saw
-        return <ContentImage {...props} srcSet={blockRemoteImages ? undefined : props.srcSet} />;
-      },
-
-      a: ({ href, children, node: _node, ...props }) => {
-        let isExternal = Boolean(href && /^(https?:)?\/\//i.test(href));
-        if (isExternal && linkOrigin) {
-          try {
-            isExternal = new URL(href!, linkOrigin).origin !== new URL(linkOrigin).origin;
-          } catch {
-            // A malformed origin must not change server/client rendering.
-          }
-        }
-        const override = renderLink?.({ href, children, isExternal: Boolean(isExternal) });
-        if (override !== undefined) return override;
-
-        return (
-          <a
-            href={href}
-            target={isExternal ? "_blank" : undefined}
-            rel={isExternal ? "noopener noreferrer" : undefined}
-            className="text-foreground underline decoration-(--border-default) underline-offset-2 hover:decoration-(--text-primary) inline-flex items-center gap-0.5"
-            {...props}
-          >
-            {children}
-            {isExternal && (
-              <ExternalLink className="w-3 h-3 inline-block ml-0.5" />
-            )}
-          </a>
-        );
-      },
-
-      blockquote: ({ children }) => {
-        const childArray = React.Children.toArray(children);
-        // react-markdown emits whitespace ("\n") text nodes between blocks, so the
-        // first child is often NOT the paragraph — find the first real element.
-        const firstEl = childArray.find((c) => React.isValidElement(c));
-
-        if (React.isValidElement<{ children?: React.ReactNode }>(firstEl)) {
-          const paraKids = React.Children.toArray(firstEl.props.children);
-          // The callout marker lives in the leading text run, before the first
-          // newline (GitHub puts `[!TYPE]` on its own line inside the quote).
-          const leadStr = typeof paraKids[0] === "string" ? paraKids[0] : "";
-          const { type: calloutType, title } = parseCalloutType(
-            leadStr.split("\n")[0].trim(),
-          );
-
-          if (calloutType) {
-            // Keep every non-marker node (inline code, emphasis, links…) intact:
-            // strip only the marker's line from the leading string, preserve the rest.
-            const rest = leadStr.includes("\n")
-              ? leadStr.slice(leadStr.indexOf("\n") + 1)
-              : "";
-            const body = [rest, ...paraKids.slice(1)];
-            const hasFirstPara = rest !== "" || paraKids.length > 1;
-            // Any further paragraphs/blocks in the quote (marker-only first line case).
-            const otherBlocks = childArray.filter(
-              (c) => c !== firstEl && React.isValidElement(c),
-            );
-
-            return (
-              <CalloutBlock type={calloutType} title={title || undefined}>
-                {hasFirstPara && <p>{body}</p>}
-                {otherBlocks}
-              </CalloutBlock>
-            );
-          }
-        }
-
-        return (
-          <blockquote className="border-l-[3px] border-edge pl-4 my-4 text-soft">
-            {children}
-          </blockquote>
-        );
-      },
-
-      table: ({ children }) => (
-        <div className="my-4 overflow-x-auto rounded-2xl border border-border bg-card focus-ring-inset" tabIndex={0}>
-          <table className="min-w-full">{children}</table>
-        </div>
-      ),
-      thead: ({ children }) => <thead className="bg-muted-soft">{children}</thead>,
-      // `style` carries the column's alignment
-      th: ({ children, style }) => (
-        <th style={style} className="px-3 py-2 text-left text-ui font-semibold text-foreground">
-          {children}
-        </th>
-      ),
-      td: ({ children, style }) => (
-        <td style={style} className="border-t border-hairline px-3 py-2 text-ui">{children}</td>
-      ),
-
-      ul: ({ children }) => (
-        <ul className="my-3 ml-6 list-disc space-y-1 [&>li]:pl-1">{children}</ul>
-      ),
-      ol: ({ children, start }) => (
-        <ol start={start} className="my-3 ml-6 list-decimal space-y-1 [&>li]:pl-1">
-          {children}
-        </ol>
-      ),
-      li: ({ children, className: liClass, id }) => {
-        const isTaskItem = liClass?.includes("task-list-item");
-        return (
-          <li
-            id={id}
-            className={cn(
-              "leading-relaxed",
-              // not a flex row: each piece of bold or code in the item would become a column of its own
-              isTaskItem && "relative -ml-6 list-none pl-[26px]!",
-            )}
-          >
-            {children}
-          </li>
-        );
-      },
-
-      input: ({ node: _node, type, checked, ...props }) => {
-        if (type === "checkbox") {
-          // Drawn like YunUI's Checkbox. It is a Markdown task marker, not a control: it cannot be toggled and
-          // has no name of its own (the text beside it carries the meaning), so it is hidden from assistive
-          // tech and skipped by Tab.
-          return (
-            <span aria-hidden="true" className="absolute left-0 top-0.5 flex size-[18px]">
-              <input
-                type="checkbox"
-                checked={checked}
-                readOnly
-                tabIndex={-1}
-                {...props}
-                className="peer pointer-events-none m-0 size-[18px] appearance-none rounded-md border-2 border-edge checked:border-primary checked:bg-primary"
-              />
-              <Check size={13} strokeWidth={3} className="pointer-events-none absolute left-[2.5px] top-[2.5px] hidden text-primary-foreground peer-checked:block" />
-            </span>
-          );
-        }
-        return <input type={type} {...props} />;
-      },
-
-      hr: () => <hr className="my-6 border-t border-hairline" />,
-
-      kbd: ({ children }) => <Kbd>{children}</Kbd>,
-
-      mark: ({ children }) => (
-        <mark className="rounded-sm bg-warning-soft px-0.5 text-foreground">
-          {children}
-        </mark>
-      ),
-
-      details: ({ children }) => (
-        <details className="my-4 overflow-hidden rounded-2xl border border-border bg-card px-3 open:pb-2">
-          {children}
-        </details>
-      ),
-      summary: ({ children }) => (
-        <summary className="-mx-3 cursor-pointer select-none px-3 py-2 font-medium transition-colors hover:bg-hover focus-ring-inset [details[open]>&]:mb-2">
-          {children}
-        </summary>
-      ),
-
-      abbr: ({ children, title }) => (
-        <abbr
-          title={title}
-          className="border-b border-dotted border-(--text-tertiary) cursor-help"
-        >
-          {children}
-        </abbr>
-      ),
-
-      sub: ({ children }) => <sub className="text-xs">{children}</sub>,
-      sup: ({ children }) => <sup className="text-xs">{children}</sup>,
-
-      del: ({ children }) => (
-        <del className="text-muted-foreground line-through">{children}</del>
-      ),
-    }),
-    [onCodeEdit, renderLink, linkOrigin, blockRemoteImages, diagramSize],
-  );
+  const latest = useRef({ onCodeEdit, diagramSize });
+  useIsomorphicLayoutEffect(() => { latest.current = { onCodeEdit, diagramSize }; });
+  const editable = !!onCodeEdit;
+  const codeHost = useMemo(() => ({
+    onEdit: editable ? (payload: CodeBlockEditPayload) => latest.current.onCodeEdit?.(payload) : undefined,
+    diagramSize: (chart: string) => latest.current.diagramSize?.(chart),
+  }), [editable]);
+  const pageHost = useMemo(() => ({ linkOrigin, blockRemoteImages }), [linkOrigin, blockRemoteImages]);
+  const toUrl = useSettledTransform(urlTransform);
 
   return (
     <div
@@ -389,27 +418,36 @@ export function MarkdownRenderer({
         className,
       )}
     >
-      {blocks.map((block, index) => (
-        <MarkdownBlock
-          key={index}
-          text={block}
-          streaming={streaming}
-          mounted={mounted}
-          components={components}
-          urlTransform={urlTransform}
-        />
-      ))}
+      <LinkHost.Provider value={renderLink}>
+        <PageHost.Provider value={pageHost}>
+          <CodeHost.Provider value={codeHost}>
+            {blocks.map((block, index) => (
+              <MarkdownBlock
+                key={index}
+                text={block.text}
+                repeats={block.repeats}
+                unfinished={streaming && open && index === blocks.length - 1}
+                streaming={streaming}
+                mounted={mounted}
+                urlTransform={toUrl}
+              />
+            ))}
+          </CodeHost.Provider>
+        </PageHost.Provider>
+      </LinkHost.Provider>
     </div>
   );
 }
 
-const MarkdownBlock = React.memo(function MarkdownBlock({ text, streaming, mounted, components, urlTransform }: {
+const MarkdownBlock = React.memo(function MarkdownBlock({ text, repeats, unfinished, streaming, mounted, urlTransform }: {
   text: string;
+  /** How often the anchor of its first heading was used by the blocks before. */
+  repeats: number;
+  unfinished: boolean;
   streaming: boolean;
   /** True once the answer has been on screen: a block that arrives after that fades in whole. */
   mounted: React.RefObject<boolean>;
-  components: Components;
-  urlTransform?: (url: string) => string;
+  urlTransform: (url: string) => string;
 }) {
   const fade = useRef<ChunkFadeState | null>(null);
   fade.current ??= { prev: mounted.current ? 0 : -1, total: 0, flip: false };
@@ -421,35 +459,99 @@ const MarkdownBlock = React.memo(function MarkdownBlock({ text, streaming, mount
     st.prev = st.total;
   });
   return (
-    <ReactMarkdown
-      // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
-      remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkMath, remarkCodeMeta]}
-      rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...(streaming ? [rehypeChunkFade(fade.current)] : [])]}
-      urlTransform={(url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url)}
-      components={components}
-    >
-      {text}
-    </ReactMarkdown>
+    <Unfinished.Provider value={unfinished}>
+      <ReactMarkdown
+        // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
+        remarkPlugins={[remarkGfm, remarkCjkFriendly, ...(text.includes("$") ? [remarkMath] : []), remarkCodeMeta]}
+        rehypePlugins={[
+          // a second HTML parser over the block: only where there is HTML
+          ...(text.includes("<") ? [rehypeRaw] : []),
+          rehypeSlug,
+          ...(repeats ? [rehypeRepeatedAnchor(repeats)] : []),
+          rehypeSanitizeMarkdown,
+          ...(text.includes("$") ? [rehypeKatex] : []),
+          ...(streaming ? [rehypeChunkFade(fade.current)] : []),
+        ]}
+        urlTransform={urlTransform}
+        components={ELEMENTS}
+      >
+        {text}
+      </ReactMarkdown>
+    </Unfinished.Provider>
   );
 });
 
 const LIST_ITEM = /^\s*([-+*]|\d{1,9}[.)])(\s|$)/;
 
 /**
- * Cuts Markdown into blocks that parse the same alone as together: at a blank line followed by an unindented
- * line, outside fenced code and display math. Text where one block reaches into another (reference links,
- * footnotes, raw HTML, two headings with one anchor) stays whole.
+ * The host's URL rewriting under one identity. It runs while a block is parsed, so an inline function would parse
+ * every block again on each render. A new function counts as a change only if it rewrites a URL already seen to
+ * something else.
  */
-function splitBlocks(source: string): string[] {
-  if (/^ {0,3}(\[[^\]\n]+\]:|<[A-Za-z!/?])/m.test(source) || source.includes("[^")) return [source];
+function useSettledTransform(host?: (url: string) => string): (url: string) => string {
+  const [state] = useState(() => ({ host, seen: new Map<string, string>(), run: undefined as ((url: string) => string) | undefined }));
+  const rewrite = (url: string) => defaultUrlTransform(host ? host(url) : url);
+  if (state.host !== host) {
+    state.host = host;
+    for (const [url, was] of state.seen) {
+      if (rewrite(url) === was) continue;
+      state.run = undefined;
+      state.seen.clear();
+      break;
+    }
+  }
+  return (state.run ??= (url) => {
+    const out = defaultUrlTransform(state.host ? state.host(url) : url);
+    state.seen.set(url, out);
+    return out;
+  });
+}
+
+type HastNode = { type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[] };
+/** "example" used twice before becomes "example-2", as it would if the whole answer were parsed at once. */
+const rehypeRepeatedAnchor = (repeats: number) => () => (tree: HastNode) => {
+  const heading = tree.children?.find((node) => /^h[1-6]$/.test(node.tagName ?? ""));
+  if (heading?.properties?.id) heading.properties.id = `${String(heading.properties.id)}-${repeats}`;
+};
+
+interface Block { text: string; repeats: number }
+const VOID_TAG = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+
+/** How many HTML elements a line leaves open. */
+function htmlDepth(line: string): number {
+  let depth = 0;
+  for (const [, close, tag, self] of line.matchAll(/<(\/?)([A-Za-z][\w-]*)(?:"[^"]*"|'[^']*'|[^>"'])*?(\/?)>/g)) {
+    if (!self && !VOID_TAG.test(tag)) depth += close ? -1 : 1;
+  }
+  return depth;
+}
+
+/**
+ * Cuts Markdown into blocks that parse the same alone as together: at a blank line followed by an unindented
+ * line, outside fenced code, display math and open HTML elements. What one block needs of another goes with it: a
+ * link definition to the blocks that use it, a count to a heading whose anchor is taken. Only footnotes, numbered
+ * and collected over the whole text, keep it in one piece. `open`: the text ends inside a code fence.
+ */
+export function splitBlocks(source: string): { blocks: Block[]; open: boolean } {
   const lines = source.split("\n");
-  const blocks: string[] = [];
-  const headings = new Set<string>();
+  const blocks: Block[] = [];
+  const anchors = new Map<string, number>();
+  const definitions = new Map<string, string>();
   let start = 0;
   let fence = "";
   let math = false;
   let blank = false;
   let list = false;
+  let html = 0;
+  let repeats = 0;
+  let footnotes = false;
+  const cut = (end: number) => {
+    blocks.push({ text: lines.slice(start, end).join("\n").trimEnd(), repeats });
+    start = end;
+    list = false;
+    html = 0;
+    repeats = 0;
+  };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -467,25 +569,38 @@ function splitBlocks(source: string): string[] {
     }
     const item = LIST_ITEM.test(line);
     // a list with blank lines between its items is one list: its numbers and spacing depend on all of it
-    if (blank && i > start && !/^\s/.test(line) && !(item && list)) {
-      blocks.push(lines.slice(start, i).join("\n").trimEnd());
-      start = i;
-      list = false;
+    if (blank && i > start && html <= 0 && !/^\s/.test(line) && !(item && list)) cut(i);
+    const definition = /^ {0,3}\[([^\]\n]+)\]:/.exec(line)?.[1];
+    if (definition?.startsWith("^")) footnotes = true;
+    else if (definition && !definitions.has(definition.toLowerCase())) definitions.set(definition.toLowerCase(), line);
+    if (html > 0 || /^ {0,3}<[A-Za-z!/?]/.test(line)) {
+      // a comment or a declaration has no end to count: it stays with what follows
+      html = /^ {0,3}<[!?]/.test(line) && !/(-->|\?>|>)\s*$/.test(line) ? Infinity : html + htmlDepth(line);
     }
     const heading = /^ {0,3}#{1,6}\s+(.*)/.exec(line)?.[1]
       ?? (/^ {0,3}(=+|-+)\s*$/.test(line) && !blank ? lines[i - 1] : undefined);
     if (heading !== undefined) {
       const anchor = heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-      if (headings.has(anchor)) return [source];
-      headings.add(anchor);
+      const used = anchors.get(anchor) ?? 0;
+      if (i <= start + 1) repeats = used;
+      anchors.set(anchor, used + 1);
     }
     blank = false;
     list ||= item;
     fence = /^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+|>\s*)*(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1] ?? "";
     math = !fence && trimmed.startsWith("$$") && !trimmed.slice(2).includes("$$");
   }
-  blocks.push(lines.slice(start).join("\n").trimEnd());
-  return blocks;
+  const open = fence !== "";
+  if (footnotes) return { blocks: [{ text: source, repeats: 0 }], open };
+  cut(lines.length);
+  if (definitions.size > 0) {
+    for (const block of blocks) {
+      const lower = block.text.toLowerCase();
+      const used = [...definitions].filter(([id, line]) => lower.includes(`[${id}]`) && !block.text.includes(line));
+      if (used.length > 0) block.text += `\n\n${used.map(([, line]) => line).join("\n")}`;
+    }
+  }
+  return { blocks, open };
 }
 
 /** Same-origin, data: and blob: images are the only ones that may load when remote images are blocked. */

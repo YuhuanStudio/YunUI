@@ -137,7 +137,8 @@ function releaseLock() {
     document.body.style.top = saved.top;
     document.body.style.width = saved.width;
     document.documentElement.style.overscrollBehavior = saved.overscroll;
-    window.scrollTo(0, saved.scrollY);
+    // "instant": on a page with smooth scrolling this would fly there from the top, in sight
+    window.scrollTo({ top: saved.scrollY, left: 0, behavior: "instant" });
 }
 
 export function useBodyScrollLock(locked: boolean = true, options: { pin?: boolean } = {}): void {

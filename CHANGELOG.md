@@ -125,6 +125,9 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - The action of a toast is a capsule, as every other button. A `StatusPill` with `help`, and any `Tooltip`, works without a `TooltipProvider`.
 - `--accent-foreground` follows the brand, as `--accent` does.
 - The code blocks said "Scroll horizontally" for a line over 72 characters even when it fitted. It is measured now.
+- **`MarkdownRenderer` rebuilt every answer on each token** when a host passed `renderLink`, `onCodeEdit`, `urlTransform` or `diagramSize` inline. It keeps its elements now, whatever is passed. An HTML block, a `[^` in code, a repeated heading or a list of link definitions no longer makes the whole answer parse again, and a Mermaid diagram is drawn once its fence is closed.
+- `YunUIProvider` redrew every component below it when `adapters` was written inline.
+- Closing a `Modal`, `Sheet` or `CommandPalette` on a touch device scrolled the page back from the top, in sight.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 

@@ -131,9 +131,11 @@ export interface YunUIProviderProps {
 }
 
 export function YunUIProvider({ adapters, children }: YunUIProviderProps) {
+  const { Link, Image, useRouter, useT, iconBasePath } = { ...DEFAULT_ADAPTERS, ...adapters };
+  // By its parts: hosts write `adapters={{ … }}` inline, and a new object would redraw everything that reads this.
   const value = React.useMemo<YunUIAdapters>(
-    () => ({ ...DEFAULT_ADAPTERS, ...adapters }),
-    [adapters]
+    () => ({ Link, Image, useRouter, useT, iconBasePath }),
+    [Link, Image, useRouter, useT, iconBasePath]
   );
   return <YunUIContext.Provider value={value}>{children}</YunUIContext.Provider>;
 }
