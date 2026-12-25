@@ -19,7 +19,7 @@ These charts render host-supplied measurements. They do not fetch, aggregate, sm
     ]}
     series={[
       { key: "decode", label: "Decode", tone: "accent" },
-      { key: "prefill", label: "Prefill", tone: "info", dashed: true },
+      { key: "prefill", label: "Prefill", tone: "neutral", dashed: true },
     ]}
     emptyLabel="No telemetry samples"
     unavailableLabel="Samples unavailable"
@@ -56,9 +56,9 @@ Pass `idle` while nothing is happening (an engine with no requests, say) to draw
   <BarChart
     ariaLabel="Allocator memory samples"
     data={[
-      { id: "weights", label: "Model weights", value: 18.2, tone: "accent" },
-      { id: "active-kv", label: "Active KV", value: 6.7, tone: "info" },
-      { id: "runtime-cache", label: "Runtime cache", value: 0, tone: "warning" },
+      { id: "weights", label: "Model weights", value: 18.2 },
+      { id: "active-kv", label: "Active KV", value: 6.7 },
+      { id: "runtime-cache", label: "Runtime cache", value: 0 },
       { id: "other", label: "Other process", value: null },
     ]}
     unavailableLabel="Not sampled"
@@ -76,9 +76,9 @@ Pass `idle` while nothing is happening (an engine with no requests, say) to draw
   <DonutChart
     ariaLabel="Request mix by phase"
     data={[
-      { id: "prefill", label: "Prefill", value: 2, tone: "warning" },
-      { id: "decode", label: "Decode", value: 4, tone: "info" },
-      { id: "complete", label: "Complete", value: 3, tone: "success" },
+      { id: "prefill", label: "Prefill", value: 2 },
+      { id: "decode", label: "Decode", value: 4 },
+      { id: "complete", label: "Complete", value: 3 },
       { id: "queued", label: "Queued", value: 0 },
       { id: "unknown", label: "Unknown", value: null },
     ]}

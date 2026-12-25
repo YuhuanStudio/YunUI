@@ -208,12 +208,12 @@ describe("D3 agent process integrations", () => {
     expect(screen.getByText("2 sources read")).toBeInTheDocument();
   });
 
-  it("collects stable question and option IDs, never sends by itself, and submits host answers", () => {
+  it("collects stable question and option IDs, never sends by itself, and submits host answers", async () => {
     render(<HostedQuestionnaire />);
     fireEvent.click(screen.getByLabelText("Small"));
+    // a single choice goes on by itself, after it was seen as chosen
     expect(screen.getByRole("heading", { name: "Choose scope" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByRole("heading", { name: "Choose sources" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Choose sources" })).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Docs"));
     fireEvent.click(screen.getByLabelText("Web"));
     fireEvent.click(screen.getByRole("button", { name: "Submit answers" }));

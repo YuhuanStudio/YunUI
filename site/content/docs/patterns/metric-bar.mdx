@@ -1,6 +1,6 @@
 import { MetricBar } from "yunui/patterns";
 
-A labelled row with a thin horizontal **proportion bar** — for "top N" breakdowns like spend-by-provider, usage-by-category, or storage-by-bucket. A leading icon (or a color dot), a label, a right-aligned value, and a colored bar. The host supplies the color and any icon.
+A labelled row with a thin horizontal **proportion bar** — for "top N" breakdowns like spend-by-provider, usage-by-category, or storage-by-bucket. An optional leading icon, a label, a right-aligned value, and a colored bar. The host supplies the color and any icon.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { MetricBar } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-`percentage` (0–100) fills the bar. `color` tints the bar and the dot; without it both use the primary colour. `icon` replaces the dot, and `icon={false}` shows neither. `value` is right-aligned.
+`percentage` (0–100) fills the bar. `color` tints the bar; without it the bar uses the primary colour. `icon` leads the row when given. `value` is right-aligned.
 
 <ComponentPreview
   title="MetricBar"

@@ -60,12 +60,11 @@ items={[
 
 ## 底部提示列
 
-`footer` 会在列表下方渲染一条提示列——左边结果数、右边键盘图例，用 `justify-between` 排版。不传这个属性就不会渲染这条列。
+`footer` 会在列表下方渲染一条提示列，通常是键盘图例，用 `justify-between` 排版。不传这个属性就不会渲染。带按键帽（`Kbd`）的提示列在触屏上会隐藏，因为没有键可按。
 
 ```tsx
 footer={
   <>
-    <span>{items.length} 则</span>
     <span className="flex items-center gap-3">
       <span><Kbd>↑</Kbd><Kbd>↓</Kbd> 选择</span>
       <span><Kbd>Enter</Kbd> 开启</span>

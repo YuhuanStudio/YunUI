@@ -606,7 +606,7 @@ export function SessionItemDemo() {
       key={id}
       icon={<Icon size={16} />}
       {...s}
-      labels={{ current: "Current", inactive: "Inactive", revoke: "Revoke" }}
+      labels={{ current: "Current", inactive: "Inactive", revoke: "Sign out" }}
       onRevoke={() => setSessions((prev) => prev.filter((x) => x.id !== id))}
     />
   );
@@ -624,7 +624,7 @@ export function SessionItemDemo() {
             time={time}
             current={current}
             selected={current}
-            labels={{ revoke: "Revoke" }}
+            labels={{ revoke: "Sign out" }}
             onRevoke={() => setSessions((prev) => prev.filter((x) => x.id !== id))}
           />
         ))}
@@ -664,10 +664,9 @@ export function FeatureLockedStateDemo() {
   return (
     <div className="w-full">
       <FeatureLockedState
-        title="Coming soon"
-        description={<><strong className="whitespace-nowrap">Video generation</strong> isn't on your plan yet.</>}
-        noteTitle="Access restricted"
-        noteText="This feature is limited to higher tiers — contact your admin to enable it."
+        title="Video generation is not on your plan"
+        description="Upgrade your plan, or ask a workspace admin to turn it on."
+        action={<Button size="sm">See plans</Button>}
         className="min-h-0"
       />
     </div>
@@ -743,6 +742,7 @@ export function SettingRowDemo() {
   const [email, setEmail] = useState(true);
   const [push, setPush] = useState(false);
   const [digest, setDigest] = useState(true);
+  const [language, setLanguage] = useState("en");
   return (
     <div className="w-full max-w-md rounded-2xl border border-border bg-card px-4">
       <SettingRow
@@ -758,6 +758,11 @@ export function SettingRowDemo() {
       <SettingRow
         title="Weekly digest"
         control={<Switch aria-label="Weekly digest" checked={digest} onCheckedChange={setDigest} />}
+      />
+      <SettingRow
+        title="Language"
+        description="A wide control takes its own line on a phone."
+        control={<CustomSelect value={language} onChange={setLanguage} options={[{ value: "en", label: "English (United States)" }, { value: "zh-TW", label: "繁體中文（台灣）" }]} />}
       />
     </div>
   );
@@ -782,15 +787,15 @@ export function ConnectedAccountRowDemo() {
   return (
     <div className="w-full max-w-md space-y-4">
       {linked.includes("github") && (
-        <ConnectedAccountRow icon={<Code2 size={18} />} name="GitHub" subname="primary" detail="@octocat" time="Connected 3 months ago" unlinkLabel="Unlink GitHub" onUnlink={unlink("github")} />
+        <ConnectedAccountRow icon={<Code2 size={18} />} name="GitHub" subname="primary" detail="@octocat" time="Connected 3 months ago" unlinkText="Disconnect" unlinkLabel="Disconnect GitHub" onUnlink={unlink("github")} />
       )}
       {linked.some((id) => id !== "github") && (
         <RowList aria-label="Other accounts">
           {linked.includes("google") && (
-            <ConnectedAccountRow icon={<Globe size={18} />} name="Google" detail="octocat@gmail.com" time="Connected 1 year ago" unlinkLabel="Unlink Google" onUnlink={unlink("google")} />
+            <ConnectedAccountRow icon={<Globe size={18} />} name="Google" detail="octocat@gmail.com" time="Connected 1 year ago" unlinkText="Disconnect" unlinkLabel="Disconnect Google" onUnlink={unlink("google")} />
           )}
           {linked.includes("gitlab") && (
-            <ConnectedAccountRow icon={<Code2 size={18} />} name="GitLab" detail="@octocat" time="Connected 2 years ago" unlinkLabel="Unlink GitLab" onUnlink={unlink("gitlab")} />
+            <ConnectedAccountRow icon={<Code2 size={18} />} name="GitLab" detail="@octocat" time="Connected 2 years ago" unlinkText="Disconnect" unlinkLabel="Disconnect GitLab" onUnlink={unlink("gitlab")} />
           )}
         </RowList>
       )}
@@ -1229,6 +1234,7 @@ export function MediaGalleryDemo() {
       items={MEDIA_GALLERY_ITEMS}
       onDownload={(item) => console.log("download", item.id)}
       onDelete={(item) => console.log("delete", item.id)}
+      onRetry={(item) => console.log("retry", item.id)}
     />
   );
 }
@@ -1679,7 +1685,7 @@ export function GenerationStatsDemo() {
           tokens={840}
           tokensPerSecond={62.4}
           latencyMs={13500}
-          labels={{ tokens: "Token", speed: "Token/秒", latency: "毫秒" }}
+          labels={{ tokens: "Token", speed: "Token/秒", latency: "毫秒", seconds: "秒" }}
         />
       </div>
     </div>
@@ -1988,7 +1994,7 @@ export function AccountMenuDemo() {
 
 export function ArchiveCalendarDemo() {
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-xl">
       <ArchiveCalendar
         dates={[
           "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-05", "2026-08-06",
@@ -2032,7 +2038,6 @@ export function CommandPaletteDemo() {
         labels={{ placeholder: "Search components and docs…", title: "Search", close: "Close" }}
         footer={
           <>
-            <span>{items.length} result{items.length === 1 ? "" : "s"}</span>
             <span className="flex items-center gap-3">
               <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Select</span>
               <span><Kbd>Enter</Kbd> Open</span>
@@ -2297,7 +2302,7 @@ export function DetailListDemo() {
         <DetailRow label="Request" value="req_01J9ZK3Q7N" />
         <DetailRow label="Model" value="Qwen3.8-27B-MTP-4bit" />
         <DetailRow label="Finish" value="stop" tone="success" />
-        <DetailRow label="Error" tone="error" value="Metal command buffer 0x000e0a1c failed: insufficient memory to complete the operation on the active device, retry with a smaller batch or a shorter prompt." />
+        <DetailRow label="Error" tone="error" value="Metal command buffer 0x000e0a1c failed: insufficient memory to complete the operation on the active device, retry with a smaller batch or a shorter prompt. Nothing was generated and no tokens were billed for this request." />
       </DetailList>
     </div>
   );
@@ -2312,7 +2317,7 @@ export function WorkspaceLayoutDemo() {
         stackDetail
         list={
           <div>
-            <GroupLabel title="Requests" description="Newest first" action={<Button size="sm" variant="ghost">Refresh</Button>} />
+            <GroupLabel title="Requests" description="Newest first" action={<Button size="sm" variant="ghost" className="-mr-3">Refresh</Button>} />
             <div className="rounded-2xl border border-border bg-card p-2">
               {["req_01", "req_02", "req_03"].map((id) => (
                 <HoverRow key={id} onClick={() => {}}>
@@ -2408,21 +2413,20 @@ export function TraceTimelineDemo() {
           start: 38,
           end: 190,
           label: "prefill",
-          tone: "info",
+          tone: "neutral",
           detail: <p>4,096 prompt tokens, 3,072 served from the prefix cache.</p>,
         },
-        { id: "decode", track: "gpu", start: 190, end: 760, label: "decode", tone: "success" },
-        { id: "draft", track: "spec", start: 190, end: 640, label: "draft", tone: "accent" },
+        { id: "decode", track: "gpu", start: 190, end: 760, label: "decode" },
+        { id: "draft", track: "spec", start: 190, end: 640, label: "draft", tone: "neutral" },
         {
           id: "verify",
           track: "spec",
           start: 640,
           label: "verify",
-          tone: "warning",
           detail: <p>Block of 6; still running.</p>,
         },
       ]}
-      markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+      markers={[{ id: "ttft", at: 205, label: "First token" }]}
     />
   );
 }

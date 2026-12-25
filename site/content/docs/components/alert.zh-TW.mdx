@@ -35,6 +35,14 @@ import { Alert } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 操作、附註與關閉
+
+`meta` 與 `actions` 排在末端，`onDismiss` 會加上關閉按鈕（用 `dismissLabel` 命名）。`titleInline` 讓內文與標題同一行，手機上換到標題下方。
+
+<ComponentPreview title="帶操作">
+  <AlertActionsDemo title="有新版本" body="1.4 版已發布。" meta="2 小時前" action="查看" dismissLabel="關閉" resetLabel="再次顯示" />
+</ComponentPreview>
+
 ## 屬性
 
 `Alert` 也會轉發任何 `<div>` HTML 屬性。

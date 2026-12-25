@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Dialog, DialogContent, DialogTitle } from "../primitives";
 import { ThemeToggle } from "../primitives/theme-toggle";
 
@@ -8,6 +8,9 @@ const rows = () => screen.getAllByRole("menuitemradio");
 const trigger = () => screen.getByRole("button", { name: /toggle|theme/i });
 
 describe("the light menus (useMenu)", () => {
+    // jsdom has no top layer: stand-ins so the panel is rendered into the dialog, as a browser does (jsdom hides `[popover]`)
+    beforeAll(() => Object.assign(HTMLElement.prototype, { showPopover(this: HTMLElement) { this.removeAttribute("popover"); }, hidePopover() {} }));
+
     it("wraps with the arrows from the first row, and Tab gives the focus back to the trigger", async () => {
         const user = userEvent.setup();
         render(<ThemeToggle />);

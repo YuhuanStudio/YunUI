@@ -34,8 +34,6 @@ export interface FloatingPosition {
     placement: "top" | "bottom";
     /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
     hidden?: boolean;
-    /** Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it. */
-    zIndex?: number;
 }
 
 export interface FloatingOptions {
@@ -52,21 +50,13 @@ export interface FloatingOptions {
      *  sheet it belongs to): it may line up with them, and still keeps `gutter` from the viewport's. Up and down
      *  it goes by the viewport. */
     boundaryRef?: RefObject<HTMLElement | null>;
+    /** The side taken while it has the room: `"top"` for a control at the foot of what it belongs to. */
+    side?: "top";
 }
 
 const INITIAL: FloatingPosition = { left: 0, top: 0, maxWidth: 0, placement: "bottom" };
 
 const CLIPS = /(auto|scroll|hidden|clip|overlay)/;
-
-/** The highest stacking order the anchor sits in, when it is above the 50 of a panel; the panel is later in the page, so equal wins. */
-function layerOf(anchor: HTMLElement) {
-    let top = 50;
-    for (let p: HTMLElement | null = anchor; p && p !== document.body; p = p.parentElement) {
-        const z = Number(getComputedStyle(p).zIndex);
-        if (z > top) top = z;
-    }
-    return top > 50 ? top : undefined;
-}
 
 /** True when the anchor is entirely outside the viewport or outside a scroll / clipping ancestor. */
 function anchorOutOfView(anchor: HTMLElement, a: DOMRect, view: { width: number; height: number }) {
@@ -123,6 +113,7 @@ export function useFloatingPosition(
     const offset = opts?.offset ?? 8;
     const matchWidth = opts?.matchWidth ?? false;
     const boundaryRef = opts?.boundaryRef;
+    const side = opts?.side;
     const [pos, setPos] = useState<FloatingPosition>(INITIAL);
     const placementRef = useRef<"top" | "bottom">("bottom");
 
@@ -132,6 +123,7 @@ export function useFloatingPosition(
             setPos(INITIAL);
             return;
         }
+        if (side) placementRef.current = side;
         const anchor = anchorRef.current;
         const el = panelRef.current;
         if (!anchor || !el) return;
@@ -180,7 +172,6 @@ export function useFloatingPosition(
                 placement,
                 width: matchWidth ? width : undefined,
                 hidden: anchorOutOfView(anchor, a, view) || undefined,
-                zIndex: layerOf(anchor),
                 ...(placement === "bottom"
                     ? { top: Math.round(a.bottom + offset) }
                     : { bottom: Math.round(view.height - a.top + offset) }),
@@ -188,7 +179,7 @@ export function useFloatingPosition(
             setPos((cur) => (
                 cur.left === next.left && cur.top === next.top && cur.bottom === next.bottom
                 && cur.maxHeight === next.maxHeight && cur.maxWidth === next.maxWidth
-                && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden && cur.zIndex === next.zIndex
+                && cur.width === next.width && cur.placement === next.placement && cur.hidden === next.hidden
                     ? cur
                     : next
             ));
@@ -214,15 +205,20 @@ export function useFloatingPosition(
         resizeObserver?.observe(anchor);
         window.addEventListener("resize", compute);
         window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+        // a dialog that opens or slides under the panel moves the anchor without scrolling or resizing it
+        document.addEventListener("animationend", onScroll, true);
+        document.addEventListener("transitionend", onScroll, true);
         window.visualViewport?.addEventListener("resize", scheduleMeasure);
         return () => {
             if (frame) cancelAnimationFrame(frame);
             resizeObserver?.disconnect();
             window.removeEventListener("resize", compute);
             window.removeEventListener("scroll", onScroll, true);
+            document.removeEventListener("animationend", onScroll, true);
+            document.removeEventListener("transitionend", onScroll, true);
             window.visualViewport?.removeEventListener("resize", scheduleMeasure);
         };
-    }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef]);
+    }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef, side]);
 
     return pos;
 }
@@ -230,6 +226,8 @@ export function useFloatingPosition(
 export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     /** The element the panel hangs from (usually the trigger's wrapper). */
     anchorRef: RefObject<HTMLElement | null>;
+    /** See `FloatingOptions.side`. */
+    side?: "top";
     align?: "start" | "end";
     gutter?: number;
     offset?: number;
@@ -244,38 +242,46 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
     children?: ReactNode;
 }
 
-/**
- * A modal surface takes anything outside its own element for "outside", and this panel is on `<body>`: a focus trap
- * pulls the focus back from it, and a scroll lock eats the wheel over its list. Both listen on `document`, so the
- * events that concern the panel stop at `<body>`, after React has had them. (The panel stays on `<body>`: inside a
- * dialog its transform would displace a fixed panel and its overflow would clip it.)
- */
-function useOwnEvents(panelRef: RefObject<HTMLElement | null>) {
-    useEffect(() => {
-        const panel = panelRef.current;
-        if (!panel) return;
-        const ours = (node: EventTarget | null | undefined) => node instanceof Node && panel.contains(node);
-        const stop = (event: Event) => {
-            if (ours(event.composedPath()[0]) || ours((event as FocusEvent).relatedTarget)) event.stopPropagation();
-        };
-        const types = ["focusin", "focusout", "wheel", "touchmove"];
-        for (const type of types) document.body.addEventListener(type, stop, { passive: true });
-        return () => {
-            for (const type of types) document.body.removeEventListener(type, stop);
-        };
-    }, [panelRef]);
+/** What counts as a modal surface: a panel opened from inside one is kept inside it. */
+const SURFACE = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+
+/** The surface around the anchor, looking out through shadow roots; `null` where the top layer is not there to use. */
+function surfaceOf(anchor: HTMLElement | null) {
+    if (typeof HTMLElement === "undefined" || typeof HTMLElement.prototype.showPopover !== "function") return null;
+    for (let el = anchor; el; el = el.parentElement ?? ((el.getRootNode() as Partial<ShadowRoot>).host as HTMLElement | undefined) ?? null) {
+        if (el.matches(SURFACE)) return el;
+    }
+    return null;
+}
+
+// What the browser gives every popover, taken back: in the lowest layer, so any class on the panel wins.
+const POPOVER_RESET = "@layer base{:where([data-yunui-floating][popover]){margin:0;border:0 solid;padding:0;inset:auto;width:auto;height:auto;overflow:visible;background:transparent;color:inherit}}";
+
+/** Inside a surface the panel would inherit the surface's type; this gives it the page's, as on `<body>`. */
+function inheritFromPage(layer: HTMLElement | null) {
+    if (!layer) return;
+    const page = getComputedStyle(document.body);
+    const size = parseFloat(page.fontSize);
+    const line = parseFloat(page.lineHeight);
+    const { color, fontFamily, fontSize, fontWeight, fontStyle, letterSpacing, wordSpacing, textAlign, textTransform, textIndent, whiteSpace } = page;
+    Object.assign(layer.style, { color, fontFamily, fontSize, fontWeight, fontStyle, letterSpacing, wordSpacing, textAlign, textTransform, textIndent, whiteSpace });
+    // a number, as the page's own is: a length would stop following each element's size
+    layer.style.lineHeight = line && size ? String(line / size) : "normal";
 }
 
 /**
  * A dropdown panel that floats: rendered into `document.body` with `position: fixed`
  * (never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.
+ * Opened from inside a modal surface (`role="dialog"`, `alertdialog`, `aria-modal`), it is rendered inside that
+ * element instead and shown in the browser's top layer: still unclipped, and "inside" to the surface's focus trap,
+ * scroll lock, outside press and `aria-hidden`, whichever library they come from.
  * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
  * so pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
  * A host surface that closes on an outside press finds the panel by `[data-yunui-floating]`.
  */
 export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(function FloatingPanel(
-    { anchorRef, align, gutter, offset, matchWidth, boundaryRef, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
+    { anchorRef, align, gutter, offset, matchWidth, boundaryRef, side, maxHeightLimit, tabExits, style, children, onKeyDown, ...rest },
     forwardedRef,
 ) {
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -284,8 +290,15 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         if (typeof forwardedRef === "function") forwardedRef(node);
         else if (forwardedRef) forwardedRef.current = node;
     }, [forwardedRef]);
-    const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth, boundaryRef });
-    useOwnEvents(panelRef);
+    const [surface] = useState(() => surfaceOf(anchorRef.current));
+    // Before the position is measured: an unshown popover has no size.
+    useIsomorphicLayoutEffect(() => {
+        const panel = panelRef.current;
+        if (!surface || !panel?.isConnected) return;
+        panel.showPopover();
+        return () => panel.hidePopover?.();
+    }, [surface]);
+    const pos = useFloatingPosition(true, anchorRef, panelRef, { align, gutter, offset, matchWidth, boundaryRef, side });
 
     // The panel is the last child of <body>, so the browser's Tab order no longer runs trigger ->
     // panel -> next control. Hand focus across the two ends by hand: backwards goes to the trigger,
@@ -336,18 +349,27 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
         width: pos.width,
         maxHeight,
         transformOrigin: pos.placement === "top" ? "bottom" : "top",
-        zIndex: pos.zIndex,
         // A modal dialog sets `pointer-events: none` on body; the panel is its own layer.
         pointerEvents: pos.hidden ? "none" : "auto",
         visibility: pos.hidden ? "hidden" : undefined,
+        // a popover is centred by the browser unless every side is said
+        ...(surface ? { margin: 0, right: "auto", top: pos.top ?? "auto", bottom: pos.bottom ?? "auto" } : null),
         ...style,
     };
-    return createPortal(
-        <div ref={setRef} data-yunui-floating="" data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
+    const panel = (
+        <div ref={setRef} popover={surface ? "manual" : undefined} data-yunui-floating="" data-placement={pos.placement} style={floating} onKeyDown={handleKeyDown} {...rest}>
             <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusBefore} />
             {children}
             <span tabIndex={0} data-yunui-focus-sentinel="" style={SENTINEL_STYLE} onFocus={focusAfter} />
+        </div>
+    );
+    if (!surface) return createPortal(panel, document.body);
+    return createPortal(
+        // no box of its own, so it takes no room in the surface's layout; the popover in it is out of flow
+        <div data-yunui-layer="" style={{ display: "contents" }} ref={inheritFromPage}>
+            <style>{POPOVER_RESET}</style>
+            {panel}
         </div>,
-        document.body,
+        surface,
     );
 });

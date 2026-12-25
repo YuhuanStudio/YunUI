@@ -11,6 +11,7 @@ import * as React from "react";
 import { CalendarDays, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { fieldClass, IconAction } from "./parts";
+import { useCalendarLocale, type WeekStart } from "./calendar-locale";
 import { Calendar, calendarDay, type CalendarDay, type CalendarLabels } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -36,8 +37,10 @@ export interface DatePickerProps {
   weekdays?: readonly string[];
   /** Month heading (passed to Calendar). */
   formatMonth?: (year: number, month: number) => string;
-  /** First column. @defaultValue 1 (Monday) */
-  weekStartsOn?: 0 | 1;
+  /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+  weekStartsOn?: WeekStart;
+  /** For the field, the month heading and the calendar. @defaultValue the page's `lang` */
+  locale?: string;
   /** A small ✕ in the field empties it. */
   clearable?: boolean;
   /** `sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input. @defaultValue "md" */
@@ -49,7 +52,7 @@ export interface DatePickerProps {
   className?: string;
 }
 
-const defaultFormat = (day: CalendarDay) => calendarDay.parse(day).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", weekday: "short" });
+const defaultFormat = (day: CalendarDay, locale?: string) => calendarDay.parse(day).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", weekday: "short" });
 
 /** Pick a day from a calendar in a popover; keyboard: the calendar's own (arrows, PageUp/Down, Enter), Escape closes. */
 export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
@@ -59,10 +62,11 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
     placeholder,
     min,
     max,
-    formatValue = defaultFormat,
+    formatValue: formatValueProp,
     weekdays,
     formatMonth,
-    weekStartsOn = 1,
+    weekStartsOn,
+    locale: localeProp,
     clearable = false,
     size = "md",
     disabled,
@@ -73,6 +77,8 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
   },
   ref,
 ) {
+  const locale = useCalendarLocale(localeProp);
+  const formatValue = formatValueProp ?? ((day: CalendarDay) => defaultFormat(day, locale));
   const [open, setOpen] = React.useState(false);
   const today = calendarDay.keyOf(new Date());
   const [month, setMonth] = React.useState<CalendarDay>(value || min || today);
@@ -136,6 +142,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
           weekdays={weekdays}
           formatMonth={formatMonth}
           weekStartsOn={weekStartsOn}
+          locale={locale}
           disabled={min || max ? outside : undefined}
           labels={labels}
         />

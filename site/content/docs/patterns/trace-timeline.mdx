@@ -19,10 +19,10 @@ Click or press Enter on a span with `detail` to expand it. A span without `end` 
   tracks={[{ id: "q", label: "Queue" }, { id: "gpu", label: "GPU" }]}
   spans={[
     { id: "queue", track: "q", start: 0, end: 38, label: "queue", tone: "neutral" },
-    { id: "prefill", track: "gpu", start: 38, end: 190, label: "prefill", tone: "info", detail: <p>4,096 prompt tokens</p> },
-    { id: "decode", track: "gpu", start: 190, label: "decode", tone: "success" },
+    { id: "prefill", track: "gpu", start: 38, end: 190, label: "prefill", tone: "neutral", detail: <p>4,096 prompt tokens</p> },
+    { id: "decode", track: "gpu", start: 190, label: "decode" },
   ]}
-  markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
+  markers={[{ id: "ttft", at: 205, label: "First token" }]}
   formatTime={(t) => t + " ms"}
 />`}
 >

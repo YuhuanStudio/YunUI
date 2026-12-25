@@ -1,4 +1,5 @@
 import type { AgentReplyPart } from "yunui/ai";
+import { ColumnChart } from "yunui/charts";
 import type { Scenario } from "./types";
 
 const en = {
@@ -11,11 +12,12 @@ const en = {
   rows: "hour   p95 wait\n07:00      2 s\n08:00      3 s\n09:00     41 s\n10:00     96 s",
   chartTitle: "Queue wait, p95",
   chartMeta: "Chart · today, by hour",
+  seconds: "s",
   finding: "The wait jumped at 09:00, when the daily import started. All four workers are busy with it. I suggest eight workers until the import ends.",
   apply: "Apply",
   change: "workers 4 → 8",
   approval: "This changes the running service and can be undone.",
-  allow: "Approve", deny: "Reject", allowed: "Approved", denied: "Rejected",
+  allow: "Approve", deny: "Deny", allowed: "Approved", denied: "Denied",
   job: "Roll out: 8 workers",
   queued: "Queued behind the current deploy",
   rolling: (n: number) => `Rolling out, step ${n} of 3`,
@@ -39,6 +41,7 @@ const zhTW: typeof en = {
   rows: "時間   p95 等待\n07:00      2 秒\n08:00      3 秒\n09:00     41 秒\n10:00     96 秒",
   chartTitle: "佇列等待時間（p95）",
   chartMeta: "圖表 · 今天，按小時",
+  seconds: "秒",
   finding: "等待時間在 09:00 暴增，正好是每日匯入開始的時候，四個工作行程全被它佔滿。建議在匯入結束前改成八個。",
   apply: "套用",
   change: "工作行程 4 → 8",
@@ -67,6 +70,7 @@ const zhCN: typeof en = {
   rows: "时间   p95 等待\n07:00      2 秒\n08:00      3 秒\n09:00     41 秒\n10:00     96 秒",
   chartTitle: "队列等待时间（p95）",
   chartMeta: "图表 · 今天，按小时",
+  seconds: "秒",
   finding: "等待时间在 09:00 暴涨，正好是每日导入开始的时候，四个工作进程全被它占满。建议在导入结束前改成八个。",
   apply: "应用",
   change: "工作进程 4 → 8",
@@ -86,6 +90,7 @@ const zhCN: typeof en = {
 };
 
 const WAITS = [2, 3, 41, 96];
+const HOURS = ["07:00", "08:00", "09:00", "10:00"];
 
 export const operations: Scenario<typeof en> = {
   id: "operations",
@@ -104,9 +109,16 @@ export const operations: Scenario<typeof en> = {
         {
           id: "chart", type: "artifact", kind: "chart", title: c.chartTitle, meta: c.chartMeta,
           preview: (
-            <div role="img" aria-label={`${c.chartTitle}: ${WAITS.join(", ")}`} className="flex h-16 items-end gap-2">
-              {WAITS.map((wait, i) => <span key={i} className="flex-1 rounded-sm bg-foreground" style={{ height: `${Math.max(4, wait)}%` }} />)}
-            </div>
+            // Muted columns, the worst hour in ink.
+            <ColumnChart
+              ariaLabel={c.chartTitle}
+              data={WAITS.map((value, i) => ({ id: HOURS[i], label: HOURS[i], value }))}
+              height={120}
+              unit={c.seconds}
+              formatValue={(value) => `${value} ${c.seconds}`}
+              color="var(--color-edge)"
+              className="[&_.yunui-column-bar:last-of-type_path]:fill-(--color-foreground)"
+            />
           ),
         },
         { id: "finding", type: "text", content: c.finding, streaming: live(3) },

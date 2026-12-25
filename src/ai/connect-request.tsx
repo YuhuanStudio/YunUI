@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { Badge } from "../primitives/badge";
 import { Button } from "../primitives/button";
-import { Chevron, FieldError, IconAction } from "../primitives/parts";
+import { Chevron, FieldError, IconAction, TextAction } from "../primitives/parts";
 import { IconTile } from "../primitives/icon-tile";
 import { TextShimmer } from "../primitives/text-shimmer";
 
@@ -21,7 +21,7 @@ export interface ConnectRequestItem {
     service: string;
     /** The service's mark (a brand icon, a ProviderIcon). */
     icon?: ReactNode;
-    /** What made the agent ask: at the right, under the text when narrow. */
+    /** What made the agent ask: one quiet line under the reason, cut to that line. Hidden once it failed. */
     evidence?: ReactNode;
     /** @defaultValue "idle" */
     state?: ConnectRequestState;
@@ -105,6 +105,7 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
     }, [front?.id, front?.state, isOpen]);
 
     if (!front) return null;
+    const unsettled = requests.filter((request) => request.state !== "connected").length;
     const waiting = requests.filter((request) => request.id !== front.id);
     const state = front.state ?? "idle";
 
@@ -133,11 +134,11 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
     const enter = moved ? "motion-enter" : undefined;
 
     return (
-        <div ref={root} data-yunui="connect-request" role="region" aria-label={L.region} onKeyDown={onKeyDown} className={cn("@container w-full min-w-0 max-w-lg", className)}>
-            {!isOpen ? (
+        <div ref={root} data-yunui="connect-request" role="region" aria-label={L.region} onKeyDown={onKeyDown} className={cn("w-full min-w-0 max-w-lg", className)}>
+            {!isOpen ? unsettled === 0 ? null : (
                 <Button type="button" variant="secondary" size="sm" data-focus-first aria-expanded={false} onClick={() => setOpen(true)} className={cn("max-w-full", enter)}>
                     <Plug aria-hidden className="size-3.5 shrink-0" />
-                    <span className="truncate">{L.pill(requests.length)}</span>
+                    <span className="truncate">{L.pill(unsettled)}</span>
                 </Button>
             ) : (
                 <>
@@ -158,37 +159,37 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
                         />
                     ))}
                     <section key={front.id} aria-label={front.title} aria-busy={state === "connecting" || undefined} className={cn("relative rounded-2xl border border-border bg-card p-4", enter)}>
-                        <div className="flex min-w-0 flex-col gap-3 @md:flex-row">
-                            <div className="flex min-w-0 flex-1 flex-col gap-3">
+                        {/* One column beside the mark, so every line of it starts at the same x. */}
+                        <div className="flex min-w-0 items-start gap-2">
+                            <IconTile size={28}>{front.icon ?? <Plug aria-hidden />}</IconTile>
+                            <div className="min-w-0 flex-1">
                                 <div className="flex min-w-0 items-start gap-2">
-                                    <IconTile size={28}>{front.icon ?? <Plug aria-hidden />}</IconTile>
-                                    <div className="min-w-0 flex-1">
-                                        <h3 className="m-0 break-words text-sm font-semibold text-foreground">{front.title}</h3>
-                                        {front.reason != null ? <p className="m-0 mt-1 break-words text-ui text-muted-foreground">{front.reason}</p> : null}
-                                    </div>
-                                    <IconAction label={L.fold} aria-expanded onClick={() => setOpen(false)}><Chevron open className="text-current" /></IconAction>
+                                    <h3 className="m-0 min-w-0 flex-1 break-words text-sm font-semibold text-foreground">{front.title}</h3>
+                                    <IconAction label={L.fold} aria-expanded onClick={() => setOpen(false)} className="-my-0.5"><Chevron open className="text-current" /></IconAction>
                                 </div>
-                                {front.evidence != null ? <Evidence className="@md:hidden">{front.evidence}</Evidence> : null}
-                                {state === "failed" ? <div role="alert"><FieldError>{front.error ?? L.failed(front.service)}</FieldError></div> : null}
-                                <div className="mt-auto flex min-h-7 flex-wrap items-center gap-1">
+                                {/* What went wrong is read first. */}
+                                {state === "failed" ? <div role="alert" className="mt-1"><FieldError>{front.error ?? L.failed(front.service)}</FieldError></div> : null}
+                                {front.reason != null ? <p className="m-0 mt-1 break-words text-ui text-muted-foreground">{front.reason}</p> : null}
+                                {front.evidence != null && state !== "failed" ? <div data-evidence title={typeof front.evidence === "string" ? front.evidence : undefined} className="mt-1 line-clamp-1 break-words text-xs text-muted-foreground">{front.evidence}</div> : null}
+                                <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-0.5 gap-y-1">
                                     {state === "connecting" ? (
                                         <span role="status" className="text-ui font-medium"><TextShimmer text={L.connecting(front.service)} /></span>
                                     ) : state === "connected" ? (
                                         <>
-                                            <span role="status"><Badge variant="success">{L.connected(front.service)}</Badge></span>
-                                            {onDismiss ? <Button type="button" size="sm" variant="ghost" data-focus-first onClick={dismiss} className="ml-auto">{L.done}</Button> : null}
+                                            {/* Flex, or the badge sits on a taller line box than the button beside it. */}
+                                            <span role="status" className="inline-flex items-center"><Badge variant="success">{L.connected(front.service)}</Badge></span>
+                                            {onDismiss ? <TextAction size="md" data-focus-first onClick={dismiss} className="-mr-2 ml-auto">{L.done}</TextAction> : null}
                                         </>
                                     ) : (
                                         <>
                                             <Button type="button" size="sm" variant="primary" data-focus-first disabled={!onConnect} onClick={() => { refocus.current = true; onConnect?.(front.id); }} className="max-w-full">
                                                 <span className="truncate">{state === "failed" ? L.retry : L.connect(front.service)}</span>
                                             </Button>
-                                            {onDismiss ? <Button type="button" size="sm" variant="ghost" onClick={dismiss}>{L.notNow}</Button> : null}
+                                            {onDismiss ? <TextAction size="md" onClick={dismiss} className="px-1.5">{L.notNow}</TextAction> : null}
                                         </>
                                     )}
                                 </div>
                             </div>
-                            {front.evidence != null ? <Evidence className="hidden @md:block @md:w-44 @md:shrink-0">{front.evidence}</Evidence> : null}
                         </div>
                     </section>
                 </>
@@ -197,6 +198,3 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
     );
 }
 
-function Evidence({ className, children }: { className: string; children: ReactNode }) {
-    return <div data-evidence className={cn("min-w-0 break-words border-l border-hairline pl-3 text-xs leading-5 text-muted-foreground @md:pl-4", className)}>{children}</div>;
-}

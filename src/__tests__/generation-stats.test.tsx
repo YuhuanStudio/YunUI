@@ -9,7 +9,7 @@ describe("GenerationStats", () => {
     rerender(<GenerationStats tokens={2570} latencyMs={2000} />);
     expect(screen.getByText("2.57K tokens")).toBeInTheDocument();
     expect(screen.getByText("1285.0 tok/s")).toBeInTheDocument();
-    expect(screen.getByText("2000 ms")).toBeInTheDocument();
+    expect(screen.getByText("2.0 s")).toBeInTheDocument();
   });
 
   it("uses the host's labels and latency formatter", () => {

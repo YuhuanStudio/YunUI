@@ -8,6 +8,7 @@ import { ImageLightbox } from "./image-lightbox";
 import { useContentDarkMode } from "./use-content-dark-mode";
 import { afterPaint } from "./after-paint";
 import { Chevron, disclosureClass } from "../primitives/parts";
+import { ScrollFade } from "../primitives/scroll-fade";
 import { StateMessage } from "../primitives/state-message";
 
 export interface MermaidDiagramProps {
@@ -91,6 +92,9 @@ function roughenSvg(svg: string, id: string): string {
   // Insert right after the opening <svg …> tag.
   return svg.replace(/(<svg\b[^>]*>)/, `$1${defs}`);
 }
+
+/** A drawing is never shown smaller than this share of its own size: below it the labels cannot be read. */
+const LEAST_SCALE = 0.75;
 
 type Size = { width: number; height: number };
 /** The size each chart was last drawn at, so one drawn before holds its room while it is drawn again. */
@@ -217,14 +221,17 @@ export function MermaidDiagram({
     const size = intrinsicSize ?? drawnSizes.get(chart);
     return size ? (
       // An empty drawing of the same size in the same box, so it takes exactly the room the diagram will.
-      <div className={cn("mermaid-container relative overflow-hidden p-4", frame, "flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto", className)}>
-        <svg aria-hidden="true" width="100%" viewBox={`0 0 ${size.width} ${size.height}`} style={{ maxWidth: size.width }} />
+      <div className={cn("mermaid-container relative overflow-hidden p-4", frame, "flex items-center justify-center [&_svg]:h-auto", className)}>
+        <svg aria-hidden="true" width="100%" viewBox={`0 0 ${size.width} ${size.height}`} style={{ maxWidth: size.width, minWidth: size.width * LEAST_SCALE }} />
         <div className="absolute inset-0 flex items-center justify-center">{wait}</div>
       </div>
     ) : (
       <div className={cn(frame, className)}>{wait}</div>
     );
   }
+
+  const size = intrinsicSize ?? sizeOf(svg);
+  const least = size ? Math.round(size.width * LEAST_SCALE) : undefined;
 
   return (
     <>
@@ -239,29 +246,28 @@ export function MermaidDiagram({
         } : undefined}
         role={enableZoom ? "button" : undefined}
         aria-label={enableZoom ? t("zoomDiagram", "Zoom diagram") : undefined}
-        /* Unconditional, and it fixes two things at once. With zoom on, a
-           role="button" that cannot be tabbed to is a control a keyboard user
-           can see and never operate; with zoom off, the container still scrolls
-           sideways and its right-hand edge would be pointer-only. */
-        tabIndex={0}
-        className={cn(
-          "mermaid-container overflow-x-auto overflow-y-hidden p-4 focus-ring",
-          frame,
-          "flex items-center justify-center",
-          "[&_svg]:max-w-full [&_svg]:h-auto",
-          enableZoom && "cursor-zoom-in",
-          className,
-        )}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
+        // With zoom on the frame is the control; with it off the scrolling region takes its own tab stop.
+        tabIndex={enableZoom ? 0 : undefined}
+        className={cn("mermaid-container p-4 focus-ring", frame, enableZoom && "cursor-zoom-in", className)}
+      >
+        {/* A narrow column scrolls sideways rather than shrink the labels past reading. */}
+        <ScrollFade axis="x" tabIndex={enableZoom ? -1 : undefined}>
+          <div className="[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" style={{ minWidth: least }} dangerouslySetInnerHTML={{ __html: svg }} />
+        </ScrollFade>
+      </div>
       {enableZoom && (
         <ImageLightbox isOpen={zoomOpen} onClose={() => setZoomOpen(false)}>
           {/* Theme-matched panel so a light-theme diagram (dark strokes) stays
               readable on the lightbox's dark backdrop, and vice-versa. */}
-          <div
-            className="bg-card rounded-2xl p-6 shadow-overlay border border-border w-[86vw] max-w-[1100px] [&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh]"
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
+          <div className="bg-card rounded-2xl p-6 shadow-overlay border border-border w-[86vw] max-w-[1100px]">
+            <ScrollFade axis="x">
+              <div
+                className="[&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh] [&_svg]:min-w-(--least)"
+                style={{ ["--least" as string]: `${least ?? 0}px` }}
+                dangerouslySetInnerHTML={{ __html: svg }}
+              />
+            </ScrollFade>
+          </div>
         </ImageLightbox>
       )}
     </>

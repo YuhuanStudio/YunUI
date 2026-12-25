@@ -11,15 +11,16 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
-export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-CGCYVMmH.js';
+import { W as WeekStart } from './icon-tile-0LB7qnLE.js';
+export { I as IconTile, a as IconTileProps } from './icon-tile-0LB7qnLE.js';
+export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-BICZ1uRl.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
-import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
-export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-DvNw4wp4.js';
+import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
+export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-NNk39y8w.js';
 import { c as SparklineTone } from './sparkline-BhWXaztC.js';
 export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
-export { I as IconTile, a as IconTileProps } from './icon-tile-BcGSQBQp.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
@@ -1080,13 +1081,15 @@ interface CalendarProps {
     today?: CalendarDay;
     /** Days with something on them: up to three dot colours each (CSS colours). */
     marks?: Readonly<Record<CalendarDay, readonly string[]>>;
-    /** First column. @defaultValue 1 (Monday) */
-    weekStartsOn?: 0 | 1;
+    /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+    weekStartsOn?: WeekStart;
+    /** For the month heading, weekday initials and first column. @defaultValue the page's `lang` */
+    locale?: string;
     /** `month` (default) draws the whole month; `week` one row around `month`. */
     view?: "month" | "week";
-    /** Weekday headings, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+    /** Weekday headings, Sunday first. @defaultValue the locale's initials */
     weekdays?: readonly string[];
-    /** Month heading. @defaultValue `${year}-${month}` */
+    /** Month heading. @defaultValue the month and year as the locale writes them */
     formatMonth?: (year: number, month: number) => string;
     /** Hide the heading row (month name and arrows), e.g. when the host draws its own. */
     hideHeader?: boolean;
@@ -1134,8 +1137,10 @@ interface DatePickerProps {
     weekdays?: readonly string[];
     /** Month heading (passed to Calendar). */
     formatMonth?: (year: number, month: number) => string;
-    /** First column. @defaultValue 1 (Monday) */
-    weekStartsOn?: 0 | 1;
+    /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+    weekStartsOn?: WeekStart;
+    /** For the field, the month heading and the calendar. @defaultValue the page's `lang` */
+    locale?: string;
     /** A small ✕ in the field empties it. */
     clearable?: boolean;
     /** `sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input. @defaultValue "md" */
@@ -2223,9 +2228,12 @@ declare function hasMoreBelow(metrics: {
 interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
     /** Fade depth in pixels. Default 22; keep it a constant, not a percentage. */
     depth?: number;
+    /** `x` scrolls sideways and fades the right edge while more is past it (tables, charts). @defaultValue "y" */
+    axis?: "x" | "y";
 }
 /**
- * A vertically scrolling region that fades its bottom edge only while more content is below.
+ * A scrolling region that fades its far edge only while more content is past it: the bottom, or with
+ * `axis="x"` the right.
  * Give it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.
  */
 declare const ScrollFade: React$1.ForwardRefExoticComponent<ScrollFadeProps & React$1.RefAttributes<HTMLDivElement>>;
@@ -2459,9 +2467,9 @@ interface HeatmapProps {
     className?: string;
 }
 /**
- * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
- * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
- * every bar keeps its aria-label and title.
+ * A comparison of nonnegative values. Up to twelve categories whose names would not fit are drawn as rows
+ * with the name in full; a longer series shrinks to the container (no sideways scroll) and only every n-th
+ * bar prints its value and label. Every bar keeps its aria-label and title.
  */
 declare function BarChart({ data, ariaLabel, formatValue, emptyLabel, unavailableLabel, height, onSelect, density, axis, className, }: BarChartProps): React$1.JSX.Element;
 /** A proportional ring with a textual legend; negative/non-finite values are unavailable. */
@@ -2672,8 +2680,6 @@ interface FloatingPosition {
     placement: "top" | "bottom";
     /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
     hidden?: boolean;
-    /** Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it. */
-    zIndex?: number;
 }
 interface FloatingOptions {
     /** Which anchor edge the panel lines up with. `"end"` hangs the panel's right edge
@@ -2689,6 +2695,8 @@ interface FloatingOptions {
      *  sheet it belongs to): it may line up with them, and still keeps `gutter` from the viewport's. Up and down
      *  it goes by the viewport. */
     boundaryRef?: RefObject<HTMLElement | null>;
+    /** The side taken while it has the room: `"top"` for a control at the foot of what it belongs to. */
+    side?: "top";
 }
 /**
  * Viewport placement for a panel that is portaled to `document.body` and positioned
@@ -2702,6 +2710,8 @@ declare function useFloatingPosition(open: boolean, anchorRef: RefObject<HTMLEle
 interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     /** The element the panel hangs from (usually the trigger's wrapper). */
     anchorRef: RefObject<HTMLElement | null>;
+    /** See `FloatingOptions.side`. */
+    side?: "top";
     align?: "start" | "end";
     gutter?: number;
     offset?: number;
@@ -2718,6 +2728,9 @@ interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
 /**
  * A dropdown panel that floats: rendered into `document.body` with `position: fixed`
  * (never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.
+ * Opened from inside a modal surface (`role="dialog"`, `alertdialog`, `aria-modal`), it is rendered inside that
+ * element instead and shown in the browser's top layer: still unclipped, and "inside" to the surface's focus trap,
+ * scroll lock, outside press and `aria-hidden`, whichever library they come from.
  * Mount it only while the dropdown is open. The panel is outside the trigger's DOM,
  * so pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still
  * bubble to the trigger's component tree, so key handlers on the wrapper keep working.
@@ -2760,8 +2773,8 @@ interface CommandPaletteProps {
     /** Rendered before anything is typed — recents, shortcuts, tips. */
     initial?: ReactNode;
     /**
-     * A hint bar under the list — result counts, keyboard legends. Omit it and
-     * the bar is not rendered at all.
+     * A hint bar under the list, usually a keyboard legend. Omit it and
+     * the bar is not rendered at all. A bar with key caps (`Kbd`) is hidden on touch.
      */
     footer?: ReactNode;
     /** Every string this renders. */

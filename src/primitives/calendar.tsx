@@ -11,6 +11,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { IconAction, TextAction } from "./parts";
+import { monthHeading, useCalendarLocale, weekdayInitials, weekStart, type WeekStart } from "./calendar-locale";
 
 /** A day as `YYYY-MM-DD` (local calendar date, no time zone). */
 export type CalendarDay = string;
@@ -41,13 +42,15 @@ export interface CalendarProps {
   today?: CalendarDay;
   /** Days with something on them: up to three dot colours each (CSS colours). */
   marks?: Readonly<Record<CalendarDay, readonly string[]>>;
-  /** First column. @defaultValue 1 (Monday) */
-  weekStartsOn?: 0 | 1;
+  /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+  weekStartsOn?: WeekStart;
+  /** For the month heading, weekday initials and first column. @defaultValue the page's `lang` */
+  locale?: string;
   /** `month` (default) draws the whole month; `week` one row around `month`. */
   view?: "month" | "week";
-  /** Weekday headings, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+  /** Weekday headings, Sunday first. @defaultValue the locale's initials */
   weekdays?: readonly string[];
-  /** Month heading. @defaultValue `${year}-${month}` */
+  /** Month heading. @defaultValue the month and year as the locale writes them */
   formatMonth?: (year: number, month: number) => string;
   /** Hide the heading row (month name and arrows), e.g. when the host draws its own. */
   hideHeader?: boolean;
@@ -79,13 +82,13 @@ const addMonths = (k: CalendarDay, n: number) => {
   d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
   return keyOf(d);
 };
-const startOfWeek = (k: CalendarDay, weekStartsOn: 0 | 1) => {
+const startOfWeek = (k: CalendarDay, weekStartsOn: WeekStart) => {
   const d = parse(k);
   return addDays(k, -((d.getDay() - weekStartsOn + 7) % 7));
 };
 
 /** The days to draw: whole weeks covering the month (or the one week). */
-function gridDays(month: CalendarDay, view: "month" | "week", weekStartsOn: 0 | 1): CalendarDay[] {
+function gridDays(month: CalendarDay, view: "month" | "week", weekStartsOn: WeekStart): CalendarDay[] {
   if (view === "week") {
     const start = startOfWeek(month, weekStartsOn);
     return Array.from({ length: 7 }, (_, i) => addDays(start, i));
@@ -109,9 +112,11 @@ function gridDays(month: CalendarDay, view: "month" | "week", weekStartsOn: 0 | 
  * Space picks. One Tab stop (roving tabindex).
  */
 export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
-  { month, onMonthChange, selected, onSelect, today: todayProp, marks, weekStartsOn = 1, view = "month", weekdays, formatMonth, hideHeader = false, size = "md", disabled, labels, className },
+  { month, onMonthChange, selected, onSelect, today: todayProp, marks, weekStartsOn: weekStartsOnProp, locale: localeProp, view = "month", weekdays, formatMonth, hideHeader = false, size = "md", disabled, labels, className },
   ref,
 ) {
+  const locale = useCalendarLocale(localeProp);
+  const weekStartsOn = weekStartsOnProp ?? weekStart(locale);
   const today = todayProp ?? keyOf(new Date());
   const days = gridDays(month, view, weekStartsOn);
   const m = parse(month);
@@ -127,8 +132,8 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
     setPendingFocus(null);
   }, [pendingFocus, days]);
 
-  const heads = weekdays ?? ["S", "M", "T", "W", "T", "F", "S"];
-  const ordered = weekStartsOn === 1 ? [...heads.slice(1), heads[0]] : [...heads];
+  const heads = weekdays ?? weekdayInitials(locale);
+  const ordered = [...heads.slice(weekStartsOn), ...heads.slice(0, weekStartsOn)];
   const move = (n: number) => onMonthChange(view === "week" ? addDays(month, n * 7) : addMonths(month, n));
   const go = (to: CalendarDay) => {
     setFocus(to);
@@ -159,7 +164,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
     <div ref={ref} className={cn("select-none", className)}>
       {!hideHeader && (
         <div className={cn("flex items-center gap-1", sm ? "mb-0.5" : "mb-1.5")}>
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{formatMonth ? formatMonth(m.getFullYear(), m.getMonth() + 1) : `${m.getFullYear()}-${pad(m.getMonth() + 1)}`}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{formatMonth ? formatMonth(m.getFullYear(), m.getMonth() + 1) : monthHeading(locale, m.getFullYear(), m.getMonth() + 1)}</span>
           {showToday && (
             <TextAction size="md" onClick={() => onMonthChange(today)}>
               {labels?.today ?? "Today"}
@@ -215,7 +220,9 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
                     }}
                     className={cn(
                       "relative flex flex-col items-center justify-center rounded-full tabular-nums transition-colors",
-                      sm ? "size-7 text-2xs" : "size-8 text-xs",
+                      // never wider than its column, and round at any width
+                      "aspect-square h-auto min-w-0 max-w-full",
+                      sm ? "w-7 text-2xs" : "w-8 text-xs",
                       "focus-ring",
                       isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",
                       !isSel && isToday && "font-semibold text-primary ring-1 ring-primary/50 ring-inset",

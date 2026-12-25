@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { IconAction } from "../../primitives/parts";
+import { TextAction } from "../../primitives/parts";
 import { ResultLine } from "./result-line";
 
 export interface MistakeCardLabels {
@@ -13,7 +12,7 @@ export interface MistakeCardLabels {
   answer?: string;
   /** shown when the question was left blank. Default "(no answer)". */
   noAnswer?: string;
-  /** Accessible name of the resolve button. Default "I know this now". */
+  /** The words of the resolve button. Default "Got it". */
   resolve?: string;
 }
 
@@ -52,13 +51,14 @@ export function MistakeCard({ prompt, given, answer, explanation, meta, onResolv
         </ResultLine>
         {/* Level with the labels above, not with the answer's text: a second line starts under the first. */}
         {explanation && <div className="mt-0.5 pl-5 text-xs leading-5 text-muted-foreground [&_p]:m-0">{text(explanation)}</div>}
-        {meta != null && <p className="mt-1 text-2xs text-muted-foreground">{meta}</p>}
+        {/* Words, at the end: a bare check above a wrong answer read as "you got this right". */}
+        {meta != null || onResolve ? (
+          <div className="mt-1 flex min-h-6 flex-wrap items-center justify-between gap-x-3">
+            {meta != null ? <p className="m-0 min-w-0 text-2xs text-muted-foreground">{meta}</p> : null}
+            {onResolve ? <TextAction size="md" onClick={onResolve} className="-mr-2 ml-auto">{labels?.resolve ?? "Got it"}</TextAction> : null}
+          </div>
+        ) : null}
       </div>
-      {onResolve && (
-        <IconAction size="md" label={labels?.resolve ?? "I know this now"} onClick={onResolve}>
-          <Check aria-hidden />
-        </IconAction>
-      )}
     </div>
   );
 }

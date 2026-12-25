@@ -170,7 +170,7 @@ export function QuotaRowDemo() {
   const [blocked, setBlocked] = useState(false);
   return (
     <div className="w-full max-w-lg">
-      <QuotaRow name="Ada" subtitle={limit === null ? "18 messages today · default limit" : `18 messages today · limit ${limit}`} limits={[{ id: "messages", ariaLabel: "Messages a day for Ada", value: limit, placeholder: "50", onCommit: setLimit }]} blocked={blocked} onBlockedChange={setBlocked} blockLabel="Pause Ada" />
+      <QuotaRow name="Ada" subtitle={limit === null ? "18 messages today · default limit" : `18 messages today · limit ${limit}`} limits={[{ id: "messages", ariaLabel: "Messages a day for Ada", unit: "messages a day", value: limit, placeholder: "50", onCommit: setLimit }]} blocked={blocked} onBlockedChange={setBlocked} blockLabel="Pause Ada" resumeLabel="Resume Ada" />
     </div>
   );
 }

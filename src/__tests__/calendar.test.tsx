@@ -7,8 +7,18 @@ import { EmptyState, Slider } from "../primitives";
 const base = { month: "2026-12-11", today: "2026-12-11", onMonthChange: () => {} };
 
 describe("Calendar", () => {
-  it("draws whole weeks for the month, Monday first by default", () => {
-    render(<Calendar {...base} />);
+  it("takes its first column and its heading from the locale", () => {
+    const { unmount } = render(<Calendar {...base} locale="en-US" />);
+    expect(screen.getByText("December 2026")).toBeInTheDocument();
+    expect(screen.getAllByRole("gridcell")[0]).toHaveTextContent("29");
+    unmount();
+    render(<Calendar {...base} locale="zh-TW" />);
+    expect(screen.getByText("2026年12月")).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent("日");
+  });
+
+  it("draws whole weeks for the month, Monday first where the locale does", () => {
+    render(<Calendar {...base} locale="en-GB" />);
     const days = screen.getAllByRole("gridcell");
     expect(days.length % 7).toBe(0);
     // December 2026 starts on a Tuesday: the grid opens on Monday 30 November
@@ -57,6 +67,7 @@ describe("Calendar", () => {
         {...base}
         marks={{ "2026-12-20": ["red", "blue"] }}
         weekdays={["日", "一", "二", "三", "四", "五", "六"]}
+        weekStartsOn={1}
         formatMonth={(y, m) => `${y} 年 ${m} 月`}
         labels={{ previous: "上個月", next: "下個月", today: "今天", grid: "月曆", day: (d, n) => `${d}${n ? `，${n} 件事` : ""}` }}
         month="2026-12-11"

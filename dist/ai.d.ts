@@ -1,14 +1,14 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-DUe0RY2p.js';
+import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-DQUlR-wI.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-import { P as PickerOption } from './picker-CGCYVMmH.js';
-import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
+import { P as PickerOption } from './picker-BICZ1uRl.js';
+import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
 type ThinkingStepStatus = "pending" | "running" | "done" | "failed" | "cancelled";
@@ -1080,9 +1080,9 @@ interface AgentAvatarProps {
     className?: string;
 }
 /**
- * An agent's mark, from a seed: nine squares in an order of ink that is its own, the squares of `AgentLoading` and the
- * context meter. At work they light in turn, as while loading. The idea of a seeded mark with idle, working and waiting
- * states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
+ * An agent's mark, from a seed: a shape of its own out of nine squares, the squares of `AgentLoading` and the context
+ * meter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and
+ * waiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
 declare function AgentAvatar({ seed, size, tone, state, label, className }: AgentAvatarProps): React.JSX.Element;
 
@@ -1096,7 +1096,7 @@ interface ConnectRequestItem {
     service: string;
     /** The service's mark (a brand icon, a ProviderIcon). */
     icon?: ReactNode;
-    /** What made the agent ask: at the right, under the text when narrow. */
+    /** What made the agent ask: one quiet line under the reason, cut to that line. Hidden once it failed. */
     evidence?: ReactNode;
     /** @defaultValue "idle" */
     state?: ConnectRequestState;
@@ -1200,6 +1200,8 @@ interface CredentialField {
     /** The host's complaint about this value. */
     error?: string;
     optional?: boolean;
+    /** `false` for a value that is not secret (an id, a region, an address): a plain field that shows what was typed. @defaultValue true */
+    secret?: boolean;
     /** The variable's name in a pasted `.env` block ("SERVICE_API_KEY"); `id` also matches. */
     env?: string;
     /** Recognises this secret by its shape, so one pasted into the wrong field moves here. */
@@ -1309,7 +1311,7 @@ interface MistakeCardLabels {
     answer?: string;
     /** shown when the question was left blank. Default "(no answer)". */
     noAnswer?: string;
-    /** Accessible name of the resolve button. Default "I know this now". */
+    /** The words of the resolve button. Default "Got it". */
     resolve?: string;
 }
 interface MistakeCardProps {

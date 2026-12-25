@@ -69,7 +69,7 @@ export function WorkspaceLayout({
 export interface GroupLabelProps {
     /** The small label above a card. */
     title: ReactNode;
-    /** One-line caption under the title. */
+    /** One-line caption beside the title. */
     description?: ReactNode;
     /** Slot on the right, usually a ghost button ("Refresh"). */
     action?: ReactNode;
@@ -81,10 +81,11 @@ export interface GroupLabelProps {
 /** Section heading that sits above a card instead of inside it. Uses the existing `.text-label` style. */
 export function GroupLabel({ title, description, action, as: Title = "h3", className }: GroupLabelProps) {
     return (
-        <div data-yunui="group-label" className={cn("flex items-end justify-between gap-3 px-1 pb-2", className)}>
-            <div className="min-w-0">
-                <Title className="text-label m-0">{title}</Title>
-                {description != null ? <p className="m-0 text-xs text-muted-foreground">{description}</p> : null}
+        // Always 36px: with or without a caption or a button, the cards under two labels start on one line.
+        <div data-yunui="group-label" className={cn("flex h-9 items-center justify-between gap-3 px-1 pb-2", className)}>
+            <div className="flex min-w-0 items-baseline gap-2">
+                <Title className="text-label m-0 shrink-0">{title}</Title>
+                {description != null ? <p title={typeof description === "string" ? description : undefined} className="m-0 min-w-0 truncate text-xs text-muted-foreground">{description}</p> : null}
             </div>
             {action != null ? <div className="shrink-0">{action}</div> : null}
         </div>

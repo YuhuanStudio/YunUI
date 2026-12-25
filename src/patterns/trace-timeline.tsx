@@ -13,6 +13,8 @@ import { cn } from "../lib/cn";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../primitives/table";
 import type { SegmentTone } from "../primitives/segmented-bar";
 import { Segmented } from "../primitives/segmented";
+import { ScrollFade } from "../primitives/scroll-fade";
+import { linearTicks } from "../lib/chart-math";
 
 // =====================================================
 // TRACE TIMELINE
@@ -116,6 +118,7 @@ const defaultFormat = (t: number) => `${Math.round(t * 10) / 10} ms`;
 const spanColor = (s: TraceSpan) => s.color ?? TONE_VAR[s.tone ?? "accent"];
 const markerColor = (m: TraceMarker) => m.color ?? (m.tone ? TONE_VAR[m.tone] : "var(--color-foreground)");
 
+// About this many steps; the step itself is a round number (1, 2 or 5 times a power of ten).
 const TICKS = 4;
 
 /**
@@ -302,20 +305,30 @@ export function TraceTimeline({
           </TableBody>
         </Table>
       ) : (
-        <div className="overflow-x-auto">
-          <div className="min-w-[32rem] pr-px">
+        <ScrollFade axis="x" depth={32}>
+          <div className="relative min-w-[30rem] pr-px">
+            {/* a marker for the whole trace is one line over all the lanes, behind their bars */}
+            <div aria-hidden className="pointer-events-none absolute bottom-0 left-27 right-px top-5">
+              {markers
+                .filter((m) => finite(m.at) && !m.track)
+                .map((m) => (
+                  <span key={m.id} data-trace-marker={m.id} className="absolute inset-y-0 z-1 w-px" style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}>
+                    <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 rotate-45" style={{ backgroundColor: markerColor(m) }} />
+                  </span>
+                ))}
+            </div>
             {/* time axis */}
             <div className="flex items-end gap-3 pb-1">
               <div className="w-24 shrink-0" />
               <div className="yunui-fine-print relative h-4 flex-1 text-2xs tabular-nums text-muted-foreground" aria-hidden>
-                {Array.from({ length: TICKS + 1 }, (_, i) => (
+                {linearTicks(0, axis, TICKS).map((tick) => (
                   <span
-                    key={i}
-                    className={cn("absolute top-0 whitespace-nowrap", i > 0 && i < TICKS && "-translate-x-1/2")}
-                    // anchored on the right, the last label has room for its width and cannot wrap
-                    style={i === TICKS ? { right: 0 } : { left: `${(i / TICKS) * 100}%` }}
+                    key={tick}
+                    className={cn("absolute top-0 whitespace-nowrap", tick > 0 && pct(tick) < 92 && "-translate-x-1/2")}
+                    // near the end a label is anchored on the right, where it has room for its width
+                    style={pct(tick) < 92 ? { left: `${pct(tick)}%` } : { right: 0 }}
                   >
-                    {formatTime((axis * i) / TICKS)}
+                    {formatTime(tick)}
                   </span>
                 ))}
               </div>
@@ -335,13 +348,13 @@ export function TraceTimeline({
                       <div className="relative h-8 flex-1">
                         <div className="absolute inset-x-0 bottom-0 h-6 rounded-md bg-muted-soft" />
                         {markers
-                          .filter((m) => finite(m.at) && (!m.track || m.track === t.id))
+                          .filter((m) => finite(m.at) && m.track === t.id)
                           .map((m) => (
                             <span
                               key={m.id}
                               data-trace-marker={m.id}
                               title={`${m.label} · ${formatTime(m.at)}`}
-                              className="pointer-events-auto absolute inset-y-0 w-px"
+                              className="absolute inset-y-0 z-1 w-px"
                               style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}
                             >
                               <span
@@ -381,7 +394,7 @@ export function TraceTimeline({
                               onKeyDown={(e) => onKeyDown(e, s)}
                               className={cn(
                                 // design-ok: a bar on a time axis, square so its ends mark its times
-                                "yunui-fine-print @container absolute bottom-0 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
                               )}
@@ -406,7 +419,9 @@ export function TraceTimeline({
                         id={`${uid}-${s.id}`}
                         role="region"
                         aria-label={s.label}
-                        className="mt-1 ml-27 rounded-xl bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
+                        // opaque, over the marker line
+                        className="relative z-3 mt-1 ml-27 rounded-xl px-3 py-2 text-xs text-muted-foreground"
+                        style={{ backgroundColor: "color-mix(in srgb, var(--color-foreground) 4%, var(--color-card))" }}
                       >
                         <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
                           <span
@@ -428,7 +443,7 @@ export function TraceTimeline({
               })}
             </div>
           </div>
-        </div>
+        </ScrollFade>
       )}
       {view === "timeline" && markers.some((m) => finite(m.at)) && (
         <div className="flex flex-wrap gap-x-4 gap-y-1">

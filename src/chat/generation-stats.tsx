@@ -5,6 +5,7 @@ import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Badge, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
 import { IconAction } from "../primitives/parts";
+import { formatCostUsd, formatTokenCount } from "../lib/format";
 
 export interface GenerationStatsDetail {
   label: ReactNode;
@@ -39,7 +40,7 @@ export interface GenerationStatsLabels {
   out?: string;
   /** Inline variant: before the reasoning time, e.g. "Thought". */
   think?: string;
-  /** Inline variant: the unit of seconds, e.g. "s". */
+  /** The unit of seconds, e.g. "s": the inline variant, and any time of a second or more. */
   seconds?: string;
 }
 
@@ -103,25 +104,15 @@ export interface GenerationStatsProps {
   /** Localized unit labels — components carry no copy of their own. Defaults
    *  are English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s. */
   labels?: GenerationStatsLabels;
-  /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
+  /** Format the latency (and first-token) chip yourself. By default: milliseconds under a second, then seconds. */
   formatLatency?: (latencyMs: number) => string;
   /** Format the cost yourself. Default `$0.0042`. */
   formatCost?: (usd: number) => string;
   className?: string;
 }
 
-/** 2570 → "2.57K", 1_200_000 → "1.20M". The one token-count format of every YunUI stat. */
-export function formatTokenCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(2)}K`;
-  return `${n}`;
-}
+export { formatTokenCount, formatCostUsd };
 const compactNumber = formatTokenCount;
-
-/** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
-export function formatCostUsd(usd: number | null | undefined, digits = 4): string {
-  return usd == null ? "—" : `$${usd.toFixed(digits)}`;
-}
 
 const has = (n: number | null | undefined): n is number =>
   n != null && Number.isFinite(n);
@@ -235,7 +226,8 @@ export function GenerationStats({
   const [open, setOpen] = useState(false);
   const out = has(outputTokens) ? outputTokens : has(tokens) ? tokens : undefined;
   const speed = tokensPerSecond === null ? undefined : (tokensPerSecond ?? (out && latencyMs && latencyMs > 0 ? (out / latencyMs) * 1000 : undefined));
-  const ms = (v: number) => (formatLatency ? formatLatency(v) : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
+  // One rule in every variant: under a second in milliseconds, from a second on in seconds.
+  const ms = (v: number, digits = 1) => (formatLatency ? formatLatency(v) : Math.round(v) >= 1000 ? `${formatNumber(v / 1000, digits)} ${labels?.seconds ?? "s"}` : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
   const usd = (v: number) => (formatCost ? formatCost(v) : `$${v.toFixed(4)}`);
 
   if (
@@ -257,8 +249,8 @@ export function GenerationStats({
     if (out != null) rows.push([labels?.outputTokens ?? "Output", `${estimated ? "~" : ""}${compactNumber(out)} ${labels?.tokens ?? "tokens"}`]);
     if (speed != null && Number.isFinite(speed)) rows.push([labels?.speed ?? "tok/s", speed.toFixed(1)]);
     if (has(latencyMs)) rows.push([labels?.latencyName ?? "Latency", ms(latencyMs)]);
-    if (has(ttftMs)) rows.push([labels?.ttft ?? "TTFT", ms(ttftMs)]);
-    if (has(firstTokenMs)) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs)]);
+    if (has(ttftMs)) rows.push([labels?.ttft ?? "TTFT", ms(ttftMs, 2)]);
+    if (has(firstTokenMs)) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs, 2)]);
     if (has(costUsd)) rows.push([labels?.cost ?? "Cost", usd(costUsd)]);
     return (
       <TooltipProvider delayDuration={180}>
@@ -318,7 +310,7 @@ export function GenerationStats({
       );
     if (has(firstMs))
       parts.push(
-        `${has(ttftMs) ? (labels?.ttft ?? "TTFT") : (labels?.firstToken ?? "First token")} ${firstMs < 1000 && !formatLatency ? `${formatNumber(firstMs, 0)} ${labels?.latency ?? "ms"}` : sec(firstMs, 2)}`,
+        `${has(ttftMs) ? (labels?.ttft ?? "TTFT") : (labels?.firstToken ?? "First token")} ${ms(firstMs, 2)}`,
       );
     if (has(latencyMs)) parts.push(reading(sec(latencyMs)));
     if (has(costUsd)) parts.push(usd(costUsd));
@@ -398,13 +390,13 @@ export function GenerationStats({
       )}
       {has(ttftMs) && (
         <Badge>
-          {labels?.ttft ?? "TTFT"} {ms(ttftMs)}
+          {labels?.ttft ?? "TTFT"} {ms(ttftMs, 2)}
         </Badge>
       )}
       {has(latencyMs) && <Badge>{ms(latencyMs)}</Badge>}
       {has(firstTokenMs) && (
         <Badge>
-          {labels?.firstToken ?? "First token"} {ms(firstTokenMs)}
+          {labels?.firstToken ?? "First token"} {ms(firstTokenMs, 2)}
         </Badge>
       )}
       {has(costUsd) && <Badge>{usd(costUsd)}</Badge>}

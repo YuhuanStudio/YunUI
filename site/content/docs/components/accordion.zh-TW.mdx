@@ -74,5 +74,6 @@ import {
     { name: "onValueChange", type: "(value) => void", description: "展開項變化時觸發。" },
     { name: "AccordionItem.value", type: "string", required: true, description: "該區塊的唯一識別碼。" },
     { name: "disabled", type: "boolean", description: "停用單個項或整個組。" },
+    { name: "AccordionContent.keepMounted", type: "boolean", defaultValue: "false", description: "收合的內容仍留在頁面中（伺服器端渲染），且為 inert。" },
   ]}
 />

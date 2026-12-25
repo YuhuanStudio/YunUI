@@ -191,7 +191,7 @@ export interface ChatComposerProps {
 }
 
 type MenuKind = "sources" | "commands";
-/** Between a menu and the composer's box. */
+/** Between a button and what it opens. */
 const MENU_GAP = 6;
 /** The composer's buttons carry 14px glyphs. */
 const toolClass = "[&_svg]:size-3.5";
@@ -599,18 +599,14 @@ export function ChatComposer({
   const plusLabel = attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools");
   const connectorsLabel = labels?.connectors ?? "Connectors";
   const modesLabel = modes?.label ?? "Permissions";
-  // Every menu of the row opens above the whole box, not over the words being written: how far the pressed button
-  // sits below the box's top, measured at the press. Where the box is too near the top of the window for that, the
-  // menu keeps to its button and collision handling places it.
-  const [lift, setLift] = useState(MENU_GAP);
+  // What a button opens stands on that button. `@` and `/` are lists for the text: they stand on the box, at their
+  // button where the box has the room.
   const [menuLeft, setMenuLeft] = useState(0);
   const measure = (button: Element | null) => {
     const box = rootRef.current?.getBoundingClientRect();
     if (!box || !button) return;
-    const at = button.getBoundingClientRect();
-    setLift(box.top >= 240 ? Math.max(MENU_GAP, at.top - box.top + MENU_GAP) : MENU_GAP);
-    // `@` and `/` line up with their button where the box has the room
-    setMenuLeft(box.width - (at.left - box.left) >= 320 ? at.left - box.left : 0);
+    const left = button.getBoundingClientRect().left - box.left;
+    setMenuLeft(box.width - left >= 320 ? left : 0);
   };
   const [connectorsOpen, setConnectorsOpen] = useState(false);
   const connectorsButton = useRef<HTMLButtonElement>(null);
@@ -637,11 +633,11 @@ export function ChatComposer({
           <Plus aria-hidden />
         </TextAction>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={lift} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
+      <DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
         {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</DropdownMenuItem>}
         {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
         {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("commands"); }; }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
-        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); setConnectorsOpen(true); }; }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
+        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
         {hasTools && attach && <DropdownMenuSeparator />}
         {tools?.map((tool) => (
           <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
@@ -767,7 +763,7 @@ export function ChatComposer({
                   <span>{mode?.label}</span>
                 </TextAction>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" sideOffset={lift} collisionPadding={8} className="w-72">{modeRows(false)}</DropdownMenuContent>
+              <DropdownMenuContent side="top" align="start" sideOffset={MENU_GAP} collisionPadding={8} className="w-72">{modeRows(false)}</DropdownMenuContent>
             </DropdownMenu>
           )}
           {!toolsFolded && activeTools.map((tool) => (
@@ -786,7 +782,7 @@ export function ChatComposer({
               <PopoverContent
                 side="top"
                 align="start"
-                sideOffset={lift}
+                sideOffset={MENU_GAP}
                 collisionPadding={8}
                 data-yunui="chat-composer-connectors"
                 aria-label={connectorsLabel}
@@ -809,6 +805,7 @@ export function ChatComposer({
               size="sm"
               align="end"
               triggerMark="model-trigger"
+              side="top"
               dataYunui="chat-composer-models"
               boundaryRef={rootRef}
               aria-label={menuLabels.model}
@@ -828,7 +825,7 @@ export function ChatComposer({
                   {!(menusFolded || toolsFolded) && <span>{effortLabel}</span>}
                 </TextAction>
               </PopoverTrigger>
-              <PopoverContent side="top" align="end" sideOffset={lift} collisionPadding={8} className="w-64">
+              <PopoverContent side="top" align="end" sideOffset={MENU_GAP} collisionPadding={8} className="w-64">
                 <StepSlider label={effort.label ?? "Effort"} steps={effort.options} value={effort.value} onValueChange={effort.onChange} />
               </PopoverContent>
             </Popover>

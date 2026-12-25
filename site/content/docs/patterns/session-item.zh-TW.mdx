@@ -1,6 +1,6 @@
 import { SessionItem } from "yunui/patterns";
 
-「使用中的工作階段或已登入裝置」清單中的一列：裝置圖示、帶目前或失效徽章的名稱、`瀏覽器 · 系統` 詳情行、下方的 IP 與最後活動時間，以及撤銷按鈕。僅負責呈現：圖示對應、時間格式化和撤銷由宿主負責。多列放進 [`RowList`](/docs/patterns/row-list)。
+「使用中的工作階段或已登入裝置」清單中的一列：裝置圖示、帶目前或失效徽章的名稱、`瀏覽器 · 系統` 詳情行、下方的 IP 與最後活動時間，以及「登出」按鈕。僅負責呈現：圖示對應、時間格式化和撤銷由宿主負責。多列放進 [`RowList`](/docs/patterns/row-list)。
 
 ## 匯入
 
@@ -10,7 +10,7 @@ import { SessionItem } from "@yuhuanowo/yunui/patterns";
 
 ## 範例
 
-`current` 顯示徽章並隱藏撤銷按鈕；`inactive` 讓名稱變淡並加上徽章。`selected` 與 `running` 在左側畫線。`variant="row"` 是用於側邊欄工作階段清單的單行形式：圖示、名稱、時間，以及懸停時出現的撤銷按鈕（觸控裝置上固定顯示）。
+`current` 以徽章取代時間並隱藏按鈕；`inactive` 讓名稱變淡，只有在沒有 `time` 可說明時才加上徽章。`selected` 與 `running` 在左側畫線。`variant="row"` 是用於側邊欄工作階段清單的單行形式：圖示、名稱、時間，以及懸停時出現的撤銷按鈕（觸控裝置上固定顯示）。
 
 <ComponentPreview
   title="SessionItem"
@@ -21,7 +21,7 @@ import { Monitor, Smartphone } from "lucide-react";
   <SessionItem icon={<Monitor size={16} />} name="MacBook Pro" detail="Chrome on macOS"
     ip="203.0.113.7" time="Active now" current labels={{ current: "Current" }} />
   <SessionItem icon={<Smartphone size={16} />} name="iPhone 15" detail="Safari on iOS"
-    ip="198.51.100.22" time="3h ago" labels={{ revoke: "Revoke" }} onRevoke={() => {}} />
+    ip="198.51.100.22" time="3h ago" labels={{ revoke: "登出" }} onRevoke={() => {}} />
 </>`}
 >
   <SessionItemDemo />

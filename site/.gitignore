@@ -9,4 +9,3 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 public/icons/
-components/docs/lazy/

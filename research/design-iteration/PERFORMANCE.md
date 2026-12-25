@@ -110,6 +110,31 @@ Chromium's CLS was 0.000 both times (it anchors the scroll). Guard: `site/visual
 An unsized Mermaid chart still grows on its first draw unless the host passes `intrinsicSize`
 (`diagramSize` on `MarkdownRenderer`).
 
+## Docs route: a page loads its own demos (in progress)
+
+`node web.mjs js` (JS a page transfers, cache off):
+
+| Page | before | lazy registry | plus `server-parts.ts` |
+| --- | --- | --- | --- |
+| /docs/components/button | 970 KB | 630 KB | 575 KB |
+| /docs/components/switch, alert, id-badge | 970 KB | 628-631 KB | 573-575 KB |
+| /docs/content/markdown-renderer | 1190 KB | 1019 KB | 963 KB |
+
+How: `site/scripts/gen-lazy.mjs` (run by `next.config.ts`, so builds and the dev server have it) writes
+`components/docs/lazy/` with each demo's own source cut out of the demo files (those files are untouched),
+behind `next/dynamic` with server rendering; `remark-lazy-imports.mjs` sends the MDX imports of `yunui` through
+the same registry. A server component importing a library barrel puts the whole barrel in the page: props
+table and code fences now go through `components/docs/server-parts.ts`.
+
+Target 520 KB: not met yet (575).
+
+Cost to watch: the production build took 5.3-7.7 minutes in these runs on a machine at load 10-30, against
+about a minute before. A control build without the registry is being timed; if the registry is the cause it is a
+reason to undo or rework it.
+
+`experimental.turbopackModuleFragments` (splitting the demo files by use, no generator) panics in Turbopack
+16.3.0 (`module_fragments/graph.rs:746`).
+
 ## Where the docs pages' JavaScript comes from
 
 `/docs/[[...slug]]` is one route whose server graph holds all MDX files, so every client module any page

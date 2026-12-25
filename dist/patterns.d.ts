@@ -2,8 +2,9 @@ import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-DlEw48j6.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
-import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
-export { I as IconTile, a as IconTileProps } from './icon-tile-BcGSQBQp.js';
+import { W as WeekStart } from './icon-tile-0LB7qnLE.js';
+export { I as IconTile, a as IconTileProps } from './icon-tile-0LB7qnLE.js';
+import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
 
@@ -531,13 +532,15 @@ interface FeatureLockedStateProps {
     icon?: ReactNode;
     title: ReactNode;
     description?: ReactNode;
-    /** Heading of the dashed note card; the card shows when this or `noteText` is set. */
+    /** The one thing to do about it, usually a `Button`. */
+    action?: ReactNode;
+    /** A second, quieter heading. Prefer saying it all in `description`. */
     noteTitle?: ReactNode;
-    /** Body of the dashed note card. */
+    /** A second, quieter line under the action. */
     noteText?: ReactNode;
     className?: string;
 }
-declare function FeatureLockedState({ icon, title, description, noteTitle, noteText, className }: FeatureLockedStateProps): React$1.JSX.Element;
+declare function FeatureLockedState({ icon, title, description, action, noteTitle, noteText, className }: FeatureLockedStateProps): React$1.JSX.Element;
 
 interface SessionItemProps {
     /** Device glyph (host maps the device type to an icon). */
@@ -546,13 +549,13 @@ interface SessionItemProps {
     name: ReactNode;
     /** Secondary detail line, e.g. "Chrome on macOS". */
     detail?: ReactNode;
-    /** IP address (rendered after a globe glyph). */
+    /** IP address, on the third line. */
     ip?: ReactNode;
-    /** Host-formatted relative time (rendered after a clock glyph). */
+    /** Host-formatted relative time. Not shown in a `card` for the current session, which the badge already says. */
     time?: ReactNode;
-    /** Marks the current session — shows a badge and hides the revoke button. */
+    /** Marks the current session — shows a badge and hides the sign-out button. */
     current?: boolean;
-    /** Dims the row and shows an "inactive" badge. */
+    /** Quiets the row; with no `time` to say so, an "inactive" badge. */
     inactive?: boolean;
     /** Marks the row selected without adding a badge. */
     selected?: boolean;
@@ -578,7 +581,7 @@ interface SessionItemProps {
         inactive?: ReactNode;
         /** Announced to screen readers while `running`. */
         running?: ReactNode;
-        /** Accessible name of the revoke button. */
+        /** The words of the sign-out button. */
         revoke?: string;
     };
     /**
@@ -604,14 +607,14 @@ interface NavStateIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
 declare function NavStateIndicator({ active, running, className, ...props }: NavStateIndicatorProps): React$1.JSX.Element;
 
 interface MetricBarProps {
-    /** Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing. */
+    /** Leading icon. The bar carries the colour, so without one nothing leads the row (`false` means the same). */
     icon?: ReactNode | false;
     label: ReactNode;
     /** Right-aligned value (e.g. "120 credits"). */
     value?: ReactNode;
     /** Bar fill, 0–100. */
     percentage: number;
-    /** CSS color for the bar fill (and the dot when there's no icon). Default: the primary color. */
+    /** CSS color for the bar fill. Default: the primary color. */
     color?: string;
     className?: string;
 }
@@ -678,6 +681,7 @@ interface MediaGalleryLabels {
     listView?: string;
     /** Name of the button over a completed image. */
     preview?: string;
+    retry?: string;
 }
 interface MediaGalleryProps {
     /** The results to display, newest-first is conventional. */
@@ -690,6 +694,8 @@ interface MediaGalleryProps {
     onDownload?: (item: MediaResult) => void;
     /** Show a delete control per item. */
     onDelete?: (item: MediaResult) => void;
+    /** Show a retry control on a failed or expired item. */
+    onRetry?: (item: MediaResult) => void;
     /** Make completed items clickable (e.g. open a lightbox). */
     onPreview?: (item: MediaResult) => void;
     /** Optional heading rendered above the gallery. */
@@ -705,7 +711,7 @@ interface MediaGalleryProps {
  * status, progress, expiry handling, and download/delete/preview controls.
  * Shared across generation pages so every modality renders results identically.
  */
-declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onPreview, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
+declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
 
 type BannerTone = "info" | "warning" | "critical" | "success" | "neutral";
 interface BannerProps {
@@ -757,8 +763,10 @@ interface NotificationItemProps {
     body?: ReactNode;
     /** Host-formatted relative time (e.g. "2h"). */
     time?: ReactNode;
-    /** Unread rows read bolder; read rows are muted. */
+    /** An unread row has an ink dot by its time and a darker title; read rows are muted. */
     unread?: boolean;
+    /** What the dot says to a screen reader. @defaultValue "Unread" */
+    unreadLabel?: string;
     /** Optional target — when set the row is an adapter `<Link>`. */
     href?: string;
     /** Fires on row activation (also use to close the panel). */
@@ -770,7 +778,7 @@ interface NotificationItemProps {
     dismissLabel?: string;
     className?: string;
 }
-declare function NotificationItem({ icon, iconClassName, title, body, time, unread, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): React$1.JSX.Element;
+declare function NotificationItem({ icon, iconClassName, title, body, time, unread, unreadLabel, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): React$1.JSX.Element;
 /** The dropdown panel chrome: header (title + unread count), a scrollable list
  *  with loading / empty states, and a footer slot (e.g. a "view all" link).
  *  Render `<NotificationItem>`s as children. */
@@ -810,10 +818,9 @@ interface SettingRowProps {
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
     /**
-     * Below `sm` the control drops under the title and spans the row, so a wide
-     * control (an input, a select) never squeezes the label to one character per
-     * line. Pass `false` for a small inline control such as a `<Switch>` that
-     * should stay beside its label on a phone. @defaultValue true
+     * Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox
+     * or button stays at the right at every width, and only a wide one (an input, a select, a slider, a
+     * segmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself.
      */
     stack?: boolean;
     /**
@@ -901,15 +908,17 @@ interface ConnectedAccountRowProps {
     subname?: ReactNode;
     /** Detail line — e.g. @username or an email. */
     detail?: ReactNode;
-    /** Host-formatted connected time (rendered after a clock glyph). */
+    /** Host-formatted connected time, on the third line. */
     time?: ReactNode;
     onUnlink?: () => void;
     unlinking?: boolean;
-    /** Name of the unlink button. @defaultValue "Unlink" */
+    /** Name of the button. Also its words when `unlinkText` is left out. @defaultValue "Disconnect" */
     unlinkLabel?: string;
+    /** The words on the button, when `unlinkLabel` says more ("Disconnect GitHub"). */
+    unlinkText?: string;
     className?: string;
 }
-declare function ConnectedAccountRow({ icon, badge, avatarUrl, name, subname, detail, time, onUnlink, unlinking, unlinkLabel, className, }: ConnectedAccountRowProps): React$1.JSX.Element;
+declare function ConnectedAccountRow({ icon, badge, avatarUrl, name, subname, detail, time, onUnlink, unlinking, unlinkLabel, unlinkText, className, }: ConnectedAccountRowProps): React$1.JSX.Element;
 
 interface AvatarUploaderProps {
     /** Current avatar image URL; when absent, `fallback` is shown. */
@@ -1023,24 +1032,19 @@ interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
     status?: ReactNode;
     /** Up to three figures along the bottom. */
     stats?: MembershipCardStat[];
-    /** The little contactless-chip rectangle beside the status. @defaultValue true */
+    /** A chip drawn beside the status. @defaultValue false */
     chip?: boolean;
 }
 /**
- * A physical-feeling membership card: an inverted, lit surface with ambient
- * glows, a bled-off watermark, a light sweep on hover, and a row of figures.
+ * A membership card as an object: a graphite face with an edge that catches the light, a watermark bled off
+ * the corner, a light sweep on hover and a row of figures.
  *
- * Extracted class for class from Yunxin's Fellows landing page, where it is the
- * tangible centrepiece of the pitch. **Yunxin is the original and stays the
- * reference** — a page that adopts this renders exactly what its local copy did.
+ * It is the same card in every theme, as a card in the hand is: dark enough to stand on a white page, and
+ * lifted and edged enough to stand on a black one.
  *
- * It is theme-adaptive rather than a fixed dark card: the surface is
- * 80% of the foreground with `text-background`, so it inverts with the theme and
- * stays striking in light *and* dark, matching the system's solid buttons.
- *
- * The outer element is `block` with `mx-auto`, not a flex child, so the
- * `aspect-[1.586/1]` box (the real credit-card ratio) cannot be stretched or
- * collapsed by a flex parent.
+ * The outer element is a `grid` with `mx-auto`, not a flex child, so the `aspect-[1.586/1]` box (the real
+ * credit-card ratio) cannot be stretched or collapsed by a flex parent, and its content fills it in every
+ * engine even where `min-h` makes it taller than the ratio.
  */
 declare function MembershipCard({ brand, badge, watermark, label, status, stats, chip, className, ...props }: MembershipCardProps): React$1.JSX.Element;
 
@@ -1391,17 +1395,21 @@ interface ArchiveCalendarProps {
      * empty.
      */
     maxMonths?: number;
-    /** Weekday initials, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+    /** Weekday initials, Sunday first. @defaultValue the locale's initials */
     weekdays?: readonly string[];
-    /** Format a month heading. @defaultValue `${year}-${month}` */
+    /** Format a month heading. @defaultValue the month and year as the locale writes them */
     formatMonth?: (year: number, month: number) => string;
     /** Label the per-month count, e.g. `(n) => `${n} issues``. Omit to hide it. */
     formatCount?: (count: number) => string;
     /** Accessible label for a filled day. @defaultValue the ISO date */
     formatDayLabel?: (date: string) => string;
+    /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+    weekStartsOn?: WeekStart;
+    /** For the month headings, weekday initials and first column. @defaultValue the page's `lang` */
+    locale?: string;
     className?: string;
 }
-declare function ArchiveCalendar({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
+declare function ArchiveCalendar({ dates, href, maxMonths, weekdays: weekdaysProp, formatMonth: formatMonthProp, weekStartsOn: weekStartsOnProp, locale: localeProp, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
 type StatusPillTone = "neutral" | "success" | "warning" | "danger" | "info";
 interface StatusPillProps extends HTMLAttributes<HTMLElement> {
@@ -1535,7 +1543,7 @@ type DetailTone = "neutral" | "success" | "warning" | "error";
 interface DetailRowProps {
     /** Caption on the left. Never shrinks and stays on one line. */
     label: ReactNode;
-    /** Value on the right, right-aligned. */
+    /** Value on the right; one that does not fit beside the caption goes under it, left-aligned. */
     value: ReactNode;
     /** Colors the value; neutral uses the primary text color. Hue stays reserved for status. */
     tone?: DetailTone;
@@ -1545,10 +1553,15 @@ interface DetailRowProps {
     maxLines?: number;
     /** Tooltip with the full text. Defaults to the value when it is a string or number. */
     title?: string;
+    /** The words of the button that opens a cut value. @defaultValue "Show all" / "Show less" */
+    labels?: {
+        showAll?: string;
+        showLess?: string;
+    };
     className?: string;
 }
 /** One caption/value line. Use inside `DetailList`. */
-declare function DetailRow({ label, value, tone, mono, maxLines, title, className }: DetailRowProps): React$1.JSX.Element;
+declare function DetailRow({ label, value, tone, mono, maxLines, title, labels, className }: DetailRowProps): React$1.JSX.Element;
 interface DetailListProps {
     children?: ReactNode;
     /** Accessible name of the list. */
@@ -1595,7 +1608,7 @@ declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scrol
 interface GroupLabelProps {
     /** The small label above a card. */
     title: ReactNode;
-    /** One-line caption under the title. */
+    /** One-line caption beside the title. */
     description?: ReactNode;
     /** Slot on the right, usually a ghost button ("Refresh"). */
     action?: ReactNode;
@@ -1801,8 +1814,10 @@ declare function RankedList({ items, ariaLabel, empty, className }: RankedListPr
 
 interface QuotaLimit {
     id: string;
-    /** Accessible name of the field (there is no visible label: the placeholder shows the default). */
+    /** Accessible name of the field. */
     ariaLabel: string;
+    /** What the number counts, written in the field after it ("messages a day"). */
+    unit?: React$1.ReactNode;
     /** The person's own limit; `null` = use the default. */
     value: number | null;
     /** The default, shown greyed when `value` is empty. */
@@ -1820,15 +1835,21 @@ interface QuotaRowProps {
     badges?: React$1.ReactNode;
     limits?: readonly QuotaLimit[];
     blocked?: boolean;
-    /** Pause / resume. The switch shows only when given. */
+    /** Pause / resume. The button shows only when given. */
     onBlockedChange?: (blocked: boolean) => void;
-    /** Accessible name of the switch. Default "Pause". */
+    /** Accessible name of the button while the person is not paused. Default: its words. */
     blockLabel?: string;
-    /** The word beside the switch. Default "Pause". */
+    /** The button's words while the person is not paused. Default "Pause". */
     blockText?: React$1.ReactNode;
+    /** Accessible name of the button while the person is paused. Default: its words. */
+    resumeLabel?: string;
+    /** The button's words while the person is paused. Default "Resume". */
+    resumeText?: React$1.ReactNode;
+    /** The mark beside the name of a paused person. Default "Paused". */
+    pausedText?: React$1.ReactNode;
     className?: string;
 }
-/** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
-declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React$1.JSX.Element;
+/** One person's quota line: who they are, their limits (blank = the default) and a pause / resume button. */
+declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, resumeLabel, resumeText, pausedText, className }: QuotaRowProps): React$1.JSX.Element;
 
 export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage, useInRowList };

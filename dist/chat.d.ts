@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerConnector, c as ChatComposerConnectorLabels, d as ChatComposerConnectors, e as ChatComposerEffort, f as ChatComposerLabels, g as ChatComposerMenuItem, h as ChatComposerMenuLabels, i as ChatComposerModel, j as ChatComposerModes, k as ChatComposerProps, l as ChatComposerTool, m as ChatSources, n as ChatSourcesLabels, o as ChatSourcesProps, M as MessageEditButton, p as MessageEditor, q as MessageEditorLabels, r as MessageEditorProps, s as MessageVersions, t as MessageVersionsLabels, u as MessageVersionsProps, S as SourceFavicon, v as SourceFaviconProps, w as StreamingAction, x as StreamingSource, y as StreamingText, z as StreamingTextLabels, A as StreamingTextProps, B as StreamingTextState, D as StreamingToken, E as citationHref, F as parseCitationHref } from './chat-sources-DUe0RY2p.js';
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerConnector, c as ChatComposerConnectorLabels, d as ChatComposerConnectors, e as ChatComposerEffort, f as ChatComposerLabels, g as ChatComposerMenuItem, h as ChatComposerMenuLabels, i as ChatComposerModel, j as ChatComposerModes, k as ChatComposerProps, l as ChatComposerTool, m as ChatSources, n as ChatSourcesLabels, o as ChatSourcesProps, M as MessageEditButton, p as MessageEditor, q as MessageEditorLabels, r as MessageEditorProps, s as MessageVersions, t as MessageVersionsLabels, u as MessageVersionsProps, S as SourceFavicon, v as SourceFaviconProps, w as StreamingAction, x as StreamingSource, y as StreamingText, z as StreamingTextLabels, A as StreamingTextProps, B as StreamingTextState, D as StreamingToken, E as citationHref, F as parseCitationHref } from './chat-sources-DQUlR-wI.js';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -83,6 +83,11 @@ interface ChatHeaderProps {
  */
 declare function ChatHeader({ left, status, actions, className, children, }: ChatHeaderProps): React.JSX.Element;
 
+/** 2570 → "2.57K", 1_200_000 → "1.20M". The running figure. */
+declare function formatTokenCount(n: number): string;
+/** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
+declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
+
 interface GenerationStatsDetail {
     label: ReactNode;
     value: ReactNode;
@@ -115,7 +120,7 @@ interface GenerationStatsLabels {
     out?: string;
     /** Inline variant: before the reasoning time, e.g. "Thought". */
     think?: string;
-    /** Inline variant: the unit of seconds, e.g. "s". */
+    /** The unit of seconds, e.g. "s": the inline variant, and any time of a second or more. */
     seconds?: string;
 }
 interface GenerationStatsProps {
@@ -178,16 +183,13 @@ interface GenerationStatsProps {
     /** Localized unit labels — components carry no copy of their own. Defaults
      *  are English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s. */
     labels?: GenerationStatsLabels;
-    /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
+    /** Format the latency (and first-token) chip yourself. By default: milliseconds under a second, then seconds. */
     formatLatency?: (latencyMs: number) => string;
     /** Format the cost yourself. Default `$0.0042`. */
     formatCost?: (usd: number) => string;
     className?: string;
 }
-/** 2570 → "2.57K", 1_200_000 → "1.20M". The one token-count format of every YunUI stat. */
-declare function formatTokenCount(n: number): string;
-/** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
-declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
+
 /** Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen). */
 declare const LIVE_READING_INTERVAL_MS = 240;
 /**
@@ -320,7 +322,7 @@ type ChatNudgeAnchor = HTMLElement | DOMRect | {
     y: number;
 } | null | undefined;
 interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "style" | "onReset"> {
-    /** What it noticed ("Focus session ended"): a small line above the words, or a badge inline. */
+    /** What it noticed ("Focus session ended"): a small line of plain words above what is said. */
     label?: React.ReactNode;
     /** What the assistant says. */
     text: React.ReactNode;
@@ -328,7 +330,7 @@ interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     action?: ChatNudgeAction;
     /** Reply: shown as a button, and the text itself is tappable (bubble). Omit to hide both. */
     onReply?: () => void;
-    /** Close it. Shown as a close button on the bubble. */
+    /** Close it. Shown as a close button on the bubble and on the inline card. */
     onDismiss?: () => void;
     /**
      * `bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a

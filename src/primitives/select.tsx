@@ -38,14 +38,14 @@ export const SelectTrigger = React.forwardRef<
         className={cn(
             // one line: a long value is cut with an ellipsis, never wrapped into a taller box; the chevron keeps its size
             fieldClass({ size }),
-            "flex items-center justify-between gap-2 whitespace-nowrap text-left [&>span]:min-w-0 [&>span]:truncate",
+            "group/select flex items-center justify-between gap-2 whitespace-nowrap text-left [&>span]:min-w-0 [&>span]:truncate",
             className
         )}
         {...props}
     >
         {children}
         <SelectPrimitive.Icon asChild>
-            <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) group-data-[state=open]/select:rotate-180 motion-reduce:transition-none" />
         </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
 ));

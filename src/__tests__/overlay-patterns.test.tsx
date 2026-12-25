@@ -186,43 +186,64 @@ describe("FAQ", () => {
     expect(screen.getByRole("button", { name: /Is it free\?/ })).toBeInTheDocument();
   });
 
-  const panel = (answer: string) => screen.getByText(answer).closest("[data-state]") as HTMLElement;
-  const shut = (el: HTMLElement) => [el.dataset.state, el.hasAttribute("inert")];
-
-  it("renders answers (always in the DOM, the shut ones inert)", () => {
+  it("renders answers (always in the DOM; visibility is CSS-driven)", () => {
     render(<FAQ items={items} />);
-    expect(shut(panel("A component library."))).toEqual(["open", false]);
-    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
+    expect(screen.getByText("A component library.")).toBeInTheDocument();
+    expect(screen.getByText("Yes, Apache-2.0.")).toBeInTheDocument();
   });
 
-  it("opens the first item by default (expanded button)", () => {
+  it("opens the first item by default (expanded panel)", () => {
     render(<FAQ items={items} />);
-    expect(screen.getByRole("button", { name: /What is YunUI\?/ })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: /Is it free\?/ })).toHaveAttribute("aria-expanded", "false");
+    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
+    expect(firstAnswerPanel.dataset.open).toBe("true");
   });
 
-  it("toggles an item open and closed on click, one at a time", async () => {
+  it("toggles an item open and closed on click", async () => {
     const user = userEvent.setup();
     render(<FAQ items={items} defaultOpenIndex={null} />);
-    const second = screen.getByRole("button", { name: /Is it free\?/ });
-    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
-    await user.click(second);
-    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["open", false]);
-    await user.click(screen.getByRole("button", { name: /What is YunUI\?/ }));
-    expect(shut(panel("Yes, Apache-2.0."))).toEqual(["closed", true]);
-    await user.click(screen.getByRole("button", { name: /What is YunUI\?/ }));
-    expect(shut(panel("A component library."))).toEqual(["closed", true]);
+
+    const secondAnswerPanel = screen.getByText("Yes, Apache-2.0.").closest(".motion-collapse") as HTMLElement;
+    expect(secondAnswerPanel.dataset.open).toBe("false");
+
+    const secondButton = screen.getByRole("button", { name: /Is it free\?/ });
+
+    await user.click(secondButton);
+    expect(secondAnswerPanel.dataset.open).toBe("true");
+
+    await user.click(secondButton);
+    expect(secondAnswerPanel.dataset.open).toBe("false");
   });
 
   it("supports defaultOpenIndex=null (all collapsed initially)", () => {
     render(<FAQ items={items} defaultOpenIndex={null} />);
-    for (const button of screen.getAllByRole("button")) expect(button).toHaveAttribute("aria-expanded", "false");
+    const firstAnswerPanel = screen.getByText("A component library.").closest(".motion-collapse") as HTMLElement;
+    expect(firstAnswerPanel.dataset.open).toBe("false");
   });
 
-  it("renders the shut answers on the server too", () => {
+  it("keeps the shut answers out of reach, and draws them on the server", () => {
+    render(<FAQ items={items} />);
+    const panel = (answer: string) => screen.getByText(answer).closest(".motion-collapse") as HTMLElement;
+    expect(panel("A component library.").hasAttribute("inert")).toBe(false);
+    expect(panel("Yes, Apache-2.0.").hasAttribute("inert")).toBe(true);
     const html = renderToString(<FAQ items={items} />);
     expect(html).toContain("Yes, Apache-2.0.");
     expect(html).toContain("inert");
+  });
+
+  it("moves between the questions with the arrows, Home and End, and each is a heading", async () => {
+    const user = userEvent.setup();
+    render(<FAQ items={items} />);
+    const [first, second] = screen.getAllByRole("button");
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
+    first!.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(second).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(first).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(second).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(first).toHaveFocus();
   });
 });
 

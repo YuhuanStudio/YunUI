@@ -132,7 +132,9 @@ function BalancedSegments<T>({ options, value, onChange, disabled, fill, classNa
             const widths = Array.from(measure.children, (child) => (child as HTMLElement).getBoundingClientRect().width);
             // Unmeasurable (no layout yet): keep the default wrapping.
             if (!(available > 0) || widths.some((w) => !(w > 0))) return setLines(null);
-            const next = balancedBreaks(widths, available, GAP, true);
+            // Filled lines share their width equally, so every segment needs room for the longest label.
+            const widest = Math.max(...widths);
+            const next = balancedBreaks(fill ? widths.map(() => widest) : widths, available, GAP, true);
             setLines((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
         };
         compute();
@@ -143,7 +145,7 @@ function BalancedSegments<T>({ options, value, onChange, disabled, fill, classNa
         const observer = new ResizeObserver(compute);
         observer.observe(container);
         return () => observer.disconnect();
-    }, [signature]);
+    }, [signature, fill]);
 
     const body = (opt: SegmentedItem<T>): ReactNode => <>{opt.icon && <opt.icon size={13} aria-hidden />}{opt.label}</>;
     return (
@@ -171,7 +173,8 @@ function BalancedSegments<T>({ options, value, onChange, disabled, fill, classNa
                                     aria-pressed={on}
                                     title={opt.desc}
                                     onClick={() => onChange(opt.value)}
-                                    className={cn(segment, motion, "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
+                                    // a label longer than the whole line breaks inside its capsule, never touching its ends
+                                    className={cn(segment, motion, fill && "h-auto min-h-6 whitespace-normal py-0.5 text-center leading-tight", "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
                                 >
                                     {body(opt)}
                                 </button>

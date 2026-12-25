@@ -10,7 +10,7 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { cn } from "../lib/cn";
-import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeFrameClass, useCodeBlock } from "../patterns/code-block-shell";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "../patterns/code-block-shell";
 import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block";
 import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
@@ -19,7 +19,7 @@ import { afterPaint } from "./after-paint";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
   codeLineCount,
-  codeLineCountLabel,
+  escapeHtml,
   previewCode,
 } from "../lib/code-block";
 
@@ -312,24 +312,9 @@ export function CodeBlock({
     (Object.prototype.hasOwnProperty.call(languageNames, language.toLowerCase())
       ? languageNames[language.toLowerCase()]
       : language.toUpperCase()) || "CODE";
-  const codeRegionLabel = t(
-    "codeBlock.scrollRegion",
-    `${displayLanguage} code, ${codeLineCountLabel(lineCount)}`,
-    { language: displayLanguage, count: lineCount },
-  );
-  const copyFullLabel = t("codeBlock.copyFull", "Copy full code");
+  const text = codeBlockText((key, fallback, vars) => t(`codeBlock.${key}`, fallback, vars), displayLanguage, lineCount);
+  const codeRegionLabel = text.region;
   const editLabel = t("edit", "Edit");
-  const copyErrorLabel = t(
-    "codeBlock.copyError",
-    "Clipboard access was denied. Select the code and copy it manually.",
-  );
-  const scrollCueLabel = t("codeBlock.scrollHorizontally", "Scroll horizontally");
-  const showAllLabel = t(
-    "codeBlock.showAll",
-    `Show all ${lineCount} lines`,
-    { count: lineCount },
-  );
-  const showLessLabel = t("codeBlock.showLess", "Show less");
 
   const handleEdit = useCallback(() => {
     if (!onEdit) return;
@@ -425,8 +410,8 @@ export function CodeBlock({
       <CodeHeader
         headerRef={headerRef}
         language={filename ? displayLanguage : undefined}
-        lineCount={t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
-        scrollCue={!ready && code.split("\n").some((line) => line.length > 72) && scrollCueLabel}
+        lineCount={text.lineCount}
+        scrollCue={!ready && code.split("\n").some((line) => line.length > 72) && text.scrollCue}
         actions={<>
           {onEdit && (
             <TextAction size="md" className="text-soft" onClick={handleEdit} aria-label={editLabel}>
@@ -434,12 +419,12 @@ export function CodeBlock({
               {editLabel}
             </TextAction>
           )}
-          <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: t("copy", "Copy"), copied: t("copied", "Copied"), full: copyFullLabel, done: t("codeBlock.copied", t("copied", "Copied")) }} />
+          <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: t("copy", "Copy"), copied: t("copied", "Copied"), full: text.copyFull, done: t("codeBlock.copied", t("copied", "Copied")) }} />
         </>}
       >
         <CodeName filename={filename} language={displayLanguage} />
       </CodeHeader>
-      {copyState === "failed" && <CodeCopyError>{copyErrorLabel}</CodeCopyError>}
+      {copyState === "failed" && <CodeCopyError>{text.copyError}</CodeCopyError>}
       <div
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
@@ -453,11 +438,7 @@ export function CodeBlock({
             <CodeLines
               lines={lines}
               showLineNumbers={showLineNumbers}
-              marks={{
-                add: t("codeBlock.addedLine", "Added:"),
-                remove: t("codeBlock.removedLine", "Removed:"),
-                highlight: t("codeBlock.highlightedLine", "Highlighted:"),
-              }}
+              marks={text.marks}
             />
           </pre>
         ) : isLoading ? (
@@ -478,7 +459,7 @@ export function CodeBlock({
       </div>
       {foldable && (
         <CodeFold buttonRef={disclosureRef} expanded={expanded} controls={`${codeBlockId}-code`} onToggle={toggleExpanded}>
-          {expanded ? showLessLabel : showAllLabel}
+          {expanded ? text.showLess : text.showAll}
         </CodeFold>
       )}
     </div>
@@ -505,13 +486,4 @@ export function InlineCode({
       {children}
     </code>
   );
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
