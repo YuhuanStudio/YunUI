@@ -68,6 +68,21 @@ Provide a `tabs` array to switch between related snippets in one block.
   </div>
 </ComponentPreview>
 
+## Already highlighted lines
+
+When something else highlights the code (a server, a worker, a diff view), pass `lines` instead of a string. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter, `kind` draws diff marks and tints with a text alternative. Copy takes the code string when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded.
+
+```tsx
+<CodeBlock
+  language="ts"
+  showLineNumbers
+  lines={[
+    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+  ]}
+/>
+```
+
 ## Props
 
 <PropsTable name="CodeBlock" />

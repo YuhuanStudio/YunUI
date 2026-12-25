@@ -68,6 +68,21 @@ import { CodeBlock } from "@yuhuanowo/yunui/patterns";
   </div>
 </ComponentPreview>
 
+## 已高亮的行
+
+当代码由别处高亮时（服务端、Worker、差异视图），传入 `lines` 代替字符串。行按 `key`（或位置）识别并做了记忆化，流式追加时已选中的文字与滚动位置保持不变。`number`、`oldNumber` 设置行号，`kind` 绘制差异标记与底色，并附带文字说明。复制时优先取代码字符串，否则取各行文本（不含行号与标记）。这种代码块完整显示，不折叠。
+
+```tsx
+<CodeBlock
+  language="ts"
+  showLineNumbers
+  lines={[
+    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+  ]}
+/>
+```
+
 ## 属性
 
 <PropsTable name="CodeBlock" />

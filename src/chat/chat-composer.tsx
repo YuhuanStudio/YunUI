@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AtSign, ArrowUp, ChevronDown, Command as CommandIcon, Square, X } from "lucide-react";
+import { AtSign, ArrowUp, AudioLines, ChevronDown, Command as CommandIcon, Mic, Plus, Search, Square, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FloatingPanel } from "../lib/floating-panel";
 import { mergeLabels } from "../lib/merge-labels";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, panelClass, rowHeadingClass, TextAction } from "../primitives/parts";
+import { Segmented } from "../primitives/segmented";
 import { StateMessage } from "../primitives/state-message";
 import { ChatAttachment } from "./chat-attachment";
 
@@ -30,6 +32,31 @@ export interface ChatComposerCommand extends ChatComposerMenuItem {
 export interface ChatComposerModel extends ChatComposerMenuItem {
   group?: string;
   groupLabel?: string;
+  /** Short trailing text on the first line: context size, price. */
+  meta?: React.ReactNode;
+  /** Small capability glyphs on the second line. */
+  marks?: React.ReactNode;
+}
+
+/** A switch beside the attach button: web search, research, code. */
+export interface ChatComposerTool {
+  id: string;
+  /** Accessible name and tooltip; also shown beside the glyph while on. */
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  /** Without it the tool is disabled. */
+  onToggle?: () => void;
+  disabled?: boolean;
+}
+
+/** How hard the model should think, chosen at the foot of the model menu and named in its trigger. */
+export interface ChatComposerEffort {
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+  /** @defaultValue "Effort" */
+  label?: string;
 }
 
 export interface ChatComposerMenuLabels {
@@ -42,6 +69,10 @@ export interface ChatComposerMenuLabels {
   noModels?: string;
   noMatchingSources?: string;
   noMatchingCommands?: string;
+  /** Search box of the model menu, shown from nine models. @defaultValue "Search models…" */
+  searchModels?: string;
+  /** @defaultValue "No matching models" */
+  noMatchingModels?: string;
   removeSource?: (label: string) => string;
 }
 
@@ -52,6 +83,14 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels {
   stop?: string;
   /** The line shown over the composer while files are dragged onto it. @defaultValue "Drop files to attach" */
   drop?: string;
+  /** Attach button, and the first row of the folded menu. @defaultValue "Add files" */
+  attach?: string;
+  /** The same button once tools are folded into it. @defaultValue "Add files and tools" */
+  more?: string;
+  /** That button when there is no attach. @defaultValue "Tools" */
+  tools?: string;
+  /** Microphone button; its pressed state says whether it is recording. @defaultValue "Voice input" */
+  voice?: string;
 }
 
 export interface ChatComposerProps {
@@ -68,8 +107,19 @@ export interface ChatComposerProps {
   placeholder?: string;
   /** Attachment chips / previews, rendered above the textarea. The host owns the content and its actions. */
   attachments?: React.ReactNode;
-  /** Left-aligned host toolbar (attach, mode, feature toggles, …). */
+  /** Left-aligned host controls, after the attach, `@`, `/` and tool buttons. */
   toolbar?: React.ReactNode;
+  /** Draws an attach button that opens a file picker and hands the files to `onFiles`. `multiple` defaults to true. */
+  attach?: boolean | { accept?: string; multiple?: boolean };
+  /** Switches beside the attach button. They fold into its menu when the composer is too narrow for one line. */
+  tools?: readonly ChatComposerTool[];
+  /** Drawn before the model trigger, e.g. a context usage ring. */
+  meter?: React.ReactNode;
+  /** Draws a microphone button. */
+  onVoice?: () => void;
+  recording?: boolean;
+  /** Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`. */
+  effort?: ChatComposerEffort;
   /** Optional host-owned source list. Supplying `[]` renders the localized empty state. */
   sourceItems?: readonly ChatComposerMenuItem[];
   /** Host-owned selected source ids, used for chips and menu selection state. */
@@ -106,7 +156,7 @@ export interface ChatComposerProps {
   minRows?: number;
   /** Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere. @defaultValue true */
   sourceChips?: boolean;
-  /** Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way. @defaultValue true */
+  /** Show the Sources / Commands buttons. Typing `@` and `/` opens the menus either way. @defaultValue true */
   menuButtons?: boolean;
   /** @deprecated Use labels.send. Retained for 0.2.17 compatibility. */
   sendLabel?: string;
@@ -118,8 +168,10 @@ export interface ChatComposerProps {
 }
 
 type MenuKind = "sources" | "commands" | "models";
-/** The composer's toolbar buttons: quiet words with 14px glyphs. */
+/** The composer's buttons carry 14px glyphs. */
 const toolClass = "[&_svg]:size-3.5";
+/** A round 28px button, until it has a word beside its glyph. */
+const roundClass = cn(toolClass, "size-7 px-0");
 type TextMenuItem = ChatComposerMenuItem | ChatComposerCommand;
 type Selection = { start: number; end: number };
 type Token = { kind: "sources" | "commands"; start: number; query: string };
@@ -178,6 +230,8 @@ const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
   noModels: "No models available",
   noMatchingSources: "No matching sources",
   noMatchingCommands: "No matching commands",
+  searchModels: "Search models…",
+  noMatchingModels: "No matching models",
   removeSource: (label) => `Remove ${label}`,
 };
 
@@ -192,7 +246,8 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
   markBox: boolean;
   chosen: boolean;
 }>(function MenuRow({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
-  const detail = item.description != null;
+  const { meta, marks } = item as ChatComposerModel;
+  const detail = item.description != null || marks != null;
   return (
     <button
       ref={ref}
@@ -208,8 +263,16 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
     >
       {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{item.icon}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span title={item.label} className="truncate">{item.label}</span>
-        {detail && <span id={descriptionId} className="line-clamp-2 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
+        <span className="flex min-w-0 items-center gap-2">
+          <span title={item.label} className="min-w-0 flex-1 truncate">{item.label}</span>
+          {meta != null && <span className="shrink-0 text-2xs font-normal tabular-nums text-muted-foreground">{meta}</span>}
+        </span>
+        {detail && (
+          <span className="flex min-w-0 items-center gap-2">
+            <span id={descriptionId} className="line-clamp-2 min-w-0 flex-1 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>
+            {marks != null && <span className="flex shrink-0 items-center gap-1 text-muted-foreground [&_svg]:size-3">{marks}</span>}
+          </span>
+        )}
       </span>
     </button>
   );
@@ -231,6 +294,12 @@ export function ChatComposer({
   placeholder = "Send a message…",
   attachments,
   toolbar,
+  attach,
+  tools,
+  meter,
+  onVoice,
+  recording = false,
+  effort,
   sourceItems,
   selectedSourceIds = [],
   onSourceToggle,
@@ -260,6 +329,10 @@ export function ChatComposer({
   // (relatedTarget null). That is still a press inside the menu, not focus leaving it, so the menu stays.
   const pressedInModelMenu = useRef(false);
   const modelAnchorRef = useRef<HTMLDivElement>(null);
+  const modelSearchRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
   const modelOptionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingSelectionRef = useRef<{ value: string; previousValue: string; start: number; end: number } | null>(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -294,10 +367,15 @@ export function ChatComposer({
   const sourceItemsResolved: readonly ChatComposerMenuItem[] = sourceItems ?? [];
   const commandItemsResolved: readonly ChatComposerCommand[] = commandItems ?? [];
   const modelItemsResolved: readonly ChatComposerModel[] = modelItems ?? [];
-  const enabledModels = modelItemsResolved.filter((item) => !item.disabled && !!onModelChange && !disabled);
+  const [modelQuery, setModelQuery] = useState("");
+  const searchableModels = modelItemsResolved.length > 8;
+  const effortLabel = effort?.options.find((option) => option.value === effort.value)?.label;
   const groupedModels = useMemo(() => {
     const groups = new Map<string, { key: string; label: string; items: ChatComposerModel[] }>();
+    const q = searchableModels ? modelQuery.trim().toLowerCase() : "";
     for (const item of modelItemsResolved) {
+      const text = [item.label, item.id, item.groupLabel ?? item.group, typeof item.description === "string" ? item.description : ""].join(" ");
+      if (q && !text.toLowerCase().includes(q)) continue;
       const key = item.group ?? "";
       const label = item.groupLabel ?? item.group ?? "";
       const group = groups.get(key) ?? { key, label, items: [] };
@@ -305,7 +383,9 @@ export function ChatComposer({
       groups.set(key, group);
     }
     return Array.from(groups.values());
-  }, [modelItemsResolved]);
+  }, [modelItemsResolved, modelQuery, searchableModels]);
+  const shownModels = new Set(groupedModels.flatMap((group) => group.items));
+  const enabledModels = modelItemsResolved.filter((item) => shownModels.has(item) && !item.disabled && !!onModelChange && !disabled);
   const [activeModelId, setActiveModelId] = useState<string | null>(null);
   const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
   const menuItems = useMemo<TextMenuItem[]>(() => {
@@ -360,7 +440,11 @@ export function ChatComposer({
     if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
     else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
   }, [activeIndex, activeTextOptionId]);
-  useEffect(() => { if (menu !== "models") setActiveModelId(null); }, [menu]);
+  useEffect(() => {
+    if (menu === "models") return;
+    setActiveModelId(null);
+    setModelQuery("");
+  }, [menu]);
   useEffect(() => {
     if (!disabled) return;
     setExplicitMenu(null);
@@ -492,7 +576,7 @@ export function ChatComposer({
     setExplicitMenu(kind);
     setActiveIndex(-1);
     if (kind !== "models") requestAnimationFrame(() => textareaRef.current?.focus());
-    else requestAnimationFrame(() => focusModelIndex(0));
+    else requestAnimationFrame(() => (searchableModels ? modelSearchRef.current?.focus() : focusModelIndex(0)));
   };
   const closeModelMenu = () => {
     setExplicitMenu(null);
@@ -536,10 +620,23 @@ export function ChatComposer({
       event.preventDefault();
       event.stopPropagation();
       closeModelMenu();
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      moveModelFocus(activeModelId, event.key === "ArrowDown" ? 1 : -1);
+      return;
     }
+    const target = event.target as HTMLElement;
+    const inSearch = target === modelSearchRef.current;
+    if (inSearch && event.key === "Enter") {
+      event.preventDefault();
+      const first = enabledModels[0];
+      if (first && !event.nativeEvent.isComposing) { onModelChange?.(first.id); closeModelMenu(); }
+      return;
+    }
+    if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || !(inSearch || target.getAttribute("role") === "option")) return;
+    event.preventDefault();
+    const down = event.key === "ArrowDown";
+    const at = enabledModels.findIndex((item) => item.id === activeModelId);
+    if (inSearch) focusModelIndex(down ? 0 : enabledModels.length - 1);
+    else if (searchableModels && at === (down ? enabledModels.length - 1 : 0)) modelSearchRef.current?.focus();
+    else moveModelFocus(activeModelId, down ? 1 : -1);
   };
   const onModelMenuBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     const to = event.relatedTarget as Node | null;
@@ -557,6 +654,7 @@ export function ChatComposer({
     setDismissed(true);
   };
   const modelMarkBox = modelItemsResolved.some((item) => item.icon != null);
+  const tabModelId = [activeModelId, selectedModelId].find((id) => enabledModels.some((item) => item.id === id)) ?? enabledModels[0]?.id;
   const renderModelOption = (item: ChatComposerModel) => {
     const unavailable = item.disabled || !onModelChange;
     return (
@@ -568,7 +666,7 @@ export function ChatComposer({
         descriptionId={`${modelListId}-description-${safeId(item.id)}`}
         markBox={modelMarkBox}
         chosen={item.id === selectedModelId}
-        tabIndex={unavailable ? -1 : (activeModelId === item.id || (activeModelId === null && item.id === selectedModelId) ? 0 : -1)}
+        tabIndex={!unavailable && item.id === tabModelId ? 0 : -1}
         aria-selected={item.id === selectedModelId}
         aria-disabled={unavailable || undefined}
         disabled={unavailable || disabled}
@@ -577,6 +675,60 @@ export function ChatComposer({
       />
     );
   };
+
+  // The row stays on one line: tools fold into the attach menu first, then `@` and `/`.
+  const hasTools = !!tools?.length;
+  const hasMenuButtons = menuButtons && (sourceItems !== undefined || commandItems !== undefined);
+  const maxFold = Number(hasTools) + Number(hasMenuButtons);
+  const [rowWidth, setRowWidth] = useState(0);
+  const foldKey = [rowWidth, tools?.map((tool) => `${tool.id}:${tool.label}:${!!tool.active}`).join(), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
+  const [folded, setFolded] = useState({ key: "", level: 0 });
+  const fold = folded.key === foldKey ? folded.level : 0;
+  const toolsFolded = hasTools && fold >= 1;
+  const menusFolded = hasMenuButtons && fold >= 1 + Number(hasTools);
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const left = leftRef.current;
+    if (!row || !left || !row.clientWidth || fold >= maxFold) return;
+    const right = 28 + (meter ? 32 : 0) + (onVoice ? 32 : 0) + (modelItems ? (effort ? 190 : 150) : 0);
+    if (left.scrollWidth + right + 8 > row.clientWidth) setFolded({ key: foldKey, level: fold + 1 });
+  });
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setRowWidth(row.clientWidth));
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+
+  const pickFiles = () => fileRef.current?.click();
+  const attachLabel = labels?.attach ?? "Add files";
+  // A menu row that opens `@` or `/` hands focus to the prompt, not back to the button.
+  const keepPromptFocus = useRef(false);
+  const addClass = cn(roundClass, toolsFolded && tools?.some((tool) => tool.active) && "bg-selected text-foreground");
+  const addButton = toolsFolded || menusFolded ? (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <TextAction size="md" disabled={disabled} aria-label={attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools")} title={attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools")} className={addClass}>
+          <Plus aria-hidden />
+        </TextAction>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="min-w-48" onCloseAutoFocus={(event) => { if (keepPromptFocus.current) event.preventDefault(); keepPromptFocus.current = false; }}>
+        {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Plus aria-hidden />{attachLabel}</DropdownMenuItem>}
+        {toolsFolded && tools!.map((tool) => (
+          <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
+            {tool.icon}{tool.label}
+          </DropdownMenuCheckboxItem>
+        ))}
+        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("sources"); }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
+        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><CommandIcon aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : attach ? (
+    <TextAction size="md" disabled={disabled || !onFiles} aria-label={attachLabel} title={attachLabel} onClick={pickFiles} className={roundClass}>
+      <Plus aria-hidden />
+    </TextAction>
+  ) : null;
 
   return (
     <div
@@ -660,37 +812,64 @@ export function ChatComposer({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
+      <div ref={rowRef} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", fold >= maxFold && "flex-wrap")}>
+        <div ref={leftRef} className={cn("flex items-center gap-1", fold >= maxFold ? "min-w-0 flex-wrap" : "shrink-0")}>
+          {addButton}
+          {hasMenuButtons && !menusFolded && sourceItems !== undefined && (
+            <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} title={menuLabels.sources} onClick={() => openMenu("sources")} className={cn(roundClass, menu === "sources" && "bg-selected text-foreground")}>
+              <AtSign aria-hidden />
+            </TextAction>
+          )}
+          {hasMenuButtons && !menusFolded && commandItems !== undefined && (
+            <TextAction size="md" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} title={menuLabels.commands} onClick={() => openMenu("commands")} className={cn(roundClass, menu === "commands" && "bg-selected text-foreground")}>
+              <CommandIcon aria-hidden />
+            </TextAction>
+          )}
+          {!toolsFolded && tools?.map((tool) => (
+            <TextAction key={tool.id} size="md" disabled={disabled || tool.disabled || !tool.onToggle} aria-pressed={!!tool.active} aria-label={tool.label} title={tool.label} onClick={tool.onToggle} className={tool.active ? cn(toolClass, "bg-selected text-foreground") : roundClass}>
+              <span aria-hidden className="contents">{tool.icon}</span>
+              {tool.active && <span>{tool.label}</span>}
+            </TextAction>
+          ))}
           {toolbar}
-          {menuButtons && sourceItems !== undefined && (
-            <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} onClick={() => openMenu("sources")} className={cn(toolClass, menu === "sources" && "bg-selected text-foreground")}>
-              <AtSign aria-hidden />{menuLabels.sources}
-            </TextAction>
-          )}
-          {menuButtons && commandItems !== undefined && (
-            <TextAction size="md" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} onClick={() => openMenu("commands")} className={cn(toolClass, menu === "commands" && "bg-selected text-foreground")}>
-              <CommandIcon aria-hidden />{menuLabels.commands}
-            </TextAction>
-          )}
         </div>
         <div className="ml-auto flex min-w-0 max-w-full items-center gap-1">
+          {meter}
           {modelItems !== undefined && (
             <div ref={modelAnchorRef} className="relative min-w-0">
-              <TextAction ref={modelTriggerRef} size="md" data-model-trigger="" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} title={selectedModels?.label} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn(toolClass, "max-w-full shrink", menu === "models" && "bg-selected text-foreground")}>
-                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}<span className="max-w-40 truncate">{selectedModels?.label ?? menuLabels.model}</span><ChevronDown aria-hidden />
+              <TextAction ref={modelTriggerRef} size="md" data-model-trigger="" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? (searchableModels || effort ? "dialog" : "listbox") : undefined} aria-label={effortLabel ? [`${menuLabels.model}: ${selectedModels?.label ?? ""}`, effortLabel].join(" · ") : menuLabels.model} title={[selectedModels?.label, effortLabel].filter(Boolean).join(" · ") || undefined} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn(toolClass, "min-w-0 max-w-full shrink", menu === "models" && "bg-selected text-foreground")}>
+                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}<span className="min-w-0 max-w-40 truncate">{selectedModels?.label ?? menuLabels.model}</span>{effortLabel && !menusFolded && !toolsFolded && <span className="shrink-0 font-normal">· {effortLabel}</span>}<ChevronDown aria-hidden className="shrink-0" />
               </TextAction>
               {menu === "models" && (
-                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={onModelMenuBlur} className={cn(menuPanelClass, "w-72 max-w-[calc(100vw-1rem)]")}>
-                  {modelItems.length === 0 ? <StateMessage size="line" title={menuLabels.noModels} /> : groupedModels.map((group) => (
-                    <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
-                      {group.label && <div className={rowHeadingClass}>{group.label}</div>}
-                      {group.items.map(renderModelOption)}
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="24rem" id={modelListId} role={searchableModels || effort ? "dialog" : undefined} aria-label={searchableModels || effort ? menuLabels.model : undefined} onKeyDown={onModelMenuKeyDown} onBlurCapture={onModelMenuBlur} className={cn(panelClass, "motion-pop flex w-72 max-w-[calc(100vw-1rem)] flex-col")}>
+                  {searchableModels && (
+                    <div className="flex h-10 shrink-0 items-center gap-2 border-b border-hairline px-3">
+                      <Search size={14} aria-hidden className="shrink-0 text-muted-foreground" />
+                      <input ref={modelSearchRef} type="text" value={modelQuery} onChange={(event) => { setModelQuery(event.target.value); setActiveModelId(null); }} placeholder={menuLabels.searchModels} aria-label={menuLabels.searchModels} autoComplete="off" spellCheck={false} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui" />
                     </div>
-                  ))}
+                  )}
+                  <div role={enabledModels.length || groupedModels.length ? "listbox" : "status"} aria-label={menuLabels.model} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
+                    {groupedModels.length === 0 ? <StateMessage size="line" title={modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels} /> : groupedModels.map((group) => (
+                      <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
+                        {group.label && <div className={rowHeadingClass}>{group.label}</div>}
+                        {group.items.map(renderModelOption)}
+                      </div>
+                    ))}
+                  </div>
+                  {effort && (
+                    <div data-yunui="chat-composer-effort" className="shrink-0 border-t border-hairline p-2">
+                      <div aria-hidden className="px-1 pb-1 text-2xs font-medium text-muted-foreground">{effort.label ?? "Effort"}</div>
+                      <Segmented fill aria-label={effort.label ?? "Effort"} options={[...effort.options]} value={effort.value} onChange={effort.onChange} />
+                    </div>
+                  )}
                 </FloatingPanel>
               )}
             </div>
+          )}
+          {onVoice && (
+            <TextAction size="md" disabled={disabled} aria-pressed={recording} aria-label={labels?.voice ?? "Voice input"} title={labels?.voice ?? "Voice input"} onClick={onVoice} className={cn(roundClass, recording && "bg-selected text-foreground")}>
+              {recording ? <AudioLines aria-hidden /> : <Mic aria-hidden />}
+            </TextAction>
           )}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
               spring, and an optional ring around it fills with the reply's progress. */}
@@ -715,6 +894,23 @@ export function ChatComposer({
           </span>
         </div>
       </div>
+
+      {attach && (
+        <input
+          ref={fileRef}
+          type="file"
+          hidden
+          data-yunui="chat-composer-file"
+          accept={typeof attach === "object" ? attach.accept : undefined}
+          multiple={typeof attach === "object" ? attach.multiple !== false : true}
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            // the same file picked again must change the value again
+            event.target.value = "";
+            if (files.length) onFiles?.(files);
+          }}
+        />
+      )}
 
       {(menu === "sources" || menu === "commands") && (
         <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute inset-x-0 bottom-full mb-2 max-h-72")}>

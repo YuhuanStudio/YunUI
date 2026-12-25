@@ -31,6 +31,19 @@ const [open, setOpen] = useState(false);
 />
 ```
 
+## 翻頁與影片
+
+傳入 `items` 取代 `src`，即可用按鈕或方向鍵瀏覽圖片與影片（影片取得焦點時方向鍵用來快轉）。`index` / `onIndexChange` 用於受控，`defaultIndex` 指定開啟位置，`actions` 加入宿主按鈕。
+
+```tsx
+<ImageLightbox
+  isOpen={open}
+  onClose={() => setOpen(false)}
+  items={[{ src: "/a.png", alt: "Sketch" }, { src: "/b.mp4", type: "video", alt: "Run" }]}
+  actions={(item) => <a href={item.src}>Open original</a>}
+/>
+```
+
 ## 屬性
 
 <PropsTable name="ImageLightbox" />

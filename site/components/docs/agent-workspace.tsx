@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Copy, Gauge, RotateCcw, SquarePen } from "lucide-react";
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, Popover, PopoverContent, PopoverTrigger, SegmentedTray, StepSlider, toast } from "yunui";
-import { AgentChat, AgentLoading, type AgentChatMessage, type AgentReplyProps } from "yunui/ai";
-import { ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
+import { AtSign, Bot, ChartPie, Code2, Copy, FileText, Globe, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, toast } from "yunui";
+import { AgentChat, AgentLoading, ContextMeter, UsageDialog, type AgentChatMessage, type AgentReplyPart, type AgentReplyProps } from "yunui/ai";
+import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
 import { InlineCitation, MarkdownRenderer } from "yunui/content";
 import { IconTile } from "yunui/patterns";
 import { useLocale } from "@/app/locale-provider";
@@ -12,16 +12,25 @@ import { AGENT_WORKSPACE_COPY } from "./agent-workspace-copy";
 import { browsing } from "./agent-scenarios/browsing";
 import { coding } from "./agent-scenarios/coding";
 import { learning } from "./agent-scenarios/learning";
+import { DEFAULT_MODEL, modelItems, usageOf } from "./agent-scenarios/models";
 import { operations } from "./agent-scenarios/operations";
 import { research } from "./agent-scenarios/research";
 import { THINK_MS, type RunState, type Scenario } from "./agent-scenarios/types";
-import { MemoryView, UsageView } from "./agent-scenarios/views";
 
 /** The first one is what the page shows; learning is one small case, so it is last. */
 const SCENARIOS = [coding, research, operations, browsing, learning] as unknown as Scenario[];
 
-type View = "chat" | "memory" | "usage";
-type Effort = "0" | "1" | "2" | "3";
+type ToolId = "web" | "research" | "code";
+const TOOL_ICONS = { web: Globe, research: Telescope, code: Code2 };
+const TOOL_IDS = Object.keys(TOOL_ICONS) as ToolId[];
+
+interface DemoFile {
+  id: number;
+  name: string;
+  size: number;
+  /** An object URL, for pictures only. */
+  url?: string;
+}
 
 /** One exchange. `step` is how far its script has run; the screen is drawn from it. */
 interface Turn {
@@ -29,6 +38,10 @@ interface Turn {
   scenario?: Scenario;
   prompt: string;
   effort: number;
+  model: string;
+  files: DemoFile[];
+  sources: string[];
+  tools: ToolId[];
   step: number;
   state: RunState;
   stopped?: boolean;
@@ -44,18 +57,23 @@ const finished = (turn: Turn) => !turn.scenario || turn.step >= turn.scenario.be
 export function AgentWorkspaceDemo() {
   const locale = useLocale();
   const c = AGENT_WORKSPACE_COPY[locale];
-  const [view, setView] = useState<View>("chat");
   const [chosen, setChosen] = useState(SCENARIOS[0].id);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [model, setModel] = useState("balanced");
-  const [effort, setEffort] = useState<Effort>("2");
-  const [artifact, setArtifact] = useState<{ title: string; markdown: string } | null>(null);
+  const [model, setModel] = useState(DEFAULT_MODEL);
+  const [effort, setEffort] = useState("2");
+  const [files, setFiles] = useState<DemoFile[]>([]);
+  const [sources, setSources] = useState<string[]>([]);
+  const [tools, setTools] = useState<ToolId[]>([]);
+  const [recording, setRecording] = useState(false);
+  const [usageOpen, setUsageOpen] = useState(false);
+  const [artifact, setArtifact] = useState<{ title: string; markdown?: string; image?: string } | null>(null);
   const [nudged, setNudged] = useState<number | null>(null);
   const [nudge, setNudge] = useState(false);
   const [nudgeAnchor, setNudgeAnchor] = useState<HTMLElement | null>(null);
-  const [forgotten, setForgotten] = useState<number[]>([]);
   const nextId = useRef(1);
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
   const scenario = SCENARIOS.find((s) => s.id === chosen) ?? SCENARIOS[0];
   const words = scenario.copy[locale];
 
@@ -81,25 +99,44 @@ export function AgentWorkspaceDemo() {
     return () => clearTimeout(timer);
   }, [missed, last?.id, nudged]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = (next: Scenario | undefined, prompt: string) => {
+  // A simulated recording: after a moment, or when pressed again, it becomes draft text.
+  const heard = useCallback(() => {
+    setRecording(false);
+    setDraft((text) => (text ? `${text.trimEnd()} ${c.voiceText}` : c.voiceText));
+  }, [c.voiceText]);
+  useEffect(() => {
+    if (!recording) return;
+    const timer = setTimeout(heard, 2000);
+    return () => clearTimeout(timer);
+  }, [recording, heard]);
+
+  const addFiles = (picked: File[]) => setFiles((all) => [...all, ...picked.map((file): DemoFile => {
+    const url = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
+    if (url) urls.current.push(url);
+    return { id: nextId.current++, name: file.name, size: file.size, url };
+  })]);
+
+  const start = (next: Scenario | undefined, prompt: string, given: Pick<Turn, "files" | "sources"> = { files: [], sources: [] }) => {
     const id = nextId.current++;
     setNudge(false);
-    setView("chat");
     if (next) setChosen(next.id);
     setTurns((all) => [
       ...all.map((turn) => (finished(turn) ? turn : { ...turn, stopped: true })),
-      { id, scenario: next, prompt, effort: Number(effort), step: 0, state: {}, startedAt: Date.now() },
+      { id, scenario: next, prompt, effort: Number(effort), model, ...given, tools, step: 0, state: {}, startedAt: Date.now() },
     ]);
   };
   const stop = () => { if (last) patch(last.id, () => ({ stopped: true })); };
   const send = () => {
     const text = draft.trim();
-    if (!text || running) return;
+    if ((!text && !files.length) || running) return;
     const known = SCENARIOS.find((s) => text === s.copy[locale].prompt || text.startsWith(`/${s.id}`));
-    start(known, known && text.startsWith("/") ? known.copy[locale].prompt : text);
+    start(known, known && text.startsWith("/") ? known.copy[locale].prompt : text, { files, sources });
     setDraft("");
+    setFiles([]);
+    setSources([]);
+    setRecording(false);
   };
-  const reset = () => { setTurns([]); setNudge(false); setView("chat"); };
+  const reset = () => { setTurns([]); setNudge(false); setDraft(""); setFiles([]); setSources([]); setRecording(false); };
 
   // One identity, so finished parts are not redrawn while a later one streams.
   const renderContent = useCallback<NonNullable<AgentReplyProps["renderContent"]>>((text, { streaming, sources }) => (
@@ -115,9 +152,39 @@ export function AgentWorkspaceDemo() {
     />
   ), []);
 
+  const fileList = (list: DemoFile[], label: string, remove?: (id: number) => void) => (
+    <ChatAttachmentList label={label} className={remove ? "pt-1.5" : "mb-1.5"}>
+      {list.map((file) => (
+        <ChatAttachment
+          key={file.id}
+          size={file.url ? "lg" : "sm"}
+          name={file.name}
+          meta={file.url ? undefined : `${Math.max(1, Math.round(file.size / 1024))} KB`}
+          // eslint-disable-next-line @next/next/no-img-element
+          preview={file.url ? <img src={file.url} alt={file.name} /> : undefined}
+          onOpen={file.url ? () => setArtifact({ title: file.name, image: file.url }) : undefined}
+          openLabel={c.openFile(file.name)}
+          actions={remove ? <IconButton size="xs" label={c.removeFile(file.name)} icon={<X className="size-3" />} onClick={() => remove(file.id)} /> : undefined}
+        />
+      ))}
+    </ChatAttachmentList>
+  );
+
+  /** What the turn was given: the tools that were on, and what was attached or named. */
+  const contextPart = (turn: Turn): AgentReplyPart[] => {
+    const read = [...turn.files.map((f) => f.name), ...turn.sources.map((id) => c.sources.find((s) => s[0] === id)?.[1] ?? id)];
+    const did = { web: [c.did.web, c.did.webWhat, "globe"], research: [c.did.research, c.did.researchWhat, "search"], code: [c.did.code, c.did.codeWhat, "terminal"] } as const;
+    const entries = [
+      ...turn.tools.map((id) => ({ kind: "tool" as const, id, verb: did[id][0], summary: did[id][1], icon: did[id][2], status: "done" as const })),
+      ...(read.length ? [{ kind: "tool" as const, id: "read", verb: c.did.read, summary: read.join(", "), icon: "file" as const, status: "done" as const }] : []),
+    ];
+    return entries.length ? [{ id: "context", type: "tools", entries, labels: { summary: ({ tools: n }) => c.toolSummary(n) } }] : [];
+  };
+
   const reply = (turn: Turn): Partial<AgentChatMessage> => {
     const run = turn.scenario;
-    if (!run) return { content: c.fallback };
+    const given = contextPart(turn);
+    if (!run) return { parts: [...given, { id: "fallback", type: "text", content: c.fallback }] };
     const stopped = Boolean(turn.stopped) && !finished(turn);
     const stoppedPart = { id: "stopped", type: "node" as const, node: <p className="text-sm text-muted-foreground">{c.stoppedText}</p> };
     const stoppedStatus = { label: c.stopped, phase: "cancelled" as const };
@@ -143,7 +210,7 @@ export function AgentWorkspaceDemo() {
     const waiting = !stopped && run.beats[turn.step] === "wait";
     const text = drawn.parts.flatMap((part) => (part.type === "text" ? [part.content] : [])).join("\n\n");
     return {
-      parts: stopped ? [...drawn.parts, stoppedPart] : drawn.parts,
+      parts: [...given, ...drawn.parts, ...(stopped ? [stoppedPart] : [])],
       sources: drawn.sources,
       sourcesLabels: drawn.sources ? { summary: c.sourcesSummary(drawn.sources.length) } : undefined,
       status: stopped ? stoppedStatus : waiting ? { label: c.waiting, phase: "waiting", active: false } : finished(turn) ? undefined : drawn.activity,
@@ -153,19 +220,24 @@ export function AgentWorkspaceDemo() {
       actions: finished(turn) ? (
         <>
           <IconButton size="sm" label={c.copy} icon={<Copy className="size-3.5" />} onClick={() => { void navigator.clipboard?.writeText(text).then(() => toast.success(c.copied)); }} />
-          <IconButton size="sm" label={c.retry} icon={<RotateCcw className="size-3.5" />} onClick={() => { if (!running) start(run, turn.prompt); }} />
+          <IconButton size="sm" label={c.retry} icon={<RotateCcw className="size-3.5" />} onClick={() => { if (!running) start(run, turn.prompt, turn); }} />
         </>
       ) : undefined,
     };
   };
 
   const messages: AgentChatMessage[] = turns.flatMap((turn): AgentChatMessage[] => [
-    { id: `u${turn.id}`, role: "user", content: turn.prompt },
+    { id: `u${turn.id}`, role: "user", content: turn.prompt, attachments: turn.files.length ? fileList(turn.files, c.files) : undefined },
     { id: `a${turn.id}`, role: "assistant", name: c.assistant, ...reply(turn) },
   ]);
 
   const commands: ChatComposerCommand[] = SCENARIOS.map((s) => ({ id: s.id, label: s.id, description: s.copy[locale].tab, insertText: s.copy[locale].prompt }));
   const nudgeWords = learning.copy[locale].nudge;
+  const toolItems = TOOL_IDS.map((id) => {
+    const Icon = TOOL_ICONS[id];
+    return { id, label: c.toolNames[id], icon: <Icon />, active: tools.includes(id), onToggle: () => setTools((on) => (on.includes(id) ? on.filter((t) => t !== id) : [...on, id])) };
+  });
+  const usage = usageOf(c, turns, model, toolItems.filter((tool) => tool.active));
 
   const header = (
     <div className="border-b border-border">
@@ -181,79 +253,65 @@ export function AgentWorkspaceDemo() {
         }
         actions={
           <div className="flex items-center gap-1">
-            <SegmentedTray
-              aria-label={c.views.label}
-              value={view}
-              onChange={(next) => setView(next as View)}
-              options={[{ value: "chat", label: c.views.chat }, { value: "memory", label: c.views.memory }, { value: "usage", label: c.views.usage }]}
-            />
+            <IconButton size="sm" label={c.usageButton} icon={<ChartPie className="size-4" />} onClick={() => setUsageOpen(true)} />
             <IconButton size="sm" label={c.newChat} icon={<SquarePen className="size-4" />} onClick={reset} />
           </div>
         }
       />
-      {view === "chat" && (
-        <NavTabs className="border-b border-hairline px-3 py-0.5" ariaLabel={c.scenarios} activeKey={chosen} onChange={(next) => { reset(); setChosen(next as typeof chosen); }} tabs={SCENARIOS.map((s) => ({ key: s.id, label: s.copy[locale].tab }))} />
-      )}
+      <NavTabs className="border-b border-hairline px-3 py-0.5" ariaLabel={c.scenarios} activeKey={chosen} onChange={(next) => { reset(); setChosen(next as typeof chosen); }} tabs={SCENARIOS.map((s) => ({ key: s.id, label: s.copy[locale].tab }))} />
     </div>
   );
 
   return (
     <div data-testid="agent-workspace" className="flex h-[min(780px,85vh)] min-h-[600px] w-full flex-col overflow-hidden rounded-2xl border border-border bg-background text-left">
-      {view === "chat" ? (
-        <AgentChat
-          header={header}
-          messages={messages}
-          jumpToLatestLabel={c.jump}
-          renderContent={renderContent}
-          empty={
-            <ChatEmptyState
-              title={words.greeting}
-              subtitle={words.intro}
-              suggestions={[words.prompt]}
-              onSuggest={() => start(scenario, words.prompt)}
-              labels={{ suggestions: c.suggestions }}
-            />
-          }
-          composer={{
-            value: draft,
-            onChange: setDraft,
-            onSend: send,
-            onStop: stop,
-            loading: running,
-            minRows: 1,
-            menuButtons: false,
-            placeholder: c.placeholder,
-            commandItems: commands,
-            modelItems: (["quick", "balanced", "deep"] as const).map((id) => ({ id, label: c.models[id], description: c.models[`${id}D`] })),
-            selectedModelId: model,
-            onModelChange: setModel,
-            labels: { prompt: c.prompt, commands: c.commandsLabel, noMatchingCommands: c.noCommands, model: c.model, send: c.send, stop: c.stop },
-            toolbar: (
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button size="sm" variant="ghost" aria-label={`${c.effort}: ${c.efforts[Number(effort)]}`}>
-                    <Gauge aria-hidden className="size-3.5" />
-                    {c.efforts[Number(effort)]}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent side="top" align="start" className="w-64 p-3">
-                  <StepSlider label={c.effort} value={effort} onValueChange={setEffort} steps={c.efforts.map((label, i) => ({ value: String(i) as Effort, label }))} />
-                </PopoverContent>
-              </Popover>
-            ),
-          }}
-        />
-      ) : (
-        <>
-          {header}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6" role="region" aria-label={c.views[view]} tabIndex={0}>
-            <div className="mx-auto w-full max-w-2xl">
-              {view === "memory" ? <MemoryView copy={c} forgotten={forgotten} setForgotten={setForgotten} /> : <UsageView copy={c} />}
-            </div>
-          </div>
-        </>
-      )}
-      {nudge && view === "chat" && (
+      <AgentChat
+        header={header}
+        messages={messages}
+        jumpToLatestLabel={c.jump}
+        renderContent={renderContent}
+        empty={
+          <ChatEmptyState
+            title={words.greeting}
+            subtitle={words.intro}
+            suggestions={[words.prompt]}
+            onSuggest={() => start(scenario, words.prompt)}
+            labels={{ suggestions: c.suggestions }}
+          />
+        }
+        composer={{
+          value: draft,
+          onChange: setDraft,
+          onSend: send,
+          onStop: stop,
+          loading: running,
+          minRows: 1,
+          placeholder: c.placeholder,
+          attach: true,
+          onFiles: addFiles,
+          allowSendEmpty: files.length > 0,
+          attachments: files.length ? fileList(files, c.pendingFiles, (id) => setFiles((all) => all.filter((f) => f.id !== id))) : undefined,
+          sourceItems: c.sources.map(([id, label, description]) => ({ id, label, description, icon: id === "range" ? <FileText className="size-4" /> : <AtSign className="size-4" /> })),
+          selectedSourceIds: sources,
+          onSourceToggle: (id, on) => setSources((all) => (on ? [...all.filter((s) => s !== id), id] : all.filter((s) => s !== id))),
+          commandItems: commands,
+          tools: toolItems,
+          meter: <ContextMeter {...usage.context} labels={c.usageLabels} onOpenDetails={() => setUsageOpen(true)} />,
+          modelItems: modelItems(c),
+          selectedModelId: model,
+          onModelChange: setModel,
+          effort: { value: effort, onChange: setEffort, label: c.effort, options: c.efforts.map((label, i) => ({ value: String(i), label })) },
+          recording,
+          onVoice: () => (recording ? heard() : setRecording(true)),
+          labels: {
+            prompt: c.prompt, send: c.send, stop: c.stop, model: c.model,
+            commands: c.commandsLabel, noMatchingCommands: c.noCommands,
+            sources: c.sourcesMenu, noMatchingSources: c.noSources, removeSource: c.removeFile,
+            attach: c.attach, more: c.more, tools: c.tools, voice: c.voice,
+            searchModels: c.searchModels, noMatchingModels: c.noModels,
+          },
+        }}
+      />
+      {nudge && (
         <ChatNudgeBubble
           anchor={nudgeAnchor}
           placement="bottom"
@@ -268,9 +326,15 @@ export function AgentWorkspaceDemo() {
       <Dialog open={artifact !== null} onOpenChange={(open) => { if (!open) setArtifact(null); }}>
         <DialogContent closeLabel={c.close} aria-describedby={undefined}>
           <DialogHeader><DialogTitle>{artifact?.title}</DialogTitle></DialogHeader>
-          <div className="max-h-[60vh] overflow-y-auto">{artifact && <MarkdownRenderer content={artifact.markdown} />}</div>
+          <div className="max-h-[60vh] overflow-y-auto">
+            {artifact?.image
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={artifact.image} alt={artifact.title} className="max-w-full rounded-xl" />
+              : artifact?.markdown !== undefined && <MarkdownRenderer content={artifact.markdown} />}
+          </div>
         </DialogContent>
       </Dialog>
+      <UsageDialog open={usageOpen} onOpenChange={setUsageOpen} {...usage} labels={c.usageLabels} />
     </div>
   );
 }

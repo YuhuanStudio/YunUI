@@ -11,139 +11,19 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
+export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-S8RXI7EC.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
-import { S as SegmentTone } from './icon-tile-NGXFOCKP.js';
-export { B as BarMark, b as BarSegment, I as IconTile, a as IconTileProps, c as SegmentedBar, d as SegmentedBarProps } from './icon-tile-NGXFOCKP.js';
+import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
+export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
 import { c as SparklineTone } from './sparkline-BhWXaztC.js';
 export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
+export { I as IconTile, a as IconTileProps } from './icon-tile-BcGSQBQp.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { ToasterProps } from 'sonner';
-
-interface PickerOption {
-    /** Reported to `onChange`. */
-    value: string;
-    /** The name: trigger text, first line of the row, and the main text searched. */
-    label: string;
-    /** One muted line under the name. Clipped to one line whatever is passed. */
-    description?: ReactNode;
-    /** Leading mark, drawn in a fixed 20px box. */
-    icon?: ReactNode;
-    /** Small glyphs after the name (capabilities, a warning). Drawn at 12px and muted. */
-    marks?: ReactNode;
-    /** Short trailing text: a size, a context length, why the row is off. */
-    meta?: ReactNode;
-    /** Group key. Rows of one group sit under one heading. */
-    group?: string;
-    /** Heading text; defaults to `group`. */
-    groupLabel?: string;
-    /** Mark beside the group's name in the filter menu. */
-    groupIcon?: ReactNode;
-    /** Extra text the search looks at (ids, aliases). */
-    searchText?: string;
-    disabled?: boolean;
-}
-interface PickerFilter<O = PickerOption> {
-    key: string;
-    /** Row text in the filter menu. Falls back to `node`, then `key`. */
-    title?: string;
-    /** Mark (or whole label, when there is no `title`) in the filter menu. */
-    node?: ReactNode;
-    /** Every active filter must pass. */
-    match: (option: O) => boolean;
-}
-interface PickerLabels {
-    placeholder?: string;
-    search?: string;
-    clearSearch?: string;
-    /** Name of the filter button. */
-    filters?: string;
-    clearFilters?: string;
-    /** Heading over the groups inside the filter menu. */
-    groups?: string;
-    pinned?: string;
-    pin?: string;
-    unpin?: string;
-    noResults?: string;
-    /** `multiple`: the count at the foot of the panel. */
-    selectedCount?: (count: number) => string;
-    /** `multiple`: the button that empties the selection, at the foot of the panel. */
-    clear?: string;
-    /** `multiple` with `clearable`: name of the clear button in the field. */
-    clearAll?: string;
-    maxReached?: string;
-    removeChip?: (label: string) => string;
-    moreCount?: (count: number) => string;
-    /** `allowCustom`: the row that takes the typed text. */
-    create?: (text: string) => string;
-}
-interface PickerBaseProps {
-    options: PickerOption[];
-    /** A search box at the top of the panel. `"auto"` shows it from nine options. @defaultValue "auto" */
-    searchable?: boolean | "auto";
-    /** The host does the searching: called with the text after a pause, and nothing is filtered here. */
-    onSearch?: (query: string) => void;
-    /** @defaultValue 250 */
-    searchDebounceMs?: number;
-    /** Options are on their way. */
-    loading?: boolean;
-    /** Called near the end of the list while `hasMore`. */
-    onLoadMore?: () => void;
-    hasMore?: boolean;
-    /** Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify. */
-    allowCustom?: boolean | ((text: string) => boolean);
-    /** Filters behind the button beside the search box; groups are listed there too. */
-    filters?: PickerFilter[];
-    pinned?: string[];
-    /** Shows the pin button on each row. */
-    onTogglePin?: (value: string) => void;
-    /** Pinned above the search box, visible whatever the list holds. */
-    header?: ReactNode;
-    /** Under the list; receives the number of rows shown. */
-    footer?: (count: number) => ReactNode;
-    /** Change it to clear the search and the filters without closing the panel. */
-    resetKey?: string | number;
-    /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
-    variant?: "field" | "ghost";
-    /** `md` 36px, `sm` 28px. @defaultValue "md" */
-    size?: "sm" | "md";
-    /** `anchor` keeps the panel as wide as the field; `auto` gives rich rows their own 352px. @defaultValue "auto" for grouped options and `ghost`, else "anchor" */
-    panelWidth?: "anchor" | "auto";
-    align?: "start" | "end";
-    /** A button in the field that empties it. */
-    clearable?: boolean;
-    disabled?: boolean;
-    labels?: PickerLabels;
-    /** Accessible name of the field when no visible label is tied to it. */
-    "aria-label"?: string;
-    id?: string;
-    className?: string;
-    /** @internal */
-    dataYunui?: string;
-}
-interface PickerSingleProps extends PickerBaseProps {
-    multiple?: false;
-    value: string;
-    onChange: (value: string) => void;
-    max?: undefined;
-    maxChips?: undefined;
-}
-interface PickerMultipleProps extends PickerBaseProps {
-    /** Several values: chips in the field, and the panel stays open. */
-    multiple: true;
-    value: string[];
-    onChange: (value: string[]) => void;
-    /** Largest number of values. */
-    max?: number;
-    /** Chips shown before the rest become "+N". @defaultValue 3 */
-    maxChips?: number;
-}
-type PickerProps = PickerSingleProps | PickerMultipleProps;
-/** One control for choosing from a list. See the props: everything it can do is an option. */
-declare function Picker(props: PickerProps): React$1.JSX.Element;
 
 /**
  * Modal Size Classes
@@ -1398,7 +1278,7 @@ interface ToolbarItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElemen
     tooltipSide?: "top" | "bottom" | "left" | "right";
 }
 /**
- * The control that lives inside a `Toolbar`: a 36px full-round item — icon-only
+ * The control that lives inside a `Toolbar`: a 28px full-round item (36 for fingers) — icon-only
  * with a tooltip, or icon + label as a segment. Every item in a bar shares the
  * same height, radius and states, so mixed bars (tools, modes, a primary
  * action) read as one object.
@@ -1910,13 +1790,15 @@ interface EmptyValueProps extends Omit<HTMLAttributes<HTMLSpanElement>, "title">
  */
 declare function EmptyValue({ label, why, className, ...rest }: EmptyValueProps): React$1.JSX.Element;
 
-/** The large primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set. */
-declare function ShinyButton({ children, className, href, onClick, }: {
+/** The primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set. */
+declare function ShinyButton({ children, className, href, onClick, size, }: {
     children: ReactNode;
     className?: string;
     /** When set, renders as a routing Link to this destination instead of a button. */
     href?: string;
     onClick?: () => void;
+    /** `lg` (44px) for a hero. @defaultValue "md" */
+    size?: "md" | "lg";
 }): React$1.JSX.Element;
 
 interface HoldButtonProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
@@ -2862,8 +2744,8 @@ interface CommandPaletteProps {
  * knowing which it is. Pair it with {@link useCommandPaletteShortcut}.
  *
  * Arrow keys move the cursor and Enter selects, so the list is reachable
- * without touching the mouse; the cursor resets whenever the results change so
- * it never points at a row that has scrolled out from under it.
+ * without touching the mouse; the cursor stays on its item when results arrive, and
+ * returns to the first when that item is gone or the query changes.
  */
 declare function CommandPalette({ open, onClose, query, onQueryChange, items, loading, empty, initial, footer, labels, className, }: CommandPaletteProps): React$1.ReactPortal | null;
 /**
@@ -2872,4 +2754,4 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Picker, type PickerFilter, type PickerLabels, type PickerMultipleProps, type PickerOption, type PickerProps, type PickerSingleProps, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, mayAnimate, meterPosition, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, mayAnimate, meterPosition, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };

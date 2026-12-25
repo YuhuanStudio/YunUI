@@ -5,8 +5,9 @@ import {
     FileText, Globe, Image as ImageIcon, Pencil, Search, Sparkles, Terminal, Wrench,
 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
-import { agentIndent, agentMonoClass, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentRowState } from "./agent-row";
+import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentAnswer, type AgentRowState } from "./agent-row";
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
@@ -14,7 +15,8 @@ import { agentIndent, agentMonoClass, AgentDecision, AgentDisclosure, AgentRowLi
  * `ToolChips.tsx`, `TaskRows.tsx` and `ThinkingState.tsx` from commit
  * 44a274e598395ab61e7c96c26fda2758780253b7 (MIT). YunUI uses its existing
  * tokens, the shared agent row and Lucide icons. No demo fixtures or timers are
- * embedded; statuses and partial output come from the host.
+ * embedded; statuses and partial output come from the host. The expired approval adapts `ApprovalExpired.tsx` from
+ * commit d89776f (MIT).
  */
 
 /** Kept at the original six icons for compatibility with complete Record maps. */
@@ -23,7 +25,7 @@ export type AgentTimelineIconName = "terminal" | "search" | "globe" | "image" | 
 export type AgentTimelineEntryIconName = AgentTimelineIconName | "think" | "write" | "run" | "read";
 /** Kept unchanged for compatibility with existing exhaustive status switches. */
 export type AgentTimelineToolStatus = "running" | "done" | "error";
-export type AgentTimelineTaskStatus = "pending" | "running" | "done" | "failed" | "cancelled";
+export type AgentTimelineTaskStatus = "pending" | "running" | "paused" | "done" | "failed" | "cancelled";
 export type AgentTimelineDiffTone = "add" | "del" | "context";
 
 export interface AgentTimelineToolDetail {
@@ -80,11 +82,22 @@ export type AgentTimelineBlock =
           argsText?: string; allowLabel: string; denyLabel: string
           /** Optional third choice ("allow for this conversation"); needs `onApproveAlways` on the timeline. */
           alwaysLabel?: string
-          decision?: "approved" | "rejected"; decidedLabel?: string
+          /** `expired`: nobody answered in time; offers `onAskAgain`. */
+          decision?: "approved" | "rejected" | "expired"; decidedLabel?: string
           /** Host-controlled in-flight acknowledgement; does not imply a decision. */
           busy?: boolean
           /** Host may disable the decision controls while retaining the request. */
           disabled?: boolean
+          /** Anything the person should see before answering. Elements with `data-agent-answer` join the number keys. */
+          content?: ReactNode
+          /** The current answer, shown on its button; otherwise the one last pressed. */
+          choice?: AgentAnswer
+          /** This request's place among those waiting: "1 of 3". */
+          queue?: { current: number; total: number }
+          /** Draws each answer's number key. */
+          keyHints?: boolean
+          /** When it was asked, host-formatted; shown once expired. */
+          askedAt?: string
       };
 
 /** New task rows are additive; the older AgentTimelineBlock union stays closed. */
@@ -98,6 +111,8 @@ export interface AgentTimelineTaskBlock {
     details?: readonly AgentTimelineTaskDetail[];
     defaultOpen?: boolean;
     open?: boolean;
+    /** Long labels wrap instead of being cut off. */
+    wrap?: boolean;
 }
 
 /** Broader tool row used only in the additive AgentTimelineEntry API. */
@@ -127,11 +142,16 @@ export interface AgentTimelineToolApproval {
     denyLabel: string;
     /** Third answer, shown only with `onApproveAlways`. */
     alwaysLabel?: string;
-    decision?: "approved" | "rejected";
+    decision?: "approved" | "rejected" | "expired";
     decidedLabel?: string;
     /** The host is delivering the answer. */
     busy?: boolean;
     disabled?: boolean;
+    content?: ReactNode;
+    choice?: AgentAnswer;
+    queue?: { current: number; total: number };
+    keyHints?: boolean;
+    askedAt?: string;
 }
 
 /** Use this additive entry when a tool call is explicitly cancelled. */
@@ -160,6 +180,18 @@ export interface AgentTimelineLabels {
     waitingForHost?: string;
     /** On a row whose call waits for the person. @defaultValue "Waiting for approval" */
     waiting?: string;
+    /** A paused task. @defaultValue "Paused" */
+    paused?: string;
+    /** @defaultValue "Expired" */
+    expired?: string;
+    /** The line under an expired request. @defaultValue "Expired · nobody answered in time" */
+    expiredDetail?: string;
+    /** @defaultValue "Asked 2:41 PM" */
+    askedAt?: (when: string) => string;
+    /** @defaultValue "Ask again" */
+    askAgain?: string;
+    /** @defaultValue "1 of 3" */
+    queue?: (current: number, total: number) => string;
     toolOutput?: (verb: string) => string;
     showDiff?: (file: string) => string;
 }
@@ -172,6 +204,8 @@ export interface AgentTimelineProps {
     onReject?: (id: string) => void;
     /** Called by an approval block's optional third choice (`alwaysLabel`). */
     onApproveAlways?: (id: string) => void;
+    /** An expired request's way on; without it no button is drawn. */
+    onAskAgain?: (id: string) => void;
     labels?: AgentTimelineLabels;
     /** Controlled run summary. Without onOpenChange it is read-only. */
     open?: boolean;
@@ -238,6 +272,7 @@ export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskSt
     if (status === "cancelled") return labels.cancelled ?? "Cancelled";
     if (status === "error") return labels.error ?? "Error";
     if (status === "pending") return labels.pending ?? "Pending";
+    if (status === "paused") return labels.paused ?? "Paused";
     return labels.running ?? "Running";
 }
 
@@ -282,12 +317,28 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
     );
 }
 
-/** Allowed stays quiet; a refusal is said in red. */
-function Decision({ decision, label }: { decision: "approved" | "rejected"; label?: string }) {
-    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "approved" ? "text-muted-foreground" : "text-error")}>{label ?? decision}</span>;
+/** Allowed and expired stay quiet; a refusal is said in red. */
+function Decision({ decision, label }: { decision: "approved" | "rejected" | "expired"; label?: string }) {
+    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "rejected" ? "text-error" : "text-muted-foreground")}>{label ?? decision}</span>;
 }
 
-function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }: {
+/** What became of a request nobody answered, and the one way on. */
+function Expired({ id, label, askedAt, labels, onAskAgain }: { id: string; label?: string; askedAt?: string; labels: AgentTimelineLabels; onAskAgain?: (id: string) => void }) {
+    return (
+        <div data-yunui="agent-approval-expired" className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <p className="m-0 min-w-0 text-xs text-muted-foreground">
+                {label ?? labels.expiredDetail ?? "Expired · nobody answered in time"}
+                {askedAt ? ` · ${labels.askedAt?.(askedAt) ?? `Asked ${askedAt}`}` : null}
+            </p>
+            {onAskAgain ? <Button type="button" size="sm" variant="secondary" onClick={() => onAskAgain(id)}>{labels.askAgain ?? "Ask again"}</Button> : null}
+        </div>
+    );
+}
+
+const queueText = (queue: { current: number; total: number } | undefined, labels: AgentTimelineLabels) =>
+    queue && queue.total > 1 ? labels.queue?.(queue.current, queue.total) ?? `${queue.current} of ${queue.total}` : undefined;
+
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject, onAskAgain }: {
     block: AgentTimelineToolEntryBlock;
     labels: AgentTimelineLabels;
     onToggleRow?: (id: string, open: boolean) => void;
@@ -295,13 +346,15 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     onApprove?: (id: string) => void;
     onApproveAlways?: (id: string) => void;
     onReject?: (id: string) => void;
+    onAskAgain?: (id: string) => void;
 }) {
     const approval = block.approval;
     const pending = Boolean(approval && !approval.decision);
+    const expired = approval?.decision === "expired";
     const approvalId = approval?.id ?? block.id;
     const instanceId = useId();
     const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length || approval);
-    const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending ? true : undefined), onToggleRow });
+    const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending || expired ? true : undefined), onToggleRow });
     const [openDiff, setOpenDiff] = useState<string | null>(null);
     const Icon = ICONS[block.icon ?? "tool"];
     const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
@@ -309,7 +362,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     const outputName = labels.toolOutput?.(block.verb) ?? `${block.verb} output`;
     const fileChip = "inline-flex h-6 max-w-full items-center gap-2 rounded-full bg-muted px-2.5 font-mono text-2xs font-normal text-soft";
     return (
-        <div className={cn("min-w-0", block.indent && "ml-5")} data-yunui="agent-tool-row">
+        <div className={cn("min-w-0", block.indent && "ml-5")} data-yunui="agent-tool-row" onKeyDown={pending ? onAnswerKey : undefined}>
             <div className="flex min-w-0 items-center gap-1">
                 <AgentRowLine
                     mark={<span aria-hidden className="flex">{block.iconNode ?? <Icon className="size-3.5" />}</span>}
@@ -319,14 +372,15 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                     note={summary}
                     status={
                         <>
-                            {approval?.decision ? <Decision decision={approval.decision} label={approval.decidedLabel} /> : null}
+                            {approval?.decision ? <Decision decision={approval.decision} label={expired ? labels.expired ?? "Expired" : approval.decidedLabel} /> : null}
                             {pending
                                 ? <AgentStatus state="waiting" label={labels.waiting ?? "Waiting for approval"} />
-                                : approval?.decision === "rejected"
+                                : approval?.decision === "rejected" || expired
                                     ? <span className="sr-only">{statusText(block.status, labels)}</span>
                                     : <AgentStatus state={rowState(block.status)} label={statusText(block.status, labels)} />}
                         </>
                     }
+                    meta={pending ? queueText(approval?.queue, labels) : undefined}
                     open={expandable ? disclosure.open : undefined}
                     disabled={!expandable || !disclosure.canToggle}
                     aria-expanded={expandable ? disclosure.open : undefined}
@@ -340,6 +394,8 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                     <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true))}>
                         {approval?.message != null ? <p className="m-0 text-ui text-muted-foreground">{approval.message}</p> : null}
                         {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}>{approval.argsText}</pre> : null}
+                        {approval?.content}
+                        {expired && approval ? <Expired id={approvalId} label={approval.decidedLabel} askedAt={approval.askedAt} labels={labels} onAskAgain={onAskAgain} /> : null}
                         {pending && approval ? (
                             <AgentDecision
                                 allowLabel={approval.allowLabel}
@@ -351,6 +407,8 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                 busy={approval.busy}
                                 disabled={approval.disabled}
                                 busyLabel={labels.waitingForHost ?? "Waiting for host…"}
+                                choice={approval.choice}
+                                keyHints={approval.keyHints}
                             />
                         ) : null}
                         {block.command ? <div className="break-all font-mono text-xs text-soft">$ {block.command}</div> : null}
@@ -414,8 +472,11 @@ function TaskRow({ block, labels, onToggleRow }: {
     return (
         <div data-yunui="agent-task-row" className="min-w-0">
             <AgentRowLine
-                mark={statusIcon(block.status)}
-                title={block.label}
+                mark={block.wrap ? <span className="flex h-5 items-center">{statusIcon(block.status)}</span> : statusIcon(block.status)}
+                // A shimmer paints one line only, so a wrapping title leaves "running" to the line beside it.
+                title={block.wrap ? <>{block.label}</> : block.label}
+                titleClassName={block.wrap ? "whitespace-normal! break-words leading-5" : undefined}
+                className={block.wrap ? "items-start" : undefined}
                 live={running}
                 status={<AgentStatus marked state={rowState(block.status)} label={statusText(block.status, labels)} />}
                 meta={block.amount != null || (block.step !== undefined && running) ? (
@@ -441,23 +502,30 @@ function TaskRow({ block, labels, onToggleRow }: {
     );
 }
 
-function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; labels?: AgentTimelineLabels }) {
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAskAgain, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; onAskAgain?: (id: string) => void; labels?: AgentTimelineLabels }) {
+    const expired = block.decision === "expired";
     return (
-        <div className="min-w-0" data-yunui="agent-approval-row" data-last={isLast || undefined} aria-busy={block.busy || undefined}>
+        // Focusable so a press on its text puts the number keys in reach.
+        <div className="min-w-0 rounded-xl focus-ring-inset" role="group" aria-label={block.title} tabIndex={block.decision ? undefined : -1} onKeyDown={block.decision ? undefined : onAnswerKey} data-yunui="agent-approval-row" data-last={isLast || undefined} aria-busy={block.busy || undefined}>
             <AgentRowLine
                 as="div"
-                mark={stateMark(block.decision === "approved" ? "done" : block.decision === "rejected" ? "cancelled" : "waiting")}
+                mark={stateMark(block.decision === "approved" ? "done" : block.decision === "rejected" ? "cancelled" : expired ? "pending" : "waiting")}
                 title={block.title}
                 marked={!block.decision}
                 note={block.verb ? <span className="font-mono text-xs">{block.verb}</span> : undefined}
-                status={block.decision
-                    ? <Decision decision={block.decision} label={block.decidedLabel} />
-                    : <AgentStatus state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
+                status={expired
+                    ? null
+                    : block.decision
+                        ? <Decision decision={block.decision} label={block.decidedLabel} />
+                        : <AgentStatus state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
+                meta={block.decision ? undefined : queueText(block.queue, labels ?? {})}
             />
-            {block.message != null || block.argsText || !block.decision ? (
+            {block.message != null || block.argsText || block.content != null || !block.decision || expired ? (
                 <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2", agentIndent(true))}>
                     {block.message != null ? <p className="m-0 text-ui text-muted-foreground">{block.message}</p> : null}
                     {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}>{block.argsText}</pre> : null}
+                    {block.content}
+                    {expired ? <Expired id={block.id} label={block.decidedLabel} askedAt={block.askedAt} labels={labels ?? {}} onAskAgain={onAskAgain} /> : null}
                     {!block.decision ? (
                         <AgentDecision
                             allowLabel={block.allowLabel}
@@ -469,6 +537,8 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labe
                             busy={block.busy}
                             disabled={block.disabled}
                             busyLabel={labels?.waitingForHost ?? "Waiting for host…"}
+                            choice={block.choice}
+                            keyHints={block.keyHints}
                         />
                     ) : null}
                 </div>
@@ -483,6 +553,7 @@ export function AgentTimeline({
     onApprove,
     onApproveAlways,
     onReject,
+    onAskAgain,
     labels,
     open,
     defaultOpen = true,
@@ -535,9 +606,9 @@ export function AgentTimeline({
                 <div className="mt-0.5 flex min-w-0 flex-col gap-0.5">
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
-                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} />;
+                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAskAgain={onAskAgain} />;
                         if (block.kind === "task") return <TaskRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
-                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} labels={labels} />;
+                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAskAgain={onAskAgain} labels={labels} />;
                     })}
                 </div>
             </AgentDisclosure>

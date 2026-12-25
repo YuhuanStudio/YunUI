@@ -16,7 +16,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "../button";
-import { IconTile } from "../icon-tile";
 import { Z_INDEX, ANIMATION_DURATION } from "./constants";
 import { ModalShell } from "./Modal";
 import type { ConfirmCloseDialogProps } from "./types";
@@ -69,11 +68,7 @@ export function ConfirmCloseDialog({
             showCloseButton={false}
             isClosing={isClosing}
             initialFocusRef={discardButtonRef}
-            mark={
-                <IconTile size="sm" aria-hidden="true" className="bg-warning-soft text-warning">
-                    <AlertTriangle />
-                </IconTile>
-            }
+            mark={<span aria-hidden="true" className="flex h-7 shrink-0 items-center text-warning [&_svg]:size-4"><AlertTriangle /></span>}
             footer={
                 <>
                     <Button type="button" variant="secondary" onClick={onKeepEditing}>

@@ -165,7 +165,6 @@
    colour as popover and elevated surfaces, which made tiles inside panels and menus vanish. */
 @utility bg-tile {
   background-color: color-mix(in srgb, var(--color-foreground) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 7%, transparent);
 }
 
 /* Matching tinted borders for soft semantic callouts (Alert, banners). */
@@ -441,7 +440,21 @@
      readability is untouched. Default (no attribute) is byte-identical. */
   --color-primary: var(--brand-solid-strong);
   --color-primary-foreground: var(--brand-on-solid-strong);
-  --color-ring: var(--brand-solid-strong);
+  /* The second colour marks where you are, never what to press: the focus ring, selected text, links. */
+  --color-ring: var(--accent-ink);
+  --focus-ring: var(--accent-ink);
+  --line-ink: var(--brand-ink);
+  /* Brand and accent as text: dark enough on a light page, light enough on a dark one. */
+  --brand-ink: var(--function-brand-400);
+  --accent-ink: var(--function-accent-400);
+}
+[data-accent-source="brand"]:is(.dark, .true-black, [data-theme="dark"], [data-theme="true-black"]),
+[data-accent-source="brand"] :is(.dark, .true-black) {
+  --brand-ink: var(--function-brand-700);
+  --accent-ink: var(--function-accent-700);
+}
+[data-accent-source="brand"] ::selection {
+  background: var(--accent-alpha-medium);
 }
 
 /* NOTE: the primary/accent BUTTON brand overrides live AFTER the `.dark .btn-*`
@@ -466,22 +479,22 @@
    label) follow the brand. Higher specificity than the base .nav-* rules, so it
    wins in light and dark. */
 [data-accent-source="brand"] .nav-item.active {
-  color: var(--brand-solid-strong);
+  color: var(--brand-ink);
 }
 [data-accent-source="brand"] .nav-state-indicator {
-  background: var(--brand-solid-strong);
+  background: var(--brand-ink);
 }
 [data-accent-source="brand"] .nav-tab.active {
-  color: var(--brand-solid-strong);
+  color: var(--brand-ink);
 }
 [data-accent-source="brand"] .nav-tab.active::after {
-  background: var(--brand-solid-strong);
+  background: var(--brand-ink);
 }
 
 /* Radix Tabs active trigger — translucent brand tint instead of the plain pill. */
 [data-accent-source="brand"] .yunui-tab-trigger[data-state="active"] {
   background-color: var(--brand-alpha-weak);
-  color: var(--brand-solid-strong);
+  color: var(--brand-ink);
 }
 
 /* True Black — Fumadocs sidebar overrides */
@@ -1779,6 +1792,45 @@ select.input option,
   height: 18px;
 }
 
+/* A row that can be pinned: the line and the pin share one place. */
+.yunui-pin-row[data-pinned]:not(.active)::before {
+  transform: translateY(-50%);
+  height: 4px;
+  width: 4px;
+  opacity: 0.45;
+}
+.yunui-pin-row > [data-pin] > svg {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.yunui-pin-row:is(:focus-within, [data-highlighted]):not(.active) > [data-pin] > svg,
+.yunui-pin-row > [data-pin]:focus-visible > svg {
+  opacity: 1;
+}
+.yunui-pin-row:is(:focus-within, [data-highlighted]):not(.active)::before,
+.yunui-pin-row:has(> [data-pin]:focus-visible)::before {
+  opacity: 0;
+}
+@media (hover: hover) {
+.yunui-pin-row:hover:not(.active) > [data-pin] > svg,
+.yunui-pin-row > [data-pin]:hover > svg {
+  opacity: 1;
+}
+.yunui-pin-row:hover:not(.active)::before,
+.yunui-pin-row.active:has(> [data-pin]:hover)::before {
+  opacity: 0;
+}
+}
+/* No pointer to reveal it: the pin is simply there, except beside the chosen line. */
+@media (hover: none) {
+.yunui-pin-row:not(.active) > [data-pin] > svg {
+  opacity: 0.6;
+}
+.yunui-pin-row[data-pinned]:not(.active)::before {
+  opacity: 0;
+}
+}
+
 /* Radix-driven states — let the SAME .dropdown-item drive @radix-ui Select /
    DropdownMenu rows (keyboard `data-highlighted`, selected `data-state=checked`),
    so hand-rolled and Radix dropdowns share one look. Hand-rolled lists can also
@@ -2431,6 +2483,46 @@ html {
 :root.true-black,
 :root[data-theme="true-black"] {
   --bg-window: var(--bg-base);
+}
+
+/* A neutral palette tints the greys: same lightness, so every contrast stays, with the palette's hue. Grey sets no tint. */
+@supports (color: oklch(from red l c h)) {
+[data-neutral]:not([data-neutral="gray"]) {
+  --bg-window: oklch(from #f7f7f8 l calc(var(--tint-c) * 0.45) var(--tint-h));
+  --bg-elevated: oklch(from #efeff1 l calc(var(--tint-c) * 0.7) var(--tint-h));
+  --accent-subtle: var(--bg-elevated);
+  --border-hairline: oklch(from #ececee l calc(var(--tint-c) * 0.7) var(--tint-h));
+  --border-subtle: oklch(from #e4e4e7 l calc(var(--tint-c) * 0.9) var(--tint-h));
+  --border-default: var(--border-subtle);
+  --border-strong: oklch(from #d4d4d8 l var(--tint-c) var(--tint-h));
+  --text-primary: oklch(from #09090b l calc(var(--tint-c) * 0.8) var(--tint-h));
+  --text-secondary: oklch(from #52525b l calc(var(--tint-c) * 1.3) var(--tint-h));
+  --text-tertiary: oklch(from #66666e l calc(var(--tint-c) * 1.3) var(--tint-h));
+}
+[data-neutral]:not([data-neutral="gray"]):is(.dark, [data-theme="dark"]) {
+  --bg-base: oklch(from #09090b l calc(var(--tint-c) * 0.7) var(--tint-h));
+  --bg-window: oklch(from #0b0b0d l calc(var(--tint-c) * 0.7) var(--tint-h));
+  --bg-card: oklch(from #141417 l calc(var(--tint-c) * 0.8) var(--tint-h));
+  --bg-raised: oklch(from #1c1c20 l calc(var(--tint-c) * 0.9) var(--tint-h));
+  --bg-elevated: oklch(from #18181b l calc(var(--tint-c) * 0.9) var(--tint-h));
+  --border-hairline: oklch(from #26262a l var(--tint-c) var(--tint-h));
+  --border-subtle: oklch(from #303036 l var(--tint-c) var(--tint-h));
+  --border-strong: oklch(from #4a4a52 l var(--tint-c) var(--tint-h));
+  --text-primary: #ffffff;
+  --text-secondary: oklch(from #a1a1aa l var(--tint-c) var(--tint-h));
+  --text-tertiary: oklch(from #91919a l var(--tint-c) var(--tint-h));
+}
+/* True black keeps its black page; lines and text take the tint. */
+[data-neutral]:not([data-neutral="gray"]):is(.true-black, [data-theme="true-black"]) {
+  --bg-window: #000000;
+  --bg-elevated: oklch(from #141414 l calc(var(--tint-c) * 0.9) var(--tint-h));
+  --border-hairline: oklch(from #1a1a1a l var(--tint-c) var(--tint-h));
+  --border-subtle: oklch(from #2b2b2b l var(--tint-c) var(--tint-h));
+  --border-strong: oklch(from #404040 l var(--tint-c) var(--tint-h));
+  --text-primary: #d4d4d8;
+  --text-secondary: oklch(from #a1a1aa l var(--tint-c) var(--tint-h));
+  --text-tertiary: oklch(from #91919a l var(--tint-c) var(--tint-h));
+}
 }
 
 /* window: a page tier one step off the card fill. */
@@ -3337,7 +3429,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     0 0 calc(var(--p) * 16px) color-mix(in srgb, var(--step-glow) calc(var(--p) * 55%), transparent);
 }
 .yunui-step-fill {
-  width: calc(28px + (100% - 28px) * var(--p));
+  width: calc(20px + (100% - 20px) * var(--p));
   /* gone at the first step, all there a little after it */
   opacity: clamp(0, var(--p) * 12, 1);
   background: linear-gradient(90deg, color-mix(in srgb, var(--step) 45%, transparent), var(--step));
@@ -3366,7 +3458,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   color: color-mix(in oklab, var(--brand-solid-strong, var(--brand-solid)) 62%, white);
 }
 .yunui-step-knob {
-  left: calc(3px + (100% - 28px) * var(--p));
+  left: calc(2px + (100% - 20px) * var(--p));
   transform: scale(var(--sx, 1), var(--sy, 1));
   scale: 1;
   transition: scale var(--dur-base) var(--ease-spring);

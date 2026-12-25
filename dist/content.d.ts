@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlockEditPayload } from './code.js';
 export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
+import './code-block-DEZPhC0X.js';
 
 interface MarkdownRendererProps {
     content: string;
@@ -108,7 +109,26 @@ interface MermaidDiagramProps {
  */
 declare function MermaidDiagram({ chart, className, enableZoom, }: MermaidDiagramProps): React.JSX.Element;
 
+interface LightboxItem {
+    src: string;
+    alt?: string;
+    /** @defaultValue "image" */
+    type?: "image" | "video";
+    /** A video's still before it plays. */
+    poster?: string;
+}
 interface ImageLightboxProps {
+    /** A list to page through, instead of `src`: buttons, arrow keys and "2 of 5". */
+    items?: readonly LightboxItem[];
+    /** The item shown (controlled). */
+    index?: number;
+    /** The item shown on each opening when `index` is not given. @defaultValue 0 */
+    defaultIndex?: number;
+    onIndexChange?: (index: number) => void;
+    /** What `src` is. @defaultValue "image" */
+    type?: "image" | "video";
+    /** Host buttons in the toolbar; a function gets the item on screen. */
+    actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
     /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
     src?: string;
     alt?: string;
@@ -127,7 +147,7 @@ interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-declare function ImageLightbox({ src, alt, label, isOpen, onClose, children }: ImageLightboxProps): React.JSX.Element | null;
+declare function ImageLightbox({ src: ownSrc, alt: ownAlt, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null;
 
 interface ContentImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     /** Open a zoom/rotate/download lightbox on click or keyboard activation. @defaultValue true */

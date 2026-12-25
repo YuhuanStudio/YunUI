@@ -57,8 +57,7 @@ export const DialogContent = React.forwardRef<
             ref={ref}
             className={cn(
                 "fixed left-[50%] top-[50%] z-50 w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%]",
-                // The title line and the close button share a 48px band; everything else has 20px around it.
-                "max-h-[85dvh] overflow-y-auto px-5 pb-5 pt-3",
+                "max-h-[85dvh] overflow-y-auto px-5 pb-5 pt-4",
                 // Dialogs may be nested above another modal. Keep the content
                 // surface opaque so labels and controls below never bleed through.
                 dialogClass,
@@ -69,7 +68,7 @@ export const DialogContent = React.forwardRef<
         >
             {children}
             <DialogPrimitive.Close asChild>
-                <IconAction size="md" label={closeLabel ?? "Close"} className="absolute right-3 top-3">
+                <IconAction size="md" label={closeLabel ?? "Close"} className="absolute right-3.5 top-4">
                     <X aria-hidden />
                 </IconAction>
             </DialogPrimitive.Close>
@@ -80,7 +79,7 @@ DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 /** Header layout block for the dialog title/description. */
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("mb-3 flex min-h-7 flex-col justify-center", className)} {...props} />;
+    return <div className={cn("mb-3 flex flex-col", className)} {...props} />;
 }
 
 /** Accessible dialog title (labels the dialog for screen readers). */
@@ -90,7 +89,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Title
         ref={ref}
-        className={cn(titleClass, "py-1 pr-8", className)}
+        className={cn(titleClass, "pr-9", className)}
         {...props}
     />
 ));
@@ -111,5 +110,5 @@ DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 /** Footer layout block (right-aligned action buttons) for the dialog. */
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn(footerClass, "-mx-5 -mb-5 mt-5", className)} {...props} />;
+    return <div className={cn(footerClass, "mt-5 px-0 pb-0", className)} {...props} />;
 }

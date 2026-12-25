@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, M as MessageEditButton, j as MessageEditor, k as MessageEditorLabels, l as MessageEditorProps, m as MessageVersions, n as MessageVersionsLabels, o as MessageVersionsProps, S as SourceFavicon, p as SourceFaviconProps, q as StreamingAction, r as StreamingSource, s as StreamingText, t as StreamingTextLabels, u as StreamingTextProps, v as StreamingTextState, w as StreamingToken, x as citationHref, y as parseCitationHref } from './chat-sources-CFMP2-hu.js';
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerEffort, c as ChatComposerLabels, d as ChatComposerMenuItem, e as ChatComposerMenuLabels, f as ChatComposerModel, g as ChatComposerProps, h as ChatComposerTool, i as ChatSources, j as ChatSourcesLabels, k as ChatSourcesProps, M as MessageEditButton, l as MessageEditor, m as MessageEditorLabels, n as MessageEditorProps, o as MessageVersions, p as MessageVersionsLabels, q as MessageVersionsProps, S as SourceFavicon, r as SourceFaviconProps, s as StreamingAction, t as StreamingSource, u as StreamingText, v as StreamingTextLabels, w as StreamingTextProps, x as StreamingTextState, y as StreamingToken, z as citationHref, A as parseCitationHref } from './chat-sources-aRhf3CYO.js';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -213,13 +213,19 @@ interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
     status?: ChatAttachmentStatus;
     progress?: number;
     actions?: React.ReactNode;
+    /** `lg` is a 64px thumbnail for a picture: the name is its tooltip, status and actions sit over its corners. @defaultValue "sm" */
+    size?: "sm" | "lg";
+    /** Opens the picture or file: the preview becomes a button. */
+    onOpen?: () => void;
+    /** Accessible name of that button. @defaultValue "Open " followed by the name */
+    openLabel?: string;
 }
 /**
  * Compact attachment surface shared by composers and sent messages.
  * The host supplies localized labels and actions; YunUI owns the visual
  * hierarchy, progress treatment and status affordances.
  */
-declare function ChatAttachment({ name, meta, icon, preview, status, progress, actions, className, ...props }: ChatAttachmentProps): React.JSX.Element;
+declare function ChatAttachment({ name, meta, icon, preview, status, progress, actions, size, onOpen, openLabel, className, ...props }: ChatAttachmentProps): React.JSX.Element;
 interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement> {
     /** Accessible name of the list ("Files to send"). */
     label: string;

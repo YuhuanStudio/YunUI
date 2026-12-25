@@ -32,7 +32,7 @@ export function FAQ({ items, defaultOpenIndex = 0 }: FAQProps) {
                             onClick={() => setOpenIndex(open ? null : i)}
                             aria-expanded={open}
                             aria-controls={`${id}-${i}`}
-                            className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset"
+                            className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left hover:[&>svg]:text-foreground focus-ring-inset"
                         >
                             <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">{faq.question}</span>
                             <Chevron open={open} />

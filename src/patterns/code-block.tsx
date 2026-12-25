@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check as CheckIcon, Copy as CopyIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
@@ -21,6 +21,76 @@ import {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/** One line the host has already highlighted. */
+export interface CodeLine {
+    /** Stable identity, so a finished line keeps its DOM node while more arrive. Default: its position. */
+    key?: string | number;
+    content: ReactNode;
+    /** Shown with `showLineNumbers`. Default: position from 1; `null` leaves it blank. */
+    number?: number | null;
+    /** A second number column before `number` (the old side of a diff), drawn when any line has it. */
+    oldNumber?: number | null;
+    kind?: "add" | "remove" | "context" | "highlight";
+}
+
+/** What a screen reader hears before a marked line. */
+export type CodeLineMarks = Record<"add" | "remove" | "highlight", string>;
+
+/** The text of the lines alone, without numbers and diff marks. */
+export const codeLinesText = (root: Element | null) =>
+    Array.from(root?.querySelectorAll("[data-line-content]") ?? [], (el) => el.textContent ?? "").join("\n");
+
+const LINE_TINT = { add: "bg-success-soft", remove: "bg-error-soft", highlight: "bg-hover shadow-[inset_var(--line)_0_0_var(--line-ink)]", context: "" } as const;
+const numberClass = "mr-3 shrink-0 select-none text-right text-xs tabular-nums text-muted-foreground";
+
+interface RowProps extends Omit<CodeLine, "key"> {
+    showNumber: boolean;
+    showOld: boolean;
+    digits: number;
+    diff: boolean;
+    mark?: string;
+}
+
+const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark }: RowProps) {
+    const width = { width: `${digits}ch` };
+    return (
+        <span data-line-kind={kind} className={cn("-mx-3 flex min-h-[1.5em] px-3", LINE_TINT[kind])}>
+            {showOld && <span aria-hidden="true" className={numberClass} style={width}>{oldNumber}</span>}
+            {showNumber && <span aria-hidden="true" className={numberClass} style={width}>{number}</span>}
+            {diff && (
+                <span aria-hidden="true" className={cn("w-4 shrink-0 select-none", kind === "add" && "text-success", kind === "remove" && "text-error")}>
+                    {kind === "add" ? "+" : kind === "remove" ? "-" : ""}
+                </span>
+            )}
+            {mark && <span className="sr-only select-none">{mark} </span>}
+            <span data-line-content="" className="whitespace-pre">{content}</span>
+        </span>
+    );
+});
+
+/** The rows of ready-highlighted code, shared by both code blocks. A row is redrawn only when its own line changes. */
+export function CodeLines({ lines, showLineNumbers, marks }: { lines: readonly CodeLine[]; showLineNumbers?: boolean; marks: CodeLineMarks }) {
+    const diff = lines.some((l) => l.kind === "add" || l.kind === "remove");
+    const showOld = !!showLineNumbers && lines.some((l) => l.oldNumber !== undefined);
+    const digits = Math.max(2, ...lines.map((l, i) => String(Math.max(l.number ?? i + 1, l.oldNumber ?? 0)).length));
+    return (
+        <code className="block w-max min-w-full font-mono text-foreground">
+            {lines.map(({ key, number, ...line }, i) => (
+                <Row
+                    key={key ?? i}
+                    {...line}
+                    number={number === undefined ? i + 1 : number}
+                    showNumber={!!showLineNumbers}
+                    showOld={showOld}
+                    digits={digits}
+                    diff={diff}
+                    mark={line.kind && line.kind !== "context" ? marks[line.kind] : undefined}
+                />
+            ))}
+        </code>
+    );
+}
+
 interface Tab {
     /** Unique tab id. */
     id: string;
@@ -33,8 +103,12 @@ interface Tab {
 }
 
 interface CodeBlockProps {
-    /** The code to display (ignored when `tabs` are provided). */
-    code: string;
+    /** The code to display (ignored when `tabs` are provided). With `lines` or `children` it is only what gets copied. */
+    code?: string;
+    /** Lines the host has already highlighted, instead of `code`. Shown whole, never folded. */
+    lines?: readonly CodeLine[];
+    /** A ready-highlighted body, instead of `code`. The host draws any line numbers. */
+    children?: ReactNode;
     /** Language label, also used by the lightweight highlighter. @defaultValue "text" */
     language?: string;
     /** Filename shown in the header instead of the language badge. */
@@ -191,7 +265,11 @@ export function CodeBlock({
     copyable = true,
     className,
     tabs,
+    lines,
+    children,
 }: CodeBlockProps) {
+    // the host's own rendering: nothing here tokenizes, folds or numbers it
+    const ready = lines !== undefined || children != null;
     const translate = useYunUI().useT("common");
     const [copied, setCopied] = useState(false);
     const [copyError, setCopyError] = useState(false);
@@ -207,26 +285,27 @@ export function CodeBlock({
     const codeBlockId = useId();
     const copyRequestRef = useRef(0);
     const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const hasTabs = Boolean(tabs?.length);
+    const hasTabs = !ready && Boolean(tabs?.length);
     const activeTabData = hasTabs
         ? tabs?.find((tab) => tab.id === activeTabId) ?? tabs?.[0]
         : undefined;
     const resolvedActiveTabId = activeTabData?.id ?? null;
-    const currentCode = activeTabData ? activeTabData.code : code;
+    const currentCode = (activeTabData ? activeTabData.code : code) ?? "";
     const currentLanguage = activeTabData?.language || language;
     const previousCopyPayloadRef = useRef(currentCode);
-    const lineCount = codeLineCount(currentCode);
-    const foldable = lineCount > CODE_BLOCK_FOLD_THRESHOLD;
+    const lineCount = lines ? lines.length : codeLineCount(currentCode);
+    const knownCount = lines !== undefined || !ready || code !== undefined;
+    const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
     const shownCode = foldable && !expanded ? previewCode(currentCode) : currentCode;
     const highlightedHtml = useMemo(
-        () => highlightCode(shownCode, showLineNumbers),
-        [shownCode, showLineNumbers],
+        () => (ready ? "" : highlightCode(shownCode, showLineNumbers)),
+        [ready, shownCode, showLineNumbers],
     );
 
     const codeRegionLabel = translateCodeBlockLabel(
         translate,
         "scrollRegion",
-        `${currentLanguage} code, ${codeLineCountLabel(lineCount)}`,
+        knownCount ? `${currentLanguage} code, ${codeLineCountLabel(lineCount)}` : `${currentLanguage} code`,
         { language: currentLanguage, count: lineCount },
     );
     const copyFullLabel = translateCodeBlockLabel(translate, "copyFull", "Copy full code");
@@ -281,9 +360,11 @@ export function CodeBlock({
         });
     }, [expanded]);
 
+    const codeLinesOrText = () => (lines ? codeLinesText(codeRegionRef.current) : codeRegionRef.current?.textContent ?? "");
+
     const handleCopy = async () => {
         const requestId = ++copyRequestRef.current;
-        const payload = currentCode;
+        const payload = ready && code === undefined ? codeLinesOrText() : currentCode;
         if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
         copyTimeoutRef.current = null;
         setCopied(false);
@@ -369,9 +450,11 @@ export function CodeBlock({
                         </span>
                     )}
                     {filename && !hasTabs && <span className="shrink-0 text-2xs text-muted-foreground">{currentLanguage}</span>}
-                    <span className={cn("shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground", hasTabs && "max-sm:hidden")}>
-                        {translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
-                    </span>
+                    {knownCount && (
+                        <span className={cn("shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground", hasTabs && "max-sm:hidden")}>
+                            {translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
+                        </span>
+                    )}
                     {currentCode.split("\n").some((line) => line.length > 72) && (
                         <span className="min-w-0 truncate text-2xs text-muted-foreground max-sm:hidden">
                             {scrollCueLabel} <span aria-hidden="true">→</span>
@@ -397,9 +480,23 @@ export function CodeBlock({
                 tabIndex={0}
                 aria-label={codeRegionLabel}
                 onKeyDown={handleCodeKeyDown}
-                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && "code-with-line-numbers")}
+                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && !ready && "code-with-line-numbers")}
             >
-                <code className="block font-mono text-foreground" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+                {lines ? (
+                    <CodeLines
+                        lines={lines}
+                        showLineNumbers={showLineNumbers}
+                        marks={{
+                            add: translateCodeBlockLabel(translate, "addedLine", "Added:"),
+                            remove: translateCodeBlockLabel(translate, "removedLine", "Removed:"),
+                            highlight: translateCodeBlockLabel(translate, "highlightedLine", "Highlighted:"),
+                        }}
+                    />
+                ) : ready ? (
+                    <code className="block font-mono text-foreground">{children}</code>
+                ) : (
+                    <code className="block font-mono text-foreground" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+                )}
             </pre>
             {foldable && (
                 <button

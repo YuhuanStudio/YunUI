@@ -1,8 +1,8 @@
 "use client";
 import './chunk-RPCTUYMS.js';
-export { ModelEntity } from './chunk-Q36HHCCN.js';
+export { ModelEntity } from './chunk-HRA7VMJ7.js';
 export { CapabilityIcon, isKnownCapability } from './chunk-HLGNRPAH.js';
-export { IDBadge } from './chunk-KC5D4374.js';
+export { IDBadge } from './chunk-IVPTWEX3.js';
 import './chunk-KCOW537J.js';
 export { ModelAvatar, ModelIcon, getDeveloperIdFromBaseModel, getModelDeveloperId, getModelIconPath, getProviderName } from './chunk-VQIFMWFN.js';
 import './chunk-XNAIK6ZY.js';

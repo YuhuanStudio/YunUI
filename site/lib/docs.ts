@@ -2123,6 +2123,7 @@ export const docs: DocEntry[] = [
   aiDoc("mistake-card", { en: "MistakeCard", "zh-CN": "错题卡", "zh-TW": "錯題卡" }, { en: "One question answered wrong, with the right answer and why.", "zh-CN": "一道答错的题目，附正确答案与原因。", "zh-TW": "一道答錯的題目，附正確答案與原因。" }, "mistake card wrong answer review study quiz"),
   aiDoc("memory-list", { en: "MemoryList", "zh-CN": "记忆列表", "zh-TW": "記憶清單" }, { en: "What an assistant remembers, each item removable.", "zh-CN": "助手记住的内容，每一项都可以移除。", "zh-TW": "助理記住的內容，每一項都可以移除。" }, "memory list item group remember forget personalization"),
   aiDoc("model-usage-row", { en: "ModelUsageRow", "zh-CN": "模型用量行", "zh-TW": "模型用量列" }, { en: "Calls, tokens and cost of one model, with its share of the whole.", "zh-CN": "单个模型的调用次数、token 与费用，以及占比。", "zh-TW": "單一模型的呼叫次數、token 與費用，以及佔比。" }, "model usage row tokens cost calls share billing"),
+  aiDoc("token-usage", { en: "Token usage", "zh-CN": "Token 用量", "zh-TW": "Token 用量" }, { en: "A context meter, its breakdown and a usage window.", "zh-CN": "上下文指示器、明细面板与用量窗口。", "zh-TW": "上下文指示器、明細面板與用量視窗。" }, "token usage context window meter breakdown limits cost cache ContextMeter ContextBreakdown UsageDialog"),
   chatDoc("chat-empty-state", { en: "ChatEmptyState", "zh-CN": "聊天空白页", "zh-TW": "聊天空白頁" }, { en: "The first screen of a conversation: a greeting and a few ways to start.", "zh-CN": "对话的第一个画面：问候语与几种开始方式。", "zh-TW": "對話的第一個畫面：問候語與幾種開始方式。" }, "chat empty state greeting suggestions starter prompts welcome"),
   chatDoc("chat-nudge-bubble", { en: "ChatNudgeBubble", "zh-CN": "主动提醒气泡", "zh-TW": "主動提醒泡泡" }, { en: "The assistant speaking up on its own, beside a control or inside the thread.", "zh-CN": "助手主动开口：显示在控件旁，或在对话中。", "zh-TW": "助理主動開口：顯示在控制項旁，或在對話中。" }, "chat nudge bubble proactive reminder notification assistant"),
 ];
@@ -2353,6 +2354,7 @@ export const groups: DocGroup[] = [
       "ai/artifact-card",
       "ai/memory-list",
       "ai/model-usage-row",
+      "ai/token-usage",
       "ai/account-menu",
       "ai/id-badge",
       "ai/navbar",

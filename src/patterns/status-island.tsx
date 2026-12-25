@@ -140,7 +140,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         if (!open || !place?.phone) return;
         const onMove = (event: TouchEvent) => {
             if (!event.cancelable) return;
-            const target = event.target as Node | null;
+            const target = (event.composedPath()[0] ?? event.target) as Node | null;
             const inScroller = !!target && !!panelRef.current?.querySelector("[data-yunui=scroll-fade]")?.contains(target);
             // A drag of the grip or header, or any touch outside the card's scroll area, never scrolls the page.
             if (dragRef.current || !inScroller) event.preventDefault();
@@ -153,7 +153,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     useEffect(() => {
         if (!open) return;
         const onDown = (event: PointerEvent) => {
-            const target = event.target as Node | null;
+            const target = (event.composedPath()[0] ?? event.target) as Node | null;
             if (!target) return;
             if (panelRef.current?.contains(target)) return;
             if (anchorRef.current?.contains(target)) return;

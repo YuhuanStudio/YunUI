@@ -328,6 +328,8 @@ export interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
 
 export interface AgentChatEdit {
   onSubmit: (text: string) => void;
+  /** Adds "Save" beside "Save and send": keep the text without resending. */
+  onSaveOnly?: (text: string) => void;
   /** Disable the pencil, e.g. while a reply streams. */
   disabled?: boolean;
   labels?: MessageEditorLabels & { open?: string };
@@ -456,6 +458,7 @@ export function AgentChat({
                             labels={edit.labels}
                             onCancel={() => setEditing(null)}
                             onSubmit={(text) => { setEditing(null); edit.onSubmit(text); }}
+                            onSaveOnly={edit.onSaveOnly && ((text) => { setEditing(null); edit.onSaveOnly?.(text); })}
                           />
                         ) : (
                           <>

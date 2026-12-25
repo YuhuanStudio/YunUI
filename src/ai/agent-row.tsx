@@ -1,7 +1,7 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Check, CircleAlert, Clock3, X } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { Check, CircleAlert, Clock3, Pause, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { Button } from "../primitives/button";
@@ -12,7 +12,7 @@ import { TextShimmer } from "../primitives/text-shimmer";
 // Running is the line at the left breathing and the title shimmering; done is a small check; anything that needs
 // reading (failed, waiting, denied) is a word. Not exported from the package.
 
-export type AgentRowState = "pending" | "running" | "done" | "failed" | "waiting" | "cancelled";
+export type AgentRowState = "pending" | "running" | "done" | "warning" | "failed" | "waiting" | "paused" | "cancelled";
 
 /** The one quiet block for arguments, commands and output. */
 export const agentMonoClass = "m-0 max-h-72 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-muted-soft px-2.5 py-2 font-mono text-xs leading-relaxed text-soft focus-ring-inset";
@@ -24,7 +24,8 @@ export function stateMark(state: AgentRowState) {
     if (state === "running") return <span aria-hidden className="flex size-3.5 shrink-0 items-center justify-center"><span className="size-1.5 rounded-full bg-foreground" /></span>;
     if (state === "done") return <Check aria-hidden className={cn(common, "text-muted-foreground")} />;
     if (state === "failed") return <CircleAlert aria-hidden className={cn(common, "text-error")} />;
-    if (state === "waiting") return <CircleAlert aria-hidden className={cn(common, "text-warning")} />;
+    if (state === "waiting" || state === "warning") return <CircleAlert aria-hidden className={cn(common, "text-warning")} />;
+    if (state === "paused") return <Pause aria-hidden className={cn(common, "text-muted-foreground")} />;
     if (state === "cancelled") return <X aria-hidden className={cn(common, "text-muted-foreground")} />;
     return <Clock3 aria-hidden className={cn(common, "text-muted-foreground")} />;
 }
@@ -37,6 +38,15 @@ export function AgentStatus({ state, label, marked }: { state: AgentRowState; la
                 {state === "done" && !marked ? <span className="yunui-icon-swap yunui-check-draw flex shrink-0"><Check aria-hidden className="size-3 text-muted-foreground" /></span> : null}
                 <span className="sr-only">{label}</span>
             </>
+        );
+    }
+    // Finished, with something to read: the colour is on the mark, the words stay ordinary.
+    if (state === "warning") {
+        return (
+            <span className="flex shrink-0 items-center gap-1 text-xs text-soft">
+                {marked ? null : <CircleAlert aria-hidden className="size-3 text-warning" />}
+                {label}
+            </span>
         );
     }
     return <span className={cn("shrink-0 text-xs", state === "failed" ? "text-error" : state === "waiting" ? "text-warning" : "text-muted-foreground")}>{label}</span>;
@@ -88,8 +98,9 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
             {meta != null && meta !== "" ? <span className={cn("max-w-[45%] shrink-0 truncate text-xs tabular-nums text-muted-foreground", metaClassName)} {...metaProps}>{meta}</span> : null}
         </>
     );
-    const classes = cn(disclosureClass, agentInset, "relative min-h-8 py-1 disabled:cursor-default", className);
-    if (as === "div") return <div className={cn(classes, "hover:bg-transparent")}>{content}</div>;
+    const classes = cn(disclosureClass, agentInset, // No fill under the pointer: the line stands at the edge of the row, and a fill cut it in half.
+        "relative min-h-8 py-1 hover:bg-transparent hover:[&_svg]:text-foreground disabled:cursor-default", className);
+    if (as === "div") return <div className={cn(classes, "hover:[&_svg]:text-muted-foreground")}>{content}</div>;
     return <button type="button" className={classes} {...props}>{content}</button>;
 }
 
@@ -105,8 +116,23 @@ export function AgentDisclosure({ id, open, children }: { id?: string; open: boo
 /** Under the title, past the mark. */
 export const agentIndent = (marked: boolean) => (marked ? "pl-[2.125rem]" : "pl-3");
 
+/**
+ * Keys 1-9 press the answers of a request, in the order they are drawn, while focus is inside it and not in a field.
+ * An answer is any element with `data-agent-answer`, so a host's own content can offer some too.
+ */
+export function onAnswerKey(event: KeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing || !/^[1-9]$/.test(event.key)) return;
+    if ((event.target as HTMLElement).closest("input:not([type=radio]):not([type=checkbox]), textarea, select, [contenteditable]:not([contenteditable=false])")) return;
+    const answer = event.currentTarget.querySelectorAll<HTMLElement>("[data-agent-answer]")[Number(event.key) - 1];
+    if (!answer) return;
+    event.preventDefault();
+    answer.click();
+}
+
+export type AgentAnswer = "allow" | "always" | "deny";
+
 /** The answers to a request: one solid, the rest quiet. */
-export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, busy, disabled, busyLabel }: {
+export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, busy, disabled, busyLabel, choice, keyHints }: {
     allowLabel: string;
     alwaysLabel?: string;
     denyLabel: string;
@@ -117,13 +143,38 @@ export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onA
     busy?: boolean;
     disabled?: boolean;
     busyLabel?: string;
+    /** The current answer, when the host knows it; otherwise the one last pressed. */
+    choice?: AgentAnswer;
+    /** Draws each answer's number key. */
+    keyHints?: boolean;
 }) {
+    const [pressed, setPressed] = useState<AgentAnswer>();
+    const chosen = choice ?? pressed;
+    const answers = [
+        { id: "allow" as const, label: allowLabel, run: onAllow, shown: true },
+        { id: "always" as const, label: alwaysLabel, run: onAlways, shown: Boolean(alwaysLabel && onAlways) },
+        { id: "deny" as const, label: denyLabel, run: onDeny, shown: true },
+    ].filter((answer) => answer.shown);
     const off = disabled || busy;
     return (
         <div className="flex flex-wrap items-center gap-1">
-            <Button type="button" size="sm" variant="primary" disabled={off || !onAllow} onClick={() => { if (!off) onAllow?.(); }}>{allowLabel}</Button>
-            {alwaysLabel && onAlways ? <Button type="button" size="sm" variant="ghost" disabled={off} onClick={() => { if (!off) onAlways(); }}>{alwaysLabel}</Button> : null}
-            <Button type="button" size="sm" variant="ghost" disabled={off || !onDeny} onClick={() => { if (!off) onDeny?.(); }}>{denyLabel}</Button>
+            {answers.map((answer, index) => (
+                <Button
+                    key={answer.id}
+                    type="button"
+                    size="sm"
+                    variant={answer.id === "allow" ? "primary" : "ghost"}
+                    data-agent-answer={answer.id}
+                    aria-current={chosen === answer.id ? "true" : undefined}
+                    aria-keyshortcuts={String(index + 1)}
+                    disabled={off || !answer.run}
+                    onClick={() => { if (off) return; setPressed(answer.id); answer.run?.(); }}
+                >
+                    {chosen === answer.id ? <Check aria-hidden className="size-3.5" /> : null}
+                    {answer.label}
+                    {keyHints ? <kbd aria-hidden className="ml-1 font-mono text-2xs font-normal">{index + 1}</kbd> : null}
+                </Button>
+            ))}
             {busy && busyLabel ? <span role="status" className="text-xs text-muted-foreground">{busyLabel}</span> : null}
         </div>
     );

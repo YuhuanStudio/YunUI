@@ -46,8 +46,8 @@ export function Badge({ className, variant = "default", icon, children, ...props
         <span
             data-variant={variant}
             className={cn(
-                "inline-flex h-5 shrink-0 items-center whitespace-nowrap text-2xs font-medium [&_svg]:size-3 [&_svg]:shrink-0",
-                status ? "gap-1.5 text-soft" : cn("gap-1 rounded-full px-2", LABEL[variant as keyof typeof LABEL]),
+                "inline-flex h-5 shrink-0 items-center whitespace-nowrap font-medium [&_svg]:size-3 [&_svg]:shrink-0",
+                status ? "gap-1.5 text-xs text-soft" : cn("gap-1 rounded-full px-2 text-2xs", LABEL[variant as keyof typeof LABEL]),
                 className
             )}
             {...props}

@@ -1,5 +1,6 @@
 import * as libraryDemos from "@/components/docs/library-demos";
 import * as languageDemos from "@/components/docs/language-demos";
+import * as tokenUsageDemos from "@/components/docs/token-usage-demos";
 import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo, MessageEditDemo, ShortcutSheetDemo } from "@/components/docs/conversation-units";
 import type { MDXComponents } from "mdx/types";
 import defaultMdxComponents from "fumadocs-ui/mdx";
@@ -235,6 +236,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     MistakeCardDemo: libraryDemos.MistakeCardDemo,
     MemoryListDemo: libraryDemos.MemoryListDemo,
     ModelUsageRowDemo: libraryDemos.ModelUsageRowDemo,
+    ...tokenUsageDemos,
     ChatEmptyStateDemo: libraryDemos.ChatEmptyStateDemo,
     ChatNudgeBubbleDemo: libraryDemos.ChatNudgeBubbleDemo,
     SegmentedMultiSelectDemo: libraryDemos.SegmentedMultiSelectDemo,

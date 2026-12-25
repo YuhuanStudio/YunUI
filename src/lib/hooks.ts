@@ -312,7 +312,8 @@ export function useDismissOnOutside(
             extraRefs?.some((r) => r.current?.contains(target));
 
         const onDown = (event: Event) => {
-            const target = event.target as Node | null;
+            // In a shadow root `event.target` is the host element; the path starts at what was pressed.
+            const target = (event.composedPath()[0] ?? event.target) as Node | null;
             if (target && !isInside(target)) onDismissRef.current();
         };
         const onKey = (event: KeyboardEvent) => {

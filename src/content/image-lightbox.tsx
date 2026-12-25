@@ -3,12 +3,32 @@
 import * as React from "react";
 import { useState, useEffect, useMemo } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, ZoomIn, ZoomOut, RotateCw, Download } from "lucide-react";
+import { X, ZoomIn, ZoomOut, RotateCw, Download, ChevronLeft, ChevronRight } from "lucide-react";
 import { useContentT } from "./use-content-t";
 import { useBodyScrollLock } from "../lib/hooks";
 import { IconAction } from "../primitives/parts";
 
+export interface LightboxItem {
+  src: string;
+  alt?: string;
+  /** @defaultValue "image" */
+  type?: "image" | "video";
+  /** A video's still before it plays. */
+  poster?: string;
+}
+
 export interface ImageLightboxProps {
+  /** A list to page through, instead of `src`: buttons, arrow keys and "2 of 5". */
+  items?: readonly LightboxItem[];
+  /** The item shown (controlled). */
+  index?: number;
+  /** The item shown on each opening when `index` is not given. @defaultValue 0 */
+  defaultIndex?: number;
+  onIndexChange?: (index: number) => void;
+  /** What `src` is. @defaultValue "image" */
+  type?: "image" | "video";
+  /** Host buttons in the toolbar; a function gets the item on screen. */
+  actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
   /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
   src?: string;
   alt?: string;
@@ -28,7 +48,23 @@ export interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children }: ImageLightboxProps) {
+export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions }: ImageLightboxProps) {
+  const [ownIndex, setOwnIndex] = useState(defaultIndex);
+  const count = items?.length ?? 0;
+  const at = Math.min(Math.max(0, index ?? ownIndex), Math.max(0, count - 1));
+  const item = items?.[at];
+  const src = item ? item.src : ownSrc;
+  const alt = item ? item.alt ?? "" : ownAlt;
+  const video = !children && (item ? item.type : ownType) === "video";
+  const paged = count > 1;
+  const step = (by: number) => {
+    const next = (at + by + count) % count;
+    setOwnIndex(next);
+    onIndexChange?.(next);
+  };
+  // the key listener is bound once per opening; it reads the current item through this
+  const live = React.useRef({ step, paged, video });
+  live.current = { step, paged, video };
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -45,11 +81,16 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
   }, []);
 
   useEffect(() => {
+    if (isOpen) setOwnIndex(defaultIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only an opening starts over
+  }, [isOpen]);
+
+  useEffect(() => {
     if (isOpen) {
       setScale(1);
       setRotation(0);
     }
-  }, [isOpen]);
+  }, [isOpen, at]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,6 +98,14 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
     const handleKeyDown = (e: KeyboardEvent) => {
       // the browser's own zoom and reload shortcuts are not ours
       if (e.key !== "Escape" && (e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        // a focused video seeks with the arrows
+        if (!live.current.paged || (e.target as Element | null)?.tagName === "VIDEO") return;
+        e.preventDefault();
+        live.current.step(e.key === "ArrowLeft" ? -1 : 1);
+        return;
+      }
+      if (live.current.video && e.key !== "Escape") return;
       switch (e.key) {
         case "Escape":
           // The viewer can open inside another dialog. Handle its Escape before
@@ -95,7 +144,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = alt || "image";
+      a.download = alt || (video ? "video" : "image");
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -123,7 +172,14 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
           <DialogPrimitive.Title className="sr-only">{dialogName}</DialogPrimitive.Title>
           <div className="absolute inset-0 bg-black/90" />
 
-          <div className="absolute right-3 top-3 z-10 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+          <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1 pointer-events-none [&>*]:pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+            {paged && (
+              <span aria-live="polite" className="mr-auto rounded-full bg-black/60 px-3 py-1.5 text-xs tabular-nums text-white">
+                {t("positionOf", `${at + 1} of ${count}`, { index: at + 1, total: count })}
+              </span>
+            )}
+            {actions != null && <div className="flex items-center gap-1 text-white">{typeof actions === "function" ? actions(item ?? { src: src ?? "", alt, type: video ? "video" : "image" }, at) : actions}</div>}
+            {!video && (<>
             <IconAction size="lg" tone="onDark" label={t("zoomOut", "Zoom out")} title={`${t("zoomOut", "Zoom out")} (-)`} onClick={handleZoomOut}>
               <ZoomOut aria-hidden />
             </IconAction>
@@ -134,6 +190,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
             <IconAction size="lg" tone="onDark" label={t("rotate", "Rotate")} title={`${t("rotate", "Rotate")} (R)`} onClick={handleRotate}>
               <RotateCw aria-hidden />
             </IconAction>
+            </>)}
             {src && (
               <IconAction size="lg" tone="onDark" label={t("download", "Download")} onClick={handleDownload}>
                 <Download aria-hidden />
@@ -144,6 +201,14 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
             </IconAction>
           </div>
 
+          {paged && (["previous", "next"] as const).map((way) => (
+            <div key={way} className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 ${way === "previous" ? "left-3" : "right-3"}`} onClick={(e) => e.stopPropagation()}>
+              <IconAction size="lg" tone="onDark" label={way === "previous" ? t("previous", "Previous") : t("next", "Next")} onClick={() => step(way === "previous" ? -1 : 1)}>
+                {way === "previous" ? <ChevronLeft aria-hidden /> : <ChevronRight aria-hidden />}
+              </IconAction>
+            </div>
+          ))}
+
           {children ? (
             <div
               onClick={(e) => e.stopPropagation()}
@@ -152,9 +217,21 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
             >
               {children}
             </div>
+          ) : video ? (
+            <video
+              key={src}
+              src={src}
+              poster={item?.poster}
+              controls
+              playsInline
+              aria-label={alt || undefined}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[80vh] max-w-[90vw] cursor-default"
+            />
           ) : (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
+              key={src}
               src={src}
               alt={alt}
               onClick={(e) => e.stopPropagation()}
@@ -163,7 +240,7 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
             />
           )}
 
-          {alt && (
+          {alt && !video && (
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
               <div title={alt} className="pointer-events-auto min-w-0 max-w-full truncate rounded-full bg-black/60 px-3 py-1.5 text-xs text-white" onClick={(e) => e.stopPropagation()}>
                 {alt}

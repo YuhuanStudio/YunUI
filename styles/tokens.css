@@ -1495,6 +1495,8 @@
   --function-neutral-600-15: var(--scheme-gray-600-15);
   --function-neutral-600-30: var(--scheme-gray-600-30);
   --function-neutral-600-50: var(--scheme-gray-600-50);
+  --tint-h: 0;
+  --tint-c: 0;
 }
 
 [data-neutral="sand"] {
@@ -1514,6 +1516,8 @@
   --function-neutral-600-15: var(--scheme-sand-600-15);
   --function-neutral-600-30: var(--scheme-sand-600-30);
   --function-neutral-600-50: var(--scheme-sand-600-50);
+  --tint-h: 80;
+  --tint-c: 0.014;
 }
 
 [data-neutral="slate"] {
@@ -1533,6 +1537,8 @@
   --function-neutral-600-15: var(--scheme-slate-600-15);
   --function-neutral-600-30: var(--scheme-slate-600-30);
   --function-neutral-600-50: var(--scheme-slate-600-50);
+  --tint-h: 264;
+  --tint-c: 0.02;
 }
 
 [data-neutral="mint"] {
@@ -1552,6 +1558,8 @@
   --function-neutral-600-15: var(--scheme-mint-600-15);
   --function-neutral-600-30: var(--scheme-mint-600-30);
   --function-neutral-600-50: var(--scheme-mint-600-50);
+  --tint-h: 168;
+  --tint-c: 0.018;
 }
 
 [data-neutral="rose"] {
@@ -1571,6 +1579,8 @@
   --function-neutral-600-15: var(--scheme-rose-600-15);
   --function-neutral-600-30: var(--scheme-rose-600-30);
   --function-neutral-600-50: var(--scheme-rose-600-50);
+  --tint-h: 18;
+  --tint-c: 0.018;
 }
 
 [data-neutral="dusk"] {
@@ -1590,6 +1600,8 @@
   --function-neutral-600-15: var(--scheme-dusk-600-15);
   --function-neutral-600-30: var(--scheme-dusk-600-30);
   --function-neutral-600-50: var(--scheme-dusk-600-50);
+  --tint-h: 318;
+  --tint-c: 0.018;
 }
 
 [data-neutral="red"] {
@@ -1609,6 +1621,8 @@
   --function-neutral-600-15: var(--scheme-red-600-15);
   --function-neutral-600-30: var(--scheme-red-600-30);
   --function-neutral-600-50: var(--scheme-red-600-50);
+  --tint-h: 27;
+  --tint-c: 0.02;
 }
 
 [data-neutral="orange"] {
@@ -1628,6 +1642,8 @@
   --function-neutral-600-15: var(--scheme-orange-600-15);
   --function-neutral-600-30: var(--scheme-orange-600-30);
   --function-neutral-600-50: var(--scheme-orange-600-50);
+  --tint-h: 50;
+  --tint-c: 0.02;
 }
 
 [data-neutral="amber"] {
@@ -1647,6 +1663,8 @@
   --function-neutral-600-15: var(--scheme-amber-600-15);
   --function-neutral-600-30: var(--scheme-amber-600-30);
   --function-neutral-600-50: var(--scheme-amber-600-50);
+  --tint-h: 66;
+  --tint-c: 0.02;
 }
 
 [data-neutral="yellow"] {
@@ -1666,6 +1684,8 @@
   --function-neutral-600-15: var(--scheme-yellow-600-15);
   --function-neutral-600-30: var(--scheme-yellow-600-30);
   --function-neutral-600-50: var(--scheme-yellow-600-50);
+  --tint-h: 82;
+  --tint-c: 0.02;
 }
 
 [data-neutral="lime"] {
@@ -1685,6 +1705,8 @@
   --function-neutral-600-15: var(--scheme-lime-600-15);
   --function-neutral-600-30: var(--scheme-lime-600-30);
   --function-neutral-600-50: var(--scheme-lime-600-50);
+  --tint-h: 124;
+  --tint-c: 0.02;
 }
 
 [data-neutral="moss"] {
@@ -1704,6 +1726,8 @@
   --function-neutral-600-15: var(--scheme-moss-600-15);
   --function-neutral-600-30: var(--scheme-moss-600-30);
   --function-neutral-600-50: var(--scheme-moss-600-50);
+  --tint-h: 138;
+  --tint-c: 0.02;
 }
 
 [data-neutral="green"] {
@@ -1723,6 +1747,8 @@
   --function-neutral-600-15: var(--scheme-green-600-15);
   --function-neutral-600-30: var(--scheme-green-600-30);
   --function-neutral-600-50: var(--scheme-green-600-50);
+  --tint-h: 150;
+  --tint-c: 0.02;
 }
 
 [data-neutral="emerald"] {
@@ -1742,6 +1768,8 @@
   --function-neutral-600-15: var(--scheme-emerald-600-15);
   --function-neutral-600-30: var(--scheme-emerald-600-30);
   --function-neutral-600-50: var(--scheme-emerald-600-50);
+  --tint-h: 165;
+  --tint-c: 0.02;
 }
 
 [data-neutral="teal"] {
@@ -1761,6 +1789,8 @@
   --function-neutral-600-15: var(--scheme-teal-600-15);
   --function-neutral-600-30: var(--scheme-teal-600-30);
   --function-neutral-600-50: var(--scheme-teal-600-50);
+  --tint-h: 196;
+  --tint-c: 0.02;
 }
 
 [data-neutral="aqua"] {
@@ -1780,6 +1810,8 @@
   --function-neutral-600-15: var(--scheme-aqua-600-15);
   --function-neutral-600-30: var(--scheme-aqua-600-30);
   --function-neutral-600-50: var(--scheme-aqua-600-50);
+  --tint-h: 184;
+  --tint-c: 0.02;
 }
 
 [data-neutral="cyan"] {
@@ -1799,6 +1831,8 @@
   --function-neutral-600-15: var(--scheme-cyan-600-15);
   --function-neutral-600-30: var(--scheme-cyan-600-30);
   --function-neutral-600-50: var(--scheme-cyan-600-50);
+  --tint-h: 218;
+  --tint-c: 0.02;
 }
 
 [data-neutral="blue"] {
@@ -1818,6 +1852,8 @@
   --function-neutral-600-15: var(--scheme-blue-600-15);
   --function-neutral-600-30: var(--scheme-blue-600-30);
   --function-neutral-600-50: var(--scheme-blue-600-50);
+  --tint-h: 256;
+  --tint-c: 0.02;
 }
 
 [data-neutral="indigo"] {
@@ -1837,6 +1873,8 @@
   --function-neutral-600-15: var(--scheme-indigo-600-15);
   --function-neutral-600-30: var(--scheme-indigo-600-30);
   --function-neutral-600-50: var(--scheme-indigo-600-50);
+  --tint-h: 278;
+  --tint-c: 0.02;
 }
 
 [data-neutral="violet"] {
@@ -1856,6 +1894,8 @@
   --function-neutral-600-15: var(--scheme-violet-600-15);
   --function-neutral-600-30: var(--scheme-violet-600-30);
   --function-neutral-600-50: var(--scheme-violet-600-50);
+  --tint-h: 300;
+  --tint-c: 0.02;
 }
 
 [data-neutral="plum"] {
@@ -1875,6 +1915,8 @@
   --function-neutral-600-15: var(--scheme-plum-600-15);
   --function-neutral-600-30: var(--scheme-plum-600-30);
   --function-neutral-600-50: var(--scheme-plum-600-50);
+  --tint-h: 312;
+  --tint-c: 0.02;
 }
 
 [data-neutral="magenta"] {
@@ -1894,6 +1936,8 @@
   --function-neutral-600-15: var(--scheme-magenta-600-15);
   --function-neutral-600-30: var(--scheme-magenta-600-30);
   --function-neutral-600-50: var(--scheme-magenta-600-50);
+  --tint-h: 330;
+  --tint-c: 0.02;
 }
 
 [data-neutral="fuchsia"] {
@@ -1913,6 +1957,8 @@
   --function-neutral-600-15: var(--scheme-fuchsia-600-15);
   --function-neutral-600-30: var(--scheme-fuchsia-600-30);
   --function-neutral-600-50: var(--scheme-fuchsia-600-50);
+  --tint-h: 342;
+  --tint-c: 0.02;
 }
 
 [data-neutral="pink"] {
@@ -1932,6 +1978,8 @@
   --function-neutral-600-15: var(--scheme-pink-600-15);
   --function-neutral-600-30: var(--scheme-pink-600-30);
   --function-neutral-600-50: var(--scheme-pink-600-50);
+  --tint-h: 352;
+  --tint-c: 0.02;
 }
 
 /* ---------------------------------------------------------------------
@@ -1952,9 +2000,9 @@
   --brand-alpha-strong: var(--function-brand-600-50);
   --brand-alpha-medium: var(--function-brand-600-30);
   --brand-alpha-weak: var(--function-brand-600-15);
-  --brand-solid-strong: var(--function-brand-600);
-  --brand-solid-medium: var(--function-brand-500);
-  --brand-solid-weak: var(--function-brand-400);
+  --brand-solid-strong: var(--function-brand-500);
+  --brand-solid-medium: var(--function-brand-400);
+  --brand-solid-weak: var(--function-brand-300);
   --brand-on-solid-strong: var(--static-white);
   --brand-on-solid-weak: var(--function-brand-1000);
 
@@ -1971,9 +2019,9 @@
   --accent-alpha-strong: var(--function-accent-600-50);
   --accent-alpha-medium: var(--function-accent-600-30);
   --accent-alpha-weak: var(--function-accent-600-15);
-  --accent-solid-strong: var(--function-accent-600);
-  --accent-solid-medium: var(--function-accent-500);
-  --accent-solid-weak: var(--function-accent-400);
+  --accent-solid-strong: var(--function-accent-500);
+  --accent-solid-medium: var(--function-accent-400);
+  --accent-solid-weak: var(--function-accent-300);
   --accent-on-solid-strong: var(--static-white);
   --accent-on-solid-weak: var(--function-accent-1000);
 
@@ -1990,9 +2038,9 @@
   --neutral-alpha-strong: var(--function-neutral-600-50);
   --neutral-alpha-medium: var(--function-neutral-600-30);
   --neutral-alpha-weak: var(--function-neutral-600-15);
-  --neutral-solid-strong: var(--function-neutral-600);
-  --neutral-solid-medium: var(--function-neutral-500);
-  --neutral-solid-weak: var(--function-neutral-400);
+  --neutral-solid-strong: var(--function-neutral-500);
+  --neutral-solid-medium: var(--function-neutral-400);
+  --neutral-solid-weak: var(--function-neutral-300);
   --neutral-on-solid-strong: var(--static-white);
   --neutral-on-solid-weak: var(--function-neutral-1000);
 
@@ -2009,9 +2057,9 @@
   --info-alpha-strong: var(--function-info-600-50);
   --info-alpha-medium: var(--function-info-600-30);
   --info-alpha-weak: var(--function-info-600-15);
-  --info-solid-strong: var(--function-info-600);
-  --info-solid-medium: var(--function-info-500);
-  --info-solid-weak: var(--function-info-400);
+  --info-solid-strong: var(--function-info-500);
+  --info-solid-medium: var(--function-info-400);
+  --info-solid-weak: var(--function-info-300);
   --info-on-solid-strong: var(--static-white);
   --info-on-solid-weak: var(--function-info-1000);
 
@@ -2028,9 +2076,9 @@
   --warning-alpha-strong: var(--function-warning-600-50);
   --warning-alpha-medium: var(--function-warning-600-30);
   --warning-alpha-weak: var(--function-warning-600-15);
-  --warning-solid-strong: var(--function-warning-600);
-  --warning-solid-medium: var(--function-warning-500);
-  --warning-solid-weak: var(--function-warning-400);
+  --warning-solid-strong: var(--function-warning-500);
+  --warning-solid-medium: var(--function-warning-400);
+  --warning-solid-weak: var(--function-warning-300);
   --warning-on-solid-strong: var(--static-white);
   --warning-on-solid-weak: var(--function-warning-1000);
 
@@ -2047,9 +2095,9 @@
   --danger-alpha-strong: var(--function-danger-600-50);
   --danger-alpha-medium: var(--function-danger-600-30);
   --danger-alpha-weak: var(--function-danger-600-15);
-  --danger-solid-strong: var(--function-danger-600);
-  --danger-solid-medium: var(--function-danger-500);
-  --danger-solid-weak: var(--function-danger-400);
+  --danger-solid-strong: var(--function-danger-500);
+  --danger-solid-medium: var(--function-danger-400);
+  --danger-solid-weak: var(--function-danger-300);
   --danger-on-solid-strong: var(--static-white);
   --danger-on-solid-weak: var(--function-danger-1000);
 
@@ -2066,9 +2114,9 @@
   --success-alpha-strong: var(--function-success-600-50);
   --success-alpha-medium: var(--function-success-600-30);
   --success-alpha-weak: var(--function-success-600-15);
-  --success-solid-strong: var(--function-success-600);
-  --success-solid-medium: var(--function-success-500);
-  --success-solid-weak: var(--function-success-400);
+  --success-solid-strong: var(--function-success-500);
+  --success-solid-medium: var(--function-success-400);
+  --success-solid-weak: var(--function-success-300);
   --success-on-solid-strong: var(--static-white);
   --success-on-solid-weak: var(--function-success-1000);
 

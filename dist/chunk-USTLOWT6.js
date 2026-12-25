@@ -1,0 +1,60 @@
+"use client";
+import { Spinner } from './chunk-PBNTGTV7.js';
+import { IconTile } from './chunk-LLPIGRPP.js';
+import { Button } from './chunk-IERJ7TNA.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { AlertCircle } from 'lucide-react';
+import { jsx, jsxs } from 'react/jsx-runtime';
+
+var ROOM = {
+  line: "min-h-9 flex-row gap-2 px-3 py-2",
+  panel: "flex-col px-4 py-5",
+  section: "flex-col px-4 py-12",
+  screen: "min-h-dvh w-full flex-col px-4"
+};
+function StateMessage({
+  status = "empty",
+  title,
+  description,
+  icon,
+  action,
+  onRetry,
+  retryLabel = "Retry",
+  retrying,
+  size = "section",
+  as: Title = "div",
+  className,
+  children,
+  ...props
+}) {
+  const line = size === "line";
+  const mark = status === "loading" ? /* @__PURE__ */ jsx(Spinner, { size: line ? "sm" : "md" }) : line ? icon ?? (status === "error" ? /* @__PURE__ */ jsx(AlertCircle, { size: 14, "aria-hidden": true }) : null) : (icon != null || status === "error") && /* @__PURE__ */ jsx(IconTile, { size: size === "panel" ? 32 : 40, "aria-hidden": "true", className: cn("[&_svg]:stroke-[1.75]", status === "error" && "bg-error-soft text-error"), children: icon ?? /* @__PURE__ */ jsx(AlertCircle, {}) });
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "state-message",
+      "data-status": status,
+      "data-size": size,
+      role: status === "error" ? "alert" : void 0,
+      "aria-busy": status === "loading" || void 0,
+      className: cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-3", size === "screen" && "max-w-none", className),
+      ...props,
+      children: [
+        mark,
+        (title != null || description != null) && /* @__PURE__ */ jsxs("div", { className: cn("min-w-0 max-w-sm", line && "flex flex-wrap items-baseline gap-x-2"), children: [
+          title != null && /* @__PURE__ */ jsx(Title, { className: cn("m-0 break-words", line || status === "loading" ? "text-ui text-muted-foreground" : size === "panel" ? "text-ui font-medium text-foreground" : "text-sm font-medium text-foreground", line && status === "error" && "text-error"), children: title }),
+          description != null && /* @__PURE__ */ jsx("p", { className: cn("m-0 text-muted-foreground", size === "panel" || line ? "text-xs" : "text-ui", !line && title != null && "mt-0.5"), children: description })
+        ] }),
+        children,
+        (action != null || onRetry) && /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-2", !line && "mt-1"), children: [
+          onRetry && /* @__PURE__ */ jsx(Button, { type: "button", variant: "outline", size: "sm", onClick: onRetry, disabled: retrying, children: retryLabel }),
+          action
+        ] })
+      ]
+    }
+  );
+}
+
+export { StateMessage };
+//# sourceMappingURL=chunk-USTLOWT6.js.map
+//# sourceMappingURL=chunk-USTLOWT6.js.map

@@ -146,7 +146,8 @@ const SEMANTIC = {
     "on-background-strong": 100, "on-background-medium": 400, "on-background-weak": 500,
     "border-strong": 800, "border-medium": 900, "border-weak": 1000,
     "alpha-strong": "600-50", "alpha-medium": "600-30", "alpha-weak": "600-15",
-    "solid-strong": 600, "solid-medium": 500, "solid-weak": 400,
+    // 500 and not 600: white on 600 was 3.0 to 3.6:1 in every palette; on 500 it is at least 4.55.
+    "solid-strong": 500, "solid-medium": 400, "solid-weak": 300,
     "on-solid-strong": "white", "on-solid-weak": 1000,
   },
   dark: {
@@ -241,9 +242,12 @@ const functionDefaults = `/* ---------------------------------------------------
 ${ROLES.map((role) => `  /* ${role} -> ${ROLE_PALETTE[role]} */\n${functionMap(role, ROLE_PALETTE[role])}`).join("\n\n")}
 }`;
 
+// The hue the greys of the page, its lines and its text lean to (yunui.css); a strong palette only leans.
+const tint = (palette) => `\n  --tint-h: ${MODEL[palette].h};\n  --tint-c: ${Math.min(0.02, MODEL[palette].c)};`;
+
 const dataMatrix = DYNAMIC_ROLES.map((role) =>
   PALETTES.map((palette) =>
-    `[data-${role}="${palette}"] {\n${functionMap(role, palette)}\n}`
+    `[data-${role}="${palette}"] {\n${functionMap(role, palette)}${role === "neutral" ? tint(palette) : ""}\n}`
   ).join("\n\n")
 ).join("\n\n");
 

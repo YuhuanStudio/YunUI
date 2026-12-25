@@ -191,7 +191,7 @@ export function useFloatingPosition(
         };
         // The panel scrolling its own list moves nothing it hangs from: only a scroll outside it does.
         const onScroll = (event: Event) => {
-            if (event.target instanceof Node && el.contains(event.target)) return;
+            if (event.composedPath().includes(el)) return;
             scheduleMeasure();
         };
 

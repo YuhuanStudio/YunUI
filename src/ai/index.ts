@@ -46,6 +46,7 @@ export {
     type AgentTimelineLabels,
     type AgentTimelineSummary,
 } from "./agent-timeline";
+export type { AgentAnswer } from "./agent-row";
 export {
     ApprovalQuestion,
     type ApprovalQuestionProps,
@@ -135,7 +136,11 @@ export {
     type AccountMenuItem,
 } from "./account-menu";
 export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactKind } from "./artifact-card";
-export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanLabels } from "./agent-plan";
+export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanRunStatus, type AgentPlanLabels } from "./agent-plan";
+export { AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState } from "./agent-avatar";
+export { ConnectRequest, type ConnectRequestProps, type ConnectRequestItem, type ConnectRequestState, type ConnectRequestLabels } from "./connect-request";
+export { AutomationSentence, type AutomationSentenceProps, type AutomationPart, type AutomationSentenceLabels } from "./automation-sentence";
+export { CredentialSetup, type CredentialSetupProps, type CredentialField, type CredentialSetupStatus, type CredentialSetupLabels } from "./credential-setup";
 // Learning components: for hosts that teach. Nothing general depends on them.
 export { MistakeCard, QuizCard, type MistakeCardProps, type MistakeCardLabels, type QuizAnswer, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem } from "./quiz-card";
 
@@ -151,3 +156,5 @@ export {
     type ToolCallGroupProps,
     type ToolCallGroupLabels,
 } from "./tool-call";
+
+export { ContextBreakdown, ContextMeter, UsageDialog, type ContextBreakdownProps, type ContextMeterProps, type ContextSegment, type UsageDay, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals } from "./token-usage";

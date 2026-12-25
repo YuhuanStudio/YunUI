@@ -677,10 +677,12 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
             data-model-id={option.value}
             data-highlighted={active ? "" : undefined}
             data-lines={detail ? 2 : undefined}
+            data-pinned={pin?.on ? "" : undefined}
             onClick={disabled ? undefined : onSelect}
             className={cn(
                 // The bar at the left, its hover and its chosen state are the house menu row's.
                 "dropdown-item group/row py-0 pr-2",
+                pin && "yunui-pin-row pl-6",
                 selected && "active",
                 disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer",
             )}
@@ -715,21 +717,22 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     )}
                 </span>
             </div>
+            {/* The place of the line is the place of the pin: a pinned row keeps the line as a dot, and pointing at a row
+                turns it into the pin. */}
             {pin && (
-                <IconAction
-                    label={pin.label}
+                <button
+                    type="button"
+                    data-pin=""
+                    aria-label={pin.label}
+                    title={pin.label}
                     data-pin-id={domId}
                     aria-pressed={pin.on}
                     aria-describedby={domId}
                     onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
-                    // With a pointer it appears over the end of the row, and takes no room until then.
-                    className={cn(
-                        "[@media(hover:hover)]:absolute [@media(hover:hover)]:right-1 [@media(hover:hover)]:bg-popover [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:hover:bg-popover [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
-                        pin.on && "text-foreground",
-                    )}
+                    className="absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl text-muted-foreground hover:text-foreground focus-ring-inset"
                 >
-                    <Pin aria-hidden className={pin.on ? "fill-current" : undefined} />
-                </IconAction>
+                    <Pin aria-hidden className={cn("size-3", pin.on && "fill-current")} />
+                </button>
             )}
         </div>
     );

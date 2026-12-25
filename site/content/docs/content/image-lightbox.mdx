@@ -31,6 +31,19 @@ const [open, setOpen] = useState(false);
 />
 ```
 
+## Pages and video
+
+Pass `items` instead of `src` to page through images and videos with the buttons or arrow keys (a focused video keeps the arrows for seeking). `index` / `onIndexChange` control it; `defaultIndex` picks where it opens. `actions` adds host buttons.
+
+```tsx
+<ImageLightbox
+  isOpen={open}
+  onClose={() => setOpen(false)}
+  items={[{ src: "/a.png", alt: "Sketch" }, { src: "/b.mp4", type: "video", alt: "Run" }]}
+  actions={(item) => <a href={item.src}>Open original</a>}
+/>
+```
+
 ## Props
 
 <PropsTable name="ImageLightbox" />
