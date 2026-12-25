@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChartTooltip, consumeKey, TONE_VAR } from "./chart-parts";
 import { cn } from "../lib/cn";
 import { monotonePath } from "../lib/monotone-path";
+import { thinRun } from "../lib/chart-math";
+import { useSteady } from "../lib/unchanged";
 
 // =====================================================
 // SPARKLINE
@@ -85,7 +87,7 @@ export function Sparkline({
     return [x, y] as const;
   });
 
-  const line = monotonePath(points.map(([x, y]) => ({ x, y })));
+  const line = monotonePath(thinRun(points.map(([x, y]) => ({ x, y })), width));
   const areaPath = `${line} L${width} ${height} L0 ${height} Z`;
 
   return (
@@ -143,6 +145,12 @@ export function SparklineTip({ readout, className, label, data, width = 100, hei
   const pad = strokeWidth;
   const stroke = color ?? TONE_VAR[tone];
   const at = (i: number) => ({ left: `${(i / (data.length - 1)) * 100}%`, top: `${((pad + (height - pad * 2) - ((data[i]! - lo) / span) * (height - pad * 2)) / height) * 100}%` });
+  const attributes = useSteady(rest);
+  // the line is the same element while a reading moves along it
+  const line = useMemo(
+    () => <Sparkline data={data} width={width} height={height} strokeWidth={strokeWidth} min={min} max={max} tone={tone} color={color} {...attributes} label={label} className="h-full w-full" />,
+    [data, width, height, strokeWidth, min, max, tone, color, label, attributes],
+  );
   const pick = (clientX: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     return Math.min(data.length - 1, Math.max(0, Math.round(((clientX - r.left) / (r.width || 1)) * (data.length - 1))));
@@ -171,7 +179,7 @@ export function SparklineTip({ readout, className, label, data, width = 100, hei
         e.preventDefault();
       }}
     >
-      <Sparkline data={data} width={width} height={height} strokeWidth={strokeWidth} min={min} max={max} tone={tone} color={color} {...rest} label={label} className="h-full w-full" />
+      {line}
       {ok && active != null && (
         <span
           aria-hidden

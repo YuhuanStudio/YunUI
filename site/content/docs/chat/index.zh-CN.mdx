@@ -33,6 +33,8 @@ import {
   <ChatDemo />
 </ComponentPreview>
 
+让 `renderContent` 保持同一个函数（模块层函数或 `useCallback`）：每次 render 都换新函数，对话里每一条已完成的回复在每个 token 都会被重新要一次内容。
+
 ## 回复与头像
 
 回复可以是一组按顺序排列的 `parts`（文字、工具、计划、文件、任务），`messages[].avatar` 可让某一行用自己的头像。见 [Agent Reply](/docs/chat/agent-reply)。

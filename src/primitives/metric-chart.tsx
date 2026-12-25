@@ -13,12 +13,13 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../lib/cn";
-import { compact, ema, isNum, linearTicks, lineRuns, logTicks, lowerBound, makeYScale, nearestIndex, niceMax, timeTicks, type XY } from "../lib/chart-math";
+import { compact, ema, isNum, linearTicks, lineRuns, logTicks, lowerBound, makeYScale, nearestIndex, niceMax, thinRun, timeTicks, type XY } from "../lib/chart-math";
 import { prefersReducedMotion } from "../lib/motion-env";
 import { monotonePath } from "../lib/monotone-path";
 import { Modal } from "./modal/Modal";
 import { useMetricGroup } from "./metric-group";
 import { onScreen } from "../live/ticker";
+import { useSteady } from "../lib/unchanged";
 import { axisText, ChartEmpty, ChartLegend, ChartTooltip, consumeKey, GridLine, Swatch, tooltipSide, useWidth } from "./chart-parts";
 import { IconAction, TextAction } from "./parts";
 
@@ -262,10 +263,12 @@ function MetricChartBody({
   const yMaxF = useFrozen(yMax, frozen);
   const zoomed = zoom != null;
 
+  // series are a few plain settings, written inline by hosts: the same settings keep the drawn lines
+  const steadySeries = useSteady(series);
   const defs = useMemo(() => {
     const seen = new Set<string>();
-    return series.filter((s) => s.key && !seen.has(s.key) && (seen.add(s.key), true));
-  }, [series]);
+    return steadySeries.filter((s) => s.key && !seen.has(s.key) && (seen.add(s.key), true));
+  }, [steadySeries]);
   const shown = useMemo(() => defs.filter((s) => (isolated ? s.key === isolated : !hidden.has(s.key))), [defs, hidden, isolated]);
   const smoothW = smoothOn ? smoothing : 0;
 
@@ -367,23 +370,33 @@ function MetricChartBody({
   useLayoutEffect(() => {
     const root = boxRef.current;
     if (!root) return;
-    // One CSS variable moves the data layer and the time labels (yunui.css); nothing re-renders per frame.
+    // One CSS variable moves the data layer and the time labels (yunui.css); nothing re-renders per frame. It is set on
+    // the two groups that move, not on the chart, where it restyled every element inside on every write.
+    const moving = root.querySelectorAll<SVGElement>("[data-live-layer], [data-live-axis]");
     const apply = (px: number) => {
       slideNow.current = px;
-      root.style.setProperty("--live-shift", px.toFixed(2));
+      for (const element of moving) element.style.setProperty("--live-shift", px.toFixed(2));
     };
     if (!sliding || frozen || !seen || prefersReducedMotion() || !newestAt) {
-      if (!frozen) apply(0);
+      // nothing to take back on a chart that never moved: a write here made each chart of a page measure after it
+      if (!frozen && slideNow.current) apply(0);
       return;
     }
     let id = 0;
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    let drawn = -1;
+    // a quarter pixel is the smallest step worth a picture; a slow window sleeps until there is one, and a line that
+    // has reached the end of the plot (no new sample) stops
+    const step = (0.25 * span) / plotW;
     const frame = () => {
       const px = Math.min(plotW, Math.max(0, ((Date.now() - newestAt) / span) * plotW));
-      apply(px);
-      id = requestAnimationFrame(frame);
+      if (Math.abs(px - drawn) >= 0.25 || px === plotW) apply((drawn = px));
+      if (px === plotW) return;
+      if (step > 32) wait = setTimeout(() => { id = requestAnimationFrame(frame); }, step - 16);
+      else id = requestAnimationFrame(frame);
     };
     frame();
-    return () => cancelAnimationFrame(id);
+    return () => { cancelAnimationFrame(id); clearTimeout(wait); };
   }, [sliding, frozen, seen, newestAt, span, plotW]);
 
   // ---- geometry of the static layer
@@ -428,13 +441,13 @@ function MetricChartBody({
       if (wantArea && !s.band) {
         runs.forEach((r, k) => {
           if (r.length < 2) return;
-          const d = `${monotonePath(r)} L${r[r.length - 1]!.x.toFixed(2)},${plotH} L${r[0]!.x.toFixed(2)},${plotH} Z`;
+          const d = `${monotonePath(thinRun(r, plotW))} L${r[r.length - 1]!.x.toFixed(2)},${plotH} L${r[0]!.x.toFixed(2)},${plotH} Z`;
           out.push(<path key={`${s.key}-area-${k}`} d={d} fill={`url(#${uid}-a-${idx})`} stroke="none" opacity={dim} />);
         });
       }
       rawRuns?.forEach((r, k) => {
         if (r.length < 2) return;
-        out.push(<path key={`${s.key}-raw-${k}`} d={monotonePath(r)} fill="none" stroke={color} strokeWidth={1} opacity={0.22 * dim} strokeLinejoin="round" strokeLinecap="round" />);
+        out.push(<path key={`${s.key}-raw-${k}`} d={monotonePath(thinRun(r, plotW))} fill="none" stroke={color} strokeWidth={1} opacity={0.22 * dim} strokeLinejoin="round" strokeLinecap="round" />);
       });
       runs.forEach((r, k) => {
         if (r.length === 1) {
@@ -444,7 +457,7 @@ function MetricChartBody({
         out.push(
           <path
             key={`${s.key}-${k}`}
-            d={monotonePath(r)}
+            d={monotonePath(thinRun(r, plotW))}
             fill="none"
             stroke={color}
             strokeWidth={s.muted ? 1.5 : 2}
@@ -457,7 +470,7 @@ function MetricChartBody({
       });
     });
     return out;
-  }, [shown, defs, cols, xs, pts, gapLimit, toXY, smoothW, focusKey, useLog, wantArea, plotH, uid, collecting]);
+  }, [shown, defs, cols, xs, pts, gapLimit, toXY, smoothW, focusKey, useLog, wantArea, plotW, plotH, uid, collecting]);
 
   // ---- x ticks (absolute round times), kept off both edges
   const ticks = useMemo(() => {
@@ -474,7 +487,9 @@ function MetricChartBody({
     d.sort((a, b) => a - b);
     return d[d.length >> 1]!;
   }, [xs]);
-  const hoverValid = hoverIdx >= 0 && Math.abs(xs[hoverIdx]! - (hoverX ?? 0)) <= Math.max(maxGap ?? 0, median * 3, span / 40) && xs[hoverIdx]! >= x0 && xs[hoverIdx]! <= x1;
+  /** How far from a sample the pointer still reads it. */
+  const reach = Math.max(maxGap ?? 0, median * 3, span / 40);
+  const hoverValid = hoverIdx >= 0 && Math.abs(xs[hoverIdx]! - (hoverX ?? 0)) <= reach && xs[hoverIdx]! >= x0 && xs[hoverIdx]! <= x1;
   const hx = hoverValid ? xPx(xs[hoverIdx]!) - slideNow.current : null;
 
   const rows: Row[] = useMemo(() => {
@@ -507,7 +522,9 @@ function MetricChartBody({
       return;
     }
     const t = timeAt(e.clientX);
-    setHoverX(t);
+    // the sample being read, so that moving on within it is no change at all
+    const at = nearestIndex(xs, t);
+    setHoverX(at >= 0 && Math.abs(xs[at]! - t) <= reach ? xs[at]! : t);
     // the series nearest the pointer's height wins the emphasis
     const rect = svgRef.current?.getBoundingClientRect();
     if (rect && shown.length > 1) {

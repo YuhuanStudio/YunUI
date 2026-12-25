@@ -118,10 +118,12 @@ type PartContext = Pick<AgentReplyProps, "messageId" | "renderContent" | "render
  * What a host builds anew on every render and writes handlers into: the renderers, the actions, the chips and the
  * version switcher.
  * They travel past the row by context, so a row's answer, sources and frame stay as they are and these alone redraw,
- * with the latest ones.
+ * with the latest ones. The chat's renderers are given once over the whole transcript, a message's own over its row.
  */
+type Renderers = Pick<AgentReplyProps, "renderContent" | "renderReasoning">;
+const ChatRenderers = React.createContext<Renderers>({});
+const RowRenderers = React.createContext<Renderers>({});
 const RowParts = React.createContext<{ actions?: React.ReactNode; badges?: React.ReactNode }>({});
-const RowRenderers = React.createContext<Pick<AgentReplyProps, "renderContent" | "renderReasoning">>({});
 function RowActions() {
   return <>{React.useContext(RowParts).actions}</>;
 }
@@ -132,7 +134,9 @@ function RowBadges() {
 function Answer({ content, streaming, sources, structured, renderContent, messageId }: { content: string; streaming: boolean; messageId?: string } & Pick<PartContext, "sources" | "structured" | "renderContent">) {
   // Word chunks on a frame clock with catch-up: a burst never trails far behind and the renderer only appends.
   const shown = useStreamReveal(content, { active: streaming && !!content });
-  const render = React.useContext(RowRenderers).renderContent ?? renderContent;
+  const own = React.useContext(RowRenderers).renderContent;
+  const chat = React.useContext(ChatRenderers).renderContent;
+  const render = own ?? chat ?? renderContent;
   // A host writes `renderContent` inline and rebuilds the sources on every token of another reply. It is asked
   // again, which is cheap, and what it gives back is drawn again only where it differs from last time.
   const body = useSteady(
@@ -146,7 +150,9 @@ function Answer({ content, streaming, sources, structured, renderContent, messag
 function Reasoning({ reasoning, defaultOpen, renderReasoning }: { reasoning: AgentChatReasoning; defaultOpen: boolean; renderReasoning?: PartContext["renderReasoning"] }) {
   // Open while it is the live thing, folded after; a click wins.
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
-  const render = React.useContext(RowRenderers).renderReasoning ?? renderReasoning;
+  const own = React.useContext(RowRenderers).renderReasoning;
+  const chat = React.useContext(ChatRenderers).renderReasoning;
+  const render = own ?? chat ?? renderReasoning;
   return (
     <ThinkingBlock
       content={reasoning.content}
@@ -495,14 +501,13 @@ const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, st
   );
 }, (before, after) => sameNode(before, after));
 
-function Row({ actions: ownActions, badges: ownBadges, versions, renderActions, renderBadges, chatContent, chatReasoning, renderContent, renderReasoning, ...row }: RowProps & { renderActions?: (id: string) => React.ReactNode; renderBadges?: (id: string) => React.ReactNode }) {
-  const assistant = row.role === "assistant";
-  const actions = ownActions ?? (assistant ? renderActions?.(row.id) : undefined);
-  const badges = ownBadges ?? (assistant ? renderBadges?.(row.id) : undefined);
+type ShellProps = Omit<RowProps, "chatContent" | "chatReasoning">;
+
+function Row({ actions, badges, versions, renderContent, renderReasoning, ...row }: ShellProps) {
   const switcher = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
   // held while they would draw the same, so their readers run only for something new
   const parts = useSteady({ actions: switcher || actions ? <>{switcher}{actions}</> : undefined, badges });
-  const renderers = useSteady({ renderContent: renderContent ?? chatContent, renderReasoning: renderReasoning ?? chatReasoning });
+  const renderers = useSteady({ renderContent, renderReasoning });
   return (
     <RowRenderers.Provider value={renderers}>
     <RowParts.Provider value={parts}>
@@ -510,6 +515,46 @@ function Row({ actions: ownActions, badges: ownBadges, versions, renderActions, 
     </RowParts.Provider>
     </RowRenderers.Provider>
   );
+}
+
+/** Rows are walked in runs of this many: a run none of whose rows changed costs one comparison a row. */
+const RUN = 20;
+
+/**
+ * A run of rows, drawn again only when one of them would draw something else, so a streamed word or a keystroke in
+ * the composer reaches the last run and React does not walk the hundreds before it. Every row is a fresh copy of its
+ * message's fields, so a message changed in place is still seen.
+ */
+const Run = React.memo(function Run({ rows }: { rows: ShellProps[] }) {
+  return rows.map((row) => (
+    // The box the list stops drawing while it is far away. It reaches out over the list's padding, so
+    // what hangs out of a row (the lines beside a phone's work rows, focus rings) is not clipped.
+    <div key={row.id} className="yunui-chat-row -mx-4 px-4 [contain-intrinsic-size:auto_120px] md:-mx-6 md:px-6">
+      <Row {...row} />
+    </div>
+  ));
+}, (before, after) => before.rows.length === after.rows.length && before.rows.every((row, i) => sameNode(row, after.rows[i])));
+
+/** Cuts the rows into runs. A row keeps its run for as long as it is shown, so messages loaded above or put in between move none. */
+function useRuns(rows: ShellProps[]) {
+  const [kept] = useState(() => ({ run: new Map<string, number>(), next: 0 }));
+  const runs: { key: number; rows: ShellProps[] }[] = [];
+  const used = new Set<number>();
+  rows.forEach((row, i) => {
+    const last = runs[runs.length - 1];
+    let key = kept.run.get(row.id);
+    if (key === undefined) {
+      // a message put in the middle of a run joins it, however full: splitting it would remount the rows after it
+      const after = rows.slice(i + 1).find((next) => kept.run.has(next.id));
+      const inside = last && after && kept.run.get(after.id) === last.key;
+      key = last && (inside || last.rows.length < RUN) ? last.key : kept.next++;
+    } else if (key !== last?.key && used.has(key)) key = kept.next++;
+    kept.run.set(row.id, key);
+    used.add(key);
+    if (last?.key === key) last.rows.push(row);
+    else runs.push({ key, rows: [row] });
+  });
+  return runs;
 }
 
 /**
@@ -548,6 +593,19 @@ export function AgentChat({
   React.useLayoutEffect(() => { notify.current = onEditingChange; });
   const setEditing = React.useCallback((id: string | null) => { setEditingLocal(id); notify.current?.(id); }, []);
   const hasTurns = messages.length > 0 || Boolean(children);
+  const chatRenderers = useSteady({ renderContent, renderReasoning });
+  const runs = useRuns(messages.map(({ className: messageClass, ...message }) => {
+    const assistant = message.role === "assistant";
+    return {
+      ...message,
+      actions: message.actions ?? (assistant ? renderActions?.(message.id) : undefined),
+      badges: message.badges ?? (assistant ? renderBadges?.(message.id) : undefined),
+      messageClass,
+      editing: Boolean(message.edit) && editingId === message.id,
+      setEditing,
+      assistantAvatar,
+    };
+  }));
   const emptyNode = isEmptyState(empty) ? (
     <ChatEmptyState
       avatar={empty.icon ?? null}
@@ -572,23 +630,9 @@ export function AgentChat({
           >
             {hasTurns ? (
               <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
-                {messages.map(({ className: messageClass, ...message }) => (
-                  // The box the list stops drawing while it is far away. It reaches out over the list's padding, so
-                  // what hangs out of a row (the lines beside a phone's work rows, focus rings) is not clipped.
-                  <div key={message.id} className="yunui-chat-row -mx-4 px-4 [contain-intrinsic-size:auto_120px] md:-mx-6 md:px-6">
-                  <Row
-                    {...message}
-                    messageClass={messageClass}
-                    editing={Boolean(message.edit) && editingId === message.id}
-                    setEditing={setEditing}
-                    assistantAvatar={assistantAvatar}
-                    chatContent={renderContent}
-                    chatReasoning={renderReasoning}
-                    renderActions={renderActions}
-                    renderBadges={renderBadges}
-                  />
-                  </div>
-                ))}
+                <ChatRenderers.Provider value={chatRenderers}>
+                  {runs.map((run) => <Run key={run.key} rows={run.rows} />)}
+                </ChatRenderers.Provider>
                 {children}
               </div>
             ) : null}

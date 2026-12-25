@@ -55,54 +55,52 @@ CollapsibleTrigger.displayName = 'CollapsibleTrigger';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
-const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleContentProps>(
-  ({ children, asChild, forceMount, className, style, ...props }, ref) => {
+/**
+ * The body without a look of its own: `Accordion` animates its own way. `animation` is named only once the section has
+ * opened or shut: not on the first draw.
+ * @internal
+ */
+const CollapsibleBody = React.forwardRef<HTMLDivElement, CollapsibleContentProps & { animation?: string }>(
+  ({ children, asChild, forceMount, className, style, animation, ...props }, ref) => {
     const { open, contentId, disabled } = useCollapsible('CollapsibleContent');
     // still in the page while it closes
     const [present, setPresent] = React.useState(open);
-    const shown = open || present;
+    // force mounted it is always there, shown, with its children: the host's classes say how it shuts
+    const shown = !!forceMount || open || present;
     // The closing animation is named only once there is something to close: not on the first draw, open or shut.
     const initial = React.useRef(open);
     const moved = React.useRef(false);
     if (open !== initial.current) moved.current = true;
     const node = React.useRef<HTMLDivElement>(null);
     const size = React.useRef({ height: 0, width: 0 });
-    // an open section does not play its entrance: the animation is held off until the frame after it is drawn
-    const held = React.useRef(open);
+    const drawn = React.useRef(false);
     const styles = React.useRef<{ transitionDuration: string; animationName: string } | undefined>(undefined);
     const [, again] = React.useReducer((n: number) => n + 1, 0);
 
-    React.useEffect(() => {
-      if (!held.current) return;
-      const frame = requestAnimationFrame(() => { held.current = false; });
-      return () => cancelAnimationFrame(frame);
-    }, []);
-
     useIsomorphicLayoutEffect(() => {
       const element = node.current;
+      const first = !drawn.current;
+      drawn.current = true;
       // shut from the start: nothing to measure, and measuring would force a layout for every closed section
-      if (!element || (!open && !present)) return;
+      if (!element || (!forceMount && !open && !present)) return;
       styles.current ??= { transitionDuration: element.style.transitionDuration, animationName: element.style.animationName };
       element.style.transitionDuration = '0s';
       element.style.animationName = 'none';
+      // An open section does not play its entrance, and needs no size yet: it is measured when it shuts. Nothing is
+      // read here, so a page of open sections costs no layout of its own.
+      if (first && (open || forceMount)) return;
       const box = element.getBoundingClientRect();
       const changed = box.height !== size.current.height || box.width !== size.current.width;
       size.current = { height: box.height, width: box.width };
-      if (!held.current) {
-        element.style.transitionDuration = styles.current.transitionDuration;
-        element.style.animationName = styles.current.animationName;
-      }
-      if (open) {
-        setPresent(true);
-        if (changed) again();
-        return;
-      }
+      element.style.transitionDuration = styles.current.transitionDuration;
+      element.style.animationName = styles.current.animationName;
+      // the size goes into the style before this is painted
+      if (changed) again();
+      if (open) return setPresent(true);
+      if (forceMount) return setPresent(false);
       const computed = getComputedStyle(element);
       const name = computed.animationName || 'none';
-      if (name === 'none' || computed.display === 'none') {
-        setPresent(false);
-        return;
-      }
+      if (name === 'none' || computed.display === 'none') return setPresent(false);
       const ended = (event: AnimationEvent) => {
         if (event.target === element && name.includes(event.animationName)) setPresent(false);
       };
@@ -123,11 +121,7 @@ const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleContentPr
         id={contentId}
         hidden={!shown}
         {...props}
-        className={cn(
-          'overflow-hidden',
-          moved.current && 'data-[state=closed]:animate-fd-collapsible-up data-[state=open]:animate-fd-collapsible-down',
-          className,
-        )}
+        className={cn(className, moved.current && animation) || undefined}
         ref={useKeptRef(node, ref)}
         style={{
           '--radix-collapsible-content-height': height ? `${height}px` : undefined,
@@ -135,12 +129,22 @@ const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleContentPr
           ...style,
         } as React.CSSProperties}
       >
-        {/* force mounted it is drawn whether or not it shows, as Radix did only while open */}
-        {shown ? children : asChild && React.isValidElement<{ children?: React.ReactNode }>(children) ? React.cloneElement(children, { children: undefined }) : null}
+        {shown ? children : null}
       </Comp>
     );
   },
 );
+CollapsibleBody.displayName = 'CollapsibleContent';
+
+const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleContentProps>(({ className, ...props }, ref) => (
+  <CollapsibleBody
+    ref={ref}
+    {...props}
+    // the classes go before the host's, as they always have
+    className={cn('overflow-hidden', className)}
+    animation="data-[state=closed]:animate-fd-collapsible-up data-[state=open]:animate-fd-collapsible-down"
+  />
+));
 CollapsibleContent.displayName = 'CollapsibleContent';
 
-export { Collapsible, CollapsibleTrigger, CollapsibleContent };
+export { Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleBody };

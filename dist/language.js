@@ -1,7 +1,7 @@
-export { LanguageSwitcher, language_switcher_default as default } from './chunk-ZAYKDPWF.js';
+export { LanguageSwitcher, language_switcher_default as default } from './chunk-4AZ3TLBN.js';
 import './chunk-XGKV7PLB.js';
 import './chunk-BEGIP3PN.js';
-import './chunk-YY3PAOZG.js';
+import './chunk-PLTCJSDM.js';
 import './chunk-243HKBYA.js';
 import './chunk-YDO5NCZ7.js';
 import './chunk-BOTAN3QO.js';

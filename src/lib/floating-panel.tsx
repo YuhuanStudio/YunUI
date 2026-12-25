@@ -59,12 +59,10 @@ const INITIAL: FloatingPosition = { left: 0, top: 0, maxWidth: 0, placement: "bo
 const CLIPS = /(auto|scroll|hidden|clip|overlay)/;
 
 /** True when the anchor is entirely outside the viewport or outside a scroll / clipping ancestor. */
-function anchorOutOfView(anchor: HTMLElement, a: DOMRect, view: { width: number; height: number }) {
+function anchorOutOfView(clips: readonly Element[], a: DOMRect, view: { width: number; height: number }) {
     if (a.width === 0 && a.height === 0) return false; // not laid out
     let left = 0, top = 0, right = view.width, bottom = view.height;
-    for (let p = anchor.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-        const style = getComputedStyle(p);
-        if (!CLIPS.test(style.overflowX + style.overflowY)) continue;
+    for (const p of clips) {
         const r = p.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) continue; // not laid out (display: none, or no layout engine)
         left = Math.max(left, r.left);
@@ -73,6 +71,16 @@ function anchorOutOfView(anchor: HTMLElement, a: DOMRect, view: { width: number;
         bottom = Math.min(bottom, r.bottom);
     }
     return a.bottom <= top || a.top >= bottom || a.right <= left || a.left >= right;
+}
+
+/** The ancestors that clip the anchor: found by their styles, once, and only their places read while scrolling. */
+function clippersOf(anchor: HTMLElement) {
+    const found: Element[] = [];
+    for (let p = anchor.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const style = getComputedStyle(p);
+        if (CLIPS.test(style.overflowX + style.overflowY)) found.push(p);
+    }
+    return found;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -128,7 +136,11 @@ export function useFloatingPosition(
         const el = panelRef.current;
         if (!anchor || !el) return;
 
-        const compute = () => {
+        // The content's natural height and the clipping ancestors change with sizes, not with a scroll: measuring
+        // them there lifted the panel's cap and laid the page out on every scrolled frame.
+        let natural = 0;
+        let clips: Element[] = [];
+        const compute = (measure: boolean) => {
             const a = anchor.getBoundingClientRect();
             const view = viewportSize();
             // the room sideways: the viewport, narrowed to the boundary element when there is one
@@ -144,17 +156,20 @@ export function useFloatingPosition(
 
             const below = Math.max(0, Math.floor(view.height - a.bottom - offset - gutter));
             const above = Math.max(0, Math.floor(a.top - offset - gutter));
-            // The natural height, measured without the cap this hook applied last time: a
-            // capped flex column reports its capped height, which would read as "fits" and
-            // drop the cap on the next frame (a flicker between capped and uncapped).
-            // Lifting the cap makes the panel tall enough to hold everything, so the browser clamps its
-            // scroll offset to 0; put it back, or the list jumps to its top on every measure.
-            const appliedCap = el.style.maxHeight;
-            const scrolled = el.scrollTop;
-            el.style.maxHeight = "";
-            const natural = el.scrollHeight;
-            el.style.maxHeight = appliedCap;
-            if (el.scrollTop !== scrolled) el.scrollTop = scrolled;
+            if (measure) {
+                clips = clippersOf(anchor);
+                // The natural height, measured without the cap this hook applied last time: a
+                // capped flex column reports its capped height, which would read as "fits" and
+                // drop the cap on the next frame (a flicker between capped and uncapped).
+                // Lifting the cap makes the panel tall enough to hold everything, so the browser clamps its
+                // scroll offset to 0; put it back, or the list jumps to its top on every measure.
+                const appliedCap = el.style.maxHeight;
+                const scrolled = el.scrollTop;
+                el.style.maxHeight = "";
+                natural = el.scrollHeight;
+                el.style.maxHeight = appliedCap;
+                if (el.scrollTop !== scrolled) el.scrollTop = scrolled;
+            }
             // Keep the side the panel already took while it still suits, so filtering a
             // list (which shrinks the content) does not make the panel jump across the anchor.
             const fits = (room: number) => room >= natural;
@@ -171,7 +186,7 @@ export function useFloatingPosition(
                 maxHeight,
                 placement,
                 width: matchWidth ? width : undefined,
-                hidden: anchorOutOfView(anchor, a, view) || undefined,
+                hidden: anchorOutOfView(clips, a, view) || undefined,
                 ...(placement === "bottom"
                     ? { top: Math.round(a.bottom + offset) }
                     : { bottom: Math.round(view.height - a.top + offset) }),
@@ -186,36 +201,44 @@ export function useFloatingPosition(
         };
 
         let frame = 0;
-        const scheduleMeasure = () => {
+        let stale = false;
+        const schedule = (measure: boolean) => {
+            stale ||= measure;
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
-                compute();
+                const again = stale;
+                stale = false;
+                compute(again);
             });
         };
+        const scheduleMeasure = () => schedule(true);
         // The panel scrolling its own list moves nothing it hangs from: only a scroll outside it does.
         const onScroll = (event: Event) => {
             if (event.composedPath().includes(el)) return;
-            scheduleMeasure();
+            schedule(false);
         };
+        // an animation inside the panel may have changed what it holds; one elsewhere only moves the anchor
+        const onSettled = (event: Event) => schedule(event.composedPath().includes(el));
+        const onResize = () => compute(true);
 
-        compute();
+        compute(true);
         const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
         resizeObserver?.observe(el);
         resizeObserver?.observe(anchor);
-        window.addEventListener("resize", compute);
+        window.addEventListener("resize", onResize);
         window.addEventListener("scroll", onScroll, { capture: true, passive: true });
         // a dialog that opens or slides under the panel moves the anchor without scrolling or resizing it
-        document.addEventListener("animationend", onScroll, true);
-        document.addEventListener("transitionend", onScroll, true);
+        document.addEventListener("animationend", onSettled, true);
+        document.addEventListener("transitionend", onSettled, true);
         window.visualViewport?.addEventListener("resize", scheduleMeasure);
         return () => {
             if (frame) cancelAnimationFrame(frame);
             resizeObserver?.disconnect();
-            window.removeEventListener("resize", compute);
+            window.removeEventListener("resize", onResize);
             window.removeEventListener("scroll", onScroll, true);
-            document.removeEventListener("animationend", onScroll, true);
-            document.removeEventListener("transitionend", onScroll, true);
+            document.removeEventListener("animationend", onSettled, true);
+            document.removeEventListener("transitionend", onSettled, true);
             window.visualViewport?.removeEventListener("resize", scheduleMeasure);
         };
     }, [open, align, gutter, offset, matchWidth, anchorRef, panelRef, boundaryRef, side]);

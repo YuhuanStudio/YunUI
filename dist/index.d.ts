@@ -536,8 +536,8 @@ declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive
     indicatorClassName?: string;
 } & React$1.RefAttributes<HTMLDivElement>>;
 
-/** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
-declare const Tabs: React$1.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
+declare const Tabs: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Horizontal container holding the TabsTriggers. */
 declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     /**
@@ -785,11 +785,11 @@ interface ComboboxProps {
 declare function Combobox({ options, value, onChange, placeholder, labels, className, disabled, clearable, allowCustom, creatableText, creatableFilter, creatableIcon, }: ComboboxProps): React$1.JSX.Element;
 
 /**
- * Radix Accordion root — a vertically stacked set of collapsible sections.
+ * A vertically stacked set of collapsible sections.
  *
  * Set `type="single"` for one-at-a-time panels (optionally `collapsible` so the
  * open one can be closed) or `type="multiple"` to allow several open at once.
- * Full keyboard a11y (arrow keys, Home/End, Enter/Space) comes from Radix.
+ * Arrow keys, Home and End move between the headers.
  */
 declare const Accordion: React$1.ForwardRefExoticComponent<(Omit<AccordionPrimitive.AccordionSingleProps & React$1.RefAttributes<HTMLDivElement>, "ref"> | Omit<AccordionPrimitive.AccordionMultipleProps & React$1.RefAttributes<HTMLDivElement>, "ref">) & React$1.RefAttributes<HTMLDivElement>>;
 /** A single collapsible section. Give each a unique `value`. */
@@ -799,7 +799,7 @@ declare const AccordionTrigger: React$1.ForwardRefExoticComponent<Omit<Accordion
 /**
  * Collapsible panel body. Animates its height open/closed with a keyframe on the
  * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
- * transition: Radix unmounts the closed content as soon as no animation is running.
+ * transition: the closed content is unmounted as soon as no animation is running.
  */
 declare const AccordionContent: React$1.ForwardRefExoticComponent<Omit<Omit<AccordionPrimitive.AccordionContentProps & React$1.RefAttributes<HTMLDivElement>, "ref">, "asChild" | "forceMount"> & {
     /** Closed content stays in the page (server-rendered, found by crawlers), inert. */

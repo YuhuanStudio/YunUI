@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "../lib/cn";
 import { monotonePath } from "../lib/monotone-path";
+import { thinRun } from "../lib/chart-math";
+import { useSteady } from "../lib/unchanged";
 import { axisText, ChartEmpty, ChartLegend, ChartTooltip, consumeKey, GridLine, Swatch, TONE_VAR, tooltipSide } from "./chart-parts";
 
 export type TimeSeriesTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
@@ -187,8 +189,10 @@ function pointForX(points: readonly TimeSeriesPoint[], x: number | null | undefi
   return nearest;
 }
 
+// one for all: making one costs sixty times what using it does, and a chart formats hundreds of values a draw
+let decimal: Intl.NumberFormat | undefined;
 function formatDefault(value: number): string {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+  return (decimal ??= new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })).format(value);
 }
 
 function segmentsForSeries(
@@ -269,14 +273,15 @@ export function TimeSeriesChart({
   const selectedX = controlledActiveX ? (activeX != null && Number.isFinite(activeX) ? activeX : null) : internalActiveX;
   const canSetActiveX = !controlledActiveX || Boolean(onActiveXChange);
   const points = useMemo(() => normalizeData(data), [data]);
+  const steadySeries = useSteady(series);
   const definitions = useMemo(() => {
     const seen = new Set<string>();
-    return series.filter((item) => {
+    return steadySeries.filter((item) => {
       if (!item.key || seen.has(item.key)) return false;
       seen.add(item.key);
       return true;
     });
-  }, [series]);
+  }, [steadySeries]);
   const visibleSeries = useMemo(() => definitions.filter((item) => !hiddenKeys.has(item.key)), [definitions, hiddenKeys]);
   const maxGapValue = maxGap !== undefined && Number.isFinite(maxGap) && maxGap >= 0 ? maxGap : undefined;
   const plotHeight = Math.max(1, height - MARGIN.top - MARGIN.bottom);
@@ -338,7 +343,13 @@ export function TimeSeriesChart({
   // the value gutter is as wide as its widest label
   const left = Math.max(28, Math.ceil(Math.max(1, ...yTicks.map((tick) => formatY(tick).length)) * 6.4) + 12);
   const plotWidth = Math.max(1, width - left - MARGIN.right);
-  const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
+  // the widest of a spread of labels, both ends among them: formatting every sample to space five was most of a draw
+  const widestXLabel = useMemo(() => {
+    const step = Math.max(1, Math.floor(points.length / 24));
+    let widest = points.length ? formatX(points.at(-1)!.x).length : 0;
+    for (let index = 0; index < points.length; index += step) widest = Math.max(widest, formatX(points[index]!.x).length);
+    return widest;
+  }, [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
   const xTickValues = useMemo(() => hasPlottableValues ? (xTicks ? xTicks.filter((tick) => tick >= minX && tick <= maxX) : selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing)) : [], [hasPlottableValues, xTicks, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
@@ -351,8 +362,16 @@ export function TimeSeriesChart({
     color: definition.color ?? TONE_VAR[definition.tone ?? "accent"],
     segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).flatMap((segment): PlotSegment[] => segment.length === 1
       ? [{ point: segment[0] }]
-      : collecting ? segment.map((point): PlotSegment => ({ point })) : [{ path: monotonePath(segment) }]),
-  })), [visibleSeries, points, xScale, yScale, maxGapValue, collecting]);
+      : collecting ? segment.map((point): PlotSegment => ({ point })) : [{ path: monotonePath(thinRun(segment, plotWidth)) }]),
+  })), [visibleSeries, points, xScale, yScale, maxGapValue, collecting, plotWidth]);
+  // the lines, apart from the cursor: a move along the chart leaves them alone
+  const lines = useMemo(() => plottedSeries.map(({ definition, color, segments }) => (
+    <g key={definition.key}>
+      {segments.map((segment, index) => segment.point
+        ? <circle key={`${definition.key}-point-${index}`} cx={segment.point.x} cy={segment.point.y} r={collecting ? "2" : "3"} fill={color} />
+        : <path key={`${definition.key}-segment-${index}`} d={segment.path ?? ""} fill="none" stroke={color} strokeWidth="1.5" strokeDasharray={definition.dashed ? "5 4" : undefined} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
+    </g>
+  )), [plottedSeries, collecting]);
   const activePoint = pointForX(points, selectedX);
   const readoutPoint = activePoint ?? points.at(-1) ?? null;
   const canNavigate = points.length > 0 && hasPlottableValues && canSetActiveX;
@@ -384,7 +403,8 @@ export function TimeSeriesChart({
     const svgX = ((event.clientX - rect.left) / rect.width) * chartWidth;
     const domainX = minX + ((svgX - left) / plotWidth) * (maxX - minX);
     const index = closestPointIndex(points, domainX);
-    setActivePoint(points[index]!.x, false);
+    // still on the same sample: nothing to draw and nothing to tell
+    if (points[index]!.x !== selectedX) setActivePoint(points[index]!.x, false);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -477,19 +497,11 @@ export function TimeSeriesChart({
               return <line key={`idle-${third}`} data-idle-rule="true" x1={left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
             }) : null}
             <g clipPath={`url(#${clipId})`}>
-              {plottedSeries.map(({ definition, color, segments }) => {
-                return (
-                  <g key={definition.key}>
-                    {segments.map((segment, index) => segment.point
-                      ? <circle key={`${definition.key}-point-${index}`} cx={segment.point.x} cy={segment.point.y} r={collecting ? "2" : "3"} fill={color} />
-                      : <path key={`${definition.key}-segment-${index}`} d={segment.path ?? ""} fill="none" stroke={color} strokeWidth="1.5" strokeDasharray={definition.dashed ? "5 4" : undefined} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
-                    {activePoint ? (() => {
-                      const value = validValue(activePoint.values[definition.key]);
-                      return value === undefined ? null : <circle cx={xScale(activePoint.x)} cy={yScale(value)} r="3.25" fill="var(--chart-surface)" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />;
-                    })() : null}
-                  </g>
-                );
-              })}
+              {lines}
+              {activePoint ? plottedSeries.map(({ definition, color }) => {
+                const value = validValue(activePoint.values[definition.key]);
+                return value === undefined ? null : <circle key={definition.key} cx={xScale(activePoint.x)} cy={yScale(value)} r="3.25" fill="var(--chart-surface)" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />;
+              }) : null}
               {activePoint ? <line x1={xScale(activePoint.x)} x2={xScale(activePoint.x)} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--chart-marker)" shapeRendering="crispEdges" /> : null}
             </g>
           </svg>

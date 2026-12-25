@@ -183,3 +183,23 @@ export function makeYScale(kind: "linear" | "log", min: number, max: number, top
   const span = max - min || 1;
   return (v) => bottom - ((v - min) / span) * (bottom - top);
 }
+
+/**
+ * A run no denser than the plot can show: past two points a pixel, each pixel column keeps its first, lowest, highest
+ * and last, so the drawn line keeps its peaks and a path is never longer than the chart is wide.
+ */
+export function thinRun<T extends XY>(run: T[], width: number): T[] {
+  if (!(width > 0) || run.length <= width * 2) return run;
+  const out: T[] = [];
+  for (let i = 0; i < run.length; ) {
+    const column = Math.floor(run[i]!.x);
+    let low = i, high = i, end = i;
+    for (; end < run.length && Math.floor(run[end]!.x) === column; end++) {
+      if (run[end]!.y < run[low]!.y) low = end;
+      if (run[end]!.y > run[high]!.y) high = end;
+    }
+    for (const k of [...new Set([i, low, high, end - 1])].sort((a, b) => a - b)) out.push(run[k]!);
+    i = end;
+  }
+  return out;
+}
