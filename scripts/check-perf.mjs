@@ -20,8 +20,8 @@ const BUDGET = {
   // [entry file, export or "*"]: limit
   "index:Button": 11, "index:Card": 10, "index:Input": 11.5, "index:Badge": 11.5, "index:Picker": 45, "index:Dialog": 4,
   "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
-  "ai:AgentChat": 99, "chat:ChatComposer": 68, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 74.5,
-  "index:*": 147, "patterns:*": 122, "ai:*": 139, "chat:*": 86, "content:*": 389, "code:*": 75, "charts:*": 28,
+  "ai:AgentChat": 99, "chat:ChatComposer": 68, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 145,
+  "index:*": 147, "patterns:*": 122, "ai:*": 139, "chat:*": 86, "content:*": 182, "code:*": 20, "charts:*": 28,
   "pickers:*": 46, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "adapters:*": 2, "theme:*": 1.5,
 };
 
