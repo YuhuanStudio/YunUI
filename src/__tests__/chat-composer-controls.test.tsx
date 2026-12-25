@@ -37,22 +37,20 @@ describe("ChatComposer tools", () => {
     { id: "code", label: "Code", icon: <svg />, onToggle: toggle },
   ];
 
-  it("are pressed buttons that show their name only while on", async () => {
+  it("wait in the plus menu, and one that is on is a chip that turns it off", async () => {
     render(<ChatComposer {...base} tools={tools} />);
+    expect(screen.queryByRole("button", { name: "Code" })).toBeNull();
     const web = screen.getByRole("button", { name: "Web search" });
-    const code = screen.getByRole("button", { name: "Code" });
     expect(web).toHaveAttribute("aria-pressed", "true");
     expect(web).toHaveTextContent("Web search");
-    expect(web.className).toContain("bg-selected");
-    expect(code).toHaveAttribute("aria-pressed", "false");
-    expect(code).toHaveTextContent("");
-    await userEvent.click(code);
+    await userEvent.click(screen.getByRole("button", { name: "Tools" }));
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Code" }));
     expect(toggle).toHaveBeenCalled();
   });
 
   /** jsdom lays nothing out: give the row and its left group the widths of a narrow composer. */
   function narrow() {
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(280);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(240);
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
       return this.querySelectorAll("button").length * 32;
     });
@@ -85,6 +83,46 @@ describe("ChatComposer tools", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tools" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Sources" }));
     expect(screen.getByRole("listbox", { name: "Sources" })).toBeInTheDocument();
+  });
+});
+
+describe("ChatComposer connectors and modes", () => {
+  const connectors = {
+    items: [
+      { id: "github", label: "GitHub", description: "26 tools", enabled: true },
+      { id: "calendar", label: "Calendar", enabled: false },
+      { id: "db", label: "Postgres", status: "disconnected" as const, enabled: true },
+      { id: "files", label: "Files", status: "connecting" as const },
+    ],
+    onToggle: vi.fn(), onConnect: vi.fn(), onManage: vi.fn(),
+  };
+
+  it("counts what is on, switches what is connected and offers to connect the rest", async () => {
+    render(<ChatComposer {...base} connectors={connectors} />);
+    // one that is not connected is never on
+    const trigger = screen.getByRole("button", { name: "Connectors: 1 on" });
+    await userEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Connectors" })).toBeInTheDocument();
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
+    expect(screen.getByRole("status")).toHaveTextContent("Connecting…");
+    await userEvent.click(screen.getByRole("switch", { name: "Calendar" }));
+    expect(connectors.onToggle).toHaveBeenCalledWith("calendar", true);
+    await userEvent.click(screen.getByRole("button", { name: "Connect: Postgres" }));
+    expect(connectors.onConnect).toHaveBeenCalledWith("db");
+    await userEvent.click(screen.getByRole("button", { name: "Manage connectors" }));
+    expect(connectors.onManage).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("names the mode in its button and changes it", async () => {
+    const onChange = vi.fn();
+    render(<ChatComposer {...base} modes={{ value: "ask", onChange, options: [{ value: "ask", label: "Ask first" }, { value: "full", label: "Full access", caution: true }] }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Permissions: Ask first" }));
+    expect(screen.getByRole("menuitemradio", { name: "Ask first" })).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Full access" }));
+    expect(onChange).toHaveBeenCalledWith("full");
   });
 });
 

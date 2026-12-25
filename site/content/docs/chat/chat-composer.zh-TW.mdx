@@ -68,6 +68,15 @@ const modelItems: ChatComposerModel[] = [
   attach={{ accept: "image/*,.pdf" }}
   onFiles={addFiles}
   tools={[{ id: "web", label: "Web search", icon: <Globe />, active: web, onToggle: toggleWeb }]}
+  connectors={{
+    items: [
+      { id: "github", label: "GitHub", description: "26 tools", icon: <GitHubMark />, enabled: true },
+      { id: "db", label: "Postgres", icon: <Database />, status: "disconnected" },
+    ],
+    onToggle: setConnector,
+    onConnect: startSignIn,
+  }}
+  modes={{ value: mode, onChange: setMode, options: [{ value: "ask", label: "Ask first" }, { value: "full", label: "Full access", caution: true }] }}
   meter={<ContextMeter {...context} />}
   modelItems={models}
   selectedModelId={model}
@@ -82,12 +91,14 @@ const modelItems: ChatComposerModel[] = [
 ```
 
 - `attach` 顯示附件按鈕，開啟檔案選擇器並把檔案交給 `onFiles`。除非設定 `multiple: false`，否則可一次選多個。
-- `tools` 是開關（網路搜尋、研究、程式）：帶 `aria-pressed` 的圓形按鈕，開啟時顯示名稱。
+- `tools` 是「+」選單裡的開關；開啟的會在輸入列顯示為標籤，按一下即關閉。
+- `connectors` 列出外部服務（MCP 伺服器）：已連接的有開關，其他顯示「連接」（`status`：`connected`、`connecting`、`disconnected`、`failed`），`onManage` 會多一列通往你的設定。按鈕顯示已開啟服務的圖示。
+- `modes` 表示助理可以不經詢問做到什麼程度，例如「先問我」或「完全存取」；`caution` 會替圖示上色。實際限制由宿主執行。
 - `meter` 位於模型按鈕之前；`onVoice` 與 `recording` 顯示麥克風按鈕，錄音由 host 處理。
 - `effort` 是模型旁邊的獨立按鈕（顯示「High」），點開是滑桿。不支援思考的模型不傳即可。
 - 模型列可帶 `meta`（上下文長度、價格）、`description` 與 `marks`（能力圖示）。模型達到九個時選單會出現搜尋框。
-- 控制項一律排在同一行。輸入框本身太窄時，先把工具、再把 `@` 與 `/` 收進附件按鈕的選單；依據的是輸入框寬度，而不是視窗寬度。
-- 新增的文字都在 `labels`：`attach`、`more`、`tools`、`voice`、`searchModels`、`noMatchingModels`；思考強度標題用 `effort.label`。
+- 控制項一律排在同一行。輸入框本身太窄時，先把連接器、權限和工具標籤、再把 `@` 與 `/` 收進「+」選單；依據的是輸入框寬度，而不是視窗寬度。
+- 新增的文字都在 `labels`：`attach`、`more`、`tools`、`voice`、`searchModels`、`noMatchingModels`、`connectors`、`connectorsOn`、`connect`、`connecting`、`manageConnectors`；思考強度標題用 `effort.label`。
 
 ## 精簡版面
 

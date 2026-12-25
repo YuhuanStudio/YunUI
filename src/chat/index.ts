@@ -26,6 +26,7 @@ export {
   type ChatComposerModel,
   type ChatComposerTool,
   type ChatComposerEffort,
+  type ChatComposerModes,
 } from "./chat-composer";
 
 export {
@@ -105,3 +106,4 @@ export {
   nextRevealEnd,
   type StreamRevealOptions,
 } from "./use-stream-reveal";
+export type { ChatComposerConnector, ChatComposerConnectors, ChatComposerConnectorLabels } from "./composer-connectors";

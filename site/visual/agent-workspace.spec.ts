@@ -11,6 +11,14 @@ async function open(page: Page, width: number, theme: string) {
   await workspace(page).scrollIntoViewIfNeeded();
   // A press before the page is live is lost, and WebKit under load is slow to get there.
   await expect.poll(() => workspace(page).locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
+  // Pictures and diagrams further up still arrive, and WebKit does not hold the scroll position while they do.
+  await page.waitForFunction(() => {
+    const seen = window as unknown as { height?: number; since?: number };
+    const height = document.documentElement.scrollHeight;
+    if (seen.height !== height) Object.assign(seen, { height, since: performance.now() });
+    return document.querySelector(".mermaid-container svg") && performance.now() - seen.since! > 600;
+  });
+  await workspace(page).scrollIntoViewIfNeeded();
 }
 
 async function clean(page: Page, state: string) {
@@ -114,16 +122,24 @@ for (const width of [390, 1440]) {
     await ws.locator("input[type=file]").setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: png });
     await expect(ws.getByRole("list", { name: "Files to send" }).locator('[title="shot.png"] img')).toBeVisible();
 
-    // tools are in the row, or in the attach button's menu when there is no room
-    const more = ws.getByRole("button", { name: "Add files and tools" });
-    await expect(more).toHaveCount(width < 500 ? 1 : 0);
+    await ws.getByRole("button", { name: "Add files and tools" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Web search" }).click();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+
+    // connectors and permissions have their own buttons, or rows in the same menu when there is no room
     if (width < 500) {
-      await more.click();
-      await page.getByRole("menuitemcheckbox", { name: "Web search" }).click();
+      await ws.getByRole("button", { name: "Add files and tools" }).click();
+      await page.getByRole("menuitem", { name: /^Connectors/ }).click();
     } else {
-      await ws.getByRole("button", { name: "Web search" }).click();
       await expect(ws.getByRole("button", { name: "Web search" })).toHaveAttribute("aria-pressed", "true");
+      await expect(ws.getByRole("button", { name: "Permissions: Approve for me" })).toBeVisible();
+      await ws.getByRole("button", { name: "Connectors: 2 on" }).click();
     }
+    const connectors = page.getByRole("dialog", { name: "Connectors" });
+    await connectors.getByRole("button", { name: "Connect: Postgres" }).click();
+    await expect(connectors.getByRole("switch", { name: "Postgres" })).toBeChecked({ timeout: 5_000 });
+    await page.keyboard.press("Escape");
+    await expect(connectors).toHaveCount(0);
 
     // one line: attach, model and send share a centre, read in one go so a scroll cannot come between
     await expect.poll(() => ws.locator("[data-yunui=chat-composer]").evaluate((root) => new Set(['[aria-label^="Add files"]', "[data-model-trigger]", '[data-state="send"]'].map((selector) => {
@@ -161,4 +177,13 @@ test("stop ends a reply where it is", async ({ page }) => {
   await ws.getByRole("button", { name: "Stop" }).click();
   await expect(ws.getByText("Stopped before the run was finished.")).toBeVisible();
   await expect(ws.getByRole("button", { name: "Send" })).toBeVisible();
+});
+
+test("full access answers the permission by itself", async ({ page }) => {
+  await open(page, 1440, "light");
+  const ws = workspace(page);
+  await ws.getByRole("button", { name: /^Permissions: / }).click();
+  await page.getByRole("menuitemradio", { name: /^Full access/ }).click();
+  await ws.getByRole("button", { name: /drops the last day/ }).click();
+  await expect(ws.getByRole("button", { name: "Copy the reply" })).toBeVisible({ timeout: 30_000 });
 });
