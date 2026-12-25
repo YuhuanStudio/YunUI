@@ -171,7 +171,11 @@ for (const rootKind of ["div", "document"] as const) for (const surface of ["dia
         const list = panel(page).getByRole("listbox");
         await list.hover();
         await page.mouse.wheel(0, 300);
-        await expect.poll(() => list.evaluate((el) => Math.max(el.scrollTop, el.parentElement!.scrollTop))).toBeGreaterThan(0);
+        const scrolled = () => list.evaluate((el) => Math.max(el.scrollTop, el.parentElement!.scrollTop));
+        await expect.poll(scrolled).toBeGreaterThan(0);
+        // and it stays: a measure of the panel once put the list back to its top a moment later
+        await page.waitForTimeout(500);
+        expect(await scrolled()).toBeGreaterThan(0);
         await page.keyboard.type("Model 3");
         await expect(search).toHaveValue("Model 3");
         await page.keyboard.press("ArrowDown");

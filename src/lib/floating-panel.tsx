@@ -161,14 +161,14 @@ export function useFloatingPosition(
                 // The natural height, measured without the cap this hook applied last time: a
                 // capped flex column reports its capped height, which would read as "fits" and
                 // drop the cap on the next frame (a flicker between capped and uncapped).
-                // Lifting the cap makes the panel tall enough to hold everything, so the browser clamps its
-                // scroll offset to 0; put it back, or the list jumps to its top on every measure.
+                // Lifting the cap makes the panel tall enough to hold everything, so the browser clamps every
+                // scroll offset in it to 0; put them back, or the list jumps to its top on every measure.
                 const appliedCap = el.style.maxHeight;
-                const scrolled = el.scrollTop;
+                const scrolled = [el, ...Array.from(el.querySelectorAll("*"))].flatMap((box) => (box.scrollTop ? [[box, box.scrollTop] as const] : []));
                 el.style.maxHeight = "";
                 natural = el.scrollHeight;
                 el.style.maxHeight = appliedCap;
-                if (el.scrollTop !== scrolled) el.scrollTop = scrolled;
+                for (const [box, top] of scrolled) box.scrollTop = top;
             }
             // Keep the side the panel already took while it still suits, so filtering a
             // list (which shrinks the content) does not make the panel jump across the anchor.
@@ -218,8 +218,14 @@ export function useFloatingPosition(
             if (event.composedPath().includes(el)) return;
             schedule(false);
         };
-        // an animation inside the panel may have changed what it holds; one elsewhere only moves the anchor
-        const onSettled = (event: Event) => schedule(event.composedPath().includes(el));
+        // An animation of size inside the panel changed what it holds. One elsewhere only moves the anchor, and a
+        // colour fading on the row under the pointer changes nothing.
+        const onSettled = (event: Event) => {
+            const inside = event.composedPath().includes(el);
+            const property = (event as TransitionEvent).propertyName ?? "";
+            if (inside && property && !/height|width|size|padding|margin|grid|gap|flex|inset|top|bottom/.test(property)) return;
+            schedule(inside);
+        };
         const onResize = () => compute(true);
 
         compute(true);
