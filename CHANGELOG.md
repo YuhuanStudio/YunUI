@@ -121,7 +121,7 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - Menus and lists opened inside a `Dialog`, `Sheet` or `ConfirmModal` could not be reached with the keyboard or scrolled with the wheel, and opened under a `ConfirmModal`. `toast.loading` drew no spinner.
 - **Hidden characters are written out.** Direction overrides (such as U+202E), zero-width and control characters appear as `[U+202E]` in what `AgentTimeline` asks a person to approve, in `ToolCall` and in both code blocks. Copying still gives the original text.
 - `ChatComposer`: a press inside a panel it opened moved the panel, and the press was lost. Panels open beside the button that opens them.
-- Escape did not close `Modal`, `Sheet` or `CommandPalette` inside a shadow root.
+- Escape did not close `Modal`, `Sheet` or `CommandPalette` inside a shadow root. It also did not close a `CommandPalette` that showed results.
 - The action of a toast is a capsule, as every other button. A `StatusPill` with `help`, and any `Tooltip`, works without a `TooltipProvider`.
 - `--accent-foreground` follows the brand, as `--accent` does.
 - The code blocks said "Scroll horizontally" for a line over 72 characters even when it fitted. It is measured now.

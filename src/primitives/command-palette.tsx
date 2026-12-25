@@ -206,6 +206,7 @@ export function CommandPalette({
                         className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui"
                         autoComplete="off"
                         spellCheck={false}
+                        data-layer-field=""
                         role="combobox"
                         aria-label={labels?.title ?? "Search"}
                         aria-expanded={items.length > 0}

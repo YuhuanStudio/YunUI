@@ -35,7 +35,9 @@ export function useLayerEscape(open: boolean, onEscape: () => void, panel: RefOb
             const target = from instanceof Element ? from : null;
             if (target && target !== document.body && target !== document.documentElement) {
                 if (panel.current && !panel.current.contains(target)) return;
-                if (target.closest('[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"], [role="menu"]')) return;
+                // the palette's own field is an expanded combobox whose list is the layer itself
+                const popup = target.closest('[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"], [role="menu"]');
+                if (popup && !popup.hasAttribute("data-layer-field")) return;
             }
             event.preventDefault();
             event.stopImmediatePropagation();
