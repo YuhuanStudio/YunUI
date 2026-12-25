@@ -34,7 +34,7 @@ export function ComponentPreview({
   const showCode = view === "code" && !!code;
 
   return (
-    <div className="my-6 not-prose">
+    <div className="my-6 not-prose" data-docs-preview="">
       {(title || code) && (
         <div className="flex items-end justify-between gap-3 mb-3">
           <div>

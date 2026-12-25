@@ -90,6 +90,9 @@ import {
   AccountMenu,
   type ThinkingBlockStep,
   AgentChat,
+  AgentLoading,
+  ToolCall,
+  ToolCallGroup,
 } from "yunui/ai";
 import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
 import { ModelCard } from "yunui/model-card";
@@ -2371,5 +2374,32 @@ export function TraceTimelineDemo() {
       ]}
       markers={[{ id: "ttft", at: 205, label: "First token", tone: "success" }]}
     />
+  );
+}
+
+export function AgentLoadingClockDemo() {
+  return (
+    <AgentLoading label="正在想" formatElapsed={(s) => `${s.toFixed(1)} 秒`} />
+  );
+}
+
+export function ToolCallStatesDemo() {
+  return (
+    <div className="flex max-w-xl flex-col gap-1">
+      <ToolCall title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" input={'{"query": "release 2.8"}'} output={"#412 Blocked by migration\n#418 Flaky checkout test"} />
+      <ToolCall title="Reading the release notes" status="running" />
+      <ToolCall title="Post the summary to #releases" status="approval" onApprove={() => {}} onDeny={() => {}} />
+      <ToolCall title="Query pending migrations" status="error" reason="Connection timed out after 5s" onRetry={() => {}} />
+    </div>
+  );
+}
+
+export function ToolCallGroupDemo() {
+  return (
+    <ToolCallGroup duration="3.4s" defaultOpen>
+      <ToolCall key="a" title="Searched issues in acme/web" status="success" summary="4 results" duration="1.2s" output="4 results" />
+      <ToolCall key="b" title="Read the 2.8 release project" status="success" duration="760ms" />
+      <ToolCall key="c" title="Could not query migrations" status="error" reason="Timed out after 5s" onRetry={() => {}} />
+    </ToolCallGroup>
   );
 }
