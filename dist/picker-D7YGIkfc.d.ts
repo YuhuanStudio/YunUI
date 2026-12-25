@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ReactNode } from 'react';
+import { ReactNode, RefObject } from 'react';
 
 interface PickerOption {
     /** Reported to `onChange`. */
@@ -80,8 +80,10 @@ interface PickerBaseProps {
     onTogglePin?: (value: string) => void;
     /** Pinned above the search box, visible whatever the list holds. */
     header?: ReactNode;
-    /** Under the list; receives the number of rows shown. */
-    footer?: (count: number) => ReactNode;
+    /** Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays. */
+    footer?: ReactNode | ((count: number) => ReactNode);
+    /** A few quiet words after the chosen name, in the field: a setting made in `footer`. */
+    note?: string;
     /** Change it to clear the search and the filters without closing the panel. */
     resetKey?: string | number;
     /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
@@ -101,6 +103,10 @@ interface PickerBaseProps {
     className?: string;
     /** @internal */
     dataYunui?: string;
+    /** @internal Marks the field for a host component's own styles and tests. */
+    triggerMark?: string;
+    /** @internal Keeps the panel inside this element sideways. */
+    boundaryRef?: RefObject<HTMLElement | null>;
 }
 interface PickerSingleProps extends PickerBaseProps {
     multiple?: false;

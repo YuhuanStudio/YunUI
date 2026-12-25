@@ -66,32 +66,16 @@ describe("ChatComposer menus", () => {
     expect(desc.className).not.toContain("truncate");
   });
 
-  it("anchors the model list to the whole composer, so it opens above the text box instead of over it", () => {
-    const { container } = render(<ChatComposer value="" onChange={() => {}} onSend={() => {}} modelItems={[{ id: "a", label: "Model A" }]} selectedModelId="a" />);
-    fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
-    const list = screen.getAllByRole("listbox").find((el) => el.getAttribute("aria-label") !== null) as HTMLElement;
-    expect(list.parentElement?.className ?? "").not.toContain("relative");
-  });
-
-  it("keeps the model list open when a press inside it leaves focus nowhere (WebKit does not focus a clicked button)", () => {
+  it("lists the models in the library's one Picker, outside the composer's own box", () => {
     const onModelChange = vi.fn();
     const models = [{ id: "a", label: "Model A" }, { id: "b", label: "Model B" }];
     const { container } = render(<ChatComposer value="" onChange={() => {}} onSend={() => {}} modelItems={models} selectedModelId="a" onModelChange={onModelChange} />);
     fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
-    const a = screen.getByRole("option", { name: "Model A" });
-    act(() => a.focus());
-    fireEvent.pointerDown(screen.getByRole("option", { name: "Model B" }));
-    fireEvent.blur(a, { relatedTarget: null });
+    const panel = document.querySelector('[data-yunui="chat-composer-models"]')!;
+    expect(container.contains(panel)).toBe(false);
     fireEvent.click(screen.getByRole("option", { name: "Model B" }));
     expect(onModelChange).toHaveBeenCalledWith("b");
-  });
-
-  it("still closes the model list when focus moves out of it", () => {
-    const models = [{ id: "a", label: "Model A" }, { id: "b", label: "Model B" }];
-    const { container } = render(<><ChatComposer value="" onChange={() => {}} onSend={() => {}} modelItems={models} selectedModelId="a" onModelChange={() => {}} /><button>elsewhere</button></>);
-    fireEvent.click(container.querySelector("[data-model-trigger]") as HTMLElement);
-    fireEvent.blur(screen.getByRole("option", { name: "Model A" }), { relatedTarget: screen.getByRole("button", { name: "elsewhere" }) });
-    expect(screen.queryByRole("option", { name: "Model A" })).toBeNull();
+    expect(screen.queryByRole("option")).toBeNull();
   });
 });
 

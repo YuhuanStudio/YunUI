@@ -665,7 +665,7 @@
       },
       "chatDemo": {
         "title": "对话与代理",
-        "description": "用 YunUI 组成的完整助手，以脚本播放：提问、看它思考和使用工具、回答它的问题、批准步骤、做测验，也能查看它记得什么、用了多少。"
+        "description": "用 YunUI 组成的完整助手，以脚本播放：提问、附加文件、选择模型、看它思考和使用工具、回答它的问题、批准步骤，也能查看上下文被什么占用。"
       },
       "generationStats": {
         "title": "GenerationStats",

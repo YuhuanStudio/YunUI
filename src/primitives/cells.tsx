@@ -160,13 +160,15 @@ export function CellMark({ ink, color, hollow, className }: { ink: number; color
 
 /** Nine squares that fill with an amount: the size of a glyph. */
 export function CellGlyph({ percent, className }: { percent: number; className?: string }) {
-    const full = (Math.max(0, Math.min(100, percent)) / 100) * 9;
+    // Anything at all lights the first square: nine faint ones read as an app launcher.
+    const share = Math.max(0, Math.min(100, percent));
+    const full = share > 0 ? Math.max(1, (share / 100) * 9) : 0;
     return (
         <svg aria-hidden="true" viewBox="0 0 14 14" className={cn("size-3.5", className)} fill="currentColor">
             {Array.from({ length: 9 }, (_, i) => {
                 // bottom row first, left to right
                 const on = Math.max(0, Math.min(1, full - i));
-                return <rect key={i} x={(i % 3) * 5} y={(2 - Math.floor(i / 3)) * 5} width={4} height={4} rx={1} opacity={0.16 + on * 0.84} />;
+                return <rect key={i} x={(i % 3) * 5} y={(2 - Math.floor(i / 3)) * 5} width={4} height={4} rx={1} opacity={0.22 + on * 0.78} />;
             })}
         </svg>
     );

@@ -122,16 +122,17 @@ for (const width of [390, 1440]) {
       await expect(ws.getByRole("button", { name: "Web search" })).toHaveAttribute("aria-pressed", "true");
     }
 
-    // one line: attach, model and send share a centre
-    const centre = async (name: string | RegExp) => { const box = (await ws.getByRole("button", { name }).boundingBox())!; return Math.round(box.y + box.height / 2); };
-    expect(await centre(/^Add files/)).toBe(await centre("Send"));
-    expect(await centre(/^Select a model/)).toBe(await centre("Send"));
+    // one line: attach, model and send share a centre, read in one go so a scroll cannot come between
+    await expect.poll(() => ws.locator("[data-yunui=chat-composer]").evaluate((root) => new Set(['[aria-label^="Add files"]', "[data-model-trigger]", '[data-state="send"]'].map((selector) => {
+      const box = root.querySelector(selector)!.getBoundingClientRect();
+      return Math.round(box.y + box.height / 2);
+    })).size)).toBe(1);
 
     await ws.getByRole("button", { name: /^Select a model/ }).click();
-    const menu = page.getByRole("dialog", { name: "Select a model" });
-    await menu.getByRole("textbox", { name: "Search models…" }).fill("sonnet");
-    await menu.getByRole("button", { name: "High" }).click();
-    await menu.getByRole("option", { name: "Claude Sonnet 5.6" }).click();
+    const menu = page.locator('[data-yunui="chat-composer-models"]');
+    await menu.getByRole("combobox", { name: "Search models…" }).fill("sonnet");
+    await menu.getByRole("slider", { name: "Effort" }).press("End");
+    await menu.getByRole("option", { name: /^Claude Sonnet 5\.6/ }).click();
     await expect(ws.getByRole("button", { name: "Select a model: Claude Sonnet 5.6 · High" })).toBeVisible();
 
     await ws.getByRole("button", { name: "Voice input" }).click();

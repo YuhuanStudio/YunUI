@@ -48,6 +48,7 @@ function Picker(props) {
     onTogglePin,
     header,
     footer,
+    note,
     resetKey,
     variant = "field",
     size = "md",
@@ -58,6 +59,8 @@ function Picker(props) {
     id,
     className,
     dataYunui = "picker-panel",
+    triggerMark,
+    boundaryRef,
     multiple,
     max,
     maxChips = 3
@@ -345,9 +348,10 @@ function Picker(props) {
         }
       )
     ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-      /* @__PURE__ */ jsxs("button", { ref: triggerRef, id, type: "button", disabled, onClick: toggle, "aria-label": props["aria-label"] && `${props["aria-label"]}: ${single?.label ?? L.placeholder}`, ...triggerAria, className: cn(field, focusRing, clearable && single && "pr-9"), children: [
+      /* @__PURE__ */ jsxs("button", { ref: triggerRef, id, type: "button", disabled, onClick: toggle, "aria-label": props["aria-label"] && (single ? `${props["aria-label"]}: ${[single.label, note].filter(Boolean).join(" \xB7 ")}` : props["aria-label"]), ...triggerMark ? { [`data-${triggerMark}`]: "" } : void 0, ...triggerAria, className: cn(field, focusRing, clearable && single && "pr-9"), children: [
         single?.icon && /* @__PURE__ */ jsx(Mark, { children: single.icon }),
         /* @__PURE__ */ jsx("span", { className: cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground"), children: single?.label ?? L.placeholder }),
+        single && note && /* @__PURE__ */ jsx("span", { "data-note": "", className: "shrink-0 text-muted-foreground", children: note }),
         !(clearable && single) && chevron
       ] }),
       clearable && single && !disabled && /* @__PURE__ */ jsx(IconAction, { label: L.clear, onClick: () => {
@@ -361,6 +365,7 @@ function Picker(props) {
         ref: panelRef,
         anchorRef: rootRef,
         align,
+        boundaryRef,
         matchWidth: panelWidth === "anchor",
         tabExits: panelWidth === "anchor",
         maxHeightLimit: "min(26rem, calc(100dvh - 5rem))",
@@ -445,7 +450,7 @@ function Picker(props) {
               ]
             }
           ),
-          footer && visible.length > 0 && /* @__PURE__ */ jsx("div", { className: "shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground", children: footer(visible.length) }),
+          typeof footer === "function" ? visible.length > 0 && /* @__PURE__ */ jsx("div", { className: "shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground", children: footer(visible.length) }) : footer != null && /* @__PURE__ */ jsx("div", { "data-yunui": "picker-foot", className: "shrink-0 border-t border-hairline p-3", children: footer }),
           multiple && /* @__PURE__ */ jsxs("div", { "data-yunui": "picker-footer", className: "flex h-9 shrink-0 items-center gap-2 border-t border-hairline pl-3 pr-1.5 text-xs text-muted-foreground", children: [
             /* @__PURE__ */ jsx("span", { role: "status", className: "tabular-nums", children: L.selectedCount(values.length) }),
             atMax && /* @__PURE__ */ jsx("span", { className: "truncate", children: L.maxReached }),
@@ -556,5 +561,5 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
 }
 
 export { Picker, PickerRow };
-//# sourceMappingURL=chunk-V4OK76DV.js.map
-//# sourceMappingURL=chunk-V4OK76DV.js.map
+//# sourceMappingURL=chunk-L7WER2DL.js.map
+//# sourceMappingURL=chunk-L7WER2DL.js.map

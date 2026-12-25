@@ -101,13 +101,14 @@ function CellMark({ ink, color, hollow, className }) {
   );
 }
 function CellGlyph({ percent, className }) {
-  const full = Math.max(0, Math.min(100, percent)) / 100 * 9;
+  const share = Math.max(0, Math.min(100, percent));
+  const full = share > 0 ? Math.max(1, share / 100 * 9) : 0;
   return /* @__PURE__ */ jsx("svg", { "aria-hidden": "true", viewBox: "0 0 14 14", className: cn("size-3.5", className), fill: "currentColor", children: Array.from({ length: 9 }, (_, i) => {
     const on = Math.max(0, Math.min(1, full - i));
-    return /* @__PURE__ */ jsx("rect", { x: i % 3 * 5, y: (2 - Math.floor(i / 3)) * 5, width: 4, height: 4, rx: 1, opacity: 0.16 + on * 0.84 }, i);
+    return /* @__PURE__ */ jsx("rect", { x: i % 3 * 5, y: (2 - Math.floor(i / 3)) * 5, width: 4, height: 4, rx: 1, opacity: 0.22 + on * 0.78 }, i);
   }) });
 }
 
 export { CellColumns, CellField, CellGlyph, CellMark, cellInk, shareCells, useCellColumns };
-//# sourceMappingURL=chunk-IADQ5DQB.js.map
-//# sourceMappingURL=chunk-IADQ5DQB.js.map
+//# sourceMappingURL=chunk-IW4CJMR4.js.map
+//# sourceMappingURL=chunk-IW4CJMR4.js.map

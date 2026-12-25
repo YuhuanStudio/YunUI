@@ -1,6 +1,6 @@
 "use client";
-import { toPickerOptions, toPickerFilters } from './chunk-26CZICNQ.js';
-import { Picker } from './chunk-V4OK76DV.js';
+import { toPickerOptions, toPickerFilters } from './chunk-KD6MR2SA.js';
+import { Picker } from './chunk-L7WER2DL.js';
 import { mergeLabels } from './chunk-HZGBQD37.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import { useMemo } from 'react';
@@ -47,5 +47,5 @@ function ModelMultiSelect({ options, className, labels, filters, renderFooter, r
 var model_multi_select_default = ModelMultiSelect;
 
 export { ModelMultiSelect, model_multi_select_default };
-//# sourceMappingURL=chunk-FD5MKLRA.js.map
-//# sourceMappingURL=chunk-FD5MKLRA.js.map
+//# sourceMappingURL=chunk-HSAXMU6S.js.map
+//# sourceMappingURL=chunk-HSAXMU6S.js.map

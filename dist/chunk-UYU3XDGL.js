@@ -1,16 +1,16 @@
 "use client";
-import { ChatAttachment } from './chunk-HCWM2VCZ.js';
-import { Segmented } from './chunk-XJE5NAQ3.js';
+import { ChatAttachment } from './chunk-S4JAVWPN.js';
+import { StepSlider } from './chunk-5KRUZFSA.js';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem } from './chunk-6DOAXVV4.js';
 import { StateMessage } from './chunk-USTLOWT6.js';
+import { Picker } from './chunk-L7WER2DL.js';
 import { mergeLabels } from './chunk-HZGBQD37.js';
-import { FloatingPanel } from './chunk-OLIBZDKN.js';
-import { panelClass, TextAction, IconAction, rowHeadingClass } from './chunk-4JOKVHAR.js';
+import { panelClass, TextAction, IconAction } from './chunk-4JOKVHAR.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { useRef, useId, useState, useLayoutEffect, useMemo, useCallback, useEffect } from 'react';
-import { Plus, AtSign, Command, X, ChevronDown, Search, AudioLines, Mic, ArrowUp, Square } from 'lucide-react';
-import { jsxs, jsx } from 'react/jsx-runtime';
+import { Plus, AtSign, SquareSlash, X, Mic, ArrowUp, Square } from 'lucide-react';
+import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 
 var toolClass = "[&_svg]:size-3.5";
 var roundClass = /* @__PURE__ */ cn(toolClass, "size-7 px-0");
@@ -61,8 +61,7 @@ var DEFAULT_MENU_LABELS = {
 };
 var menuPanelClass = /* @__PURE__ */ cn(panelClass, "motion-pop overflow-y-auto overscroll-contain p-1");
 var MenuRow = /* @__PURE__ */ React.forwardRef(function MenuRow2({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
-  const { meta, marks } = item;
-  const detail = item.description != null || marks != null;
+  const detail = item.description != null;
   return /* @__PURE__ */ jsxs(
     "button",
     {
@@ -78,14 +77,8 @@ var MenuRow = /* @__PURE__ */ React.forwardRef(function MenuRow2({ item, descrip
       children: [
         markBox && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5", children: item.icon }),
         /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 flex-1 flex-col", children: [
-          /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 items-center gap-2", children: [
-            /* @__PURE__ */ jsx("span", { title: item.label, className: "min-w-0 flex-1 truncate", children: item.label }),
-            meta != null && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-2xs font-normal tabular-nums text-muted-foreground", children: meta })
-          ] }),
-          detail && /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 items-center gap-2", children: [
-            /* @__PURE__ */ jsx("span", { id: descriptionId, className: "line-clamp-2 min-w-0 flex-1 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]", children: item.description }),
-            marks != null && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center gap-1 text-muted-foreground [&_svg]:size-3", children: marks })
-          ] })
+          /* @__PURE__ */ jsx("span", { title: item.label, className: "truncate", children: item.label }),
+          detail && /* @__PURE__ */ jsx("span", { id: descriptionId, className: "line-clamp-2 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]", children: item.description })
         ] })
       ]
     }
@@ -131,20 +124,13 @@ function ChatComposer({
 }) {
   const textareaRef = useRef(null);
   const rootRef = useRef(null);
-  const modelTriggerRef = useRef(null);
-  const modelMenuRef = useRef(null);
-  const pressedInModelMenu = useRef(false);
-  const modelAnchorRef = useRef(null);
-  const modelSearchRef = useRef(null);
   const fileRef = useRef(null);
   const rowRef = useRef(null);
   const leftRef = useRef(null);
-  const modelOptionRefs = useRef({});
   const pendingSelectionRef = useRef(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const sourceListId = `${idBase}-source-listbox`;
   const commandListId = `${idBase}-command-listbox`;
-  const modelListId = `${idBase}-model-listbox`;
   const [explicitMenu, setExplicitMenu] = useState(null);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -162,32 +148,12 @@ function ChatComposer({
   const token = parseToken(value, selection.start);
   const tokenMenu = dismissed ? null : token?.kind ?? null;
   const requestedMenu = explicitMenu ?? tokenMenu;
-  const hasMenuData = requestedMenu === "sources" ? sourceItems !== void 0 : requestedMenu === "commands" ? commandItems !== void 0 : requestedMenu === "models" ? modelItems !== void 0 : false;
+  const hasMenuData = requestedMenu === "sources" ? sourceItems !== void 0 : requestedMenu === "commands" ? commandItems !== void 0 : false;
   const menu = disabled || !hasMenuData ? null : requestedMenu;
   const query = menu && token && token.kind === menu && !explicitMenu ? token.query : "";
   const sourceItemsResolved = sourceItems ?? [];
   const commandItemsResolved = commandItems ?? [];
-  const modelItemsResolved = modelItems ?? [];
-  const [modelQuery, setModelQuery] = useState("");
-  const searchableModels = modelItemsResolved.length > 8;
   const effortLabel = effort?.options.find((option) => option.value === effort.value)?.label;
-  const groupedModels = useMemo(() => {
-    const groups = /* @__PURE__ */ new Map();
-    const q = searchableModels ? modelQuery.trim().toLowerCase() : "";
-    for (const item of modelItemsResolved) {
-      const text = [item.label, item.id, item.groupLabel ?? item.group, typeof item.description === "string" ? item.description : ""].join(" ");
-      if (q && !text.toLowerCase().includes(q)) continue;
-      const key = item.group ?? "";
-      const label = item.groupLabel ?? item.group ?? "";
-      const group = groups.get(key) ?? { key, label, items: [] };
-      group.items.push(item);
-      groups.set(key, group);
-    }
-    return Array.from(groups.values());
-  }, [modelItemsResolved, modelQuery, searchableModels]);
-  const shownModels = new Set(groupedModels.flatMap((group) => group.items));
-  const enabledModels = modelItemsResolved.filter((item) => shownModels.has(item) && !item.disabled && !!onModelChange && !disabled);
-  const [activeModelId, setActiveModelId] = useState(null);
   const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
   const menuItems = useMemo(() => {
     if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
@@ -206,7 +172,6 @@ function ChatComposer({
   const activeItem = selectableItems[activeIndex < 0 && query ? 0 : activeIndex];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem ? `${textListId}-option-${safeId(activeItem.id)}` : void 0;
-  const selectedModels = modelItemsResolved.find((item) => item.id === selectedModelId);
   const canSend = !disabled && !sendDisabled && (allowSendEmpty || value.trim().length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
@@ -240,11 +205,6 @@ function ChatComposer({
     else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
   }, [activeIndex, activeTextOptionId]);
   useEffect(() => {
-    if (menu === "models") return;
-    setActiveModelId(null);
-    setModelQuery("");
-  }, [menu]);
-  useEffect(() => {
     if (!disabled) return;
     setExplicitMenu(null);
     setDismissed(true);
@@ -252,8 +212,7 @@ function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event) => {
-      pressedInModelMenu.current = !!modelMenuRef.current?.contains(event.target);
-      if (!rootRef.current?.contains(event.target) && !modelMenuRef.current?.contains(event.target)) {
+      if (!rootRef.current?.contains(event.composedPath()[0] ?? event.target)) {
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -350,11 +309,8 @@ function ChatComposer({
   };
   const openMenu = (kind) => {
     if (menu === kind) {
-      if (kind === "models") closeModelMenu();
-      else {
-        setExplicitMenu(null);
-        setDismissed(true);
-      }
+      setExplicitMenu(null);
+      setDismissed(true);
       return;
     }
     const input = textareaRef.current;
@@ -362,108 +318,7 @@ function ChatComposer({
     setDismissed(false);
     setExplicitMenu(kind);
     setActiveIndex(-1);
-    if (kind !== "models") requestAnimationFrame(() => textareaRef.current?.focus());
-    else requestAnimationFrame(() => searchableModels ? modelSearchRef.current?.focus() : focusModelIndex(0));
-  };
-  const closeModelMenu = () => {
-    setExplicitMenu(null);
-    setDismissed(true);
-    setActiveIndex(-1);
-    requestAnimationFrame(() => modelTriggerRef.current?.focus());
-  };
-  const focusModelIndex = (index) => {
-    const item = enabledModels[index];
-    if (!item) return;
-    setActiveModelId(item.id);
-    requestAnimationFrame(() => modelOptionRefs.current[item.id]?.focus());
-  };
-  const moveModelFocus = (currentId, direction) => {
-    if (!enabledModels.length) return;
-    const currentIndex = enabledModels.findIndex((item) => item.id === currentId);
-    const nextIndex = currentIndex < 0 ? direction === 1 ? 0 : enabledModels.length - 1 : (currentIndex + direction + enabledModels.length) % enabledModels.length;
-    focusModelIndex(nextIndex);
-  };
-  const onModelTriggerKeyDown = (event) => {
-    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && menu !== "models") {
-      event.preventDefault();
-      openMenu("models");
-      if (event.key === "ArrowUp") requestAnimationFrame(() => focusModelIndex(enabledModels.length - 1));
-    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && menu === "models") {
-      event.preventDefault();
-      moveModelFocus(activeModelId, event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "Escape" && menu === "models") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeModelMenu();
-    }
-  };
-  const onModelMenuKeyDown = (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeModelMenu();
-      return;
-    }
-    const target = event.target;
-    const inSearch = target === modelSearchRef.current;
-    if (inSearch && event.key === "Enter") {
-      event.preventDefault();
-      const first = enabledModels[0];
-      if (first && !event.nativeEvent.isComposing) {
-        onModelChange?.(first.id);
-        closeModelMenu();
-      }
-      return;
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" || !(inSearch || target.getAttribute("role") === "option")) return;
-    event.preventDefault();
-    const down = event.key === "ArrowDown";
-    const at = enabledModels.findIndex((item) => item.id === activeModelId);
-    if (inSearch) focusModelIndex(down ? 0 : enabledModels.length - 1);
-    else if (searchableModels && at === (down ? enabledModels.length - 1 : 0)) modelSearchRef.current?.focus();
-    else moveModelFocus(activeModelId, down ? 1 : -1);
-  };
-  const onModelMenuBlur = (event) => {
-    const to = event.relatedTarget;
-    if (event.currentTarget.contains(to)) return;
-    if (to === null && pressedInModelMenu.current) {
-      const left = event.target;
-      requestAnimationFrame(() => {
-        if (left.isConnected && (document.activeElement === document.body || document.activeElement === null)) left.focus({ preventScroll: true });
-      });
-      return;
-    }
-    setExplicitMenu(null);
-    setDismissed(true);
-  };
-  const modelMarkBox = modelItemsResolved.some((item) => item.icon != null);
-  const tabModelId = [activeModelId, selectedModelId].find((id) => enabledModels.some((item) => item.id === id)) ?? enabledModels[0]?.id;
-  const renderModelOption = (item) => {
-    const unavailable = item.disabled || !onModelChange;
-    return /* @__PURE__ */ jsx(
-      MenuRow,
-      {
-        ref: (element) => {
-          modelOptionRefs.current[item.id] = element;
-        },
-        id: `${modelListId}-option-${safeId(item.id)}`,
-        item,
-        descriptionId: `${modelListId}-description-${safeId(item.id)}`,
-        markBox: modelMarkBox,
-        chosen: item.id === selectedModelId,
-        tabIndex: !unavailable && item.id === tabModelId ? 0 : -1,
-        "aria-selected": item.id === selectedModelId,
-        "aria-disabled": unavailable || void 0,
-        disabled: unavailable || disabled,
-        onFocus: () => setActiveModelId(item.id),
-        onClick: () => {
-          if (unavailable || disabled) return;
-          onModelChange?.(item.id);
-          closeModelMenu();
-        }
-      },
-      item.id
-    );
+    requestAnimationFrame(() => textareaRef.current?.focus());
   };
   const hasTools = !!tools?.length;
   const hasMenuButtons = menuButtons && (sourceItems !== void 0 || commandItems !== void 0);
@@ -474,6 +329,7 @@ function ChatComposer({
   const fold = folded.key === foldKey ? folded.level : 0;
   const toolsFolded = hasTools && fold >= 1;
   const menusFolded = hasMenuButtons && fold >= 1 + Number(hasTools);
+  const mayWrap = !!toolbar && fold >= maxFold;
   useLayoutEffect(() => {
     const row = rowRef.current;
     const left = leftRef.current;
@@ -517,7 +373,7 @@ function ChatComposer({
         keepPromptFocus.current = true;
         openMenu("commands");
       }, className: "gap-2 [&_svg]:size-3.5", children: [
-        /* @__PURE__ */ jsx(Command, { "aria-hidden": true }),
+        /* @__PURE__ */ jsx(SquareSlash, { "aria-hidden": true }),
         menuLabels.commands
       ] })
     ] })
@@ -606,11 +462,11 @@ function ChatComposer({
             className: cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")
           }
         ) }),
-        /* @__PURE__ */ jsxs("div", { ref: rowRef, className: cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", fold >= maxFold && "flex-wrap"), children: [
-          /* @__PURE__ */ jsxs("div", { ref: leftRef, className: cn("flex items-center gap-1", fold >= maxFold ? "min-w-0 flex-wrap" : "shrink-0"), children: [
+        /* @__PURE__ */ jsxs("div", { ref: rowRef, className: cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap"), children: [
+          /* @__PURE__ */ jsxs("div", { ref: leftRef, className: cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0"), children: [
             addButton,
             hasMenuButtons && !menusFolded && sourceItems !== void 0 && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, title: menuLabels.sources, onClick: () => openMenu("sources"), className: cn(roundClass, menu === "sources" && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(AtSign, { "aria-hidden": true }) }),
-            hasMenuButtons && !menusFolded && commandItems !== void 0 && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, title: menuLabels.commands, onClick: () => openMenu("commands"), className: cn(roundClass, menu === "commands" && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(Command, { "aria-hidden": true }) }),
+            hasMenuButtons && !menusFolded && commandItems !== void 0 && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, title: menuLabels.commands, onClick: () => openMenu("commands"), className: cn(roundClass, menu === "commands" && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(SquareSlash, { "aria-hidden": true }) }),
             !toolsFolded && tools?.map((tool) => /* @__PURE__ */ jsxs(TextAction, { size: "md", disabled: disabled || tool.disabled || !tool.onToggle, "aria-pressed": !!tool.active, "aria-label": tool.label, title: tool.label, onClick: tool.onToggle, className: tool.active ? cn(toolClass, "bg-selected text-foreground") : roundClass, children: [
               /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "contents", children: tool.icon }),
               tool.active && /* @__PURE__ */ jsx("span", { children: tool.label })
@@ -619,35 +475,35 @@ function ChatComposer({
           ] }),
           /* @__PURE__ */ jsxs("div", { className: "ml-auto flex min-w-0 max-w-full items-center gap-1", children: [
             meter,
-            modelItems !== void 0 && /* @__PURE__ */ jsxs("div", { ref: modelAnchorRef, className: "relative min-w-0", children: [
-              /* @__PURE__ */ jsxs(TextAction, { ref: modelTriggerRef, size: "md", "data-model-trigger": "", disabled, "aria-expanded": menu === "models", "aria-controls": menu === "models" ? modelListId : void 0, "aria-haspopup": modelItems.length ? searchableModels || effort ? "dialog" : "listbox" : void 0, "aria-label": effortLabel ? [`${menuLabels.model}: ${selectedModels?.label ?? ""}`, effortLabel].join(" \xB7 ") : menuLabels.model, title: [selectedModels?.label, effortLabel].filter(Boolean).join(" \xB7 ") || void 0, onClick: () => openMenu("models"), onKeyDown: onModelTriggerKeyDown, className: cn(toolClass, "min-w-0 max-w-full shrink", menu === "models" && "bg-selected text-foreground"), children: [
-                selectedModels?.icon != null && /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center justify-center", children: selectedModels.icon }),
-                /* @__PURE__ */ jsx("span", { className: "min-w-0 max-w-40 truncate", children: selectedModels?.label ?? menuLabels.model }),
-                effortLabel && !menusFolded && !toolsFolded && /* @__PURE__ */ jsxs("span", { className: "shrink-0 font-normal", children: [
-                  "\xB7 ",
-                  effortLabel
-                ] }),
-                /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, className: "shrink-0" })
+            modelItems !== void 0 && /* @__PURE__ */ jsx(
+              Picker,
+              {
+                variant: "ghost",
+                size: "sm",
+                align: "end",
+                triggerMark: "model-trigger",
+                dataYunui: "chat-composer-models",
+                boundaryRef: rootRef,
+                "aria-label": menuLabels.model,
+                options: modelItems.map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !onModelChange })),
+                value: modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : "",
+                onChange: (id) => onModelChange?.(id),
+                note: effortLabel,
+                disabled,
+                labels: { placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels },
+                footer: effort && effort.options.length > 1 ? /* @__PURE__ */ jsx(StepSlider, { label: effort.label ?? "Effort", steps: effort.options, value: effort.value, onValueChange: effort.onChange }) : void 0,
+                className: cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&_[data-note]]:hidden")
+              }
+            ),
+            onVoice && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-pressed": recording, "aria-label": labels?.voice ?? "Voice input", title: labels?.voice ?? "Voice input", onClick: onVoice, className: recording ? "gap-1.5 bg-selected px-2.5 text-foreground" : roundClass, children: recording ? /* @__PURE__ */ jsxs(Fragment, { children: [
+              /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "yunui-listening flex h-3.5 items-center gap-[2px]", children: [
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {})
               ] }),
-              menu === "models" && /* @__PURE__ */ jsxs(FloatingPanel, { ref: modelMenuRef, anchorRef: modelAnchorRef, boundaryRef: rootRef, align: "end", maxHeightLimit: "24rem", id: modelListId, role: searchableModels || effort ? "dialog" : void 0, "aria-label": searchableModels || effort ? menuLabels.model : void 0, onKeyDown: onModelMenuKeyDown, onBlurCapture: onModelMenuBlur, className: cn(panelClass, "motion-pop flex w-72 max-w-[calc(100vw-1rem)] flex-col"), children: [
-                searchableModels && /* @__PURE__ */ jsxs("div", { className: "flex h-10 shrink-0 items-center gap-2 border-b border-hairline px-3", children: [
-                  /* @__PURE__ */ jsx(Search, { size: 14, "aria-hidden": true, className: "shrink-0 text-muted-foreground" }),
-                  /* @__PURE__ */ jsx("input", { ref: modelSearchRef, type: "text", value: modelQuery, onChange: (event) => {
-                    setModelQuery(event.target.value);
-                    setActiveModelId(null);
-                  }, placeholder: menuLabels.searchModels, "aria-label": menuLabels.searchModels, autoComplete: "off", spellCheck: false, className: "h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui" })
-                ] }),
-                /* @__PURE__ */ jsx("div", { role: enabledModels.length || groupedModels.length ? "listbox" : "status", "aria-label": menuLabels.model, className: "min-h-0 flex-1 overflow-y-auto overscroll-contain p-1", children: groupedModels.length === 0 ? /* @__PURE__ */ jsx(StateMessage, { size: "line", title: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }) : groupedModels.map((group) => /* @__PURE__ */ jsxs("div", { role: "group", "aria-label": group.label || menuLabels.model, children: [
-                  group.label && /* @__PURE__ */ jsx("div", { className: rowHeadingClass, children: group.label }),
-                  group.items.map(renderModelOption)
-                ] }, group.key || "ungrouped")) }),
-                effort && /* @__PURE__ */ jsxs("div", { "data-yunui": "chat-composer-effort", className: "shrink-0 border-t border-hairline p-2", children: [
-                  /* @__PURE__ */ jsx("div", { "aria-hidden": true, className: "px-1 pb-1 text-2xs font-medium text-muted-foreground", children: effort.label ?? "Effort" }),
-                  /* @__PURE__ */ jsx(Segmented, { fill: true, "aria-label": effort.label ?? "Effort", options: [...effort.options], value: effort.value, onChange: effort.onChange })
-                ] })
-              ] })
-            ] }),
-            onVoice && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-pressed": recording, "aria-label": labels?.voice ?? "Voice input", title: labels?.voice ?? "Voice input", onClick: onVoice, className: cn(roundClass, recording && "bg-selected text-foreground"), children: recording ? /* @__PURE__ */ jsx(AudioLines, { "aria-hidden": true }) : /* @__PURE__ */ jsx(Mic, { "aria-hidden": true }) }),
+              labels?.recording ?? "Listening"
+            ] }) : /* @__PURE__ */ jsx(Mic, { "aria-hidden": true }) }),
             /* @__PURE__ */ jsxs("span", { className: "relative shrink-0 rounded-full", children: [
               loading && progress !== void 0 ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, "data-yunui": "chat-composer-progress", className: "yunui-progress-ring", style: { ["--p"]: Math.min(1, Math.max(0, progress)) } }) : null,
               /* @__PURE__ */ jsx(
@@ -720,5 +576,5 @@ function ChatComposer({
 }
 
 export { ChatComposer };
-//# sourceMappingURL=chunk-YN6VM3XF.js.map
-//# sourceMappingURL=chunk-YN6VM3XF.js.map
+//# sourceMappingURL=chunk-UYU3XDGL.js.map
+//# sourceMappingURL=chunk-UYU3XDGL.js.map

@@ -121,8 +121,10 @@ interface PickerBaseProps {
     onTogglePin?: (value: string) => void;
     /** Pinned above the search box, visible whatever the list holds. */
     header?: ReactNode;
-    /** Under the list; receives the number of rows shown. */
-    footer?: (count: number) => ReactNode;
+    /** Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays. */
+    footer?: ReactNode | ((count: number) => ReactNode);
+    /** A few quiet words after the chosen name, in the field: a setting made in `footer`. */
+    note?: string;
     /** Change it to clear the search and the filters without closing the panel. */
     resetKey?: string | number;
     /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
@@ -142,6 +144,10 @@ interface PickerBaseProps {
     className?: string;
     /** @internal */
     dataYunui?: string;
+    /** @internal Marks the field for a host component's own styles and tests. */
+    triggerMark?: string;
+    /** @internal Keeps the panel inside this element sideways. */
+    boundaryRef?: RefObject<HTMLElement | null>;
 }
 
 export interface PickerSingleProps extends PickerBaseProps {
@@ -186,6 +192,7 @@ export function Picker(props: PickerProps) {
         onTogglePin,
         header,
         footer,
+        note,
         resetKey,
         variant = "field",
         size = "md",
@@ -196,6 +203,8 @@ export function Picker(props: PickerProps) {
         id,
         className,
         dataYunui = "picker-panel",
+        triggerMark,
+        boundaryRef,
         multiple,
         max,
         maxChips = 3,
@@ -502,9 +511,10 @@ export function Picker(props: PickerProps) {
                 </div>
             ) : (
                 <>
-                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && `${props["aria-label"]}: ${single?.label ?? L.placeholder}`} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
+                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${[single.label, note].filter(Boolean).join(" · ")}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
                         {single?.icon && <Mark>{single.icon}</Mark>}
                         <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
+                        {single && note && <span data-note="" className="shrink-0 text-muted-foreground">{note}</span>}
                         {!(clearable && single) && chevron}
                     </button>
                     {clearable && single && !disabled && (
@@ -520,6 +530,7 @@ export function Picker(props: PickerProps) {
                     ref={panelRef}
                     anchorRef={rootRef}
                     align={align}
+                    boundaryRef={boundaryRef}
                     matchWidth={panelWidth === "anchor"}
                     tabExits={panelWidth === "anchor"}
                     maxHeightLimit="min(26rem, calc(100dvh - 5rem))"
@@ -615,9 +626,9 @@ export function Picker(props: PickerProps) {
                             <div className="flex justify-center py-3 text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></div>
                         )}
                     </div>
-                    {footer && visible.length > 0 && (
-                        <div className="shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
-                    )}
+                    {typeof footer === "function"
+                        ? visible.length > 0 && <div className="shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
+                        : footer != null && <div data-yunui="picker-foot" className="shrink-0 border-t border-hairline p-3">{footer}</div>}
                     {multiple && (
                         <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 border-t border-hairline pl-3 pr-1.5 text-xs text-muted-foreground">
                             <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>

@@ -213,9 +213,9 @@ describe("ChatComposer host-owned menus", () => {
       onModelChange={onModelChange}
     />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Select a model" }));
-    expect(screen.getByRole("option", { name: "Unavailable model" })).toBeDisabled();
-    expect(screen.getByRole("option", { name: "Model Forty Two" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: /^Select a model/ }));
+    expect(screen.getByRole("option", { name: "Unavailable model" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("option", { name: "Model Forty Two" })).not.toHaveAttribute("aria-disabled", "true");
     fireEvent.click(screen.getByRole("option", { name: "Model Forty Two" }));
     expect(onModelChange).toHaveBeenCalledWith(model.id);
 
@@ -224,8 +224,8 @@ describe("ChatComposer host-owned menus", () => {
       modelItems={[model]}
       selectedModelId={model.id}
     />);
-    fireEvent.click(screen.getByRole("button", { name: "Select a model" }));
-    expect(screen.getByRole("option", { name: "Model Forty Two" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /^Select a model/ }));
+    expect(screen.getByRole("option", { name: "Model Forty Two" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("accepts readonly host arrays without mutating them", () => {
@@ -247,8 +247,7 @@ describe("ChatComposer host-owned menus", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sources" }));
     fireEvent.click(screen.getByRole("option", { name: "Readonly source" }));
-    fireEvent.click(screen.getByRole("button", { name: "Select a model" }));
-    expect(screen.getByRole("group", { name: "Frozen group" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Select a model/ }));
     fireEvent.click(screen.getByRole("option", { name: "Readonly model" }));
 
     expect(onSourceToggle).toHaveBeenCalledWith("readonly-source", true);
@@ -257,22 +256,23 @@ describe("ChatComposer host-owned menus", () => {
     expect(hostModels).toEqual([frozenModel]);
   });
 
-  it("roves focus through enabled model options and restores the trigger on Escape", async () => {
+  it("moves through enabled models with the arrows and closes on Escape", async () => {
     render(<ChatComposer
       {...changeInput("", vi.fn())}
       modelItems={[{ id: "disabled", label: "Unavailable", disabled: true }, model, { id: "second", label: "Second model" }]}
       selectedModelId={model.id}
       onModelChange={vi.fn()}
     />);
-    const trigger = screen.getByRole("button", { name: "Select a model" });
-    fireEvent.keyDown(trigger, { key: "ArrowDown", keyCode: 40 });
-    const first = screen.getByRole("option", { name: "Model Forty Two" });
-    await waitFor(() => expect(document.activeElement).toBe(first));
-    fireEvent.keyDown(first, { key: "ArrowDown", keyCode: 40 });
-    const second = screen.getByRole("option", { name: "Second model" });
-    await waitFor(() => expect(document.activeElement).toBe(second));
-    fireEvent.keyDown(second, { key: "Escape", keyCode: 27 });
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    const trigger = screen.getByRole("button", { name: /^Select a model/ });
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    const at = (name: string) => screen.getByRole("option", { name }).id;
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-activedescendant", at("Model Forty Two")));
+    // Rows without a group come first, so the other enabled model is above.
+    fireEvent.keyDown(trigger, { key: "ArrowUp" });
+    expect(trigger).toHaveAttribute("aria-activedescendant", at("Second model"));
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(trigger).toHaveFocus();
   });
 
   it("keeps every menu and source-selection state host-owned", () => {
@@ -290,7 +290,7 @@ describe("ChatComposer host-owned menus", () => {
 
     expect(screen.getByRole("button", { name: "Sources" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Commands" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Select a model" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Select a model/ })).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
     expect(onSourceToggle).not.toHaveBeenCalled();
   });

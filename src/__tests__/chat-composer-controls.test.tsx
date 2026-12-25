@@ -110,28 +110,26 @@ describe("ChatComposer model menu", () => {
     render(<ChatComposer {...base} modelItems={models.slice(0, 2)} selectedModelId="m0" onModelChange={() => {}}
       effort={{ value: "high", onChange, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] }} />);
     const trigger = screen.getByRole("button", { name: "Select a model: Model 0 · High" });
-    expect(trigger).toHaveTextContent("Model 0· High");
+    expect(trigger).toHaveTextContent("Model 0High");
     await userEvent.click(trigger);
-    expect(screen.getByRole("dialog", { name: "Select a model" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "High" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(screen.getByRole("button", { name: "Low" }));
+    const slider = screen.getByRole("slider", { name: "Effort" });
+    expect(slider).toHaveAttribute("aria-valuetext", "High");
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
     expect(onChange).toHaveBeenCalledWith("low");
-    expect(screen.getByRole("group", { name: "Effort" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Effort" })).toBeInTheDocument();
   });
 
   it("searches from nine models: arrows reach the rows, Enter takes the first match", async () => {
     const onModelChange = vi.fn();
     render(<ChatComposer {...base} modelItems={models} selectedModelId="m0" onModelChange={onModelChange} />);
-    const trigger = screen.getByRole("button", { name: "Select a model" });
+    const trigger = screen.getByRole("button", { name: "Select a model: Model 0" });
     await userEvent.click(trigger);
-    const search = screen.getByRole("textbox", { name: "Search models…" });
+    const search = screen.getByRole("combobox", { name: "Search models…" });
     await waitFor(() => expect(search).toHaveFocus());
     await userEvent.keyboard("{ArrowDown}");
-    await waitFor(() => expect(screen.getByRole("option", { name: "Model 0" })).toHaveFocus());
-    await userEvent.keyboard("{ArrowUp}");
-    expect(search).toHaveFocus();
+    expect(search).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: /^Model 0/ }).id);
     await userEvent.type(search, "zzz");
-    expect(screen.getByRole("status", { name: "Select a model" })).toHaveTextContent("No matching models");
+    expect(screen.getByText("No matching models")).toBeInTheDocument();
     await userEvent.clear(search);
     await userEvent.type(search, "model 7");
     expect(screen.getAllByRole("option")).toHaveLength(1);
@@ -143,7 +141,7 @@ describe("ChatComposer model menu", () => {
   it("has no search box for eight", async () => {
     render(<ChatComposer {...base} modelItems={models.slice(0, 8)} />);
     await userEvent.click(screen.getByRole("button", { name: "Select a model" }));
-    expect(screen.queryByRole("textbox", { name: "Search models…" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Search models…" })).toBeNull();
   });
 });
 

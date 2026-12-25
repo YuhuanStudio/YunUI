@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AtSign, Bot, ChartPie, Code2, Copy, FileText, Globe, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Bot, ChartPie, Code2, Copy, FileCode2, FileText, Globe, HardDrive, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, toast } from "yunui";
 import { AgentChat, AgentLoading, ContextMeter, UsageDialog, type AgentChatMessage, type AgentReplyPart, type AgentReplyProps } from "yunui/ai";
 import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
 import { InlineCitation, MarkdownRenderer } from "yunui/content";
-import { IconTile } from "yunui/patterns";
+import { BRAND_ICONS, IconTile } from "yunui/patterns";
 import { useLocale } from "@/app/locale-provider";
 import { AGENT_WORKSPACE_COPY } from "./agent-workspace-copy";
 import { browsing } from "./agent-scenarios/browsing";
@@ -16,6 +16,16 @@ import { DEFAULT_MODEL, modelItems, usageOf } from "./agent-scenarios/models";
 import { operations } from "./agent-scenarios/operations";
 import { research } from "./agent-scenarios/research";
 import { THINK_MS, type RunState, type Scenario } from "./agent-scenarios/types";
+
+const brand = (mark: ReactNode) => <span className="flex size-4 items-center justify-center [&_svg]:size-4">{mark}</span>;
+const SOURCE_ICONS: Record<string, ReactNode> = {
+  range: <FileCode2 className="size-4" />,
+  booking: <FileText className="size-4" />,
+  runbook: <FileText className="size-4" />,
+  github: brand(BRAND_ICONS.github.mark),
+  drive: <HardDrive className="size-4" />,
+  calendar: brand(BRAND_ICONS.googleCalendar.mark),
+};
 
 /** The first one is what the page shows; learning is one small case, so it is last. */
 const SCENARIOS = [coding, research, operations, browsing, learning] as unknown as Scenario[];
@@ -258,7 +268,7 @@ export function AgentWorkspaceDemo() {
           </div>
         }
       />
-      <NavTabs className="border-b border-hairline px-3 py-0.5" ariaLabel={c.scenarios} activeKey={chosen} onChange={(next) => { reset(); setChosen(next as typeof chosen); }} tabs={SCENARIOS.map((s) => ({ key: s.id, label: s.copy[locale].tab }))} />
+      <NavTabs className="px-3 py-0.5" ariaLabel={c.scenarios} activeKey={chosen} onChange={(next) => { reset(); setChosen(next as typeof chosen); }} tabs={SCENARIOS.map((s) => ({ key: s.id, label: s.copy[locale].tab }))} />
     </div>
   );
 
@@ -290,7 +300,7 @@ export function AgentWorkspaceDemo() {
           onFiles: addFiles,
           allowSendEmpty: files.length > 0,
           attachments: files.length ? fileList(files, c.pendingFiles, (id) => setFiles((all) => all.filter((f) => f.id !== id))) : undefined,
-          sourceItems: c.sources.map(([id, label, description]) => ({ id, label, description, icon: id === "range" ? <FileText className="size-4" /> : <AtSign className="size-4" /> })),
+          sourceItems: c.sources.map(([id, label, description]) => ({ id, label, description, icon: SOURCE_ICONS[id] })),
           selectedSourceIds: sources,
           onSourceToggle: (id, on) => setSources((all) => (on ? [...all.filter((s) => s !== id), id] : all.filter((s) => s !== id))),
           commandItems: commands,
