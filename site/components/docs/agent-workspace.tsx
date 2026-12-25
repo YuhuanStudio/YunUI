@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, ChartPie, Code2, Copy, FileCode2, FileText, Globe, HardDrive, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
+import { Bot, Code2, Copy, FileCode2, FileText, Globe, HardDrive, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, toast } from "yunui";
 import { AgentChat, AgentLoading, ContextMeter, UsageDialog, type AgentChatMessage, type AgentReplyPart, type AgentReplyProps } from "yunui/ai";
 import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
@@ -31,6 +31,8 @@ const SOURCE_ICONS: Record<string, ReactNode> = {
 const SCENARIOS = [coding, research, operations, browsing, learning] as unknown as Scenario[];
 
 type ToolId = "web" | "research" | "code";
+/** What each scripted run is called after "/". */
+const COMMAND_NAMES: Record<string, string> = { coding: "fix", research: "research", operations: "triage", browsing: "book", learning: "study" };
 const TOOL_ICONS = { web: Globe, research: Telescope, code: Code2 };
 const TOOL_IDS = Object.keys(TOOL_ICONS) as ToolId[];
 
@@ -241,7 +243,7 @@ export function AgentWorkspaceDemo() {
     { id: `a${turn.id}`, role: "assistant", name: c.assistant, ...reply(turn) },
   ]);
 
-  const commands: ChatComposerCommand[] = SCENARIOS.map((s) => ({ id: s.id, label: s.id, description: s.copy[locale].tab, insertText: s.copy[locale].prompt }));
+  const commands: ChatComposerCommand[] = SCENARIOS.map((s) => ({ id: s.id, label: COMMAND_NAMES[s.id] ?? s.id, description: s.copy[locale].prompt, insertText: s.copy[locale].prompt }));
   const nudgeWords = learning.copy[locale].nudge;
   const toolItems = TOOL_IDS.map((id) => {
     const Icon = TOOL_ICONS[id];
@@ -263,7 +265,6 @@ export function AgentWorkspaceDemo() {
         }
         actions={
           <div className="flex items-center gap-1">
-            <IconButton size="sm" label={c.usageButton} icon={<ChartPie className="size-4" />} onClick={() => setUsageOpen(true)} />
             <IconButton size="sm" label={c.newChat} icon={<SquarePen className="size-4" />} onClick={reset} />
           </div>
         }

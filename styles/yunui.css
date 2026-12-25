@@ -453,6 +453,14 @@
   --brand-ink: var(--function-brand-700);
   --accent-ink: var(--function-accent-700);
 }
+/* Gray has no colour to give: what is pressed stays the ink, as without a brand. */
+[data-accent-source="brand"][data-brand="gray"],
+[data-accent-source="brand"][data-brand="gray"] :is(.dark, .true-black) {
+  --brand-solid-strong: var(--text-primary);
+  --brand-solid-medium: color-mix(in srgb, var(--text-primary) 86%, var(--bg-base));
+  --brand-on-solid-strong: var(--bg-base);
+  --brand-ink: var(--text-primary);
+}
 [data-accent-source="brand"] ::selection {
   background: var(--accent-alpha-medium);
 }
@@ -480,6 +488,10 @@
    wins in light and dark. */
 [data-accent-source="brand"] .nav-item.active {
   color: var(--brand-ink);
+}
+/* The navbar's underline marks where you are, in the same ink as the tabs' and the sidebar's lines. */
+[data-accent-source="brand"] .yunui-navbar-line {
+  background: var(--brand-ink);
 }
 [data-accent-source="brand"] .nav-state-indicator {
   background: var(--brand-ink);
@@ -1322,8 +1334,8 @@ select.input option,
   align-items: center;
   gap: 0.625rem;
   --nav-indent: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  padding-left: calc(1.25rem + var(--nav-depth, 0) * var(--nav-indent));
+  padding: 0.5rem var(--row-x);
+  padding-left: calc(var(--row-x) + var(--nav-depth, 0) * var(--nav-indent));
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
@@ -1353,11 +1365,15 @@ select.input option,
   --line-end: 2px;
   --line-ink: var(--text-primary);
   --line-faint: 0.3;
+  /* A row that can carry the line keeps the same room at both ends, so it is balanced when no line is there. The
+     line stands in the middle of that room. */
+  --row-x: 0.875rem;
+  --line-x: 0.3125rem;
 }
 
 .nav-state-indicator {
   position: absolute;
-  left: calc(0.5rem + var(--nav-depth, 0) * var(--nav-indent, 0.75rem));
+  left: calc(var(--line-x) + var(--nav-depth, 0) * var(--nav-indent, 0.75rem));
   top: 50%;
   transform: translateY(-50%) translateX(-10px);
   width: var(--line);
@@ -1720,9 +1736,7 @@ select.input option,
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.375rem 0.625rem;
-  /* The bar needs its air: at 16px the text sat on it. */
-  padding-left: 1.25rem;
+  padding: 0.375rem var(--row-x);
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
@@ -1743,7 +1757,7 @@ select.input option,
 .dropdown-item::before {
   content: '';
   position: absolute;
-  left: 0.5rem;
+  left: var(--line-x);
   top: 50%;
   transform: translateY(-50%) translateX(-10px);
   width: var(--line);
@@ -1796,7 +1810,7 @@ select.input option,
    where the rail is thick and solid. The pin itself comes at the far end while the row is pointed at, and the row's
    marks move over for it. */
 .yunui-pin-row {
-  padding-right: 0.5rem;
+  padding-right: var(--row-x);
   transition:
     padding-right var(--dur-base) var(--ease-standard),
     background-color var(--dur-fast) var(--ease-standard),
@@ -1805,7 +1819,7 @@ select.input option,
 .yunui-pin-row[data-pinned]::after {
   content: "";
   position: absolute;
-  left: calc(0.5rem + (var(--line) - 1px) / 2);
+  left: calc(var(--line-x) + (var(--line) - 1px) / 2);
   top: 0;
   bottom: 0;
   width: 1px;

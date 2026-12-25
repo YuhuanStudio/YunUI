@@ -283,7 +283,7 @@ export function DonutChart({
               <button type="button" disabled={!available} className={cn("dropdown-item w-full gap-2 text-left focus-ring-inset disabled:cursor-default", compact && "min-h-6 py-0.5 text-xs")} onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); onSelect(datum); }}>
                 {content}
               </button>
-            ) : <div className={cn("flex items-center gap-2", compact ? "px-1 py-0.5 text-xs" : "py-1 pl-5 pr-2.5 text-ui")}>{content}</div>}
+            ) : <div className={cn("flex items-center gap-2", compact ? "px-1 py-0.5 text-xs" : "py-1 pl-(--row-x) pr-(--row-x) text-ui")}>{content}</div>}
           </li>;
         })}
       </ul>

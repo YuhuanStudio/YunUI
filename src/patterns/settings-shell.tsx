@@ -66,8 +66,8 @@ export function SettingsShell({
                     sidebarClassName,
                 )}
             >
-                {/* pl-8: the heading starts where the rows' text does */}
-                <div className="shrink-0 pb-3 pl-8 pr-4 pt-4">{header}</div>
+                {/* the list's 12px and --row-x: the heading starts where the rows' text does */}
+                <div className="shrink-0 pb-3 pl-6.5 pr-4 pt-4">{header}</div>
                 <nav
                     ref={pill.containerRef}
                     aria-label={navigationLabel}
@@ -81,7 +81,7 @@ export function SettingsShell({
                             className={cn(groupIndex > 0 && "mt-2")}
                         >
                             {group.label ? (
-                                <div className="nav-section pl-5! pt-2! pb-1!">
+                                <div className="nav-section pl-(--row-x)! pt-2! pb-1!">
                                     {group.label}
                                 </div>
                             ) : null}

@@ -241,7 +241,7 @@ const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
 /** The panel of the source and command menus. The models are a `Picker`. */
 const menuPanelClass = cn(panelClass, "motion-pop overflow-y-auto overscroll-contain p-1");
 
-/** The one row of those menus: a fixed mark box, the name, and up to two lines about it underneath. */
+/** The one row of those menus: a fixed mark box, the name, and what it is after it, or under it where that does not fit. */
 const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & {
   item: ChatComposerMenuItem;
   descriptionId: string;
@@ -259,14 +259,13 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
       data-no-tap-target=""
       aria-label={item.label}
       aria-describedby={detail ? descriptionId : undefined}
-      data-lines={detail ? 2 : undefined}
-      className={cn("dropdown-item w-full gap-2 pr-2 text-left disabled:cursor-not-allowed disabled:opacity-50", detail ? "min-h-11 py-1" : "min-h-8 py-1", chosen && "active", className)}
+      className={cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", "min-h-8 py-1", chosen && "active", className)}
       {...props}
     >
       {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{item.icon}</span>}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span title={item.label} className="truncate">{item.label}</span>
-        {detail && <span id={descriptionId} className="line-clamp-2 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+        <span title={item.label} className="max-w-full truncate">{item.label}</span>
+        {detail && <span id={descriptionId} className="line-clamp-2 min-w-0 whitespace-normal text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
       </span>
     </button>
   );
@@ -770,7 +769,7 @@ export function ChatComposer({
       )}
 
       {(menu === "sources" || menu === "commands") && (
-        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute inset-x-0 bottom-full mb-2 max-h-72")}>
+        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute bottom-full left-0 mb-2 max-h-72 w-full max-w-md")}>
           {menuItems.length === 0 ? <StateMessage size="line" title={menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)} /> : menuItems.map((item) => {
             const selected = menu === "sources" && selectedSourceIds.includes(item.id);
             const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined));

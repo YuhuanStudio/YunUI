@@ -27,7 +27,8 @@ export interface ImageLightboxProps {
   onIndexChange?: (index: number) => void;
   /** What `src` is. @defaultValue "image" */
   type?: "image" | "video";
-  /** Host buttons in the toolbar; a function gets the item on screen. */
+  /** Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
+   */
   actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
   /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
   src?: string;
@@ -166,11 +167,13 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", label, isOpen, on
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => { event.preventDefault(); opener?.focus(); }}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex items-center justify-center outline-none"
+          className="fixed inset-0 z-50 isolate flex items-center justify-center outline-none"
           onClick={onClose}
         >
           <DialogPrimitive.Title className="sr-only">{dialogName}</DialogPrimitive.Title>
-          <div className="absolute inset-0 bg-black/90" />
+          {/* Under everything in the dialog: a video or a host's own `children` has no stacking context of
+              its own, and a scrim drawn in the normal order is painted over it. */}
+          <div aria-hidden="true" data-yunui="lightbox-scrim" className="absolute inset-0 -z-10 bg-black/90" />
 
           <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1 pointer-events-none [&>*]:pointer-events-auto" onClick={(e) => e.stopPropagation()}>
             {paged && (

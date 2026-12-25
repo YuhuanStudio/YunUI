@@ -70,6 +70,8 @@ patch = fixes, anything may change between 0.x releases).
 - `ModelSelect` / `ModelMultiSelect`: from 200 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
 - **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
 - **Colour themes reach the components.** With a brand set, buttons, links, active rows and tabs follow it, and the neutral palettes tint the greys. A brand's solid fill in light mode is now its 500 step.
+- Rows that carry the line at the left (`.dropdown-item`, `.nav-item`, `Picker`, `Sidebar`, menus) have the same 14 px at both ends, set by `--row-x`. They had 20 px at the left and 8 to 12 at the right.
+- The source and command menus of `ChatComposer` are at most 28 rem wide, with the description beside the name where it fits.
 - A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
 - The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
 - `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.

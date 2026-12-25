@@ -48,7 +48,7 @@ describe("ChatComposer model trigger", () => {
 });
 
 describe("ChatComposer menus", () => {
-  it("opens the commands list as wide as the composer and lets a long description wrap to two lines", () => {
+  it("keeps the commands list no wider than its rows need, and lets a long description wrap to two lines", () => {
     render(
       <ChatComposer
         value=""
@@ -59,8 +59,8 @@ describe("ChatComposer menus", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /command/i }));
     const list = screen.getByRole("listbox");
-    expect(list.className).toContain("inset-x-0");
-    expect(list.className).not.toMatch(/w-\[min/);
+    // the composer's width on a phone, and a readable line on a desktop
+    expect(list).toHaveClass("w-full", "max-w-md");
     const desc = screen.getByText(/Plan today or the run-up/);
     expect(desc.className).toContain("line-clamp-2");
     expect(desc.className).not.toContain("truncate");

@@ -158,7 +158,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
       aria-label={typeof title === "string" ? title : undefined}
       className={cn("min-w-0 text-ui", !compact && "overflow-hidden rounded-2xl border border-border bg-card text-foreground", className)}
     >
-      <div className={cn("flex min-h-11 items-center gap-1", !compact && "pl-5 pr-2")}>
+      <div className={cn("flex min-h-11 items-center gap-1", !compact && "pl-(--row-x) pr-(--row-x)")}>
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 py-1">
           {!compact && (
             <span className="flex min-w-0 max-w-full items-center gap-2 font-medium">
@@ -195,7 +195,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
           <div className={cn("min-h-0 overflow-hidden", compact && open && "max-h-48 overflow-y-auto")}>
             <ul className={cn(!compact && "py-1")}>
               {steps.map((step) => (
-                <li key={step.id} data-status={step.status} className="relative flex min-h-8 min-w-0 items-start gap-2 py-1.5 pl-5 pr-3 leading-5">
+                <li key={step.id} data-status={step.status} className="relative flex min-h-8 min-w-0 items-start gap-2 py-1.5 pl-(--row-x) pr-(--row-x) leading-5">
                   {step.status === "running" && <NavStateIndicator active running />}
                   <span className="flex h-5 w-3.5 shrink-0 items-center justify-center">{rowMark(step.status)}</span>
                   <span className="sr-only">{stepStatusText(step.status, L)}</span>

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { copyToClipboard } from "../lib/clipboard";
+import { useCopy } from "../lib/use-copy";
 import { useYunUI } from "../adapters/context";
 
 /** Click-to-copy mono ID badge (faithful port of Yunxin's IDBadge).
@@ -17,16 +16,15 @@ export function IDBadge({
     truncate?: boolean;
     size?: "default" | "sm";
 }) {
-    const [copied, setCopied] = useState(false);
+    const { state, copy } = useCopy(1500);
+    const copied = state === "copied";
     const t = useYunUI().useT("common.badge");
     const sm = size === "sm";
 
     const handleCopy = async (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!(await copyToClipboard(text))) return;
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
+        await copy(text);
     };
 
     return (

@@ -239,8 +239,8 @@ export function Sidebar({
                 {/* Logo */}
                 {header !== undefined ? header : <div className="shrink-0 p-3">
                     <div className="flex items-center gap-1">
-                        {/* pl-5: the logo starts where the rows' icons do */}
-                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-5 pr-2 hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
+                        {/* --row-x: the logo starts where the rows' icons do */}
+                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-(--row-x) pr-(--row-x) hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
                             <Image src={logoSrc} alt="" width={28} height={28} className="shrink-0" />
                             <span className="truncate text-base font-semibold" title={appName}>{appName}</span>
                         </Link>
@@ -278,7 +278,7 @@ export function Sidebar({
                     sections.map((section, i) => (
                         <div key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-2")}>
                             {/* the heading starts where the rows' text does */}
-                            {section.title && <div className="nav-section pl-5! pt-2! pb-1!">{section.title}</div>}
+                            {section.title && <div className="nav-section pl-(--row-x)! pt-2! pb-1!">{section.title}</div>}
                             {section.items.map(renderItem)}
                         </div>
                     )))}

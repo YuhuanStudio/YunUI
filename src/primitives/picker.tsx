@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Loader2, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -123,8 +123,6 @@ interface PickerBaseProps {
     header?: ReactNode;
     /** Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays. */
     footer?: ReactNode | ((count: number) => ReactNode);
-    /** A few quiet words after the chosen name, in the field: a setting made in `footer`. */
-    note?: string;
     /** Change it to clear the search and the filters without closing the panel. */
     resetKey?: string | number;
     /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
@@ -192,7 +190,6 @@ export function Picker(props: PickerProps) {
         onTogglePin,
         header,
         footer,
-        note,
         resetKey,
         variant = "field",
         size = "md",
@@ -233,6 +230,9 @@ export function Picker(props: PickerProps) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
+    /** The listbox element where it is not the scrolling one (rows with pin buttons). */
+    const ownerRef = useRef<HTMLDivElement>(null);
+    const listboxEl = () => (onTogglePin ? ownerRef : listRef).current;
     const panelRef = useRef<HTMLDivElement>(null);
     const filterRef = useRef<HTMLDivElement>(null);
     // The filter menu is a layer of its own in the body; a press in it is a press in the picker.
@@ -356,7 +356,8 @@ export function Picker(props: PickerProps) {
         if (!isOpen) return;
         const timer = setTimeout(() => {
             // WebKit does not focus a pressed button, and without focus the arrows go nowhere.
-            (showSearch ? inputRef.current : triggerRef.current)?.focus();
+            // Without a search box the list takes the focus: only it, not a button, may name the highlighted row.
+            (showSearch ? inputRef.current : listboxEl())?.focus({ preventScroll: true });
             if (firstSelected) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
         }, 0);
         return () => clearTimeout(timer);
@@ -370,7 +371,8 @@ export function Picker(props: PickerProps) {
     const onKeyDown = (e: KeyboardEvent) => {
         if (disabled || isComposingKey(e)) return;
         // Pins, filters and chips are buttons of their own.
-        if (e.target !== inputRef.current && e.target !== triggerRef.current) return;
+        const onList = e.target === listboxEl();
+        if (!onList && e.target !== inputRef.current && e.target !== triggerRef.current) return;
         const last = enabled.length - 1;
         if (!isOpen) {
             if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setOpen(true); }
@@ -396,7 +398,10 @@ export function Picker(props: PickerProps) {
             case "Backspace":
                 if (multiple && showSearch && !query && values.length) emit(values.slice(0, -1));
                 return;
-            case "Tab": if (panelWidth === "anchor") setOpen(false);
+            case "Tab":
+                // The panel is portalled: with nothing of its own to go to, Tab goes on from the trigger.
+                if (onList && !e.defaultPrevented && (panelWidth === "anchor" || !panelRef.current?.querySelector("button:not([disabled]):not([tabindex='-1']),input"))) triggerRef.current?.focus();
+                if (panelWidth === "anchor") setOpen(false);
         }
     };
 
@@ -417,6 +422,16 @@ export function Picker(props: PickerProps) {
         ? [...sections.top, ...sections.rest.flatMap(([, rows]) => toBlocks(rows).filter((b) => shownBlocks.has(b[0].value)).flat())]
         : flat;
 
+    // One identity each for the life of the picker: with new ones per render no row could skip a redraw,
+    // and every arrow press drew the whole list again.
+    const latest = useRef({ pick, onTogglePin });
+    useLayoutEffect(() => { latest.current = { pick, onTogglePin }; });
+    const selectRow = useCallback((value: string) => latest.current.pick(value), []);
+    const pinRow = useCallback((value: string, source: HTMLButtonElement) => {
+        pinFocus.current = document.activeElement === source ? { value, source } : null;
+        latest.current.onTogglePin?.(value);
+    }, []);
+
     const row = (o: PickerOption, isPinned = false) => (
         <PickerRow
             key={o.value}
@@ -427,15 +442,10 @@ export function Picker(props: PickerProps) {
             selected={selected.has(o.value)}
             active={o.value === activeValue}
             disabled={blocked(o)}
-            onSelect={() => pick(o.value)}
-            pin={onTogglePin && {
-                on: isPinned,
-                label: isPinned ? L.unpin : L.pin,
-                toggle: (source) => {
-                    pinFocus.current = document.activeElement === source ? { value: o.value, source } : null;
-                    onTogglePin(o.value);
-                },
-            }}
+            onSelect={selectRow}
+            onPin={onTogglePin ? pinRow : undefined}
+            pinned={isPinned}
+            pinLabel={isPinned ? L.unpin : L.pin}
             context={[isPinned && L.pinned, o.group && (o.groupLabel ?? o.group)].filter(Boolean).join(", ") || undefined}
         />
     );
@@ -448,7 +458,6 @@ export function Picker(props: PickerProps) {
         "aria-haspopup": "listbox" as const,
         "aria-expanded": isOpen,
         "aria-controls": isOpen ? listId : undefined,
-        "aria-activedescendant": isOpen && !showSearch ? highlightedId : undefined,
     };
     const field = cn(
         "flex w-full items-center gap-2 text-left transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)",
@@ -462,6 +471,8 @@ export function Picker(props: PickerProps) {
         role: "listbox",
         "aria-label": props["aria-label"] ?? L.placeholder,
         "aria-multiselectable": multiple || undefined,
+        "aria-activedescendant": showSearch ? undefined : highlightedId,
+        tabIndex: -1,
         "aria-owns": inDocument.length || custom ? [...inDocument.map((o) => rowId(o.value)), ...(custom ? [`${uid}-custom`] : [])].join(" ") : `${uid}-empty`,
     };
     const chevron = <Chevron open={isOpen} />;
@@ -511,10 +522,9 @@ export function Picker(props: PickerProps) {
                 </div>
             ) : (
                 <>
-                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${[single.label, note].filter(Boolean).join(" · ")}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
+                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${single.label}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
                         {single?.icon && <Mark>{single.icon}</Mark>}
                         <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
-                        {single && note && <span data-note="" className="shrink-0 text-muted-foreground">{note}</span>}
                         {!(clearable && single) && chevron}
                     </button>
                     {clearable && single && !disabled && (
@@ -589,10 +599,10 @@ export function Picker(props: PickerProps) {
                         }}
                         // RowBlock corrects the offset itself; the browser doing it too would correct twice.
                         style={windowed ? { overflowAnchor: "none" } : undefined}
-                        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]"
+                        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:thin]"
                     >
                         {/* A listbox holds options only: with pin buttons in the rows it stands apart and owns them. */}
-                        {onTogglePin && <div {...listbox} />}
+                        {onTogglePin && <div ref={ownerRef} {...listbox} className="outline-none" />}
                         {sections.top.length > 0 && (
                             <Section title={L.pinned}>{sections.top.map((o) => row(o, true))}</Section>
                         )}
@@ -645,15 +655,16 @@ export function Picker(props: PickerProps) {
 }
 
 /** Leading mark in a fixed box, so names line up whatever the host's artwork measures. */
+/** A leading icon is decoration: the words beside it are the name. */
 function Mark({ children }: { children: ReactNode }) {
-    return <span className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{children}</span>;
+    return <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{children}</span>;
 }
 
 function Section({ title, children }: { title?: string; children: ReactNode }) {
     return (
         <div role="presentation" className="[&+&]:mt-1">
             {title && (
-                <div aria-hidden="true" data-yunui="picker-heading" className="sticky -top-1 z-10 truncate bg-popover pl-5 pr-2 pb-1 pt-2 text-2xs font-medium text-muted-foreground">{title}</div>
+                <div aria-hidden="true" data-yunui="picker-heading" className="sticky -top-1 z-10 truncate bg-popover pl-(--row-x) pr-(--row-x) pb-1 pt-2 text-2xs font-medium text-muted-foreground">{title}</div>
             )}
             {children}
         </div>
@@ -666,8 +677,13 @@ interface PickerRowProps {
     selected?: boolean;
     active?: boolean;
     disabled?: boolean;
-    onSelect: () => void;
-    pin?: { on: boolean; label: string; toggle: (source: HTMLButtonElement) => void };
+    /** Given the row's value, so one function serves every row and an unchanged row is not redrawn. */
+    onSelect: (value: string) => void;
+    /** Given, the row has a pin button. */
+    onPin?: (value: string, source: HTMLButtonElement) => void;
+    pinned?: boolean;
+    /** Name of the pin button. */
+    pinLabel?: string;
     /** Place in the whole list and its length, when only part of the list is in the document. */
     position?: number;
     total?: number;
@@ -679,7 +695,7 @@ interface PickerRowProps {
  * One row, and the only place a list row is laid out: the mark; name and short text on the first line;
  * the muted line and the glyphs on the second. A chosen row is marked by the line at its left and by nothing else. Host content is held to these sizes, so a row never grows or wraps.
  */
-export const PickerRow = memo(function PickerRow({ option, domId, selected, active, disabled, onSelect, pin, position, total, context }: PickerRowProps) {
+export const PickerRow = memo(function PickerRow({ option, domId, selected, active, disabled, onSelect, onPin, pinned, pinLabel, position, total, context }: PickerRowProps) {
     const detail = option.description != null && option.description !== false && option.description !== "";
     const marks = option.marks && <span className="flex shrink-0 items-center gap-1 text-muted-foreground [&_*]:text-current [&_svg]:size-3">{option.marks}</span>;
     return (
@@ -688,13 +704,13 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
             data-model-id={option.value}
             data-highlighted={active ? "" : undefined}
             data-lines={detail ? 2 : undefined}
-            data-pinned={pin?.on ? "" : undefined}
-            onClick={disabled ? undefined : onSelect}
+            data-pinned={onPin && pinned ? "" : undefined}
+            onClick={disabled ? undefined : () => onSelect(option.value)}
             className={cn(
                 // The bar at the left, its hover and its chosen state are the house menu row's.
                 "dropdown-item group/row py-0",
                 // the pin row sets its own right side: it widens while the pin is out
-                pin ? "yunui-pin-row" : "pr-2",
+                onPin && "yunui-pin-row",
                 selected && "active",
                 disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer",
             )}
@@ -729,17 +745,17 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     )}
                 </span>
             </div>
-            {pin && (
+            {onPin && (
                 <IconAction
-                    label={pin.label}
+                    label={pinLabel ?? ""}
                     data-pin=""
                     data-pin-id={domId}
-                    aria-pressed={pin.on}
+                    aria-pressed={!!pinned}
                     aria-describedby={domId}
-                    onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
+                    onClick={(e) => { e.stopPropagation(); onPin(option.value, e.currentTarget); }}
                     className="absolute right-1.5 top-1/2 -translate-y-1/2"
                 >
-                    {pin.on ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+                    {pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
                 </IconAction>
             )}
         </div>
@@ -778,7 +794,7 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
                         {filters.map((f) => item(f.key, active.includes(f.key), () => onToggle(f.key), f.title ?? f.node ?? f.key, f.title ? f.node : undefined))}
                         {groups.size > 1 && (
                             <>
-                                <div className={cn("pb-1 pl-5 pr-2 pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-1 border-t border-hairline")}>{L.groups}</div>
+                                <div className={cn("pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-1 border-t border-hairline")}>{L.groups}</div>
                                 {[...groups].map(([key, g]) => item(`group:${key}`, group === key, () => onGroup(key), g.label, g.icon, <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{g.count}</span>))}
                             </>
                         )}

@@ -77,3 +77,10 @@ html:root[class] {
 #nd-page .prose :not(pre) > code:not(.not-prose code) {
   border-radius: var(--radius-md);
 }
+
+/* Showcase sections out of view hold their endless animations (see the showcase page). */
+section[data-offscreen] *,
+section[data-offscreen] *::before,
+section[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

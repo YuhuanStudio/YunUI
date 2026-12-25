@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Copy, ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText } from "lucide-react";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { copyToClipboard } from "../lib/clipboard";
+import { useCopy } from "../lib/use-copy";
+import { CopyAction } from "../primitives/copy-action";
 import { TextAction } from "../primitives/parts";
 
 // The look of `TextAction`, for the two of these that are links.
@@ -19,10 +20,8 @@ export interface LLMCopyButtonProps {
 }
 
 export function LLMCopyButton({ markdownUrl, labels }: LLMCopyButtonProps) {
-  const [copied, setCopied] = useState(false);
-
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const { state, copy } = useCopy();
+  const copied = state === "copied";
 
   const handleCopy = useCallback(async () => {
     let text = window.location.origin + markdownUrl;
@@ -33,17 +32,13 @@ export function LLMCopyButton({ markdownUrl, labels }: LLMCopyButtonProps) {
     } catch {
       // Offline or blocked: the address still helps.
     }
-    if (!(await copyToClipboard(text))) return;
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 2000);
-  }, [markdownUrl]);
+    await copy(text);
+  }, [markdownUrl, copy]);
 
   return (
-    <TextAction onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"}>
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+    <CopyAction copied={copied} onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"}>
       {copied ? (labels?.copied ?? "Copied") : (labels?.copy ?? "Copy")}
-    </TextAction>
+    </CopyAction>
   );
 }
 

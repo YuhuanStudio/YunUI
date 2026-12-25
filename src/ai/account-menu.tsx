@@ -192,7 +192,7 @@ export function AccountMenu({
                     role="menu"
                     className={cn(panelClass, "w-56 overflow-y-auto p-1 motion-pop")}
                 >
-                    <div role="presentation" className="mb-1 min-w-0 border-b border-hairline pb-2 pl-5 pr-2 pt-1.5">
+                    <div role="presentation" className="mb-1 min-w-0 border-b border-hairline pb-2 pl-(--row-x) pr-(--row-x) pt-1.5">
                         <p className="m-0 truncate text-ui font-medium" title={name}>{name}</p>
                         {user.email && <p className="m-0 truncate text-xs text-muted-foreground" title={user.email}>{user.email}</p>}
                     </div>
