@@ -24,6 +24,8 @@ export {
   type ChatComposerMenuItem,
   type ChatComposerCommand,
   type ChatComposerModel,
+  type ChatComposerTool,
+  type ChatComposerEffort,
 } from "./chat-composer";
 
 export {

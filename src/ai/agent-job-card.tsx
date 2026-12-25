@@ -11,8 +11,8 @@ import { stateMark } from "./agent-row";
 import { AgentRunStatus, type AgentRunState } from "./agent-run-status";
 import { statusText as stepStatusText, type AgentTimelineLabels, type AgentTimelineTaskBlock } from "./agent-timeline";
 
-/** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now. */
-export type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "done" | "failed" | "cancelled";
+/** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now; `stopping` was told to stop and has not yet. */
+export type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "stopping" | "done" | "failed" | "cancelled";
 
 export interface AgentJobCardLabels extends AgentTimelineLabels {
   /** The stop button. Default "Stop". */
@@ -29,6 +29,8 @@ export interface AgentJobCardLabels extends AgentTimelineLabels {
   waiting?: string;
   /** Default "Paused". */
   paused?: string;
+  /** The status line of a stopping job without `statusText`. Default "Stopping…". */
+  stopping?: string;
   /** Name of the fold button when there are sub-jobs and no steps. Default "3 sub-tasks". */
   subJobs?: (count: number) => string;
 }
@@ -73,7 +75,7 @@ export interface AgentJobCardProps {
   className?: string;
 }
 
-const PHASE: Record<"running" | "done" | "failed" | "cancelled", AgentRunState> = { running: "acting", done: "completed", failed: "failed", cancelled: "cancelled" };
+const PHASE: Record<"running" | "stopping" | "done" | "failed" | "cancelled", AgentRunState> = { running: "acting", stopping: "acting", done: "completed", failed: "failed", cancelled: "cancelled" };
 const HELD = { queued: Clock3, waiting: CircleHelp, paused: Pause } as const;
 const HELD_WORDS = { queued: "Queued", waiting: "Needs you", paused: "Paused" };
 
@@ -81,6 +83,7 @@ const isHeld = (status: AgentJobStatus): status is keyof typeof HELD => status i
 
 function subStatusWords(status: AgentJobStatus, labels: AgentJobCardLabels) {
   if (isHeld(status)) return labels[status] ?? HELD_WORDS[status];
+  if (status === "stopping") return labels.stopping ?? "Stopping…";
   return stepStatusText(status, labels);
 }
 
@@ -90,7 +93,7 @@ function rowMark(status: AgentJobStatus | "pending") {
     const Icon = HELD[status];
     return <Icon aria-hidden className="size-3.5 text-muted-foreground" />;
   }
-  return stateMark(status);
+  return stateMark(status === "stopping" ? "running" : status);
 }
 
 function SubJobRow({ job, depth, labels }: { job: AgentSubJob; depth: number; labels: AgentJobCardLabels }) {
@@ -106,7 +109,7 @@ function SubJobRow({ job, depth, labels }: { job: AgentSubJob; depth: number; la
   const style = { paddingLeft: 20 + depth * 20 };
   return (
     <li data-status={job.status} className="relative">
-      {job.status === "running" && <NavStateIndicator active running style={{ left: 8 + depth * 20 }} />}
+      {(job.status === "running" || job.status === "stopping") && <NavStateIndicator active running style={{ left: 8 + depth * 20 }} />}
       {job.onOpen ? (
         <button type="button" onClick={job.onOpen} className={cn(row, "rounded-xl transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")} style={style}>{inner}</button>
       ) : (
@@ -132,6 +135,7 @@ function SubJobs({ jobs, depth, labels }: { jobs: readonly AgentSubJob[]; depth:
  */
 export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusText, onCancel, onPause, onResume, steps = [], children: jobs = [], result, compact, labels, className }: AgentJobCardProps) {
   const running = status === "running";
+  const stopping = status === "stopping";
   const over = status === "done" || status === "failed" || status === "cancelled";
   // Open until it is over, folded then; a click wins either way.
   const [userOpen, setUserOpen] = React.useState<boolean | null>(null);
@@ -167,13 +171,13 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
               <Held aria-hidden className={cn("size-3.5 shrink-0", status === "waiting" && "text-warning")} />
               <span title={statusText} className={cn("truncate", status === "waiting" && "font-medium text-foreground")}>{statusText ?? L[status] ?? HELD_WORDS[status]}</span>
             </span>
-          ) : statusText != null && !isHeld(status) ? (
-            <AgentRunStatus label={statusText} phase={PHASE[status]} active={running} className="min-h-0 min-w-0 py-0 text-xs" />
+          ) : !isHeld(status) && (statusText != null || stopping) ? (
+            <AgentRunStatus label={statusText ?? L.stopping ?? "Stopping…"} phase={PHASE[status]} active={running || stopping} className="min-h-0 min-w-0 py-0 text-xs" />
           ) : null}
         </div>
         {running && onPause && <IconAction size="md" label={L.pause ?? "Pause"} onClick={onPause}><Pause aria-hidden /></IconAction>}
         {status === "paused" && onResume && <IconAction size="md" label={L.resume ?? "Resume"} onClick={onResume}><Play aria-hidden /></IconAction>}
-        {!over && onCancel && <Button size="sm" variant="ghost" onClick={onCancel}>{L.cancel ?? "Stop"}</Button>}
+        {!over && onCancel && <Button size="sm" variant="ghost" disabled={stopping} onClick={onCancel}>{L.cancel ?? "Stop"}</Button>}
         {hasBody && (
           <IconAction size="md" label={stepsName} aria-expanded={open} aria-controls={stepsId} onClick={() => setUserOpen(!open)}>
             <Chevron open={open} />

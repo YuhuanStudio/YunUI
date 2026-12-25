@@ -23,7 +23,7 @@ export interface StepSliderProps<T extends string = string> {
 }
 
 /** Half the track's height: the round knob sits inside it, so this is where the first and the last stop are. */
-const INSET = 14;
+const INSET = 10;
 const CELL = 4;
 const PITCH = 5;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -264,7 +264,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
     const roll = "motion-reduce:animate-none";
     return (
         <div data-yunui="step-slider" className={cn("w-full", disabled && "opacity-50", className)}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+            <div className="mb-1 flex items-baseline justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate text-foreground" title={label}>{label}</span>
                 <span className="overflow-hidden">
                     <span key={shown} data-rise={rise} className={cn("yunui-step-name block font-semibold", roll, shown === 0 ? "text-muted-foreground" : "yunui-step-ink")}>
@@ -276,7 +276,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                 ref={root}
                 data-dragging={preview !== null || undefined}
                 data-last={shown === last || undefined}
-                className={cn("yunui-step group/step relative flex h-9 touch-none select-none items-center", disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing")}
+                className={cn("yunui-step group/step relative flex h-7 touch-none select-none items-center", disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing")}
                 style={{ ["--p" as string]: at / last }}
                 onPointerDown={(e) => {
                     if (disabled || e.button !== 0 || grab.current) return;
@@ -298,7 +298,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                 onLostPointerCapture={(e) => grab.current?.id === e.pointerId && drop(false)}
                 onPointerLeave={() => setOver(null)}
             >
-                <span aria-hidden className="yunui-step-track absolute inset-x-0 h-7 overflow-hidden rounded-full">
+                <span aria-hidden className="yunui-step-track absolute inset-x-0 h-5 overflow-hidden rounded-full">
                     <span className="yunui-step-fill absolute inset-y-0 left-0 rounded-full" />
                     <canvas ref={canvas} className="yunui-step-pixels absolute inset-0 size-full" />
                     {steps.map((s, i) => (
@@ -324,7 +324,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                     aria-valuenow={shown}
                     aria-valuetext={steps[shown]?.label}
                     aria-disabled={disabled || undefined}
-                    className="yunui-step-knob absolute size-[22px] rounded-full bg-white focus-ring"
+                    className="yunui-step-knob absolute hit-area size-4 rounded-full bg-white focus-ring"
                     onKeyDown={(e) => {
                         if (disabled || grab.current) return;
                         const i = { ArrowRight: at + 1, ArrowUp: at + 1, PageUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, PageDown: at - 1, Home: 0, End: last }[e.key];

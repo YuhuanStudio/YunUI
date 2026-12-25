@@ -1,0 +1,78 @@
+How full the context window is, what fills it, and a window for all of an assistant's usage. The host owns every number: nothing is estimated, except that free space is `limit - used - reserved` when no free segment is given.
+
+## Import
+
+```tsx
+import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai";
+```
+
+## Breakdown
+
+`ContextBreakdown` is the panel by itself. Categories of kind `reserved` and `free` sit after the used ones, `deferred` ones last with a dash and are not counted. A category with `items` folds open.
+
+<ComponentPreview title="ContextBreakdown">
+  <ContextBreakdownDemo />
+</ComponentPreview>
+
+## Nearly full
+
+From 80% the reading takes the warning colour, from 95% the error colour. The number says the same without colour.
+
+<ComponentPreview title="ContextBreakdown">
+  <ContextNearFullDemo />
+</ComponentPreview>
+
+## The meter
+
+`ContextMeter` is a 28px ring that opens the breakdown; its accessible name is "Context: 47% used".
+
+<ComponentPreview title="ContextMeter">
+  <ContextNearLimitDemo />
+</ComponentPreview>
+
+## In a composer
+
+Put the meter in the composer's `toolbar` and lead to the full window with `onOpenDetails`.
+
+<ComponentPreview title="ChatComposer">
+  <ContextComposerDemo />
+</ComponentPreview>
+
+## The usage window
+
+`UsageDialog` shows a section for each kind of data it is given: context, tokens, models and plan limits. The day chart stacks input, output, cache read and cache write, so those four must not overlap (reasoning belongs to output). `total` and `cacheHitRate` (0-100) are shown only when given.
+
+<ComponentPreview title="UsageDialog">
+  <UsageDialogDemo />
+</ComponentPreview>
+
+## Words and numbers
+
+Every string is replaceable through `labels`; numbers through `formatTokens`, `formatPercent` and `formatCost`.
+
+```tsx
+<ContextMeter used={used} limit={limit} segments={segments} labels={{ context: "Window", freeSpace: "Room left" }} formatTokens={(n) => n.toLocaleString()} />
+```
+
+## Props
+
+<PropsTable
+  name="ContextMeter"
+  rows={[
+    { name: "used", type: "number", required: true, description: "Tokens in the window now." },
+    { name: "limit", type: "number", required: true, description: "Size of the window." },
+    { name: "segments", type: "ContextSegment[]", required: true, description: "Categories: id, label, tokens, tone, kind, items." },
+    { name: "labels", type: "UsageLabels", description: "Replaces the English defaults." },
+    { name: "formatTokens", type: "(n: number) => string", description: "Token format. Default formatTokenCount." },
+    { name: "formatPercent", type: "(percent: number, digits: number) => string", description: "Percent format; percent is 0-100." },
+    { name: "onOpenDetails", type: "() => void", description: "ContextMeter only: adds the Usage details action." },
+    { name: "open", type: "boolean", description: "UsageDialog: whether it is open." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "UsageDialog: called to open or close." },
+    { name: "context", type: "{ used, limit, segments }", description: "UsageDialog: used, limit and segments for the context section." },
+    { name: "totals", type: "UsageTotals", description: "UsageDialog: figures for the tokens section." },
+    { name: "models", type: "UsageModel[]", description: "UsageDialog: one row per model (name, calls, tokens, usd, share)." },
+    { name: "limits", type: "UsagePlanLimit[]", description: "UsageDialog: plan windows (label, percent, resets)." },
+    { name: "history", type: "UsageDay[]", description: "UsageDialog: tokens by day." },
+    { name: "formatCost", type: "(usd: number | null) => string", description: "UsageDialog: cost format. Default $0.00; null shows a dash." },
+  ]}
+/>

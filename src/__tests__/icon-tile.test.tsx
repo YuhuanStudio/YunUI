@@ -8,7 +8,7 @@ describe("IconTile", () => {
     const el = container.querySelector<HTMLElement>("[data-yunui=icon-tile]")!;
     expect(el.getAttribute("role")).toBeNull();
     expect(el.style.width).toBe("36px");
-    expect(el.className).toContain("rounded-xl");
+    expect(el.className).toContain("rounded-lg");
   });
   it("draws the small circle with a border", () => {
     const { container } = render(<IconTile size="sm" shape="circle" bordered>x</IconTile>);

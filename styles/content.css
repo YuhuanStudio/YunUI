@@ -8,7 +8,7 @@
  * ===================================================== */
 
 /* Highlighted lines in code blocks — tinted with the host's YunUI accent (falls
- * back to indigo where no token is defined). The full-bleed left bar sits in the
+ * back to indigo where no token is defined). The house line stands in the
  * container's left padding; `code` is sized to its widest line (below) so this
  * background spans the whole line even when the block scrolls horizontally. */
 .highlighted-line {
@@ -17,9 +17,20 @@
   display: block;
   margin-inline: -0.75rem;
   padding-inline: 0.75rem;
-  background:
-    linear-gradient(var(--line-ink), var(--line-ink)) left / var(--line) 100% no-repeat,
-    color-mix(in srgb, var(--text-primary) 4%, transparent);
+  position: relative;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.highlighted-line::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: var(--line);
+  height: var(--line-length);
+  translate: 0 -50%;
+  border-radius: var(--line-end);
+  background: var(--line-ink);
 }
 
 /* Line numbers */

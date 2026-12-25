@@ -1,12 +1,14 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { r as StreamingSource, h as ChatSourcesLabels, k as MessageEditorLabels, o as MessageVersionsProps, f as ChatComposerProps } from './chat-sources-CFMP2-hu.js';
+import { t as StreamingSource, j as ChatSourcesLabels, m as MessageEditorLabels, q as MessageVersionsProps, g as ChatComposerProps } from './chat-sources-aRhf3CYO.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
+import { P as PickerOption } from './picker-S8RXI7EC.js';
+import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
 type ThinkingStepStatus = "pending" | "running" | "done" | "failed" | "cancelled";
@@ -56,13 +58,16 @@ interface ThinkingBlockProps {
  */
 declare function ThinkingBlock({ content, isStreaming, doneLabel, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): React.JSX.Element;
 
+type AgentAnswer = "allow" | "always" | "deny";
+
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
  * disclosure, inline detail and diff-chip interactions adapt Beautiful UI's
  * `ToolChips.tsx`, `TaskRows.tsx` and `ThinkingState.tsx` from commit
  * 44a274e598395ab61e7c96c26fda2758780253b7 (MIT). YunUI uses its existing
  * tokens, the shared agent row and Lucide icons. No demo fixtures or timers are
- * embedded; statuses and partial output come from the host.
+ * embedded; statuses and partial output come from the host. The expired approval adapts `ApprovalExpired.tsx` from
+ * commit d89776f (MIT).
  */
 /** Kept at the original six icons for compatibility with complete Record maps. */
 type AgentTimelineIconName = "terminal" | "search" | "globe" | "image" | "file" | "tool";
@@ -70,7 +75,7 @@ type AgentTimelineIconName = "terminal" | "search" | "globe" | "image" | "file" 
 type AgentTimelineEntryIconName = AgentTimelineIconName | "think" | "write" | "run" | "read";
 /** Kept unchanged for compatibility with existing exhaustive status switches. */
 type AgentTimelineToolStatus = "running" | "done" | "error";
-type AgentTimelineTaskStatus = "pending" | "running" | "done" | "failed" | "cancelled";
+type AgentTimelineTaskStatus = "pending" | "running" | "paused" | "done" | "failed" | "cancelled";
 type AgentTimelineDiffTone = "add" | "del" | "context";
 interface AgentTimelineToolDetail {
     id: string;
@@ -133,12 +138,26 @@ type AgentTimelineBlock = {
     denyLabel: string;
     /** Optional third choice ("allow for this conversation"); needs `onApproveAlways` on the timeline. */
     alwaysLabel?: string;
-    decision?: "approved" | "rejected";
+    /** `expired`: nobody answered in time; offers `onAskAgain`. */
+    decision?: "approved" | "rejected" | "expired";
     decidedLabel?: string;
     /** Host-controlled in-flight acknowledgement; does not imply a decision. */
     busy?: boolean;
     /** Host may disable the decision controls while retaining the request. */
     disabled?: boolean;
+    /** Anything the person should see before answering. Elements with `data-agent-answer` join the number keys. */
+    content?: ReactNode;
+    /** The current answer, shown on its button; otherwise the one last pressed. */
+    choice?: AgentAnswer;
+    /** This request's place among those waiting: "1 of 3". */
+    queue?: {
+        current: number;
+        total: number;
+    };
+    /** Draws each answer's number key. */
+    keyHints?: boolean;
+    /** When it was asked, host-formatted; shown once expired. */
+    askedAt?: string;
 };
 /** New task rows are additive; the older AgentTimelineBlock union stays closed. */
 interface AgentTimelineTaskBlock {
@@ -151,6 +170,8 @@ interface AgentTimelineTaskBlock {
     details?: readonly AgentTimelineTaskDetail[];
     defaultOpen?: boolean;
     open?: boolean;
+    /** Long labels wrap instead of being cut off. */
+    wrap?: boolean;
 }
 /** Broader tool row used only in the additive AgentTimelineEntry API. */
 type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
@@ -180,11 +201,19 @@ interface AgentTimelineToolApproval {
     denyLabel: string;
     /** Third answer, shown only with `onApproveAlways`. */
     alwaysLabel?: string;
-    decision?: "approved" | "rejected";
+    decision?: "approved" | "rejected" | "expired";
     decidedLabel?: string;
     /** The host is delivering the answer. */
     busy?: boolean;
     disabled?: boolean;
+    content?: ReactNode;
+    choice?: AgentAnswer;
+    queue?: {
+        current: number;
+        total: number;
+    };
+    keyHints?: boolean;
+    askedAt?: string;
 }
 /** Use this additive entry when a tool call is explicitly cancelled. */
 type AgentTimelineCancelledToolBlock = Omit<AgentTimelineToolEntryBlock, "status"> & {
@@ -212,6 +241,18 @@ interface AgentTimelineLabels {
     waitingForHost?: string;
     /** On a row whose call waits for the person. @defaultValue "Waiting for approval" */
     waiting?: string;
+    /** A paused task. @defaultValue "Paused" */
+    paused?: string;
+    /** @defaultValue "Expired" */
+    expired?: string;
+    /** The line under an expired request. @defaultValue "Expired · nobody answered in time" */
+    expiredDetail?: string;
+    /** @defaultValue "Asked 2:41 PM" */
+    askedAt?: (when: string) => string;
+    /** @defaultValue "Ask again" */
+    askAgain?: string;
+    /** @defaultValue "1 of 3" */
+    queue?: (current: number, total: number) => string;
     toolOutput?: (verb: string) => string;
     showDiff?: (file: string) => string;
 }
@@ -223,6 +264,8 @@ interface AgentTimelineProps {
     onReject?: (id: string) => void;
     /** Called by an approval block's optional third choice (`alwaysLabel`). */
     onApproveAlways?: (id: string) => void;
+    /** An expired request's way on; without it no button is drawn. */
+    onAskAgain?: (id: string) => void;
     labels?: AgentTimelineLabels;
     /** Controlled run summary. Without onOpenChange it is read-only. */
     open?: boolean;
@@ -235,10 +278,10 @@ interface AgentTimelineProps {
     active?: boolean;
     className?: string;
 }
-declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
+declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
 
-/** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now. */
-type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "done" | "failed" | "cancelled";
+/** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now; `stopping` was told to stop and has not yet. */
+type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "stopping" | "done" | "failed" | "cancelled";
 interface AgentJobCardLabels extends AgentTimelineLabels {
     /** The stop button. Default "Stop". */
     cancel?: string;
@@ -254,6 +297,8 @@ interface AgentJobCardLabels extends AgentTimelineLabels {
     waiting?: string;
     /** Default "Paused". */
     paused?: string;
+    /** The status line of a stopping job without `statusText`. Default "Stopping…". */
+    stopping?: string;
     /** Name of the fold button when there are sub-jobs and no steps. Default "3 sub-tasks". */
     subJobs?: (count: number) => string;
 }
@@ -324,10 +369,16 @@ interface ApprovalQuestionData {
     options: readonly ApprovalQuestionOption[];
     other?: ApprovalQuestionOtherOption;
     required?: boolean;
+    /** An optional free-text field under the choices; stored in the answer's `notes`. */
+    notes?: boolean | {
+        label?: string;
+        placeholder?: string;
+    };
 }
 interface ApprovalQuestionAnswer {
     optionIds: readonly string[];
     otherText?: string;
+    notes?: string;
 }
 type ApprovalQuestionAnswers = Readonly<Record<string, ApprovalQuestionAnswer>>;
 interface ApprovalQuestionLabels {
@@ -339,6 +390,11 @@ interface ApprovalQuestionLabels {
     submitting?: string;
     otherPlaceholder?: string;
     progress?: (current: number, total: number) => string;
+    notes?: string;
+    /** Name of a page mark. */
+    page?: (number: number, title: string) => string;
+    /** Name of the row of page marks. */
+    pages?: string;
 }
 interface ApprovalQuestionProps {
     questions: readonly ApprovalQuestionData[];
@@ -354,6 +410,10 @@ interface ApprovalQuestionProps {
     onDismiss?: () => void;
     /** Host-controlled request in flight; choices and navigation are disabled until it changes. */
     submitting?: boolean;
+    /** Numbered marks under the question that jump to any of them. */
+    pageMarks?: boolean;
+    /** Offers Submit on every question, once all required ones are answered. */
+    canSubmitAnytime?: boolean;
     /** Host-controlled read-only state. */
     disabled?: boolean;
     labels?: ApprovalQuestionLabels;
@@ -366,7 +426,7 @@ interface ApprovalQuestionProps {
  * executes a tool. Upstream MIT attribution is preserved in
  * `licenses/beautiful-ui-MIT.txt`.
  */
-declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, labels, className, }: ApprovalQuestionProps): React.JSX.Element | null;
+declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, labels, className, }: ApprovalQuestionProps): React.JSX.Element | null;
 
 type AgentPlanStatus = "pending" | "active" | "done" | "skipped" | "failed";
 interface AgentPlanItem {
@@ -375,7 +435,11 @@ interface AgentPlanItem {
     status: AgentPlanStatus;
     /** A short second line: why it was skipped, what failed, what it found. */
     note?: React.ReactNode;
+    /** What the step came to, at the end of its row ("128 files"). */
+    result?: React.ReactNode;
 }
+/** How the run as a whole stands. */
+type AgentPlanRunStatus = "running" | "waiting" | "stopped" | "done" | "failed";
 interface AgentPlanLabels {
     /** Default "Plan". */
     title?: string;
@@ -387,6 +451,18 @@ interface AgentPlanLabels {
     done?: string;
     skipped?: string;
     failed?: string;
+    /** The status word in the header. Defaults "Running", "Waiting for you", "Stopped", "Finished", "Failed". */
+    status?: Partial<Record<AgentPlanRunStatus, string>>;
+    /** Default "Step 2 of 5". */
+    step?: (current: number, total: number) => string;
+    /** Default "Stopped after 2 of 5". */
+    stoppedAfter?: (done: number, total: number) => string;
+    /** The one line of a finished plan. Default "Finished in 0:10", or "Finished" without a time. */
+    finished?: (time: string | undefined) => string;
+    /** After it. Default "5 steps", or "3 of 5 steps" when some did not run. */
+    steps?: (done: number, total: number) => string;
+    /** Default "Stop". */
+    stop?: string;
 }
 interface AgentPlanProps {
     items: readonly AgentPlanItem[];
@@ -397,12 +473,21 @@ interface AgentPlanProps {
     onOpenChange?: (open: boolean) => void;
     labels?: AgentPlanLabels;
     className?: string;
+    /** Time spent so far, as the host counts it; shown as m:ss. */
+    elapsedMs?: number;
+    /** A status word in the header; `done` also says the plan is complete. */
+    status?: AgentPlanRunStatus;
+    /** Puts a foot under the list with "Step 2 of 5" and Stop. */
+    onStop?: () => void;
+    /** A complete plan (`status="done"`, or a timed one with every step done or skipped) folds to one line. @defaultValue true */
+    collapseWhenDone?: boolean;
 }
 /**
  * The to-do list an agent keeps while it works: one line an item with an optional note, and how many are done.
- * Presentational: the host owns the items and their status. It folds; a click wins.
+ * Presentational: the host owns the items, their status and the time. It folds; a click wins.
+ * The run's time, results, foot and one-line finish adapt Beautiful UI's `TaskRowsPlan.tsx` (commit d89776f, MIT).
  */
-declare function AgentPlan({ items, open, defaultOpen, onOpenChange, labels, className }: AgentPlanProps): React.JSX.Element | null;
+declare function AgentPlan({ items, open, defaultOpen, onOpenChange, labels, className, elapsedMs, status, onStop, collapseWhenDone }: AgentPlanProps): React.JSX.Element | null;
 
 type AgentRunPhase = "thinking" | "acting" | "observing" | "reflecting" | "responding" | "waiting";
 type AgentRunTerminalPhase = "completed" | "failed" | "cancelled";
@@ -608,6 +693,8 @@ interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
 }
 interface AgentChatEdit {
     onSubmit: (text: string) => void;
+    /** Adds "Save" beside "Save and send": keep the text without resending. */
+    onSaveOnly?: (text: string) => void;
     /** Disable the pencil, e.g. while a reply streams. */
     disabled?: boolean;
     labels?: MessageEditorLabels & {
@@ -973,6 +1060,185 @@ interface AccountMenuProps {
  */
 declare function AccountMenu({ user, items, signInHref, onSignOut, labels, className, }: AccountMenuProps): React.JSX.Element;
 
+type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
+type AgentAvatarState = "idle" | "working" | "waiting";
+interface AgentAvatarProps {
+    /** The same seed always draws the same face: an agent's id or name. */
+    seed: string;
+    /** @defaultValue 28 */
+    size?: AgentAvatarSize;
+    /** Ink bubbles, or coloured ones. @defaultValue "ink" */
+    tone?: "ink" | "color";
+    /** `working` turns the bubbles slowly while on screen; `waiting` adds a dot. @defaultValue "idle" */
+    state?: AgentAvatarState;
+    /** Names the face for assistive technology. Without it the face is decoration. */
+    label?: string;
+    className?: string;
+}
+/**
+ * A face for an agent, grown from a seed: a few CSS gradients, no canvas, and nothing runs unless it is working.
+ * The idea of a seeded marble with idle, working and waiting states follows Beautiful UI's `AgentAvatar.tsx`
+ * (commit d89776f, MIT); the drawing is YunUI's own.
+ */
+declare function AgentAvatar({ seed, size, tone, state, label, className }: AgentAvatarProps): React.JSX.Element;
+
+type ConnectRequestState = "idle" | "connecting" | "connected" | "failed";
+interface ConnectRequestItem {
+    id: string;
+    /** What the connection would let the agent do. */
+    title: string;
+    reason?: ReactNode;
+    /** The service's name, used in "Connect …". */
+    service: string;
+    /** The service's mark (a brand icon, a ProviderIcon). */
+    icon?: ReactNode;
+    /** What made the agent ask: at the right, under the text when narrow. */
+    evidence?: ReactNode;
+    /** @defaultValue "idle" */
+    state?: ConnectRequestState;
+    /** Why it failed. */
+    error?: ReactNode;
+}
+interface ConnectRequestLabels {
+    region?: string;
+    connect?: (service: string) => string;
+    notNow?: string;
+    connecting?: (service: string) => string;
+    connected?: (service: string) => string;
+    failed?: (service: string) => string;
+    retry?: string;
+    /** Closes a connected request. */
+    done?: string;
+    fold?: string;
+    /** The folded line. */
+    pill?: (count: number) => string;
+    /** Name of a waiting request's edge. */
+    show?: (title: string) => string;
+}
+interface ConnectRequestProps {
+    /** The first is in front unless `activeId` says otherwise; the rest wait behind it. */
+    requests: readonly ConnectRequestItem[];
+    activeId?: string;
+    onActiveChange?: (id: string) => void;
+    onConnect?: (id: string) => void;
+    /** "Not now", and "Done" once connected. The host removes the request. */
+    onDismiss?: (id: string) => void;
+    /** Unfolded. Pair with `onOpenChange` to control it. */
+    open?: boolean;
+    /** @defaultValue true */
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    labels?: ConnectRequestLabels;
+    className?: string;
+}
+/**
+ * The agent asks for the one connection that would let it do more. Several wait as a stack; all of it folds to a pill.
+ * Presentational: the host owns the requests and their state, and does the connecting.
+ * Adapts Beautiful UI's `AgentAsk.tsx` (commit d89776f, MIT).
+ */
+declare function ConnectRequest({ requests, activeId, onActiveChange, onConnect, onDismiss, open, defaultOpen, onOpenChange, labels, className }: ConnectRequestProps): React.JSX.Element | null;
+
+interface AutomationSlot {
+    /** Reported to `onChange`. */
+    id: string;
+    /** What this part is ("Trigger", "Time"): names the control. */
+    label: string;
+    value: string;
+    /** A glyph in the capsule. */
+    icon?: ReactNode;
+}
+type AutomationPart = string | (AutomationSlot & {
+    kind?: "choice";
+    options: PickerOption[];
+}) | (AutomationSlot & {
+    kind: "text";
+    placeholder?: string;
+}) | (AutomationSlot & {
+    kind: "time";
+});
+interface AutomationSentenceLabels {
+    on?: string;
+    off?: string;
+    /** Name of the switch. */
+    toggle?: string;
+}
+interface AutomationSentenceProps {
+    /** Words and variable parts, in reading order. Spaces belong to the words. */
+    parts: readonly AutomationPart[];
+    onChange?: (id: string, value: string) => void;
+    title?: ReactNode;
+    enabled?: boolean;
+    /** Shows the on/off switch in the foot. */
+    onEnabledChange?: (enabled: boolean) => void;
+    /** Host-formatted: "Last run 2 hours ago". */
+    lastRun?: ReactNode;
+    disabled?: boolean;
+    labels?: AutomationSentenceLabels;
+    className?: string;
+}
+/**
+ * A rule written as a sentence: its variable parts are capsules to pick or type in, with on/off and the last run below.
+ * Presentational: the host owns the values. Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).
+ */
+declare function AutomationSentence({ parts, onChange, title, enabled, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps): React.JSX.Element;
+
+type CredentialSetupStatus = "idle" | "connecting" | "connected" | "failed";
+interface CredentialField {
+    /** Key of the value handed to `onConnect`. */
+    id: string;
+    label: string;
+    /** Where to find it. */
+    hint?: ReactNode;
+    /** A page where it is found. */
+    href?: string;
+    linkLabel?: string;
+    placeholder?: string;
+    /** The host's complaint about this value. */
+    error?: string;
+    optional?: boolean;
+    /** The variable's name in a pasted `.env` block ("SERVICE_API_KEY"); `id` also matches. */
+    env?: string;
+    /** Recognises this secret by its shape, so one pasted into the wrong field moves here. */
+    matches?: (value: string) => boolean;
+    /** What the host shows once connected ("••••3f9a"). The component keeps no value. */
+    masked?: string;
+}
+interface CredentialSetupLabels {
+    connect?: string;
+    connecting?: string;
+    connected?: string;
+    failed?: string;
+    replace?: string;
+    required?: string;
+    optional?: string;
+    getKey?: string;
+    show?: (field: string) => string;
+    hide?: (field: string) => string;
+    moved?: (field: string) => string;
+}
+interface CredentialSetupProps {
+    title: ReactNode;
+    description?: ReactNode;
+    /** The service's mark. */
+    icon?: ReactNode;
+    fields: readonly CredentialField[];
+    /** @defaultValue "idle" */
+    status?: CredentialSetupStatus;
+    /** Why it failed. */
+    reason?: ReactNode;
+    /** Gets the trimmed values once. Keep them out of logs and state you persist. */
+    onConnect?: (values: Record<string, string>) => void;
+    /** Shows "Replace keys" once connected; the host then sets `status` back to "idle". */
+    onReplace?: () => void;
+    labels?: CredentialSetupLabels;
+    className?: string;
+}
+/**
+ * Connect a service with named secrets. The values live only in the fields, and are dropped once connected.
+ * Adapts Beautiful UI's `CredentialSetup.tsx` (commit d89776f, MIT).
+ */
+declare function CredentialSetup({ title, description, icon, fields, status, reason, onConnect, onReplace, labels, className }: CredentialSetupProps): React.JSX.Element;
+
 type QuizAnswer = number | number[] | boolean | string | null;
 interface QuizQuestionView {
     id: string;
@@ -1134,11 +1400,13 @@ interface MemoryGroupProps {
 /** A small labelled section of `MemoryItem`s, so the kind is said once instead of on every row. */
 declare function MemoryGroup({ label, children, className }: MemoryGroupProps): React.JSX.Element;
 
-type ToolCallStatus = "running" | "success" | "error" | "approval" | "denied";
+/** `warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`. */
+type ToolCallStatus = "running" | "success" | "warning" | "error" | "approval" | "denied";
 interface ToolCallLabels {
     /** Spoken status words, announced when a call changes state. */
     running?: string;
     success?: string;
+    warning?: string;
     error?: string;
     approval?: string;
     denied?: string;
@@ -1200,6 +1468,8 @@ interface ToolCallGroupLabels {
     waiting?: string;
     /** "1 failed". */
     failed?: (count: number) => string;
+    /** "1 warning". */
+    warned?: (count: number) => string;
 }
 interface ToolCallGroupProps {
     /** `ToolCall` elements of one assistant turn. */
@@ -1224,4 +1494,123 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };
+interface ContextSegment {
+    id: string;
+    label: string;
+    tokens: number;
+    /** Semantic colour. Default: the next `--chart-N` slot. */
+    tone?: SegmentTone;
+    /** `reserved` is held back (auto-compact buffer), `deferred` is listed but not loaded and not counted. @defaultValue "used" */
+    kind?: "used" | "reserved" | "free" | "deferred";
+    /** What the category is made of; the row then folds open. */
+    items?: readonly {
+        id?: string;
+        label: string;
+        tokens?: number;
+    }[];
+}
+interface UsageLabels {
+    context?: string;
+    /** The reading above the bar. Default "Used 47%". */
+    used?: (percent: string) => string;
+    /** Accessible name of the meter button and the bar. Default "Context: 47% used". */
+    contextUsed?: (percent: string) => string;
+    freeSpace?: string;
+    details?: string;
+    title?: string;
+    close?: string;
+    sections?: string;
+    tokens?: string;
+    models?: string;
+    limits?: string;
+    input?: string;
+    output?: string;
+    reasoning?: string;
+    cacheRead?: string;
+    cacheWrite?: string;
+    total?: string;
+    cacheHitRate?: string;
+    cost?: string;
+    byDay?: string;
+    /** Default "62% used". */
+    percentUsed?: (percent: string) => string;
+    /** Default `Resets ${when}`. */
+    resets?: (when: string) => string;
+    /** "12 calls" in a model row. */
+    calls?: (n: number) => string;
+    /** "3.40K tokens" in a model row. */
+    modelTokens?: (n: number) => string;
+}
+interface UsageFormatters {
+    /** Default `formatTokenCount`. */
+    formatTokens?: (n: number) => string;
+    /** `percent` is 0-100. Default "43.8%", or "<0.1%" for a trace. */
+    formatPercent?: (percent: number, digits: number) => string;
+    /** Default `$0.00`; `null` (price unknown) shows a dash. */
+    formatCost?: (usd: number | null) => string;
+}
+interface ContextBreakdownProps extends Pick<UsageFormatters, "formatTokens" | "formatPercent"> {
+    /** Tokens in the window now. */
+    used: number;
+    /** Size of the window. */
+    limit: number;
+    segments: readonly ContextSegment[];
+    labels?: UsageLabels;
+    className?: string;
+}
+/** What fills a context window: one bar split by category, then a row for each. */
+declare function ContextBreakdown({ used, limit, segments, labels, formatTokens, formatPercent, className }: ContextBreakdownProps): React.JSX.Element;
+interface ContextMeterProps extends ContextBreakdownProps {
+    /** Adds the "Usage details" action to the popover. */
+    onOpenDetails?: () => void;
+}
+/** A small ring of how full the context window is; pressing it shows the breakdown. */
+declare function ContextMeter({ onOpenDetails, className, ...breakdown }: ContextMeterProps): React.JSX.Element;
+interface UsageTotals {
+    input?: number;
+    output?: number;
+    reasoning?: number;
+    cacheRead?: number;
+    cacheWrite?: number;
+    /** Shown only when given: providers differ on what a total includes. */
+    total?: number;
+    /** 0-100. */
+    cacheHitRate?: number;
+    /** USD; `null` = price unknown. */
+    cost?: number | null;
+}
+type UsageModel = {
+    id: string;
+} & Pick<ModelUsageRowProps, "name" | "icon" | "detail" | "calls" | "tokens" | "usd" | "share">;
+interface UsagePlanLimit {
+    id: string;
+    label: string;
+    /** How much of the window is used, 0-100. */
+    percent: number;
+    /** When it resets, already worded ("in 2 h", "Mon 09:00"). */
+    resets?: string;
+}
+/** One day of the chart. The four parts are stacked, so they must not overlap (reasoning belongs to output). */
+interface UsageDay {
+    id: string;
+    label: string;
+    input?: number;
+    output?: number;
+    cacheRead?: number;
+    cacheWrite?: number;
+}
+interface UsageDialogProps extends UsageFormatters {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    context?: Pick<ContextBreakdownProps, "used" | "limit" | "segments">;
+    totals?: UsageTotals;
+    models?: readonly UsageModel[];
+    limits?: readonly UsagePlanLimit[];
+    history?: readonly UsageDay[];
+    labels?: UsageLabels;
+    className?: string;
+}
+/** The whole of usage in a window of its own: context, tokens, models and plan limits. Sections without data are left out. */
+declare function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element;
+
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentAnswer, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

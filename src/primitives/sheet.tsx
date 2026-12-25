@@ -110,7 +110,8 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             shown && open ? "opacity-100" : "opacity-0",
                             mobileOnly && "lg:hidden",
                         )}
-                        style={{ zIndex: 40 }}
+                        /* The page's own bars sit at 50; later in the document wins, so the scrim covers them. */
+                        style={{ zIndex: 50 }}
                         onClick={onClose}
                         aria-hidden="true"
                     />
@@ -150,7 +151,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             <div className="sm:hidden flex justify-center pt-2" aria-hidden="true" data-sheet-grabber>
                                 <span className="h-1 w-9 rounded-full bg-border" />
                             </div>
-                            <div className={cn(headerClass, headerLineClass(scrolled || !!footer))}>
+                            <div className={cn(headerClass, headerLineClass(scrolled))}>
                                 <div className="min-w-0 flex-1">
                                     {title && <h2 id={titleId} className={titleClass}>{title}</h2>}
                                     {description && <p className={subtitleClass}>{description}</p>}
@@ -161,7 +162,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             </div>
                         </div>
                         <ScrollFade
-                            className={cn("min-h-0 flex-1 px-5 pb-5", footer ? "pt-5" : "pt-2")}
+                            className={cn("min-h-0 flex-1 px-5 pb-5", "pt-1")}
                             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
                         >
                             {children}

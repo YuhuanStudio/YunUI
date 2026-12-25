@@ -57,6 +57,8 @@ export interface MessageEditorLabels {
   field?: string;
   /** @defaultValue "Save and send" */
   save?: string;
+  /** The button `onSaveOnly` draws. @defaultValue "Save" */
+  saveOnly?: string;
   /** @defaultValue "Cancel" */
   cancel?: string;
 }
@@ -65,6 +67,8 @@ export interface MessageEditorProps {
   /** The message text to start from. */
   value: string;
   onSubmit: (text: string) => void;
+  /** Adds a button that keeps the new text without sending it again. */
+  onSaveOnly?: (text: string) => void;
   onCancel: () => void;
   labels?: MessageEditorLabels;
   className?: string;
@@ -74,7 +78,7 @@ export interface MessageEditorProps {
  * An inline editor for a sent message. Cmd/Ctrl+Enter saves, Escape cancels; saving an empty or unchanged text is
  * disabled. It sits where the message was, in the same muted bubble.
  */
-export function MessageEditor({ value, onSubmit, onCancel, labels, className }: MessageEditorProps) {
+export function MessageEditor({ value, onSubmit, onSaveOnly, onCancel, labels, className }: MessageEditorProps) {
   const [text, setText] = React.useState(value);
   const ref = React.useRef<HTMLTextAreaElement>(null);
   React.useLayoutEffect(() => {
@@ -111,8 +115,9 @@ export function MessageEditor({ value, onSubmit, onCancel, labels, className }: 
         }}
         className="block max-h-[40vh] min-h-11 w-full resize-none bg-transparent text-base leading-6 text-foreground focus:outline-none md:text-sm"
       />
-      <div className="flex justify-end gap-1.5">
+      <div className="flex flex-wrap justify-end gap-1.5">
         <Button size="sm" variant="ghost" type="button" onClick={onCancel}>{labels?.cancel ?? "Cancel"}</Button>
+        {onSaveOnly ? <Button size="sm" variant="secondary" type="button" disabled={!canSave} onClick={() => onSaveOnly(text.trim())}>{labels?.saveOnly ?? "Save"}</Button> : null}
         <Button size="sm" type="button" disabled={!canSave} onClick={() => onSubmit(text.trim())}>{labels?.save ?? "Save and send"}</Button>
       </div>
     </div>

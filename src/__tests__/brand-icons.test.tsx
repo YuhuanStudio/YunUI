@@ -17,7 +17,7 @@ describe("brand icons", () => {
     const { container, rerender } = render(<IconTile size={36}>x</IconTile>);
     const tile = container.firstElementChild as HTMLElement;
     expect(tile.style.width).toBe("36px");
-    expect(tile.className).toContain("rounded-xl");
+    expect(tile.className).toContain("rounded-lg");
     expect(tile.className).not.toContain("rounded-full");
     rerender(<IconTile size={18}>x</IconTile>);
     expect((container.firstElementChild as HTMLElement).className).toContain("rounded-md");
@@ -38,7 +38,7 @@ describe("brand icons", () => {
   it("ConnectedAccountRow shows a glyph in a rounded square, not a circle", () => {
     const { container } = render(<ConnectedAccountRow icon={<svg />} name="Spotify" />);
     const tile = container.querySelector("svg")!.closest('[data-yunui="icon-tile"]')!;
-    expect(tile.className).toContain("rounded-xl");
+    expect(tile.className).toContain("rounded-lg");
     expect(tile.className).not.toContain("rounded-full");
   });
 });

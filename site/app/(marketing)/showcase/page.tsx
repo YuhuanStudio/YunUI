@@ -1128,7 +1128,7 @@ export default function Showcase() {
         </Demo>
         <Demo title="Flex" description="Flexbox layout primitive — direction, gap, align/justify as props.">
           <Flex direction="row" gap={4}>
-            <Card className="size-14 grid place-items-center font-mono">1</Card>
+            <Card className="size-14 rounded-xl! rounded-xl! rounded-xl! grid place-items-center font-mono">1</Card>
             <Card className="size-14 grid place-items-center font-mono">2</Card>
             <Card className="size-14 grid place-items-center font-mono">3</Card>
           </Flex>
@@ -1172,7 +1172,7 @@ export default function Showcase() {
           <IconButton icon={<Settings className="w-4 h-4" />} label={t("demos.iconButton.settings")} />
           <ShinyButton>{t("demos.iconButton.shiny")}</ShinyButton>
         </Demo>
-        <Demo title="Toolbar" description="A floating group of controls for media and canvases — the Navbar surface at the 44px control height, one Tab stop, arrow keys between items. ToolbarItem is its 36px round item: icon-only with a tooltip, a labelled segment, or the one emphasised action.">
+        <Demo title="Toolbar" description="A floating group of controls for media and canvases — the Navbar surface at the height of a control (36px, 44 for fingers), one Tab stop, arrow keys between items. ToolbarItem is its round item: icon-only with a tooltip, a labelled segment, or the one emphasised action.">
           <ToolbarDemo />
         </Demo>
         <Demo title="ChoiceCard" description="Pick by preview: backgrounds, themes, fonts. A real toggle button; the choice takes the foreground outline used by SegmentedSelect.">
@@ -1359,7 +1359,7 @@ export default function Showcase() {
                 <DialogDescription>{t("demos.dialog.confirmDescription")}</DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="ghost">{t("demos.dialog.cancel")}</Button>
+                <Button variant="secondary">{t("demos.dialog.cancel")}</Button>
                 <Button variant="primary">{t("demos.dialog.confirm")}</Button>
               </DialogFooter>
             </DialogContent>
@@ -1372,7 +1372,7 @@ export default function Showcase() {
             <p className="text-body">{t("demos.modalSheet.modalBody")}</p>
           </Modal>
           <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t("demos.modalSheet.sheetTitle")}>
-            <p className="text-body p-1">{t("demos.modalSheet.sheetBody")}</p>
+            <p className="text-body">{t("demos.modalSheet.sheetBody")}</p>
           </Sheet>
         </Demo>
         <Demo title={t("demos.popoverTooltipDropdown.title")}>

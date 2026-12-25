@@ -17,14 +17,16 @@ import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
-import { agentIndent, agentMonoClass, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, type AgentRowState } from "./agent-row";
+import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, type AgentRowState } from "./agent-row";
 
-export type ToolCallStatus = "running" | "success" | "error" | "approval" | "denied";
+/** `warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`. */
+export type ToolCallStatus = "running" | "success" | "warning" | "error" | "approval" | "denied";
 
 export interface ToolCallLabels {
   /** Spoken status words, announced when a call changes state. */
   running?: string;
   success?: string;
+  warning?: string;
   error?: string;
   approval?: string;
   denied?: string;
@@ -43,6 +45,7 @@ export interface ToolCallLabels {
 const DEFAULT_LABELS: Required<ToolCallLabels> = {
   running: "Running",
   success: "Done",
+  warning: "Done with warnings",
   error: "Failed",
   approval: "Waiting for approval",
   denied: "Denied",
@@ -88,7 +91,7 @@ export interface ToolCallProps {
   className?: string;
 }
 
-const ROW_STATE: Record<ToolCallStatus, AgentRowState> = { running: "running", success: "done", error: "failed", approval: "waiting", denied: "cancelled" };
+const ROW_STATE: Record<ToolCallStatus, AgentRowState> = { running: "running", success: "done", warning: "warning", error: "failed", approval: "waiting", denied: "cancelled" };
 
 function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; label: string; copiedLabel: string; failedLabel: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -177,7 +180,7 @@ export function ToolCall({
     if (!controlled) setInternalOpen(!isOpen);
     onOpenChange?.(!isOpen);
   };
-  const statusText = { running: copy.running, success: copy.success, error: copy.error, approval: copy.approval, denied: copy.denied }[status];
+  const statusText = { running: copy.running, success: copy.success, warning: copy.warning, error: copy.error, approval: copy.approval, denied: copy.denied }[status];
   const meta = [summary, duration].filter(Boolean).join(" · ");
 
   // A polite announcement only when the state changes after mount.
@@ -195,7 +198,7 @@ export function ToolCall({
   const state = ROW_STATE[status];
   const indent = agentIndent(Boolean(mark));
   return (
-    <div data-yunui="tool-call" data-status={status} style={{ ["--i" as string]: index }} className={cn("min-w-0", className)}>
+    <div data-yunui="tool-call" data-status={status} onKeyDown={status === "approval" ? onAnswerKey : undefined} style={{ ["--i" as string]: index }} className={cn("min-w-0", className)}>
       <AgentRowLine
         mark={mark ? <span aria-hidden className="flex [&_img]:size-3.5 [&_svg]:size-3.5">{mark}</span> : undefined}
         title={title}
@@ -248,6 +251,8 @@ export interface ToolCallGroupLabels {
   waiting?: string;
   /** "1 failed". */
   failed?: (count: number) => string;
+  /** "1 warning". */
+  warned?: (count: number) => string;
 }
 
 const DEFAULT_GROUP_LABELS: Required<ToolCallGroupLabels> = {
@@ -255,6 +260,7 @@ const DEFAULT_GROUP_LABELS: Required<ToolCallGroupLabels> = {
   using: (n) => (n === 1 ? "Using 1 tool" : `Using ${n} tools`),
   waiting: "Waiting for you",
   failed: (n) => `${n} failed`,
+  warned: (n) => (n === 1 ? "1 warning" : `${n} warnings`),
 };
 
 export interface ToolCallGroupProps {
@@ -286,6 +292,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
   const running = statuses.filter((s) => s === "running").length;
   const approval = statuses.filter((s) => s === "approval").length;
   const failed = statuses.filter((s) => s === "error").length;
+  const warned = statuses.filter((s) => s === "warning").length;
   const busy = running > 0 || approval > 0;
   const baseId = useId();
   const controlled = open !== undefined;
@@ -324,7 +331,12 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
         live={busy && approval === 0}
         marked={approval > 0}
         titleClassName={busy ? undefined : "yunui-swap-in"}
-        status={failed > 0 ? <AgentStatus state="failed" label={copy.failed(failed)} /> : null}
+        status={failed > 0 || warned > 0 ? (
+          <>
+            {failed > 0 ? <AgentStatus state="failed" label={copy.failed(failed)} /> : null}
+            {warned > 0 ? <AgentStatus state="warning" label={copy.warned(warned)} /> : null}
+          </>
+        ) : null}
         meta={busy ? undefined : duration}
         open={isOpen}
         aria-expanded={isOpen}

@@ -16,8 +16,9 @@ export const Accordion = React.forwardRef<
     React.ComponentRef<typeof AccordionPrimitive.Root>,
     React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>
 >(({ className, ...props }, ref) => (
-    // One surface with hairlines, as `FAQ` and every other list of rows.
-    <AccordionPrimitive.Root ref={ref} className={cn("divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card", className)} {...props} />
+    // One surface with hairlines, as `FAQ` and every other list of rows. The rows were separate cards once, so hosts
+    // still pass `space-y-*`, which would now push the first line of each row down.
+    <AccordionPrimitive.Root ref={ref} className={cn("divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card *:mt-0!", className)} {...props} />
 ));
 Accordion.displayName = AccordionPrimitive.Root.displayName;
 
@@ -44,7 +45,7 @@ export const AccordionTrigger = React.forwardRef<
             ref={ref}
             className={cn(
                 "flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium [&>*]:min-w-0",
-                "transition-colors hover:bg-hover",
+                "[&>svg]:transition-[color,transform] hover:[&>svg]:text-foreground",
                 "focus-ring-inset",
                 "disabled:cursor-not-allowed disabled:opacity-50",
                 "[&[data-state=open]>svg]:rotate-180",

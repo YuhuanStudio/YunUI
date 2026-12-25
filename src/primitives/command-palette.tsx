@@ -75,8 +75,8 @@ export interface CommandPaletteProps {
  * knowing which it is. Pair it with {@link useCommandPaletteShortcut}.
  *
  * Arrow keys move the cursor and Enter selects, so the list is reachable
- * without touching the mouse; the cursor resets whenever the results change so
- * it never points at a row that has scrolled out from under it.
+ * without touching the mouse; the cursor stays on its item when results arrive, and
+ * returns to the first when that item is gone or the query changes.
  */
 export function CommandPalette({
     open,
@@ -92,7 +92,10 @@ export function CommandPalette({
     className,
 }: CommandPaletteProps) {
     const { Link } = useYunUI();
-    const [cursor, setCursor] = useState(0);
+    // The item, not its place: results that arrive late must not move the choice.
+    const [cursorId, setCursorId] = useState<string | null>(null);
+    const cursor = Math.max(0, items.findIndex((item) => item.id === cursorId));
+    const setCursor = (index: number) => setCursorId(items[index]?.id ?? null);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const [mounted, setMounted] = useState(false);
@@ -100,11 +103,7 @@ export function CommandPalette({
 
     useEffect(() => setMounted(true), []);
 
-    // A new result set invalidates the old cursor — keeping it would leave the
-    // highlight on a row that is no longer there. By id, so a host that rebuilds the
-    // same array on each render does not throw the cursor back to the top.
-    const resultKey = items.map((item) => item.id).join("\n");
-    useEffect(() => setCursor(0), [resultKey]);
+    useEffect(() => setCursorId(null), [query, open]);
 
     const { present, shown } = usePresence(open);
     const panelRef = useRef<HTMLDivElement>(null);

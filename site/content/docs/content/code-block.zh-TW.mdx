@@ -34,12 +34,28 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   </div>
 </ComponentPreview>
 
+## 已上色的程式行
+
+當程式碼由別處完成語法上色（伺服器、Worker、差異檢視）時，傳入 `lines` 取代字串。各行以 `key`（或位置）辨識並做了記憶化，串流附加時已選取的文字與捲動位置維持不變。`number`、`oldNumber` 設定行號，`kind` 繪製差異標記與底色，並附文字說明。複製時優先取程式碼字串，否則取各行文字（不含行號與標記）。這種區塊完整顯示，不摺疊。
+
+```tsx
+<CodeBlock
+  language="ts"
+  showLineNumbers
+  lines={[
+    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+  ]}
+/>
+```
+
 ## 屬性
 
 <PropsTable
   name="CodeBlock"
   rows={[
-    { name: "children", type: "string", required: true, description: "要渲染的程式碼（字串形式）。" },
+    { name: "lines", type: "CodeLine[]", description: "key, content, number, oldNumber, kind: add | remove | context | highlight." },
+    { name: "children", type: "string", description: "要渲染的程式碼（字串形式）。" },
     { name: "language", type: "string", description: "用於語法高亮的語言識別碼（例如 tsx、python、bash）。" },
     { name: "filename", type: "string", description: "顯示在程式碼區塊標頭；同時會傳遞給 onEdit。" },
     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "渲染行號欄。" },

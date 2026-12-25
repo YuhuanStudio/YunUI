@@ -11,6 +11,7 @@ import {
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { cn } from "../lib/cn";
 import { codeHeaderClass } from "../patterns/code-block-header";
+import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block";
 import { Chevron, disclosureClass, TextAction } from "../primitives/parts";
 import { copyToClipboard } from "../lib/clipboard";
 import { useContentT } from "./use-content-t";
@@ -33,7 +34,10 @@ export interface CodeBlockEditPayload {
 }
 
 export interface CodeBlockProps {
-  children: string;
+  /** The code. With `lines` it is optional and only what gets copied and edited. */
+  children?: string;
+  /** Lines the host has already highlighted: Shiki is not loaded, `highlightLines` is ignored and nothing folds. */
+  lines?: readonly CodeLine[];
   language?: string;
   showLineNumbers?: boolean;
   highlightLines?: number[];
@@ -278,7 +282,9 @@ export function CodeBlock({
   className,
   defaultExpanded = false,
   onEdit,
+  lines,
 }: CodeBlockProps) {
+  const ready = lines !== undefined;
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -299,12 +305,14 @@ export function CodeBlock({
   const highlightKey = highlightLines.join(",");
 
   const code = useMemo(
-    () => (typeof children === "string" ? children : String(children)),
+    () => (typeof children === "string" ? children : String(children ?? "")),
     [children],
   );
   const previousCopyPayloadRef = useRef(code);
-  const lineCount = codeLineCount(code);
-  const foldable = lineCount > CODE_BLOCK_FOLD_THRESHOLD;
+  const lineCount = lines ? lines.length : codeLineCount(code);
+  const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
+  // with `lines` and no string, the text is read off the rows when it is asked for
+  const fullCode = () => (ready && children === undefined ? codeLinesText(codeSurfaceRef.current) : code);
   const shownCode = foldable && !expanded ? previewCode(code) : code;
 
   const displayLanguage =
@@ -348,10 +356,12 @@ export function CodeBlock({
   const handleEdit = useCallback(() => {
     if (!onEdit) return;
     const ext = langExtMap[language?.toLowerCase()] || language || "txt";
-    onEdit({ code, language, filename: filename || `snippet.${ext}` });
-  }, [onEdit, code, language, filename]);
+    onEdit({ code: fullCode(), language, filename: filename || `snippet.${ext}` });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fullCode reads the props listed
+  }, [onEdit, code, language, filename, ready, children]);
 
   useEffect(() => {
+    if (ready) return;
     let cancelled = false;
 
     // the last result stays on screen until the next one is ready, so a block that is still arriving does not blink
@@ -402,11 +412,11 @@ export function CodeBlock({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
-  }, [shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
+  }, [ready, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
 
   const handleCopy = async () => {
     const requestId = ++copyRequestRef.current;
-    const payload = code;
+    const payload = fullCode();
     if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
     copyTimeoutRef.current = null;
     setCopied(false);
@@ -505,7 +515,7 @@ export function CodeBlock({
         <span className="shrink-0 text-2xs tabular-nums text-muted-foreground max-sm:hidden">
           {t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
         </span>
-        {code.split("\n").some((line) => line.length > 72) && (
+        {!ready && code.split("\n").some((line) => line.length > 72) && (
           <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">
             {scrollCueLabel} <span aria-hidden="true">→</span>
           </span>
@@ -533,11 +543,23 @@ export function CodeBlock({
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
         onKeyDownCapture={handleCodeKeyDown}
-        className={cn("min-w-0", showLineNumbers && "code-with-line-numbers")}
+        className={cn("min-w-0", showLineNumbers && !ready && "code-with-line-numbers")}
       >
         {/* the padding is on the scrolling <pre>, so code lines up with the header and the rail of a
             highlighted line, drawn left of the code, is not clipped */}
-        {isLoading ? (
+        {lines ? (
+          <pre className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm leading-6! focus-ring-inset" tabIndex={0} aria-label={codeRegionLabel}>
+            <CodeLines
+              lines={lines}
+              showLineNumbers={showLineNumbers}
+              marks={{
+                add: t("codeBlock.addedLine", "Added:"),
+                remove: t("codeBlock.removedLine", "Removed:"),
+                highlight: t("codeBlock.highlightedLine", "Highlighted:"),
+              }}
+            />
+          </pre>
+        ) : isLoading ? (
           <pre
             className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm leading-6! focus-ring-inset"
             tabIndex={0}

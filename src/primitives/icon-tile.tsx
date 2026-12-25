@@ -19,7 +19,7 @@ export interface IconTileProps extends HTMLAttributes<HTMLSpanElement> {
 const STEPS = { sm: 28, md: 36 } as const;
 
 /** Radius steps match ProviderIcon / ModelIcon's rounded tiles. */
-const radius = (size: number) => (size <= 14 ? "rounded-sm" : size <= 20 ? "rounded-md" : size <= 28 ? "rounded-lg" : "rounded-xl");
+const radius = (size: number) => (size <= 14 ? "rounded-sm" : size <= 20 ? "rounded-md" : size <= 36 ? "rounded-lg" : size <= 48 ? "rounded-xl" : "rounded-2xl");
 
 /**
  * YunUI's icon tile: a quiet square (or circle) that holds one glyph, brand mark or initial,

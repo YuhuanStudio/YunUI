@@ -12,7 +12,7 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 
 ## Scale
 - Control height 24 / 28 / 36 / 44. Rows 32, or 44 with a second line. Default control 36; inside a card, toolbar or list 28.
-- **Shape says what a thing is** (owner's choice, 2026-12-25). `rounded-full`: everything pressed or filled in on one line, and the labels beside it (button, input, select, chip, tag, tab, icon action). `rounded-2xl` 18: what holds things (card, panel, dialog, alert, content block) and fields of several lines; a 36px capsule turns on the same 18. `rounded-xl` 12: a row, or a box, inside one of those. `rounded-lg` 8: the tile behind an icon (12 from 32px up). `rounded-md` 6: marks (checkbox, key, inline code).
+- **Shape says what a thing is** (owner's choice, 2026-12-25). `rounded-full`: everything pressed or filled in on one line, and the labels beside it (button, input, select, chip, tag, tab, icon action). `rounded-2xl` 18: what holds things (card, panel, dialog, alert, content block) and fields of several lines; a 36px capsule turns on the same 18. `rounded-xl` 12: a row, or a box, inside one of those, and any box under about 64px tall. `rounded-lg` 8: the tile behind an icon (12 above 36px). `rounded-md` 6: marks (checkbox, key, inline code).
 - Type `text-2xs` 11, `text-xs` 12, `text-ui` 13 (interface text), `text-sm` 14 (reading text, titles in a card), `text-base` 16 section titles. Titles `font-semibold`, controls `font-medium`.
 - Icons 12 in fine print, 14 beside 12-13px text and in rows, 16 beside 14px text. Stroke stays default.
 - A row about a thing (a person, device, account, message) starts with a 28px tile; a row that goes somewhere or does something starts with a bare 14px glyph.
@@ -24,6 +24,8 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - Control: `Button`; `IconAction` (glyph only, needs `label`); `TextAction` (quiet words). Public `IconButton` when a rich tooltip is wanted.
 - Row: class `dropdown-item` (menus, lists) or `nav-item`; `active` when chosen, `data-highlighted` for the keyboard. The line at the left is the ONLY mark of a chosen row: no check, no extra fill.
 - Overlay: `panelClass`, `dialogClass`, `rowHeadingClass`.
+- Windows (Dialog, Modal, ConfirmModal, Sheet) share `modal/anatomy.tsx`: 16px title level with the close button, words under it, buttons at the right, no lines but one under the title while content is scrolled. Cancel is `secondary`. A title is never cut.
+- Pinning lives in the place of the line: pinned is the line as a dot, pointing at the row turns it into the pin, chosen is the full line.
 - Disclosure: `disclosureClass` + `Chevron`.
 - Empty, loading, error: `StateMessage`. Status: `Badge` with a status variant, drawn as a coloured dot (or `icon`) and words in ordinary ink. Never a tinted box behind a status word. Other labels: `Badge` default or outline.
 - Choosing: `Picker`, `Segmented`, `Chip`. Pages: `Pagination`.

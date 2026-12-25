@@ -21,7 +21,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AlertTriangle, RefreshCw, Trash2, Info, CheckCircle } from "lucide-react";
 import { Button } from "../button";
-import { IconTile } from "../icon-tile";
 import { cn } from "../../lib/cn";
 import { Z_INDEX, ANIMATION_DURATION } from "./constants";
 import { ModalShell } from "./Modal";
@@ -33,10 +32,10 @@ const variantConfig: Record<ConfirmModalVariant, {
     buttonVariant: "default" | "red" | "amber";
     Icon: typeof Trash2;
 }> = {
-    danger: { tone: "bg-error-soft text-error", buttonVariant: "red", Icon: Trash2 },
-    warning: { tone: "bg-warning-soft text-warning", buttonVariant: "amber", Icon: RefreshCw },
-    info: { tone: "bg-info-soft text-info", buttonVariant: "default", Icon: Info },
-    success: { tone: "bg-success-soft text-success", buttonVariant: "default", Icon: CheckCircle },
+    danger: { tone: "text-error", buttonVariant: "red", Icon: Trash2 },
+    warning: { tone: "text-warning", buttonVariant: "amber", Icon: RefreshCw },
+    info: { tone: "text-info", buttonVariant: "default", Icon: Info },
+    success: { tone: "text-success", buttonVariant: "default", Icon: CheckCircle },
 };
 
 export function ConfirmModal({
@@ -100,11 +99,7 @@ export function ConfirmModal({
             showCloseButton={false}
             isClosing={isClosing}
             initialFocusRef={confirmButtonRef}
-            mark={
-                <IconTile size="sm" aria-hidden="true" className={cn(config.tone)}>
-                    {icon || <Icon />}
-                </IconTile>
-            }
+            mark={<span aria-hidden="true" className={cn("flex h-7 shrink-0 items-center [&_svg]:size-4", config.tone)}>{icon || <Icon />}</span>}
             footer={
                 <>
                     <Button type="button" onClick={handleClose} disabled={isLoading} variant="secondary">

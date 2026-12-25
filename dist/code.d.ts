@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { a as CodeLine } from './code-block-DEZPhC0X.js';
 
 interface CodeBlockEditPayload {
     code: string;
@@ -6,7 +7,10 @@ interface CodeBlockEditPayload {
     filename: string;
 }
 interface CodeBlockProps {
-    children: string;
+    /** The code. With `lines` it is optional and only what gets copied and edited. */
+    children?: string;
+    /** Lines the host has already highlighted: Shiki is not loaded, `highlightLines` is ignored and nothing folds. */
+    lines?: readonly CodeLine[];
     language?: string;
     showLineNumbers?: boolean;
     highlightLines?: number[];
@@ -32,7 +36,7 @@ interface CodeBlockProps {
  * numbers, highlighted lines, a filename header, copy, and an optional edit
  * action. Unknown fence labels degrade to escaped plaintext.
  */
-declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, }: CodeBlockProps): React.JSX.Element;
+declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, }: CodeBlockProps): React.JSX.Element;
 /** Inline code (`` `code` ``) — used by the markdown renderer. */
 declare function InlineCode({ children, className, }: {
     children: React.ReactNode;

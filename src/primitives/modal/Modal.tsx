@@ -34,6 +34,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Badge } from "../badge";
 import { IconAction } from "../parts";
+import { ScrollFade } from "../scroll-fade";
 import { useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
 import { cn } from "../../lib/cn";
 import { dialogClass } from "../parts";
@@ -146,7 +147,6 @@ export function ModalShell({
     if (!isOpen || !mounted) return null;
 
     const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.lg;
-    const lined = !!footer || scrolled;
 
     const modalContent = (
         <div
@@ -176,16 +176,16 @@ export function ModalShell({
                 onClick={(e) => e.stopPropagation()}
                 tabIndex={-1}
             >
-                <div className={cn(headerClass, headerLineClass(lined))}>
+                <div className={cn(headerClass, headerLineClass(scrolled))}>
                     {mark}
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                            <h2 id={`${idBase}-title`} className={cn(titleClass, "truncate")} title={title}>
+                            <h2 id={`${idBase}-title`} className={titleClass}>
                                 {title}
                             </h2>
                             {showUnsavedBadge && <Badge variant="warning">{t('unsaved')}</Badge>}
                         </div>
-                        {subtitle && <p className={cn(subtitleClass, "truncate")} title={subtitle}>{subtitle}</p>}
+                        {subtitle && <p className={subtitleClass}>{subtitle}</p>}
                     </div>
                     {showCloseButton && (
                         <IconAction size="md" label={t('close')} onClick={handleClose} className="-mr-1.5">
@@ -194,12 +194,12 @@ export function ModalShell({
                     )}
                 </div>
 
-                <div
-                    className={cn("min-h-0 flex-1 overflow-y-auto px-5 pb-5", footer ? "pt-5" : "pt-2")}
+                <ScrollFade
+                    className={cn("min-h-0 flex-1 px-5 pb-5 pt-1", mark && "pl-11")}
                     onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
                 >
                     {children}
-                </div>
+                </ScrollFade>
 
                 {/* A host's own wrapper keeps the full width it had; loose buttons sit at the right. */}
                 {footer && <div className={cn(footerClass, "[&>div:only-child]:flex-1")}>{footer}</div>}

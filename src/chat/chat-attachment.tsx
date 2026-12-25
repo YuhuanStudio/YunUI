@@ -14,6 +14,12 @@ export interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement
   status?: ChatAttachmentStatus;
   progress?: number;
   actions?: React.ReactNode;
+  /** `lg` is a 64px thumbnail for a picture: the name is its tooltip, status and actions sit over its corners. @defaultValue "sm" */
+  size?: "sm" | "lg";
+  /** Opens the picture or file: the preview becomes a button. */
+  onOpen?: () => void;
+  /** Accessible name of that button. @defaultValue "Open " followed by the name */
+  openLabel?: string;
 }
 
 /**
@@ -29,11 +35,43 @@ export function ChatAttachment({
   status = "idle",
   progress,
   actions,
+  size = "sm",
+  onOpen,
+  openLabel,
   className,
   ...props
 }: ChatAttachmentProps) {
+  const title = typeof name === "string" ? name : undefined;
+  const openName = openLabel ?? `Open ${title ?? ""}`.trim();
   const boundedProgress =
     typeof progress === "number" && Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : undefined;
+
+  if (size === "lg") {
+    return (
+      <div data-size="lg" title={title} className={cn("group relative size-16 shrink-0 text-foreground", className)} {...props}>
+        <div className={cn("flex size-full items-center justify-center overflow-hidden rounded-xl border text-muted-foreground [&>img]:size-full [&>img]:object-cover", status === "error" ? "surface-error" : "border-border bg-muted")}>
+          {preview ?? icon ?? <FileText aria-hidden className="size-5" />}
+        </div>
+        <span className="sr-only">{name}{meta != null && <>, {meta}</>}</span>
+        {onOpen ? <button type="button" aria-label={openName} onClick={onOpen} className="absolute inset-0 rounded-xl focus-ring" /> : null}
+        {status === "loading" ? (
+          <span className="pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover">
+            <Loader2 aria-hidden className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none" />
+          </span>
+        ) : status === "error" ? (
+          <span className="pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover">
+            <AlertCircle aria-hidden className="size-3.5 text-error" />
+          </span>
+        ) : null}
+        {status === "loading" && boundedProgress !== undefined ? (
+          <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={boundedProgress} className="absolute inset-x-2 bottom-0.5 h-0.5 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)" style={{ width: `${boundedProgress}%` }} />
+          </div>
+        ) : null}
+        {actions ? <div className="absolute -right-1.5 -top-1.5 flex gap-1 [&>*]:border [&>*]:border-border [&>*]:bg-popover">{actions}</div> : null}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -47,9 +85,15 @@ export function ChatAttachment({
       )}
       {...props}
     >
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground">
-        {preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />}
-      </div>
+      {onOpen ? (
+        <button type="button" aria-label={openName} onClick={onOpen} className="hit-area flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground focus-ring">
+          {preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />}
+        </button>
+      ) : (
+        <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground">
+          {preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />}
+        </div>
+      )}
 
       <div className="min-w-0 flex-1">
         <div title={typeof name === "string" ? name : undefined} className="truncate text-xs font-medium leading-4 text-foreground">{name}</div>

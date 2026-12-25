@@ -30,11 +30,14 @@ export interface ApprovalQuestionData {
     options: readonly ApprovalQuestionOption[];
     other?: ApprovalQuestionOtherOption;
     required?: boolean;
+    /** An optional free-text field under the choices; stored in the answer's `notes`. */
+    notes?: boolean | { label?: string; placeholder?: string };
 }
 
 export interface ApprovalQuestionAnswer {
     optionIds: readonly string[];
     otherText?: string;
+    notes?: string;
 }
 
 export type ApprovalQuestionAnswers = Readonly<Record<string, ApprovalQuestionAnswer>>;
@@ -48,6 +51,11 @@ export interface ApprovalQuestionLabels {
     submitting?: string;
     otherPlaceholder?: string;
     progress?: (current: number, total: number) => string;
+    notes?: string;
+    /** Name of a page mark. */
+    page?: (number: number, title: string) => string;
+    /** Name of the row of page marks. */
+    pages?: string;
 }
 
 export interface ApprovalQuestionProps {
@@ -64,13 +72,17 @@ export interface ApprovalQuestionProps {
     onDismiss?: () => void;
     /** Host-controlled request in flight; choices and navigation are disabled until it changes. */
     submitting?: boolean;
+    /** Numbered marks under the question that jump to any of them. */
+    pageMarks?: boolean;
+    /** Offers Submit on every question, once all required ones are answered. */
+    canSubmitAnytime?: boolean;
     /** Host-controlled read-only state. */
     disabled?: boolean;
     labels?: ApprovalQuestionLabels;
     className?: string;
 }
 
-const DEFAULT_LABELS: Required<Omit<ApprovalQuestionLabels, "progress">> = {
+const DEFAULT_LABELS: Required<Omit<ApprovalQuestionLabels, "progress" | "page" | "pages" | "notes">> = {
     dismiss: "Dismiss questions",
     back: "Back",
     next: "Next",
@@ -102,6 +114,8 @@ export function ApprovalQuestion({
     onDismiss,
     submitting = false,
     disabled = false,
+    pageMarks = false,
+    canSubmitAnytime = false,
     labels,
     className,
 }: ApprovalQuestionProps) {
@@ -120,11 +134,14 @@ export function ApprovalQuestion({
         otherPlaceholder: labels?.otherPlaceholder ?? DEFAULT_LABELS.otherPlaceholder,
     };
     const answer = answers[question.id] ?? { optionIds: [] };
-    const hasSelection = answer.optionIds.some((id) =>
-        question.options.some((option) => option.id === id && !option.disabled),
-    );
-    const hasOtherText = Boolean(question.other && answer.optionIds.includes(question.other.id) && answer.otherText?.trim());
-    const canContinue = question.required === false || hasSelection || hasOtherText;
+    const answered = (item: ApprovalQuestionData) => {
+        const given = answers[item.id];
+        if (!given) return false;
+        return given.optionIds.some((id) => item.options.some((option) => option.id === id && !option.disabled))
+            || Boolean(item.other && given.optionIds.includes(item.other.id) && given.otherText?.trim());
+    };
+    const complete = (item: ApprovalQuestionData) => item.required === false || answered(item);
+    const canContinue = complete(question);
     const isLast = questionIndex === questions.length - 1;
 
     const updateAnswer = (next: ApprovalQuestionAnswer) => {
@@ -223,6 +240,44 @@ export function ApprovalQuestion({
                 )}
             </fieldset>
 
+            {question.notes ? (
+                <label className="mt-2 block text-xs text-muted-foreground">
+                    {(typeof question.notes === "object" ? question.notes.label : undefined) ?? labels?.notes ?? "Notes (optional)"}
+                    <textarea
+                        rows={2}
+                        value={answer.notes ?? ""}
+                        disabled={locked}
+                        placeholder={typeof question.notes === "object" ? question.notes.placeholder : undefined}
+                        onChange={(event) => updateAnswer({ ...answer, notes: event.target.value })}
+                        className={cn(fieldClass({ size: "sm" }), "mt-1 block h-auto min-h-14 rounded-2xl py-2 text-base text-foreground md:text-xs")}
+                    />
+                </label>
+            ) : null}
+
+            {pageMarks && questions.length > 1 ? (
+                <nav aria-label={labels?.pages ?? "Questions"} className="mt-3 flex flex-wrap justify-center gap-1">
+                    {questions.map((item, index) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            aria-current={index === questionIndex ? "step" : undefined}
+                            aria-label={labels?.page?.(index + 1, item.title) ?? `Question ${index + 1}: ${item.title}`}
+                            title={item.title}
+                            data-answered={answered(item) || undefined}
+                            disabled={locked || !onActiveQuestionChange}
+                            onClick={() => onActiveQuestionChange?.(item.id)}
+                            className={cn(
+                                "inline-flex size-6 items-center justify-center rounded-full text-2xs font-medium tabular-nums text-muted-foreground hover:bg-hover disabled:pointer-events-none focus-ring",
+                                answered(item) && "border border-edge text-foreground",
+                                index === questionIndex && "bg-selected text-foreground",
+                            )}
+                        >
+                            {index + 1}
+                        </button>
+                    ))}
+                </nav>
+            ) : null}
+
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <Button type="button" variant="ghost" size="sm" disabled={locked || questionIndex === 0 || !onActiveQuestionChange} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)}>
                     {copy.back}
@@ -231,6 +286,11 @@ export function ApprovalQuestion({
                     <Button type="button" variant="ghost" size="sm" disabled={locked || !onSkip} onClick={() => onSkip?.(question.id)}>
                         {copy.skip}
                     </Button>
+                    {canSubmitAnytime && !isLast ? (
+                        <Button type="button" variant="ghost" size="sm" disabled={locked || !onSubmit || !questions.every(complete)} onClick={() => onSubmit?.(answers)}>
+                            {submitting ? copy.submitting : copy.submit}
+                        </Button>
+                    ) : null}
                     <Button type="button" variant="primary" size="sm" disabled={locked || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange)} onClick={continueQuestion}>
                         {isLast ? (submitting ? copy.submitting : copy.submit) : copy.next}
                         {!isLast ? <ArrowRight aria-hidden className="size-3.5" /> : null}

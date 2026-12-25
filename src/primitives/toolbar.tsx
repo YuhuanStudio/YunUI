@@ -69,9 +69,9 @@ export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
                 className={cn(
                     "flex items-center gap-0.5",
                     orientation === "vertical" && "flex-col",
-                    // 4px + 36px items + 4px = 44px: the house control height for floating bars
-                    variant === "floating" && "h-11 max-w-full rounded-full border border-border bg-popover px-1 shadow-raised",
-                    variant === "floating" && orientation === "vertical" && "h-auto w-11 px-0 py-1",
+                    // 4px around 28px items: 36px, the height of a control. Fingers get 44.
+                    variant === "floating" && "h-9 max-w-full rounded-full border border-border bg-popover px-[3px] pointer-coarse:h-11 shadow-raised",
+                    variant === "floating" && orientation === "vertical" && "h-auto w-9 px-0 py-[3px] pointer-coarse:h-auto pointer-coarse:w-11",
                     className,
                 )}
                 {...props}

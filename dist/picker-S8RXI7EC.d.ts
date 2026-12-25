@@ -1,0 +1,126 @@
+import * as React from 'react';
+import { ReactNode } from 'react';
+
+interface PickerOption {
+    /** Reported to `onChange`. */
+    value: string;
+    /** The name: trigger text, first line of the row, and the main text searched. */
+    label: string;
+    /** One muted line under the name. Clipped to one line whatever is passed. */
+    description?: ReactNode;
+    /** Leading mark, drawn in a fixed 20px box. */
+    icon?: ReactNode;
+    /** Small glyphs after the name (capabilities, a warning). Drawn at 12px and muted. */
+    marks?: ReactNode;
+    /** Short trailing text: a size, a context length, why the row is off. */
+    meta?: ReactNode;
+    /** Group key. Rows of one group sit under one heading. */
+    group?: string;
+    /** Heading text; defaults to `group`. */
+    groupLabel?: string;
+    /** Mark beside the group's name in the filter menu. */
+    groupIcon?: ReactNode;
+    /** Extra text the search looks at (ids, aliases). */
+    searchText?: string;
+    disabled?: boolean;
+}
+interface PickerFilter<O = PickerOption> {
+    key: string;
+    /** Row text in the filter menu. Falls back to `node`, then `key`. */
+    title?: string;
+    /** Mark (or whole label, when there is no `title`) in the filter menu. */
+    node?: ReactNode;
+    /** Every active filter must pass. */
+    match: (option: O) => boolean;
+}
+interface PickerLabels {
+    placeholder?: string;
+    search?: string;
+    clearSearch?: string;
+    /** Name of the filter button. */
+    filters?: string;
+    clearFilters?: string;
+    /** Heading over the groups inside the filter menu. */
+    groups?: string;
+    pinned?: string;
+    pin?: string;
+    unpin?: string;
+    noResults?: string;
+    /** `multiple`: the count at the foot of the panel. */
+    selectedCount?: (count: number) => string;
+    /** `multiple`: the button that empties the selection, at the foot of the panel. */
+    clear?: string;
+    /** `multiple` with `clearable`: name of the clear button in the field. */
+    clearAll?: string;
+    maxReached?: string;
+    removeChip?: (label: string) => string;
+    moreCount?: (count: number) => string;
+    /** `allowCustom`: the row that takes the typed text. */
+    create?: (text: string) => string;
+}
+interface PickerBaseProps {
+    options: PickerOption[];
+    /** A search box at the top of the panel. `"auto"` shows it from nine options. @defaultValue "auto" */
+    searchable?: boolean | "auto";
+    /** The host does the searching: called with the text after a pause, and nothing is filtered here. */
+    onSearch?: (query: string) => void;
+    /** @defaultValue 250 */
+    searchDebounceMs?: number;
+    /** Options are on their way. */
+    loading?: boolean;
+    /** Called near the end of the list while `hasMore`. */
+    onLoadMore?: () => void;
+    hasMore?: boolean;
+    /** Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify. */
+    allowCustom?: boolean | ((text: string) => boolean);
+    /** Filters behind the button beside the search box; groups are listed there too. */
+    filters?: PickerFilter[];
+    pinned?: string[];
+    /** Shows the pin button on each row. */
+    onTogglePin?: (value: string) => void;
+    /** Pinned above the search box, visible whatever the list holds. */
+    header?: ReactNode;
+    /** Under the list; receives the number of rows shown. */
+    footer?: (count: number) => ReactNode;
+    /** Change it to clear the search and the filters without closing the panel. */
+    resetKey?: string | number;
+    /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
+    variant?: "field" | "ghost";
+    /** `md` 36px, `sm` 28px. @defaultValue "md" */
+    size?: "sm" | "md";
+    /** `anchor` keeps the panel as wide as the field; `auto` gives rich rows their own 352px. @defaultValue "auto" for grouped options and `ghost`, else "anchor" */
+    panelWidth?: "anchor" | "auto";
+    align?: "start" | "end";
+    /** A button in the field that empties it. */
+    clearable?: boolean;
+    disabled?: boolean;
+    labels?: PickerLabels;
+    /** Accessible name of the field when no visible label is tied to it. */
+    "aria-label"?: string;
+    id?: string;
+    className?: string;
+    /** @internal */
+    dataYunui?: string;
+}
+interface PickerSingleProps extends PickerBaseProps {
+    multiple?: false;
+    value: string;
+    onChange: (value: string) => void;
+    max?: undefined;
+    maxChips?: undefined;
+}
+interface PickerMultipleProps extends PickerBaseProps {
+    /** Several values: chips in the field, and the panel stays open. */
+    multiple: true;
+    value: string[];
+    onChange: (value: string[]) => void;
+    /** Largest number of values. */
+    max?: number;
+    /** Chips shown before the rest become "+N". @defaultValue 3 */
+    maxChips?: number;
+}
+type PickerProps = PickerSingleProps | PickerMultipleProps;
+/** One control for choosing from a list. See the props: everything it can do is an option. */
+declare function Picker(props: PickerProps): React.JSX.Element;
+
+export { type PickerOption as P, Picker as a, type PickerFilter as b, type PickerLabels as c, type PickerMultipleProps as d, type PickerProps as e, type PickerSingleProps as f };

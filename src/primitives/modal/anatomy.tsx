@@ -3,15 +3,15 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { isComposingKey } from "../../lib/composing";
 
-// One anatomy for Dialog, Modal, ConfirmModal, Sheet and CommandPalette: the same scrim, a 48px header with a
-// 14px title, an IconAction `md` to close, 20px around the body, buttons at the right of the footer.
+// One anatomy for Dialog, Modal, ConfirmModal, Sheet and CommandPalette: the same scrim, 20px around, a 16px
+// title with the close button level with it, the words under it, buttons at the right. Space separates the parts: a line
+// shows only while content is scrolled under the title.
 export const scrimClass = "bg-black/40";
-export const headerClass = "flex min-h-12 shrink-0 items-center gap-3 px-5 py-2";
-export const titleClass = "m-0 text-sm font-semibold leading-5";
-export const subtitleClass = "m-0 text-xs leading-4 text-muted-foreground";
-/** A hairline shows only where content scrolls under it or a footer closes the body. */
+export const headerClass = "flex shrink-0 items-start gap-2 px-5 pb-1 pt-4";
+export const titleClass = "m-0 break-words text-base font-semibold leading-7";
+export const subtitleClass = "m-0 break-words text-ui leading-5 text-muted-foreground";
 export const headerLineClass = (on: boolean) => (on ? "border-b border-hairline" : "border-b border-transparent");
-export const footerClass = "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-hairline px-5 py-3";
+export const footerClass = "flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 pb-5";
 
 const layers: object[] = [];
 

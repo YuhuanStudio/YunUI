@@ -23,7 +23,7 @@ export interface ToolbarItemProps extends React.ButtonHTMLAttributes<HTMLButtonE
 }
 
 /**
- * The control that lives inside a `Toolbar`: a 36px full-round item — icon-only
+ * The control that lives inside a `Toolbar`: a 28px full-round item (36 for fingers) — icon-only
  * with a tooltip, or icon + label as a segment. Every item in a bar shares the
  * same height, radius and states, so mixed bars (tools, modes, a primary
  * action) read as one object.
@@ -37,15 +37,15 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                 aria-label={showLabel ? undefined : label}
                 aria-pressed={pressed}
                 className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-ui font-medium whitespace-nowrap transition-colors duration-(--dur-fast) ease-(--ease-standard)",
+                    "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium whitespace-nowrap pointer-coarse:h-9 transition-colors duration-(--dur-fast) ease-(--ease-standard)",
                     "disabled:pointer-events-none disabled:opacity-50 focus-ring",
-                    showLabel || children ? "px-3" : "w-9",
+                    showLabel || children ? "px-2.5" : "w-7 pointer-coarse:w-9",
                     emphasis
                         ? "bg-primary text-primary-foreground hover:bg-primary/90"
                         : pressed
                           ? "bg-selected text-foreground"
                           : "text-muted-foreground hover:bg-hover hover:text-foreground",
-                    "[&_svg]:size-4 [&_svg]:shrink-0",
+                    "[&_svg]:size-3.5 [&_svg]:shrink-0",
                     className,
                 )}
                 {...props}
