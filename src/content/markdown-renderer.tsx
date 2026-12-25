@@ -7,7 +7,6 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import rehypeRaw from "rehype-raw";
-import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import { Check, Link2, ExternalLink } from "lucide-react";
 import { useCopy } from "../lib/use-copy";
@@ -22,6 +21,8 @@ import { ContentImage } from "./content-image";
 import { rehypeSanitizeMarkdown } from "./sanitize-markdown";
 import { rehypeChunkFade, type ChunkFadeState } from "./rehype-chunk-fade";
 import { decodeCodeFilenameClass, remarkCodeMeta } from "./remark-code-meta";
+import { Formula } from "./formula";
+import { loadMath } from "./math-engine";
 
 export interface MarkdownRendererProps {
   content: string;
@@ -84,6 +85,9 @@ const CodeHost = createContext<{
 /** True inside the block that is still arriving with its code fence open. */
 const Unfinished = createContext(false);
 
+const INLINE_MATH = { displayMode: false, errorColor: "#cc0000" };
+const DISPLAY_MATH = { displayMode: true, errorColor: "#cc0000" };
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function MarkdownCode({ children, className: codeClass }: any) {
   const { onEdit, diagramSize } = useContext(CodeHost);
@@ -95,6 +99,10 @@ function MarkdownCode({ children, className: codeClass }: any) {
     : undefined;
   const filename = filenameClass ? decodeCodeFilenameClass(filenameClass) : undefined;
   const codeString = String(children).replace(/\n$/, "");
+
+  if (/(^|\s)(math-inline|math-display|language-math)(\s|$)/.test(codeClass ?? "")) {
+    return <Formula tex={String(children)} options={codeClass.includes("math-inline") ? INLINE_MATH : DISPLAY_MATH} />;
+  }
 
   if (language === "mermaid" && !unfinished) {
     return <MermaidDiagram chart={codeString} intrinsicSize={diagramSize(codeString)} />;
@@ -392,6 +400,9 @@ export function MarkdownRenderer({
 }: MarkdownRendererProps) {
   // Each top-level block is parsed on its own, so a token re-parses only the block it lands in.
   const { blocks, open } = useMemo(() => splitBlocks(content), [content]);
+  // the first dollar sign of an answer fetches KaTeX, before the formula it opens has closed
+  const maths = content.includes("$");
+  useEffect(() => { if (maths) void loadMath(); }, [maths]);
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; }, []);
   const latest = useRef({ onCodeEdit, diagramSize });
@@ -469,7 +480,6 @@ const MarkdownBlock = React.memo(function MarkdownBlock({ text, repeats, unfinis
           rehypeSlug,
           ...(repeats ? [rehypeRepeatedAnchor(repeats)] : []),
           rehypeSanitizeMarkdown,
-          ...(text.includes("$") ? [rehypeKatex] : []),
           ...(streaming ? [rehypeChunkFade(fade.current)] : []),
         ]}
         urlTransform={urlTransform}

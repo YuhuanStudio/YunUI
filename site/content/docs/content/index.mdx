@@ -6,7 +6,7 @@ Although these packages are optional peers in YunUI's package metadata, the `@yu
 
 ```bash
 pnpm add @yuhuanowo/yunui react-markdown remark-gfm remark-math \
-  rehype-raw rehype-katex rehype-slug katex shiki
+  rehype-raw rehype-slug katex shiki
 ```
 
 Mermaid is dynamically loaded and only needs to be installed when you render Mermaid charts. `rehype-sanitize` is a regular YunUI dependency. `yunui doctor` checks content stylesheet wiring but does not verify that renderer peers resolve in the host build; run the app's build to validate module resolution.

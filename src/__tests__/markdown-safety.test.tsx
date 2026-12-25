@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MarkdownRenderer } from "../content/markdown-renderer";
 
@@ -57,8 +57,8 @@ A footnote[^1].
     }
   });
 
-  it("retains GFM, callouts, math and permitted inline HTML", () => {
-    const { container } = render(<MarkdownRenderer content={`| A | B |
+  it("retains GFM, callouts, math and permitted inline HTML", async () => {
+    const { container } = await act(async () => render(<MarkdownRenderer content={`| A | B |
 | - | - |
 | one | two |
 
@@ -72,19 +72,21 @@ A footnote[^1].
 Inline $x^2$, <mark>highlight</mark>, <abbr title="World Wide Web">WWW</abbr>.
 
 <details><summary>More</summary>Details</details>
-`} />);
+`} />));
     expect(screen.getByRole("table")).toHaveTextContent("one");
     expect(container.querySelector("input[type='checkbox']")).toBeChecked();
     expect(container.querySelector("ol[start='3']")).toHaveTextContent("Third item");
-    expect(container.querySelector(".katex")).not.toBeNull();
+    // KaTeX is fetched when the first formula asks for it
+    await waitFor(() => expect(container.querySelector(".katex")).not.toBeNull());
     expect(screen.getByText("Important").tagName).toBe("STRONG");
     expect(container.querySelector("mark")).toHaveTextContent("highlight");
     expect(container.querySelector("abbr")).toHaveAttribute("title", "World Wide Web");
     expect(container.querySelector("details summary")).toHaveTextContent("More");
   });
 
-  it("does not allow untrusted TeX to introduce unsafe links", () => {
+  it("does not allow untrusted TeX to introduce unsafe links", async () => {
     const { container } = render(<MarkdownRenderer content={String.raw`$\href{javascript:alert(1)}{click}$`} />);
+    await waitFor(() => expect(container.querySelector(".katex")).not.toBeNull());
     expect(container.querySelector("a[href^='javascript:']")).toBeNull();
     expect(container.querySelector("iframe,script")).toBeNull();
   });

@@ -44,7 +44,7 @@ npm i @yuhuanowo/yunui      # 或 pnpm add / yarn add
 要求消费方使用 **React 19** 与 **Tailwind CSS v4**(peerDependencies)。
 
 如果导入 `@yuhuanowo/yunui/content`，还需在应用中安装该入口静态导入的渲染 peer：
-`react-markdown`、`remark-gfm`、`remark-math`、`rehype-raw`、`rehype-katex`、
+`react-markdown`、`remark-gfm`、`remark-math`、`rehype-raw`、
 `rehype-slug`、`katex` 和 `shiki`。`mermaid` 按需加载，只有渲染 Mermaid 图表时才需要。
 `yunui doctor` 会检查 content 样式接入，但不会检查这些渲染 peer 能否由宿主应用解析；
 请通过宿主项目构建验证。

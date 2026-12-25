@@ -6,7 +6,7 @@
 
 ```bash
 pnpm add @yuhuanowo/yunui react-markdown remark-gfm remark-math \
-  rehype-raw rehype-katex rehype-slug katex shiki
+  rehype-raw rehype-slug katex shiki
 ```
 
 Mermaid 是动态加载的，只有渲染 Mermaid 图表时才需要安装。`rehype-sanitize` 是 YunUI 的常规依赖。`yunui doctor` 会检查 content 样式接入，但不会验证宿主构建能否解析这些渲染 peer；请运行应用构建检查模块解析。
