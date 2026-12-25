@@ -15,6 +15,8 @@ export interface LightboxItem {
   type?: "image" | "video";
   /** A video's still before it plays. */
   poster?: string;
+  /** Words under this item. */
+  caption?: React.ReactNode;
 }
 
 export interface ImageLightboxProps {
@@ -33,6 +35,8 @@ export interface ImageLightboxProps {
   /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
   src?: string;
   alt?: string;
+  /** Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown. */
+  caption?: React.ReactNode;
   /** Accessible dialog name; defaults to alt or the host's content translation. */
   label?: string;
   isOpen: boolean;
@@ -49,13 +53,14 @@ export interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions }: ImageLightboxProps) {
+export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions }: ImageLightboxProps) {
   const [ownIndex, setOwnIndex] = useState(defaultIndex);
   const count = items?.length ?? 0;
   const at = Math.min(Math.max(0, index ?? ownIndex), Math.max(0, count - 1));
   const item = items?.[at];
   const src = item ? item.src : ownSrc;
   const alt = item ? item.alt ?? "" : ownAlt;
+  const caption = item?.caption ?? ownCaption;
   const video = !children && (item ? item.type : ownType) === "video";
   const paged = count > 1;
   const step = (by: number) => {
@@ -246,7 +251,13 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", label, isOpen, on
             />
           )}
 
-          {alt && !video && (
+          {caption != null && caption !== "" ? (
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
+              <div data-yunui="lightbox-caption" className="pointer-events-auto max-h-[30vh] min-w-0 max-w-[min(40rem,100%)] overflow-y-auto break-words rounded-xl bg-black/60 px-3 py-2 text-center text-ui text-white" onClick={(e) => e.stopPropagation()}>
+                {caption}
+              </div>
+            </div>
+          ) : alt && !video && (
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
               <div title={alt} className="pointer-events-auto min-w-0 max-w-full truncate rounded-full bg-black/60 px-3 py-1.5 text-xs text-white" onClick={(e) => e.stopPropagation()}>
                 {alt}

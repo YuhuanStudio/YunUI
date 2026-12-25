@@ -16,7 +16,14 @@ import { AnimatedNumber } from "../primitives/animated-number";
 describe("AnimatedNumber", () => {
     it("prints the final value immediately under a test runner", () => {
         render(<AnimatedNumber value={1234} />);
-        expect(screen.getByText("1234")).toBeTruthy();
+        expect(screen.getByText("1,234")).toBeTruthy();
+    });
+
+    it("writes money with its sign and both places, and leaves a year alone when asked", () => {
+        render(<AnimatedNumber value={1250} prefix="$" decimals={2} fixed />);
+        expect(screen.getByText("$1,250.00")).toBeTruthy();
+        render(<AnimatedNumber value={2026} group={false} />);
+        expect(screen.getByText("2026")).toBeTruthy();
     });
 
     it("strips trailing zeros and appends the suffix", () => {

@@ -43,9 +43,10 @@ interface RowProps extends Omit<CodeLine, "key"> {
     digits: number;
     diff: boolean;
     mark?: string;
+    wrap?: boolean;
 }
 
-const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark }: RowProps) {
+const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark, wrap }: RowProps) {
     const width = { width: `${digits}ch` };
     return (
         <span data-line-kind={kind} className={cn("-mx-3 flex min-h-[1.5em] items-baseline px-3", LINE_TINT[kind])}>
@@ -57,18 +58,18 @@ const Row = memo(function Row({ content, number, oldNumber, kind = "context", sh
                 </span>
             )}
             {mark && <span className="sr-only select-none">{mark} </span>}
-            <span data-line-content="" className="whitespace-pre">{typeof content === "string" ? revealHidden(content) : content}</span>
+            <span data-line-content="" className={wrap ? "min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre"}>{typeof content === "string" ? revealHidden(content) : content}</span>
         </span>
     );
 });
 
 /** The rows of ready-highlighted code, shared by both code blocks. A row is redrawn only when its own line changes. */
-export function CodeLines({ lines, showLineNumbers, marks }: { lines: readonly CodeLine[]; showLineNumbers?: boolean; marks: CodeLineMarks }) {
+export function CodeLines({ lines, showLineNumbers, marks, wrap }: { lines: readonly CodeLine[]; showLineNumbers?: boolean; marks: CodeLineMarks; wrap?: boolean }) {
     const diff = lines.some((l) => l.kind === "add" || l.kind === "remove");
     const showOld = !!showLineNumbers && lines.some((l) => l.oldNumber !== undefined);
     const digits = Math.max(2, ...lines.map((l, i) => String(Math.max(l.number ?? i + 1, l.oldNumber ?? 0)).length));
     return (
-        <code className="block w-max min-w-full font-mono text-foreground">
+        <code className={cn("block font-mono text-foreground", wrap ? "w-full" : "w-max min-w-full")}>
             {lines.map(({ key, number, ...line }, i) => (
                 <Row
                     key={key ?? i}
@@ -78,6 +79,7 @@ export function CodeLines({ lines, showLineNumbers, marks }: { lines: readonly C
                     showOld={showOld}
                     digits={digits}
                     diff={diff}
+                    wrap={wrap}
                     mark={line.kind && line.kind !== "context" ? marks[line.kind] : undefined}
                 />
             ))}
@@ -111,6 +113,10 @@ interface CodeBlockProps {
     showLineNumbers?: boolean;
     /** Show the copy-to-clipboard button. @defaultValue true */
     copyable?: boolean;
+    /** Long lines wrap instead of scrolling sideways. @defaultValue false */
+    wrap?: boolean;
+    /** Called after a copy that succeeded. */
+    onCopy?: () => void;
     className?: string;
     /** Render multiple switchable code tabs instead of a single `code` block. */
     tabs?: Tab[];
@@ -246,6 +252,8 @@ export function CodeBlock({
     tabs,
     lines,
     children,
+    wrap = false,
+    onCopy,
 }: CodeBlockProps) {
     // the host's own rendering: nothing here tokenizes, folds or numbers it
     const ready = lines !== undefined || children != null;
@@ -280,7 +288,9 @@ export function CodeBlock({
     }, [activeTabId, resolvedActiveTabId]);
 
     const codeLinesOrText = () => (lines ? codeLinesText(codeRegionRef.current) : codeRegionRef.current?.textContent ?? "");
-    const handleCopy = () => copy(ready && code === undefined ? codeLinesOrText() : currentCode);
+    const handleCopy = async () => {
+        if (await copy(ready && code === undefined ? codeLinesOrText() : currentCode)) onCopy?.();
+    };
     const handleTabChange = (id: string) => {
         setActiveTabId(id);
         reset();
@@ -324,13 +334,14 @@ export function CodeBlock({
                 tabIndex={0}
                 aria-label={text.region}
                 onKeyDown={(event) => onCodeKey(event, event.currentTarget)}
-                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && !ready && "code-with-line-numbers")}
+                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", wrap && "whitespace-pre-wrap [overflow-wrap:anywhere] [&_.table-cell]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers")}
             >
                 {lines ? (
                     <CodeLines
                         lines={lines}
                         showLineNumbers={showLineNumbers}
                         marks={text.marks}
+                        wrap={wrap}
                     />
                 ) : ready ? (
                     <code className="block font-mono text-foreground">{children}</code>

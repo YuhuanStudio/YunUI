@@ -3,12 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../primitives";
+import { HoverTip } from "../primitives/hover-tip";
 import { cn } from "../lib/cn";
 import { sourceChipActionClass, sourceChipClass } from "../chat/source-parts";
 
@@ -45,28 +40,16 @@ export function InlineCitation({
 }: InlineCitationProps) {
   const [open, setOpen] = useState(false);
   return (
-    <TooltipProvider delayDuration={180}>
-      <Tooltip open={open} onOpenChange={setOpen}>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            data-inline-citation
-            // with nowhere to go, a press shows the source: a touch screen has no hover
-            onPointerDown={onOpen ? undefined : (event) => event.preventDefault()}
-            onClick={onOpen ?? ((event) => { event.preventDefault(); setOpen(true); })}
-            className={cn(sourceChipClass, sourceChipActionClass, "mx-1 max-w-40 align-middle", className)}
-            aria-label={`${label}: ${title}${meta ? `, ${meta}` : ""}`}
-          >
-            {icon ? <span className="flex size-3 shrink-0 items-center justify-center overflow-hidden [&>*]:max-h-3 [&>*]:max-w-3">{icon}</span> : null}
-            <span className="truncate">{label}</span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent
-          side="top"
-          align="start"
-          sideOffset={8}
-          className="w-[min(340px,calc(100vw-24px))] rounded-2xl border border-border bg-popover p-3 text-foreground shadow-raised [overflow-wrap:anywhere]"
-        >
+    <HoverTip
+      delay={180}
+      describes
+      open={open}
+      onOpenChange={setOpen}
+      side="top"
+      align="start"
+      sideOffset={8}
+      className="w-[min(340px,calc(100vw-24px))] rounded-2xl border border-border bg-popover p-3 text-foreground shadow-raised [overflow-wrap:anywhere]"
+      content={
           <div className="flex min-w-0 items-start gap-2">
             {icon ? (
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-tile">
@@ -86,8 +69,20 @@ export function InlineCitation({
               ) : null}
             </div>
           </div>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+      }
+    >
+          <button
+            type="button"
+            data-inline-citation
+            // with nowhere to go, a press shows the source: a touch screen has no hover
+            onPointerDown={onOpen ? undefined : (event) => event.preventDefault()}
+            onClick={onOpen ?? ((event) => { event.preventDefault(); setOpen(true); })}
+            className={cn(sourceChipClass, sourceChipActionClass, "mx-1 max-w-40 align-middle", className)}
+            aria-label={`${label}: ${title}${meta ? `, ${meta}` : ""}`}
+          >
+            {icon ? <span className="flex size-3 shrink-0 items-center justify-center overflow-hidden [&>*]:max-h-3 [&>*]:max-w-3">{icon}</span> : null}
+            <span className="truncate">{label}</span>
+          </button>
+    </HoverTip>
   );
 }

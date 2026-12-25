@@ -670,6 +670,35 @@
       "generationStats": {
         "title": "GenerationStats",
         "description": "A row of metric pills for an assistant reply — output tokens, throughput and latency. Localizable via labels."
+      },
+      "modelAdmin": {
+        "provider": "Provider",
+        "developer": "Developer",
+        "type": "Type",
+        "status": "Status",
+        "context": "Context / resolution",
+        "maxOutput": "Max output tokens",
+        "price": "Price (in / out)",
+        "capabilities": "Capabilities",
+        "name": "Name",
+        "actions": "Actions",
+        "chat": "Chat",
+        "imageGeneration": "Image generation",
+        "approved": "Approved",
+        "pending": "Pending",
+        "suspended": "Suspended",
+        "edit": "Edit",
+        "disable": "Disable",
+        "deprecate": "Mark deprecated",
+        "pause": "Pause",
+        "delete": "Delete",
+        "selectAll": "Select all rows",
+        "select": "Select {name}",
+        "perRequest": "/ request",
+        "tableTitle": "Table",
+        "tableDescription": "A dense admin model row with many columns: icons, id chips, badge groups, price and row actions. It scrolls sideways when the columns outgrow the room.",
+        "cardTitle": "Model manager card",
+        "cardDescription": "The same model as a card, with every column present."
       }
     },
     "content": {
@@ -727,7 +756,14 @@
       "deprecated": "Deprecated",
       "api": "API",
       "yaml": "YAML",
-      "fellow": "Fellow"
+      "fellow": "Fellow",
+      "tts": "Text-to-Speech",
+      "stt": "Speech-to-Text",
+      "audioTranslation": "Audio Translation",
+      "videoGeneration": "Video Generation",
+      "musicGeneration": "Music Generation",
+      "threedGeneration": "3D Generation",
+      "realtimeVoice": "Realtime Voice"
     },
     "confirmModal": {
       "confirm": "Confirm",

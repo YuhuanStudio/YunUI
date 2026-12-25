@@ -117,43 +117,6 @@ import {
 </Table>
 ```
 
-## 表头大小写
-
-表头默认是一般大小写。需要全大写加宽字距时传入 `uppercase`。
-
-<ComponentPreview
-  title="全大写表头"
-  code={`<Table>
-  <TableHeader>
-    <TableRow>
-      <TableHead uppercase>Model</TableHead>
-      <TableHead uppercase>Context</TableHead>
-    </TableRow>
-  </TableHeader>
-  <TableBody>
-    <TableRow>
-      <TableCell>Qwen3.5-9B</TableCell>
-      <TableCell>128K</TableCell>
-    </TableRow>
-  </TableBody>
-</Table>`}
->
-  <Table>
-    <TableHeader>
-      <TableRow>
-        <TableHead uppercase>Model</TableHead>
-        <TableHead uppercase>Context</TableHead>
-      </TableRow>
-    </TableHeader>
-    <TableBody>
-      <TableRow>
-        <TableCell>Qwen3.5-9B</TableCell>
-        <TableCell>128K</TableCell>
-      </TableRow>
-    </TableBody>
-  </Table>
-</ComponentPreview>
-
 ## 属性 — Table
 
 <PropsTable name="Table" />

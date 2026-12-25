@@ -1,6 +1,6 @@
 import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
-export { a as CodeBlock, C as CodeLine } from './code-block-DlEw48j6.js';
+export { a as CodeBlock, C as CodeLine } from './code-block-CPEYKppD.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
 import { W as WeekStart } from './icon-tile-0LB7qnLE.js';
 export { I as IconTile, a as IconTileProps } from './icon-tile-0LB7qnLE.js';
@@ -861,6 +861,14 @@ interface SettingsShellProps {
     onValueChange: (key: string) => void;
     children: ReactNode;
     navigationLabel?: string;
+    /**
+     * Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.
+     */
+    onClose?: () => void;
+    /** Name of the close button. @defaultValue "Close" */
+    closeLabel?: string;
+    /** Stands under the navigation (version, sign out); at the foot of the screen on a phone. */
+    footer?: ReactNode;
     className?: string;
     sidebarClassName?: string;
     contentClassName?: string;
@@ -870,7 +878,7 @@ interface SettingsShellProps {
  * navigation and one scroll-safe content lane. The host owns the active panel
  * and dialog lifecycle; YunUI owns all navigation spacing and active states.
  */
-declare function SettingsShell({ header, groups, value, onValueChange, children, navigationLabel, className, sidebarClassName, contentClassName, }: SettingsShellProps): React$1.JSX.Element;
+declare function SettingsShell({ header, groups, value, onValueChange, children, navigationLabel, onClose, closeLabel, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): React$1.JSX.Element;
 
 interface LinkRowProps {
     icon?: ReactNode;

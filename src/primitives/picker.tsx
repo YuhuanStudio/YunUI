@@ -507,7 +507,7 @@ export function Picker(props: PickerProps) {
                             const o = byValue.get(value);
                             const label = o?.label ?? value;
                             return (
-                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-20 shrink items-center justify-between gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
+                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-24 shrink items-center justify-between gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
                                     {o?.icon && <Mark>{o.icon}</Mark>}
                                     <span className="min-w-0 max-w-36 truncate">{label}</span>
                                     <IconAction label={L.removeChip(label)} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn("[&_svg]:size-3", size === "sm" && "size-5")}>
@@ -677,8 +677,8 @@ export function Picker(props: PickerProps) {
     );
 }
 
-/** The narrowest a chip is drawn (min-w-20), the space between two, and the room "+N" takes. */
-const CHIP_FLOOR = 80;
+/** The narrowest a chip is drawn (min-w-24), the space between two, and the room "+N" takes. */
+const CHIP_FLOOR = 96;
 const CHIP_GAP = 4;
 const MORE_ROOM = 24;
 

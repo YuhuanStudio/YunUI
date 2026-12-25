@@ -149,7 +149,8 @@ describe("D3 agent process integrations", () => {
     expect(screen.getByRole("region", { name: "Edit result" })).toHaveTextContent("partial output");
     fireEvent.click(screen.getByRole("button", { name: "Review result.ts" }));
     expect(onToggleDiff).toHaveBeenCalledWith("file", true);
-    expect(screen.getByText("+new")).toBeInTheDocument();
+    expect(screen.getByText("new").closest("[data-line-kind]")).toHaveAttribute("data-line-kind", "add");
+    expect(screen.getByText("new")).toBeInTheDocument();
     expect(screen.getByText("Build index")).toBeInTheDocument();
     expect(screen.getByText("Failed")).toBeInTheDocument();
   });

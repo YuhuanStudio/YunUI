@@ -1,6 +1,7 @@
 "use client";
 
 import type { ElementType, ReactNode } from "react";
+import { X } from "lucide-react";
 import { cn } from "../lib/cn";
 import {
     Select,
@@ -11,7 +12,7 @@ import {
 } from "../primitives";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { useSlidingPill } from "../lib/use-sliding-pill";
-import { rowHeadingClass } from "../primitives/parts";
+import { IconAction, rowHeadingClass } from "../primitives/parts";
 
 export interface SettingsNavItem {
     key: string;
@@ -33,6 +34,14 @@ export interface SettingsShellProps {
     onValueChange: (key: string) => void;
     children: ReactNode;
     navigationLabel?: string;
+    /**
+     * Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.
+     */
+    onClose?: () => void;
+    /** Name of the close button. @defaultValue "Close" */
+    closeLabel?: string;
+    /** Stands under the navigation (version, sign out); at the foot of the screen on a phone. */
+    footer?: ReactNode;
     className?: string;
     sidebarClassName?: string;
     contentClassName?: string;
@@ -50,6 +59,9 @@ export function SettingsShell({
     onValueChange,
     children,
     navigationLabel = "Settings",
+    onClose,
+    closeLabel = "Close",
+    footer,
     className,
     sidebarClassName,
     contentClassName,
@@ -58,6 +70,11 @@ export function SettingsShell({
     const activeItem = items.find((item) => item.key === value);
     const ActiveIcon = activeItem?.icon;
     const pill = useSlidingPill<HTMLElement, HTMLSpanElement>(".nav-item.active", [value]);
+    const close = onClose && (
+        <IconAction label={closeLabel} size="md" onClick={onClose} className="-my-1">
+            <X aria-hidden />
+        </IconAction>
+    );
     return (
         <div className={cn("flex h-full min-h-0", className)}>
             <aside
@@ -67,7 +84,10 @@ export function SettingsShell({
                 )}
             >
                 {/* the list's 12px and --row-x: the heading starts where the rows' text does */}
-                <div className="shrink-0 pb-3 pl-6.5 pr-4 pt-4">{header}</div>
+                <div className={cn("flex shrink-0 items-center justify-between gap-2 pb-3 pl-6.5 pt-4", close ? "pr-3" : "pr-4")}>
+                    <div className="min-w-0 flex-1">{header}</div>
+                    {close}
+                </div>
                 <nav
                     ref={pill.containerRef}
                     aria-label={navigationLabel}
@@ -110,11 +130,15 @@ export function SettingsShell({
                         </section>
                     ))}
                 </nav>
+                {footer != null && <div className="shrink-0 border-t border-hairline px-3 py-3">{footer}</div>}
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="shrink-0 border-b border-border px-4 pb-3 pt-4 sm:hidden">
-                    <div className="mb-3">{header}</div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">{header}</div>
+                        {close}
+                    </div>
                     <Select value={value} onValueChange={onValueChange}>
                         <SelectTrigger aria-label={navigationLabel} className="h-9">
                             <span className="flex min-w-0 items-center gap-2">
@@ -143,6 +167,7 @@ export function SettingsShell({
                 <div className={cn("min-h-0 flex-1 overflow-hidden", contentClassName)}>
                     {children}
                 </div>
+                {footer != null && <div className="shrink-0 border-t border-hairline px-4 py-3 sm:hidden">{footer}</div>}
             </div>
         </div>
     );

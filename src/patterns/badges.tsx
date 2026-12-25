@@ -2,6 +2,7 @@
 
 import { Eye, EyeOff, Clock, CheckCircle, XCircle, Zap, FileText, FileCode, MessageSquare, Waves, Code, Brain, Ban, Fingerprint, Layers, SlidersHorizontal, Image as ImageIcon, Award, DatabaseZap } from "lucide-react";
 import { useYunUI } from "../adapters/context";
+import { withEnglish } from "../adapters/default-messages";
 import { cn } from "../lib/cn";
 import { Badge } from "../primitives/badge";
 import { capabilityIconColor } from "../ai/capability-colors";
@@ -34,7 +35,8 @@ const MEDIA_LABEL_KEYS: Record<string, string> = {
 // Capability badge with color and icon
 export function CapabilityBadge({ capability, short = false }: { capability: string; short?: boolean }) {
     void short;
-    const t = useYunUI().useT("components.badges");
+    // Hosts that wrote their messages before the media capabilities existed lack those keys.
+    const t = withEnglish(useYunUI().useT("components.badges"), "components.badges");
 
     const configs: Record<string, { icon: React.ComponentType<{ size?: number; className?: string }>; iconColor: string; labelKey: string }> = {
         chat: { icon: MessageSquare, iconColor: capabilityIconColor("chat"), labelKey: "chat" },

@@ -116,21 +116,11 @@ export function StatCardDemo() {
 
 export function SwitchDemo() {
   const [on, setOn] = useState(true);
-  const [success, setSuccess] = useState(true);
-  const [warning, setWarning] = useState(true);
-  const [danger, setDanger] = useState(true);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <Switch checked={on} onCheckedChange={setOn} label="Notifications" />
-        <Switch checked={on} onCheckedChange={setOn} size="md" label="Notifications, larger" />
-        <Switch checked={false} onCheckedChange={() => {}} disabled label="Disabled example" />
-      </div>
-      <div className="flex items-center gap-4">
-        <Switch checked={success} onCheckedChange={setSuccess} variant="success" label="Success example" />
-        <Switch checked={warning} onCheckedChange={setWarning} variant="warning" label="Warning example" />
-        <Switch checked={danger} onCheckedChange={setDanger} variant="danger" label="Danger example" />
-      </div>
+    <div className="flex items-center gap-4">
+      <Switch checked={on} onCheckedChange={setOn} label="Notifications" />
+      <Switch checked={on} onCheckedChange={setOn} size="md" label="Notifications, larger" />
+      <Switch checked={false} onCheckedChange={() => {}} disabled label="Disabled example" />
     </div>
   );
 }
@@ -416,7 +406,8 @@ export function SheetDemo() {
     <>
       <Button onClick={() => setOpen(true)}>Open sheet</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu">
-        <nav className="flex flex-col gap-1 p-2">
+        {/* the rows' own room is what lines their words up with the sheet's title */}
+        <nav className="-mx-3.5 flex flex-col gap-1">
           <NavItem label="Dashboard" href="#" active />
           <NavItem label="Projects" href="#" />
           <NavItem label="Settings" href="#" />
@@ -1865,6 +1856,7 @@ export function ApprovalQuestionDemo() {
 
 export function SettingsShellDemo() {
   const [tab, setTab] = useState("profile");
+  const [closed, setClosed] = useState(false);
   const groups = [
     {
       key: "account",
@@ -1890,8 +1882,11 @@ export function SettingsShellDemo() {
     integrations: "Integrations",
   };
   return (
-    <div className="h-[380px] w-full overflow-hidden rounded-2xl border border-border">
+    closed ? <Button variant="outline" size="sm" onClick={() => setClosed(false)}>Open settings</Button> :
+    <div className="h-[420px] w-full overflow-hidden rounded-2xl border border-border">
       <SettingsShell
+        onClose={() => setClosed(true)}
+        footer={<p className="m-0 sm:px-(--row-x) text-2xs text-muted-foreground">Version 2.4.1</p>}
         header={<h2 className="text-sm font-semibold text-foreground">Settings</h2>}
         groups={groups}
         value={tab}

@@ -1068,17 +1068,11 @@ export default function Showcase() {
           actions={<Button variant="primary" size="sm"><Plus className="size-3.5" />{t("demos.dashboard.newKey")}</Button>}
         />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={Coins} label={t("demos.dashboard.statBalance")} value={<AnimatedNumber value={1250} />} trend={{ value: 4.2, positive: true }} />
+          <StatCard icon={Coins} label={t("demos.dashboard.statBalance")} value={<AnimatedNumber value={1250} prefix="$" decimals={2} fixed />} trend={{ value: 4.2, positive: true }} />
           <StatCard icon={Activity} label={t("demos.dashboard.statRequests")} value={<AnimatedNumber value={48213} />} trend={{ value: 12, positive: true }} />
           <StatCard icon={KeyRound} label={t("demos.dashboard.statApiKeys")} value={<AnimatedNumber value={3} />} />
-          <StatCard icon={TrendingUp} label={t("demos.dashboard.statSpend")} value={<AnimatedNumber value={72.4} decimals={2} />} trend={{ value: 3, positive: false }} />
-        </div>
-        {/* The `compact` variant with semantic tones, for dense admin grids. */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard compact label={t("demos.dashboard.statBalance")} value="1,284" />
-          <StatCard compact tone="emerald" label={t("demos.dashboard.statRequests")} value="952" />
-          <StatCard compact tone="amber" label={t("demos.dashboard.statApiKeys")} value="18" />
-          <StatCard compact tone="red" label={t("demos.dashboard.statSpend")} value="3" />
+          {/* less spent is good news: the arrow points down and is green */}
+          <StatCard icon={TrendingUp} label={t("demos.dashboard.statSpend")} value={<AnimatedNumber value={72.4} prefix="$" decimals={2} fixed />} trend={{ value: 3, positive: true, direction: "down" }} />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -1456,31 +1450,31 @@ export default function Showcase() {
             <Badge variant="error">{t("demos.cardsBadges.error")}</Badge>
           </div>
         </Demo>
-        <Demo title="Table" description="The Table primitive carrying a dense, many-column admin model row (icons, id chips, badge groups, multi-line price, row actions). Scrolls horizontally when the columns outgrow the viewport.">
+        <Demo title={t("demos.modelAdmin.tableTitle")} description={t("demos.modelAdmin.tableDescription")}>
           <Table containerClassName="rounded-2xl border border-border">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-8"><Checkbox aria-label="Select all rows" /></TableHead>
-                <TableHead>名稱</TableHead>
-                <TableHead>供應商</TableHead>
-                <TableHead>開發者</TableHead>
-                <TableHead>類型</TableHead>
-                <TableHead>狀態</TableHead>
-                <TableHead>上下文 / 解析度</TableHead>
-                <TableHead>最大輸出 TOKEN</TableHead>
-                <TableHead>價格（輸入/輸出）</TableHead>
-                <TableHead>能力</TableHead>
-                <TableHead className="text-right">操作</TableHead>
+                <TableHead className="w-8"><Checkbox aria-label={t("demos.modelAdmin.selectAll")} /></TableHead>
+                <TableHead>{t("demos.modelAdmin.name")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.provider")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.developer")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.type")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.status")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.context")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.maxOutput")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.price")}</TableHead>
+                <TableHead>{t("demos.modelAdmin.capabilities")}</TableHead>
+                <TableHead className="text-right">{t("demos.modelAdmin.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {[
-                { name: "Claude Opus (Agent)", dev: "anthropic", devName: "Anthropic", prov: "claude", provName: "Claude Code", ids: ["claude/opus-agent"], type: "chat" as const, typeLabel: "Chat", ctx: "200.00K", maxOut: "128.00K", price: "5.00K / 25.00K", caps: ["chat", "function_calling", "streaming", "thinking"] },
-                { name: "GPT-5.1", dev: "openai", devName: "OpenAI", prov: "openai", provName: "OpenAI", ids: ["openai/gpt-5.1", "gpt-5.1-latest"], type: "chat" as const, typeLabel: "Chat", ctx: "400.00K", maxOut: "128.00K", price: "1.25K / 10.00K", caps: ["chat", "vision", "function_calling", "streaming"] },
+                { name: "Claude Opus (Agent)", dev: "anthropic", devName: "Anthropic", prov: "claude", provName: "Claude Code", ids: ["claude/opus-agent"], type: "chat" as const, typeLabel: t("demos.modelAdmin.chat"), ctx: "200K", maxOut: "128K", price: "$5.00 / $25.00", caps: ["chat", "function_calling", "streaming", "thinking"] },
+                { name: "GPT-5.1", dev: "openai", devName: "OpenAI", prov: "openai", provName: "OpenAI", ids: ["openai/gpt-5.1", "gpt-5.1-latest"], type: "chat" as const, typeLabel: t("demos.modelAdmin.chat"), ctx: "400K", maxOut: "128K", price: "$1.25 / $10.00", caps: ["chat", "vision", "function_calling", "streaming"] },
               ].map((r) => (
                 <TableRow key={r.name} className="group">
                   <TableCell>
-                    <Checkbox aria-label={`Select ${r.name}`} />
+                    <Checkbox aria-label={t("demos.modelAdmin.select", { name: r.name })} />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-start gap-3">
@@ -1493,7 +1487,7 @@ export default function Showcase() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <ProviderIconImg provider={r.prov} size={18} />
                       <span className="text-sm text-muted-foreground">{r.provName}</span>
@@ -1509,7 +1503,7 @@ export default function Showcase() {
                     <div className="flex items-center gap-2"><ModelTypeIcon type={r.type} size={16} /><span className="text-sm capitalize">{r.typeLabel}</span></div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <Badge variant="success" icon={<CheckCircle />}>Approved</Badge>
+                    <Badge variant="success" icon={<CheckCircle />}>{t("demos.modelAdmin.approved")}</Badge>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground"><span className="text-sm">{r.ctx}</span></TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground"><span className="text-sm">{r.maxOut}</span></TableCell>
@@ -1521,11 +1515,11 @@ export default function Showcase() {
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-1 text-muted-foreground">
-                      <IconButton size="sm" label="編輯" icon={<Pencil />} />
-                      <IconButton size="sm" label="停用" icon={<Power />} />
-                      <IconButton size="sm" label="標記棄用" icon={<Eye />} />
-                      <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
-                      <IconButton size="sm" label="刪除" icon={<Trash2 />} />
+                      <IconButton size="sm" label={t("demos.modelAdmin.edit")} icon={<Pencil />} />
+                      <IconButton size="sm" label={t("demos.modelAdmin.disable")} icon={<Power />} />
+                      <IconButton size="sm" label={t("demos.modelAdmin.deprecate")} icon={<Eye />} />
+                      <IconButton size="sm" label={t("demos.modelAdmin.pause")} icon={<PauseCircle />} />
+                      <IconButton size="sm" label={t("demos.modelAdmin.delete")} icon={<Trash2 />} />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -1533,7 +1527,7 @@ export default function Showcase() {
             </TableBody>
           </Table>
         </Demo>
-        <Demo title="Model manager card" description="A dense admin model row as a card — EVERY column present (name + ids, provider, developer, type, status, context / resolution, max output, price in/out, capabilities, actions). Starting point for discussing the model-management layout.">
+        <Demo title={t("demos.modelAdmin.cardTitle")} description={t("demos.modelAdmin.cardDescription")}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             {/* Faithful to Yunxin admin/models/components/table-row.tsx — the real
                 "Claude Opus (Agent)" row (provider Claude Code, developer Anthropic). */}
@@ -1546,22 +1540,22 @@ export default function Showcase() {
                 <IDBadge text="claude-opus-agent" />
               </>}
               actions={<>
-                <IconButton size="sm" label="編輯" icon={<Pencil />} />
-                <IconButton size="sm" label="停用" icon={<Power />} />
-                <IconButton size="sm" label="標記棄用" icon={<Eye />} />
-                <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
-                <IconButton size="sm" label="刪除" icon={<Trash2 />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.edit")} icon={<Pencil />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.disable")} icon={<Power />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.deprecate")} icon={<Eye />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.pause")} icon={<PauseCircle />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.delete")} icon={<Trash2 />} />
               </>}
               fields={[
-                { label: "供應商 / Provider", value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="claude" size={18} rounded />Claude Code</span> },
-                { label: "開發者 / Developer", value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="anthropic" size={18} rounded />Anthropic</span> },
-                { label: "類型 / Type", value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="chat" size={16} />Chat</span> },
-                { label: "狀態 / Status", value: <Badge variant="success" icon={<CheckCircle />}>Approved</Badge> },
-                { label: "上下文 / 解析度", value: <span className="text-sm text-muted-foreground">200.00K</span> },
-                { label: "最大輸出 TOKEN", value: <span className="text-sm text-muted-foreground">128.00K</span> },
-                { label: "價格（輸入/輸出）", value: <span className="font-mono text-sm text-muted-foreground">5.00K / 25.00K</span>, full: true },
+                { label: t("demos.modelAdmin.provider"), value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="claude" size={18} rounded />Claude Code</span> },
+                { label: t("demos.modelAdmin.developer"), value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="anthropic" size={18} rounded />Anthropic</span> },
+                { label: t("demos.modelAdmin.type"), value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="chat" size={16} />{t("demos.modelAdmin.chat")}</span> },
+                { label: t("demos.modelAdmin.status"), value: <Badge variant="success" icon={<CheckCircle />}>{t("demos.modelAdmin.approved")}</Badge> },
+                { label: t("demos.modelAdmin.context"), value: <span className="text-sm text-muted-foreground">200K</span> },
+                { label: t("demos.modelAdmin.maxOutput"), value: <span className="text-sm text-muted-foreground">128K</span> },
+                { label: t("demos.modelAdmin.price"), value: <span className="font-mono text-sm text-muted-foreground">$5.00 / $25.00</span>, full: true },
               ]}
-              capabilities={{ label: "能力 / Capabilities", value: ["chat", "function_calling", "streaming", "thinking"].map((c) => <CapabilityBadge key={c} capability={c} />) }}
+              capabilities={{ label: t("demos.modelAdmin.capabilities"), value: ["chat", "function_calling", "streaming", "thinking"].map((c) => <CapabilityBadge key={c} capability={c} />) }}
             />
             {/* Image model + the name-badge modifiers (YAML / suspended) the real row supports */}
             <ModelManagerCard
@@ -1570,26 +1564,26 @@ export default function Showcase() {
               name="FLUX.1 Kontext"
               nameBadges={<>
                 <Badge icon={<FileCode />}>YAML</Badge>
-                <Badge variant="warning" icon={<PauseCircle />}>Suspended</Badge>
+                <Badge variant="warning" icon={<PauseCircle />}>{t("demos.modelAdmin.suspended")}</Badge>
               </>}
               ids={<IDBadge text="fal/flux-kontext" />}
               actions={<>
-                <IconButton size="sm" label="編輯" icon={<Pencil />} />
-                <IconButton size="sm" label="停用" icon={<Power />} />
-                <IconButton size="sm" label="標記棄用" icon={<Eye />} />
-                <IconButton size="sm" label="暫停" icon={<PauseCircle />} />
-                <IconButton size="sm" label="刪除" icon={<Trash2 />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.edit")} icon={<Pencil />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.disable")} icon={<Power />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.deprecate")} icon={<Eye />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.pause")} icon={<PauseCircle />} />
+                <IconButton size="sm" label={t("demos.modelAdmin.delete")} icon={<Trash2 />} />
               </>}
               fields={[
-                { label: "供應商 / Provider", value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="fal" size={18} rounded />fal.ai</span> },
-                { label: "開發者 / Developer", value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="flux" size={18} rounded />Black Forest</span> },
-                { label: "類型 / Type", value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="image_generation" size={16} />Image generation</span> },
-                { label: "狀態 / Status", value: <Badge variant="warning" icon={<Clock />}>Pending</Badge> },
-                { label: "上下文 / 解析度", value: <span className="text-sm text-muted-foreground">256–2048 × 256–2048</span> },
-                { label: "最大輸出 TOKEN", value: <span className="text-sm text-muted-foreground">—</span> },
-                { label: "價格（輸入/輸出）", value: <span className="font-mono text-sm text-muted-foreground">25.00 /req</span>, full: true },
+                { label: t("demos.modelAdmin.provider"), value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="fal" size={18} rounded />fal.ai</span> },
+                { label: t("demos.modelAdmin.developer"), value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="flux" size={18} rounded />Black Forest</span> },
+                { label: t("demos.modelAdmin.type"), value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="image_generation" size={16} />{t("demos.modelAdmin.imageGeneration")}</span> },
+                { label: t("demos.modelAdmin.status"), value: <Badge variant="warning" icon={<Clock />}>{t("demos.modelAdmin.pending")}</Badge> },
+                { label: t("demos.modelAdmin.context"), value: <span className="text-sm text-muted-foreground">256–2048 × 256–2048</span> },
+                { label: t("demos.modelAdmin.maxOutput"), value: <span className="text-sm text-muted-foreground">—</span> },
+                { label: t("demos.modelAdmin.price"), value: <span className="font-mono text-sm text-muted-foreground">$0.04 {t("demos.modelAdmin.perRequest")}</span>, full: true },
               ]}
-              capabilities={{ label: "能力 / Capabilities", value: ["image_edit", "negative_prompt", "seed_control", "lora"].map((c) => <CapabilityBadge key={c} capability={c} />) }}
+              capabilities={{ label: t("demos.modelAdmin.capabilities"), value: ["image_edit", "negative_prompt", "seed_control", "lora"].map((c) => <CapabilityBadge key={c} capability={c} />) }}
             />
           </div>
         </Demo>

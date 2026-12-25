@@ -1,6 +1,6 @@
 import { Badge } from "yunui";
 
-放在其他內容旁邊的幾個字。`default`、`secondary` 和 `outline` 是標籤，呈現為低調的膠囊；`success`、`warning`、`error` 和 `info` 是狀態，呈現為彩色圓點（或 `icon`）加上一般顏色的文字，沒有淡色底框。所有原生 `<span>` 屬性都會傳遞下去。
+放在其他內容旁邊的幾個字。`default`、`secondary` 和 `outline` 是標籤，呈現為低調的膠囊；`success`、`warning`、`error` 和 `info` 是狀態，呈現為彩色圓點（或 `icon`）加上一般顏色的文字，沒有淡色底框。所有原生 `<span>` 屬性都會傳遞下去。`secondary`（同 `default`）與 `destructive`（同 `error`）為 shadcn 風格的既有寫法保留。
 
 ## 匯入
 
@@ -13,31 +13,18 @@ import { Badge } from "@yuhuanowo/yunui";
 <ComponentPreview
   title="變體"
   code={`<Badge>Default</Badge>
+<Badge variant="outline">Outline</Badge>
 <Badge variant="success">Success</Badge>
 <Badge variant="warning">Warning</Badge>
 <Badge variant="error">Error</Badge>
 <Badge variant="info">Info</Badge>`}
 >
   <Badge>Default</Badge>
+  <Badge variant="outline">Outline</Badge>
   <Badge variant="success">Success</Badge>
   <Badge variant="warning">Warning</Badge>
   <Badge variant="error">Error</Badge>
   <Badge variant="info">Info</Badge>
-</ComponentPreview>
-
-## 結構性變體
-
-`secondary`、`outline` 與 `destructive` 補齊了面向 shadcn 風格呼叫點的變體（`destructive` 是 `error` 的別名）。
-
-<ComponentPreview
-  title="結構性變體"
-  code={`<Badge variant="secondary">Secondary</Badge>
-<Badge variant="outline">Outline</Badge>
-<Badge variant="destructive">Destructive</Badge>`}
->
-  <Badge variant="secondary">Secondary</Badge>
-  <Badge variant="outline">Outline</Badge>
-  <Badge variant="destructive">Destructive</Badge>
 </ComponentPreview>
 
 ## 情境中

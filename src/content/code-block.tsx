@@ -47,6 +47,10 @@ export interface CodeBlockProps {
    * @defaultValue false
    */
   defaultExpanded?: boolean;
+  /** Long lines wrap instead of scrolling sideways. @defaultValue false */
+  wrap?: boolean;
+  /** Called after a copy that succeeded. */
+  onCopy?: () => void;
   /**
    * When provided, an "Edit" button appears in the header and calls this with
    * the code payload (e.g. to open it in an editor/workspace). Hidden if unset.
@@ -279,6 +283,8 @@ export function CodeBlock({
   defaultExpanded = false,
   onEdit,
   lines,
+  wrap = false,
+  onCopy,
 }: CodeBlockProps) {
   const ready = lines !== undefined;
   const [highlightedCode, setHighlightedCode] = useState<string>("");
@@ -395,7 +401,9 @@ export function CodeBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
   }, [ready, near, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
 
-  const handleCopy = () => copy(fullCode());
+  const handleCopy = async () => {
+    if (await copy(fullCode())) onCopy?.();
+  };
 
   const toggleExpanded = () => {
     setIsLoading(true);
@@ -431,7 +439,7 @@ export function CodeBlock({
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
         onKeyDownCapture={handleCodeKeyDown}
-        className={cn("min-w-0", showLineNumbers && !ready && "code-with-line-numbers")}
+        className={cn("min-w-0", wrap && "[&_pre]:whitespace-pre-wrap! [&_pre]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers")}
       >
         {/* the padding is on the scrolling <pre>, so code lines up with the header and the rail of a
             highlighted line, drawn left of the code, is not clipped */}
@@ -441,6 +449,7 @@ export function CodeBlock({
               lines={lines}
               showLineNumbers={showLineNumbers}
               marks={text.marks}
+              wrap={wrap}
             />
           </pre>
         ) : isLoading ? (

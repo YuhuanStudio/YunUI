@@ -132,3 +132,14 @@ export const englishUseT: TranslateFactory = (namespace = "") => {
     }
     return translate;
 };
+
+/**
+ * A host's translator that lacks a key hands the key back (i18next) or `namespace.key` (next-intl). Its users
+ * would read that, so the built-in English stands in. For the strings added since a host wrote its messages.
+ */
+export function withEnglish(translate: TranslateFn, namespace: string): TranslateFn {
+    return (key, vars) => {
+        const text = translate(key, vars);
+        return text === key || text === `${namespace}.${key}` ? englishUseT(namespace)(key, vars) : text;
+    };
+}

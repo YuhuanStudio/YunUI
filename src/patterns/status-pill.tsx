@@ -2,7 +2,7 @@
 
 import { cloneElement, isValidElement, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+import { HoverTip } from "../primitives/hover-tip";
 
 // =====================================================
 // STATUS PILL / STATUS PILL BAR
@@ -111,10 +111,9 @@ export function StatusPill({
     );
     if (help == null) return pill;
     return (
-        <Tooltip>
-            <TooltipTrigger asChild>{pill}</TooltipTrigger>
-            <TooltipContent className="max-w-xs whitespace-normal">{help}</TooltipContent>
-        </Tooltip>
+        <HoverTip content={help} describes className="max-w-xs whitespace-normal">
+            {pill}
+        </HoverTip>
     );
 }
 
@@ -136,14 +135,12 @@ export function StatusPillBar({ ariaLabel, live = false, children, className }: 
     const items = Array.isArray(children) ? children.flat(Infinity).filter(Boolean) : children;
     if (items == null || items === false || (Array.isArray(items) && items.length === 0)) return null;
     return (
-        <TooltipProvider delayDuration={300}>
-            <ul
+        <ul
                 aria-label={ariaLabel}
                 role={live ? "status" : undefined}
                 className={cn("m-0 flex list-none flex-wrap items-center gap-2 px-6 pb-3 pt-1", className)}
             >
                 {children}
-            </ul>
-        </TooltipProvider>
+        </ul>
     );
 }

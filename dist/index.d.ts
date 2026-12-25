@@ -246,9 +246,11 @@ interface PasswordInputProps extends Omit<InputProps, "icon" | "type"> {
 /** Password field with a show/hide reveal toggle; same styling + error API as Input. */
 declare const PasswordInput: React$1.ForwardRefExoticComponent<PasswordInputProps & React$1.RefAttributes<HTMLInputElement>>;
 
-interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
+interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type"> {
     /** Current value (controlled). */
     value?: number;
+    /** Starting value of a field the host does not control; the field then keeps its own. */
+    defaultValue?: number;
     /** Called with the next clamped value. */
     onChange?: (value: number) => void;
     min?: number;
@@ -1793,6 +1795,15 @@ interface NavItemProps {
      * `--nav-indent` step of left padding through the `.nav-item` token.
      */
     depth?: number;
+    /** Something in this row is still going: the line at the left breathes, and the row is `aria-busy`. */
+    running?: boolean;
+    /** Said to a screen reader while `running`. @defaultValue "Running" */
+    runningLabel?: string;
+    /**
+     * A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,
+     * comes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.
+     */
+    action?: ReactNode;
     className?: string;
 }
 /**
@@ -1800,7 +1811,7 @@ interface NavItemProps {
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
  * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
  */
-declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, depth, className }: NavItemProps): React$1.JSX.Element;
+declare function NavItem({ label, icon, href, onClick, active, expanded, chevron, depth, running, runningLabel, action, className }: NavItemProps): React$1.JSX.Element;
 
 interface ListItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Render the single child element with the row styling instead of a <button> (e.g. a routing link). */
@@ -1985,8 +1996,14 @@ declare const Switch: React$1.ForwardRefExoticComponent<SwitchProps & React$1.Re
 interface AnimatedNumberProps {
     value: number;
     suffix?: string;
-    /** Decimal places; trailing zeros are stripped (100.00 → 100). */
+    /** Written before the number ("$"). */
+    prefix?: string;
+    /** Decimal places; trailing zeros are stripped (100.00 → 100) unless `fixed`. */
     decimals?: number;
+    /** Keep all the decimal places, as money is written (72.40). @defaultValue false */
+    fixed?: boolean;
+    /** Group thousands (48,213). Pass `false` for a year or an id. @defaultValue true */
+    group?: boolean;
     /**
      * Skip the animation and print `value` immediately.
      *
@@ -2013,7 +2030,7 @@ interface AnimatedNumberProps {
  * mid-flight. Tabular figures keep the width constant while it runs.
  * Starts at 0 on both server and client, so it is SSR-hydration safe.
  */
-declare function AnimatedNumber({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
+declare function AnimatedNumber({ value, suffix, prefix, decimals, fixed, group, immediate, settleMs, }: AnimatedNumberProps): React$1.JSX.Element;
 
 interface MotionNumberProps {
     /** A number, or an already formatted string (digits roll, other characters stay put). */

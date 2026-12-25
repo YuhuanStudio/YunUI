@@ -75,14 +75,15 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
             <dd
                 ref={ref}
                 title={fullText}
-                className={cn("yunui-fine-print m-0 ml-auto min-w-0 max-w-full [overflow-wrap:anywhere] text-2xs leading-snug text-foreground", mono && "font-mono font-medium tabular-nums")}
+                className={cn("yunui-fine-print m-0 ml-auto min-w-0 max-w-full [overflow-wrap:anywhere] text-2xs leading-snug text-foreground", mono && "font-mono font-medium tabular-nums", (clamped || open) && "order-2 basis-full")}
                 style={{ ...(open ? { display: "block" } : clampStyle(maxLines)), color: TONE_COLOR[tone] }}
             >
                 {value}
             </dd>
+            {/* On the caption's line, which a cut value has left free: appearing after load, it moves nothing. */}
             {(clamped || open) && (
-                <dd className="m-0 basis-full">
-                    <TextAction aria-expanded={open} onClick={() => setOpen(!open)} className="-ml-2 text-foreground">
+                <dd className="order-1 -my-1 m-0 ml-auto self-center">
+                    <TextAction aria-expanded={open} onClick={() => setOpen(!open)} className="-mr-2 text-foreground">
                         {open ? (labels?.showLess ?? "Show less") : (labels?.showAll ?? "Show all")}
                     </TextAction>
                 </dd>

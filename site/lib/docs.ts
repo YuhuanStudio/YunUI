@@ -905,9 +905,9 @@ export const docs: DocEntry[] = [
     "sheet",
     { en: "Sheet", "zh-CN": "抽屉", "zh-TW": "抽屜" },
     {
-      en: "Mobile-only panel that slides in from the right over a backdrop (hidden on lg+).",
-      "zh-CN": "仅移动端使用、从右侧滑入并叠加背景的面板（在 lg 及以上隐藏）。",
-      "zh-TW": "僅行動端使用、從右側滑入並疊加背景的面板（在 lg 及以上隱藏）。",
+      en: "A side card on desktop, a bottom card on a phone, over a backdrop.",
+      "zh-CN": "桌面上是侧边卡片，手机上是底部卡片，背后带遮罩。",
+      "zh-TW": "桌面上是側邊卡片，手機上是底部卡片，背後帶遮罩。",
     },
     "sheet drawer mobile slide-in panel side overlay controlled",
   ),

@@ -3,7 +3,8 @@
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+import { Badge } from "../primitives";
+import { HoverTip } from "../primitives/hover-tip";
 import { IconAction } from "../primitives/parts";
 import { formatCostUsd, formatTokenCount } from "../lib/format";
 
@@ -253,10 +254,27 @@ export function GenerationStats({
     if (has(firstTokenMs)) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs, 2)]);
     if (has(costUsd)) rows.push([labels?.cost ?? "Cost", usd(costUsd)]);
     return (
-      <TooltipProvider delayDuration={180}>
-        <Tooltip open={open} onOpenChange={setOpen}>
-          <TooltipTrigger asChild>
-            <IconAction
+      <HoverTip
+        delay={180}
+        describes
+        open={open}
+        onOpenChange={setOpen}
+        side="top"
+        align="start"
+        sideOffset={8}
+        className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-2xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised"
+        content={<>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs leading-4">
+              {rows.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+        </>}
+      >
+        <IconAction
               data-yunui="generation-stats"
               data-compact
               label={labels?.details ?? "Generation details"}
@@ -267,19 +285,7 @@ export function GenerationStats({
             >
               <Info aria-hidden />
             </IconAction>
-          </TooltipTrigger>
-          <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-2xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs leading-4">
-              {rows.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="min-w-0 break-words text-right font-medium tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      </HoverTip>
     );
   }
 
@@ -342,10 +348,13 @@ export function GenerationStats({
     );
     if (!details?.length) return row;
     return (
-      <TooltipProvider delayDuration={200}>
-        <Tooltip>
-          <TooltipTrigger asChild>{row}</TooltipTrigger>
-          <TooltipContent side="bottom" align="start" className="max-w-[min(280px,calc(100vw-24px))] space-y-1 rounded-2xl border border-border bg-popover px-3 py-2 text-xs tabular-nums text-foreground">
+      <HoverTip
+        delay={200}
+        describes
+        side="bottom"
+        align="start"
+        className="max-w-[min(280px,calc(100vw-24px))] space-y-1 rounded-2xl border border-border bg-popover px-3 py-2 text-xs tabular-nums text-foreground"
+        content={<>
             {details.map((d, i) => (
               <div key={i} className="flex justify-between gap-6">
                 <span className="text-muted-foreground">{d.label}</span>
@@ -353,9 +362,10 @@ export function GenerationStats({
               </div>
             ))}
             {detailsNote != null && <div className="text-muted-foreground">{detailsNote}</div>}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+        </>}
+      >
+        {row}
+      </HoverTip>
     );
   }
 

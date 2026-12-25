@@ -68,9 +68,11 @@ describe("IconButton size and tooltip", () => {
     expect(screen.getByRole("button", { name: "Like" })).not.toHaveClass("hit-area");
   });
 
-  it("tooltip defaults to on: the trigger carries the tooltip state", () => {
+  it("tooltip defaults to on: focus brings it", async () => {
     render(<IconButton icon={<svg />} label="Like" />);
-    expect(screen.getByRole("button", { name: "Like" })).toHaveAttribute("data-state");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.focus(screen.getByRole("button", { name: "Like" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Like");
   });
 
   it("tooltip={false} renders the bare button with no Tooltip wrapper", () => {

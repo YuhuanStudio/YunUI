@@ -32,6 +32,8 @@ import { DatePicker, Calendar } from "@yuhuanowo/yunui";
 
 `marks` puts up to three dots under a day. Dots are not read out: name them through `labels.day`. Weekday and month names come from the host through `weekdays` and `formatMonth`.
 
+The month heading, the weekday initials and the first column come from `locale`, which defaults to the page's `lang`; `formatMonth`, `weekdays` and `weekStartsOn` replace them. Where Intl does not say which day starts a week, it is Monday.
+
 ## Props
 
 ### DatePicker

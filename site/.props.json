@@ -8564,11 +8564,25 @@
       "description": ""
     },
     {
+      "name": "closeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Close",
+      "description": "Name of the close button."
+    },
+    {
       "name": "contentClassName",
       "type": "string",
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Stands under the navigation (version, sign out); at the foot of the screen on a phone."
     },
     {
       "name": "groups",
@@ -8590,6 +8604,13 @@
       "required": false,
       "defaultValue": "Settings",
       "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one."
     },
     {
       "name": "onValueChange",
@@ -9579,7 +9600,21 @@
       "type": "number",
       "required": false,
       "defaultValue": "0",
-      "description": "Decimal places; trailing zeros are stripped (100.00 → 100)."
+      "description": "Decimal places; trailing zeros are stripped (100.00 → 100) unless `fixed`."
+    },
+    {
+      "name": "fixed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Keep all the decimal places, as money is written (72.40)."
+    },
+    {
+      "name": "group",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Group thousands (48,213). Pass `false` for a year or an id."
     },
     {
       "name": "immediate",
@@ -9587,6 +9622,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override."
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Written before the number (\"$\")."
     },
     {
       "name": "settleMs",
@@ -11769,6 +11811,13 @@
   ],
   "NumberInput": [
     {
+      "name": "defaultValue",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Starting value of a field the host does not control; the field then keeps its own."
+    },
+    {
       "name": "error",
       "type": "string",
       "required": false,
@@ -13032,6 +13081,13 @@
   ],
   "NavItem": [
     {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,\ncomes with the pointer or the keyboard, stays while its menu is open, and is always there on touch."
+    },
+    {
       "name": "active",
       "type": "boolean",
       "required": false,
@@ -13093,6 +13149,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Button-mode click handler. Ignored when `href` is set."
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Something in this row is still going: the line at the left breathes, and the row is `aria-busy`."
+    },
+    {
+      "name": "runningLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Running",
+      "description": "Said to a screen reader while `running`."
     }
   ],
   "NavTabs": [
