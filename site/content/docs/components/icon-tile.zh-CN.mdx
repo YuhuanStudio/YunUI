@@ -1,0 +1,28 @@
+import { IconTile } from "yunui";
+import { Gauge } from "lucide-react";
+
+承载单一符号（图标、供应商标志、首字母）的小方块：分区标题、表格实体单元格或列表行的前导位置。`size` 选择 36 px 或 28 px，`shape` 选择圆角方形或圆形，`bordered` 添加细边框。默认为装饰性（`aria-hidden`），提供 `aria-label` 后才会对外公开。
+
+## 导入
+
+```tsx
+import { IconTile } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+<ComponentPreview title="示例" code={`<IconTile><Gauge size={17} /></IconTile>
+<IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
+<IconTile bordered><Gauge size={17} /></IconTile>`}>
+  <div className="flex items-center gap-3">
+    <IconTile><Gauge size={17} /></IconTile>
+    <IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
+    <IconTile bordered><Gauge size={17} /></IconTile>
+  </div>
+</ComponentPreview>
+
+其余 `<span>` 属性会原样转传；符号本身承载含义时，请同时传入 `role="img"` 与 `aria-label`。
+
+## 属性
+
+<PropsTable name="IconTile" />

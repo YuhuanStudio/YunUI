@@ -103,6 +103,8 @@ export interface AgentTimelineTaskBlock {
 
 /** Broader tool row used only in the additive AgentTimelineEntry API. */
 export type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, { kind: "tool" }>, "icon" | "status" | "output"> & {
+    /** An approval for this call, shown inside the row: it opens while pending and keeps its Allowed / Denied badge after. */
+    approval?: AgentTimelineToolApproval;
     icon?: AgentTimelineEntryIconName;
     /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); about 20px. */
     iconNode?: ReactNode;
@@ -113,6 +115,25 @@ export type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, { kin
     /** A host control beside the row, outside its disclosure button (e.g. Undo for an action the agent took). */
     action?: ReactNode;
 };
+
+/** A decision the host needs before (or has made about) a tool call, folded into that call's row. */
+export interface AgentTimelineToolApproval {
+    /** What the host's callbacks receive; defaults to the tool entry's id. */
+    id?: string;
+    /** Text above the arguments, e.g. why the tool wants to run. */
+    message?: string;
+    /** What will happen: a diff, a command. Shown in the row's details. */
+    argsText?: string;
+    allowLabel: string;
+    denyLabel: string;
+    /** Third answer, shown only with `onApproveAlways`. */
+    alwaysLabel?: string;
+    decision?: "approved" | "rejected";
+    decidedLabel?: string;
+    /** The host is delivering the answer. */
+    busy?: boolean;
+    disabled?: boolean;
+}
 
 /** Use this additive entry when a tool call is explicitly cancelled. */
 export type AgentTimelineCancelledToolBlock = Omit<AgentTimelineToolEntryBlock, "status"> & { status: "cancelled" };
@@ -278,15 +299,21 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
     );
 }
 
-function ToolRow({ block, labels, onToggleRow, onToggleDiff }: {
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }: {
     block: AgentTimelineToolEntryBlock;
     labels: AgentTimelineLabels;
     onToggleRow?: (id: string, open: boolean) => void;
     onToggleDiff?: (id: string, open: boolean) => void;
+    onApprove?: (id: string) => void;
+    onApproveAlways?: (id: string) => void;
+    onReject?: (id: string) => void;
 }) {
+    const approval = block.approval;
+    const pending = Boolean(approval && !approval.decision);
+    const approvalId = approval?.id ?? block.id;
     const instanceId = useId();
-    const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length);
-    const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
+    const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length || approval);
+    const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending ? true : undefined), onToggleRow });
     const [openDiff, setOpenDiff] = useState<string | null>(null);
     const Icon = ICONS[block.icon ?? "tool"];
     const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
@@ -308,6 +335,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }: {
                         {block.summary ?? block.command}
                     </span>
                 ) : <span className="min-w-0 flex-1" />}
+                {approval?.decision ? <Badge variant={approval.decision === "approved" ? "success" : "error"}>{approval.decidedLabel ?? approval.decision}</Badge> : null}
                 {statusIcon(block.status)}
                 <span className="sr-only">{statusText(block.status, labels)}</span>
                 {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
@@ -317,6 +345,16 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }: {
             {expandable ? (
                 <Collapse id={detailId} open={disclosure.open}>
                     <div className="ml-6 mr-2 mt-0.5 border-l border-border/70 py-1.5 pl-3">
+                        {approval?.message != null ? <p className="mb-1.5 text-[12.5px] text-muted-foreground">{approval.message}</p> : null}
+                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${block.summary ?? block.command ?? ""}`} className="mb-1.5 max-h-60 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">{approval.argsText}</pre> : null}
+                        {pending && approval ? (
+                            <div className="mb-2 flex flex-wrap items-center gap-2">
+                                <Button type="button" size="sm" variant="primary" disabled={approval.disabled || approval.busy || !onApprove} onClick={() => { if (!approval.disabled && !approval.busy) onApprove?.(approvalId); }}>{approval.allowLabel}</Button>
+                                {approval.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="secondary" disabled={approval.disabled || approval.busy} onClick={() => { if (!approval.disabled && !approval.busy) onApproveAlways(approvalId); }}>{approval.alwaysLabel}</Button> : null}
+                                <Button type="button" size="sm" variant="outline" disabled={approval.disabled || approval.busy || !onReject} onClick={() => { if (!approval.disabled && !approval.busy) onReject?.(approvalId); }}>{approval.denyLabel}</Button>
+                                {approval.busy ? <span role="status" className="text-xs text-muted-foreground">{labels.waitingForHost ?? "Waiting for host…"}</span> : null}
+                            </div>
+                        ) : null}
                         {block.command ? <div className="mb-1.5 font-mono text-xs text-foreground/80">$ {block.command}</div> : null}
                         {block.outputContent != null ? (
                             <div role="region" aria-label={labels.toolOutput?.(block.verb) ?? `${block.verb} output`} className="min-w-0">{block.outputContent}</div>
@@ -485,7 +523,7 @@ export function AgentTimeline({
                 <div className="mt-1 flex min-w-0 flex-col gap-0.5">
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
-                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} />;
+                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} />;
                         if (block.kind === "task") return <TaskRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
                         return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} labels={labels} />;
                     })}

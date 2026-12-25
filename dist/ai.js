@@ -1,20 +1,20 @@
 "use client";
-import { formatTokenCount, formatCostUsd } from './chunk-YT5FAN4N.js';
-import { IconTile } from './chunk-HO4NK4ZE.js';
-export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-HO4NK4ZE.js';
-import { TextShimmer } from './chunk-KFHKF7UQ.js';
-import { Progress, Button, RadioGroup, RadioGroupItem, Checkbox, Badge, Input, IconButton } from './chunk-K5ATTQT7.js';
+import { useStreamReveal, ChatSources, ChatMessageList, MessageVersions, MessageEditButton, ChatMessage, MessageEditor, ChatComposer, formatTokenCount, formatCostUsd } from './chunk-7WL6FS6U.js';
+import { TokenConfidence } from './chunk-BASPLQUC.js';
+export { DiscordIcon, Footer, GithubIcon, InstagramIcon, Navbar } from './chunk-BASPLQUC.js';
+import { TextShimmer, IconTile } from './chunk-TVUDWL2J.js';
+import { Progress, Button, RadioGroup, RadioGroupItem, Checkbox, Card, Badge, Input, IconButton, EmptyState } from './chunk-K5ATTQT7.js';
 export { LanguageSwitcher } from './chunk-7OCFXMIA.js';
 import { mergeLabels } from './chunk-GRUB2GXF.js';
 import './chunk-GSE44BC6.js';
 import { useDismissOnOutside, FloatingPanel } from './chunk-GXUE57DC.js';
-import { ProviderIcon } from './chunk-PWWKYRSS.js';
-export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-PWWKYRSS.js';
+import { ProviderIcon } from './chunk-ENCONHCA.js';
+export { CapabilitySelector, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, getDeveloperIconPath, getIconPath, getProviderIconOptions, normalizeProviderId } from './chunk-ENCONHCA.js';
 import { useYunUI } from './chunk-GWD5W5F5.js';
 import { cn } from './chunk-VSS7ASN2.js';
-import * as React from 'react';
-import { useState, useId, useRef, useEffect, useCallback, useMemo, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
-import { Sparkles, ChevronDown, Check, CircleAlert, X, Clock3, Loader2, ArrowRight, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, ClipboardCheck, Globe, BookMarked, NotebookPen, FileText, Trash2, RotateCcw, Hourglass, Terminal, Pencil, Wrench, Image, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion, Copy } from 'lucide-react';
+import * as React2 from 'react';
+import { useState, useId, useRef, useEffect, useMemo, useCallback, Children, isValidElement, Fragment as Fragment$1, useLayoutEffect } from 'react';
+import { Sparkles, ChevronDown, Check, CircleAlert, X, Clock3, Loader2, ArrowRight, Copy, RefreshCw, ArrowUp, ChevronRight, Bot, CircleUserRound, LogOut, ClipboardCheck, Globe, BookMarked, NotebookPen, FileText, Trash2, RotateCcw, Hourglass, Terminal, Pencil, Wrench, Image, Search, CircleHelp, Scissors, ThumbsUp, Type, Radio, Box, Shield, Shuffle, Music, Video, Mic, Volume2, Headphones, Palette, Hash, MessageSquare, Ban, ShieldQuestion } from 'lucide-react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { cva } from 'class-variance-authority';
 
@@ -298,10 +298,13 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }) {
     expandable ? /* @__PURE__ */ jsx(Collapse, { id: title, open: disclosure.open, children: /* @__PURE__ */ jsx("div", { "data-yunui": "agent-timeline-reasoning-content", className: "ml-8 border-l border-border pl-3 pr-2 py-2 text-sm leading-relaxed text-muted-foreground", children: renderContent ? renderContent(block.content) : /* @__PURE__ */ jsx("div", { className: "whitespace-pre-wrap", children: block.content }) }) }) : null
   ] });
 }
-function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }) {
+  const approval = block.approval;
+  const pending = Boolean(approval && !approval.decision);
+  const approvalId = approval?.id ?? block.id;
   const instanceId = useId();
-  const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length);
-  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
+  const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length || approval);
+  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending ? true : void 0), onToggleRow });
   const [openDiff, setOpenDiff] = useState(null);
   const Icon = ICONS[block.icon ?? "tool"];
   const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
@@ -320,6 +323,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
             block.iconNode != null ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex shrink-0 items-center justify-center", children: block.iconNode }) : /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, size: 14, className: "shrink-0 text-muted-foreground" }),
             /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[13px] font-medium text-foreground", children: block.verb }),
             block.summary || block.command ? /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11.5px] text-muted-foreground", children: block.summary ?? block.command }) : /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1" }),
+            approval?.decision ? /* @__PURE__ */ jsx(Badge, { variant: approval.decision === "approved" ? "success" : "error", children: approval.decidedLabel ?? approval.decision }) : null,
             statusIcon(block.status),
             /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }),
             expandable ? /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, size: 14, className: cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180") }) : null
@@ -329,6 +333,20 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff }) {
       block.action != null ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-tool-row-action", className: "flex shrink-0 items-center", children: block.action }) : null
     ] }),
     expandable ? /* @__PURE__ */ jsx(Collapse, { id: detailId, open: disclosure.open, children: /* @__PURE__ */ jsxs("div", { className: "ml-6 mr-2 mt-0.5 border-l border-border/70 py-1.5 pl-3", children: [
+      approval?.message != null ? /* @__PURE__ */ jsx("p", { className: "mb-1.5 text-[12.5px] text-muted-foreground", children: approval.message }) : null,
+      approval?.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": `${block.verb}: ${block.summary ?? block.command ?? ""}`, className: "mb-1.5 max-h-60 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", children: approval.argsText }) : null,
+      pending && approval ? /* @__PURE__ */ jsxs("div", { className: "mb-2 flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "primary", disabled: approval.disabled || approval.busy || !onApprove, onClick: () => {
+          if (!approval.disabled && !approval.busy) onApprove?.(approvalId);
+        }, children: approval.allowLabel }),
+        approval.alwaysLabel && onApproveAlways ? /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "secondary", disabled: approval.disabled || approval.busy, onClick: () => {
+          if (!approval.disabled && !approval.busy) onApproveAlways(approvalId);
+        }, children: approval.alwaysLabel }) : null,
+        /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "outline", disabled: approval.disabled || approval.busy || !onReject, onClick: () => {
+          if (!approval.disabled && !approval.busy) onReject?.(approvalId);
+        }, children: approval.denyLabel }),
+        approval.busy ? /* @__PURE__ */ jsx("span", { role: "status", className: "text-xs text-muted-foreground", children: labels.waitingForHost ?? "Waiting for host\u2026" }) : null
+      ] }) : null,
       block.command ? /* @__PURE__ */ jsxs("div", { className: "mb-1.5 font-mono text-xs text-foreground/80", children: [
         "$ ",
         block.command
@@ -475,7 +493,7 @@ function AgentTimeline({
     ),
     /* @__PURE__ */ jsx(Collapse, { open: isOpen, id: contentId, children: /* @__PURE__ */ jsx("div", { className: "mt-1 flex min-w-0 flex-col gap-0.5", children: visible.map((block, index) => {
       if (block.kind === "reasoning") return /* @__PURE__ */ jsx(ReasoningRow, { block, labels: labels ?? {}, onToggleRow, renderContent }, block.id);
-      if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff }, block.id);
+      if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }, block.id);
       if (block.kind === "task") return /* @__PURE__ */ jsx(TaskRow, { block, labels: labels ?? {}, onToggleRow }, block.id);
       return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onApproveAlways, onReject, labels }, block.id);
     }) }) })
@@ -693,6 +711,287 @@ function ApprovalQuestion({
     ] })
   ] });
 }
+var DEFAULT_LABELS2 = {
+  copy: "Copy",
+  copied: "Copied",
+  expandAll: "Expand all",
+  collapseAll: "Collapse all"
+};
+function parse(value) {
+  if (typeof value !== "string") return { ok: true, data: value };
+  try {
+    return { ok: true, data: JSON.parse(value) };
+  } catch {
+    return { ok: false, text: value };
+  }
+}
+var isBranch = (v) => typeof v === "object" && v !== null;
+function Scalar({ value }) {
+  if (typeof value === "string") return /* @__PURE__ */ jsx("span", { className: "text-success break-words", children: JSON.stringify(value) });
+  if (typeof value === "number") return /* @__PURE__ */ jsx("span", { className: "text-info", children: String(value) });
+  if (typeof value === "boolean") return /* @__PURE__ */ jsx("span", { className: "text-warning", children: String(value) });
+  return /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "null" });
+}
+function Node({ name, value, depth, open }) {
+  const [isOpen, setOpen] = useState(depth < open);
+  const label = name !== void 0 ? /* @__PURE__ */ jsxs("span", { className: "text-foreground", children: [
+    JSON.stringify(name),
+    /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: ": " })
+  ] }) : null;
+  if (!isBranch(value)) {
+    return /* @__PURE__ */ jsxs("div", { className: "pl-4", children: [
+      label,
+      /* @__PURE__ */ jsx(Scalar, { value })
+    ] });
+  }
+  const entries = Array.isArray(value) ? value.map((v, i) => [String(i), v]) : Object.entries(value);
+  const [openMark, closeMark] = Array.isArray(value) ? ["[", "]"] : ["{", "}"];
+  const summary = `${entries.length} ${entries.length === 1 ? "item" : "items"}`;
+  return /* @__PURE__ */ jsxs("div", { className: "pl-4", children: [
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        "aria-expanded": isOpen,
+        onClick: () => setOpen(!isOpen),
+        className: "-ml-4 inline-flex items-center gap-0.5 rounded-sm text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        children: [
+          /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": true, className: cn("size-3 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90") }),
+          label,
+          /* @__PURE__ */ jsxs("span", { className: "text-muted-foreground", children: [
+            openMark,
+            isOpen ? "" : ` ${summary} ${closeMark}`
+          ] })
+        ]
+      }
+    ),
+    isOpen ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      entries.map(([key, child]) => /* @__PURE__ */ jsx(Node, { name: Array.isArray(value) ? void 0 : key, value: child, depth: depth + 1, open }, key)),
+      /* @__PURE__ */ jsx("div", { className: "text-muted-foreground", children: closeMark })
+    ] }) : null
+  ] });
+}
+function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, className }) {
+  const copy = { ...DEFAULT_LABELS2, ...labels };
+  const parsed = useMemo(() => parse(value), [value]);
+  const [copied, setCopied] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [depth, setDepth] = useState(defaultDepth);
+  const text = parsed.ok ? JSON.stringify(parsed.data, null, 2) : parsed.text;
+  const doCopy = async () => {
+    try {
+      if (onCopy) await onCopy(text);
+      else await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+    }
+  };
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "json-view", className: cn("min-w-0 rounded-xl bg-(--bg-elevated) px-3 py-2", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "mb-1 flex items-center justify-end gap-1 text-xs text-muted-foreground", children: [
+      parsed.ok ? /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
+          setDepth(99);
+          setVersion((v) => v + 1);
+        }, className: "rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: copy.expandAll }),
+        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
+          setDepth(0);
+          setVersion((v) => v + 1);
+        }, className: "rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: copy.collapseAll })
+      ] }) : null,
+      /* @__PURE__ */ jsxs("button", { type: "button", onClick: doCopy, className: "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
+        copied ? /* @__PURE__ */ jsx(Check, { "aria-hidden": true, className: "size-3" }) : /* @__PURE__ */ jsx(Copy, { "aria-hidden": true, className: "size-3" }),
+        copied ? copy.copied : copy.copy
+      ] })
+    ] }),
+    parsed.ok ? /* @__PURE__ */ jsx("div", { className: "-ml-4 overflow-x-auto font-mono text-[12px] leading-5", children: /* @__PURE__ */ jsx(Node, { value: parsed.data, depth: 0, open: depth }) }, version) : /* @__PURE__ */ jsxs(Fragment, { children: [
+      invalid ? /* @__PURE__ */ jsx("p", { className: "mb-1 text-xs text-warning", children: invalid }) : null,
+      /* @__PURE__ */ jsx("pre", { className: "m-0 overflow-x-auto whitespace-pre-wrap font-mono text-[12px] leading-5", children: parsed.text })
+    ] })
+  ] });
+}
+function AgentReply({
+  content = "",
+  streaming = false,
+  reasoning,
+  tools,
+  toolsLabels,
+  onApprove,
+  onReject,
+  onApproveAlways,
+  questions,
+  sources,
+  sourcesLabels,
+  actions,
+  confidence,
+  structured,
+  footer,
+  emptyText,
+  renderContent,
+  renderReasoning,
+  className
+}) {
+  const [userOpen, setUserOpen] = useState(null);
+  const shown = useStreamReveal(content, { active: streaming && !!content });
+  const reasoningOpen = userOpen ?? (streaming && !content);
+  const showText = Boolean(content) || !streaming && !reasoning && emptyText != null;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-reply", className: cn("min-w-0 space-y-2", className), children: [
+    reasoning?.content?.trim() || reasoning?.steps?.length ? /* @__PURE__ */ jsx(
+      ThinkingBlock,
+      {
+        content: reasoning.content,
+        isStreaming: Boolean(reasoning.streaming),
+        doneLabel: reasoning.doneLabel,
+        steps: reasoning.steps,
+        labels: reasoning.labels,
+        renderContent: renderReasoning,
+        open: reasoningOpen,
+        onOpenChange: setUserOpen
+      }
+    ) : null,
+    tools && tools.length > 0 ? /* @__PURE__ */ jsx(AgentTimeline, { blocks: tools, labels: toolsLabels, onApprove, onReject, onApproveAlways }) : null,
+    showText ? content && structured && !streaming ? /* @__PURE__ */ jsx(JsonView, { value: content, ...structured }) : content ? renderContent ? renderContent(shown, { streaming: streaming && !!content, sources }) : /* @__PURE__ */ jsx("p", { className: "whitespace-pre-wrap text-sm leading-7", children: shown }) : /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground", children: emptyText }) : null,
+    questions ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-reply-questions", children: /* @__PURE__ */ jsx(ApprovalQuestion, { ...questions }) }) : null,
+    confidence && confidence.tokens.length > 0 ? /* @__PURE__ */ jsx(TokenConfidence, { ...confidence }) : null,
+    footer,
+    sources && sources.length > 0 ? /* @__PURE__ */ jsx(ChatSources, { sources, labels: sourcesLabels, leading: actions, "data-testid": "agent-reply-sources" }) : actions ? /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground", children: actions }) : null
+  ] });
+}
+function isEmptyState(value) {
+  return typeof value === "object" && value !== null && !React2.isValidElement(value) && "title" in value;
+}
+function ChatEmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }) {
+  return /* @__PURE__ */ jsx(
+    EmptyState,
+    {
+      className: "py-6",
+      icon,
+      title,
+      description,
+      action: suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "flex w-full flex-col items-stretch gap-1.5 sm:items-center", role: "group", "aria-label": groupLabel, "data-testid": testId, children: suggestions.map((text) => /* @__PURE__ */ jsx(
+        Button,
+        {
+          size: "sm",
+          variant: "secondary",
+          className: "h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center",
+          disabled,
+          onClick: () => onPick?.(text),
+          children: text
+        },
+        text
+      )) }) : void 0
+    }
+  );
+}
+function AgentChat({
+  header,
+  messages,
+  children,
+  empty,
+  composer,
+  notices,
+  footnote,
+  renderContent,
+  renderReasoning,
+  assistantAvatar,
+  jumpToLatestLabel,
+  wide = false,
+  liftEmpty = true,
+  dockClassName,
+  editingId: editingControlled,
+  onEditingChange,
+  className,
+  "data-testid": testId
+}) {
+  const [editingLocal, setEditingLocal] = React2.useState(null);
+  const editingId = editingControlled !== void 0 ? editingControlled : editingLocal;
+  const setEditing = (id) => {
+    setEditingLocal(id);
+    onEditingChange?.(id);
+  };
+  const hasTurns = messages.length > 0 || Boolean(children);
+  const emptyNode = isEmptyState(empty) ? /* @__PURE__ */ jsx(ChatEmptyState, { ...empty }) : empty;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-chat", className: cn("flex min-h-0 flex-1 flex-col", className), "data-testid": testId, "data-empty": hasTurns ? void 0 : "", children: [
+    header,
+    /* @__PURE__ */ jsxs("div", { className: cn("flex min-h-0 flex-1 flex-col", !hasTurns && "justify-center", !hasTurns && liftEmpty && "pb-[6vh]"), children: [
+      /* @__PURE__ */ jsx("div", { className: cn("flex min-h-0 flex-col", hasTurns ? "flex-1" : "shrink"), children: /* @__PURE__ */ jsx(
+        ChatMessageList,
+        {
+          jumpToLatestLabel,
+          className: "px-4 md:px-6",
+          empty: emptyNode ? /* @__PURE__ */ jsx("div", { className: "w-full max-w-xl px-1 py-6", children: emptyNode }) : void 0,
+          children: hasTurns ? /* @__PURE__ */ jsxs("div", { className: cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl"), "data-chat-column": "", children: [
+            messages.map((message) => {
+              const { id, role, name, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
+              const versionsNode = versions && versions.count > 1 ? /* @__PURE__ */ jsx(MessageVersions, { ...versions }) : null;
+              if (role === "user") {
+                const editing = Boolean(edit) && editingId === id;
+                const userActions = versionsNode || edit ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                  versionsNode,
+                  edit ? /* @__PURE__ */ jsx(MessageEditButton, { label: edit.labels?.open ?? "Edit message", disabled: edit.disabled, onClick: () => setEditing(id) }) : null
+                ] }) : void 0;
+                return /* @__PURE__ */ jsx(ChatMessage, { role: "user", density: "compact", className: messageClass, actions: editing ? void 0 : userActions, children: editing && edit ? /* @__PURE__ */ jsx(
+                  MessageEditor,
+                  {
+                    value: typeof content === "string" ? content : "",
+                    labels: edit.labels,
+                    onCancel: () => setEditing(null),
+                    onSubmit: (text) => {
+                      setEditing(null);
+                      edit.onSubmit(text);
+                    }
+                  }
+                ) : /* @__PURE__ */ jsxs(Fragment, { children: [
+                  attachments,
+                  content
+                ] }) }, id);
+              }
+              return /* @__PURE__ */ jsx(
+                ChatMessage,
+                {
+                  role: "assistant",
+                  density: "compact",
+                  name,
+                  avatar: assistantAvatar,
+                  className: cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass),
+                  badges: status || badges ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                    status ? /* @__PURE__ */ jsx(AgentRunStatus, { label: status.label, phase: status.phase, active: status.active, elapsed: status.elapsed }) : null,
+                    badges
+                  ] }) : void 0,
+                  children: /* @__PURE__ */ jsx(AgentReply, { ...reply, actions: versionsNode || reply.actions ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                    versionsNode,
+                    reply.actions
+                  ] }) : void 0, content, renderContent: reply.renderContent ?? renderContent, renderReasoning: reply.renderReasoning ?? renderReasoning })
+                },
+                id
+              );
+            }),
+            children
+          ] }) : null
+        }
+      ) }),
+      /* @__PURE__ */ jsx("div", { className: cn("shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6", dockClassName), "data-chat-dock": "", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[820px]", children: [
+        notices,
+        /* @__PURE__ */ jsx(ChatComposer, { ...composer }),
+        footnote
+      ] }) })
+    ] })
+  ] });
+}
+function AgentCompare({ columns, children, className, "data-testid": testId }) {
+  const wide = columns.length === 3 ? "xl:grid-cols-3" : columns.length >= 4 ? "xl:grid-cols-4" : "";
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-compare", "data-testid": testId, className: cn("space-y-4", className), children: [
+    /* @__PURE__ */ jsx("div", { className: cn("grid gap-3 md:grid-cols-2", wide), children: columns.map((column) => /* @__PURE__ */ jsxs(Card, { className: "min-w-0 space-y-3 p-4", "data-testid": column["data-testid"], children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+        column.tag != null ? /* @__PURE__ */ jsx("span", { className: "text-xs font-medium text-muted-foreground", children: column.tag }) : null,
+        /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate text-sm font-medium", children: column.title }),
+        column.meta
+      ] }),
+      column.reply ? /* @__PURE__ */ jsx(AgentReply, { ...column.reply }) : /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: column.placeholder })
+    ] }, column.id)) }),
+    children
+  ] });
+}
 var CHEVRON = Array.from({ length: 9 }, (_, i) => (i % 3 + Math.abs(Math.floor(i / 3) - 1)) * 90);
 var ORBIT_ORDER = [0, 1, 2, 5, 8, 7, 6, 3];
 var ORBIT = Array.from({ length: 9 }, (_, i) => {
@@ -874,7 +1173,7 @@ function DiffTable({
     ] }) : /* @__PURE__ */ jsx("span", { role: "status", "aria-live": "polite", className: "min-w-0 text-[11.5px] text-[var(--text-secondary)]", children: statusMessage ?? requestStatus }) })
   ] }) });
 }
-var DEFAULT_LABELS2 = {
+var DEFAULT_LABELS3 = {
   keep: "Keep",
   discard: "Discard",
   placeholder: "Describe edits",
@@ -912,7 +1211,7 @@ function SelectionActions({
   onRetry,
   className
 }) {
-  const copy = mergeLabels(DEFAULT_LABELS2, labels);
+  const copy = mergeLabels(DEFAULT_LABELS3, labels);
   const [prompt, setPrompt] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [anchor, setAnchor] = useState({ x: 0, y: 0 });
@@ -991,7 +1290,7 @@ function SelectionActions({
   const hasResult = state === "result" && typeof resultText === "string";
   const locked = busy || disabled;
   const visibleText = hasResult ? resultText : selectedText;
-  const activity = busyLabel ?? labels?.working ?? DEFAULT_LABELS2.working;
+  const activity = busyLabel ?? labels?.working ?? DEFAULT_LABELS3.working;
   const run = (action, instruction) => {
     if (locked || !onAction) return;
     setExpanded(false);
@@ -1001,7 +1300,7 @@ function SelectionActions({
     event.preventDefault();
     const instruction = prompt.trim();
     if (!instruction) return;
-    run(labels?.customAction ?? DEFAULT_LABELS2.customAction, instruction);
+    run(labels?.customAction ?? DEFAULT_LABELS3.customAction, instruction);
   };
   return /* @__PURE__ */ jsx("div", { className: cn("@container/selection w-full max-w-[460px]", className), "data-yunui": "selection-actions", "data-selection-state": state, children: /* @__PURE__ */ jsxs("div", { ref: hostRef, "data-yunui": "selection-actions-host", className: "relative pb-12", children: [
     /* @__PURE__ */ jsxs("p", { className: "text-[13px] leading-relaxed text-foreground", children: [
@@ -1058,7 +1357,7 @@ function SelectionActions({
                 onRetry ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "icon", className: "size-7 shrink-0 rounded-full p-0", disabled, "aria-label": copy.retry, onClick: onRetry, children: /* @__PURE__ */ jsx(RefreshCw, { "aria-hidden": "true", size: 14 }) }) : null
               ] }) : null,
               state === "error" || state === "cancelled" ? /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx("span", { role: "status", className: "min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-[11px] leading-snug text-[var(--text-secondary)]", children: state === "error" ? labels?.error ?? DEFAULT_LABELS2.error : labels?.cancelled ?? DEFAULT_LABELS2.cancelled }),
+                /* @__PURE__ */ jsx("span", { role: "status", className: "min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-[11px] leading-snug text-[var(--text-secondary)]", children: state === "error" ? labels?.error ?? DEFAULT_LABELS3.error : labels?.cancelled ?? DEFAULT_LABELS3.cancelled }),
                 onDismiss ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "sm", className: "h-7 shrink-0 rounded-full px-2.5 text-[12.5px]", disabled, onClick: onDismiss, children: copy.discard }) : null,
                 onRetry ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "icon", className: "size-7 shrink-0 rounded-full p-0", disabled, "aria-label": copy.retry, onClick: onRetry, children: /* @__PURE__ */ jsx(RefreshCw, { "aria-hidden": "true", size: 14 }) }) : null
               ] }) : null,
@@ -1413,7 +1712,7 @@ function AccountMenu({
     )
   ] });
 }
-var DEFAULT_LABELS3 = {
+var DEFAULT_LABELS4 = {
   questions: (n) => `${n} questions`,
   submit: "Submit",
   submitting: "Grading\u2026",
@@ -1431,7 +1730,7 @@ var DEFAULT_LABELS3 = {
 };
 var letter = (i) => String.fromCharCode(65 + i);
 function QuizCard({ title, intro, questions, answers, onAnswersChange, results, onSubmit, onRetry, submitting, renderText, actions, labels, className }) {
-  const L = { ...DEFAULT_LABELS3, ...labels };
+  const L = { ...DEFAULT_LABELS4, ...labels };
   const text = (s) => renderText ? renderText(s) : s;
   const graded = !!results;
   const byId = new Map((results ?? []).map((r) => [r.id, r]));
@@ -1627,7 +1926,7 @@ function MemoryItem({ value, title, kind, meta, onForget, forgetLabel, className
   return /* @__PURE__ */ jsxs("div", { "data-yunui": "memory-item", className: cn("group/memory flex items-center gap-3 py-3 text-sm", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
       /* @__PURE__ */ jsx("div", { className: "leading-6 break-words", children: value }),
-      quiet.length > 0 && /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs leading-5 text-muted-foreground break-words", children: quiet.map((x, i) => /* @__PURE__ */ jsxs(React.Fragment, { children: [
+      quiet.length > 0 && /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs leading-5 text-muted-foreground break-words", children: quiet.map((x, i) => /* @__PURE__ */ jsxs(React2.Fragment, { children: [
         i > 0 && /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: " \xB7 " }),
         x
       ] }, i)) })
@@ -1644,18 +1943,18 @@ function MemoryItem({ value, title, kind, meta, onForget, forgetLabel, className
   ] });
 }
 function MemoryList({ children, empty, ariaLabel, className }) {
-  const items = React.Children.toArray(children);
+  const items = React2.Children.toArray(children);
   if (!items.length) return empty != null ? /* @__PURE__ */ jsx("div", { "data-yunui": "memory-list-empty", className: "py-3 text-sm text-muted-foreground", children: empty }) : null;
-  return /* @__PURE__ */ jsx("ul", { "data-yunui": "memory-list", "aria-label": ariaLabel, className: cn("divide-y divide-border", className), children: items.map((c, i) => /* @__PURE__ */ jsx("li", { children: c }, React.isValidElement(c) && c.key != null ? c.key : i)) });
+  return /* @__PURE__ */ jsx("ul", { "data-yunui": "memory-list", "aria-label": ariaLabel, className: cn("divide-y divide-border", className), children: items.map((c, i) => /* @__PURE__ */ jsx("li", { children: c }, React2.isValidElement(c) && c.key != null ? c.key : i)) });
 }
 function MemoryGroup({ label, children, className }) {
-  const id = React.useId();
+  const id = React2.useId();
   return /* @__PURE__ */ jsxs("section", { "data-yunui": "memory-group", "aria-labelledby": id, className: cn("pt-4 first:pt-3.5", className), children: [
     /* @__PURE__ */ jsx("h4", { id, className: "text-xs font-medium text-muted-foreground", children: label }),
     /* @__PURE__ */ jsx(MemoryList, { children })
   ] });
 }
-var DEFAULT_LABELS4 = {
+var DEFAULT_LABELS5 = {
   running: "Running",
   success: "Done",
   error: "Failed",
@@ -1747,7 +2046,7 @@ function ToolCall({
   index = 0,
   className
 }) {
-  const copy = mergeLabels(DEFAULT_LABELS4, labels);
+  const copy = mergeLabels(DEFAULT_LABELS5, labels);
   const baseId = useId();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const controlled = open !== void 0;
@@ -1872,6 +2171,6 @@ function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenCha
   ] });
 }
 
-export { AccountMenu, AgentJobCard, AgentLoading, AgentRunStatus, AgentTimeline, ApprovalQuestion, ArtifactCard, ArtifactKindIcon, ArtifactKindTile, DiffTable, MemoryGroup, MemoryItem, MemoryList, MistakeCard, ModelManagerCard, ModelTypeIcon, ModelUsageRow, ProviderIconImg, QuizCard, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
+export { AccountMenu, AgentChat, AgentCompare, AgentJobCard, AgentLoading, AgentReply, AgentRunStatus, AgentTimeline, ApprovalQuestion, ArtifactCard, ArtifactKindIcon, ArtifactKindTile, DiffTable, JsonView, MemoryGroup, MemoryItem, MemoryList, MistakeCard, ModelManagerCard, ModelTypeIcon, ModelUsageRow, ProviderIconImg, QuizCard, SelectionActions, ThinkingBlock, ToolCall, ToolCallGroup, buttonVariants };
 //# sourceMappingURL=ai.js.map
 //# sourceMappingURL=ai.js.map

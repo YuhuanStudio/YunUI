@@ -46,6 +46,8 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels {
   send?: string;
   /** Stop-generating button. @defaultValue "Stop" */
   stop?: string;
+  /** The line shown over the composer while files are dragged onto it. @defaultValue "Drop files to attach" */
+  drop?: string;
 }
 
 export interface ChatComposerProps {
@@ -80,6 +82,13 @@ export interface ChatComposerProps {
   selectedModelId?: string;
   /** Host callback for model selection. Without it, model options are disabled. */
   onModelChange?: (id: string) => void;
+  /**
+   * Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it
+   * (through `attachments`); the composer only hands the files over. Plain-text paste is left alone.
+   */
+  onFiles?: (files: File[]) => void;
+  /** Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing. */
+  onEditLast?: () => void;
   /** Force-disable the send button even with text (e.g. invalid state). */
   sendDisabled?: boolean;
   /** Allow sending with empty text — e.g. when attachments alone make a valid message. @defaultValue false */
@@ -191,6 +200,8 @@ export function ChatComposer({
   selectedModelId,
   onModelChange,
   sendDisabled = false,
+  onFiles,
+  onEditLast,
   allowSendEmpty = false,
   maxRows = 8,
   minRows,
@@ -409,7 +420,22 @@ export function ChatComposer({
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (!loading && canSend) onSend();
+    } else if (
+      e.key === "ArrowUp" && onEditLast && !disabled && value === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey
+    ) {
+      e.preventDefault();
+      onEditLast();
     }
+  };
+
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const hasFiles = (event: React.DragEvent) => Boolean(onFiles) && !disabled && Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  const onPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    if (!onFiles || disabled || files.length === 0) return;
+    event.preventDefault();
+    onFiles(files);
   };
 
   const openMenu = (kind: MenuKind) => {
@@ -521,14 +547,35 @@ export function ChatComposer({
   };
 
   return (
-    <div data-yunui="chat-composer" data-promptbar ref={rootRef} className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", className)}>
+    <div
+      data-yunui="chat-composer"
+      data-promptbar
+      data-dragging={dragging ? "" : undefined}
+      ref={rootRef}
+      onDragEnter={(event) => { if (!hasFiles(event)) return; event.preventDefault(); dragDepth.current += 1; setDragging(true); }}
+      onDragOver={(event) => { if (hasFiles(event)) event.preventDefault(); }}
+      onDragLeave={(event) => { if (!hasFiles(event)) return; dragDepth.current = Math.max(0, dragDepth.current - 1); if (dragDepth.current === 0) setDragging(false); }}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth.current = 0;
+        setDragging(false);
+        const files = Array.from(event.dataTransfer.files);
+        if (files.length) onFiles?.(files);
+      }}
+      className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[22px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", dragging && "border-(--border-strong)", className)}>
+      {dragging && (
+        <div role="status" data-yunui="chat-composer-drop" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[22px] border border-dashed border-(--border-strong) bg-card/95 text-sm font-medium text-foreground">
+          {labels?.drop ?? "Drop files to attach"}
+        </div>
+      )}
       {((sourceChips && selectedSourceIds.length > 0) || attachments) && (
         <div className="flex flex-wrap gap-1.5 px-0.5 pt-0.5">
           {sourceChips && selectedSourceIds.map((id) => {
             const item = sourceItemsResolved.find((source) => source.id === id);
             if (!item) return null;
             return (
-              <span key={id} className="inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11.5px] text-muted-foreground">
+              <span key={id} className="inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground">
                 {item.icon}<span className="max-w-48 truncate">{item.label}</span>
                 <button type="button" disabled={disabled || !onSourceToggle} aria-label={menuLabels.removeSource(item.label)} onClick={() => onSourceToggle?.(id, false)} className="-my-1 flex size-5 items-center justify-center rounded-sm hover:bg-muted-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X size={12}/></button>
               </span>
@@ -553,6 +600,7 @@ export function ChatComposer({
           }}
           onSelect={(event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })}
           onKeyDown={handleKeyDown}
+          onPaste={onFiles ? onPaste : undefined}
           rows={1}
           disabled={disabled}
           placeholder={placeholder}

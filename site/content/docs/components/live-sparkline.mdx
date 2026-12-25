@@ -1,0 +1,23 @@
+import { LiveSparkline } from "yunui";
+
+A `Sparkline` whose time axis is wall-clock. Between samples the whole line slides left by a transform (one shared animation frame, no React render per frame) and a new sample extends it on the right, with no per-sample animation. Samples carry their time (`{ t, v }`); only `windowMs` of them is drawn. Under reduced motion it does not slide.
+
+## Import
+
+```tsx
+import { LiveSparkline } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="LiveSparkline">
+  <LiveSparklineDemo />
+</ComponentPreview>
+
+## Design language
+
+Follows `Sparkline`: the same tone roles, a 1.25 stroke with round caps and joins, and the 8 % to 0 % area wash. The console's 28 % wash and 1.5 stroke were dropped. Motion is a linear time slide, not an easing, because it represents real time.
+
+## Props
+
+<PropsTable name="LiveSparkline" />

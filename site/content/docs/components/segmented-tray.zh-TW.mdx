@@ -1,0 +1,32 @@
+import { SegmentedTray } from "yunui";
+
+單一下凹托盤，已選分段上有會滑動的凸起高亮，適用於二到五個一直可見、互斥的選項（時間範圍、檢視、篩選）。以帶滑動指示器的 `Tabs` 組成，因此鍵盤與螢幕閱讀器行為與分頁列相同；不會渲染分頁內容。受控元件：傳入 `value`、`onChange` 與 `options`。
+
+## 匯入
+
+```tsx
+import { SegmentedTray } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+<ComponentPreview title="範例" code={`const [range, setRange] = useState("24h");
+
+<SegmentedTray
+  aria-label="Range"
+  value={range}
+  onChange={setRange}
+  options={[
+    { value: "1h", label: "1 h" },
+    { value: "24h", label: "24 h" },
+    { value: "7d", label: "7 d" },
+  ]}
+/>`}>
+  <SegmentedTrayDemo />
+</ComponentPreview>
+
+`fillOnPhone` 讓托盤在手機上撐滿整列並由各分段均分，使疊放的托盤對齊。托盤底色與高亮讀取 `--tray-track`、`--tray-selected`、`--tray-selected-ring` 三個 token，樣式表已為淺色、深色與純黑定義。需要有框按鈕樣式或要平衡換行多個選項時，請用 `SegmentedSelect`。
+
+## 屬性
+
+<PropsTable name="SegmentedTray" />

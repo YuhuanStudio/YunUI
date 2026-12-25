@@ -1,0 +1,23 @@
+鍵盤快速鍵說明浮層：一個對話框，依群組列出每個按鍵的作用與按鍵本身。它只負責呈現；按鍵綁定與何時開啟（通常是 `?`）由 host 決定。
+
+## 匯入
+
+```tsx
+import { ShortcutSheet } from "@yuhuanowo/yunui/patterns";
+```
+
+## 互動範例
+
+這裡用按鈕開啟浮層；群組內容是 host 資料。
+
+<ComponentPreview title="ShortcutSheet">
+  <ShortcutSheetDemo />
+</ComponentPreview>
+
+## 設計語言
+
+使用標準 `Dialog` 與 `Kbd`（次要色、邊框、等寬字）按鍵，標籤為 `text-muted-foreground`，`sm` 以上分兩欄；沒有新的表面、顏色或圓角。
+
+## 屬性
+
+<PropsTable name="ShortcutSheet" />

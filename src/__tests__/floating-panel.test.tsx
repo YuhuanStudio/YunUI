@@ -304,3 +304,30 @@ describe("floating dropdown panels", () => {
     expect(panel.scrollTop).toBe(300);
   });
 });
+
+describe("FloatingPanel scrolling (12-15: the console's model menu could not be scrolled)", () => {
+  function Panel() {
+    const anchor = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <button ref={anchor}>open</button>
+        <FloatingPanel anchorRef={anchor} data-testid="panel">
+          {Array.from({ length: 50 }, (_, i) => <div key={i}>row {i}</div>)}
+        </FloatingPanel>
+      </>
+    );
+  }
+
+  it("does not re-measure on its own scroll, so a long list keeps the reader's position", () => {
+    viewport(1000, 800, 256, 1700);
+    render(<Panel />);
+    const panel = screen.getByTestId("panel");
+    const raf = vi.spyOn(window, "requestAnimationFrame");
+    panel.scrollTop = 400;
+    fireEvent.scroll(panel);
+    expect(raf).not.toHaveBeenCalled();
+    fireEvent.scroll(window);
+    expect(raf).toHaveBeenCalled();
+    expect(panel.scrollTop).toBe(400);
+  });
+});

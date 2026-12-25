@@ -1,0 +1,23 @@
+import { StableHeight } from "yunui";
+
+Wraps a tabbed area. When the active tab changes the area keeps the height it had, because the old panel unmounts and a shorter new one would make the browser clamp the scroll position and move the tab strip away under the pointer. The hold ends when the person scrolls somewhere the new panel's own height covers, or the page changes; until then there is some empty room under a shorter panel.
+
+## Import
+
+```tsx
+import { StableHeight } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="StableHeight">
+  <StableHeightDemo />
+</ComponentPreview>
+
+## Design language
+
+Layout only, no appearance. `className` places the box in its parent and `panelsClassName` spaces the panels, the same split `PageLayout` uses.
+
+## Props
+
+<PropsTable name="StableHeight" />

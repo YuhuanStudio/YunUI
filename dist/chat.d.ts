@@ -1,4 +1,52 @@
 import * as React from 'react';
+import { ReactNode } from 'react';
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, M as MessageEditButton, j as MessageEditor, k as MessageEditorLabels, l as MessageEditorProps, m as MessageVersions, n as MessageVersionsLabels, o as MessageVersionsProps, S as SourceFavicon, p as SourceFaviconProps, q as StreamingAction, r as StreamingSource, s as StreamingText, t as StreamingTextLabels, u as StreamingTextProps, v as StreamingTextState, w as StreamingToken, x as citationHref, y as parseCitationHref } from './chat-sources-qZEKz_Sn.js';
+
+/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
+interface ContextChunk {
+    id: string;
+    title: string;
+    body: React.ReactNode;
+    source: string;
+    /** A tiny tag before the source name ("PDF"). Leave it out for a page number or a plain site. */
+    badge?: string;
+    /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
+    domain?: string;
+    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
+    icon?: React.ReactNode;
+    chars?: React.ReactNode;
+    href?: string;
+    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
+    selected?: boolean;
+    /** Host controls at the end of the card's footer (delete, pin…). */
+    actions?: React.ReactNode;
+}
+interface ContextCardsLabels {
+    header?: React.ReactNode;
+    count?: React.ReactNode;
+    empty?: React.ReactNode;
+    include?: string;
+    exclude?: string;
+    openSource?: (source: string) => string;
+}
+interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+    chunks: readonly ContextChunk[];
+    /** `compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines. @defaultValue "comfortable" */
+    density?: "comfortable" | "compact";
+    /** Draw the "Retrieved context · N sources" header. Turn it off when the surrounding panel already says it. @defaultValue true */
+    showHeader?: boolean;
+    labels?: ContextCardsLabels;
+    onSourceOpen?: (chunk: ContextChunk) => void;
+    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
+    onSelectionChange?: (id: string, selected: boolean) => void;
+}
+/**
+ * Host-data adaptation of Beautiful UI's `ContextCards` primitive
+ * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
+ * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
+ * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
+ */
+declare function ContextCards({ chunks, density, showHeader, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -63,105 +111,6 @@ interface ChatMessageListProps {
  */
 declare function ChatMessageList({ children, empty, autoScroll, stickThreshold, jumpToLatestLabel, className, }: ChatMessageListProps): React.JSX.Element;
 
-/** A host-owned item shown in the Composer's source or model menu. */
-interface ChatComposerMenuItem {
-    /** Stable host identifier; callbacks return this id rather than the display label. */
-    id: string;
-    label: string;
-    description?: React.ReactNode;
-    icon?: React.ReactNode;
-    disabled?: boolean;
-}
-/** A host command. If present, `insertText` is inserted verbatim at the active slash token or caret. */
-interface ChatComposerCommand extends ChatComposerMenuItem {
-    /** Exact insertion text; whitespace/newlines are not inferred or rewritten. */
-    insertText?: string;
-}
-/** A host-owned model row, optionally grouped with other models. */
-interface ChatComposerModel extends ChatComposerMenuItem {
-    group?: string;
-    groupLabel?: string;
-}
-interface ChatComposerMenuLabels {
-    prompt?: string;
-    sources?: string;
-    commands?: string;
-    model?: string;
-    noSources?: string;
-    noCommands?: string;
-    noModels?: string;
-    noMatchingSources?: string;
-    noMatchingCommands?: string;
-    removeSource?: (label: string) => string;
-}
-interface ChatComposerLabels extends ChatComposerMenuLabels {
-    /** Send button. @defaultValue "Send" */
-    send?: string;
-    /** Stop-generating button. @defaultValue "Stop" */
-    stop?: string;
-}
-interface ChatComposerProps {
-    value: string;
-    onChange: (value: string) => void;
-    /** Called when the user sends (Enter or the send button). */
-    onSend: () => void;
-    /** Called when the stop button is pressed while `loading`. */
-    onStop?: () => void;
-    /** 0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it. */
-    progress?: number;
-    loading?: boolean;
-    disabled?: boolean;
-    placeholder?: string;
-    /** Attachment chips / previews, rendered above the textarea. The host owns the content and its actions. */
-    attachments?: React.ReactNode;
-    /** Left-aligned host toolbar (attach, mode, feature toggles, …). */
-    toolbar?: React.ReactNode;
-    /** Optional host-owned source list. Supplying `[]` renders the localized empty state. */
-    sourceItems?: readonly ChatComposerMenuItem[];
-    /** Host-owned selected source ids, used for chips and menu selection state. */
-    selectedSourceIds?: readonly string[];
-    /** Host callback for selecting or removing a source. The second argument is the desired selected state. */
-    onSourceToggle?: (id: string, selected: boolean) => void;
-    /** Optional host-owned command list. Commands never infer insertion text from an id or label. */
-    commandItems?: readonly ChatComposerCommand[];
-    /** Host callback for semantic command selection. */
-    onCommandSelect?: (item: ChatComposerCommand) => void;
-    /** Optional host-owned model list. Supplying `[]` renders the localized empty state. */
-    modelItems?: readonly ChatComposerModel[];
-    /** Host-owned selected model id. */
-    selectedModelId?: string;
-    /** Host callback for model selection. Without it, model options are disabled. */
-    onModelChange?: (id: string) => void;
-    /** Force-disable the send button even with text (e.g. invalid state). */
-    sendDisabled?: boolean;
-    /** Allow sending with empty text — e.g. when attachments alone make a valid message. @defaultValue false */
-    allowSendEmpty?: boolean;
-    /** Max rows before the textarea scrolls. @defaultValue 8 */
-    maxRows?: number;
-    /**
-     * Rows the empty textarea shows. Without it the prompt keeps its roomy
-     * three-row default; `1` gives a single line that grows as you type.
-     */
-    minRows?: number;
-    /** Show the selected sources as removable chips above the prompt. Hide them when the host summarises the selection elsewhere. @defaultValue true */
-    sourceChips?: boolean;
-    /** Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way. @defaultValue true */
-    menuButtons?: boolean;
-    /** @deprecated Use labels.send. Retained for 0.2.17 compatibility. */
-    sendLabel?: string;
-    /** @deprecated Use labels.stop. Retained for 0.2.17 compatibility. */
-    stopLabel?: string;
-    /** Accessible names and menu copy. Existing send/stop overrides remain supported. */
-    labels?: ChatComposerLabels;
-    className?: string;
-}
-/**
- * Controlled chat input with host-provided attachment, toolbar, source,
- * command, and model slots. No model, source, upload, or execution behavior is
- * bundled into this component.
- */
-declare function ChatComposer({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element;
-
 interface ChatHeaderProps {
     /** Left cluster — sidebar toggle, title, model selector, … */
     left?: React.ReactNode;
@@ -180,6 +129,10 @@ interface ChatHeaderProps {
  */
 declare function ChatHeader({ left, status, actions, className, children, }: ChatHeaderProps): React.JSX.Element;
 
+interface GenerationStatsDetail {
+    label: ReactNode;
+    value: ReactNode;
+}
 interface GenerationStatsLabels {
     tokens?: string;
     speed?: string;
@@ -200,6 +153,14 @@ interface GenerationStatsLabels {
     outputTokens?: string;
     /** Accessible name of the compact trigger. */
     details?: string;
+    /** Inline variant: before the prompt size, e.g. "In". */
+    in?: string;
+    /** Inline variant: before the output size, e.g. "Out". */
+    out?: string;
+    /** Inline variant: before the reasoning time, e.g. "Thought". */
+    think?: string;
+    /** Inline variant: the unit of seconds, e.g. "s". */
+    seconds?: string;
 }
 interface GenerationStatsProps {
     /** Output token count (e.g. `completion_tokens` from an OpenAI-style usage). */
@@ -233,8 +194,33 @@ interface GenerationStatsProps {
      * tooltip lists every metric, for placing inside an answer's action row.
      */
     compact?: boolean;
+    /** Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms). */
+    thinkMs?: number;
+    /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
+    estimated?: boolean;
+    /**
+     * `chips` (default): one Badge per metric. `inline`: muted text split by "·" on the message's
+     * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
+     */
+    variant?: "chips" | "inline";
+    /**
+     * The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most
+     * about every 240 ms, never values the host did not report), with tabular digits in a box that only
+     * grows while live, so the line does not jitter. Under reduced motion every value is drawn at once.
+     */
+    live?: boolean;
+    /** Shown first while `live` and no `ttftMs` yet ("waiting for the first token"). */
+    waitingLabel?: ReactNode;
+    /** Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode… */
+    details?: readonly GenerationStatsDetail[];
+    /** One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it). */
+    detailsNote?: ReactNode;
+    /** Accessible name of the row when `details` makes it focusable. */
+    detailsLabel?: string;
+    /** Locale number formatting; defaults to `toLocaleString` with the given fraction digits. */
+    formatNumber?: (value: number, digits: number) => string;
     /** Localized unit labels — components carry no copy of their own. Defaults
-     *  are English: tokens / tok/s / ms / TTFT / cached / prompt. */
+     *  are English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s. */
     labels?: GenerationStatsLabels;
     /** Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`. */
     formatLatency?: (latencyMs: number) => string;
@@ -246,6 +232,8 @@ interface GenerationStatsProps {
 declare function formatTokenCount(n: number): string;
 /** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
 declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
+/** Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen). */
+declare const LIVE_READING_INTERVAL_MS = 240;
 /**
  * Metric chips for an assistant turn — token counts, throughput, latency, and
  * optionally cache, model, first-token time and cost. Each metric is a YunUI
@@ -254,8 +242,11 @@ declare function formatCostUsd(usd: number | null | undefined, digits?: number):
  * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
  * Presentational and data-driven; pass labels for i18n (defaults are English).
  * Renders nothing when there's no data.
+ *
+ * `variant="inline"` draws the same facts as muted text on a message header; with `live` the changing
+ * numbers update at a readable pace without moving the line, and `details` adds a tooltip.
  */
-declare function GenerationStats({ tokens, inputTokens, outputTokens, tokensPerSecond, latencyMs, ttftMs, firstTokenMs, cachedTokens, promptTokens, model, costUsd, compact, labels, formatLatency, formatCost, className, }: GenerationStatsProps): React.JSX.Element | null;
+declare function GenerationStats({ tokens, inputTokens, outputTokens, tokensPerSecond, latencyMs, ttftMs, firstTokenMs, cachedTokens, promptTokens, model, costUsd, compact, thinkMs, estimated, variant, live, waitingLabel, details, detailsNote, detailsLabel, formatNumber, labels, formatLatency, formatCost, className, }: GenerationStatsProps): React.JSX.Element | null;
 
 type ChatAttachmentStatus = "idle" | "loading" | "error";
 interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -273,131 +264,17 @@ interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
  * hierarchy, progress treatment and status affordances.
  */
 declare function ChatAttachment({ name, meta, icon, preview, status, progress, actions, className, ...props }: ChatAttachmentProps): React.JSX.Element;
-
-/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
-interface ContextChunk {
-    id: string;
-    title: string;
-    body: React.ReactNode;
-    source: string;
-    /** A tiny tag before the source name ("PDF"). Leave it out for a page number or a plain site. */
-    badge?: string;
-    /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
-    domain?: string;
-    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
-    icon?: React.ReactNode;
-    chars?: React.ReactNode;
-    href?: string;
-    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
-    selected?: boolean;
-    /** Host controls at the end of the card's footer (delete, pin…). */
-    actions?: React.ReactNode;
-}
-interface ContextCardsLabels {
-    header?: React.ReactNode;
-    count?: React.ReactNode;
-    empty?: React.ReactNode;
-    include?: string;
-    exclude?: string;
-    openSource?: (source: string) => string;
-}
-interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-    chunks: readonly ContextChunk[];
-    /** `compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines. @defaultValue "comfortable" */
-    density?: "comfortable" | "compact";
-    /** Draw the "Retrieved context · N sources" header. Turn it off when the surrounding panel already says it. @defaultValue true */
-    showHeader?: boolean;
-    labels?: ContextCardsLabels;
-    onSourceOpen?: (chunk: ContextChunk) => void;
-    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
-    onSelectionChange?: (id: string, selected: boolean) => void;
+interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement> {
+    /** Accessible name of the list ("Files to send"). */
+    label: string;
+    /** One `ChatAttachment` per child; each is wrapped in a list item. */
+    children?: React.ReactNode;
 }
 /**
- * Host-data adaptation of Beautiful UI's `ContextCards` primitive
- * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
- * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
- * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
+ * Several attachments in one wrapping row: a labelled list with even gaps, for the composer's queued files or a sent
+ * message's files. Renders nothing when it has no children.
  */
-declare function ContextCards({ chunks, density, showHeader, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
-
-/** A host-supplied piece of answer text. Text is rendered verbatim, including whitespace. */
-interface StreamingToken {
-    id?: string;
-    text: string;
-    /** Render a source chip at this position. Resolve it with `sourceId`. */
-    cite?: boolean;
-    sourceId?: string;
-}
-/** A host-supplied citation source. `id` is a stable key referenced by citation tokens. */
-interface StreamingSource {
-    id: string;
-    name: string;
-    domain?: string;
-    href?: string;
-    image?: string;
-}
-type StreamingAction = "copy" | "retry" | "positive" | "negative";
-type StreamingTextState = "streaming" | "complete" | "error" | "cancelled" | "empty";
-interface StreamingTextLabels {
-    sources?: string;
-    followUps?: string;
-    actions?: string;
-    copyAnswer?: string;
-    retryAnswer?: string;
-    positiveFeedback?: string;
-    negativeFeedback?: string;
-    streaming?: string;
-    error?: string;
-    cancelled?: string;
-    empty?: string;
-}
-interface StreamingTextProps {
-    /** Exact host-provided token sequence. YunUI does not insert or normalize whitespace. */
-    content: readonly StreamingToken[];
-    sources?: readonly StreamingSource[];
-    followUps?: readonly string[];
-    state?: StreamingTextState;
-    /** Optional host-controlled prefix length while streaming. */
-    visibleCount?: number;
-    /** Controlled source disclosure. Without `onSourcesOpenChange`, it is read-only. */
-    sourcesOpen?: boolean;
-    defaultSourcesOpen?: boolean;
-    onSourcesOpenChange?: (open: boolean) => void;
-    labels?: StreamingTextLabels;
-    onAction?: (action: StreamingAction) => void;
-    onFollowUp?: (text: string, index: number) => void;
-    /**
-     * Render the visible answer text yourself (e.g. with `MarkdownRenderer` from
-     * `@yuhuanowo/yunui/content`). Receives the visible tokens' text joined in
-     * order. A citation token whose `sourceId` resolves is written into that text
-     * as a fragment link `[label](#yunui-cite-<id>)` (see `citationHref` /
-     * `parseCitationHref`), so a Markdown renderer can draw it as an
-     * `InlineCitation` through `renderLink`. Defaults to plain pre-wrapped text.
-     */
-    renderContent?: (text: string) => React.ReactNode;
-    /**
-     * `hover` keeps the action row out of the way until the pointer is over the
-     * message (or focus is inside it); touch screens always show it. @defaultValue "always"
-     */
-    revealActions?: "always" | "hover";
-    /** Extra host controls at the end of the action row (e.g. a details popover). */
-    extraActions?: React.ReactNode;
-    /** Controls under the message when `state` is `error` or `cancelled` (e.g. a retry button). */
-    errorActions?: React.ReactNode;
-    className?: string;
-}
-/** The fragment href a citation token takes in `renderContent` mode. */
-declare const citationHref: (sourceId: string) => string;
-/** The source id inside a `citationHref`, or `undefined` for any other href. */
-declare function parseCitationHref(href?: string): string | undefined;
-/**
- * Host-controlled adaptation of Beautiful UI's `StreamingText` primitive
- * (`reference/beautiful-ui/components/primitives/StreamingText.tsx`, MIT,
- * commit 44a274e598395ab61e7c96c26fda2758780253b7). It retains the source
- * citation, action, source-list and follow-up layout; the host owns content,
- * state, source identities and every action callback. It has no timers.
- */
-declare function StreamingText({ content, sources, followUps, state, visibleCount, sourcesOpen, defaultSourcesOpen, onSourcesOpenChange, labels, onAction, onFollowUp, renderContent, revealActions, extraActions, errorActions, className, }: StreamingTextProps): React.JSX.Element;
+declare function ChatAttachmentList({ label, children, className, ...props }: ChatAttachmentListProps): React.JSX.Element | null;
 
 interface ChatEmptyStateProps {
     /** Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses. */
@@ -501,4 +378,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, type ChatAttachmentProps, type ChatAttachmentStatus, ChatComposer, type ChatComposerCommand, type ChatComposerLabels, type ChatComposerMenuItem, type ChatComposerMenuLabels, type ChatComposerModel, type ChatComposerProps, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsLabels, type GenerationStatsProps, type StreamRevealOptions, type StreamingAction, type StreamingSource, StreamingText, type StreamingTextLabels, type StreamingTextProps, type StreamingTextState, type StreamingToken, citationHref, formatCostUsd, formatTokenCount, nextRevealEnd, parseCitationHref, useStreamReveal };
+export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsLabels, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, formatCostUsd, formatTokenCount, nextRevealEnd, useStreamReveal };

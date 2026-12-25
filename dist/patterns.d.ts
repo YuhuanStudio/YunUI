@@ -1,7 +1,8 @@
 import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
-export { F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
-import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
+export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
+import { S as SegmentTone } from './icon-tile-NGXFOCKP.js';
+export { I as IconTile, a as IconTileProps } from './icon-tile-NGXFOCKP.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
 
@@ -387,6 +388,32 @@ interface StatCardProps {
     className?: string;
 }
 declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
+
+interface ShortcutItem {
+    /** What the keys do. */
+    label: React$1.ReactNode;
+    /** The keys in order, one `Kbd` each ("⌘", "K"). */
+    keys: readonly string[];
+}
+interface ShortcutGroup {
+    title: React$1.ReactNode;
+    items: readonly ShortcutItem[];
+}
+interface ShortcutSheetProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    title: string;
+    description?: string;
+    closeLabel: string;
+    /** Groups lay out in two columns from `sm` up, in order. */
+    groups: readonly ShortcutGroup[];
+    className?: string;
+}
+/**
+ * The keyboard-shortcuts help overlay: a dialog with grouped rows of "what it does" and its keys. Presentational; the
+ * host owns the key bindings and when the sheet opens (usually `?`).
+ */
+declare function ShortcutSheet({ open, onOpenChange, title, description, closeLabel, groups, className }: ShortcutSheetProps): React$1.JSX.Element;
 
 interface FellowsBannerProps {
     title: string;
@@ -1259,20 +1286,7 @@ declare const BRAND_ICONS: {
     };
 };
 type BrandId = keyof typeof BRAND_ICONS;
-interface IconTileProps {
-    /** Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>. */
-    children: ReactNode;
-    /** Tile edge in px. @defaultValue 36 */
-    size?: number;
-    className?: string;
-    /** Accessible name; omit when the tile sits next to a visible label. */
-    label?: string;
-}
-/**
- * YunUI's rounded-square icon tile: a muted square that holds a glyph or a brand mark,
- * sized so the icon sits at about half the tile.
- */
-declare function IconTile({ children, size, className, label }: IconTileProps): React$1.JSX.Element;
+
 /** A service's mark in an IconTile (`<BrandTile brand="spotify" />`). */
 declare function BrandTile({ brand, size, className, labelled }: {
     brand: BrandId;
@@ -1707,52 +1721,6 @@ interface TraceTimelineProps {
  */
 declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
 
-interface TokenAlternative {
-    token: string;
-    logprob: number;
-}
-interface TokenProb {
-    token: string;
-    logprob: number;
-    /** The runner-up candidates the engine reported for this position, best first. */
-    alternatives?: readonly TokenAlternative[];
-}
-type ConfidenceBand = "high" | "medium" | "low" | "veryLow";
-/** Probability of a log-probability, clamped to 0..1. */
-declare const probability: (logprob: number) => number;
-/** High from 90%, medium from 50%, low from 20%, below that very low. */
-declare function confidenceBand(logprob: number): ConfidenceBand;
-interface ConfidenceSummary {
-    count: number;
-    /** Arithmetic mean of the chosen tokens' probabilities, 0..1; null for an empty reply. */
-    meanProbability: number | null;
-    /** Tokens the model picked with under 50% probability. */
-    below50: number;
-    /** The least certain tokens (indexes into the input), least certain first. */
-    lowest: number[];
-}
-declare function summarizeConfidence(tokens: readonly TokenProb[], lowestCount?: number): ConfidenceSummary;
-interface TokenConfidenceLabels {
-    /** Section title. */
-    title: ReactNode;
-    /** Summary line, built by the host from the numbers (so the host owns plurals and units). */
-    summary: ReactNode;
-    /** Legend entry per band. */
-    legend: Record<ConfidenceBand, ReactNode>;
-    /** Tooltip / screen-reader text for one token. */
-    describe: (token: TokenProb, probabilityValue: number) => string;
-    /** The caveat that confidence is not correctness. */
-    note?: ReactNode;
-}
-interface TokenConfidenceProps {
-    tokens: readonly TokenProb[];
-    labels: TokenConfidenceLabels;
-    /** Cap on rendered tokens; the rest are summarised only. Default 4000. */
-    maxTokens?: number;
-    className?: string;
-}
-declare function TokenConfidence({ tokens, labels, maxTokens, className }: TokenConfidenceProps): React$1.JSX.Element;
-
 interface MediaBox {
     id: string;
     /** Left, top, width, height as fractions of the image (0..1). */
@@ -1857,4 +1825,4 @@ interface QuotaRowProps {
 /** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
 declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, type ConfidenceBand, type ConfidenceSummary, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, IconTile, type IconTileProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TokenAlternative, TokenConfidence, type TokenConfidenceLabels, type TokenConfidenceProps, type TokenProb, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage, confidenceBand, probability, summarizeConfidence };
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };

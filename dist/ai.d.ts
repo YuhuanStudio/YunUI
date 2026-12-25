@@ -1,10 +1,12 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
+import { r as StreamingSource, h as ChatSourcesLabels, k as MessageEditorLabels, o as MessageVersionsProps, f as ChatComposerProps } from './chat-sources-qZEKz_Sn.js';
+import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
+export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-BCd-S806.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
 type ThinkingStepStatus = "pending" | "running" | "done" | "failed" | "cancelled";
@@ -154,6 +156,8 @@ interface AgentTimelineTaskBlock {
 type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
     kind: "tool";
 }>, "icon" | "status" | "output"> & {
+    /** An approval for this call, shown inside the row: it opens while pending and keeps its Allowed / Denied badge after. */
+    approval?: AgentTimelineToolApproval;
     icon?: AgentTimelineEntryIconName;
     /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); about 20px. */
     iconNode?: ReactNode;
@@ -164,6 +168,24 @@ type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
     /** A host control beside the row, outside its disclosure button (e.g. Undo for an action the agent took). */
     action?: ReactNode;
 };
+/** A decision the host needs before (or has made about) a tool call, folded into that call's row. */
+interface AgentTimelineToolApproval {
+    /** What the host's callbacks receive; defaults to the tool entry's id. */
+    id?: string;
+    /** Text above the arguments, e.g. why the tool wants to run. */
+    message?: string;
+    /** What will happen: a diff, a command. Shown in the row's details. */
+    argsText?: string;
+    allowLabel: string;
+    denyLabel: string;
+    /** Third answer, shown only with `onApproveAlways`. */
+    alwaysLabel?: string;
+    decision?: "approved" | "rejected";
+    decidedLabel?: string;
+    /** The host is delivering the answer. */
+    busy?: boolean;
+    disabled?: boolean;
+}
 /** Use this additive entry when a tool call is explicitly cancelled. */
 type AgentTimelineCancelledToolBlock = Omit<AgentTimelineToolEntryBlock, "status"> & {
     status: "cancelled";
@@ -338,6 +360,194 @@ interface AgentRunStatusProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
  * second status badge to every durable process row.
  */
 declare function AgentRunStatus({ label, phase, active, elapsed, className, ...props }: AgentRunStatusProps): React.JSX.Element;
+
+interface JsonViewLabels {
+    copy?: string;
+    copied?: string;
+    expandAll?: string;
+    collapseAll?: string;
+}
+interface JsonViewProps {
+    /** A parsed value, or JSON text. Text that does not parse renders as plain text under `invalid`. */
+    value: unknown;
+    /** Levels open at first. @defaultValue 2 */
+    defaultDepth?: number;
+    labels?: JsonViewLabels;
+    /** Shown above a text value that is not valid JSON. */
+    invalid?: React.ReactNode;
+    /** Called with the pretty-printed text after the copy button. The default writes to the clipboard. */
+    onCopy?: (text: string) => void | Promise<void>;
+    className?: string;
+}
+/**
+ * A structured (JSON) reply, pretty-printed as a collapsible tree with copy, for answers the host asked the model to
+ * return as JSON. Siblings followed: CodeBlock's mono 12px listing and copy affordance, TokenConfidence's quiet
+ * elevated surface; value colours are the status helpers (text-success / text-info / text-warning), so every theme follows.
+ */
+declare function JsonView({ value, defaultDepth, labels, invalid, onCopy, className }: JsonViewProps): React.JSX.Element;
+
+/** The one activity the run is in now, shown beside the assistant's name. Host-owned; `elapsed` is a host-formatted string. */
+interface AgentChatStatus {
+    label: string;
+    phase?: AgentRunState;
+    active?: boolean;
+    elapsed?: string;
+}
+/** The model's reasoning for a reply. While it streams with no answer yet the block is open, then it folds; a click wins. */
+interface AgentChatReasoning {
+    content: string;
+    /** Reasoning text is still arriving. */
+    streaming?: boolean;
+    /** "Thought for 4 s", once reasoning has finished. */
+    doneLabel?: string;
+    steps?: readonly ThinkingBlockStep[];
+    labels?: ThinkingBlockLabels;
+}
+interface AgentReplyProps {
+    /** The answer text. Paced for display while `streaming`. */
+    content?: string;
+    /** The answer is still arriving. */
+    streaming?: boolean;
+    reasoning?: AgentChatReasoning;
+    /** Tool calls, tasks and approvals as one AgentTimeline. */
+    tools?: AgentTimelineEntry[];
+    toolsLabels?: AgentTimelineLabels;
+    onApprove?: (id: string) => void;
+    onReject?: (id: string) => void;
+    /** The optional third approval answer (`alwaysLabel` on an approval block). */
+    onApproveAlways?: (id: string) => void;
+    /** A host-owned question flow (ApprovalQuestion) shown under the timeline. */
+    questions?: ApprovalQuestionProps;
+    /** Cited pages: they become the "N sources" control on the answer row. */
+    sources?: readonly StreamingSource[];
+    sourcesLabels?: ChatSourcesLabels;
+    /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
+    actions?: React.ReactNode;
+    /** Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover. */
+    confidence?: Pick<TokenConfidenceProps, "tokens" | "labels">;
+    /** The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text. */
+    structured?: Pick<JsonViewProps, "labels" | "invalid" | "onCopy" | "defaultDepth">;
+    /** Anything below the answer: notes, limits. */
+    footer?: React.ReactNode;
+    /** Shown instead of an empty answer once the reply has finished with no text. */
+    emptyText?: React.ReactNode;
+    /** Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default. */
+    renderContent?: (text: string, context: {
+        streaming: boolean;
+        sources?: readonly StreamingSource[];
+    }) => React.ReactNode;
+    /** Render the reasoning text. Plain by default. */
+    renderReasoning?: (text: string) => React.ReactNode;
+    className?: string;
+}
+/**
+ * The body of an assistant reply: reasoning, tool timeline, answer text and the answer row (actions plus "N sources").
+ * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
+ */
+declare function AgentReply({ content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element;
+/** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
+interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
+    id: string;
+    role: "user" | "assistant";
+    name?: React.ReactNode;
+    /** Chips after the name (generation stats, model, mode). */
+    badges?: React.ReactNode;
+    /** The run-status badge beside the name. */
+    status?: AgentChatStatus;
+    /** A user message's attachments (images, documents), above its text. */
+    attachments?: React.ReactNode;
+    /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
+    edit?: AgentChatEdit;
+    /** More than one version of this row (a regenerated reply, an edited prompt): shows the "2 / 3" switcher. */
+    versions?: MessageVersionsProps;
+    className?: string;
+}
+interface AgentChatEdit {
+    onSubmit: (text: string) => void;
+    /** Disable the pencil, e.g. while a reply streams. */
+    disabled?: boolean;
+    labels?: MessageEditorLabels & {
+        open?: string;
+    };
+}
+interface AgentChatEmptyState {
+    icon?: React.ReactNode;
+    title: string;
+    description?: string;
+    /** Starter prompts; picking one calls `onPick`. */
+    suggestions?: readonly string[];
+    onPick?: (text: string) => void;
+    disabled?: boolean;
+    groupLabel?: string;
+    /** `data-testid` of the starter-prompt group. */
+    testId?: string;
+}
+interface AgentChatProps {
+    /** The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it. */
+    editingId?: string | null;
+    onEditingChange?: (id: string | null) => void;
+    /** A ChatHeader (or any node) above the transcript. */
+    header?: React.ReactNode;
+    messages: readonly AgentChatMessage[];
+    /** More rows after the messages, or the whole transcript when the host lays it out itself (a compare grid). */
+    children?: React.ReactNode;
+    /** Shown while there is nothing to show. */
+    empty?: AgentChatEmptyState | React.ReactNode;
+    /** The composer; value, models, commands, sources and attachments are all host state. */
+    composer: ChatComposerProps;
+    /** Notices pinned between the transcript and the composer. */
+    notices?: React.ReactNode;
+    /** A line under the composer. */
+    footnote?: React.ReactNode;
+    renderContent?: AgentReplyProps["renderContent"];
+    renderReasoning?: AgentReplyProps["renderReasoning"];
+    /** The assistant's avatar; the default is YunUI's. */
+    assistantAvatar?: React.ReactNode;
+    jumpToLatestLabel?: string;
+    /** A wider column for side-by-side replies. */
+    wide?: boolean;
+    /** Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here. */
+    dockClassName?: string;
+    /** Sit the empty state a little above the middle (a full page); off inside a dialog. */
+    liftEmpty?: boolean;
+    className?: string;
+    "data-testid"?: string;
+}
+/**
+ * A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.
+ * It is fully host-driven. The host maps its own stream and state to messages (streamed text, reasoning, tool entries, sources,
+ * run status, questions), composer props and callbacks; the component holds no data, requests nothing and runs no model.
+ * Compose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,
+ * AgentTimeline, ApprovalQuestion, ChatSources.
+ */
+declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
+
+interface AgentCompareColumn {
+    id: string;
+    /** A letter or short tag before the title ("A"). */
+    tag?: React.ReactNode;
+    title: React.ReactNode;
+    /** Chips after the title: settings, generation stats, a verdict against column A. */
+    meta?: React.ReactNode;
+    /** The reply to show. Without it the column shows `placeholder`. */
+    reply?: AgentReplyProps;
+    /** Shown when there is no reply yet (queued, not run). */
+    placeholder?: React.ReactNode;
+    "data-testid"?: string;
+}
+interface AgentCompareProps {
+    columns: readonly AgentCompareColumn[];
+    /** Summary rows under the columns: deltas, a verdict table. Host-owned. */
+    children?: React.ReactNode;
+    className?: string;
+    "data-testid"?: string;
+}
+/**
+ * N replies to one prompt, side by side: one column on a phone, two from md, three or four from xl. Each column is a
+ * Card with a header line (tag, title, host chips) over an `AgentReply`, so reasoning, tools, sources and the answer
+ * look exactly as they do in `AgentChat`. The host runs the models and supplies every reply and verdict.
+ */
+declare function AgentCompare({ columns, children, className, "data-testid": testId }: AgentCompareProps): React.JSX.Element;
 
 /**
  * AgentLoading — a pixel-grid loader with a shimmering label and an elapsed
@@ -892,4 +1102,4 @@ interface ToolCallGroupProps {
  */
 declare function ToolCallGroup({ children, marks, duration, open, defaultOpen, onOpenChange, autoCollapse, labels, className }: ToolCallGroupProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentReply, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type ButtonProps, CapabilitySelector, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, buttonVariants };

@@ -1,0 +1,23 @@
+import { LiveBar } from "yunui";
+
+A `SegmentedBar` for something in progress. Fixed segments (a cache hit) are drawn as given and the last segment follows `live`, easing toward each real sample, never extrapolating and never past it. Motion is by `transform` on one shared animation frame, so it costs no layout and no React render. It is a named `progressbar`; `resetKey` (another request) lowers it at once.
+
+## Import
+
+```tsx
+import { LiveBar } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="LiveBar">
+  <LiveBarDemo />
+</ComponentPreview>
+
+## Design language
+
+Follows `SegmentedBar`: the `bg-muted` pill track, the same tone roles (`accent`, `success`, `warning`, `error`, `info`, `neutral`) and an 8 px default thickness. The eased glide uses a 60 ms time constant and is skipped under `prefers-reduced-motion`. The console's own version used a `--bg-elevated` track and a 4 px bar; those were dropped.
+
+## Props
+
+<PropsTable name="LiveBar" />

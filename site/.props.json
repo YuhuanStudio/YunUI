@@ -68,6 +68,299 @@
       "description": "The signed-in user, `null` when signed out, or `undefined` while the\nanswer is still unknown.\n\nThe three-state shape is the point: a session cookie is usually\n`httpOnly`, so the page cannot read it and only the server can answer.\nWhile it is `undefined` this renders a fixed-size placeholder rather than\nguessing — showing \"sign in\" first and swapping to an avatar makes every\npage load look like it signed the reader out."
     }
   ],
+  "AgentReply": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Answer actions (copy, retry, feedback) on the same row as the sources control."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "confidence",
+      "type": "Pick<TokenConfidenceProps, \"tokens\" | \"labels\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover."
+    },
+    {
+      "name": "content",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "The answer text. Paced for display while `streaming`."
+    },
+    {
+      "name": "emptyText",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown instead of an empty answer once the reply has finished with no text."
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Anything below the answer: notes, limits."
+    },
+    {
+      "name": "onApprove",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onApproveAlways",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The optional third approval answer (`alwaysLabel` on an approval block)."
+    },
+    {
+      "name": "onReject",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "questions",
+      "type": "ApprovalQuestionProps",
+      "required": false,
+      "defaultValue": null,
+      "description": "A host-owned question flow (ApprovalQuestion) shown under the timeline."
+    },
+    {
+      "name": "reasoning",
+      "type": "AgentChatReasoning",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderContent",
+      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default."
+    },
+    {
+      "name": "renderReasoning",
+      "type": "((text: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the reasoning text. Plain by default."
+    },
+    {
+      "name": "sources",
+      "type": "readonly StreamingSource[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Cited pages: they become the \"N sources\" control on the answer row."
+    },
+    {
+      "name": "sourcesLabels",
+      "type": "ChatSourcesLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "streaming",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The answer is still arriving."
+    },
+    {
+      "name": "structured",
+      "type": "Pick<JsonViewProps, \"labels\" | \"invalid\" | \"onCopy\" | \"defaultDepth\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text."
+    },
+    {
+      "name": "tools",
+      "type": "AgentTimelineEntry[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Tool calls, tasks and approvals as one AgentTimeline."
+    },
+    {
+      "name": "toolsLabels",
+      "type": "AgentTimelineLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "AgentChat": [
+    {
+      "name": "assistantAvatar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The assistant's avatar; the default is YunUI's."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More rows after the messages, or the whole transcript when the host lays it out itself (a compare grid)."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "composer",
+      "type": "ChatComposerProps",
+      "required": true,
+      "defaultValue": null,
+      "description": "The composer; value, models, commands, sources and attachments are all host state."
+    },
+    {
+      "name": "data-testid",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "dockClassName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here."
+    },
+    {
+      "name": "editingId",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "The id of the user row whose editor is open; with `onEditingChange` the host controls it (Up Arrow in the composer). Leave both off to let rows manage it."
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode | AgentChatEmptyState",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown while there is nothing to show."
+    },
+    {
+      "name": "footnote",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A line under the composer."
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A ChatHeader (or any node) above the transcript."
+    },
+    {
+      "name": "jumpToLatestLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "liftEmpty",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Sit the empty state a little above the middle (a full page); off inside a dialog."
+    },
+    {
+      "name": "messages",
+      "type": "readonly AgentChatMessage[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "notices",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Notices pinned between the transcript and the composer."
+    },
+    {
+      "name": "onEditingChange",
+      "type": "((id: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderContent",
+      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "renderReasoning",
+      "type": "((text: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "wide",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "A wider column for side-by-side replies."
+    }
+  ],
+  "AgentCompare": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Summary rows under the columns: deltas, a verdict table. Host-owned."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columns",
+      "type": "readonly AgentCompareColumn[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "data-testid",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "AgentJobCard": [
     {
       "name": "className",
@@ -645,6 +938,50 @@
       "description": ""
     }
   ],
+  "JsonView": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultDepth",
+      "type": "number",
+      "required": false,
+      "defaultValue": "2",
+      "description": "Levels open at first."
+    },
+    {
+      "name": "invalid",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown above a text value that is not valid JSON."
+    },
+    {
+      "name": "labels",
+      "type": "JsonViewLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCopy",
+      "type": "((text: string) => void | Promise<void>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called with the pretty-printed text after the copy button. The default writes to the clipboard."
+    },
+    {
+      "name": "value",
+      "type": "unknown",
+      "required": true,
+      "defaultValue": null,
+      "description": "A parsed value, or JSON text. Text that does not parse renders as plain text under `invalid`."
+    }
+  ],
   "LanguageSwitcher": [
     {
       "name": "align",
@@ -723,14 +1060,14 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "What kind of memory (\"Fact\", \"Goal\"): a small badge before the title."
+      "description": "What kind of memory, as plain text in the quiet line. Prefer grouping rows with `MemoryGroup`."
     },
     {
       "name": "meta",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "A muted line under it (a date, progress)."
+      "description": "More for the quiet line (a date, progress)."
     },
     {
       "name": "onForget",
@@ -742,16 +1079,16 @@
     {
       "name": "title",
       "type": "ReactNode",
-      "required": true,
+      "required": false,
       "defaultValue": null,
-      "description": "The key or heading line (muted, small)."
+      "description": "A short label for what it is about (\"Study needs\"): first part of the quiet line under the sentence."
     },
     {
       "name": "value",
       "type": "ReactNode",
       "required": true,
       "defaultValue": null,
-      "description": "The remembered content."
+      "description": "The remembered sentence: the row's primary text."
     }
   ],
   "MemoryList": [
@@ -775,6 +1112,22 @@
       "required": false,
       "defaultValue": null,
       "description": "Shown instead of the list when there are no children."
+    }
+  ],
+  "MemoryGroup": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The section label (\"Preferences\", \"Goals\")."
     }
   ],
   "ModelCard": [
@@ -2414,6 +2767,22 @@
       "description": ""
     }
   ],
+  "ChatAttachmentList": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One `ChatAttachment` per child; each is wrapped in a list item."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name of the list (\"Files to send\")."
+    }
+  ],
   "ChatComposer": [
     {
       "name": "allowSendEmpty",
@@ -2505,6 +2874,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Host callback for semantic command selection."
+    },
+    {
+      "name": "onEditLast",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Up Arrow in an empty prompt (caret at the start): the host opens the last message for editing."
+    },
+    {
+      "name": "onFiles",
+      "type": "((files: File[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it\n(through `attachments`); the composer only hands the files over. Plain-text paste is left alone."
     },
     {
       "name": "onModelChange",
@@ -2890,6 +3273,13 @@
       "description": "Call `onDismiss` after this many milliseconds (the words stay wherever the host keeps them)."
     },
     {
+      "name": "avoid",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "A selector for things the bubble must not lie over (a player beside the dock). It rises above the ones in its way, or\nsteps to their right where there is no room above, and follows when they appear, move or go."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -2944,6 +3334,87 @@
       "required": false,
       "defaultValue": "bubble",
       "description": "`bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a\ncard inside the conversation thread."
+    }
+  ],
+  "SourceFavicon": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "round",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Round the tile (stacked in the disclosure) instead of a soft square."
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "16",
+      "description": "Pixel size of the square tile."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Icon URL (http/https or same-origin). Without one, or when it fails to load, a neutral globe tile shows."
+    }
+  ],
+  "ChatSources": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatSourcesLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Answer actions (copy, retry, feedback) shown on the same row, before the sources control."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled disclosure. Without `onOpenChange` it is read-only."
+    },
+    {
+      "name": "sources",
+      "type": "readonly StreamingSource[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Cited pages, in citation order. Reuses the `StreamingText` source shape."
     }
   ],
   "StreamingText": [
@@ -3090,6 +3561,34 @@
       "description": "Cost in US dollars."
     },
     {
+      "name": "details",
+      "type": "readonly GenerationStatsDetail[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Full detail for a tooltip on the (focusable) row: exact numbers, cache hit, decoding mode…"
+    },
+    {
+      "name": "detailsLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the row when `details` makes it focusable."
+    },
+    {
+      "name": "detailsNote",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "One more line at the end of the tooltip (e.g. speculative decoding as the engine reported it)."
+    },
+    {
+      "name": "estimated",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The token count is an estimate (no usage from the server): drawn with a leading \"~\"."
+    },
+    {
       "name": "firstTokenMs",
       "type": "number",
       "required": false,
@@ -3111,6 +3610,13 @@
       "description": "Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`."
     },
     {
+      "name": "formatNumber",
+      "type": "((value: number, digits: number) => string)",
+      "required": false,
+      "defaultValue": "(v: number, digits: number) =>\n  v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })",
+      "description": "Locale number formatting; defaults to `toLocaleString` with the given fraction digits."
+    },
+    {
       "name": "inputTokens",
       "type": "number",
       "required": false,
@@ -3122,7 +3628,7 @@
       "type": "GenerationStatsLabels",
       "required": false,
       "defaultValue": null,
-      "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt."
+      "description": "Localized unit labels — components carry no copy of their own. Defaults\nare English: tokens / tok/s / ms / TTFT / cached / prompt / in / out / think / s."
     },
     {
       "name": "latencyMs",
@@ -3130,6 +3636,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Total generation latency in milliseconds."
+    },
+    {
+      "name": "live",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The reply is still streaming. Changing numbers are drawn at a readable pace (a new value at most\nabout every 240 ms, never values the host did not report), with tabular digits in a box that only\ngrows while live, so the line does not jitter. Under reduced motion every value is drawn at once."
     },
     {
       "name": "model",
@@ -3153,6 +3666,13 @@
       "description": "Total prompt (input) tokens. With `cachedTokens` the cache chip reads\n\"cached / prompt\"; alone it renders a prompt-size chip."
     },
     {
+      "name": "thinkMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Reasoning time in milliseconds (inline variant; shown once the reply settled, from 100 ms)."
+    },
+    {
       "name": "tokens",
       "type": "number",
       "required": false,
@@ -3172,6 +3692,110 @@
       "required": false,
       "defaultValue": null,
       "description": "Time to first token, in milliseconds. Shown as its own chip when set."
+    },
+    {
+      "name": "variant",
+      "type": "\"chips\" | \"inline\"",
+      "required": false,
+      "defaultValue": "chips",
+      "description": "`chips` (default): one Badge per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
+    },
+    {
+      "name": "waitingLabel",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\")."
+    }
+  ],
+  "MessageVersions": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "How many versions the message has. Nothing renders below two."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Stop switching while a reply is streaming."
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "Zero-based index of the version on screen."
+    },
+    {
+      "name": "labels",
+      "type": "MessageVersionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(index: number) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MessageEditor": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "MessageEditorLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(text: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The message text to start from."
+    }
+  ],
+  "MessageEditButton": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Edit message",
+      "description": ""
     }
   ],
   "SuggestionList": [
@@ -3400,6 +4024,13 @@
   ],
   "MarkdownRenderer": [
     {
+      "name": "blockRemoteImages",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "For text a model wrote or that came from a web page: a remote image URL can carry private\ndata in its query string and the browser would fetch it unasked. When true, only same-origin\n(relative, or `linkOrigin` / the page's origin), `data:` and `blob:` images load; any other\nbecomes a plain link showing its host. Default false."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -3529,6 +4160,13 @@
       "description": "The element the panel hangs from (usually the trigger's wrapper)."
     },
     {
+      "name": "boundaryRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Keep the panel inside this element sideways (see `FloatingOptions.boundaryRef`)."
+    },
+    {
       "name": "gutter",
       "type": "number",
       "required": false,
@@ -3562,6 +4200,309 @@
       "required": false,
       "defaultValue": null,
       "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across."
+    }
+  ],
+  "HeldText": [
+    {
+      "name": "holdMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": "8000",
+      "description": "Hold time of each number's width (ms)."
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Text with numbers in it (\"11.2 / 59.6 GB\", \"last 254 tok/s · 5s\")."
+    }
+  ],
+  "HugWidth": [
+    {
+      "name": "align",
+      "type": "\"right\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "Where the content sits inside room the box holds: a number is \"right\", so its digits stay put."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "holdMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6000",
+      "description": "How long the content must stay narrower before the box gives room back (ms)."
+    }
+  ],
+  "LiveBar": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "fixed",
+      "type": "LiveBarFixedSegment[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "Segments drawn as given, before the live one (a cache hit before the computed part)."
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "8",
+      "description": "Bar thickness in px (same as `SegmentedBar`)."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name."
+    },
+    {
+      "name": "live",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": "The moving segment's share of the whole, 0..1; it eases toward each new value and never passes it."
+    },
+    {
+      "name": "liveLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the moving segment is (\"computed so far\"); shown in the tooltip."
+    },
+    {
+      "name": "resetKey",
+      "type": "string | number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "A new key (another request) lowers the bar at once."
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "accent",
+      "description": ""
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Spoken value (\"2,500 of 4,000 tokens\")."
+    }
+  ],
+  "LiveNumber": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "digits",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Fraction digits when `format` is not given."
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "required": false,
+      "defaultValue": "—",
+      "description": "Text for a reading that went away."
+    },
+    {
+      "name": "format",
+      "type": "((value: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draw a value as text. Defaults to `toLocaleString(locale)` with `digits` fraction digits."
+    },
+    {
+      "name": "intervalMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Minimum time between two drawn values (ms)."
+    },
+    {
+      "name": "jumpKey",
+      "type": "string | number | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Another request, another phase: when this changes the new value is drawn at once."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Locale for the default format."
+    },
+    {
+      "name": "value",
+      "type": "number | null",
+      "required": true,
+      "defaultValue": null,
+      "description": "The reading; `null` is a reading that went away."
+    }
+  ],
+  "LiveSparkline": [
+    {
+      "name": "area",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Fill the area under the line with a vertical gradient."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "defaultValue": "32",
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Accessible name."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Upper bound of the value axis; defaults to the largest value."
+    },
+    {
+      "name": "points",
+      "type": "readonly TimedPoint[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Samples with their wall-clock time (epoch ms), oldest first. Fewer than 2 draws nothing."
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "accent",
+      "description": ""
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "required": false,
+      "defaultValue": "160",
+      "description": ""
+    },
+    {
+      "name": "windowMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": "60000",
+      "description": "The time window drawn (ms)."
+    }
+  ],
+  "Presence": [
+    {
+      "name": "adaptive",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Data (not the user) decides when this comes and goes: animate only while the screen is calm\n(`BurstGovernor`); a block that flips with every update is drawn and dropped in place."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "exitMs",
+      "type": "number",
+      "required": false,
+      "defaultValue": "120",
+      "description": "How long the exit lasts before the content unmounts (ms); match `--dur-instant`."
+    },
+    {
+      "name": "show",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "SkeletonSwap": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "ready",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "False while loading: the skeleton shows."
+    },
+    {
+      "name": "skeleton",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "StableHeight": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Classes for the box itself (its place in the parent layout, e.g. min-w-0)."
+    },
+    {
+      "name": "panelsClassName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Classes for the element that holds the panels (spacing between them, e.g. space-y-6)."
+    },
+    {
+      "name": "watch",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The active tab key: a change starts a hold."
     }
   ],
   "AccountLockedCard": [
@@ -4226,36 +5167,6 @@
       "description": "The full message, as received."
     }
   ],
-  "IconTile": [
-    {
-      "name": "children",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "Any icon: a BRAND_ICONS mark, a lucide glyph, an <img>."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Accessible name; omit when the tile sits next to a visible label."
-    },
-    {
-      "name": "size",
-      "type": "number",
-      "required": false,
-      "defaultValue": "36",
-      "description": "Tile edge in px."
-    }
-  ],
   "BrandTile": [
     {
       "name": "brand",
@@ -4284,6 +5195,43 @@
       "required": false,
       "defaultValue": "36",
       "description": ""
+    }
+  ],
+  "IconTile": [
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Draw a hairline border around the tile."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Any icon: a `BRAND_ICONS` mark, a lucide glyph, an `<img>`, an initial."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name; omit when the tile sits next to a visible label."
+    },
+    {
+      "name": "shape",
+      "type": "\"rounded\" | \"circle\"",
+      "required": false,
+      "defaultValue": "rounded",
+      "description": "`rounded` is a soft square, `circle` a round tile."
+    },
+    {
+      "name": "size",
+      "type": "number | \"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "36",
+      "description": "Tile edge in px, or a step: `md` (36 px, a section header) or `sm` (28 px, a table or list row)."
     }
   ],
   "CategoryFilter": [
@@ -6295,6 +7243,57 @@
     },
     {
       "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ShortcutSheet": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "groups",
+      "type": "readonly ShortcutGroup[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "Groups lay out in two columns from `sm` up, in order."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
       "type": "string",
       "required": true,
       "defaultValue": null,
@@ -8554,6 +9553,36 @@
       "description": "Progress, 0–100 (clamped)."
     }
   ],
+  "HoldButton": [
+    {
+      "name": "duration",
+      "type": "number",
+      "required": false,
+      "defaultValue": "3000",
+      "description": "How long it must be held, in ms."
+    },
+    {
+      "name": "onHold",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called once the button has been held for `duration` ms without letting go."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "Size, as Button."
+    },
+    {
+      "name": "variant",
+      "type": "\"secondary\" | \"ghost\" | \"outline\" | \"destructive\"",
+      "required": false,
+      "defaultValue": "secondary",
+      "description": "Visual style, as Button."
+    }
+  ],
   "Badge": [
     {
       "name": "variant",
@@ -10449,6 +11478,50 @@
       "description": "The values currently on (controlled)."
     }
   ],
+  "SegmentedTray": [
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the group."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "fillOnPhone",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "On a phone the tray spans its row and the segments share it equally, so stacked trays line up."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "SegmentedTrayOption<T>[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Currently selected value (controlled)."
+    }
+  ],
   "ShinyButton": [
     {
       "name": "className",
@@ -10679,6 +11752,50 @@
       "required": false,
       "defaultValue": null,
       "description": "Human reading for assistive tech and the tooltip (\"12,000 of 48,000 tokens\")."
+    }
+  ],
+  "StepSlider": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "What is being set (\"Effort\", \"Quality\"): shown at the top left, and the control's accessible name."
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called when a step is chosen: on letting go, on a press, on a key. While dragging only the slider previews it."
+    },
+    {
+      "name": "steps",
+      "type": "readonly StepSliderStep<T>[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The steps from least to most, at least two. The first is the resting state: an empty track."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "Switch": [
@@ -11020,6 +12137,22 @@
       "required": false,
       "defaultValue": "floating",
       "description": "`floating` (default) is the Navbar surface — translucent background, blur,\nhairline border, full-round pill — for controls that sit over media or a\ncanvas. `inline` drops the surface for toolbars inside a card or header."
+    }
+  ],
+  "UnitValue": [
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The unit after it (\"GB\", \"tok/s\"); omitted when empty."
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The figure, already formatted by the host (\"3.3\", \"1,204\")."
     }
   ]
 }

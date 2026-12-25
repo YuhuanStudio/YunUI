@@ -1,4 +1,4 @@
-import { ChatAttachment } from "yunui/chat";
+import { ChatAttachment, ChatAttachmentList } from "yunui/chat";
 import { IconButton } from "yunui";
 import { X } from "lucide-react";
 
@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 ## 导入
 
 ```tsx
-import { ChatAttachment } from "@yuhuanowo/yunui/chat";
+import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 ```
 
 ## 基础用法
@@ -52,8 +52,24 @@ import { ChatAttachment } from "@yuhuanowo/yunui/chat";
   </div>
 </ComponentPreview>
 
+## 多个文件
+
+`ChatAttachmentList` 把多个附件排成一个带标签、可换行的列表，用于输入框中待送出的文件或已发送消息的文件。文件、数量上限与移除动作由 host 管理。
+
+<ComponentPreview title="待送出的文件">
+  <div className="w-full max-w-md">
+    <ChatAttachmentList label="待送出的文件">
+      <ChatAttachment name="notes.pdf" meta="PDF" />
+      <ChatAttachment name="screenshot.png" meta="PNG" />
+      <ChatAttachment name="data.csv" meta="CSV" />
+    </ChatAttachmentList>
+  </div>
+</ComponentPreview>
+
 ## 属性
 
 `ChatAttachment` 也会转发任何 `<div>` HTML 属性。
 
 <PropsTable name="ChatAttachment" />
+
+<PropsTable name="ChatAttachmentList" />

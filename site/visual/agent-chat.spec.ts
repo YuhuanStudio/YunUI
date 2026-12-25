@@ -189,7 +189,7 @@ for (const theme of themes) {
         if (state === "Approval") {
           await expect(demo.getByRole("button", { name: "Allow", exact: true })).toBeEnabled();
           await expect(demo.getByRole("button", { name: "Deny", exact: true })).toBeEnabled();
-          await expect(demo.getByTestId("chat-demo-question")).toBeVisible();
+          await expect(demo.locator('[data-yunui="agent-reply-questions"]')).toBeVisible();
         }
         if (state === "Working") await expect(demo.getByRole("button", { name: "Stop" })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
@@ -298,14 +298,14 @@ test.describe("Agent Chat host-controlled interactions", () => {
     await expect(demo.locator('[data-yunui="agent-tool-row"]').filter({ hasText: "pnpm test" })).toBeVisible();
     await setAgentState(page, "Approval");
 
-    let question = demo.getByTestId("chat-demo-question");
+    let question = demo.locator('[data-yunui="agent-reply-questions"]');
     await question.getByRole("button", { name: "Dismiss questions" }).click();
-    await expect(demo.getByTestId("chat-demo-question")).toHaveCount(0);
+    await expect(demo.locator('[data-yunui="agent-reply-questions"]')).toHaveCount(0);
     await expect(hostEvent).toContainText("Question dismissed; the tool decision is still pending.");
     await expect(demo.getByRole("button", { name: "Allow", exact: true })).toBeEnabled();
     await expect(demo.getByRole("button", { name: "Restore questions" })).toBeVisible();
     await demo.getByRole("button", { name: "Restore questions" }).click();
-    question = demo.getByTestId("chat-demo-question");
+    question = demo.locator('[data-yunui="agent-reply-questions"]');
     await expect(question).toBeVisible();
     await question.getByRole("checkbox", { name: "Another source" }).click();
     const other = question.getByRole("textbox", { name: "Name the source" });
