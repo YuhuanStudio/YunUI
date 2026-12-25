@@ -1,0 +1,33 @@
+表單下方的一排登入按鈕，每個供應商一個，上方可加分隔線。`OAUTH_ICONS` 提供常見供應商的標誌。
+
+## 匯入
+
+```tsx
+import { OAuthButtons, OAUTH_ICONS } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+<ComponentPreview title="OAuthButtons">
+  <OAuthButtonsDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<OAuthButtons
+  dividerLabel="or continue with"
+  loadingId={redirecting}
+  onSelect={signIn}
+  providers={[
+    { id: "google", name: "Google", icon: OAUTH_ICONS.google },
+    { id: "github", name: "GitHub", icon: OAUTH_ICONS.github },
+  ]}
+/>
+```
+
+設定 `loadingId` 期間所有按鈕都會停用，避免再次點擊又開始另一次跳轉。尚未設定的供應商可用 `disabled` 顯示。
+
+## 屬性
+
+<PropsTable name="OAuthButtons" />

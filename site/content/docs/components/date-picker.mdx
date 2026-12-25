@@ -1,0 +1,43 @@
+`DatePicker` is a field that opens a calendar. `Calendar` is the month (or one week) on its own, for a page that shows days all the time. Both speak `YYYY-MM-DD` strings, so there is no time zone to get wrong.
+
+## Import
+
+```tsx
+import { DatePicker, Calendar } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="DatePicker">
+  <DatePickerDemo />
+</ComponentPreview>
+
+<ComponentPreview title="Calendar">
+  <CalendarDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<DatePicker value={day} onChange={setDay} min="2026-06-01" clearable />
+
+<Calendar
+  month={month}
+  onMonthChange={setMonth}
+  selected={day}
+  onSelect={setDay}
+  marks={{ "2026-06-12": ["var(--chart-1)"] }}
+/>
+```
+
+`marks` puts up to three dots under a day. Dots are not read out: name them through `labels.day`. Weekday and month names come from the host through `weekdays` and `formatMonth`.
+
+## Props
+
+### DatePicker
+
+<PropsTable name="DatePicker" />
+
+### Calendar
+
+<PropsTable name="Calendar" />

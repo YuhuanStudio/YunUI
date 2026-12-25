@@ -23,7 +23,7 @@ import {
 
 ## 组合到一起
 
-工作区示例组合了公开导出的 `ChatHeader`、`ChatMessageList`、`ChatMessage`、`ChatComposer`、`AgentRunStatus`、`AgentTimeline`、`ApprovalQuestion` 和 `MarkdownRenderer`。来源/模型列表和五种 agent 状态都是本地文档 fixture；页面不会发送消息或工具请求。
+[展示页](/showcase#chat)用这个组件演示一段完整对话：建议问题、思考、工具、提问、批准、后台任务、测验、记忆与用量。下方预览则用来切换固定状态。两者都是公开导出的 `AgentChat`（`@yuhuanowo/yunui/ai`）：host 把自己的状态对应到 `messages` 与 `composer`，组件不保存数据，也不执行模型。请直接使用它，不要自行拼装标题、消息列表与输入框。来源/模型列表和五种 agent 状态都是本地文档 fixture；页面不会发送消息或工具请求。
 
 <ComponentPreview
   compactPadding

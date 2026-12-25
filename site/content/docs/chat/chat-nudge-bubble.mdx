@@ -1,0 +1,32 @@
+For when the assistant has something to say that nobody asked for. As a `bubble` it points at the control it belongs to; as `inline` it is a card in the thread. The host decides when it appears.
+
+## Import
+
+```tsx
+import { ChatNudgeBubble } from "@yuhuanowo/yunui/chat";
+```
+
+## Example
+
+<ComponentPreview title="ChatNudgeBubble">
+  <ChatNudgeBubbleDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ChatNudgeBubble
+  anchor={dockIcon}
+  label="Build finished"
+  text="Two tests failed. Shall I look at them?"
+  action={{ label: "Look now", onClick: open }}
+  onDismiss={close}
+  autoDismissMs={10_000}
+/>
+```
+
+Always give a way to close it, and keep the words somewhere after it goes. `avoid` takes a selector for things it must not cover.
+
+## Props
+
+<PropsTable name="ChatNudgeBubble" />

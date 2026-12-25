@@ -1,0 +1,33 @@
+對話繼續進行時在背景執行的工作。一行文字說明是什麼、進行到哪裡，細線顯示進度，步驟列在下方：執行時展開，結束後收合。
+
+## 匯入
+
+```tsx
+import { AgentJobCard } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="AgentJobCard">
+  <AgentJobCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AgentJobCard
+  title="Weekly summary"
+  status="running"
+  done={1}
+  total={3}
+  statusText="Step 2 of 3"
+  onCancel={stop}
+  steps={[{ kind: "task", id: "read", label: "Read the sources", status: "done" }]}
+/>
+```
+
+卡片本身不執行任何工作：`done`、`total` 與 `steps` 由 host 提供。工作產出內容時，用 `result` 傳入，或直接換成 [ArtifactCard](/docs/ai/artifact-card)。`compact` 去掉邊框與標題，適合放在其他列內。
+
+## 屬性
+
+<PropsTable name="AgentJobCard" />

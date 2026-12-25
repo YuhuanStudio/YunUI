@@ -1,0 +1,32 @@
+一道答錯的題目：當時的答案、正確答案與原因。標示方式與 [QuizCard](/docs/ai/quiz-card) 相同。
+
+## 匯入
+
+```tsx
+import { MistakeCard } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="MistakeCard">
+  <MistakeCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<MistakeCard
+  prompt="Which key moves between controls?"
+  given="Arrow keys"
+  answer="Tab"
+  explanation="Arrow keys move inside one control."
+  meta="Missed twice"
+  onResolve={markLearned}
+/>
+```
+
+`given` 為空時顯示「(no answer)」，可用 `labels.noAnswer` 替換。只有傳入 `onResolve` 才會顯示標記為已學會的按鈕。
+
+## 屬性
+
+<PropsTable name="MistakeCard" />

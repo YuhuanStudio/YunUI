@@ -1,0 +1,33 @@
+A job that runs while the conversation goes on. One line says what it is and where it has got to, a thin line shows how far, and the steps are underneath: open while it runs, folded once it is over.
+
+## Import
+
+```tsx
+import { AgentJobCard } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="AgentJobCard">
+  <AgentJobCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<AgentJobCard
+  title="Weekly summary"
+  status="running"
+  done={1}
+  total={3}
+  statusText="Step 2 of 3"
+  onCancel={stop}
+  steps={[{ kind: "task", id: "read", label: "Read the sources", status: "done" }]}
+/>
+```
+
+The card runs nothing: the host reports `done`, `total` and `steps`. When the job has made something, pass it as `result`, or replace the card with an [ArtifactCard](/docs/ai/artifact-card). `compact` drops the border and the title for use inside another row.
+
+## Props
+
+<PropsTable name="AgentJobCard" />

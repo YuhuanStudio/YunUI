@@ -25,7 +25,7 @@ describe("MistakeCard", () => {
     const resolve = vi.fn();
     render(<MistakeCard prompt="2+2?" given="5" answer="4" explanation="Add." meta="missed 2 times" onResolve={resolve} labels={{ given: "你答", answer: "答案", resolve: "已經會了" }} />);
     expect(screen.getByText("2+2?")).toBeInTheDocument();
-    expect(screen.getByText("你答：")).toBeInTheDocument();
+    expect(screen.getByText("你答")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
     expect(screen.getByText("Add.")).toBeInTheDocument();
     expect(screen.getByText("missed 2 times")).toBeInTheDocument();
@@ -35,13 +35,14 @@ describe("MistakeCard", () => {
   it("English defaults, a blank answer, and no button without onResolve", () => {
     render(<MistakeCard prompt="q" given="" answer="a" />);
     expect(screen.getByText("(no answer)")).toBeInTheDocument();
-    expect(screen.getByText("Answer：")).toBeInTheDocument();
+    expect(screen.getByText("Answer")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
-  it("grades with the same tinted boxes as the quiz (error and success soft)", () => {
+  it("marks the given answer wrong and the right one correct, without a tinted box", () => {
     const { container } = render(<MistakeCard prompt="q" given="x" answer="a" />);
-    expect(container.querySelector(".bg-error-soft")).not.toBeNull();
-    expect(container.querySelector(".bg-success-soft")).not.toBeNull();
+    expect(container.querySelector("[data-result=wrong]")).toHaveTextContent("x");
+    expect(container.querySelector("[data-result=correct]")).toHaveTextContent("a");
+    expect(container.querySelector(".bg-error-soft, .bg-success-soft")).toBeNull();
   });
 });
 

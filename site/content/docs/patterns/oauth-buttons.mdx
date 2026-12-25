@@ -1,0 +1,33 @@
+A row of sign-in buttons under a form, one per provider, with an optional divider above. `OAUTH_ICONS` holds the marks of the common providers.
+
+## Import
+
+```tsx
+import { OAuthButtons, OAUTH_ICONS } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="OAuthButtons">
+  <OAuthButtonsDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<OAuthButtons
+  dividerLabel="or continue with"
+  loadingId={redirecting}
+  onSelect={signIn}
+  providers={[
+    { id: "google", name: "Google", icon: OAUTH_ICONS.google },
+    { id: "github", name: "GitHub", icon: OAUTH_ICONS.github },
+  ]}
+/>
+```
+
+While `loadingId` is set every button is disabled, so a second click cannot start another redirect. A provider that is not set up can be shown with `disabled`.
+
+## Props
+
+<PropsTable name="OAuthButtons" />

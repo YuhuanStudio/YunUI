@@ -38,7 +38,7 @@ async function setAgentState(page: Page, state: (typeof agentStates)[number]) {
 const ghostStates: Record<(typeof agentStates)[number], { labels: string[] }> = {
   Idle: { labels: ["Working", "Approval", "Done", "Error", "Clear"] },
   Working: { labels: ["Idle", "Approval", "Done", "Error", "Clear"] },
-  Approval: { labels: ["Idle", "Working", "Done", "Error", "Clear", "Dismiss questions", "Skip"] },
+  Approval: { labels: ["Idle", "Working", "Done", "Error", "Clear", "Deny", "Dismiss questions", "Skip"] },
   Done: { labels: ["Idle", "Working", "Approval", "Error", "Clear", "Explain", "Improve", "Reject"] },
   Error: { labels: ["Idle", "Working", "Approval", "Done", "Clear"] },
 };

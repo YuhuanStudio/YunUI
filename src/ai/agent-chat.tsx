@@ -3,11 +3,11 @@
 import * as React from "react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
-import { Button, EmptyState } from "../primitives";
 import {
   ChatComposer,
   type ChatComposerProps,
 } from "../chat/chat-composer";
+import { ChatEmptyState } from "../chat/chat-empty-state";
 import { ChatMessage } from "../chat/chat-message";
 import { MessageEditButton, MessageEditor, MessageVersions, type MessageEditorLabels, type MessageVersionsProps } from "../chat/message-edit";
 import { ChatMessageList } from "../chat/chat-message-list";
@@ -232,35 +232,6 @@ function isEmptyState(value: unknown): value is AgentChatEmptyState {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
 
-function ChatEmptyState({ icon, title, description, suggestions = [], onPick, disabled, groupLabel, testId }: AgentChatEmptyState) {
-  return (
-    <EmptyState
-      className="py-6"
-      icon={icon}
-      title={title}
-      description={description}
-      action={
-        suggestions.length > 0 ? (
-          <div className="flex w-full flex-col items-stretch gap-1.5 sm:items-center" role="group" aria-label={groupLabel} data-testid={testId}>
-            {suggestions.map((text) => (
-              <Button
-                key={text}
-                size="sm"
-                variant="secondary"
-                className="h-auto max-w-full justify-start whitespace-normal py-1.5 text-left sm:justify-center sm:text-center"
-                disabled={disabled}
-                onClick={() => onPick?.(text)}
-              >
-                {text}
-              </Button>
-            ))}
-          </div>
-        ) : undefined
-      }
-    />
-  );
-}
-
 /**
  * A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.
  * It is fully host-driven. The host maps its own stream and state to messages (streamed text, reasoning, tool entries, sources,
@@ -292,7 +263,18 @@ export function AgentChat({
   const editingId = editingControlled !== undefined ? editingControlled : editingLocal;
   const setEditing = (id: string | null) => { setEditingLocal(id); onEditingChange?.(id); };
   const hasTurns = messages.length > 0 || Boolean(children);
-  const emptyNode = isEmptyState(empty) ? <ChatEmptyState {...empty} /> : empty;
+  const emptyNode = isEmptyState(empty) ? (
+    <ChatEmptyState
+      avatar={empty.icon ?? null}
+      title={empty.title}
+      subtitle={empty.description}
+      suggestions={empty.suggestions}
+      onSuggest={empty.onPick && ((text) => empty.onPick?.(text))}
+      disabled={empty.disabled}
+      labels={{ suggestions: empty.groupLabel }}
+      suggestionsTestId={empty.testId}
+    />
+  ) : empty;
   return (
     <div data-yunui="agent-chat" className={cn("flex min-h-0 flex-1 flex-col", className)} data-testid={testId} data-empty={hasTurns ? undefined : ""}>
       {header}

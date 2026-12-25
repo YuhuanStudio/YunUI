@@ -1,0 +1,32 @@
+Lets a person pick one of YunUI's 24 palettes. It only reports the choice; pass it to `applyTheme` to use it, as described in [Theming](/docs/theming).
+
+## Import
+
+```tsx
+import { PaletteSwatches } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="PaletteSwatches">
+  <PaletteSwatchesDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<PaletteSwatches
+  label="Accent color"
+  value={palette}
+  onChange={(next) => {
+    setPalette(next);
+    applyTheme({ brand: next });
+  }}
+/>
+```
+
+`palettes` limits the list. `names` gives each swatch a name in the reader's language; without it assistive technology hears the palette id.
+
+## Props
+
+<PropsTable name="PaletteSwatches" />

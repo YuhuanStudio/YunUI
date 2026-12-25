@@ -1,0 +1,33 @@
+A quiz an assistant made. The host gives the questions without their answers, keeps what the person picked, grades it, and passes the results back; the card then shows what was right and why.
+
+## Import
+
+```tsx
+import { QuizCard } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="QuizCard">
+  <QuizCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<QuizCard
+  title="Accessible controls"
+  questions={questions}
+  answers={answers}
+  onAnswersChange={setAnswers}
+  results={results}
+  onSubmit={grade}
+  onRetry={reset}
+/>
+```
+
+An answer is an index, a list of indexes, a boolean or a string, by question type. `renderText` draws prompts and explanations, e.g. with [MarkdownRenderer](/docs/content/markdown-renderer) for maths. Do not send the answers to the browser before grading.
+
+## Props
+
+<PropsTable name="QuizCard" />

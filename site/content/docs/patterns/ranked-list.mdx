@@ -1,0 +1,29 @@
+A short top list: a position, a name, and one figure. For values worth comparing by length use [MetricBar](/docs/patterns/metric-bar).
+
+## Import
+
+```tsx
+import { RankedList } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="RankedList">
+  <RankedListDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<RankedList
+  ariaLabel="Most used tools"
+  items={[{ id: "search", title: "Search", subtitle: "Web and documents", value: "412 calls" }]}
+  empty="No calls yet."
+/>
+```
+
+The order is the host's: the list does not sort.
+
+## Props
+
+<PropsTable name="RankedList" />

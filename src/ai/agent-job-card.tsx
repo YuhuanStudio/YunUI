@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Check, CircleAlert, Hourglass, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Button, Progress } from "../primitives";
-import { IconTile } from "../patterns/brand-icons";
+import { Button, IconButton, Progress } from "../primitives";
 import { AgentRunStatus, type AgentRunState } from "./agent-run-status";
-import { AgentTimeline, type AgentTimelineLabels, type AgentTimelineTaskBlock } from "./agent-timeline";
+import { statusIcon, statusText as stepStatusText, type AgentTimelineLabels, type AgentTimelineTaskBlock } from "./agent-timeline";
 
 export type AgentJobStatus = "running" | "done" | "failed" | "cancelled";
 
@@ -19,7 +18,7 @@ export interface AgentJobCardLabels extends AgentTimelineLabels {
 
 export interface AgentJobCardProps {
   title: React.ReactNode;
-  /** The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default. */
+  /** An optional glyph before the title. The status line already carries the spinner or check. */
   icon?: React.ReactNode;
   status: AgentJobStatus;
   /** Steps finished and steps in all: drives the progress bar while running. */
@@ -33,7 +32,7 @@ export interface AgentJobCardProps {
   steps?: readonly AgentTimelineTaskBlock[];
   /** What the job produced (a note, a quiz…): sits below the steps, inside the card. */
   result?: React.ReactNode;
-  /** Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name). */
+  /** Plain placement inside something that already is a row or card: no border, no title (the title stays as the accessible name). */
   compact?: boolean;
   labels?: AgentJobCardLabels;
   className?: string;
@@ -42,56 +41,76 @@ export interface AgentJobCardProps {
 const PHASE: Record<AgentJobStatus, AgentRunState> = { running: "acting", done: "completed", failed: "failed", cancelled: "cancelled" };
 
 /**
- * A background job in a conversation: what it is, one status line, a progress
- * bar, the steps it takes and, when it lands, what it made. Presentational: the
- * host polls the job and maps it onto these props.
+ * A long job an assistant runs in the background. One line says what it is and where it has got to, a hairline shows how
+ * far, and the steps sit under it: open while it runs, folded once it is over. Presentational: the host runs the job,
+ * reports `done` / `total` / `steps`, and handles the stop.
  */
 export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusText, onCancel, steps = [], result, compact, labels, className }: AgentJobCardProps) {
   const running = status === "running";
-  const { cancel, progress, ...timelineLabels } = labels ?? {};
-  const summary = timelineLabels.summary ?? (() => (running ? `Step ${Math.min(done + 1, Math.max(total, 1))} of ${Math.max(total, 1)}` : `${steps.length} ${steps.length === 1 ? "step" : "steps"}`));
+  // Open while it runs, folded once it is over; a click wins either way.
+  const [userOpen, setUserOpen] = React.useState<boolean | null>(null);
+  const open = userOpen ?? running;
+  const stepsId = React.useId();
+  const L = labels ?? {};
+  const counts = { steps: steps.length, reasoning: 0, tools: 0, tasks: steps.length, approvals: 0 };
+  const stepsName = L.summary?.(counts) ?? (running ? `Step ${Math.min(done + 1, Math.max(total, 1))} of ${Math.max(total, 1)}` : `${steps.length} ${steps.length === 1 ? "step" : "steps"}`);
   const pct = Math.max(4, Math.round(((done + 0.5) / Math.max(1, total)) * 100));
-  const tileIcon = icon ?? (running ? <Hourglass /> : status === "done" ? <Check /> : status === "failed" ? <CircleAlert /> : <X />);
-  const stop = running && onCancel ? (
-    <Button size="sm" variant="ghost" className="h-7 shrink-0 px-2 text-xs" onClick={onCancel}>
-      {cancel ?? "Stop"}
-    </Button>
-  ) : null;
-  const status_ = statusText != null ? <AgentRunStatus label={statusText} phase={PHASE[status]} active={running} className={cn("min-h-0 py-0 text-xs", !compact && "mt-0.5")} /> : null;
 
   return (
     <div
       data-yunui="agent-job-card"
       data-status={status}
       aria-label={typeof title === "string" ? title : undefined}
-      className={cn(!compact && "overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className)}
+      className={cn("min-w-0 text-[13px]", !compact && "overflow-hidden rounded-xl border border-border bg-card text-card-foreground", className)}
     >
-      {compact ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="min-w-0 flex-1">{status_}</div>
-          {stop}
+      <div className={cn("flex min-h-10 items-center gap-1", !compact && "pl-3 pr-1.5")}>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 py-1">
+          {!compact && (
+            <span className="flex min-w-0 max-w-full items-center gap-2 font-medium">
+              {icon != null && <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>}
+              <span className="truncate">{title}</span>
+            </span>
+          )}
+          {statusText != null && <AgentRunStatus label={statusText} phase={PHASE[status]} active={running} className="min-h-0 min-w-0 py-0 text-xs" />}
         </div>
-      ) : (
-        <div className="flex items-center gap-3 px-3 py-2.5">
-          <IconTile size={32}>{tileIcon}</IconTile>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{title}</p>
-            {status_}
-          </div>
-          {stop}
-        </div>
-      )}
-      {running && total > 0 && (
-        <div className={cn(compact ? "pt-1.5" : "px-3 pb-2")}>
-          <Progress value={pct} className="h-1 bg-foreground/10" aria-label={progress ?? "Progress"} />
-        </div>
-      )}
+        {running && onCancel && <Button size="sm" variant="ghost" onClick={onCancel}>{L.cancel ?? "Stop"}</Button>}
+        {steps.length > 0 && (
+          <IconButton
+            size="sm"
+            tooltip={false}
+            className="size-7"
+            label={stepsName}
+            aria-expanded={open}
+            aria-controls={stepsId}
+            icon={<ChevronDown className={cn("size-3.5 transition-transform duration-(--dur-fast)", open && "rotate-180")} />}
+            onClick={() => setUserOpen(!open)}
+          />
+        )}
+      </div>
+      {running && total > 0 && <Progress value={pct} className="h-0.5 rounded-none bg-foreground/10" aria-label={L.progress ?? "Progress"} />}
       {steps.length > 0 && (
-        <div className={cn(compact ? "mt-1 -ml-1.5 max-h-48 overflow-y-auto" : "border-t border-border px-2 py-1.5")}>
-          <AgentTimeline blocks={[...steps]} active={running} defaultOpen={running} labels={{ ...timelineLabels, summary }} />
+        <div
+          id={stepsId}
+          aria-hidden={!open}
+          inert={!open}
+          className={cn("grid transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
+        >
+          <ul className={cn("min-h-0 overflow-hidden", compact && open && "max-h-48 overflow-y-auto")}>
+            {steps.map((step, i) => (
+              <li key={step.id} className={cn("flex min-w-0 items-start gap-2 py-1 leading-5", !compact && "px-3", i === 0 && "pt-2", i === steps.length - 1 && "pb-2.5")}>
+                <span className="flex h-5 items-center">{statusIcon(step.status)}</span>
+                <span className="sr-only">{stepStatusText(step.status, L)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate", step.status === "running" ? "text-foreground" : "text-muted-foreground")}>{step.label}</span>
+                  {step.details?.map((detail) => <span key={detail.id} className="flex justify-between gap-3 text-xs text-muted-foreground"><span className="min-w-0 truncate">{detail.label}</span>{detail.meta != null && <span className="shrink-0 tabular-nums">{detail.meta}</span>}</span>)}
+                </span>
+                {step.amount != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{step.amount}</span>}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-      {result != null && <div className={cn(!compact && "border-t border-border p-2")}>{result}</div>}
+      {result != null && <div className={cn(!compact && "border-t border-border p-1.5")}>{result}</div>}
     </div>
   );
 }

@@ -24,8 +24,22 @@ patch = fixes, anything may change between 0.x releases).
 - `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.
 - `GenerationStats` `variant="inline"`: the reply's numbers as one muted line split by "·" (in, out, tok/s, TTFT, total, think time), with `estimated`, `waitingLabel`, `formatNumber` and new labels (`in`, `out`, `think`, `seconds`). `live` draws streaming numbers at a readable pace (at most every `LIVE_READING_INTERVAL_MS` = 240 ms, ending on the last reported value) in a box that only grows while live. `details` / `detailsNote` / `detailsLabel` add a focusable tooltip with the exact numbers. The chips variant is unchanged.
 
+### Changed
+
+- The package ships one file per source module instead of shared chunks, so an app loads only the components it imports. Import paths and exports are unchanged.
+- `ShinyButton` is 42 px tall (was 48) with less side padding. `MemoryGroup` labels are `h3`.
+- `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 42 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
+- `AgentTimeline`: a tool row is one line of text with its mark right after it (no grey bar across the row), rows are 28 px, a single tool call has no "1 step" line above it, an answered approval folds, and only Allow is outlined.
+- `AgentJobCard`: one line for the title and status, a hairline for progress, compact steps that fold once the job is over (they stayed open).
+- `QuizCard`, `MistakeCard`: options are plain rows that tint when chosen, and a result is an icon and text instead of red and green boxes. The labels no longer add a full-width colon.
+- `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions and the follow-ups of `StreamingText` are small secondary buttons. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
+- `StepSlider` fills with the foreground colour, like `Slider`; the brand colour is opt-in with `data-accent-source="brand"`.
+- `ChatNudgeBubble` is opaque, like every other YunUI panel.
+
 ### Fixed
 
+- `ChatMessage`: a user's message lines up with the reply column and the composer in a container wider than 820 px. It sat at the container's edge.
+- `StreamingText` with `renderContent` showed two carets when the renderer draws its own.
 - Provider icons match whole name tokens, as developer icons already do: a provider id that merely contains a known name no longer shows its icon.
 - `ChatComposer`: the border and the "Drop files" hint of a file being dragged over it used a class that emitted no CSS.
 - Docs: the AgentLoading, ToolCall and ScrollArea pages answered 500.

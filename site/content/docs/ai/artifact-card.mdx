@@ -1,0 +1,37 @@
+A compact card for something an assistant made. `kind` picks its mark, so a note, a pack, a quiz and a source look the same everywhere. `variant="row"` is the same line without a border, for a list.
+
+## Import
+
+```tsx
+import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="ArtifactCard">
+  <ArtifactCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ArtifactCard
+  kind="note"
+  title="Release notes"
+  meta="Note · 4 sections"
+  onOpen={open}
+  openLabel="Open the release notes"
+/>
+```
+
+`ArtifactKindTile` and `ArtifactKindIcon` draw the mark alone, for a place with its own layout.
+
+## Props
+
+### ArtifactCard
+
+<PropsTable name="ArtifactCard" />
+
+### ArtifactKindTile
+
+<PropsTable name="ArtifactKindTile" />

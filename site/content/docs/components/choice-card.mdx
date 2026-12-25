@@ -1,0 +1,31 @@
+An option you choose by how it looks: a scene, a template, a cover. A preview on top, a name, and an optional line under it. For options that are only words use [RadioGroup](/docs/components/radio-group).
+
+## Import
+
+```tsx
+import { ChoiceCard } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="ChoiceCard">
+  <ChoiceCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ChoiceCard
+  selected={scene === "dawn"}
+  title="Dawn"
+  description="Warm, low light"
+  media={<img src={dawn} alt="" />}
+  onClick={() => setScene("dawn")}
+/>
+```
+
+`selected` sets `aria-pressed`. Put the cards in an element with `role="group"` and a name.
+
+## Props
+
+<PropsTable name="ChoiceCard" />

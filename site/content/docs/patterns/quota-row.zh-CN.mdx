@@ -1,0 +1,32 @@
+管理列表中的一行：是谁、用了多少、个人上限，以及暂停开关。
+
+## 导入
+
+```tsx
+import { QuotaRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="QuotaRow">
+  <QuotaRowDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<QuotaRow
+  name="Ada"
+  subtitle="18 messages today"
+  limits={[{ id: "messages", ariaLabel: "Messages a day for Ada", value: null, placeholder: "50", onCommit: save }]}
+  blocked={paused}
+  onBlockedChange={setPaused}
+  blockLabel="Pause Ada"
+/>
+```
+
+留空表示使用默认值，默认值显示在占位文字中。字段失去焦点时执行 `onCommit`。由于每行重复，请在 `ariaLabel` 与 `blockLabel` 中写入姓名。
+
+## 属性
+
+<PropsTable name="QuotaRow" />

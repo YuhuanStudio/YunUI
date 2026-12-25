@@ -520,9 +520,6 @@
         "emptyDesc": "Your generated images will appear here.",
         "generate": "Generate"
       },
-      "thinkingBlock": {
-        "title": "Thinking block (AI)"
-      },
       "toast": {
         "title": "Toast (sonner)",
         "description": "Themed toast helpers — success / error / info / warning.",
@@ -666,8 +663,8 @@
         "description": "A lazy-loaded, click-to-zoom image for markdown / LLM output — rounded, bordered and lightbox-ready."
       },
       "chatDemo": {
-        "title": "Chat",
-        "description": "A ChatHeader, a ChatMessageList of ChatMessage rows (assistant body via MarkdownRenderer), and a controlled ChatComposer. Type a message and press Enter."
+        "title": "Agent",
+        "description": "A whole assistant on YunUI, played from a script: ask, watch it think and use tools, answer its questions, approve a step, take a quiz, and look at what it remembers and spends."
       },
       "generationStats": {
         "title": "GenerationStats",

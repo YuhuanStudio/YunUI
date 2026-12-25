@@ -180,7 +180,7 @@ export function StreamingText({
         <div className="min-w-0 break-words text-[13px] leading-relaxed text-foreground">
           {renderContent(visibleContent.map((token) => (token.cite || token.sourceId) && token.sourceId && sourceById.has(token.sourceId) ? `[${token.text.replace(/[\[\]]/g, "")}](${citationHref(token.sourceId)})` : token.text).join(""))}
           {state === "streaming" ? <span role="status" className="sr-only">{label.streaming}</span> : null}
-          {state === "streaming" ? <span aria-hidden="true" data-yunui="streaming-caret" className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" /> : null}
+          {state === "streaming" ? <span aria-hidden="true" data-yunui="streaming-caret" className="ml-0.5 inline-block [[data-yunui-streaming]~&]:hidden h-3 w-0.5 translate-y-0.5 rounded-full bg-foreground motion-safe:animate-pulse motion-reduce:animate-none" /> : null}
         </div>
       ) : (
         <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground">
@@ -221,7 +221,7 @@ export function StreamingText({
               <button id={sourceToggleId} type="button" aria-expanded={isSourcesOpen} aria-controls={sourceListId} aria-label={`${sources.length} ${label.sources}`} disabled={!canChangeSourcesOpen} onClick={() => setSourcesOpen(!isSourcesOpen)} className="ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
                 {/* one rounded-square tile per site (a favicon, or the site's initial), up to three; the count says how many sources */}
                 <span className="flex -space-x-1">{sources.filter((s, i, all) => all.findIndex((o) => sourceKey(o) === sourceKey(s)) === i).slice(0, 3).map((source) => <SourceImage key={source.id} Image={Image} source={source} compact/>)}</span>
-                <span>{sources.length} {label.sources}</span>
+                <span className="whitespace-nowrap">{sources.length} {label.sources}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("transition-transform", isSourcesOpen && "rotate-180")}><path d="m6 9 6 6 6-6"/></svg>
               </button>
             ) : null}
@@ -242,7 +242,7 @@ export function StreamingText({
           {followUps.length > 0 ? (
             <div className="mt-2.5">
               <p className="text-[12px] font-medium text-muted-foreground">{label.followUps}</p>
-              <SuggestionList className="mt-0.5" items={followUps} onPick={onFollowUp} idBase={`${baseId}-follow-up`} />
+              <SuggestionList className="mt-1.5" items={followUps} onPick={onFollowUp} idBase={`${baseId}-follow-up`} />
             </div>
           ) : null}
         </>

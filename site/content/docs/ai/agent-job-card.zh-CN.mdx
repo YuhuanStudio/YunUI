@@ -1,0 +1,33 @@
+对话继续进行时在后台执行的任务。一行文字说明是什么、进行到哪里，细线显示进度，步骤列在下方：执行时展开，结束后收起。
+
+## 导入
+
+```tsx
+import { AgentJobCard } from "@yuhuanowo/yunui/ai";
+```
+
+## 示例
+
+<ComponentPreview title="AgentJobCard">
+  <AgentJobCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AgentJobCard
+  title="Weekly summary"
+  status="running"
+  done={1}
+  total={3}
+  statusText="Step 2 of 3"
+  onCancel={stop}
+  steps={[{ kind: "task", id: "read", label: "Read the sources", status: "done" }]}
+/>
+```
+
+卡片本身不执行任何工作：`done`、`total` 与 `steps` 由 host 提供。任务产出内容时，用 `result` 传入，或直接换成 [ArtifactCard](/docs/ai/artifact-card)。`compact` 去掉边框与标题，适合放在其他行内。
+
+## 属性
+
+<PropsTable name="AgentJobCard" />

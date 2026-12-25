@@ -1,0 +1,27 @@
+A button that acts only after it has been held for `duration` milliseconds. It fills while held; letting go early cancels. Use it for a step that should not happen by a slip, where a confirmation dialog would be too much.
+
+## Import
+
+```tsx
+import { HoldButton } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="HoldButton">
+  <HoldButtonDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<HoldButton duration={1500} onHold={endSession}>
+  Hold to end session
+</HoldButton>
+```
+
+Space and Enter can be held too. Say "hold" in the label: nothing else tells a person that a click is not enough. Under reduced motion the fill moves in steps and the hold is still required.
+
+## Props
+
+<PropsTable name="HoldButton" />

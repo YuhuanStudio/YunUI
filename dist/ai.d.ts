@@ -244,7 +244,7 @@ interface AgentJobCardLabels extends AgentTimelineLabels {
 }
 interface AgentJobCardProps {
     title: React.ReactNode;
-    /** The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default. */
+    /** An optional glyph before the title. The status line already carries the spinner or check. */
     icon?: React.ReactNode;
     status: AgentJobStatus;
     /** Steps finished and steps in all: drives the progress bar while running. */
@@ -258,15 +258,15 @@ interface AgentJobCardProps {
     steps?: readonly AgentTimelineTaskBlock[];
     /** What the job produced (a note, a quiz…): sits below the steps, inside the card. */
     result?: React.ReactNode;
-    /** Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name). */
+    /** Plain placement inside something that already is a row or card: no border, no title (the title stays as the accessible name). */
     compact?: boolean;
     labels?: AgentJobCardLabels;
     className?: string;
 }
 /**
- * A background job in a conversation: what it is, one status line, a progress
- * bar, the steps it takes and, when it lands, what it made. Presentational: the
- * host polls the job and maps it onto these props.
+ * A long job an assistant runs in the background. One line says what it is and where it has got to, a hairline shows how
+ * far, and the steps sit under it: open while it runs, folded once it is over. Presentational: the host runs the job,
+ * reports `done` / `total` / `steps`, and handles the stop.
  */
 declare function AgentJobCard({ title, icon, status, done, total, statusText, onCancel, steps, result, compact, labels, className }: AgentJobCardProps): React.JSX.Element;
 
@@ -937,8 +937,8 @@ interface MistakeCardProps {
     className?: string;
 }
 /**
- * One question the student got wrong: the prompt, what they answered and what was right (in the
- * same tinted boxes `QuizCard` grades with), and a way to say "I know this now".
+ * One question the student got wrong: the prompt, what they answered and what was right (marked
+ * the way `QuizCard` marks a graded question), and a way to say "I know this now".
  */
 declare function MistakeCard({ prompt, given, answer, explanation, meta, onResolve, renderText, labels, className }: MistakeCardProps): React.JSX.Element;
 

@@ -23,7 +23,7 @@ import {
 
 ## 組合到一起
 
-工作區範例組合了公開匯出的 `ChatHeader`、`ChatMessageList`、`ChatMessage`、`ChatComposer`、`AgentRunStatus`、`AgentTimeline`、`ApprovalQuestion` 和 `MarkdownRenderer`。來源/模型清單和五種 agent 狀態都是本地文件 fixture；頁面不會送出訊息或工具請求。
+[展示頁](/showcase#chat)用這個元件演示一段完整對話：建議問題、思考、工具、提問、批准、背景工作、測驗、記憶與用量。下方預覽則用來切換固定狀態。兩者都是公開匯出的 `AgentChat`（`@yuhuanowo/yunui/ai`）：host 把自己的狀態對應到 `messages` 與 `composer`，元件不保存資料，也不執行模型。請直接使用它，不要自行拼裝標題、訊息清單與輸入框。來源/模型清單和五種 agent 狀態都是本地文件 fixture；頁面不會送出訊息或工具請求。
 
 <ComponentPreview
   compactPadding

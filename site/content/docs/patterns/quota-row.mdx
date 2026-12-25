@@ -1,0 +1,32 @@
+One line of an admin list: who it is, what they used, their own limits, and a switch that pauses them.
+
+## Import
+
+```tsx
+import { QuotaRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="QuotaRow">
+  <QuotaRowDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<QuotaRow
+  name="Ada"
+  subtitle="18 messages today"
+  limits={[{ id: "messages", ariaLabel: "Messages a day for Ada", value: null, placeholder: "50", onCommit: save }]}
+  blocked={paused}
+  onBlockedChange={setPaused}
+  blockLabel="Pause Ada"
+/>
+```
+
+An empty field means "use the default", which the placeholder shows. `onCommit` runs when the field loses focus. Put the person's name in `ariaLabel` and `blockLabel`, since the row repeats.
+
+## Props
+
+<PropsTable name="QuotaRow" />

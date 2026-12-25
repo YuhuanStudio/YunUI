@@ -1,0 +1,32 @@
+用于助手有话要说、但没有人提问的时候。`bubble` 会指向所属的控件；`inline` 是对话中的卡片。何时出现由 host 决定。
+
+## 导入
+
+```tsx
+import { ChatNudgeBubble } from "@yuhuanowo/yunui/chat";
+```
+
+## 示例
+
+<ComponentPreview title="ChatNudgeBubble">
+  <ChatNudgeBubbleDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ChatNudgeBubble
+  anchor={dockIcon}
+  label="Build finished"
+  text="Two tests failed. Shall I look at them?"
+  action={{ label: "Look now", onClick: open }}
+  onDismiss={close}
+  autoDismissMs={10_000}
+/>
+```
+
+一定要提供关闭方式，并在它消失后把内容保留在别处。`avoid` 接受选择器，指定不能遮住的元素。
+
+## 属性
+
+<PropsTable name="ChatNudgeBubble" />

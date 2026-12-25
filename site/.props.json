@@ -374,7 +374,7 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name)."
+      "description": "Plain placement inside something that already is a row or card: no border, no title (the title stays as the accessible name)."
     },
     {
       "name": "done",
@@ -388,7 +388,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default."
+      "description": "An optional glyph before the title. The status line already carries the spinner or check."
     },
     {
       "name": "labels",
@@ -3045,7 +3045,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses."
+      "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default; `null` for none."
     },
     {
       "name": "className",
@@ -3053,6 +3053,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show the suggestions but do not accept a pick, e.g. while a model loads."
     },
     {
       "name": "labels",
@@ -3080,7 +3087,14 @@
       "type": "readonly string[]",
       "required": false,
       "defaultValue": "[]",
-      "description": "Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups."
+      "description": "Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`."
+    },
+    {
+      "name": "suggestionsTestId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "`data-testid` of the suggestions group."
     },
     {
       "name": "title",
@@ -3800,8 +3814,22 @@
   ],
   "SuggestionList": [
     {
+      "name": "align",
+      "type": "\"start\" | \"center\"",
+      "required": false,
+      "defaultValue": "start",
+      "description": "`start` wraps them along the text; `center` stacks them under a centred heading."
+    },
+    {
       "name": "className",
       "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -9767,7 +9795,7 @@
     },
     {
       "name": "description",
-      "type": "string",
+      "type": "ReactNode",
       "required": false,
       "defaultValue": null,
       "description": "Supporting text below the title."
@@ -9788,7 +9816,7 @@
     },
     {
       "name": "title",
-      "type": "string",
+      "type": "ReactNode",
       "required": true,
       "defaultValue": null,
       "description": "Heading text. In the `inline` size this is the message itself."
@@ -9981,7 +10009,7 @@
       "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\"",
       "required": false,
       "defaultValue": "md",
-      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40)."
+      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36)."
     },
     {
       "name": "variant",

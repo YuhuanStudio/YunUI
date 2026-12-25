@@ -2,7 +2,8 @@
 
 此目錄保存決策、批准、來源與驗證，不是正式元件或 consumer 使用範例。
 正式實作在 `src/`，網站在 `site/`，consumer 契約在 `agent/`。
-版本仍為 **0.2.18**；本輪重構已整合，**發布暫停**。
+目前版本見 `package.json`；尚未發布的改動見 `CHANGELOG.md` 的 Unreleased。**發版須由 owner 明確要求。**
+2026-12-25：console 與 Nook 兩條線合併回 main；聊天畫面統一使用 `AgentChat`，按鈕縮小。
 
 ## 應用整合與歷史 Demo
 

@@ -210,14 +210,15 @@ type OpenProps = {
 };
 
 function useDisclosure({ id, open: controlledOpen, defaultOpen = false, onToggleRow }: OpenProps) {
-    const [internalOpen, setInternalOpen] = useState(defaultOpen);
+    // Until the person clicks, the row follows its default: a call waiting for an answer is open, and folds once answered.
+    const [userOpen, setUserOpen] = useState<boolean | null>(null);
     const controlled = controlledOpen !== undefined;
-    const open = controlled ? controlledOpen : internalOpen;
+    const open = controlled ? controlledOpen : userOpen ?? defaultOpen;
     const canToggle = !controlled || Boolean(onToggleRow);
     const toggle = () => {
         if (!canToggle) return;
         const next = !open;
-        if (!controlled) setInternalOpen(next);
+        if (!controlled) setUserOpen(next);
         onToggleRow?.(id, next);
     };
     return { open, canToggle, toggle };
@@ -240,7 +241,8 @@ function Collapse({ open, children, id }: { open: boolean; children: ReactNode; 
     );
 }
 
-function statusIcon(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled") {
+/** Shared with AgentJobCard; not part of the public API. */
+export function statusIcon(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled") {
     if (status === "running") return <Loader2 aria-hidden className="h-3.5 w-3.5 shrink-0 motion-safe:animate-spin text-primary" />;
     if (status === "done") return <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-(--success)" />;
     if (status === "error" || status === "failed") return <CircleAlert aria-hidden className="h-3.5 w-3.5 shrink-0 text-(--error)" />;
@@ -248,7 +250,7 @@ function statusIcon(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | 
     return <Clock3 aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />;
 }
 
-function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled", labels: AgentTimelineLabels) {
+export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled", labels: AgentTimelineLabels) {
     if (status === "done") return labels.completed ?? "Completed";
     if (status === "failed") return labels.failed ?? "Failed";
     if (status === "cancelled") return labels.cancelled ?? "Cancelled";
@@ -326,16 +328,14 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                 aria-expanded={expandable ? disclosure.open : undefined}
                 aria-controls={expandable ? detailId : undefined}
                 onClick={disclosure.toggle}
-                className="group flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
+                className="group flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
             >
                 {block.iconNode != null ? <span aria-hidden className="flex shrink-0 items-center justify-center">{block.iconNode}</span> : <Icon aria-hidden size={14} className="shrink-0 text-muted-foreground" />}
                 <span className="shrink-0 text-[13px] font-medium text-foreground">{block.verb}</span>
                 {block.summary || block.command ? (
-                    <span className="min-w-0 flex-1 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11.5px] text-muted-foreground">
-                        {block.summary ?? block.command}
-                    </span>
-                ) : <span className="min-w-0 flex-1" />}
-                {approval?.decision ? <Badge variant={approval.decision === "approved" ? "success" : "error"}>{approval.decidedLabel ?? approval.decision}</Badge> : null}
+                    <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">{block.summary ?? block.command}</span>
+                ) : null}
+                {approval?.decision ? <span data-decision={approval.decision} className={cn("shrink-0 text-xs", approval.decision === "approved" ? "text-muted-foreground" : "text-error")}>{approval.decidedLabel ?? approval.decision}</span> : null}
                 {statusIcon(block.status)}
                 <span className="sr-only">{statusText(block.status, labels)}</span>
                 {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
@@ -346,12 +346,12 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                 <Collapse id={detailId} open={disclosure.open}>
                     <div className="ml-6 mr-2 mt-0.5 border-l border-border/70 py-1.5 pl-3">
                         {approval?.message != null ? <p className="mb-1.5 text-[12.5px] text-muted-foreground">{approval.message}</p> : null}
-                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${block.summary ?? block.command ?? ""}`} className="mb-1.5 max-h-60 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">{approval.argsText}</pre> : null}
+                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${block.summary ?? block.command ?? ""}`} className="mb-2 max-h-60 w-fit max-w-full overflow-auto whitespace-pre-wrap rounded-md bg-muted/60 px-2 py-1 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">{approval.argsText}</pre> : null}
                         {pending && approval ? (
-                            <div className="mb-2 flex flex-wrap items-center gap-2">
+                            <div className="mb-1 flex flex-wrap items-center gap-1">
                                 <Button type="button" size="sm" variant="primary" disabled={approval.disabled || approval.busy || !onApprove} onClick={() => { if (!approval.disabled && !approval.busy) onApprove?.(approvalId); }}>{approval.allowLabel}</Button>
-                                {approval.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="secondary" disabled={approval.disabled || approval.busy} onClick={() => { if (!approval.disabled && !approval.busy) onApproveAlways(approvalId); }}>{approval.alwaysLabel}</Button> : null}
-                                <Button type="button" size="sm" variant="outline" disabled={approval.disabled || approval.busy || !onReject} onClick={() => { if (!approval.disabled && !approval.busy) onReject?.(approvalId); }}>{approval.denyLabel}</Button>
+                                {approval.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="ghost" disabled={approval.disabled || approval.busy} onClick={() => { if (!approval.disabled && !approval.busy) onApproveAlways(approvalId); }}>{approval.alwaysLabel}</Button> : null}
+                                <Button type="button" size="sm" variant="ghost" disabled={approval.disabled || approval.busy || !onReject} onClick={() => { if (!approval.disabled && !approval.busy) onReject?.(approvalId); }}>{approval.denyLabel}</Button>
                                 {approval.busy ? <span role="status" className="text-xs text-muted-foreground">{labels.waitingForHost ?? "Waiting for host…"}</span> : null}
                             </div>
                         ) : null}
@@ -420,12 +420,12 @@ function TaskRow({ block, labels, onToggleRow }: {
                 aria-expanded={expandable ? disclosure.open : undefined}
                 aria-controls={expandable ? detailId : undefined}
                 onClick={disclosure.toggle}
-                className="flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-sm px-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
+                className="flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
             >
                 {statusIcon(block.status)}
                 {/* the icon says the state (the summary line says the rest); the word is for assistive tech, the same for every state */}
                 <span className="sr-only">{statusText(block.status, labels)}</span>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{block.label}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{block.label}</span>
                 {block.amount != null ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{block.amount}</span> : null}
                 {block.step !== undefined && block.status === "running" ? <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{block.step}</span> : null}
                 {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
@@ -455,10 +455,10 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labe
             {block.message != null ? <p className="ml-6 mt-1 text-[12.5px] text-muted-foreground">{block.message}</p> : null}
             {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className="ml-6 mt-1 max-h-40 overflow-auto whitespace-pre-wrap bg-muted/30 px-2 py-1.5 font-mono text-[11.5px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">{block.argsText}</pre> : null}
             {!block.decision ? (
-                <div className="ml-6 mt-2 flex flex-wrap items-center gap-2">
+                <div className="ml-6 mt-2 flex flex-wrap items-center gap-1">
                     <Button type="button" size="sm" variant="primary" disabled={block.disabled || block.busy || !onApprove} onClick={() => { if (!block.disabled && !block.busy) onApprove?.(block.id); }}>{block.allowLabel}</Button>
-                    {block.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="outline" disabled={block.disabled || block.busy} onClick={() => { if (!block.disabled && !block.busy) onApproveAlways(block.id); }}>{block.alwaysLabel}</Button> : null}
-                    <Button type="button" size="sm" variant="outline" disabled={block.disabled || block.busy || !onReject} onClick={() => { if (!block.disabled && !block.busy) onReject?.(block.id); }}>{block.denyLabel}</Button>
+                    {block.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="ghost" disabled={block.disabled || block.busy} onClick={() => { if (!block.disabled && !block.busy) onApproveAlways(block.id); }}>{block.alwaysLabel}</Button> : null}
+                    <Button type="button" size="sm" variant="ghost" disabled={block.disabled || block.busy || !onReject} onClick={() => { if (!block.disabled && !block.busy) onReject?.(block.id); }}>{block.denyLabel}</Button>
                     {block.busy ? <span role="status" className="text-xs text-muted-foreground">{labels?.waitingForHost ?? "Waiting for host…"}</span> : null}
                 </div>
             ) : null}
@@ -505,22 +505,24 @@ export function AgentTimeline({
         onOpenChange?.(next);
     };
 
+    // One tool call says it all in its own row: a "1 step" line above it would only repeat it.
+    const showSummary = controlled || !defaultOpen || active || visible.length > 1 || visible[0].kind !== "tool";
     return (
         <div className={cn("flex min-w-0 flex-col", className)} data-yunui="agent-timeline">
-            <button
+            {showSummary ? <button
                 type="button"
                 disabled={!canToggle}
                 aria-expanded={isOpen}
                 aria-controls={contentId}
                 onClick={requestOpen}
-                className="flex min-h-8 w-fit max-w-full items-center gap-2 rounded-sm px-1.5 text-left text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
+                className="flex min-h-7 w-fit max-w-full items-center gap-2 rounded-lg px-2 text-left text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
             >
                 <Sparkles aria-hidden className={cn("h-3.5 w-3.5 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
                 {active ? <TextShimmer text={summary} active data-agent-timeline-active="true" className="min-w-0 flex-1 truncate" /> : <span className="min-w-0 flex-1 truncate">{summary}</span>}
                 <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
-            </button>
+            </button> : null}
             <Collapse open={isOpen} id={contentId}>
-                <div className="mt-1 flex min-w-0 flex-col gap-0.5">
+                <div className="mt-0.5 flex min-w-0 flex-col gap-0.5">
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
                         if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} />;

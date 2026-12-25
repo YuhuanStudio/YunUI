@@ -1,0 +1,26 @@
+A number whose digits roll to the new value. For a value that changes now and then, such as a total after an action. For a reading that arrives many times a second use [LiveNumber](/docs/components/live-number), which holds steady.
+
+## Import
+
+```tsx
+import { MotionNumber } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="MotionNumber">
+  <MotionNumberDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<MotionNumber value={total} grouping />
+<MotionNumber value={0.4213} decimals={2} prefix="$" />
+```
+
+A string is accepted too, already formatted: digits roll and other characters stay. Under reduced motion the value changes at once.
+
+## Props
+
+<PropsTable name="MotionNumber" />

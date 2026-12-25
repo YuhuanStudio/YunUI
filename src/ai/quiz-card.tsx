@@ -3,7 +3,7 @@
 import * as React from "react";
 import { BookMarked, Check, ClipboardCheck, FileText, Globe, NotebookPen, X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge, Button, Input } from "../primitives";
+import { Button, IconButton, Input } from "../primitives";
 import { Checkbox } from "../primitives/checkbox";
 import { RadioGroup, RadioGroupItem } from "../primitives/radio-group";
 import { IconTile } from "../patterns/brand-icons";
@@ -93,8 +93,6 @@ export interface QuizCardProps {
   className?: string;
 }
 
-const letter = (i: number) => String.fromCharCode(65 + i);
-
 export function QuizCard({ title, intro, questions, answers, onAnswersChange, results, onSubmit, onRetry, submitting, renderText, actions, labels, className }: QuizCardProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const text = (s: string) => (renderText ? renderText(s) : s);
@@ -105,98 +103,84 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
   const right = (results ?? []).filter((r) => r.correct).length;
 
   return (
-    <section className={cn("rounded-2xl border border-border bg-card text-card-foreground", className)} data-yunui="quiz-card">
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <IconTile size={32}>
-          <ClipboardCheck />
-        </IconTile>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold">{title}</h3>
-          <p className="text-xs text-muted-foreground">{L.questions(questions.length)}</p>
-        </div>
-        {graded && (
-          <Badge variant={right === questions.length ? "success" : "outline"} className="shrink-0 tabular-nums">
-            {L.score(right, questions.length)}
-          </Badge>
-        )}
+    <section className={cn("rounded-xl border border-border bg-card text-card-foreground", className)} data-yunui="quiz-card">
+      <header className="flex min-h-11 items-center gap-2 px-4 pt-2">
+        <h3 className="min-w-0 truncate text-sm font-semibold">{title}</h3>
+        <p className="shrink-0 text-xs text-muted-foreground">{L.questions(questions.length)}</p>
+        <span className="flex-1" />
+        {graded && <p className={cn("shrink-0 text-xs font-medium tabular-nums", right === questions.length ? "text-success" : "text-foreground")}>{L.score(right, questions.length)}</p>}
         {actions}
       </header>
-      {intro != null && <div className="px-4 pt-3 text-sm text-muted-foreground">{intro}</div>}
-      <ol className="flex flex-col divide-y divide-border">
+      {intro != null && <div className="px-4 pb-1 text-[13px] text-muted-foreground">{intro}</div>}
+      <ol className="flex flex-col pb-1">
         {questions.map((q, i) => {
           const r = byId.get(q.id);
           const a = answers[q.id];
           const name = `quiz-${q.id}`;
           return (
-            <li key={q.id} className="px-4 py-4" data-state={r ? (r.correct ? "correct" : "wrong") : undefined}>
+            <li key={q.id} className="px-4 py-2.5" data-state={r ? (r.correct ? "correct" : "wrong") : undefined}>
               <div className="flex items-start gap-2">
-                <span className="mt-0.5 w-5 shrink-0 text-sm font-medium text-muted-foreground tabular-nums">{i + 1}.</span>
-                <div className="min-w-0 flex-1 text-sm leading-relaxed [&_p]:m-0">{text(q.prompt)}</div>
+                <span className="w-4 shrink-0 text-[13px] leading-6 text-muted-foreground tabular-nums">{i + 1}.</span>
+                <div className="min-w-0 flex-1 text-[13px] font-medium leading-6 [&_p]:m-0">{text(q.prompt)}{q.type === "multi" && <span className="ml-2 inline-block text-xs font-normal text-muted-foreground">{L.multiHint}</span>}</div>
                 {r && (
-                  <span className={cn("inline-flex shrink-0 items-center gap-1 text-xs font-medium", r.correct ? "text-success" : "text-error")}>
+                  <span className={cn("inline-flex shrink-0 items-center gap-1 text-xs leading-6", r.correct ? "text-success" : "text-error")}>
                     {r.correct ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}
                     {r.correct ? L.correct : L.wrong}
                   </span>
                 )}
               </div>
-              {q.source != null && <p className="mt-1 pl-7 text-[11px] text-muted-foreground">{q.source}</p>}
-              <div className="mt-3 pl-7">
+              {q.source != null && <p className="pl-6 text-[11px] text-muted-foreground">{q.source}</p>}
+              <div className="mt-1 pl-4">
                 {q.type === "single" || q.type === "truefalse" ? (
                   <RadioGroup
                     value={a === null || a === undefined ? "" : String(q.type === "truefalse" ? (a ? 1 : 0) : a)}
                     onValueChange={(v) => set(q.id, q.type === "truefalse" ? v === "1" : Number(v))}
                     disabled={graded}
                     aria-label={q.prompt.slice(0, 80)}
-                    className="gap-1.5"
+                    className={q.type === "truefalse" ? "flex flex-wrap gap-1" : "gap-0"}
                   >
                     {(q.type === "truefalse" ? [L.trueLabel, L.falseLabel] : (q.choices ?? [])).map((c, k) => {
                       const value = q.type === "truefalse" ? (k === 0 ? 1 : 0) : k;
                       const chosen = q.type === "truefalse" ? a === (k === 0) : a === k;
                       const isAnswer = r?.answer !== undefined && (q.type === "truefalse" ? r.answer === (k === 0) : r.answer === k);
                       return (
-                        <Option key={k} id={`${name}-${k}`} chosen={chosen} isAnswer={graded && isAnswer} wrongPick={graded && chosen && !isAnswer} mark={q.type === "single" ? letter(k) : undefined}>
-                          <RadioGroupItem value={String(value)} id={`${name}-${k}`} className="mt-0.5 shrink-0" />
+                        <Option key={k} id={`${name}-${k}`} chosen={chosen} isAnswer={graded && isAnswer} wrongPick={graded && chosen && !isAnswer}>
+                          <RadioGroupItem value={String(value)} id={`${name}-${k}`} className="mt-[3px] shrink-0" />
                           <span className="min-w-0 flex-1 [&_p]:m-0">{q.type === "single" ? text(c as string) : c}</span>
                         </Option>
                       );
                     })}
                   </RadioGroup>
                 ) : q.type === "multi" ? (
-                  <div className="flex flex-col gap-1.5" role="group" aria-label={`${q.prompt.slice(0, 60)} · ${L.multiHint}`}>
-                    <p className="text-[11px] text-muted-foreground">{L.multiHint}</p>
+                  <div className="flex flex-col" role="group" aria-label={`${q.prompt.slice(0, 60)} · ${L.multiHint}`}>
                     {(q.choices ?? []).map((c, k) => {
                       const list = Array.isArray(a) ? a : [];
                       const chosen = list.includes(k);
                       const isAnswer = Array.isArray(r?.answer) && (r!.answer as number[]).includes(k);
                       return (
-                        <Option key={k} id={`${name}-${k}`} chosen={chosen} isAnswer={graded && isAnswer} wrongPick={graded && chosen && !isAnswer} mark={letter(k)}>
-                          <Checkbox id={`${name}-${k}`} checked={chosen} disabled={graded} onCheckedChange={(on) => set(q.id, on ? [...list, k].sort() : list.filter((x) => x !== k))} className="mt-0.5 shrink-0" />
+                        <Option key={k} id={`${name}-${k}`} chosen={chosen} isAnswer={graded && isAnswer} wrongPick={graded && chosen && !isAnswer}>
+                          <Checkbox id={`${name}-${k}`} checked={chosen} disabled={graded} onCheckedChange={(on) => set(q.id, on ? [...list, k].sort() : list.filter((x) => x !== k))} className="mt-[3px] shrink-0" />
                           <span className="min-w-0 flex-1 [&_p]:m-0">{text(c)}</span>
                         </Option>
                       );
                     })}
                   </div>
                 ) : (
-                  <Input value={typeof a === "string" ? a : ""} onChange={(e) => set(q.id, e.target.value)} disabled={graded} placeholder={L.shortPlaceholder} aria-label={`${i + 1}. ${q.prompt.slice(0, 60)}`} className="h-9" />
+                  <Input value={typeof a === "string" ? a : ""} onChange={(e) => set(q.id, e.target.value)} disabled={graded} placeholder={L.shortPlaceholder} aria-label={`${i + 1}. ${q.prompt.slice(0, 60)}`} className="ml-2 h-8 w-[calc(100%-0.5rem)] max-w-sm text-[13px]" />
                 )}
               </div>
               {r && (
-                <ResultNote correct={r.correct} className="mt-3 ml-7 text-sm">
-                  {q.type === "short" && r.answer !== undefined && (
-                    <p className="text-xs">
-                      <span className="font-medium">{L.answerIs}：</span>
-                      {String(r.answer)}
-                    </p>
-                  )}
-                  {r.feedback && <p className="text-xs text-muted-foreground">{r.feedback}</p>}
-                  {r.explanation && <div className="mt-1 text-[13px] leading-relaxed text-foreground/90 [&_p]:m-0">{text(r.explanation)}</div>}
-                </ResultNote>
+                <div className="mt-1 ml-6 space-y-1 text-[13px] leading-relaxed text-muted-foreground">
+                  {q.type === "short" && r.answer !== undefined && <ResultLine correct label={L.answerIs}>{String(r.answer)}</ResultLine>}
+                  {r.feedback && <p className="text-xs">{r.feedback}</p>}
+                  {r.explanation && <div className="[&_p]:m-0">{text(r.explanation)}</div>}
+                </div>
               )}
             </li>
           );
         })}
       </ol>
-      <footer className="flex items-center justify-end gap-3 border-t border-border px-4 py-3">
+      <footer className="flex items-center justify-end gap-3 px-4 pb-3 pt-1">
         {!graded && missing > 0 && <span className="mr-auto text-xs text-muted-foreground">{L.unanswered(missing)}</span>}
         {graded ? (
           onRetry && (
@@ -214,26 +198,32 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
   );
 }
 
-/** The tinted box a graded answer sits in: green when right, red when wrong. Shared by `QuizCard` and `MistakeCard`. */
-function ResultNote({ correct, className, children }: { correct: boolean; className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-lg border px-3 py-2", correct ? "border-success-soft bg-success-soft" : "border-error-soft bg-error-soft", className)}>{children}</div>;
+/** One graded line: a small mark in the result's colour, then plain text. Colour says right or wrong once; the words stay quiet. */
+function ResultLine({ correct, label, className, children }: { correct: boolean; label?: string; className?: string; children: React.ReactNode }) {
+  const Mark = correct ? Check : X;
+  return (
+    <div data-result={correct ? "correct" : "wrong"} className={cn("flex items-start gap-1.5 text-xs leading-5", className)}>
+      <Mark aria-hidden className={cn("mt-[3px] size-3.5 shrink-0", correct ? "text-success" : "text-error")} />
+      {label && <span className="shrink-0 text-muted-foreground">{label}</span>}
+      <div className="min-w-0 flex-1 text-foreground [&_p]:m-0">{children}</div>
+    </div>
+  );
 }
 
-function Option({ id, chosen, isAnswer, wrongPick, mark, children }: { id: string; chosen: boolean; isAnswer: boolean; wrongPick: boolean; mark?: string; children: React.ReactNode }) {
+/** One choice: a plain row that tints under the pointer and stays tinted while chosen. After grading only the icon has colour. */
+function Option({ id, chosen, isAnswer, wrongPick, children }: { id: string; chosen: boolean; isAnswer: boolean; wrongPick: boolean; children: React.ReactNode }) {
   return (
     <label
       htmlFor={id}
       data-state={isAnswer ? "answer" : wrongPick ? "wrong" : chosen ? "chosen" : undefined}
       className={cn(
-        "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
-        "border-border hover:bg-muted/40 has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent",
-        chosen && "border-foreground/40 bg-muted/40",
-        isAnswer && "border-[color:var(--success)] bg-success-soft",
-        wrongPick && "border-[color:var(--error)] bg-error-soft",
+        "flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1 text-[13px] leading-6 transition-colors duration-(--dur-fast)",
+        "hover:bg-muted/60 has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent",
+        chosen && "bg-muted/60 has-[:disabled]:hover:bg-muted/60",
       )}
     >
-      {mark && <span className="mt-px w-4 shrink-0 text-xs font-medium text-muted-foreground">{mark}</span>}
       {children}
+      {isAnswer ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-success" /> : wrongPick ? <X aria-hidden className="mt-1 size-4 shrink-0 text-error" /> : null}
     </label>
   );
 }
@@ -331,39 +321,26 @@ export interface MistakeCardProps {
 }
 
 /**
- * One question the student got wrong: the prompt, what they answered and what was right (in the
- * same tinted boxes `QuizCard` grades with), and a way to say "I know this now".
+ * One question the student got wrong: the prompt, what they answered and what was right (marked
+ * the way `QuizCard` marks a graded question), and a way to say "I know this now".
  */
 export function MistakeCard({ prompt, given, answer, explanation, meta, onResolve, renderText, labels, className }: MistakeCardProps) {
   const text = (s: string) => (renderText ? renderText(s) : s);
   return (
-    <div data-yunui="mistake-card" className={cn("flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/40", className)}>
-      <IconTile size={32}>
-        <ClipboardCheck />
-      </IconTile>
+    <div data-yunui="mistake-card" className={cn("flex items-start gap-3 py-2", className)}>
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-sm [&_p]:m-0">{text(prompt)}</div>
-        <ResultNote correct={false} className="mt-1.5 py-1.5 text-xs">
-          <span className="font-medium">{labels?.given ?? "Your answer"}：</span>
-          {given ? text(given) : (labels?.noAnswer ?? "(no answer)")}
-        </ResultNote>
-        <ResultNote correct className="mt-1 py-1.5 text-xs">
-          <span className="font-medium">{labels?.answer ?? "Answer"}：</span>
+        <div className="line-clamp-2 text-[13px] font-medium leading-6 [&_p]:m-0">{text(prompt)}</div>
+        <ResultLine correct={false} label={labels?.given ?? "Your answer"} className="mt-0.5">
+          {given ? text(given) : <span className="text-muted-foreground">{labels?.noAnswer ?? "(no answer)"}</span>}
+        </ResultLine>
+        <ResultLine correct label={labels?.answer ?? "Answer"} className="mt-0.5">
           {text(answer)}
-          {explanation && <div className="mt-1 text-foreground/90 [&_p]:m-0">{text(explanation)}</div>}
-        </ResultNote>
+          {explanation && <div className="text-muted-foreground [&_p]:m-0">{text(explanation)}</div>}
+        </ResultLine>
         {meta != null && <p className="mt-1 text-[11px] text-muted-foreground">{meta}</p>}
       </div>
       {onResolve && (
-        <button
-          type="button"
-          aria-label={labels?.resolve ?? "I know this now"}
-          title={labels?.resolve ?? "I know this now"}
-          onClick={onResolve}
-          className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Check aria-hidden className="size-4" />
-        </button>
+        <IconButton size="sm" className="size-7" label={labels?.resolve ?? "I know this now"} icon={<Check className="size-4" />} onClick={onResolve} />
       )}
     </div>
   );

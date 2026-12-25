@@ -197,7 +197,7 @@ test("content image loads when IntersectionObserver is unavailable", async ({ pa
   // also breaks fumadocs' own ScrollSpy, which is outside ContentImage's contract.
   const require = createRequire(import.meta.url);
   const { build } = createRequire(require.resolve("tsup"))("esbuild");
-  const library = fileURLToPath(new URL("../../dist/content.js", import.meta.url));
+  const library = fileURLToPath(new URL("../../dist/content/index.js", import.meta.url));
   const { outputFiles } = await build({
     stdin: {
       contents: `import React from 'react'; import {createRoot} from 'react-dom/client'; import {ContentImage} from ${JSON.stringify(library)}; createRoot(document.getElementById('root')).render(React.createElement(ContentImage, {src: ${JSON.stringify(CONTENT_IMAGE_REPLACEMENT)}, alt: 'No observer fixture', enableLightbox: false}));`,

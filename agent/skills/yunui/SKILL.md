@@ -79,4 +79,6 @@ typed recipes. A stylesheet containing Tailwind directives must be compiled by
 the host; serving that source CSS directly is not a working setup.
 
 
+For a chat or agent screen, start from `AgentChat` (`recipes/chat.tsx`): it already lays out the header, transcript, empty screen, tool steps, approvals and composer. Do not assemble those by hand. Put cards such as `AgentJobCard`, `ArtifactCard` and `QuizCard` in a message's `footer`.
+
 For answer sources, follow-ups, retrieval context, passage edits and proposed change review, use the public units in `recipes/conversation-units.tsx`. Do not rebuild their toolbar, source list, selection marks or apply footer in the application. Host props own stream progress, selection and backend results; callbacks request work and do not prove execution succeeded.

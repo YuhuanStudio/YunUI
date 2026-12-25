@@ -1,0 +1,30 @@
+The first screen of a conversation. [AgentChat](/docs/chat) draws it for its `empty` object, so use it directly only in a layout of your own. The suggestions look like the follow-ups under a [StreamingText](/docs/chat/streaming-text) answer.
+
+## Import
+
+```tsx
+import { ChatEmptyState } from "@yuhuanowo/yunui/chat";
+```
+
+## Example
+
+<ComponentPreview title="ChatEmptyState">
+  <ChatEmptyStateDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ChatEmptyState
+  title="What are we working on?"
+  subtitle="I can read your files, answer, or draft something."
+  suggestions={["Summarise the release notes", "Draft a reply"]}
+  onSuggest={(text) => send(text)}
+/>
+```
+
+Three or four short suggestions are enough. `avatar={null}` leaves the mark out.
+
+## Props
+
+<PropsTable name="ChatEmptyState" />
