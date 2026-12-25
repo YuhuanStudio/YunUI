@@ -66,7 +66,7 @@ export function ConnectedAccountRow({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt="" className="size-8 rounded-full object-cover ring-1 ring-border" />
                 ) : (
-                    <IconTile size={32} className="text-foreground">{icon}</IconTile>
+                    <IconTile size="sm" className="text-foreground">{icon}</IconTile>
                 )}
                 {badge != null && !repeats && (
                     <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border border-border bg-popover [&>svg]:size-2.5">

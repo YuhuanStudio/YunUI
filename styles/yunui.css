@@ -522,11 +522,82 @@
    `@layer utilities`, which comes later in the layer order — and layer order
    beats specificity outright. */
 
-/* True black dims white for comfort, through the colour every `white` utility reads: opacities and variants stay what
-   they are. (Rules matching `[class*="bg-white/"]` were tried on every element of the host's page and painted an
-   element carrying only `hover:bg-white/20` solid at rest.) `.text-pure-white` stays white. */
-.true-black {
-  --color-white: #d4d4d8;
+/* True black dims white for comfort, class by class. Rules that matched part of a class name
+   (`[class*="bg-white/"]`) were tried on every element of the host's page, and painted an element carrying only
+   `hover:bg-white/20`, or an opacity not listed here, solid. A white utility not named below keeps its own look.
+   `.text-pure-white` stays white. */
+.true-black .text-white {
+  color: #d4d4d8 !important;
+}
+.true-black .bg-white {
+  background-color: #d4d4d8 !important;
+}
+.true-black .text-white\/90 {
+  color: rgba(212, 212, 216, 0.9) !important;
+}
+.true-black .text-white\/80 {
+  color: rgba(212, 212, 216, 0.8) !important;
+}
+.true-black .text-white\/70 {
+  color: rgba(212, 212, 216, 0.7) !important;
+}
+.true-black .text-white\/65 {
+  color: rgba(212, 212, 216, 0.65) !important;
+}
+.true-black .text-white\/60 {
+  color: rgba(212, 212, 216, 0.6) !important;
+}
+.true-black .text-white\/50 {
+  color: rgba(212, 212, 216, 0.5) !important;
+}
+.true-black .text-white\/45 {
+  color: rgba(212, 212, 216, 0.45) !important;
+}
+.true-black .text-white\/40 {
+  color: rgba(212, 212, 216, 0.4) !important;
+}
+.true-black .text-white\/30 {
+  color: rgba(212, 212, 216, 0.3) !important;
+}
+.true-black .text-white\/20 {
+  color: rgba(212, 212, 216, 0.2) !important;
+}
+.true-black .text-white\/10 {
+  color: rgba(212, 212, 216, 0.15) !important;
+}
+.true-black .text-white\/5 {
+  color: rgba(212, 212, 216, 0.1) !important;
+}
+.true-black .bg-white\/90 {
+  background-color: rgba(212, 212, 216, 0.9) !important;
+}
+.true-black .bg-white\/60 {
+  background-color: rgba(212, 212, 216, 0.6) !important;
+}
+.true-black .bg-white\/50 {
+  background-color: rgba(212, 212, 216, 0.5) !important;
+}
+.true-black .bg-white\/10 {
+  background-color: rgba(212, 212, 216, 0.1) !important;
+}
+.true-black .bg-white\/8 {
+  background-color: rgba(212, 212, 216, 0.08) !important;
+}
+.true-black .bg-white\/5 {
+  background-color: rgba(212, 212, 216, 0.05) !important;
+}
+.true-black .border-white\/10 {
+  border-color: rgba(212, 212, 216, 0.15) !important;
+}
+.true-black .border-white\/15 {
+  border-color: rgba(212, 212, 216, 0.15) !important;
+}
+.true-black .via-white\/20 {
+  --tw-gradient-via: rgba(212, 212, 216, 0.1) !important;
+}
+/* The stops on the filled part of a StepSlider are solid here, as they were drawn. */
+.true-black .yunui-step-track .bg-white\/60 {
+  background-color: #d4d4d8 !important;
 }
 
 /* System dark mode is handled by .dark class through ThemeProvider */
@@ -2349,8 +2420,9 @@ select.input option,
   opacity: 0;
 }
 
-/* The sweep is a window that moves over a still copy of the label in the peak colour: the window goes one way and
-   the copy inside it goes back by the same distance, so only transforms animate and the compositor does all of it.
+/* The sweep is a window that moves over a still copy of the label: the window goes one way and the copy inside it
+   goes back by the same distance, so only transforms animate and the compositor does all of it. There are two: one
+   in the sweep's resting colour (it covers a label whose own colour a host changed), one in the peak colour.
    It was a moving `background-position` under clipped text, which the main thread repainted on every frame for as
    long as anything was working. The window is 2.6 labels wide and travels from 1.92 labels before to 1.92 past. */
 .yunui-text-shimmer__paint {
@@ -2363,7 +2435,11 @@ select.input option,
   bottom: 0;
   left: 0;
   width: 260%;
+  overflow: hidden;
   transform: translateX(-73.846154%);
+}
+
+.yunui-text-shimmer__sweep--peak {
   -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 48%, transparent 76%);
   mask-image: linear-gradient(90deg, transparent 20%, #000 48%, transparent 76%);
 }
@@ -2377,9 +2453,13 @@ select.input option,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--yunui-text-shimmer-peak);
+  color: var(--yunui-text-shimmer-base);
   /* 192% of its width, less 192% of that half pixel */
   transform: translateX(calc(192% - 0.96px));
+}
+
+.yunui-text-shimmer__sweep--peak .yunui-text-shimmer__glint {
+  color: var(--yunui-text-shimmer-peak);
 }
 
 @supports ((-webkit-mask-image: linear-gradient(#000, #000)) or (mask-image: linear-gradient(#000, #000))) {
@@ -2387,11 +2467,6 @@ select.input option,
     opacity: 1;
     /* endless: only while work is going on (`active`) */
     animation: yunui-text-shimmer 1.65s linear infinite;
-  }
-
-  /* The weight the label had while it was painted twice under the sweep. */
-  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__base {
-    text-shadow: 0 0 currentColor;
   }
 
   .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__glint {

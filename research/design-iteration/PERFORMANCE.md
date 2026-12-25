@@ -203,3 +203,94 @@ The dev server on 3001 (see the report), Safari timings, memory, real phones.
 - Browser workflow: `site/visual/performance.spec.ts` (docs page script under 1010 KB, nothing endless
   running offscreen on the showcase, no animation frames on a docs page at rest), `layout-shift.spec.ts`,
   `gray-brand.spec.ts`, `lightbox-video.spec.ts`.
+
+## Stylesheets in a host page
+
+What the shipped CSS costs a page that uses it. Page: `render.mjs` server-renders about 5,000 elements of YunUI
+components from `dist` (`app`) or 5,000 plain elements (`plain`); CSS compiled as a host would
+(`build-css.mjs`: Tailwind 4.3.3, `yunui.css`, `content.css`, `@source dist`). Scripts are in the session scratch
+folder, `perf/css/`. Chromium at 4x CPU throttle, median of 3 runs; WebKit unthrottled.
+
+### Ranked causes
+
+| # | Cause | Before | After | Command |
+| --- | --- | --- | --- | --- |
+| 1 | Reduced motion: the reset gave every element `transition-duration: .01ms` with the default `transition-property: all`, so every changed property of every host element started a transition | theme switch: Chromium 3263 ms to the next style, 6695 ms until settled; WebKit 109 / 519 ms | 58-72 / 81-85 ms; WebKit 67 / 89 ms | `node rm.mjs <engine> <css>` |
+| 2 | Endless animations of `background-position` (text shimmer, skeleton) and `box-shadow` (StepSlider glow) repaint on the main thread for ever | one of them on screen or off: 17-26% of the main thread, 60 style recalcs a second | 0.0-0.1%, none | `node idle.mjs before/after` (3 s window) |
+| 3 | Rules tried on every element (`:has`, `:is()::before`, `[class*=]`) | selector time 143 ms over a run of 18 recalcs | 111 ms | `node sel.mjs <css> app` (CDP SelectorStats) |
+| 4 | `animate-enter` held `filter: blur(0)` for ever (a layer and a containing block per element) | every element that had entered | none | read in the stylesheet; not timed |
+| 5 | `MotionNumber` forced a layout per number per change | one per instance | one per commit | read in the source; not timed |
+
+Every other endless animation (nav line, progress, listening bars, streaming caret, pixel grid, marquee, spinner)
+moves only `transform` or `opacity`: 0.0-0.1% with none running on the main thread (`idle.mjs`). LiveBar's frame
+loop stops when the bar has settled. Kept, with the reason in the stylesheet: the StepSlider's glow under a brand
+on its last step (a shadow outside a box that clips; needs new markup to move it to the compositor), and its canvas
+flicker (about 20 pictures a second, stops off screen).
+
+The host bench's `idle 5 s` line (agent screen) still reads about 300 style recalcs: its own frame counter requests
+a frame 60 times a second, and each frame updates running animations. Without it (`anims.mjs` on the same build):
+120 recalcs in 2 s before, 10 after (13 ms and 1 ms).
+
+### Ordinary operations (median of 9 per run, ms), Chromium 4x, `app` page
+
+`node bench.mjs chromium before,after plain,app`. Differences under about 15% are noise on this machine.
+
+| Operation | before | after |
+| --- | --- | --- |
+| class toggled on `<html>` / on a row | 1.6 / 0.3 | 1.6 / 0.2 |
+| row inserted / textarea typed / text streamed | 1.4 / 2.0 / 1.9 | 1.2 / 2.2 / 1.8 |
+| hover to the next row | 2.0 | 1.9 |
+| inline custom property on `<html>` | 56 | 50 |
+| `.dark` toggled (motion allowed) | 343 | 299 |
+| neutral palette switched | 327 | 248 |
+
+No measurable change there, in WebKit either. A theme switch with motion allowed is mostly the components' own
+colour transitions (56 ms with transitions off): a fix belongs in `applyTheme` (turn transitions off for the frame),
+which is not a stylesheet's to decide. The token file does not change the cost of a full recalc (52 v 54 ms).
+
+### Size
+
+`optimize(..., { minify: true })`, gzip 9. Tailwind with `dist` scanned: 104.6 KB / 18.5 KB. With YunUI's two
+stylesheets: 268.7 / 43.8 before, 272.2 / 44.6 after. Source files (raw / gzip): `yunui.css` 115.6 / 30.4,
+`tokens.css` 101.4 / 13.1, `content.css` 6.4 / 2.3 KB. Nothing was removed for size: what is large is the 24
+palettes (kept) and public classes.
+
+## Weight in a host bundle
+
+`node weights2.mjs <dist>`: every public export imported alone, esbuild 0.27.7 min + gzip, React and Next external,
+`sideEffects` honoured, only the first load (what is behind `import()` is not counted).
+
+- A small component is 9-11 KB, of which `cn` (clsx + tailwind-merge) is 8.9 KB, paid once per app, not per
+  component. Yunxin ships tailwind-merge itself.
+- `cn` at run time: 0.04 µs from the cache, 2.6 µs on a miss. The cache holds 500 strings; the host bench's screens
+  use 15-37 distinct ones (a long chat 1,224 calls, a long list 11,018), all 354 catalogue components together 400
+  (`cnrun.mjs`, `tm.mjs`). **No change to `cn` is proposed.**
+- KaTeX (261 KB min) is a static import of `content`: a formula is drawn while rendering, on the server too. Loading
+  it on demand would draw formulas a frame late on the client and drop them from `renderToString`. Left.
+- Shiki's core and regex engine are static imports although highlighting is already asynchronous. Importing them
+  inside `getContentHighlighter` takes the `code` entry's CodeBlock from 70.1 to 18.1 KB and MarkdownRenderer from
+  280.0 to 234.4 KB (edit proposed, `content/code-block.tsx`; measured on a copy). Mermaid is already on demand.
+
+### One import from the root in an app
+
+Vite 8: a `Button` from the root brings only Button, `cn`, its spinner and icon (16 modules, 11.2 KB gzip).
+
+Next 16.3.0, script a prerendered page loads (KB gzip); a page with nothing is 168 (Turbopack) / 166 (webpack):
+
+| Page | Turbopack before | after | webpack before | after |
+| --- | --- | --- | --- | --- |
+| client component imports `Button` from the root | 178.6 | 178.3 | 176.1 | 176.1 |
+| server component imports `Button` from the root | 306.3 | 178.1 | 177.0 | 177.0 |
+| server component imports from root, patterns, model | 358.1 | 184.2 | 181.4 | 181.5 |
+
+The public entries were `"use client"` files that only re-export. Turbopack took each as one client boundary, so a
+server component's import brought the whole barrel. They no longer carry the directive (every module they
+re-export does). webpack needs the opposite (without the directive: 308 KB), so `tsup` writes a second copy,
+`<entry>.webpack.js`, chosen by the `webpack` export condition. Vite and other bundlers take `<entry>.js`.
+`experimental.optimizePackageImports` did not help Turbopack.
+
+## Guards for both
+
+`node scripts/check-perf.mjs` (needs a built `dist`): gzip limits per entry and for the main components; no new
+selector whose last part names no class, id or attribute; no `transition: all`; no endless animation without an
+`endless: why` comment. Not yet in a CI workflow.

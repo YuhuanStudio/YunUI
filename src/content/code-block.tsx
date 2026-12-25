@@ -254,6 +254,9 @@ async function highlightToHtml(
   return highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false });
 }
 
+/** A wrapped line goes on under its own text, not under its number (1.5rem of number and the 0.875rem after it). */
+const WRAPPED_NUMBERS = "[&_.line]:pl-[2.375rem] [&_.line]:-indent-[2.375rem] [&_.line]:before:indent-0";
+
 /** A block that grows (an answer arriving) is coloured at most this often, and once more at the end. */
 const HIGHLIGHT_EVERY_MS = 200;
 
@@ -447,7 +450,7 @@ export function CodeBlock({
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
         onKeyDownCapture={handleCodeKeyDown}
-        className={cn("min-w-0", codeLineClass, wrap && "[&_pre]:whitespace-pre-wrap! [&_pre]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers")}
+        className={cn("min-w-0", codeLineClass, wrap && "[&_pre]:whitespace-pre-wrap! [&_code]:w-full! [&_code]:min-w-0! [&_.line]:whitespace-pre-wrap! [&_pre]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers", wrap && showLineNumbers && !ready && WRAPPED_NUMBERS)}
       >
         {/* the padding is on the scrolling <pre>, so code lines up with the header and the rail of a
             highlighted line, drawn left of the code, is not clipped */}

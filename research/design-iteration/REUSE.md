@@ -120,3 +120,8 @@ names it in a selector, so match `role="menu"` in JSX attributes: `/<\w+[^>]*\sr
    (the first keeps its `absolute inset-x-2 bottom-0.5`); `:59,127`: `<SpinnerGlyph className="size-3.5 …" />`.
 4. `styles/yunui.css:2680`: `.yunui-progress { height: 4px }` is unlayered and beats `h-0.5`, so the bar in
    `ai/agent-job-card.tsx:187` is 4px, not 2px. Wrap it in `:where()` inside `@layer components`, or drop it (`h-1` is the default).
+
+## Long lists
+`PickerRow` compares its option by what it holds (plain data and elements; functions by identity), because hosts build
+`options` inside their render. A shut Picker or Combobox works nothing out but what its field shows. Combobox shares
+Picker's windowing from 200 rows. Guards: `src/__tests__/list-redraws.test.tsx` (render counts).
