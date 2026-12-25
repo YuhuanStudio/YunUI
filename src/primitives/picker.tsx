@@ -1,9 +1,10 @@
 "use client";
 
-import { isValidElement, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { sameNode } from "../lib/unchanged";
 import { Chevron, IconAction, panelClass, TextAction } from "./parts";
 import { SpinnerGlyph } from "./spinner";
 import { isComposingKey } from "../lib/composing";
@@ -176,22 +177,6 @@ const NONE: PickerOption[] = [];
 
 /** The id of a row, from its value: any string is a legal value, not every string is a legal id. */
 export const rowDomId = (uid: string, value: string) => `${uid}-opt-${Array.from(value, (c) => c.codePointAt(0)!.toString(16)).join("-")}`;
-
-/**
- * The same row, written again. Hosts build `options` (and the icons in them) inside their render, so identity says
- * nothing: plain data and elements are compared by what they hold, functions and everything else by identity.
- */
-function sameData(a: unknown, b: unknown): boolean {
-    if (Object.is(a, b)) return true;
-    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-    if (isValidElement(a) || isValidElement(b)) {
-        return isValidElement(a) && isValidElement(b) && a.type === b.type && a.key === b.key && sameData(a.props, b.props);
-    }
-    const proto = Object.getPrototypeOf(a);
-    if (proto !== Object.getPrototypeOf(b) || (proto !== Object.prototype && proto !== Array.prototype)) return false;
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => sameData((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
-}
 
 const focusRing = "focus-ring";
 const miniButton = cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground", focusRing);
@@ -812,7 +797,8 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
             )}
         </div>
     );
-}, (before, after) => (Object.keys(after) as (keyof PickerRowProps)[]).every((key) => (key === "option" ? sameData(before.option, after.option) : Object.is(before[key], after[key]))) && Object.keys(before).length === Object.keys(after).length);
+// hosts build `options`, and the icons in them, inside their render: identity says nothing about a row
+}, (before, after) => (Object.keys(after) as (keyof PickerRowProps)[]).every((key) => (key === "option" ? sameNode(before.option, after.option) : Object.is(before[key], after[key]))) && Object.keys(before).length === Object.keys(after).length);
 
 function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup, onClear, labels: L }: {
     filters: PickerFilter[];

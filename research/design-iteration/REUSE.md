@@ -124,4 +124,4 @@ names it in a selector, so match `role="menu"` in JSX attributes: `/<\w+[^>]*\sr
 ## Long lists
 `PickerRow` compares its option by what it holds (plain data and elements; functions by identity), because hosts build
 `options` inside their render. A shut Picker or Combobox works nothing out but what its field shows. Combobox shares
-Picker's windowing from 200 rows. Guards: `src/__tests__/list-redraws.test.tsx` (render counts).
+Picker's windowing from 100 rows. Guards: `src/__tests__/list-redraws.test.tsx` (render counts).

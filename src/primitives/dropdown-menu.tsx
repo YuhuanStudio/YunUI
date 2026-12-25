@@ -18,9 +18,14 @@ type Menu = {
     contentId: string;
     modal: boolean | undefined;
     dir: RootProps["dir"];
-    /** The trigger has had the focus: the Radix root has to be listening before a key opens the menu. */
-    warm: boolean;
-    warmUp: () => void;
+    /**
+     * True while the trigger has the focus: the Radix root has to be listening before a key opens the menu. False once
+     * a shut trigger has lost it, which lets the root go again; null before either.
+     */
+    warm: boolean | null;
+    setWarm: (warm: boolean) => void;
+    /** The last thing that reached the trigger was a key. */
+    keyed: React.RefObject<boolean>;
     /** Set below the Radix root, once it is built: the parts there are Radix's own. */
     hosted: boolean;
 };
@@ -35,12 +40,12 @@ function useMenuContext(part: string) {
 export function DropdownMenu({ children, open: openProp, defaultOpen, onOpenChange, modal = true, dir }: RootProps) {
     const [open, setOpen, toggle] = useOpenState(openProp, defaultOpen, onOpenChange);
     const trigger = React.useRef<HTMLButtonElement>(null);
-    const [warm, setWarm] = React.useState(false);
-    const warmUp = React.useCallback(() => setWarm(true), []);
+    const [warm, setWarm] = React.useState<boolean | null>(null);
+    const keyed = React.useRef(false);
     const triggerId = `radix-${React.useId()}`;
     const contentId = `radix-${React.useId()}`;
     return (
-        <MenuContext.Provider value={{ open, setOpen, toggle, trigger, triggerId, contentId, modal, dir, warm, warmUp, hosted: false }}>
+        <MenuContext.Provider value={{ open, setOpen, toggle, trigger, triggerId, contentId, modal, dir, warm, setWarm, keyed, hosted: false }}>
             {children}
         </MenuContext.Provider>
     );
@@ -49,7 +54,12 @@ export function DropdownMenu({ children, open: openProp, defaultOpen, onOpenChan
 /** The Radix root, beside the trigger. It starts shut and opens a moment later, so that it is listening when it does. */
 function MenuHost({ menu, children }: { menu: Menu; children: React.ReactNode }) {
     const [ready, setReady] = React.useState(false);
-    React.useEffect(() => setReady(true), []);
+    React.useEffect(() => {
+        // Opened by a key that came before the root did (the focus was there before the page woke): Radix reads the
+        // keyboard from the document to choose the first item, so it is told now, while it is listening and still shut.
+        if (menu.open && menu.keyed.current) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Unidentified" }));
+        setReady(true);
+    }, []);
     return (
         <DropdownMenuPrimitive.Root open={ready && menu.open} onOpenChange={menu.setOpen} modal={menu.modal} dir={menu.dir}>
             <DropdownMenuPrimitive.Trigger asChild>
@@ -68,7 +78,7 @@ function MenuHost({ menu, children }: { menu: Menu; children: React.ReactNode })
 function useHost(force: boolean | undefined) {
     const context = React.useContext(MenuContext);
     const menu = context && !context.hosted ? context : null;
-    const wanted = useLatch(!!menu && (menu.open || menu.warm || !!force));
+    const wanted = useLatch(!!menu && (menu.open || !!menu.warm || !!force), menu?.warm === false);
     return { context, menu, wanted };
 }
 
@@ -92,6 +102,7 @@ export const DropdownMenuTrigger = React.forwardRef<
             {...props}
             ref={useKeptRef(menu.trigger, ref)}
             onPointerDown={chain(props.onPointerDown, (event: React.PointerEvent) => {
+                menu.keyed.current = false;
                 if (!disabled && event.button === 0 && event.ctrlKey === false) {
                     // opening: the trigger does not take the focus, the content does
                     if (!menu.open) event.preventDefault();
@@ -100,13 +111,18 @@ export const DropdownMenuTrigger = React.forwardRef<
             })}
             onKeyDown={chain(props.onKeyDown, (event: React.KeyboardEvent) => {
                 if (disabled) return;
+                menu.keyed.current = true;
                 if (["Enter", " "].includes(event.key)) menu.toggle();
                 if (event.key === "ArrowDown") menu.setOpen(true);
                 if (["Enter", " ", "ArrowDown"].includes(event.key)) event.preventDefault();
             })}
             onFocus={(event: React.FocusEvent<HTMLButtonElement>) => {
                 props.onFocus?.(event);
-                menu.warmUp();
+                menu.setWarm(true);
+            }}
+            onBlur={(event: React.FocusEvent<HTMLButtonElement>) => {
+                props.onBlur?.(event);
+                if (!menu.open) menu.setWarm(false);
             }}
         />
     );

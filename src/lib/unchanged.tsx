@@ -9,32 +9,38 @@ import { isValidElement, memo, useRef, type ReactNode } from "react";
 
 const plain = (value: object) => Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null;
 
-function copyData(value: unknown): unknown {
-    if (Array.isArray(value)) return value.map(copyData);
+/** Deeper than any row's data goes. Below it things are told apart by identity, so data that contains itself ends. */
+const DEPTH = 12;
+
+function copyData(value: unknown, depth = 0): unknown {
+    if (depth > DEPTH) return value;
+    if (Array.isArray(value)) return value.map((item) => copyData(item, depth + 1));
     if (typeof value !== "object" || value === null || isValidElement(value) || !plain(value)) return value;
-    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, copyData(field)]));
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, copyData(field, depth + 1)]));
 }
 
-function sameData(kept: unknown, now: unknown): boolean {
-    if (Array.isArray(kept)) return Array.isArray(now) && kept.length === now.length && kept.every((item, i) => sameData(item, now[i]));
+export function sameData(kept: unknown, now: unknown, depth = 0): boolean {
+    if (depth > DEPTH) return Object.is(kept, now);
+    if (Array.isArray(kept)) return Array.isArray(now) && kept.length === now.length && kept.every((item, i) => sameData(item, now[i], depth + 1));
     if (typeof kept !== "object" || kept === null || isValidElement(kept) || !plain(kept)) return Object.is(kept, now);
     if (typeof now !== "object" || now === null) return false;
     const keys = Object.keys(kept);
-    return keys.length === Object.keys(now).length && keys.every((key) => sameData((kept as Record<string, unknown>)[key], (now as Record<string, unknown>)[key]));
+    return keys.length === Object.keys(now).length && keys.every((key) => sameData((kept as Record<string, unknown>)[key], (now as Record<string, unknown>)[key], depth + 1));
 }
 
 /**
  * Whether two things would draw the same: data as above, and elements by their type and props, all the way down.
  * A function is the same only by identity, so anything that can act differently counts as changed.
  */
-export function sameNode(a: unknown, b: unknown): boolean {
+export function sameNode(a: unknown, b: unknown, depth = 0): boolean {
     if (Object.is(a, b)) return true;
-    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameNode(item, b[i]));
+    if (depth > DEPTH * 2) return false;
+    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameNode(item, b[i], depth + 1));
     if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-    if (isValidElement(a)) return isValidElement(b) && a.type === b.type && a.key === b.key && sameNode({ ...(a.props as object) }, { ...(b.props as object) });
+    if (isValidElement(a)) return isValidElement(b) && a.type === b.type && a.key === b.key && sameNode({ ...(a.props as object) }, { ...(b.props as object) }, depth + 1);
     if (!plain(a) || !plain(b)) return false;
     const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => key in b && sameNode((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+    return keys.length === Object.keys(b).length && keys.every((key) => key in b && sameNode((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1));
 }
 
 /** The element of the last render while it would draw the same: React then leaves everything under it alone. */
