@@ -1,6 +1,6 @@
 import { Sparkline } from "yunui";
 
-A tiny inline line (or area) chart for a single series of numbers — request throughput, GPU utilization, latency over a rolling window. Pure SVG, no chart library. It scales the data to fit and stretches to its container width, so it drops naturally into a stat card or a table cell. `tone` picks the stroke color from the design tokens; `color` overrides it.
+A tiny inline line (or area) chart for a single series of numbers — request throughput, GPU utilization, latency over a rolling window. Pure SVG, no chart library. It scales the data to fit, and the axis starts at 0 when no value is negative. It draws at 100×28 unless `className` or `width` / `height` say otherwise, and fits a stat card or a table cell. `tone` picks the stroke color from the design tokens; `color` overrides it.
 
 ## Import
 
@@ -42,6 +42,8 @@ Set `area` for a vertical gradient of the stroke color under the line.
     <Sparkline tone="error" area data={[10, 8, 9, 6, 7, 4, 5, 2]} className="w-32 h-8" />
   </div>
 </ComponentPreview>
+
+For a sparkline with a tooltip on each sample, use `SparklineTip` from `@yuhuanowo/yunui/charts`.
 
 ## Props
 

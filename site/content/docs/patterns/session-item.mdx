@@ -1,6 +1,6 @@
 import { SessionItem } from "yunui/patterns";
 
-One row in an **active-sessions / signed-in-devices** list: a device glyph, the device name with current / inactive badges, a `browser · OS` detail line, an IP + last-seen footer, and a revoke button. Presentation only — the host maps the device type to an icon, formats the time, and owns the revoke action.
+One row in an **active sessions or signed-in devices** list: a device icon, the name with current or inactive badges, a `browser · OS` detail line, IP and last-seen underneath and a revoke button. Presentation only: the host maps the device type to an icon, formats the time and owns revoking. Put several in a [`RowList`](/docs/patterns/row-list).
 
 ## Import
 
@@ -10,7 +10,7 @@ import { SessionItem } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-`current` shows a badge and hides the revoke button; `inactive` dims the row. The device `icon` and the relative `time` are host-supplied slots.
+`current` shows a badge and hides the revoke button; `inactive` mutes the name and adds a badge. `selected` and `running` draw the line at the left. `variant="row"` is a one-line form for a session list in a sidebar: icon, name, time and a revoke button that comes with the pointer (always there on touch).
 
 <ComponentPreview
   title="SessionItem"

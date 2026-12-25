@@ -14,6 +14,7 @@ import {
 } from "react";
 import { cn } from "../lib/cn";
 import { compact, ema, isNum, linearTicks, lineRuns, logTicks, lowerBound, makeYScale, nearestIndex, niceMax, timeTicks, type XY } from "../lib/chart-math";
+import { prefersReducedMotion } from "../lib/motion-env";
 import { monotonePath } from "../lib/monotone-path";
 import { Modal } from "./modal/Modal";
 import { useMetricGroup } from "./metric-group";
@@ -165,7 +166,6 @@ function useFrozen<T>(value: T, frozen: boolean): T {
   return held.current;
 }
 
-const reduced = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------------------------------------------------------------- the chart
 
@@ -372,7 +372,7 @@ function MetricChartBody({
       slideNow.current = px;
       root.style.setProperty("--live-shift", px.toFixed(2));
     };
-    if (!sliding || frozen || !seen || reduced() || !newestAt) {
+    if (!sliding || frozen || !seen || prefersReducedMotion() || !newestAt) {
       if (!frozen) apply(0);
       return;
     }

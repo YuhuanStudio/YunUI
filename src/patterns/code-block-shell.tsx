@@ -4,9 +4,11 @@
 // long block and the keys on the code. Only the highlighter differs. Not exported from the package.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { useCopy } from "../lib/use-copy";
 import {
     captureCodeBlockScroll,
+    codeLineCountLabel,
     restoreCodeBlockScroll,
     scheduleCodeBlockScrollRestore,
     type CodeBlockScrollSnapshot,
@@ -14,9 +16,26 @@ import {
 import { CopyAction } from "../primitives/copy-action";
 import { Chevron, disclosureClass } from "../primitives/parts";
 
-export const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 export const codeFrameClass = "my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background";
+
+/** Every word a code block shows or says, from `codeBlock.*` in the host's translations. */
+export function codeBlockText(t: (key: string, fallback: string, vars?: Record<string, unknown>) => string, language: string, lineCount: number, knownCount = true) {
+    const count = codeLineCountLabel(lineCount);
+    return {
+        region: t("scrollRegion", knownCount ? `${language} code, ${count}` : `${language} code`, { language, count: lineCount }),
+        lineCount: knownCount ? t("lineCount", count, { count: lineCount }) : undefined,
+        copyFull: t("copyFull", "Copy full code"),
+        copyError: t("copyError", "Clipboard access was denied. Select the code and copy it manually."),
+        scrollCue: t("scrollHorizontally", "Scroll horizontally"),
+        showAll: t("showAll", `Show all ${lineCount} lines`, { count: lineCount }),
+        showLess: t("showLess", "Show less"),
+        marks: {
+            add: t("addedLine", "Added:"),
+            remove: t("removedLine", "Removed:"),
+            highlight: t("highlightedLine", "Highlighted:"),
+        },
+    };
+}
 
 /**
  * The state of a code block. `payload` changing drops an old "Copied"; `region` finds the scrolling code, and

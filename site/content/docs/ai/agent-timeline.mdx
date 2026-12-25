@@ -57,6 +57,10 @@ An `approval` block renders an inline allow/deny panel and fires `onApprove` / `
   </div>
 </ComponentPreview>
 
+The answers are small buttons, Allow before Deny, and only Allow is solid. `alwaysLabel` adds a third answer between them when `onApproveAlways` is passed. A tool entry can carry its own `approval`, so the call and its request are one row: it opens while it waits, then folds and keeps the decision beside the title. `iconNode` puts your own mark (at most 20px) in place of a tool's glyph.
+
+Every row is 32px with a 14px mark, and the chevron follows the title. A timeline holding one tool call or one approval draws that row alone, without the summary row (unless it is `active`, `defaultOpen={false}` or controlled with `open`).
+
 ## Rendering reasoning as markdown
 
 By default reasoning content renders as pre-wrapped plain text. Pass `renderContent` to plug in a Markdown renderer (e.g. `MarkdownRenderer` from `@yuhuanowo/yunui/content`) so lists, code and emphasis format correctly.
@@ -72,7 +76,7 @@ import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
 
 ## Task rows, cancellation and detail disclosures
 
-`AgentTimelineEntry` adds `kind: "task"` rows with `pending`, `running`, `done`, `failed` or `cancelled` status. Existing `AgentTimelineBlock[]` values remain valid; the old type intentionally does not widen. Use `AgentTimelineCancelledToolBlock` (or an `AgentTimelineEntry[]`) for a cancelled tool.
+`AgentTimelineEntry` adds `kind: "task"` rows with `pending`, `running`, `paused`, `done`, `failed` or `cancelled` status. Existing `AgentTimelineBlock[]` values remain valid; the old type intentionally does not widen. Use `AgentTimelineCancelledToolBlock` (or an `AgentTimelineEntry[]`) for a cancelled tool.
 
 ```tsx
 import { AgentTimeline, type AgentTimelineEntry } from "@yuhuanowo/yunui/ai";
@@ -84,7 +88,7 @@ const blocks: AgentTimelineEntry[] = [
 ];
 ```
 
-The summary defaults open, while reasoning, task, tool-output and file-diff rows default closed. Provide `defaultOpen` for initial row state, or `open` with `onToggleRow` / `onToggleDiff` for host-controlled disclosure. `labels.summary(counts)` receives actual step/reasoning/tool/task/approval counts; it does not infer message counts.
+The summary defaults open, while reasoning, task, tool-output and file-diff rows default closed. A tool row whose approval is pending or expired starts open. Provide `defaultOpen` for initial row state, or `open` with `onToggleRow` / `onToggleDiff` for host-controlled disclosure. `labels.summary(counts)` receives actual step/reasoning/tool/task/approval counts; it does not infer message counts.
 
 Use `AgentTimelineLabels` to replace the summary, process/status, output and diff copy. In particular, `waitingForHost` labels the busy acknowledgement state without resolving the approval.
 

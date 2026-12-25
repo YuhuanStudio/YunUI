@@ -24,7 +24,7 @@ import { StreamingText } from "@yuhuanowo/yunui/chat";
 
 ## 渲染後的回答
 
-傳 `renderContent` 自己畫可見文字，例如交給 `MarkdownRenderer`。游標、狀態訊息、動作、來源與追問都不變；這個模式不畫引用 chip，引用請放進渲染後的內容裡。
+傳 `renderContent` 自己畫可見文字，例如交給 `MarkdownRenderer`。游標、狀態訊息、動作、來源與追問都不變；這個模式不畫引用 chip。來源已知的引用 token 會以指向 `citationHref(sourceId)` 的連結寫入文字；用 `parseCitationHref` 讀回後自行繪製，例如畫成 `InlineCitation`。
 
 ```tsx
 import { MarkdownRenderer } from "@yuhuanowo/yunui/content";

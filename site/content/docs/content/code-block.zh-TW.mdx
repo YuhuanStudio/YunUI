@@ -1,6 +1,6 @@
 import { CodeBlock, InlineCode } from "yunui/content";
 
-由 [Shiki](https://shiki.style) 驅動的語法高亮程式碼區塊。Shiki 核心與 JavaScript 正規表示式引擎屬於靜態匯入的 `/content` 入口；支援的語法模組和主題會按需載入。未知語言會渲染為跳脫後的純文字。可顯示可選的 `filename` 標頭、行號、高亮行、複製按鈕，以及——傳入 `onEdit` 時——回傳程式碼載荷的「編輯」操作。把程式碼作為子字串傳入。從 `@yuhuanowo/yunui/content` 匯入任一具名元件都需要安裝此入口的靜態 peer 相依，詳見[內容安裝說明](/docs/content)。
+由 [Shiki](https://shiki.style) 驅動的語法上色程式碼區塊。Shiki 核心與 JavaScript 正規表示式引擎屬於靜態匯入的 `/content` 入口；支援的語法模組和主題在區塊接近視口時按需載入。未知語言會以跳脫後的純文字顯示。可顯示可選的 `filename` 標頭、行號、標示行、複製按鈕，以及傳入 `onEdit` 時回傳程式碼內容的「編輯」操作。把程式碼作為子字串傳入。只顯示程式碼的頁面可以從 `@yuhuanowo/yunui/code` 匯入 `CodeBlock` 和 `InlineCode`，不帶 Markdown、數學公式和圖表模組。從 `@yuhuanowo/yunui/content` 匯入任一具名元件都需要安裝該入口的靜態 peer 依賴，詳見[內容安裝說明](/docs/content)。不需要 Shiki 的簡短示意片段請用 [`yunui/patterns` 的 `CodeBlock`](/docs/patterns/code-block)。
 
 ## 匯入
 
@@ -36,7 +36,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
 
 ## 已上色的程式行
 
-當程式碼由別處完成語法上色（伺服器、Worker、差異檢視）時，傳入 `lines` 取代字串。各行以 `key`（或位置）辨識並做了記憶化，串流附加時已選取的文字與捲動位置維持不變。`number`、`oldNumber` 設定行號，`kind` 繪製差異標記與底色，並附文字說明。複製時優先取程式碼字串，否則取各行文字（不含行號與標記）。這種區塊完整顯示，不摺疊。
+只在程式碼已由別處上色時使用（伺服器、Worker、差異檢視），否則把字串作為子內容傳入。用 `lines` 取代它時不會載入 Shiki，`highlightLines` 也會被忽略。行以 `key`（或位置）識別並做了記憶化，串流附加時已選取的文字與捲動位置保持不變。`number`、`oldNumber` 設定行號。`kind` 繪製差異標記與底色，`highlight` 則在左側畫線，並為螢幕報讀器附上文字說明。複製和編輯優先取子字串，否則取各行文字（不含行號與標記）。這種程式碼區塊完整顯示，不收合。
 
 <ComponentPreview title="串流傳入的行">
   <ReadyLinesDemo />
@@ -47,8 +47,8 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   language="ts"
   showLineNumbers
   lines={[
-    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
-    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+    { key: "a", content: "const retries = 1;", kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: "const retries = 3;", kind: "add", oldNumber: null, number: 7 },
   ]}
 />
 ```
@@ -60,7 +60,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   rows={[
     { name: "lines", type: "CodeLine[]", description: "key, content, number, oldNumber, kind: add | remove | context | highlight." },
     { name: "children", type: "string", description: "要渲染的程式碼（字串形式）。" },
-    { name: "language", type: "string", description: "用於語法高亮的語言識別碼（例如 tsx、python、bash）。" },
+    { name: "language", type: "string", defaultValue: "plaintext", description: "用於語法高亮的語言識別碼（例如 tsx、python、bash）。" },
     { name: "filename", type: "string", description: "顯示在程式碼區塊標頭；同時會傳遞給 onEdit。" },
     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "渲染行號欄。" },
     { name: "defaultExpanded", type: "boolean", defaultValue: "false", description: "超過 16 行的程式碼首次渲染即完整顯示，而非折疊。" },

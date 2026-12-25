@@ -23,7 +23,7 @@ Wrap any subtree. While no error is thrown, it renders its children transparentl
 
 ## Custom labels
 
-Pass `labels` to localize the fallback's title, message, and retry button.
+Pass `labels` to translate the fallback's title, message and retry button. The caught error's own `message` is shown when it has one; `labels.message` is used only when it is empty. Pass `fallback` to hide it.
 
 ```tsx
 <ErrorBoundary

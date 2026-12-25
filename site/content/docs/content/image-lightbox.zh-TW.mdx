@@ -33,7 +33,7 @@ const [open, setOpen] = useState(false);
 
 ## 翻頁與影片
 
-傳入 `items` 取代 `src`，即可用按鈕或方向鍵瀏覽圖片與影片（影片取得焦點時方向鍵用來快轉）。`index` / `onIndexChange` 用於受控，`defaultIndex` 指定開啟位置，`actions` 加入宿主按鈕。
+傳入 `items` 取代 `src`，即可瀏覽多張圖片與影片。上一張、下一張按鈕和方向鍵可切換並頭尾循環，計數顯示「2 of 5」（影片取得焦點時方向鍵用於快轉）。影片使用瀏覽器控制列播放，沒有縮放和旋轉。`index` / `onIndexChange` 用於受控，`defaultIndex` 指定開啟位置。`actions` 在工具列加入宿主按鈕；工具列位於深色遮罩上，請用 `<IconButton tone="onDark">`。渲染內容中的單張圖片用 [`ContentImage`](/docs/content/content-image)；生成結果的格狀清單用 [`MediaGallery`](/docs/patterns/media-gallery)。
 
 <ComponentPreview title="多張圖片">
   <ImageLightboxGalleryDemo />
@@ -44,7 +44,9 @@ const [open, setOpen] = useState(false);
   isOpen={open}
   onClose={() => setOpen(false)}
   items={[{ src: "/a.png", alt: "Sketch" }, { src: "/b.mp4", type: "video", alt: "Run" }]}
-  actions={(item) => <a href={item.src}>Open original</a>}
+  actions={(item) => (
+    <IconButton tone="onDark" label="Open original" icon={<ExternalLink />} onClick={() => window.open(item.src)} />
+  )}
 />
 ```
 

@@ -1,6 +1,6 @@
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button } from "yunui";
 
-基于 Radix `Dialog` 构建的模态对话框——由一组部件组合而成，在变暗的背景之上渲染一个传送到 body、可聚焦锁定、支持键盘操作的面板。`DialogContent` 已内置遮罩层和关闭按钮。通过 `DialogTrigger` 触发，或使用 `open`/`onOpenChange` 自行控制。
+基于 Radix `Dialog` 构建的模态对话框——由一组部件组合而成，在变暗的背景之上渲染一个传送到 body、可聚焦锁定、支持键盘操作的面板。`DialogContent` 已内置遮罩层和关闭按钮，高度超过屏幕 85% 时可滚动。通过 `DialogTrigger` 触发，或使用 `open`/`onOpenChange` 自行控制。
 
 ## 导入
 
@@ -62,13 +62,17 @@ import {
   </Dialog>
 </ComponentPreview>
 
+## 版式
+
+`Dialog`、`Modal`、`ConfirmModal`、`Sheet` 和 `CommandPalette` 共用同一种遮罩；对话框与侧板还共用标题区和底部：16px 标题与关闭按钮对齐，说明在标题下方，按钮靠右。取消按钮用 `secondary`。
+
 ## 组成部分
 
 | 部件 | 作用 |
 | --- | --- |
 | `Dialog` | 根节点；持有 `open`/`onOpenChange`（或以非受控方式运行）。 |
 | `DialogTrigger` | 打开对话框的元素（用 `asChild` 包裹一个 `Button`）。 |
-| `DialogContent` | 传送、居中的面板——已内置遮罩层和关闭按钮。 |
+| `DialogContent` | 传送、居中的面板，带遮罩层和关闭按钮。`closeLabel` 是该按钮的名称（默认 `"Close"`）。 |
 | `DialogHeader` | 标题与描述的布局区块。 |
 | `DialogTitle` | 为屏幕阅读器标注对话框的可访问标题。 |
 | `DialogDescription` | 标题下方的补充文字。 |

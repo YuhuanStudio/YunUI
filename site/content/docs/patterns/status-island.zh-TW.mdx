@@ -1,10 +1,10 @@
 import { StatusIsland, StatusIslandHeader, StatusIslandCard, StatusIslandMetric, StatusIslandNavRow } from "yunui/patterns";
 
-**從狀態膠囊原位展開的浮動卡片**，參照 YunAudio 選單列面板與 iOS 動態島的展開版面。它不是抽屜：不遮蓋也不壓暗頁面，高度隨內容（上限 70vh，內部捲動），以 150 ms 的透明度與縮放從觸發點長出，並遵守減少動態效果。
+**從狀態膠囊原位展開的浮動卡片**，參照 YunAudio 選單列面板與 iOS 動態島的展開版面。高度隨內容（上限 70vh，內部捲動），以 200 ms 的透明度與縮放從觸發點長出，並遵守減少動態效果。桌面上不遮住也不壓暗頁面；手機上卡片後方有一層淺遮罩，頁面不捲動。
 
 元件負責定位（桌面錨定在觸發點上方靠左，手機為左右各 12 px 的卡片）、Esc 與點擊外部關閉、把焦點還給觸發點的焦點陷阱，以及手機上下滑關閉（拖曳握把或標題列）。開啟狀態與內容由使用端決定，由分組卡片組成：標題列、帶 `StatusIslandMetric` 的 `StatusIslandCard`、`SegmentMeter` 或 `Sparkline`，以及帶箭頭的 `StatusIslandNavRow`。沒有內容可說的卡片就不渲染。
 
-## Import
+## 匯入
 
 ```tsx
 import {
@@ -17,7 +17,7 @@ import {
 } from "@yuhuanowo/yunui/patterns";
 ```
 
-## Example
+## 範例
 
 <ComponentPreview
   title="StatusIsland"
@@ -38,7 +38,7 @@ const [open, setOpen] = useState(false);
   <StatusIslandDemo />
 </ComponentPreview>
 
-## Props
+## 屬性
 
 ### StatusIsland
 

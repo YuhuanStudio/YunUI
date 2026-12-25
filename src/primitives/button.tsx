@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { SpinnerGlyph } from "./spinner";
 import { cn } from "../lib/cn";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -80,7 +80,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 className={classes}
                 {...props}
             >
-                {loading && <Loader2 aria-hidden className={cn("animate-spin", size === "xs" ? "size-3" : size === "sm" ? "size-3.5" : "size-4")} />}
+                {loading && <SpinnerGlyph className={size === "xs" ? "size-3" : size === "sm" ? "size-3.5" : "size-4"} />}
                 {children}
             </button>
         );

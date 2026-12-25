@@ -102,6 +102,21 @@ import {
   <TableSortDemo />
 </ComponentPreview>
 
+## 窄屏幕
+
+宽表格会横向滚动。用 `scrollLabel` 为这个滚动区域命名，供辅助技术使用。设置 `responsive` 后，在 `md` 断点以下每行变成带标签的卡片；请给每个 `TableCell` 传 `label`。
+
+```tsx
+<Table responsive>
+  <TableBody>
+    <TableRow>
+      <TableCell label="Model">Qwen3.5-9B</TableCell>
+      <TableCell label="Context">128K</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
 ## 表头大小写
 
 表头默认是一般大小写。需要全大写加宽字距时传入 `uppercase`。
@@ -154,5 +169,15 @@ import {
     { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "列标题单元格 <th>：左对齐、柔和、小号。默认一般大小写；`uppercase` 为全大写加宽字距。" },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "标准数据单元格 <td>。" },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "渲染在表格下方的标题；柔和的辅助文本。" },
+  ]}
+/>
+
+<PropsTable
+  rows={[
+    { name: "TableHead.onSort", type: "() => void", description: "把表头变成排序按钮，并设置 aria-sort。" },
+    { name: "TableHead.sortDirection", type: "\"asc\" | \"desc\" | false", description: "该列当前的排序状态。" },
+    { name: "TableHead.align", type: "\"left\" | \"right\" | \"center\"", defaultValue: "\"left\"", description: "对齐该列及其排序按钮。" },
+    { name: "TableHead.uppercase", type: "boolean", defaultValue: "false", description: "全大写并加宽字距。" },
+    { name: "TableCell.label", type: "string", description: "`responsive` 表格堆叠成卡片时显示在值旁边的标签。" },
   ]}
 />

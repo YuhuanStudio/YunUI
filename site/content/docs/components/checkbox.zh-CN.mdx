@@ -1,6 +1,6 @@
 import { Checkbox } from "yunui";
 
-受控的复选框。它仅支持受控模式：传入 `checked` 和 `onCheckedChange`。将它与 `<label htmlFor>`（通过 `id` prop）配对，可构成一个无障碍的、点击即可切换的行。
+受控的复选框：传入 `checked` 和 `onCheckedChange`。方框为 18px，可点按区域至少 24px，`checked="indeterminate"` 画一条横线。
 
 ## 导入
 
@@ -15,7 +15,7 @@ import { Checkbox } from "@yuhuanowo/yunui";
 ```tsx
 const [checked, setChecked] = useState(false);
 <label className="flex items-center gap-2">
-  <Checkbox checked={checked} onCheckedChange={setChecked} id="terms" aria-label="Accept terms" />
+  <Checkbox checked={checked} onCheckedChange={setChecked} />
   Accept terms
 </label>
 ```
@@ -28,7 +28,7 @@ const [checked, setChecked] = useState(false);
 
 ## 如何命名
 
-`Checkbox` 渲染的是 `<button role="checkbox">`。`<label>`——不论是包住它还是用 `htmlFor`——**都无法命名它**：label 只对真正的表单控件有效。请用 `aria-label`，或让 `aria-labelledby` 指向旁边的文字。
+`Checkbox` 渲染的是 `<button role="checkbox">`。`<label>`（包住它，或用 `htmlFor` 指向它的 `id`）可以为它命名，点文字也会切换。没有 label 时，请用 `aria-label`，或让 `aria-labelledby` 指向旁边的文字。
 
 ```tsx
 <span className="flex items-center gap-2 text-sm">

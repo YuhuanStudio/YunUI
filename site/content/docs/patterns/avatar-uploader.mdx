@@ -1,6 +1,6 @@
 import { AvatarUploader } from "yunui/patterns";
 
-A clickable avatar that opens a **file picker**: it shows the current image (or an initials fallback), a camera overlay on hover, and a spinner while uploading. The host owns the upload — `onSelectFile` hands back the chosen `File`, and `uploading` drives the spinner.
+A clickable avatar that opens a **file picker**: it shows the current image (or an initials fallback), a camera overlay on hover or keyboard focus, and a spinner while uploading. On touch, which has no hover, a small camera mark sits at the corner. The host owns the upload: `onSelectFile` hands back the chosen `File`, and `uploading` drives the spinner.
 
 ## Import
 

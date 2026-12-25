@@ -1,7 +1,8 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera } from "lucide-react";
+import { SpinnerGlyph } from "../primitives/spinner";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -76,7 +77,7 @@ export function AvatarUploader({
                     uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                 )}
             >
-                {uploading ? <Loader2 size={glyph} className="animate-spin text-pure-white" /> : <Camera size={glyph} className="text-pure-white" />}
+                {uploading ? <SpinnerGlyph size={glyph} className="text-pure-white" /> : <Camera size={glyph} className="text-pure-white" />}
             </span>
             {/* Touch has no hover: a corner mark says the picture can be changed without covering it. */}
             {!uploading && (

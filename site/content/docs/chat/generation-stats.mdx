@@ -42,6 +42,9 @@ the reasoning indicator.
 ## Latency format
 
 `formatLatency` replaces the latency chip's text, e.g. `formatLatency={(ms) => (ms / 1000).toFixed(1) + " s"}`.
+
+`thinkMs` (inline, once the reply has settled) adds the reasoning time, `estimated` puts "~" before the output count, and `formatNumber` formats the inline numbers.
+
 ## Time to first token and cache
 
 `ttftMs` adds a `TTFT 31 ms` chip. `promptTokens` adds a prompt-size chip, and with `cachedTokens` the chip reads `1.20K / 4.10K cached` (prefix-cache hit). Millisecond values are rounded for display, so a float like `144.89999…` prints as `145 ms`. Labels for the new chips: `labels.ttft`, `labels.cached`, `labels.prompt`.

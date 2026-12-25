@@ -14,6 +14,8 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
   <ToolCallStatesDemo />
 </ComponentPreview>
 
+焦点在等待决定的调用内时，数字键 1 为允许，2 为拒绝。
+
 ## 分组
 
 <ComponentPreview title="分组">
@@ -22,7 +24,7 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 ## 无障碍
 
-含详细内容的行是带有 `aria-expanded` 与 `aria-controls` 的按钮，收起的面板为 `inert`。挂载后的状态变化通过 polite live region 播报。所有文字（`labels`）均可替换，英文默认仅为后备。在 `prefers-reduced-motion` 下，弹簧、依次浮现、光扫与打勾描绘都变为瞬时变化，所有状态、标签与播报保持不变。
+含详细内容的行是带有 `aria-expanded` 与 `aria-controls` 的按钮，收起的面板为 `inert`。挂载后的状态变化通过 polite live region 播报。所有文字（`labels`）均可替换，英文默认仅为后备。在 `prefers-reduced-motion` 下，展开过渡、依次浮现、光扫与打勾描绘都变为瞬时变化，所有状态、标签与播报保持不变。
 
 ## 完成但有警告
 

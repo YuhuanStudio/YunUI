@@ -1,6 +1,6 @@
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "yunui";
 
-基於 Radix `Select` 建構的下拉選擇框——由一系列組合部件構成，渲染出一個掛載到 portal、帶動畫、支援鍵盤存取的列表框。如需扁平的、基於 options 陣列的 API（帶搜尋），請參閱 [Combobox](/docs/components/combobox)；如需完全自訂樣式的變體，請參閱 [CustomSelect](/docs/components/custom-select)。
+基於 Radix `Select` 建構的下拉選擇框——由一系列組合部件構成，渲染出一個掛載到 portal、帶動畫、支援鍵盤存取的列表框。如需基於 `options` 陣列並帶搜尋的控制項，請參閱 [Picker](/docs/components/picker)。選取的項目只在左側畫線，不打勾。
 
 ## 匯入
 
@@ -79,7 +79,7 @@ import {
 | `SelectItem` | 單個選項（`value` 為必填）。 |
 | `SelectLabel` | 一組選項的非互動式標題。 |
 | `SelectSeparator` | 選項組之間的細分隔線。 |
-| `SelectScrollUpButton` / `SelectScrollDownButton` | 列表高於面板時，出現在面板上下緣的箭頭。`SelectContent` 已經幫你渲染這兩個——只有在你自行組裝面板時才需要用到。 |
+| `SelectScrollUpButton` / `SelectScrollDownButton` | 面板上下緣的箭頭按鈕。`SelectContent` 不會渲染它們。 |
 
 `Select` 重新匯出了帶有設計系統樣式的 Radix `Select` 部件。完整的屬性參考（包括 `SelectGroup`）請參閱 [Radix Select 文件](https://www.radix-ui.com/primitives/docs/components/select)。
 

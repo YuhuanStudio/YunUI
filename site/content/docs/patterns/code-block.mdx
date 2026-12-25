@@ -24,20 +24,18 @@ import { CodeBlock } from "@yuhuanowo/yunui/patterns";
 
 ## With a filename
 
-Set `filename` to show a file label instead of the language badge, and `showLineNumbers={false}` to hide the gutter.
+Set `filename` to show the file name in the header, with the language beside it. `showLineNumbers` draws the gutter; it is off by default.
 
 <ComponentPreview
   title="Filename"
   code={`<CodeBlock
   filename="app.tsx"
-  showLineNumbers={false}
   code={\`const greeting = "Hello, YunUI";\`}
 />`}
 >
   <div className="w-full max-w-xl">
     <CodeBlock
       filename="app.tsx"
-      showLineNumbers={false}
       code={`const greeting = "Hello, YunUI";`}
     />
   </div>
@@ -70,18 +68,20 @@ Provide a `tabs` array to switch between related snippets in one block.
 
 ## Already highlighted lines
 
-When something else highlights the code (a server, a worker, a diff view), pass `lines` instead of a string. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter, `kind` draws diff marks and tints with a text alternative. Copy takes the code string when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded.
+Use this only when something else has already highlighted the code (a server, a worker, a diff view); otherwise pass a string. Pass `lines` in place of `code`. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter. `kind` draws diff marks and tints, or the line at the left for `highlight`, with a text alternative for screen readers. Copy takes `code` when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded. `children` is the same idea for a whole highlighted body; there the host draws its own line numbers.
 
-```tsx
-<CodeBlock
-  language="ts"
-  showLineNumbers
-  lines={[
-    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
-    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
-  ]}
-/>
-```
+<ComponentPreview title="Lines">
+  <div className="w-full max-w-xl">
+    <CodeBlock
+      language="ts"
+      showLineNumbers
+      lines={[
+        { key: "a", content: <span>const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
+        { key: "b", content: <span>const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+      ]}
+    />
+  </div>
+</ComponentPreview>
 
 ## Props
 

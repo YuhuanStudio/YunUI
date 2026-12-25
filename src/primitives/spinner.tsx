@@ -17,11 +17,16 @@ const spinnerSizes = {
     lg: "w-8 h-8",
 };
 
+/** The turning mark alone, for a control that already says it is busy. Not exported from the package. */
+export function SpinnerGlyph({ className, size }: { className?: string; size?: number }) {
+    return <Loader2 aria-hidden="true" size={size} className={cn("animate-spin motion-reduce:animate-none", className)} />;
+}
+
 /** Animated loading spinner with an accessible "Loading…" label. */
 export function Spinner({ size = "md", label = "Loading...", className, ...props }: SpinnerProps) {
     return (
         <div role="status" className={cn("inline-flex", className)} {...props}>
-            <Loader2 aria-hidden="true" className={cn("animate-spin text-muted-foreground motion-reduce:animate-none", spinnerSizes[size])} />
+            <SpinnerGlyph className={cn("text-muted-foreground", spinnerSizes[size])} />
             <span className="sr-only">{label}</span>
         </div>
     );

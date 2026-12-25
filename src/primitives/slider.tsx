@@ -34,15 +34,15 @@ export const Slider = React.forwardRef<
             {...props}
         >
             <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full", trackClass, sm ? "h-1" : "h-1.5")}>
-                <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
+                <SliderPrimitive.Range className="absolute h-full bg-[var(--fill-ink,var(--text-primary))]" />
             </SliderPrimitive.Track>
             {/* One thumb per value: a range drew its second value with no handle to move it. */}
             {(props.value ?? props.defaultValue ?? [0]).map((_, index, all) => <SliderPrimitive.Thumb
                 key={index}
                 aria-label={all.length > 1 && label ? `${label} (${index + 1}/${all.length})` : label}
                 className={cn(
-                    "relative block rounded-full bg-background shadow transition-colors data-[disabled]:pointer-events-none yunui-accent-border focus-ring",
-                    sm ? "size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground before:absolute before:-inset-1 before:content-['']",
+                    "relative block rounded-full bg-background shadow transition-colors data-[disabled]:pointer-events-none focus-ring",
+                    sm ? "size-3 border-[1.5px] border-[color:var(--fill-ink,var(--text-primary))] before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-[color:var(--fill-ink,var(--text-primary))] before:absolute before:-inset-1 before:content-['']",
                 )}
             />)}
         </SliderPrimitive.Root>

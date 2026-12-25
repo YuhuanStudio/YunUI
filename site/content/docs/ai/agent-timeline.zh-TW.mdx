@@ -57,6 +57,10 @@ import { AgentTimeline } from "@yuhuanowo/yunui/ai";
   </div>
 </ComponentPreview>
 
+回答是小按鈕，「允許」在「拒絕」之前，只有「允許」是實心的。傳了 `onApproveAlways` 時，`alwaysLabel` 會在兩者之間多一個回答。工具列可以帶自己的 `approval`，讓呼叫和請求合為一列：等待時展開，回答後收合，決定保留在標題旁。`iconNode` 可用你自己的圖示（最大 20px）取代工具的字形。
+
+每一列高 32px，圖示 14px，展開箭頭緊接在標題後。時間軸只有一個工具呼叫或一個授權時，只顯示那一列，不加摘要列（`active`、`defaultOpen={false}` 或以 `open` 受控時除外）。
+
 ## 將推理算繪為 Markdown
 
 推理內容預設以保留換行的純文字算繪。傳入 `renderContent` 即可接入 Markdown 算繪器（例如來自 `@yuhuanowo/yunui/content` 的 `MarkdownRenderer`），讓清單、程式碼與強調正確排版。
@@ -72,7 +76,7 @@ import { MarkdownRenderer } from "@yuhuanowo/yunui/content";
 
 ## 任務列、取消與詳情展開
 
-新增的 `AgentTimelineEntry` 支援 `kind: "task"`，狀態為 `pending`、`running`、`done`、`failed` 或 `cancelled`。舊的 `AgentTimelineBlock[]` 仍可直接使用；舊型別維持封閉。已取消的工具請使用 `AgentTimelineCancelledToolBlock` 或 `AgentTimelineEntry[]`。
+新增的 `AgentTimelineEntry` 支援 `kind: "task"`，狀態為 `pending`、`running`、`paused`、`done`、`failed` 或 `cancelled`。舊的 `AgentTimelineBlock[]` 仍可直接使用；舊型別維持封閉。已取消的工具請使用 `AgentTimelineCancelledToolBlock` 或 `AgentTimelineEntry[]`。
 
 ```tsx
 import { AgentTimeline, type AgentTimelineEntry } from "@yuhuanowo/yunui/ai";
@@ -84,7 +88,7 @@ const blocks: AgentTimelineEntry[] = [
 ];
 ```
 
-摘要預設展開；reasoning、任務、工具輸出和檔案 diff 列預設收合。可用 `defaultOpen` 設定初始狀態，或搭配 `onToggleRow` / `onToggleDiff` 由 host 控制 `open`。`labels.summary(counts)` 會收到實際的步驟/reasoning/tool/task/approval 計數，不會推算訊息數。
+摘要預設展開；reasoning、任務、工具輸出和檔案 diff 列預設收合。授權待回答或已逾期的工具列預設展開。可用 `defaultOpen` 設定初始狀態，或搭配 `onToggleRow` / `onToggleDiff` 由 host 控制 `open`。`labels.summary(counts)` 會收到實際的步驟/reasoning/tool/task/approval 計數，不會推算訊息數。
 
 透過 `AgentTimelineLabels` 可替換摘要、process/狀態、輸出和 diff 文案。`waitingForHost` 特別用於本地化等待 host 回應的 busy 狀態，但不會解決授權請求。
 

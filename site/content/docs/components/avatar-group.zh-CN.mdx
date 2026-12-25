@@ -10,7 +10,7 @@ import { AvatarGroup, Avatar, AvatarImage, AvatarFallback } from "@yuhuanowo/yun
 
 ## 用法
 
-传入 `Avatar` 子元素；分组会将它们叠压排列，并为每个加上一圈分隔描边。设定 `max` 可限制绘制数量——其余的会在末尾收拢为一个 `+N` 小方块。不设 `max` 时全部显示。
+传入 `Avatar` 子元素；分组会将它们叠压排列，并为每个加上一圈分隔描边。设定 `max` 可限制绘制数量——其余的会在末尾收拢为一个 `+N` 圆块，它沿用第一个头像的 `className`，因此大小一致。不设 `max` 时全部显示。
 
 <ComponentPreview title="Avatar group">
   <div className="flex flex-col gap-5">

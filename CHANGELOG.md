@@ -104,6 +104,7 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - `MetricChart` internals: `.yunui-metric-head`, `-empty`, `-key`, `-legend*`, `-tip*`, `-tool*`.
 - Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
 - Menus and popovers inside a shadow root closed on a press inside themselves.
+- Under a brand colour, `Progress`, `Slider`, the line under the current `Navbar` link and the chosen `Segmented` tab stayed in the ink: the brand rule was in the components layer and lost to a utility class on the same element. They now read `--fill-ink`, `--line-ink` and `--brand-ink`.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 

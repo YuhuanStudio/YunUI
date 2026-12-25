@@ -8,7 +8,7 @@ import { ContextCards } from "@yuhuanowo/yunui/chat";
 
 ## 互動範例
 
-下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；缺少回呼時，對應請求控制不可操作。
+下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；沒有 `onSelectionChange` 時不顯示納入／排除按鈕；沒有 `href` 也沒有 `onSourceOpen` 的來源只是文字。
 
 <ComponentPreview compactPadding title="ContextCards">
   <ContextCardsDemo />

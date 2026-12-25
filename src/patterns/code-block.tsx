@@ -4,11 +4,12 @@ import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, typ
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { TextAction } from "../primitives/parts";
-import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeFrameClass, useCodeBlock, useIsomorphicLayoutEffect } from "./code-block-shell";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "./code-block-shell";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import {
     CODE_BLOCK_FOLD_THRESHOLD,
     codeLineCount,
-    codeLineCountLabel,
+    escapeHtml,
     previewCode,
     translateCodeBlockLabel,
 } from "../lib/code-block";
@@ -205,21 +206,6 @@ function tokenizeLine(line: string): Token[] {
     return tokens;
 }
 
-function escapeHtml(text: string): string {
-    // SECURITY: Escape all potentially dangerous HTML characters
-    const htmlEntities: Record<string, string> = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-        '/': '&#x2F;',
-        '`': '&#x60;',
-        '=': '&#x3D;',
-    };
-    return text.replace(/[&<>"'`=/]/g, (char) => htmlEntities[char] || char);
-}
-
 function renderLine(line: string): string {
     const tokens = tokenizeLine(line);
     return tokens.map(token => {
@@ -284,26 +270,7 @@ export function CodeBlock({
         [ready, shownCode, showLineNumbers],
     );
 
-    const codeRegionLabel = translateCodeBlockLabel(
-        translate,
-        "scrollRegion",
-        knownCount ? `${currentLanguage} code, ${codeLineCountLabel(lineCount)}` : `${currentLanguage} code`,
-        { language: currentLanguage, count: lineCount },
-    );
-    const copyFullLabel = translateCodeBlockLabel(translate, "copyFull", "Copy full code");
-    const copyErrorLabel = translateCodeBlockLabel(
-        translate,
-        "copyError",
-        "Clipboard access was denied. Select the code and copy it manually.",
-    );
-    const scrollCueLabel = translateCodeBlockLabel(translate, "scrollHorizontally", "Scroll horizontally");
-    const showAllLabel = translateCodeBlockLabel(
-        translate,
-        "showAll",
-        `Show all ${lineCount} lines`,
-        { count: lineCount },
-    );
-    const showLessLabel = translateCodeBlockLabel(translate, "showLess", "Show less");
+    const text = codeBlockText((key, fallback, vars) => translateCodeBlockLabel(translate, key, fallback, vars), currentLanguage, lineCount, knownCount);
     const tabGroupLabel = translateCodeBlockLabel(translate, "tabGroup", "Code sample formats");
 
     useIsomorphicLayoutEffect(() => {
@@ -327,9 +294,9 @@ export function CodeBlock({
             <CodeHeader
                 headerRef={headerRef}
                 language={filename && !hasTabs ? currentLanguage : undefined}
-                lineCount={knownCount ? translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount }) : undefined}
-                scrollCue={currentCode.split("\n").some((line) => line.length > 72) && scrollCueLabel}
-                actions={copyable && <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: copyText, copied: copiedText, full: copyFullLabel, done: copiedText }} />}
+                lineCount={text.lineCount}
+                scrollCue={currentCode.split("\n").some((line) => line.length > 72) && text.scrollCue}
+                actions={copyable && <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: copyText, copied: copiedText, full: text.copyFull, done: copiedText }} />}
             >
                 {hasTabs ? (
                     <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
@@ -348,12 +315,12 @@ export function CodeBlock({
                     <CodeName filename={filename} language={currentLanguage} />
                 )}
             </CodeHeader>
-            {copyState === "failed" && <CodeCopyError>{copyErrorLabel}</CodeCopyError>}
+            {copyState === "failed" && <CodeCopyError>{text.copyError}</CodeCopyError>}
             <pre
                 ref={codeRegionRef}
                 id={`${codeBlockId}-code`}
                 tabIndex={0}
-                aria-label={codeRegionLabel}
+                aria-label={text.region}
                 onKeyDown={(event) => onCodeKey(event, event.currentTarget)}
                 className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && !ready && "code-with-line-numbers")}
             >
@@ -361,11 +328,7 @@ export function CodeBlock({
                     <CodeLines
                         lines={lines}
                         showLineNumbers={showLineNumbers}
-                        marks={{
-                            add: translateCodeBlockLabel(translate, "addedLine", "Added:"),
-                            remove: translateCodeBlockLabel(translate, "removedLine", "Removed:"),
-                            highlight: translateCodeBlockLabel(translate, "highlightedLine", "Highlighted:"),
-                        }}
+                        marks={text.marks}
                     />
                 ) : ready ? (
                     <code className="block font-mono text-foreground">{children}</code>
@@ -375,7 +338,7 @@ export function CodeBlock({
             </pre>
             {foldable && (
                 <CodeFold buttonRef={disclosureRef} expanded={expanded} controls={`${codeBlockId}-code`} onToggle={toggle}>
-                    {expanded ? showLessLabel : showAllLabel}
+                    {expanded ? text.showLess : text.showAll}
                 </CodeFold>
             )}
         </div>

@@ -40,7 +40,7 @@ import { Grid } from "@yuhuanowo/yunui";
 
 ## Responsive
 
-`Grid` sets a fixed column count; for responsive layouts combine it with Tailwind responsive utilities through `className`, or swap to raw `grid-cols-*` classes.
+By default `columns` is the widest layout: on narrow screens `Grid` uses fewer columns (3 becomes 1, 4 becomes 2) and reaches the full count at the `sm` or `lg` breakpoint. Pass `responsive={false}` to keep the count at every width.
 
 <ComponentPreview
   title="Stat tiles"

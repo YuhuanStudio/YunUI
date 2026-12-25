@@ -1,6 +1,6 @@
 import { InlineStatus } from "yunui";
 
-用于异步任务的紧凑内联状态：一个状态图标（进行中时旋转）加标签，或运行时显示百分比。适合媒体/生成列表、构建行、上传追踪——任何需要小巧「等待 / 处理中 / 完成 / 失败」指示的行。
+用于异步任务的紧凑内联状态：一个状态图标加标签，或运行时显示百分比。只有图标带颜色，文字保持普通文字色。适合媒体/生成列表、构建行、上传追踪——任何需要小巧「等待 / 处理中 / 完成 / 失败」指示的行。
 
 需要在线状态圆点请用 [`StatusIndicator`](/docs/components/status-indicator);需要审批胶囊请用 [`StatusBadge`](/docs/patterns/badges)。
 
@@ -12,7 +12,7 @@ import { InlineStatus } from "@yuhuanowo/yunui";
 
 ## 示例
 
-`status` 驱动图标、颜色与旋转。`pending` / `processing` 会旋转;传入 `progress` 可在运行时显示百分比而非标签。标签由宿主提供(不内置文案)。
+`status` 决定图标及其颜色：`pending` 是时钟，`processing` 是旋转指示（减少动态效果时静止），`completed` 是对勾，`failed` 是警示标记。`pending` 或 `processing` 时，大于 0 的 `progress` 会取代标签。标签由宿主提供(不内置文案)。
 
 <ComponentPreview
   title="InlineStatus"

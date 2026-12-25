@@ -83,6 +83,26 @@ import {
   </Tabs>
 </ComponentPreview>
 
+## Sliding indicator
+
+The list is a 36px capsule and the active tab is a raised capsule inside it. A list too long for its row scrolls, starting at its first tab. Add `indicator` to `TabsList` to have the highlight slide to the next tab.
+
+<ComponentPreview title="Indicator">
+  <Tabs defaultValue="day" className="w-full max-w-md">
+    <TabsList indicator>
+      <TabsTrigger value="day">Day</TabsTrigger>
+      <TabsTrigger value="week">Week</TabsTrigger>
+      <TabsTrigger value="month">Month</TabsTrigger>
+    </TabsList>
+  </Tabs>
+</ComponentPreview>
+
+<PropsTable
+  rows={[
+    { name: "TabsList.indicator", type: "boolean", defaultValue: "false", description: "Slides one highlight between tabs." },
+  ]}
+/>
+
 ## Parts
 
 | Part | Role |

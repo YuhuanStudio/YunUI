@@ -3,7 +3,7 @@ import { Button, Input, Label } from "yunui";
 
 所有認證流程共用的置中單欄頁面：登入、註冊、忘記／重設密碼、驗證信箱、重寄驗證信、OAuth 回呼。
 
-Yunxin 裡這個外殼被手寫了**九次**——每一份都各自重新推導視口置中、欄寬、品牌列間距與卡片外觀。本元件是那段標記逐個 class 的原樣抽取：**Yunxin 是原型，並且仍然是基準**，因此換用 `AuthShell` 的頁面與它所取代的那一份渲染結果完全一致。
+Yunxin 裡這個外殼被手寫了**九次**，每一份都重新設定視口置中、欄寬、品牌列間距與卡片。`AuthShell` 把這段標記收成一份。
 
 面板用的是 `p-6 bg-card border border-border rounded-2xl`，而不是系統的 `.card` 類別：`.card` 帶陰影與 hover 過渡，登入面板不需要。
 

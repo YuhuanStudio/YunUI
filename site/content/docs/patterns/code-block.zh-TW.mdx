@@ -24,20 +24,18 @@ import { CodeBlock } from "@yuhuanowo/yunui/patterns";
 
 ## 帶檔名
 
-設定 `filename` 以顯示檔案標籤而非語言徽章，並設定 `showLineNumbers={false}` 來隱藏行號槽。
+設定 `filename` 在標頭顯示檔名，旁邊附上語言。`showLineNumbers` 顯示行號欄，預設關閉。
 
 <ComponentPreview
   title="帶檔名"
   code={`<CodeBlock
   filename="app.tsx"
-  showLineNumbers={false}
   code={\`const greeting = "Hello, YunUI";\`}
 />`}
 >
   <div className="w-full max-w-xl">
     <CodeBlock
       filename="app.tsx"
-      showLineNumbers={false}
       code={`const greeting = "Hello, YunUI";`}
     />
   </div>
@@ -70,18 +68,20 @@ import { CodeBlock } from "@yuhuanowo/yunui/patterns";
 
 ## 已上色的程式行
 
-當程式碼由別處完成語法上色（伺服器、Worker、差異檢視）時，傳入 `lines` 取代字串。各行以 `key`（或位置）辨識並做了記憶化，串流附加時已選取的文字與捲動位置維持不變。`number`、`oldNumber` 設定行號，`kind` 繪製差異標記與底色，並附文字說明。複製時優先取程式碼字串，否則取各行文字（不含行號與標記）。這種區塊完整顯示，不摺疊。
+只在程式碼已由別處上色時使用（伺服器、Worker、差異檢視），否則傳字串即可。傳入 `lines` 取代 `code`。行以 `key`（或位置）識別並做了記憶化，串流附加時已選取的文字與捲動位置保持不變。`number`、`oldNumber` 設定行號。`kind` 繪製差異標記與底色，`highlight` 則在左側畫線，並為螢幕報讀器附上文字說明。複製時優先取 `code`，否則取各行文字（不含行號與標記）。這種程式碼區塊完整顯示，不收合。`children` 用於傳入整段已上色的內容，此時行號由宿主自己繪製。
 
-```tsx
-<CodeBlock
-  language="ts"
-  showLineNumbers
-  lines={[
-    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
-    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
-  ]}
-/>
-```
+<ComponentPreview title="Lines">
+  <div className="w-full max-w-xl">
+    <CodeBlock
+      language="ts"
+      showLineNumbers
+      lines={[
+        { key: "a", content: <span>const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
+        { key: "b", content: <span>const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+      ]}
+    />
+  </div>
+</ComponentPreview>
 
 ## 屬性
 

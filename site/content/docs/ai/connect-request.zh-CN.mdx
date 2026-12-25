@@ -22,7 +22,9 @@ import { ConnectRequest } from "@yuhuanowo/yunui/ai";
 />
 ```
 
-请求由 host 掌握。把每一项的 `state` 设为 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 时移除。点按后面请求露出的边缘，或用 Tab 移到它上面，即可提到前面。Escape 收起。用户操作之前不会有任何移动，减少动态效果时也不会。所有英文字符串都可用 `labels` 替换。
+请求由 host 掌握。把每一项的 `state` 设为 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 时移除。点按后面请求露出的边缘（或用 Tab 移到它上面再按 Enter），即可提到前面。Escape 收起。首次显示时没有动画，减少动态效果时也不会移动。所有英文字符串都可用 `labels` 替换。
+
+它用于请求连接代理还无法访问的服务。需要用户输入密钥时，用 [CredentialSetup](/docs/ai/credential-setup)。工具执行前要征得同意时，用 [AgentTimeline](/docs/ai/agent-timeline) 的授权。
 
 ## 属性
 

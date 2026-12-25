@@ -1,6 +1,6 @@
 import { HoverRow } from "yunui/patterns";
 
-A list row that responds to the pointer, after YunDesign's `YunHoverRow`: everything clickable has a hover fill, because a list that does not respond reads as static text. 32px tall at least, 13px text, 8px corner, the `bg-hover` fill over 120 ms, and a visible focus ring. With `onClick` it renders a real `button`; without, a plain `div`. Tables keep their own (fainter) row hover.
+A list row that responds to the pointer, after YunDesign's `YunHoverRow`: everything clickable has a hover fill, because a list that does not respond reads as static text. At least 32px tall, 13px text, 12px corner, the `bg-hover` fill over 120 ms and a visible focus ring. With `onClick` it renders a real `button`; without, a plain `div`. It also takes that element's native attributes. Tables keep their own fainter row hover.
 
 ## Import
 
@@ -19,4 +19,10 @@ import { HoverRow } from "@yuhuanowo/yunui/patterns";
 
 ## Props
 
-<PropsTable name="HoverRow" />
+<PropsTable
+  name="HoverRow"
+  rows={[
+    { name: "onClick", type: "MouseEventHandler", description: "Makes the row a button and runs on press." },
+    { name: "className", type: "string", description: "Extra classes on the row." },
+  ]}
+/>

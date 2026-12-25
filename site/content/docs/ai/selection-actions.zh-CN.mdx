@@ -8,7 +8,7 @@ import { SelectionActions } from "@yuhuanowo/yunui/ai";
 
 ## 交互示例
 
-下方控制明确模拟 host 返回状态，不发送请求。所有标签与无障碍文字都可覆盖；缺少回调时，对应请求控件不可操作。
+下方控制明确模拟 host 返回状态，不发送请求。所有标签与无障碍文字都可覆盖；没有 `onAction` 时动作停用，没有 `onAccept` 时 Keep 停用，没有 `onDismiss` 或 `onRetry` 时不显示对应按钮。
 
 <ComponentPreview compactPadding title="SelectionActions">
   <SelectionActionsDemo />

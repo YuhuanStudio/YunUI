@@ -24,28 +24,29 @@ Writes the given roles onto `<html>` (or `el`). Pass `null` for a role to clear
 it and fall back to the stylesheet's default.
 
 ```tsx
-applyTheme({ brand: "violet", accent: "pink", neutral: "slate" });
+applyTheme({ accentSource: "brand", brand: "violet", accent: "pink", neutral: "slate" });
 applyTheme({ accent: null });          // back to the default accent
 ```
 
 | Role | What it colours |
 | --- | --- |
-| `brand` | Primary actions, links, the accent bar under an active nav item. |
-| `accent` | Secondary emphasis — badges, highlights, the eyebrow pill. |
-| `neutral` | Greys: surfaces, borders, body text. |
-| `solid` | `color` / `contrast` / `inverse` — how a solid fill picks its ink. |
-| `surface` | `filled` or `translucent`. |
-| `scheme` | `light` or `dark`. |
-| `accentSource` | `brand` (accent follows the brand hue) or `mono`. |
+| `brand` | With `accentSource: "brand"`: solid buttons, switches, checkboxes, progress, the line of the chosen row and the open tab. |
+| `accent` | With `accentSource: "brand"`: the focus ring, selected text and links. |
+| `neutral` | Tints the greys (page, cards, lines, text) without changing their lightness. Works on its own; `gray` adds no tint. |
+| `solid` | `color`, `contrast` or `inverse`. Written as `data-solid`; the built-in stylesheet does not read it. |
+| `surface` | `filled` or `translucent`. Written as `data-surface`; the built-in stylesheet does not read it. |
+| `theme` | `light` or `dark`. |
+| `accentSource` | `brand` makes components follow the brand colours. `mono`, the default, keeps them monochrome. |
+
+Components stay monochrome until `accentSource` is `brand`. `brand` and `accent` also drive the semantic utilities (`bg-brand-solid-strong`, `text-accent-on-background-weak`) whether or not it is set. A `gray` brand keeps what is pressed in ink. Status colours never follow the theme.
 
 ## `useYunUITheme()`
 
-The same thing as React state — returns the current theme and a setter that
-writes the attributes for you.
+The same thing as React state: the current theme and a setter that writes the attributes. It also saves the choice in `localStorage` (`yunui-theme`) and applies it again on mount.
 
 ```tsx
 const [theme, setTheme] = useYunUITheme();
-<button onClick={() => setTheme({ brand: "cyan" })}>Cyan</button>
+<button onClick={() => setTheme({ accentSource: "brand", brand: "cyan" })}>Cyan</button>
 ```
 
 ## `readTheme(el?)`
@@ -75,7 +76,7 @@ first paint where the server has already written the attributes.
 
 ```tsx
 {Object.entries(YUNUI_THEME_PRESETS).map(([key, preset]) => (
-  <button key={key} onClick={() => applyTheme(preset)}>{preset.label}</button>
+  <button key={key} onClick={() => applyTheme({ ...preset, accentSource: "brand" })}>{preset.label}</button>
 ))}
 ```
 
@@ -87,7 +88,8 @@ changes without it.
 
 | Role | Size / line-height / weight |
 |---|---|
-| Page title (`PageHeader`, `.heading-xl`) | 20 / 1.3 / 600 |
+| Page title (`.heading-xl`) | 20 / 1.3 / 600 |
+| `PageHeader` title (`.heading-lg`) | 16 / 1.4 / 600 |
 | Section title (`SectionRow`, `CardTitle`) | 14 / 1.4 / 600 |
 | Body, table cells (`text-sm`) | 13 / 1.55 / 400 |
 | Label, table header (`.text-label`, `text-xs`) | 12 / 1.5 / 500 |
@@ -102,6 +104,4 @@ do not change width when a value updates.
 
 ## Note
 
-This layer is **additive**. It does not touch the legacy flat variables, so a
-consumer that never calls `applyTheme` renders exactly as before. Migrate onto
-the semantic tokens component by component.
+Without any of these attributes the look is the default monochrome one. The semantic tokens sit beside the older flat variables, so you can move your own components over one at a time.

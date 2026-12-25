@@ -12,7 +12,7 @@ import { CommandPalette, useCommandPaletteShortcut } from "@yuhuanowo/yunui";
 
 ## Basic
 
-Arrow keys move the cursor and Enter selects, so the list never needs the mouse. The cursor resets whenever the results change, so it can't point at a row that scrolled out from under it.
+Arrow keys move the cursor and Enter selects, so the list never needs the mouse. When results change the cursor stays on its item. It returns to the first row when that item is gone or the query changes. Tab stays inside the palette, and focus returns to where it was on close.
 
 <ComponentPreview title="Palette">
   <CommandPaletteDemo />
@@ -79,7 +79,7 @@ footer={
 
 - The list is a real `role="listbox"` of `role="option"` rows, and the input is a `role="combobox"` carrying `aria-activedescendant` — so a screen reader announces the highlighted row as the arrow keys move it, without focus ever leaving the input.
 - `loading` shows a spinner in the input row while previous results stay on screen; the list only blanks when there is nothing to keep.
-- The input is `16px`; anything smaller and iOS Safari zooms the page when it takes focus.
+- The input is `16px` on small screens and 13px from the `md` breakpoint; anything under 16px makes iOS Safari zoom the page on focus.
 - The body stops scrolling while the palette is open, and the overlay renders in a portal so no ancestor's `overflow` can clip it.
 - `useCommandPaletteShortcut` is separate, so a host that already owns a shortcut layer can skip it.
 

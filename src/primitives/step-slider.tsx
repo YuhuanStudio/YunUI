@@ -137,7 +137,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
     const canvas = React.useRef<HTMLCanvasElement>(null);
     const m = React.useRef<Motion>({ x: at, to: at, v: 0, dragging: false, over: 0, wave: null }).current;
     const frame = React.useRef(0);
-    const clock = React.useRef({ last: 0, drawn: 0, seen: true }).current;
+    const clock = React.useRef({ last: 0, drawn: 0, seen: true, rest: 0 as ReturnType<typeof setTimeout> | 0 }).current;
 
     const write = React.useCallback(() => {
         const el = root.current;
@@ -168,13 +168,18 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
             write();
             const waving = !!m.wave && now - m.wave.at < 620;
             // at rest it is a flicker, not a film: about 20 pictures a second
-            if (canvas.current && (moving || waving || now - clock.drawn > 48)) {
+            if (canvas.current && (moving || waving || now - clock.drawn > 40)) {
                 clock.drawn = now;
                 paint(canvas.current, m, last, now, false);
             }
             // the squares only flicker while somebody can see them
-            frame.current = moving || waving || (m.x > 0 && clock.seen) ? requestAnimationFrame(tick) : 0;
-            if (!frame.current) clock.last = 0;
+            if (moving || waving) frame.current = requestAnimationFrame(tick);
+            else {
+                frame.current = 0;
+                clock.last = 0;
+                // flickering only: woken for each picture, not on every frame of the screen
+                if (m.x > 0 && clock.seen) clock.rest = setTimeout(() => { clock.rest = 0; frame.current ||= requestAnimationFrame(tick); }, 34);
+            }
         },
         [clock, last, m, write],
     );
@@ -185,7 +190,11 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
             m.over = 0;
             write();
             if (canvas.current) paint(canvas.current, m, last, 1200, true);
-        } else if (!frame.current) frame.current = requestAnimationFrame(tick);
+        } else {
+            clearTimeout(clock.rest || undefined);
+            clock.rest = 0;
+            frame.current ||= requestAnimationFrame(tick);
+        }
     }, [last, m, tick, write]);
 
     // the first picture is already in place; a value set from outside glides there
@@ -196,9 +205,10 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
     React.useEffect(
         () => () => {
             cancelAnimationFrame(frame.current);
+            clearTimeout(clock.rest || undefined);
             frame.current = 0;
         },
-        [],
+        [clock],
     );
 
     React.useEffect(() => {

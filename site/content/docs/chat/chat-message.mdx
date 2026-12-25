@@ -3,7 +3,7 @@ import { IconButton } from "yunui";
 import { Badge } from "yunui";
 import { Copy, RefreshCw } from "lucide-react";
 
-A single chat message row: avatar, header (name + badges + timestamp), `children` body, optional reasoning/tool `footer`, and optional `actions`. Actions render in normal document flow below the body so they remain discoverable without hover. The component is presentational: `role` (`user` / `assistant` / `system`) selects default avatar/name, and the host supplies all other content. Pass plain text or a `MarkdownRenderer` from `@yuhuanowo/yunui/content`.
+A single chat message row: avatar, header (name + badges + timestamp), `children` body, optional reasoning/tool `footer`, and optional `actions`. Actions render in normal document flow below the body so they remain discoverable without hover. The component is presentational: `role` (`user` / `assistant` / `system`) picks the layout: a user message is a bubble at the right, with no avatar or name unless you pass them; assistant and system rows have a default avatar and name. The host supplies all other content. Pass plain text or a `MarkdownRenderer` from `@yuhuanowo/yunui/content`.
 
 ## Import
 
@@ -39,6 +39,10 @@ The assistant row carries a model badge and Copy / Regenerate action slots. Acti
     </ChatMessage>
   </div>
 </ComponentPreview>
+
+## Density and other shapes
+
+`density="compact"` tightens the spacing, as `AgentChat` does. For a role other than `user`, `variant="inline"` is one quiet line (a local command's result) and `variant="note"` is a bordered card for a notice.
 
 ## Markdown bodies
 

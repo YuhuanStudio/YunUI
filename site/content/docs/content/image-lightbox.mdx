@@ -33,7 +33,7 @@ const [open, setOpen] = useState(false);
 
 ## Pages and video
 
-Pass `items` instead of `src` to page through images and videos with the buttons or arrow keys (a focused video keeps the arrows for seeking). `index` / `onIndexChange` control it; `defaultIndex` picks where it opens. `actions` adds host buttons.
+Pass `items` instead of `src` to page through several images and videos. Previous and next buttons and the arrow keys move and wrap around, and a counter reads "2 of 5" (a focused video keeps the arrows for seeking). A video plays with the browser's controls and has no zoom or rotate. `index` / `onIndexChange` control it; `defaultIndex` picks where it opens. `actions` adds host buttons to the toolbar; it stands on a dark scrim, so use `<IconButton tone="onDark">`. For one image inside rendered content use [`ContentImage`](/docs/content/content-image); for a grid of generated results use [`MediaGallery`](/docs/patterns/media-gallery).
 
 <ComponentPreview title="Several images">
   <ImageLightboxGalleryDemo />
@@ -44,7 +44,9 @@ Pass `items` instead of `src` to page through images and videos with the buttons
   isOpen={open}
   onClose={() => setOpen(false)}
   items={[{ src: "/a.png", alt: "Sketch" }, { src: "/b.mp4", type: "video", alt: "Run" }]}
-  actions={(item) => <a href={item.src}>Open original</a>}
+  actions={(item) => (
+    <IconButton tone="onDark" label="Open original" icon={<ExternalLink />} onClick={() => window.open(item.src)} />
+  )}
 />
 ```
 

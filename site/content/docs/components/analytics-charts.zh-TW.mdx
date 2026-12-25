@@ -116,6 +116,12 @@ import { BarChart, DonutChart, Heatmap, TimeSeriesChart } from "yunui";
 
 <PropsTable name="Heatmap" />
 
+## MetricChart、ColumnChart 與 SparklineTip（`@yuhuanowo/yunui/charts`）
+
+`MetricChart` 是監控用折線圖：細線格線、稀疏的整數刻度、依數值排序列出所有序列的單一提示框，以及同步的十字線。用 `MetricChartGroup` 包住多張圖表（它從主入口匯出，頁面包裹時不會載入圖表程式碼），所有圖表就讀同一時刻；在繪圖區拖曳會一起縮放，按兩下還原。圖例：滑鼠停留時強調序列，點擊單獨顯示，Shift 點擊隱藏。可選工具：EMA 平滑（原始線淡淡留在後面）、對數縱軸、展開為完整檢視。`markers` 畫事件細線（例如引擎重新啟動），`bands` 畫門檻底色，序列的 `band` 畫最小/最大範圍。缺值和超過 `maxGap` 的空洞是缺口，線不會跨過去。即時圖表（`live` + `xDomain`）隨時鐘滑動，讀值時保持靜止。顏色為 `--chart-1..8` token（已在淺色與深色下驗證）；傳入自己的 `color` 可覆蓋。
+
+`ColumnChart` 畫細柱（最寬 24 px，資料端圓角），帶提示框和可選標記線；`SparklineTip` 為迷你走勢線加上指標與鍵盤讀值。所有文字來自 `labels` prop。
+
 ## Host 資料契約
 
 請把樣本意義保留在建立資料的查詢或 selector 附近。先由 host 決定呈現原始樣本、依請求加權的平均，或時間窗彙整值。圖表只負責顯示和格式化，不會替你判定適合的統計方式。不同指標使用不同序列；未觀測到的值用 `null` 表示，不要偽造為零。

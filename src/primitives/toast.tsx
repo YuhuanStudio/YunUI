@@ -6,7 +6,8 @@ import {
     type ToasterProps,
 } from "sonner";
 import type { CSSProperties } from "react";
-import { CheckCircle2, AlertCircle, Info, AlertTriangle, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info, AlertTriangle } from "lucide-react";
+import { SpinnerGlyph } from "./spinner";
 
 // =====================================================
 // TOAST PROVIDER
@@ -132,7 +133,7 @@ export const toast = {
 
     loading: (message: string) => {
         return sonnerToast.loading(message, {
-            icon: <Loader2 className="size-4 animate-spin" />,
+            icon: <SpinnerGlyph className="size-4" />,
         });
     },
 

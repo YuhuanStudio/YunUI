@@ -1,6 +1,6 @@
 import { SessionItem } from "yunui/patterns";
 
-「活跃会话 / 已登录设备」列表中的一行：设备图标、带当前 / 失效徽章的设备名、`浏览器 · 系统` 详情行、IP + 最后活动时间页脚，以及一个吊销按钮。仅负责展示——宿主把设备类型映射到图标、格式化时间，并负责吊销操作。
+「活跃会话或已登录设备」列表中的一行：设备图标、带当前或失效徽章的名称、`浏览器 · 系统` 详情行、下方的 IP 与最后活动时间，以及吊销按钮。仅负责展示：图标映射、时间格式化和吊销由宿主负责。多行放进 [`RowList`](/docs/patterns/row-list)。
 
 ## 导入
 
@@ -10,7 +10,7 @@ import { SessionItem } from "@yuhuanowo/yunui/patterns";
 
 ## 示例
 
-`current` 显示徽章并隐藏吊销按钮;`inactive` 让该行变暗。设备 `icon` 与相对 `time` 都是宿主提供的插槽。
+`current` 显示徽章并隐藏吊销按钮；`inactive` 让名称变淡并加上徽章。`selected` 与 `running` 在左侧画线。`variant="row"` 是用于侧边栏会话列表的单行形式：图标、名称、时间，以及悬停时出现的吊销按钮（触屏上常驻）。
 
 <ComponentPreview
   title="SessionItem"

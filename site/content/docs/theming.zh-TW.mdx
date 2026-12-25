@@ -19,27 +19,29 @@ import {
 把給定的角色寫到 `<html>`（或 `el`）上。某個角色傳 `null` 即可清除，回到樣式表的預設值。
 
 ```tsx
-applyTheme({ brand: "violet", accent: "pink", neutral: "slate" });
+applyTheme({ accentSource: "brand", brand: "violet", accent: "pink", neutral: "slate" });
 applyTheme({ accent: null });          // 回到預設 accent
 ```
 
 | 角色 | 決定什麼顏色 |
 | --- | --- |
-| `brand` | 主要操作、連結、作用中導覽項下方的色條。 |
-| `accent` | 次級強調——徽章、highlight、eyebrow 藥丸。 |
-| `neutral` | 灰階：表面、邊框、內文。 |
-| `solid` | `color`／`contrast`／`inverse`——實心填色如何決定其上的文字色。 |
-| `surface` | `filled` 或 `translucent`。 |
-| `scheme` | `light` 或 `dark`。 |
-| `accentSource` | `brand`（accent 跟隨品牌色相）或 `mono`。 |
+| `brand` | 在 `accentSource: "brand"` 下：實心按鈕、開關、核取方塊、進度條、選取列的線和目前分頁。 |
+| `accent` | 在 `accentSource: "brand"` 下：焦點環、選取文字和連結。 |
+| `neutral` | 為灰階（頁面、卡片、線、文字）加上色調，明度不變。單獨即可生效；`gray` 不加色調。 |
+| `solid` | `color`、`contrast` 或 `inverse`。寫成 `data-solid`；內建樣式表不讀取它。 |
+| `surface` | `filled` 或 `translucent`。寫成 `data-surface`；內建樣式表不讀取它。 |
+| `theme` | `light` 或 `dark`。 |
+| `accentSource` | `brand` 讓元件跟隨品牌色。預設的 `mono` 保持單色。 |
+
+`accentSource` 不是 `brand` 時元件保持單色。無論是否設定，`brand` 與 `accent` 都會驅動語義工具類別（`bg-brand-solid-strong`、`text-accent-on-background-weak`）。`gray` 品牌色下可按的東西仍用文字色。狀態色從不隨主題改變。
 
 ## `useYunUITheme()`
 
-同一件事，但以 React state 的形式——回傳目前主題與一個 setter，屬性由它替你寫入。
+同一件事，但以 React state 的形式：目前主題與寫入屬性的 setter。它也會把選擇存進 `localStorage`（`yunui-theme`），掛載時重新套用。
 
 ```tsx
 const [theme, setTheme] = useYunUITheme();
-<button onClick={() => setTheme({ brand: "cyan" })}>Cyan</button>
+<button onClick={() => setTheme({ accentSource: "brand", brand: "cyan" })}>Cyan</button>
 ```
 
 ## `readTheme(el?)`
@@ -67,7 +69,7 @@ const [theme, setTheme] = useYunUITheme();
 
 ```tsx
 {Object.entries(YUNUI_THEME_PRESETS).map(([key, preset]) => (
-  <button key={key} onClick={() => applyTheme(preset)}>{preset.label}</button>
+  <button key={key} onClick={() => applyTheme({ ...preset, accentSource: "brand" })}>{preset.label}</button>
 ))}
 ```
 
@@ -78,7 +80,8 @@ const [theme, setTheme] = useYunUITheme();
 
 | 角色 | 字級 / 行高 / 字重 |
 |---|---|
-| 頁面標題（`PageHeader`、`.heading-xl`） | 20 / 1.3 / 600 |
+| 頁面標題（`.heading-xl`） | 20 / 1.3 / 600 |
+| `PageHeader` 標題（`.heading-lg`） | 16 / 1.4 / 600 |
 | 區塊標題（`SectionRow`、`CardTitle`） | 14 / 1.4 / 600 |
 | 內文、表格（`text-sm`） | 13 / 1.55 / 400 |
 | 標籤、表頭（`.text-label`、`text-xs`） | 12 / 1.5 / 500 |
@@ -91,4 +94,4 @@ Tailwind 字級（`text-xs` 到 `text-3xl`）會透過主題變數重新對應�
 
 ## 說明
 
-這一層是**附加的**。它不會動到舊有的扁平變數，因此從不呼叫 `applyTheme` 的消費端渲染結果與先前完全一致。可以逐個元件遷移到語義 token。
+不設定任何屬性時就是預設的單色外觀。語義 token 與舊有的扁平變數並存，可以逐一遷移自己的元件。

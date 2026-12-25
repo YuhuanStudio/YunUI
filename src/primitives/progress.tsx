@@ -25,8 +25,10 @@ export const Progress = React.forwardRef<
          * an unlabelled one — the percentage without any idea what it measures.
          */
         label?: string;
+        /** Colour of the filled part, replacing the default ink (`bg-primary` for a proportion in the brand colour). */
+        indicatorClassName?: string;
     }
->(({ className, value, indeterminate = false, label, ...props }, ref) => (
+>(({ className, value, indeterminate = false, label, indicatorClassName = "bg-[var(--fill-ink,var(--text-primary))]", ...props }, ref) => (
     <ProgressPrimitive.Root
         ref={ref}
         aria-label={label}
@@ -37,11 +39,11 @@ export const Progress = React.forwardRef<
     >
         {indeterminate ? (
             <ProgressPrimitive.Indicator
-                className="yunui-progress-indeterminate h-full w-2/5 rounded-full bg-foreground yunui-accent-bg"
+                className={cn("yunui-progress-indeterminate h-full w-2/5 rounded-full", indicatorClassName)}
             />
         ) : (
             <ProgressPrimitive.Indicator
-                className="h-full w-full flex-1 rounded-full bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg"
+                className={cn("h-full w-full flex-1 rounded-full transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard)", indicatorClassName)}
                 style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
             />
         )}

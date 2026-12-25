@@ -40,3 +40,13 @@ A tray with a highlight that slides to the chosen segment. It is a tab list to t
 ## Props
 
 <PropsTable name="Segmented" />
+
+These apply to one value only (without `multiple`):
+
+<PropsTable
+  rows={[
+    { name: "wrap", type: "boolean", defaultValue: "false", description: "Break a long row into balanced lines." },
+    { name: "fill", type: "boolean", defaultValue: "false", description: "Give the segments of a line equal widths. Implies `wrap`." },
+    { name: "fillOnPhone", type: "boolean", defaultValue: "false", description: "On a phone the tray spans its row and the segments share it." },
+  ]}
+/>

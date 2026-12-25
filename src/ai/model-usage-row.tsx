@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { formatCostUsd, formatTokenCount } from "../chat/generation-stats";
+import { Progress } from "../primitives/progress";
+import { formatCallCount, formatCostUsd, formatTokenCount } from "../lib/format";
 
 export interface ModelUsageRowLabels {
   /** "12 calls". Default English with a singular. */
@@ -37,7 +38,7 @@ export interface ModelUsageRowProps {
  */
 export function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, formatTokens, formatCost, labels, className }: ModelUsageRowProps) {
   const parts = [
-    calls != null ? (labels?.calls ? labels.calls(calls) : `${calls.toLocaleString()} ${calls === 1 ? "call" : "calls"}`) : null,
+    calls != null ? (labels?.calls ?? formatCallCount)(calls) : null,
     tokens != null ? (labels?.tokens ? labels.tokens(tokens) : `${(formatTokens ?? formatTokenCount)(tokens)} tokens`) : null,
     usd !== undefined ? (formatCost ?? ((v: number | null) => formatCostUsd(v, 2)))(usd) : null,
   ].filter((x): x is string => x != null);
@@ -53,9 +54,8 @@ export function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, f
           </div>
           {detail != null && <div className="truncate text-2xs text-muted-foreground" title={typeof detail === "string" ? detail : undefined}>{detail}</div>}
           {share != null && (
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
-              <div role="presentation" className="h-full rounded-full bg-soft" style={{ width: `${Math.max(0, Math.min(100, share))}%` }} />
-            </div>
+            // drawn only: the numbers beside the name say it
+            <Progress aria-hidden value={Math.max(0, Math.min(100, share || 0))} className="mt-1" indicatorClassName="bg-soft" />
           )}
         </div>
       </div>

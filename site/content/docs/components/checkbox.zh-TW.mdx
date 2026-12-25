@@ -1,6 +1,6 @@
 import { Checkbox } from "yunui";
 
-受控的核取方塊。它僅支援受控模式：傳入 `checked` 和 `onCheckedChange`。將它與 `<label htmlFor>`（透過 `id` prop）配對，可構成一個無障礙的、點擊即可切換的列。
+受控的核取方塊：傳入 `checked` 和 `onCheckedChange`。方框為 18px，可點按區域至少 24px，`checked="indeterminate"` 畫一條橫線。
 
 ## 匯入
 
@@ -15,7 +15,7 @@ import { Checkbox } from "@yuhuanowo/yunui";
 ```tsx
 const [checked, setChecked] = useState(false);
 <label className="flex items-center gap-2">
-  <Checkbox checked={checked} onCheckedChange={setChecked} id="terms" aria-label="Accept terms" />
+  <Checkbox checked={checked} onCheckedChange={setChecked} />
   Accept terms
 </label>
 ```
@@ -28,7 +28,7 @@ const [checked, setChecked] = useState(false);
 
 ## 如何命名
 
-`Checkbox` 渲染的是 `<button role="checkbox">`。`<label>`——不論是包住它還是用 `htmlFor`——**都無法命名它**：label 只對真正的表單控制項有效。請用 `aria-label`，或讓 `aria-labelledby` 指向旁邊的文字。
+`Checkbox` 渲染的是 `<button role="checkbox">`。`<label>`（包住它，或用 `htmlFor` 指向它的 `id`）可以為它命名，點文字也會切換。沒有 label 時，請用 `aria-label`，或讓 `aria-labelledby` 指向旁邊的文字。
 
 ```tsx
 <span className="flex items-center gap-2 text-sm">

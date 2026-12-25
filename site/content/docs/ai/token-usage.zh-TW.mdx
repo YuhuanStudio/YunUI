@@ -24,7 +24,7 @@ import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai
 
 ## 用量指示器
 
-`ContextMeter` 是一個 28px 的圓環按鈕，按下後展開明細；無障礙名稱為「Context: 47% used」。
+`ContextMeter` 是一個 28px 的按鈕，裡面九個小方格隨用量填滿，按下後展開明細；無障礙名稱為「Context: 47% used」。
 
 <ComponentPreview title="ContextMeter">
   <ContextNearLimitDemo />
@@ -32,7 +32,7 @@ import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai
 
 ## 放在輸入框裡
 
-把指示器放進輸入框的 `toolbar`，用 `onOpenDetails` 開啟完整視窗。
+把指示器傳給輸入框的 `meter` 插槽（在模型按鈕之前），用 `onOpenDetails` 開啟完整視窗。
 
 <ComponentPreview title="ChatComposer">
   <ContextComposerDemo />
@@ -45,6 +45,8 @@ import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai
 <ComponentPreview title="UsageDialog">
   <UsageDialogDemo />
 </ComponentPreview>
+
+指示器與用量視窗用於一個助理的上下文與總量。要在自己的頁面裡放某個模型的一列，用 [ModelUsageRow](/docs/ai/model-usage-row)。
 
 ## 文字與數字
 
@@ -63,14 +65,14 @@ import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai
     { name: "limit", type: "number", required: true, description: "視窗大小。" },
     { name: "segments", type: "ContextSegment[]", required: true, description: "分類：id、label、tokens、tone、kind、items。" },
     { name: "labels", type: "UsageLabels", description: "替換英文預設文字。" },
-    { name: "formatTokens", type: "(n: number) => string", description: "token 格式，預設 formatTokenCount。" },
+    { name: "formatTokens", type: "(n: number) => string", description: "token 格式，預設取三位有效數字，如 475K、1.24M。" },
     { name: "formatPercent", type: "(percent: number, digits: number) => string", description: "百分比格式；percent 為 0-100。" },
     { name: "onOpenDetails", type: "() => void", description: "僅 ContextMeter：加上查看用量詳情的操作。" },
     { name: "open", type: "boolean", description: "UsageDialog：是否開啟。" },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "UsageDialog：開啟或關閉時呼叫。" },
     { name: "context", type: "{ used, limit, segments }", description: "UsageDialog：上下文區段的 used、limit 與 segments。" },
     { name: "totals", type: "UsageTotals", description: "UsageDialog：Token 區段的數值。" },
-    { name: "models", type: "UsageModel[]", description: "UsageDialog：每個模型一列（name、calls、tokens、usd、share）。" },
+    { name: "models", type: "UsageModel[]", description: "UsageDialog：每個模型一列（id、name、icon、detail、calls、tokens、usd、share）。" },
     { name: "limits", type: "UsagePlanLimit[]", description: "UsageDialog：方案時間窗（label、percent、resets）。" },
     { name: "history", type: "UsageDay[]", description: "UsageDialog：每日的 token。" },
     { name: "formatCost", type: "(usd: number | null) => string", description: "UsageDialog：費用格式，預設 $0.00；null 顯示破折號。" },

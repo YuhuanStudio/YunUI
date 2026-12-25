@@ -10,7 +10,7 @@ import { toast, Toaster } from "@yuhuanowo/yunui";
 
 ## 設定
 
-在應用根部（例如根佈局中）只掛載一次 `Toaster`。它會自動定位在右下角，並用設計系統權杖為每條 toast 設定樣式。
+在應用根部（例如根佈局中）只掛載一次 `Toaster`。它位於右下角，一次顯示一則（`visibleToasts`），各主題下都用浮層底色。只有圖示帶狀態色。
 
 ```tsx
 // app/layout.tsx
@@ -44,7 +44,7 @@ import { toast, Button } from "@yuhuanowo/yunui";
 export function ToastDemo() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
+      <Button variant="secondary" onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
       <Button variant="red" onClick={() => toast.error("Failed", "Could not reach the server.")}>Error</Button>
       <Button variant="outline" onClick={() => toast.info("Heads up", "A new version is available.")}>Info</Button>
       <Button variant="amber" onClick={() => toast.warning("Careful", "This will overwrite your draft.")}>Warning</Button>
@@ -57,10 +57,11 @@ export function ToastDemo() {
 
 | 方法 | 簽章 | 描述 |
 | --- | --- | --- |
-| `toast.success` | `(message, description?, options?)` | 帶勾選圖示的綠色成功提示。 |
-| `toast.error` | `(message, description?, options?)` | 帶警告圖示的紅色錯誤提示。 |
-| `toast.info` | `(message, description?, options?)` | 藍色資訊提示。 |
-| `toast.warning` | `(message, description?, options?)` | 琥珀色警告提示。 |
+| `toast.success` | `(message, description?, options?)` | 帶綠色勾選圖示的成功提示。 |
+| `toast.error` | `(message, description?, options?)` | 帶紅色警告圖示的錯誤提示。 |
+| `toast.info` | `(message, description?, options?)` | 帶藍色圖示的資訊提示。 |
+| `toast.warning` | `(message, description?, options?)` | 帶琥珀色圖示的警告提示。 |
+| `toast.undo` | `(message, onUndo, { label?, duration?, description? })` | 帶復原按鈕的訊息，預設停留 6 秒。 |
 | `toast.loading` | `(message)` | 載入中提示；回傳一個稍後可用於關閉的 id。 |
 | `toast.promise` | `(promise, { loading, success, error })` | 隨 promise 的生命週期驅動一條提示。 |
 | `toast.dismiss` | `(id?)` | 關閉指定的 toast，或全部關閉。 |

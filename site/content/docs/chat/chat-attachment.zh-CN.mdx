@@ -20,7 +20,7 @@ import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 
 ## 上传中
 
-设置 `status="loading"` 与 `progress`（0–100）可呈现确定式进度条与旋转指示。省略 `progress` 则只显示不确定式旋转指示。
+`status="loading"` 时，传 `progress`（0–100）显示进度条；不传则显示旋转指示。
 
 <ComponentPreview title="上传中">
   <div className="w-full max-w-xs">
@@ -30,7 +30,7 @@ import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 
 ## 错误
 
-`status="error"` 会为整个面上色并替换为警示图标;`meta` 行则承载原因。
+`status="error"` 会给整个面上色并加上警示图标；原因写在 `meta` 行。
 
 <ComponentPreview title="错误">
   <div className="w-full max-w-xs">
@@ -69,6 +69,13 @@ import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 ## 图片缩略图
 
 `size="lg"` 是图片用的 64px 缩略图。名称作为提示文字并供读屏软件读出；状态与 `actions` 叠在角上。`onOpen` 让预览变成按钮（两种尺寸都可用），用 `openLabel` 命名，默认为 "Open " 加文件名。
+
+<ComponentPreview title="图片缩略图">
+  <div className="flex gap-2">
+    <ChatAttachment size="lg" name="scene.svg" preview={<img src="/sample-scene.svg" alt="" />} />
+    <ChatAttachment size="lg" name="upload.png" status="loading" progress={40} />
+  </div>
+</ComponentPreview>
 
 ```tsx
 <ChatAttachment size="lg" name={file.name} preview={<img src={url} alt="" />} onOpen={() => open(url)} />

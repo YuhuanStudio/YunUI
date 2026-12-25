@@ -2,7 +2,7 @@ import { MotionDiv, MotionSpan } from "yunui/motion";
 
 `MotionDiv` 与 `MotionSpan` 是 YunUI 对 Framer Motion 的 `motion.div`、`motion.span` 的再导出。
 
-它们存在的意义是：让应用能用库*本身已经打包的那一份* Framer Motion 做动画，而不必再加一个自己的依赖——同一个页面里存在两份 Framer Motion，意味着两套动画循环和重复的 `AnimatePresence` context。
+它们存在的意义是：让应用能用库*本身已经依赖的那一份* Framer Motion 做动画，而不必再加一个自己的依赖——同一个页面里存在两份 Framer Motion，意味着两套动画循环和重复的 `AnimatePresence` context。
 
 ## 导入
 
@@ -36,16 +36,17 @@ import { MotionDiv, MotionSpan } from "@yuhuanowo/yunui/motion";
 
 ## 共用的动画变体预设
 
-除了组件之外还附带三个现成的 variant 物件，让淡入与交错出场在各处都是同一套：
+主入口 `@yuhuanowo/yunui` 导出三个现成的 variant 对象，让淡入与交错出场在各处都一样：
 
-| 匯出 | 作用 |
+| 导出 | 作用 |
 | --- | --- |
 | `fadeIn` | 进场淡入并上升 10px、离场淡出并上移 10px，0.2 秒。它是一整组 `initial`／`animate`／`exit`／`transition`——用展开传入，不要嵌套。 |
 | `staggerContainer` | 让每个子元素之间相隔 0.05 秒。放在外层容器上。 |
 | `staggerItem` | 淡入并上升 20px。放在 `staggerContainer` 的每个子元素上。 |
 
 ```tsx
-import { MotionDiv, fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui/motion";
+import { fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui";
+import { MotionDiv } from "@yuhuanowo/yunui/motion";
 
 <MotionDiv {...fadeIn}>Appears once</MotionDiv>
 

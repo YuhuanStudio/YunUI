@@ -34,6 +34,8 @@ import { Button } from "@yuhuanowo/yunui";
 
 ## 尺寸
 
+按钮是胶囊形。`xs` 和 `sm` 高 24 和 28px，`md`（默认）36px，`lg` 44px。`size="icon"` 是放单个图标的 36px 圆形。
+
 <ComponentPreview
   title="尺寸"
   code={`<Button size="xs">Extra small</Button>
@@ -55,6 +57,10 @@ import { Button } from "@yuhuanowo/yunui";
 >
   <Button variant="link" size="xs">Dismiss</Button>
 </ComponentPreview>
+
+## 颜色
+
+`primary` 是一个画面里唯一的实心按钮。`accent` 看起来与它相同，直到用 `data-accent-source="brand"` 套用颜色主题，两者都会改用品牌色。`brand` 始终用品牌 token 填充。`destructive` 与 `red` 相同。
 
 ## 状态
 

@@ -1,4 +1,5 @@
-import { ModelManagerCard } from "yunui/ai";
+import { ModelManagerCard, ProviderIcon } from "yunui/ai";
+import { IDBadge } from "yunui/model";
 
 将一行密集的**管理后台"模型行"渲染成卡片**。它承载模型管理表格所需的每一列——选择控件、图标、带状态徽章的名称、id 标签、两列式带标签的规格网格（供应商、开发者、类型、状态、上下文**或**分辨率、最大输出、价格（输入/输出））、能力徽章和行操作——自上而下排布，因此模型管理在任意宽度下都可阅读，而不必横向滚动宽表格。
 
@@ -51,6 +52,21 @@ function Example() {
 }`}
 >
   <ModelManagerCardDemo />
+</ComponentPreview>
+
+## 行样式
+
+`variant="row"` 是一行精简样式，用于设置分组里的长列表：图标、名称（带 `nameBadges` 与能力图标）、下方的 `ids`，末尾是 `actions` 与 `selectSlot`（例如开关）。不显示 `fields`。
+
+<ComponentPreview title="行样式">
+  <div className="w-full max-w-xl">
+    <ModelManagerCard
+      variant="row"
+      icon={<ProviderIcon provider="anthropic" size={28} rounded />}
+      name="Claude Opus 4.8"
+      ids={<IDBadge text="claude-opus-4-8" />}
+    />
+  </div>
 </ComponentPreview>
 
 ## 结构

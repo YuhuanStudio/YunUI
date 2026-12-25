@@ -1,6 +1,6 @@
 import { InlineStatus } from "yunui";
 
-用於非同步任務的精簡內聯狀態：一個狀態圖示（進行中時旋轉）加標籤，或執行時顯示百分比。適合媒體/生成清單、建置列、上傳追蹤——任何需要小巧「等待 / 處理中 / 完成 / 失敗」指示的列。
+用於非同步任務的精簡內聯狀態：一個狀態圖示加標籤，或執行時顯示百分比。只有圖示帶顏色，文字保持一般文字色。適合媒體/生成清單、建置列、上傳追蹤——任何需要小巧「等待 / 處理中 / 完成 / 失敗」指示的列。
 
 需要在線狀態圓點請用 [`StatusIndicator`](/docs/components/status-indicator);需要審批膠囊請用 [`StatusBadge`](/docs/patterns/badges)。
 
@@ -12,7 +12,7 @@ import { InlineStatus } from "@yuhuanowo/yunui";
 
 ## 範例
 
-`status` 驅動圖示、顏色與旋轉。`pending` / `processing` 會旋轉;傳入 `progress` 可在執行時顯示百分比而非標籤。標籤由宿主提供(不內建文案)。
+`status` 決定圖示及其顏色：`pending` 是時鐘，`processing` 是旋轉指示（減少動態效果時靜止），`completed` 是打勾，`failed` 是警示標記。`pending` 或 `processing` 時，大於 0 的 `progress` 會取代標籤。標籤由宿主提供(不內建文案)。
 
 <ComponentPreview
   title="InlineStatus"

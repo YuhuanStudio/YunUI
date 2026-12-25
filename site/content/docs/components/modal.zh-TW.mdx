@@ -49,6 +49,12 @@ export function ModalDemo() {
 }
 ```
 
+## 版面與行為
+
+`Modal`、`Dialog`、`Sheet`、`ConfirmModal` 和 `CommandPalette` 共用同一套標頭、頁尾與遮罩。標題為 16px，與關閉按鈕齊平，副標題在標題下方，頁尾按鈕靠右。只有內容捲動時，標題下方才出現一條線。
+
+焦點會移入對話框，關閉前不會離開。浮層疊放時，Escape 只關閉最上層。`size` 從 `sm` 到 `6xl`，另有 `full`，預設 `lg`。
+
 ## 屬性
 
 <PropsTable name="Modal" />

@@ -114,6 +114,7 @@ export const ContentImage = React.memo(function ContentImage({
   }, [srcString, valid, generation]);
 
   if (!valid) return null;
+  const ratio = Number(rest.width) > 0 && Number(rest.height) > 0 ? Number(rest.width) / Number(rest.height) : 0;
 
   const isCurrentImage = (event: React.SyntheticEvent<HTMLImageElement>) =>
     generationRef.current.generation === generation && event.currentTarget === imgRef.current;
@@ -154,10 +155,10 @@ export const ContentImage = React.memo(function ContentImage({
     <span
       ref={wrapperRef}
       className="inline-block max-w-full overflow-hidden relative"
-      style={{
-        minHeight: loaded || failed ? "auto" : "200px",
-        minWidth: loaded || failed ? "auto" : "200px",
-      }}
+      // With `width` and `height` the image's room is held from the first frame, so nothing under it moves.
+      style={loaded || failed
+        ? { minHeight: "auto", minWidth: "auto" }
+        : ratio ? { width: Number(rest.width), aspectRatio: ratio } : { minHeight: "200px", minWidth: "200px" }}
     >
       {!loaded && !failed && (
         <span className="absolute inset-0 flex items-center justify-center bg-muted rounded-2xl" aria-hidden="true">

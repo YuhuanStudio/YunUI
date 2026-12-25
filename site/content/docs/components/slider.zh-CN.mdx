@@ -1,6 +1,6 @@
 import { Slider } from "yunui";
 
-基于 Radix `Slider` 构建的范围滑块。它渲染设计系统的轨道、范围和滑块，并转发每一个 Radix Slider 属性（`defaultValue`、`value`/`onValueChange`、`min`、`max`、`step`、`disabled`）。
+基于 Radix `Slider` 构建的范围滑块。它绘制设计系统的轨道、范围和每个值对应的一个滑块，以前景色填充（设置 `data-accent-source="brand"` 时为品牌色），并转发每一个 Radix Slider 属性（`defaultValue`、`value`/`onValueChange`、`min`、`max`、`step`、`disabled`）。
 
 ## 导入
 
@@ -42,3 +42,20 @@ import { Slider } from "@yuhuanowo/yunui";
 </ComponentPreview>
 
 `Slider` 是 Radix `Slider` 之上的轻量样式封装。完整的属性参考（受控的 `value`/`onValueChange`、`minStepsBetweenThumbs`、方向等）请参阅 [Radix Slider 文档](https://www.radix-ui.com/primitives/docs/components/slider)。
+
+## 小号
+
+`size="sm"` 是细轨道加 12px 滑块，用于媒体进度条或小组件。`label` 是滑块给辅助技术的名称。
+
+<ComponentPreview title="小号">
+  <div className="w-full max-w-sm">
+    <Slider size="sm" label="Volume" defaultValue={[60]} max={100} />
+  </div>
+</ComponentPreview>
+
+<PropsTable
+  rows={[
+    { name: "label", type: "string", description: "滑块的无障碍名称。范围滑块会在每个后面加“(1/2)”。" },
+    { name: "size", type: "\"default\" | \"sm\"", defaultValue: "\"default\"", description: "更细的轨道和 12px 滑块。" },
+  ]}
+/>

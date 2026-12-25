@@ -1,6 +1,6 @@
 import { Alert } from "yunui";
 
-An inline callout for a message the reader needs to act on or acknowledge — a stacked, solid box with a leading icon and an optional bold title.
+An inline callout for a message the reader needs to act on or acknowledge — a solid box with a leading icon and an optional title.
 
 For a dismissible, full-bleed strip across the top of a page, use [`Banner`](/docs/patterns/banner) instead. Alert is the box that sits *in* the flow, next to the thing it's about.
 
@@ -12,7 +12,7 @@ import { Alert } from "@yuhuanowo/yunui";
 
 ## Variants
 
-Each tone is token-driven (`bg-*-soft` / `text-*` / `border-*-soft`), so an Alert and a Banner reading the same severity are the same colour, in every theme.
+`info`, `success`, `warning` and `error` use the `surface-*` boxes: a light tint and a border, with the status colour on the icon and title only. The body text stays in ordinary ink. `accent` is tinted with the accent colour and `neutral` is a plain grey box. `error` and `warning` are announced as `alert`, the others as `status`.
 
 <ComponentPreview title="Variants">
   <div className="w-full max-w-lg flex flex-col gap-2">
@@ -20,7 +20,8 @@ Each tone is token-driven (`bg-*-soft` / `text-*` / `border-*-soft`), so an Aler
     <Alert variant="success" title="Saved">Your changes have been saved.</Alert>
     <Alert variant="warning">Usage is approaching your monthly limit.</Alert>
     <Alert variant="error" title="Payment failed">Update your billing details to continue.</Alert>
-    <Alert variant="accent">A neutral, brand-toned note.</Alert>
+    <Alert variant="accent">A note in the accent colour.</Alert>
+    <Alert variant="neutral">Information that is not a signal.</Alert>
   </div>
 </ComponentPreview>
 

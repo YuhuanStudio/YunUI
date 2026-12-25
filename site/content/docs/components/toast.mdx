@@ -10,7 +10,7 @@ import { toast, Toaster } from "@yuhuanowo/yunui";
 
 ## Setup
 
-Mount the `Toaster` once at the root of your app (e.g. in your root layout). It positions itself bottom-right and styles every toast with the design-system tokens.
+Mount the `Toaster` once at the root of your app (e.g. in your root layout). It sits bottom-right, shows one toast at a time (`visibleToasts`) and uses the popover surface in every theme. Only the icon carries the status colour.
 
 ```tsx
 // app/layout.tsx
@@ -44,7 +44,7 @@ import { toast, Button } from "@yuhuanowo/yunui";
 export function ToastDemo() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
+      <Button variant="secondary" onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
       <Button variant="red" onClick={() => toast.error("Failed", "Could not reach the server.")}>Error</Button>
       <Button variant="outline" onClick={() => toast.info("Heads up", "A new version is available.")}>Info</Button>
       <Button variant="amber" onClick={() => toast.warning("Careful", "This will overwrite your draft.")}>Warning</Button>
@@ -57,10 +57,11 @@ export function ToastDemo() {
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `toast.success` | `(message, description?, options?)` | Green success toast with a check icon. |
-| `toast.error` | `(message, description?, options?)` | Red error toast with an alert icon. |
-| `toast.info` | `(message, description?, options?)` | Blue informational toast. |
-| `toast.warning` | `(message, description?, options?)` | Amber warning toast. |
+| `toast.success` | `(message, description?, options?)` | Success toast with a green check icon. |
+| `toast.error` | `(message, description?, options?)` | Error toast with a red alert icon. |
+| `toast.info` | `(message, description?, options?)` | Informational toast with a blue icon. |
+| `toast.warning` | `(message, description?, options?)` | Warning toast with an amber icon. |
+| `toast.undo` | `(message, onUndo, { label?, duration?, description? })` | Message with an Undo button, for 6 s by default. |
 | `toast.loading` | `(message)` | Spinner toast; returns an id you can later dismiss. |
 | `toast.promise` | `(promise, { loading, success, error })` | Drives a toast through a promise's lifecycle. |
 | `toast.dismiss` | `(id?)` | Dismisses a specific toast, or all of them. |

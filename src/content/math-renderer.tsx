@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useMemo } from "react";
 import katex from "katex";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -18,44 +18,40 @@ export interface MathRendererProps {
  * be imported by the host app.
  */
 export function MathRenderer({ math, block = false, className }: MathRendererProps) {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const [error, setError] = useState<string>("");
   const t = useContentT();
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
+  // Drawn while rendering, not in an effect: a formula that appears a frame late starts at no height and
+  // pushes everything under it down. The server's HTML holds it too.
+  const { html, error } = useMemo(() => {
     try {
-      katex.render(math, containerRef.current, {
-        displayMode: block,
-        throwOnError: false,
-        // KaTeX writes this straight into inline styles, so it cannot be a class. The variable itself, so it
-        // follows the theme and costs no style read per formula.
-        errorColor: "var(--error)",
-        strict: false,
-        // trust:false — untrusted math must not enable \href{javascript:...},
-        // \includegraphics, \htmlData etc. (KaTeX XSS surface).
-        trust: false,
-        macros: {
-          "\\RR": "\\mathbb{R}",
-          "\\NN": "\\mathbb{N}",
-          "\\ZZ": "\\mathbb{Z}",
-          "\\QQ": "\\mathbb{Q}",
-          "\\CC": "\\mathbb{C}",
-        },
-      });
-      setError("");
+      return {
+        html: katex.renderToString(math, {
+          displayMode: block,
+          throwOnError: false,
+          // KaTeX writes this straight into inline styles, so it cannot be a class. The variable itself, so it
+          // follows the theme and costs no style read per formula.
+          errorColor: "var(--error)",
+          strict: false,
+          // trust:false — untrusted math must not enable \href{javascript:...},
+          // \includegraphics, \htmlData etc. (KaTeX XSS surface).
+          trust: false,
+          macros: {
+            "\\RR": "\\mathbb{R}",
+            "\\NN": "\\mathbb{N}",
+            "\\ZZ": "\\mathbb{Z}",
+            "\\QQ": "\\mathbb{Q}",
+            "\\CC": "\\mathbb{C}",
+          },
+        }),
+        error: "",
+      };
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("formulaRenderFailed", "Formula render failed"),
-      );
+      return { html: "", error: err instanceof Error ? err.message : t("formulaRenderFailed", "Formula render failed") };
     }
     // `t` omitted on purpose — only read in the catch fallback; an unstable
-    // host translator would otherwise retrigger this effect every render.
+    // host translator would otherwise redraw every formula on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [math, block]);
+  const drawn = useMemo(() => ({ __html: html }), [html]);
 
   if (error) {
     return (
@@ -84,13 +80,13 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
           className,
         )}
       >
-        <span ref={containerRef} />
+        <span dangerouslySetInnerHTML={drawn} />
       </div>
     );
   }
 
   return (
-    <span ref={containerRef} className={cn("inline-block align-middle", className)} />
+    <span className={cn("inline-block align-middle", className)} dangerouslySetInnerHTML={drawn} />
   );
 }
 

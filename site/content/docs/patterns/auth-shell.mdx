@@ -3,7 +3,7 @@ import { Button, Input, Label } from "yunui";
 
 The centered single-column screen every auth flow uses: sign in, sign up, forgot/reset password, verify email, resend verification, OAuth callback.
 
-Yunxin hand-rolls this shell **nine times** — each copy re-deriving the viewport centring, the column width, the brand row spacing and the card chrome. This is a straight extraction of that markup, class for class: **Yunxin is the original and stays the reference**, so a screen that adopts `AuthShell` renders identically to the copy it replaces.
+Yunxin hand-rolled this shell **nine times**, each copy setting the viewport centring, the column width, the brand row spacing and the card again. `AuthShell` is that markup once.
 
 The panel is `p-6 bg-card border border-border rounded-2xl` and not the house `.card` class, which adds a shadow and a hover transition that a sign-in panel should not have.
 

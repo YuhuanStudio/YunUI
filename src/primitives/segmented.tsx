@@ -105,7 +105,7 @@ export function Segmented<T = string>(props: SegmentedProps<T>) {
                             segment,
                             "max-sm:h-8",
                             props.fillOnPhone && "max-sm:flex-1",
-                            "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=inactive]:text-soft",
+                            "data-[state=active]:bg-transparent data-[state=active]:text-[color:var(--brand-ink,var(--text-primary))] data-[state=active]:shadow-none data-[state=inactive]:text-soft",
                         )}
                     >
                         {Icon && <Icon size={13} aria-hidden />}

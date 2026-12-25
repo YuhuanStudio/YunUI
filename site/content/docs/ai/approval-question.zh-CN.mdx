@@ -61,6 +61,8 @@ const [questionOpen, setQuestionOpen] = useState(true);
 
 所有答案和当前问题都由 host 管理。用户选择 **Next** 后，只有 host 的 `onActiveQuestionChange` 更新 `activeQuestionId` 才会前进。`onSkip` 和 `onSubmit` 是独立的 host 回调；没有提供 `onSubmit` 时，最后的提交按钮会禁用。提供 `onDismiss` 才会显示关闭控件；host 需用自己的状态（例如根据 `questionOpen` 条件渲染面板）将面板隐藏或恢复。Dismiss 不会提交答案。`submitting` 与 `disabled` 会停用所有控件，包括 Dismiss；`labels` 可本地化按钮、`progress(current, total)`、其他选项占位符及提交中/关闭文案。
 
+除非设了 `required: false`，否则问题必须回答。选中的选项只用单选钮或复选框标记。
+
 ## 工具授权是另一回事
 
 `ApprovalQuestion` 用于收集回答或补充信息，本身不是授权结果。只有 host 改变渲染状态后，Dismiss 才会隐藏面板；它不批准、拒绝或提交答案。工具决策请使用 `AgentTimeline` 的授权行，并且只在 host 可以执行相应决策时连接 `onApprove` / `onReject`。

@@ -5,7 +5,7 @@ YunUI is a versioned React 19 + Tailwind v4 design system that doesn't shout —
 ```bash
 pnpm add @yuhuanowo/yunui
 # peer deps (most apps already have these)
-pnpm add react react-dom lucide-react
+pnpm add react react-dom tailwindcss
 ```
 
 YunUI ships ESM with `"use client"` boundaries baked in, so it works in the Next.js App Router out of the box.
@@ -67,7 +67,7 @@ import { useRouter } from "next/navigation";
       const r = useRouter();
       return { push: r.push, replace: r.replace, back: r.back };
     },
-    useT: (ns) => (key) => key, // wire up next-intl / your i18n here
+    // useT: pass your i18n hook. Without it the built-in English is used.
   }}
 >
   {children}

@@ -8,7 +8,7 @@ import { SelectionActions } from "@yuhuanowo/yunui/ai";
 
 ## Interactive example
 
-The controls below explicitly simulate host responses; no request is sent. All labels and accessibility copy can be overridden. Missing callbacks disable the corresponding request controls.
+The controls below explicitly simulate host responses; no request is sent. All labels and accessibility copy can be overridden. Without `onAction` the actions are disabled, without `onAccept` Keep is disabled, and without `onDismiss` or `onRetry` that button is not drawn.
 
 <ComponentPreview compactPadding title="SelectionActions">
   <SelectionActionsDemo />

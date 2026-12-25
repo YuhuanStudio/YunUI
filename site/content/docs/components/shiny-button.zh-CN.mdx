@@ -1,6 +1,6 @@
 import { ShinyButton } from "yunui";
 
-一个高强调的行动号召按钮，带有动画微光扫过效果和一个在悬停时向前移动的尾部箭头。用于页面上最重要的那一个操作。设置 `href` 可将其渲染为路由链接（通过已配置的 Link 适配器）；否则它会渲染为 `<button>` 并调用 `onClick`。
+带尾部箭头的主按钮。悬停时一道光泽扫过，箭头前移。用于页面上最重要的那一个操作。设置 `href` 时它是链接（通过已配置的 Link 适配器），否则是调用 `onClick` 的 `<button>`。
 
 ## 导入
 
@@ -26,6 +26,17 @@ import { ShinyButton } from "@yuhuanowo/yunui";
   code={`<ShinyButton href="/docs">Read the docs</ShinyButton>`}
 >
   <ShinyButton href="/docs">Read the docs</ShinyButton>
+</ComponentPreview>
+
+## 尺寸
+
+默认 `md`（36px）。`lg`（44px）用于首屏主视觉。
+
+<ComponentPreview title="尺寸">
+  <div className="flex flex-wrap items-center gap-3">
+    <ShinyButton>Get started</ShinyButton>
+    <ShinyButton size="lg">Get started</ShinyButton>
+  </div>
 </ComponentPreview>
 
 ## 属性

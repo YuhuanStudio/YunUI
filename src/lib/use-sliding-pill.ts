@@ -16,6 +16,8 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 export function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(
     selector: string,
     deps: readonly unknown[],
+    /** Attributes that mark the active item, when they change without the owner rendering again (Radix `data-state`). */
+    watch?: string,
 ): { containerRef: RefObject<C | null>; pillRef: RefObject<P | null> } {
     const containerRef = useRef<C | null>(null);
     const pillRef = useRef<P | null>(null);
@@ -47,10 +49,14 @@ export function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HT
             placed.current = true;
         };
         place(true);
-        if (typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(() => place(false));
-        ro.observe(container);
-        return () => ro.disconnect();
+        const mo = watch ? new MutationObserver(() => place(true)) : null;
+        mo?.observe(container, { attributes: true, attributeFilter: [watch!], subtree: true, childList: true });
+        const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => place(false)) : null;
+        ro?.observe(container);
+        return () => {
+            mo?.disconnect();
+            ro?.disconnect();
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selector, ...deps]);
 

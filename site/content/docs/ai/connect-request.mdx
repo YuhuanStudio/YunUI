@@ -22,7 +22,9 @@ import { ConnectRequest } from "@yuhuanowo/yunui/ai";
 />
 ```
 
-The host owns the requests. Set each item's `state` to `connecting`, `connected` or `failed` (with `error`), and remove it when `onDismiss` is called. Press the edge of a waiting request, or Tab to it, to bring it forward. Escape folds. Nothing moves until the person acts, or under reduced motion. Every English string can be replaced with `labels`.
+The host owns the requests. Set each item's `state` to `connecting`, `connected` or `failed` (with `error`), and remove it when `onDismiss` is called. Press the edge of a waiting request (click it, or Tab to it and press Enter) to bring it forward. Escape folds. Nothing animates on first paint, and nothing moves under reduced motion. Every English string can be replaced with `labels`.
+
+Use it to ask for a service the agent cannot reach yet. If the person has to type keys, use [CredentialSetup](/docs/ai/credential-setup). To ask before a tool runs, use an approval in [AgentTimeline](/docs/ai/agent-timeline).
 
 ## Props
 

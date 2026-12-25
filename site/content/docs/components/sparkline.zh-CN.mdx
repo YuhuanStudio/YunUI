@@ -1,6 +1,6 @@
 import { Sparkline } from "yunui";
 
-用于单条数值序列的迷你行内折线（或面积）图——请求吞吐、GPU 利用率、滚动窗口内的延迟。纯 SVG，不依赖图表库。它会把数据缩放到合适范围并撑满容器宽度，因此能自然嵌入统计卡片或表格单元格。`tone` 从设计令牌中选取描边颜色，`color` 可覆盖它。
+用于单条数值序列的迷你行内折线（或面积）图——请求吞吐、GPU 利用率、滚动窗口内的延迟。纯 SVG，不依赖图表库。它会把数据缩放到合适范围，数据没有负数时纵轴从 0 开始。默认按 100×28 绘制，可用 `className` 或 `width` / `height` 调整，适合放进统计卡片或表格单元格。`tone` 从设计令牌中选取描边颜色，`color` 可覆盖它。
 
 ## 导入
 
@@ -42,6 +42,8 @@ import { Sparkline } from "@yuhuanowo/yunui";
     <Sparkline tone="error" area data={[10, 8, 9, 6, 7, 4, 5, 2]} className="w-32 h-8" />
   </div>
 </ComponentPreview>
+
+需要逐点提示时，使用 `@yuhuanowo/yunui/charts` 的 `SparklineTip`。
 
 ## 属性
 

@@ -5,7 +5,7 @@ import { Moon, Sun, Monitor, Droplet } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useYunUI } from "../adapters/context"
 import { FloatingPanel } from "../lib/floating-panel"
-import { useDismissOnOutside } from "../lib/hooks";
+import { useMenu } from "../lib/use-menu";
 import { cn } from "../lib/cn";
 import { IconAction, panelClass } from "./parts";
 
@@ -23,54 +23,11 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
     const { theme, setTheme } = useTheme()
     const t = useYunUI().useT("common.theme")
     const [mounted, setMounted] = React.useState(false)
-    const [isOpen, setIsOpen] = React.useState(false)
-    const containerRef = React.useRef<HTMLDivElement>(null)
-    const triggerRef = React.useRef<HTMLButtonElement>(null)
-    const panelRef = React.useRef<HTMLDivElement>(null)
-    const insideRefs = React.useMemo(() => [panelRef], [])
+    const { open: isOpen, setOpen: setIsOpen, close, rootRef: containerRef, triggerRef, panelRef } = useMenu()
 
     React.useEffect(() => {
         setMounted(true)
     }, [])
-
-    // Escape is handled separately below (it also restores focus to the trigger).
-    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs })
-
-    // Focus moves into the menu, on the current theme, so the arrows work at once.
-    React.useEffect(() => {
-        if (!isOpen) return
-        const timer = setTimeout(() => {
-            const rows = panelRef.current
-            rows?.querySelector<HTMLElement>('[aria-checked="true"], [role="menuitemradio"]')?.focus()
-        }, 0)
-        return () => clearTimeout(timer)
-    }, [isOpen])
-
-    const onMenuKey = (e: React.KeyboardEvent) => {
-        const rows = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])
-        const at = rows.indexOf(document.activeElement as HTMLElement)
-        const to =
-            e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1 : null
-        if (e.key === "Tab") return setIsOpen(false)
-        if (to === null || rows.length === 0) return
-        e.preventDefault()
-        rows[(to + rows.length) % rows.length].focus()
-    }
-
-    // Close on Escape + restore focus to the trigger. Document-level (not a
-    // container onKeyDown): WebKit/Safari on macOS doesn't focus a <button> on
-    // click, so focus wouldn't be inside the container to bubble an Escape from.
-    React.useEffect(() => {
-        if (!isOpen) return
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                setIsOpen(false)
-                triggerRef.current?.focus()
-            }
-        }
-        document.addEventListener("keydown", onKey)
-        return () => document.removeEventListener("keydown", onKey)
-    }, [isOpen])
 
     const themes = [
         { value: "light", label: t("light"), icon: <Sun size={14} /> },
@@ -139,7 +96,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     align={align === "left" ? "start" : "end"}
                     className={cn(panelClass, "flex flex-col motion-pop")}
                 >
-                    <div role="menu" aria-label={t("toggle")} onKeyDown={onMenuKey} className="min-h-0 min-w-36 flex-1 overflow-y-auto p-1">
+                    <div role="menu" aria-label={t("toggle")} className="min-h-0 min-w-36 flex-1 overflow-y-auto p-1">
                         {themes.map((themeItem) => (
                             <button
                                 key={themeItem.value}
@@ -151,8 +108,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                                 data-no-tap-target=""
                                 onClick={() => {
                                     setTheme(themeItem.value)
-                                    setIsOpen(false)
-                                    triggerRef.current?.focus()
+                                    close()
                                 }}
                                 className={cn("dropdown-item min-h-8 w-full text-left [&_svg]:shrink-0", theme === themeItem.value && "active")}
                             >

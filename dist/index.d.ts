@@ -503,6 +503,8 @@ declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive
      * an unlabelled one — the percentage without any idea what it measures.
      */
     label?: string;
+    /** Colour of the filled part, replacing the default ink (`bg-primary` for a proportion in the brand colour). */
+    indicatorClassName?: string;
 } & React$1.RefAttributes<HTMLDivElement>>;
 
 /** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
@@ -2032,7 +2034,9 @@ declare function useViewTransition(): {
  * are instant (`data-ready="false"`), so nothing slides in from 0,0 on mount.
  * Only transform / size / opacity change; no React state, so no re-render per move.
  */
-declare function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[]): {
+declare function useSlidingPill<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[], 
+/** Attributes that mark the active item, when they change without the owner rendering again (Radix `data-state`). */
+watch?: string): {
     containerRef: RefObject<C | null>;
     pillRef: RefObject<P | null>;
 };

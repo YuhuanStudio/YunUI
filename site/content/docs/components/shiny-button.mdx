@@ -1,6 +1,6 @@
 import { ShinyButton } from "yunui";
 
-A high-emphasis call-to-action button with an animated shimmer sweep and a trailing arrow that nudges forward on hover. Use it for the single most important action on a page. Set `href` to render it as a routing link (via the configured Link adapter); otherwise it renders a `<button>` and calls `onClick`.
+The primary button with a trailing arrow. On hover a sheen crosses it and the arrow moves forward. Use it for the one most important action on a page. With `href` it is a link (through the configured Link adapter); otherwise it is a `<button>` that calls `onClick`.
 
 ## Import
 
@@ -26,6 +26,17 @@ Pass `href` to render a routing link instead of a button.
   code={`<ShinyButton href="/docs">Read the docs</ShinyButton>`}
 >
   <ShinyButton href="/docs">Read the docs</ShinyButton>
+</ComponentPreview>
+
+## Sizes
+
+`md` (36px) is the default. `lg` (44px) is for a hero.
+
+<ComponentPreview title="Sizes">
+  <div className="flex flex-wrap items-center gap-3">
+    <ShinyButton>Get started</ShinyButton>
+    <ShinyButton size="lg">Get started</ShinyButton>
+  </div>
 </ComponentPreview>
 
 ## Props

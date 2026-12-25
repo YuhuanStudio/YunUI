@@ -20,7 +20,7 @@ import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 
 ## Uploading
 
-Set `status="loading"` and a `progress` (0–100) to render a determinate bar and a spinner. Omit `progress` for an indeterminate spinner only.
+With `status="loading"`, a `progress` (0–100) draws a determinate bar. Without it a spinner shows instead.
 
 <ComponentPreview title="Uploading">
   <div className="w-full max-w-xs">
@@ -30,7 +30,7 @@ Set `status="loading"` and a `progress` (0–100) to render a determinate bar an
 
 ## Error
 
-`status="error"` tints the surface and swaps in an alert glyph; the `meta` line carries the reason.
+`status="error"` tints the surface and adds an alert glyph; the `meta` line carries the reason.
 
 <ComponentPreview title="Error">
   <div className="w-full max-w-xs">
@@ -69,6 +69,13 @@ Pass `actions` (e.g. an `IconButton` to remove) — they sit on the trailing edg
 ## Picture thumbnails
 
 `size="lg"` is a 64px thumbnail for an image. The name is its tooltip and is read to screen readers; status and `actions` sit over its corners. `onOpen` makes the preview a button (in either size); name it with `openLabel`, which defaults to "Open " and the name.
+
+<ComponentPreview title="Picture thumbnails">
+  <div className="flex gap-2">
+    <ChatAttachment size="lg" name="scene.svg" preview={<img src="/sample-scene.svg" alt="" />} />
+    <ChatAttachment size="lg" name="upload.png" status="loading" progress={40} />
+  </div>
+</ComponentPreview>
 
 ```tsx
 <ChatAttachment size="lg" name={file.name} preview={<img src={url} alt="" />} onOpen={() => open(url)} />

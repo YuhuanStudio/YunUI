@@ -44,7 +44,7 @@ The pill stays in the text; hover it to see the source preview.
 
 ## Opening the source
 
-Pass `onOpen` to make the pill actionable — it fires on click and reveals an external-link affordance in the preview. Navigation (open a URL, scroll to a document location) belongs to the host.
+Pass `onOpen` to make the pill actionable — it fires on click and reveals an external-link affordance in the preview. Navigation (open a URL, scroll to a document location) belongs to the host. Without it, a press shows the preview, so it also works on touch.
 
 ```tsx
 <InlineCitation

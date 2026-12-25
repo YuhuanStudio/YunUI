@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
+import { useEffect, useId, type ElementType, type ReactNode } from "react";
 import { CircleUserRound, LogOut } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
-import { useDismissOnOutside } from "../lib/hooks";
+import { useMenu } from "../lib/use-menu";
 import { FloatingPanel } from "../lib/floating-panel";
 import { panelClass } from "../primitives/parts";
 
@@ -75,66 +75,17 @@ export function AccountMenu({
     className,
 }: AccountMenuProps) {
     const { Link } = useYunUI();
-    const [open, setOpen] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
-    const insideRefs = useMemo(() => [menuRef], []);
+    const { open, setOpen, close, rootRef: ref, triggerRef, panelRef: menuRef } = useMenu();
     const menuId = `${useId()}-account-menu`;
 
     const signInLabel = labels?.signIn ?? "Sign in";
     const signOutLabel = labels?.signOut ?? "Sign out";
     const fallbackName = labels?.fallbackName ?? "Account";
 
-    useDismissOnOutside(open, () => setOpen(false), ref, { escape: false, extraRefs: insideRefs });
-
     const identityKey = user == null
         ? String(user)
         : JSON.stringify([user.name ?? "", user.email ?? "", user.avatarUrl ?? ""]);
-    useEffect(() => setOpen(false), [identityKey]);
-
-    useEffect(() => {
-        if (!open) return;
-        const focusableItems = () => Array.from(
-            menuRef.current?.querySelectorAll<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])") ?? [],
-        );
-        const focusFirstItem = () => focusableItems()[0]?.focus();
-        const frame = requestAnimationFrame(focusFirstItem);
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                setOpen(false);
-                triggerRef.current?.focus();
-                return;
-            }
-            if (event.key === "Tab") {
-                // The panel is portalled: from the trigger, Tab goes on to what follows it.
-                triggerRef.current?.focus();
-                setOpen(false);
-                return;
-            }
-            const items = focusableItems();
-            if (!items.length) return;
-            const currentIndex = items.indexOf(document.activeElement as HTMLElement);
-            let nextIndex: number | undefined;
-            if (event.key === "ArrowDown") nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
-            else if (event.key === "ArrowUp") nextIndex = currentIndex < 0 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length;
-            else if (event.key === "Home") nextIndex = 0;
-            else if (event.key === "End") nextIndex = items.length - 1;
-            if (nextIndex !== undefined) {
-                event.preventDefault();
-                event.stopPropagation();
-                items[nextIndex]?.focus();
-            }
-        };
-        // On window, capturing: a dialog around the menu listens on the document, and would close first.
-        window.addEventListener("keydown", onKeyDown, true);
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener("keydown", onKeyDown, true);
-        };
-    }, [open]);
+    useEffect(() => setOpen(false), [identityKey, setOpen]);
 
     // Not answered yet — hold the space so the navbar does not shift when it is.
     if (user === undefined) {
@@ -158,11 +109,6 @@ export function AccountMenu({
 
     const name = user.name || fallbackName;
     const rowClass = "dropdown-item w-full text-left";
-    const choose = () => {
-        triggerRef.current?.focus();
-        setOpen(false);
-    };
-
     return (
         <div ref={ref} className={cn("relative", className)}>
             <button
@@ -212,7 +158,7 @@ export function AccountMenu({
                                 role="menuitem"
                                 onClick={() => {
                                     // Focus first: a dialog opened by the action then gives it back to the trigger.
-                                    choose();
+                                    close();
                                     item.onSelect?.();
                                 }}
                                 className={rowClass}
@@ -220,7 +166,7 @@ export function AccountMenu({
                                 {body}
                             </button>
                         ) : (
-                            <Link key={item.key} href={item.href ?? "#"} role="menuitem" onClick={choose} className={rowClass}>
+                            <Link key={item.key} href={item.href ?? "#"} role="menuitem" onClick={close} className={rowClass}>
                                 {body}
                             </Link>
                         );
@@ -233,7 +179,7 @@ export function AccountMenu({
                                 type="button"
                                 role="menuitem"
                                 onClick={() => {
-                                    choose();
+                                    close();
                                     onSignOut();
                                 }}
                                 className={rowClass}

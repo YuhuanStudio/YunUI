@@ -2,7 +2,7 @@ import { SegmentedSelect } from "yunui";
 
 `SegmentedSelect` is now [Segmented](/docs/components/segmented) for one value, and `SegmentedMultiSelect` is `Segmented` with `multiple`. Both still work and are not being removed. Without `wrap` or `fill`, `SegmentedSelect` is now a tray and a tab list.
 
-An inline segmented control — a row of buttons where exactly one option is active at a time. Use it for short, mutually exclusive choices like a view switcher or a filter mode. It's controlled: pass `value` and `onChange`, plus an `options` array. Each option can carry an optional Lucide `icon` and a native-tooltip `desc`.
+A few choices that stay in sight, one of them on. Use it for short, mutually exclusive choices like a view switcher or a filter mode. By default it is a tray with a highlight that slides to the chosen segment, and each segment is a tab (`role="tab"`, `aria-selected`). It is controlled: pass `value`, `onChange` and an `options` array. Each option can carry a Lucide `icon` and a native tooltip `desc`.
 
 ## Import
 
@@ -38,7 +38,7 @@ const [value, setValue] = useState("grid");
 
 ## Wrapping: `wrap` and `fill`
 
-In a narrow column six options that fit five per line leave one alone on a second line, which reads as a mistake. `wrap` breaks the row into **balanced lines** (three and three) and never uses more lines than the default wrap. `fill` also gives every option on a line an equal share of the width, so both edges are flush and the control reads as a grid drawn on purpose. `fill` implies `wrap`. Widths are measured from an inert copy of the options, so the stretching never feeds back into the line breaking. Both are opt-in; the default markup is unchanged. After YunDesign's `YunWrap(balanced:fills:)`.
+In a narrow column six options that fit five per line leave one alone on a second line, which reads as a mistake. `wrap` breaks the row into **balanced lines** (three and three) and never uses more lines than the default wrap. `fill` also gives every option on a line an equal share of the width, so both edges are flush and the control reads as a grid drawn on purpose. `fill` implies `wrap`. Widths are measured from an inert copy of the options, so the stretching never feeds back into the line breaking. With either one the control is a group of pressed buttons (`aria-pressed`), not a tab list. After YunDesign's `YunWrap(balanced:fills:)`.
 
 <ComponentPreview title="Default, wrap, wrap + fill">
   <SegmentedSelectWrapDemo />
@@ -46,7 +46,7 @@ In a narrow column six options that fit five per line leave one alone on a secon
 
 ## Several at once
 
-`SegmentedMultiSelect` has the same look, and any number of segments can be on: days of the week, filters. `value` is the list of values that are on.
+`SegmentedMultiSelect` draws separate chips, and any number of them can be on: days of the week, filters. `value` is the list of values that are on.
 
 ```tsx
 import { SegmentedMultiSelect } from "@yuhuanowo/yunui";

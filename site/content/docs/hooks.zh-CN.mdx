@@ -1,6 +1,6 @@
 import { Kbd } from "yunui";
 
-除了组件之外，本库还提供十个 hook。它们是宿主经常需要单独取用的那部分行为——自订的下拉仍然要在点击外部时关闭，自订的抽屉仍然要困住焦点。
+除了组件之外，本库还提供一组 hook。它们是宿主经常需要单独取用的那部分行为——自订的下拉仍然要在点击外部时关闭，自订的抽屉仍然要困住焦点。
 
 ## 导入
 
@@ -13,6 +13,7 @@ import {
   useBodyScrollLock,
   useModalBehavior,
   useScrollableTabStop,
+  usePresence,
 } from "@yuhuanowo/yunui";
 ```
 
@@ -57,9 +58,20 @@ const { shift, maxHeight, placement } = useAnchoredPosition(open, panelRef);
      className={placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} />
 ```
 
+`options` 可传 `{ gutter, minHeight, maxWidth, boundary }`，设定与边缘的间距、最小与最大尺寸，或面板同时必须待在其内的元素。
+
 ### `useEscapeKey(onEscape, enabled?)`
 
 只处理 Escape。刻意使用 document 层级的监听器：WebKit 点击 `<button>` 时不会给它焦点，所以滑鼠使用者打开面板后，绑在容器上的 `onKeyDown` 根本收不到这个键。
+
+### `usePresence(open, exitMs?)`
+
+让元素在退场动画期间保持挂载。`present` 为真时渲染，进入后的样式用 `shown`。`exitMs` 默认 160；开启减少动态效果时两者立即改变。多数情况用 [`Presence`](/docs/components/presence) 就够了。
+
+```tsx
+const { present, shown } = usePresence(open);
+return present ? <div data-shown={shown}>…</div> : null;
+```
 
 ### `useModalBehavior(isOpen, onClose)`
 

@@ -11,7 +11,7 @@ import { TableState, StatGrid, DashboardPage, SectionRow } from "@yuhuanowo/yunu
 
 ## TableState
 
-The single muted line an empty or loading table shows in place of rows. Yunxin repeats this **39 times** in three different spellings. This is deliberately *not* [`EmptyState`](/docs/components/empty-state) — that is the full-screen icon + title + description + action block; this is the one-line cell inside a table.
+The single muted line an empty or loading table shows in place of rows, a [StateMessage](/docs/components/state-message) of `size="line"`. Yunxin repeated it **39 times** in three spellings. For a whole section with an icon, description and action, use [`EmptyState`](/docs/components/empty-state).
 
 <ComponentPreview title="Empty & loading">
   <div className="w-full max-w-lg flex flex-col gap-3">

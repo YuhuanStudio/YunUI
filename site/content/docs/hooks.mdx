@@ -1,6 +1,6 @@
 import { Kbd } from "yunui";
 
-Ten hooks ship alongside the components. They are the parts of a component's
+Hooks ship alongside the components. They are the parts of a component's
 behaviour that a host regularly needs on its own — a bespoke dropdown still has
 to dismiss on an outside press, a bespoke drawer still has to trap focus.
 
@@ -15,6 +15,7 @@ import {
   useBodyScrollLock,
   useModalBehavior,
   useScrollableTabStop,
+  usePresence,
 } from "@yuhuanowo/yunui";
 ```
 
@@ -75,11 +76,22 @@ const { shift, maxHeight, placement } = useAnchoredPosition(open, panelRef);
      className={placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} />
 ```
 
+Pass `options` as `{ gutter, minHeight, maxWidth, boundary }` to set the margin to the edge, the smallest and largest size, or an element the panel must also stay inside.
+
 ### `useEscapeKey(onEscape, enabled?)`
 
 Escape alone. A document-level listener on purpose: WebKit does not focus a
 `<button>` on click, so a container-scoped `onKeyDown` never receives the key
 after a mouse user opens the panel.
+
+### `usePresence(open, exitMs?)`
+
+Keeps something mounted while it animates out. Render while `present`, and style the entered state with `shown`. `exitMs` defaults to 160; under reduced motion both change at once. For most components [`Presence`](/docs/components/presence) is enough.
+
+```tsx
+const { present, shown } = usePresence(open);
+return present ? <div data-shown={shown}>…</div> : null;
+```
 
 ### `useModalBehavior(isOpen, onClose)`
 

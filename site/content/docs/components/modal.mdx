@@ -49,6 +49,12 @@ export function ModalDemo() {
 }
 ```
 
+## Layout and behaviour
+
+`Modal`, `Dialog`, `Sheet`, `ConfirmModal` and `CommandPalette` share one header, footer and scrim. The title is 16px and level with the close button, the subtitle sits under it and footer buttons sit at the right. A line shows under the title only while the content is scrolled.
+
+Focus moves into the dialog and stays there until it closes. With stacked overlays, Escape closes only the top one. `size` runs from `sm` to `6xl`, plus `full`, and defaults to `lg`.
+
 ## Props
 
 <PropsTable name="Modal" />
