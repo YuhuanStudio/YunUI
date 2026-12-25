@@ -95,7 +95,7 @@ export { Alert } from './chunk-4NKJEXKP.js';
 export { Pagination } from './chunk-5BF54IP5.js';
 export { Avatar, AvatarFallback, AvatarImage } from './chunk-QTCHCCS3.js';
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './chunk-D7ROWNKN.js';
-export { Chip, StatusIndicator } from './chunk-6573B44J.js';
+export { Chip, StatusIndicator } from './chunk-SQLSPMKQ.js';
 import './chunk-JDSCQ3PX.js';
 export { Slider } from './chunk-K2LASCT4.js';
 export { useSlidingPill } from './chunk-CXJJZG64.js';

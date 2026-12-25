@@ -1,5 +1,5 @@
 "use client";
-import { Chip } from './chunk-6573B44J.js';
+import { Chip } from './chunk-SQLSPMKQ.js';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
 function CategoryFilter({ categories, selectedCategory, onSelect, allLabel = "All Posts" }) {
@@ -10,5 +10,5 @@ function CategoryFilter({ categories, selectedCategory, onSelect, allLabel = "Al
 }
 
 export { CategoryFilter };
-//# sourceMappingURL=chunk-O3OX2KJS.js.map
-//# sourceMappingURL=chunk-O3OX2KJS.js.map
+//# sourceMappingURL=chunk-P55P3QJ3.js.map
+//# sourceMappingURL=chunk-P55P3QJ3.js.map

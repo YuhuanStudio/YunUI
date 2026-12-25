@@ -152,17 +152,23 @@ function MermaidDiagram({
       {
         ref: containerRef,
         onClick: enableZoom ? () => setZoomOpen(true) : void 0,
-        onKeyDown: enableZoom ? (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setZoomOpen(true);
+        className: cn("mermaid-container p-4", frame, enableZoom && "cursor-zoom-in", className),
+        children: /* @__PURE__ */ jsx(
+          ScrollFade,
+          {
+            axis: "x",
+            onKeyDown: enableZoom ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setZoomOpen(true);
+              }
+            } : void 0,
+            role: enableZoom ? "button" : void 0,
+            "aria-label": enableZoom ? t("zoomDiagram", "Zoom diagram") : void 0,
+            tabIndex: enableZoom ? 0 : void 0,
+            children: /* @__PURE__ */ jsx("div", { className: "[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full", style: { minWidth: least }, dangerouslySetInnerHTML: { __html: svg } })
           }
-        } : void 0,
-        role: enableZoom ? "button" : void 0,
-        "aria-label": enableZoom ? t("zoomDiagram", "Zoom diagram") : void 0,
-        tabIndex: enableZoom ? 0 : void 0,
-        className: cn("mermaid-container p-4 focus-ring", frame, enableZoom && "cursor-zoom-in", className),
-        children: /* @__PURE__ */ jsx(ScrollFade, { axis: "x", tabIndex: enableZoom ? -1 : void 0, children: /* @__PURE__ */ jsx("div", { className: "[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full", style: { minWidth: least }, dangerouslySetInnerHTML: { __html: svg } }) })
+        )
       }
     ),
     enableZoom && /* @__PURE__ */ jsx(ImageLightbox, { isOpen: zoomOpen, onClose: () => setZoomOpen(false), children: /* @__PURE__ */ jsx("div", { className: "bg-card rounded-2xl p-6 shadow-overlay border border-border w-[86vw] max-w-[1100px]", children: /* @__PURE__ */ jsx(ScrollFade, { axis: "x", children: /* @__PURE__ */ jsx(
@@ -177,5 +183,5 @@ function MermaidDiagram({
 }
 
 export { MermaidDiagram };
-//# sourceMappingURL=chunk-BVPHCJTF.js.map
-//# sourceMappingURL=chunk-BVPHCJTF.js.map
+//# sourceMappingURL=chunk-EGKVQBBJ.js.map
+//# sourceMappingURL=chunk-EGKVQBBJ.js.map

@@ -78,7 +78,7 @@ export function ChatAttachment({
         ) : null}
         {actions ? (
           // On the picture, so it needs a ground of its own.
-          <div className="absolute right-1 top-1 flex rounded-full bg-black/60 [&_button]:hit-area [&_button]:size-5 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:size-3">{actions}</div>
+          <div className="absolute right-1 top-1 flex rounded-full bg-black/60 [&_button]:relative [&_button]:after:absolute [&_button]:after:-inset-0.5 [&_button]:after:content-[''] [&_button]:size-5 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:size-3">{actions}</div>
         ) : null}
       </div>
     );

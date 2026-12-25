@@ -30,7 +30,8 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
                 ...props,
                 ...(ref ? { ref } : {}),
                 className: cn(classes, children.props.className),
-                "aria-pressed": pressed,
+                // a link is not pressed: it is the current one
+                ...("href" in (children.props as object) ? { "aria-current": pressed ? "true" : undefined } : { "aria-pressed": pressed }),
             } as React.HTMLAttributes<HTMLElement>);
         }
 

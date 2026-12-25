@@ -238,20 +238,22 @@ export function MermaidDiagram({
       <div
         ref={containerRef}
         onClick={enableZoom ? () => setZoomOpen(true) : undefined}
-        onKeyDown={enableZoom ? (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setZoomOpen(true);
-          }
-        } : undefined}
-        role={enableZoom ? "button" : undefined}
-        aria-label={enableZoom ? t("zoomDiagram", "Zoom diagram") : undefined}
-        // With zoom on the frame is the control; with it off the scrolling region takes its own tab stop.
-        tabIndex={enableZoom ? 0 : undefined}
-        className={cn("mermaid-container p-4 focus-ring", frame, enableZoom && "cursor-zoom-in", className)}
+        className={cn("mermaid-container p-4", frame, enableZoom && "cursor-zoom-in", className)}
       >
         {/* A narrow column scrolls sideways rather than shrink the labels past reading. */}
-        <ScrollFade axis="x" tabIndex={enableZoom ? -1 : undefined}>
+        <ScrollFade
+          axis="x"
+          // The scroller is the control itself, so the arrow keys move it and Enter opens it.
+          onKeyDown={enableZoom ? (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setZoomOpen(true);
+            }
+          } : undefined}
+          role={enableZoom ? "button" : undefined}
+          aria-label={enableZoom ? t("zoomDiagram", "Zoom diagram") : undefined}
+          tabIndex={enableZoom ? 0 : undefined}
+        >
           <div className="[&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" style={{ minWidth: least }} dangerouslySetInnerHTML={{ __html: svg }} />
         </ScrollFade>
       </div>

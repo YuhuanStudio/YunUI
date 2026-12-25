@@ -17,7 +17,8 @@ var Chip = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
         ...props,
         ...ref ? { ref } : {},
         className: cn(classes, children.props.className),
-        "aria-pressed": pressed
+        // a link is not pressed: it is the current one
+        ..."href" in children.props ? { "aria-current": pressed ? "true" : void 0 } : { "aria-pressed": pressed }
       });
     }
     return /* @__PURE__ */ jsx("button", { ref, type: "button", "aria-pressed": pressed, className: classes, ...props, children });
@@ -56,5 +57,5 @@ function StatusIndicator({
 }
 
 export { Chip, StatusIndicator };
-//# sourceMappingURL=chunk-6573B44J.js.map
-//# sourceMappingURL=chunk-6573B44J.js.map
+//# sourceMappingURL=chunk-SQLSPMKQ.js.map
+//# sourceMappingURL=chunk-SQLSPMKQ.js.map
