@@ -29,11 +29,12 @@ export function useOpenState(prop: boolean | undefined, fallback: boolean | unde
     return [open, setOpen, toggle] as const;
 }
 
-/** True from the first time `wanted` is: what has been built stays, so it can leave the way it came. */
-export function useLatch(wanted: boolean) {
+/** True from the first time `wanted` is: what has been built stays, so it can leave the way it came, until `release`. */
+export function useLatch(wanted: boolean, release = false) {
     const [latched, setLatched] = React.useState(wanted);
     if (wanted && !latched) setLatched(true);
-    return wanted || latched;
+    else if (release && !wanted && latched) setLatched(false);
+    return wanted || (latched && !release);
 }
 
 /**

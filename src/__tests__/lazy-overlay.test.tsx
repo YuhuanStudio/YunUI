@@ -285,6 +285,29 @@ describe("a shut overlay costs its trigger", () => {
     spies.forEach((spy) => spy.mockRestore());
   });
 
+  it("lets go of what focus built once a shut trigger loses it: tabbing down a list does not add up", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<>{rows(30)}</>);
+    const before = fibers(container);
+    await user.tab();
+    const one = fibers(container) - before;
+    expect(one).toBeGreaterThan(3);
+    for (let i = 1; i < 30; i += 1) await user.tab();
+    expect(fibers(container) - before).toBe(one);
+    act(() => (document.activeElement as HTMLElement).blur());
+    expect(fibers(container)).toBe(before);
+    // and it is built again, listening, when the focus comes back
+    await user.tab({ shift: true });
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Rename" })));
+  });
+
+  it("opens on the first item from a key that came before anything was built", async () => {
+    render(<>{rows(1)}</>);
+    fireEvent.keyDown(screen.getByRole("button", { name: "row 0" }), { key: "Enter" });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Rename" })));
+  });
+
   it("opens from a key although the trigger never had the focus, and from focus in a later row", async () => {
     render(<>{rows(2)}</>);
     fireEvent.keyDown(screen.getByRole("button", { name: "row 1" }), { key: "Enter" });

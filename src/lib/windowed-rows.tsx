@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /** Lists shorter than this are rendered whole. */
-export const WINDOW_FROM = 200;
+export const WINDOW_FROM = 100;
 /** Rows mounted and unmounted together. */
 export const WINDOW_BLOCK = 30;
 /** Height assumed for a row nobody has seen yet, in px; the real one replaces it. */
