@@ -1792,101 +1792,65 @@ select.input option,
   height: 18px;
 }
 
-/* A row that can be pinned. The line is the needle of a pin: pinned, it has a head. Chosen, it is solid; chosen and
-   pinned, both. Pointed at, the pin is pulled up and tilted, and pressing pushes it in (or lets it out). */
-.yunui-pin-row::before {
-  content: none;
-}
-.yunui-pin-mark {
-  --pin-line: 12px;
-  position: relative;
-  width: var(--line);
-  height: var(--pin-line);
-  border-radius: var(--line-end);
-  background: var(--line-ink);
-  opacity: 0;
-  transform: translateX(-10px);
-  transform-origin: 50% 100%;
+/* Pinned rows hang on one rail in the place of the line: each row draws its stretch and they join. The chosen row is
+   where the rail is thick and solid. The pin itself comes at the far end while the row is pointed at, and the row's
+   marks move over for it. */
+.yunui-pin-row {
+  padding-right: 0.5rem;
   transition:
-    transform var(--dur-spring) var(--ease-spring),
-    height var(--dur-slow) var(--ease-standard),
-    opacity var(--dur-base) var(--ease-standard);
+    padding-right var(--dur-base) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
 }
-.yunui-pin-mark::after {
+.yunui-pin-row[data-pinned]::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: -3px;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--line-ink);
-  transform: translateX(-50%) scale(0);
-  transition: transform var(--dur-spring) var(--ease-spring);
+  left: calc(0.5rem + (var(--line) - 1px) / 2);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+  pointer-events: none;
 }
-.yunui-pin-row[data-highlighted] .yunui-pin-mark {
-  opacity: var(--line-faint);
-  transform: none;
+.yunui-pin-row[data-pinned]:first-child::after,
+:not(.yunui-pin-row) + .yunui-pin-row[data-pinned]::after {
+  top: 10px;
 }
-.yunui-pin-row[data-pinned] .yunui-pin-mark {
-  opacity: 0.55;
-  transform: none;
+.yunui-pin-row[data-pinned]:last-child::after {
+  bottom: 10px;
 }
-.yunui-pin-row[data-pinned] .yunui-pin-mark::after {
-  transform: translateX(-50%) scale(1);
+.yunui-pin-row::before {
+  z-index: 1;
 }
-.yunui-pin-row.active .yunui-pin-mark {
-  --pin-line: 18px;
+.yunui-pin-row > [data-pin] {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.yunui-pin-row:has(> [data-pin]:focus-visible) {
+  padding-right: 2.25rem;
+}
+.yunui-pin-row > [data-pin]:focus-visible {
   opacity: 1;
-  transform: none;
 }
 @media (hover: hover) {
-.yunui-pin-row:hover .yunui-pin-mark {
-  opacity: var(--line-faint);
-  transform: none;
+.yunui-pin-row:hover {
+  padding-right: 2.25rem;
 }
-.yunui-pin-row[data-pinned]:hover .yunui-pin-mark {
-  opacity: 0.7;
-}
-.yunui-pin-row.active:hover .yunui-pin-mark {
+.yunui-pin-row:hover > [data-pin] {
   opacity: 1;
 }
 }
-.yunui-pin-row > [data-pin]:focus-visible .yunui-pin-mark {
-  --pin-line: 13px;
-  opacity: 1;
-  transform: translateY(-1px) rotate(-20deg);
-}
-.yunui-pin-row > [data-pin]:focus-visible .yunui-pin-mark::after {
-  transform: translateX(-50%) scale(1);
-}
-@media (hover: hover) {
-.yunui-pin-row > [data-pin]:hover .yunui-pin-mark {
-  --pin-line: 13px;
-  opacity: 1;
-  transform: translateY(-1px) rotate(-20deg);
-}
-.yunui-pin-row > [data-pin]:hover .yunui-pin-mark::after {
-  transform: translateX(-50%) scale(1);
-}
-}
-.yunui-pin-row > [data-pin]:active .yunui-pin-mark {
-  transform: translateY(2px) scaleY(0.86);
-  transition-duration: var(--dur-instant);
-}
-/* No pointer to reveal it: every row shows its pin, faintly. */
+/* No pointer to reveal it: the pin has its own place. */
 @media (hover: none) {
-.yunui-pin-row:not(.active, [data-pinned]) .yunui-pin-mark {
-  opacity: 0.22;
-  transform: none;
+.yunui-pin-row {
+  padding-right: 2.25rem;
 }
-.yunui-pin-row:not(.active, [data-pinned]) .yunui-pin-mark::after {
-  transform: translateX(-50%) scale(1);
+.yunui-pin-row > [data-pin] {
+  opacity: 1;
 }
 }
 @media (prefers-reduced-motion: reduce) {
-.yunui-pin-mark,
-.yunui-pin-mark::after {
+.yunui-pin-row {
   transition: none;
 }
 }

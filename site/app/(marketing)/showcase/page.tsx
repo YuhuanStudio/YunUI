@@ -732,6 +732,7 @@ function ModelSelectDemo() {
     ),
     detail: (
       <>
+          <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
         <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
           <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
           {(m.aliases ?? []).map((a) => (
@@ -740,7 +741,6 @@ function ModelSelectDemo() {
         </div>
         {/* Specs line: context window first, then pricing when toggled on. */}
         <div className="text-2xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-          <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
           {showPricing && m.price && (
             <>
               <span>In: ${m.price.in}/M</span>

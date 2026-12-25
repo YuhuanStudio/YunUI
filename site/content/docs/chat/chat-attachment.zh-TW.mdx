@@ -71,7 +71,7 @@ import { ChatAttachment, ChatAttachmentList } from "@yuhuanowo/yunui/chat";
 `size="lg"` 是圖片用的 64px 縮圖。名稱作為提示文字並供螢幕報讀器讀出；狀態與 `actions` 疊在角落。`onOpen` 讓預覽變成按鈕（兩種尺寸都可用），以 `openLabel` 命名，預設為 "Open " 加檔名。
 
 ```tsx
-<ChatAttachment size="lg" name={file.name} preview={<img src={url} alt={file.name} />} onOpen={() => open(url)} />
+<ChatAttachment size="lg" name={file.name} preview={<img src={url} alt="" />} onOpen={() => open(url)} />
 ```
 
 ## 屬性

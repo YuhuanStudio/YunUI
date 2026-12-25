@@ -87,5 +87,5 @@ function ChatAttachmentList({ label, children, className, ...props }) {
 }
 
 export { ChatAttachment, ChatAttachmentList };
-//# sourceMappingURL=chunk-4UVUKG34.js.map
-//# sourceMappingURL=chunk-4UVUKG34.js.map
+//# sourceMappingURL=chunk-HCWM2VCZ.js.map
+//# sourceMappingURL=chunk-HCWM2VCZ.js.map
