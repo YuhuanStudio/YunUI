@@ -384,6 +384,70 @@ function isEmptyState(value: unknown): value is AgentChatEmptyState {
   return typeof value === "object" && value !== null && !React.isValidElement(value) && "title" in value;
 }
 
+type RowProps = Omit<AgentChatMessage, "className"> & {
+  messageClass?: string;
+  editing: boolean;
+  setEditing: (id: string | null) => void;
+  assistantAvatar?: React.ReactNode;
+  chatContent?: AgentReplyProps["renderContent"];
+  chatReasoning?: AgentReplyProps["renderReasoning"];
+};
+
+/**
+ * One transcript row, redrawn only when one of its message's fields (or what it shares with the chat) changes,
+ * so a streaming reply or a keystroke in the composer leaves the finished rows alone. The fields are spread as
+ * props, not passed as one object, so a host that changes a message in place is still seen.
+ */
+const Row = React.memo(function Row({ id, role, name, avatar, badges, status, attachments, edit, versions, content, messageClass, editing, setEditing, assistantAvatar, chatContent, chatReasoning, ...reply }: RowProps) {
+  const versionsNode = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
+  if (role === "user") {
+    const userActions = versionsNode || edit ? (
+      <>
+        {versionsNode}
+        {edit ? <MessageEditButton label={edit.labels?.open ?? "Edit message"} disabled={edit.disabled} onClick={() => setEditing(id)} /> : null}
+      </>
+    ) : undefined;
+    return (
+      <ChatMessage role="user" density="compact" className={messageClass} actions={editing ? undefined : userActions}>
+        {editing && edit ? (
+          <MessageEditor
+            value={typeof content === "string" ? content : ""}
+            labels={edit.labels}
+            onCancel={() => setEditing(null)}
+            onSubmit={(text) => { setEditing(null); edit.onSubmit(text); }}
+            onSaveOnly={edit.onSaveOnly && ((text) => { setEditing(null); edit.onSaveOnly?.(text); })}
+          />
+        ) : (
+          <>
+            {attachments}
+            {content}
+          </>
+        )}
+      </ChatMessage>
+    );
+  }
+  return (
+    <ChatMessage
+      role="assistant"
+      density="compact"
+      name={name}
+      avatar={avatar ?? assistantAvatar}
+      // On a phone the avatar gutter is dropped: 38 px of the width is worth more as text.
+      className={cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass)}
+      badges={
+        status || badges ? (
+          <>
+            {status ? <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} className="min-h-6 py-0" /> : null}
+            {badges}
+          </>
+        ) : undefined
+      }
+    >
+      <AgentReply {...reply} actions={versionsNode || reply.actions ? <>{versionsNode}{reply.actions}</> : undefined} content={content} renderContent={reply.renderContent ?? chatContent} renderReasoning={reply.renderReasoning ?? chatReasoning} />
+    </ChatMessage>
+  );
+});
+
 /**
  * A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.
  * It is fully host-driven. The host maps its own stream and state to messages (streamed text, reasoning, tool entries, sources,
@@ -413,7 +477,10 @@ export function AgentChat({
 }: AgentChatProps) {
   const [editingLocal, setEditingLocal] = React.useState<string | null>(null);
   const editingId = editingControlled !== undefined ? editingControlled : editingLocal;
-  const setEditing = (id: string | null) => { setEditingLocal(id); onEditingChange?.(id); };
+  // One identity for the life of the chat, so an inline `onEditingChange` does not redraw every row.
+  const notify = React.useRef(onEditingChange);
+  React.useLayoutEffect(() => { notify.current = onEditingChange; });
+  const setEditing = React.useCallback((id: string | null) => { setEditingLocal(id); notify.current?.(id); }, []);
   const hasTurns = messages.length > 0 || Boolean(children);
   const emptyNode = isEmptyState(empty) ? (
     <ChatEmptyState
@@ -439,58 +506,18 @@ export function AgentChat({
           >
             {hasTurns ? (
               <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
-                {messages.map((message) => {
-                  const { id, role, name, avatar, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
-                  const versionsNode = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
-                  if (role === "user") {
-                    const editing = Boolean(edit) && editingId === id;
-                    const userActions = versionsNode || edit ? (
-                      <>
-                        {versionsNode}
-                        {edit ? <MessageEditButton label={edit.labels?.open ?? "Edit message"} disabled={edit.disabled} onClick={() => setEditing(id)} /> : null}
-                      </>
-                    ) : undefined;
-                    return (
-                      <ChatMessage key={id} role="user" density="compact" className={messageClass} actions={editing ? undefined : userActions}>
-                        {editing && edit ? (
-                          <MessageEditor
-                            value={typeof content === "string" ? content : ""}
-                            labels={edit.labels}
-                            onCancel={() => setEditing(null)}
-                            onSubmit={(text) => { setEditing(null); edit.onSubmit(text); }}
-                            onSaveOnly={edit.onSaveOnly && ((text) => { setEditing(null); edit.onSaveOnly?.(text); })}
-                          />
-                        ) : (
-                          <>
-                            {attachments}
-                            {content}
-                          </>
-                        )}
-                      </ChatMessage>
-                    );
-                  }
-                  return (
-                    <ChatMessage
-                      key={id}
-                      role="assistant"
-                      density="compact"
-                      name={name}
-                      avatar={avatar ?? assistantAvatar}
-                      // On a phone the avatar gutter is dropped: 38 px of the width is worth more as text.
-                      className={cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass)}
-                      badges={
-                        status || badges ? (
-                          <>
-                            {status ? <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} className="min-h-6 py-0" /> : null}
-                            {badges}
-                          </>
-                        ) : undefined
-                      }
-                    >
-                      <AgentReply {...reply} actions={versionsNode || reply.actions ? <>{versionsNode}{reply.actions}</> : undefined} content={content} renderContent={reply.renderContent ?? renderContent} renderReasoning={reply.renderReasoning ?? renderReasoning} />
-                    </ChatMessage>
-                  );
-                })}
+                {messages.map(({ className: messageClass, ...message }) => (
+                  <Row
+                    key={message.id}
+                    {...message}
+                    messageClass={messageClass}
+                    editing={Boolean(message.edit) && editingId === message.id}
+                    setEditing={setEditing}
+                    assistantAvatar={assistantAvatar}
+                    chatContent={renderContent}
+                    chatReasoning={renderReasoning}
+                  />
+                ))}
                 {children}
               </div>
             ) : null}

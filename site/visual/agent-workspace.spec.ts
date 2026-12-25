@@ -96,7 +96,8 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await page.locator("[data-yunui=chat-nudge-bubble]").getByRole("button", { name: "Dismiss" }).click();
 
     await expect(ws.getByRole("tab", { name: "Memory" })).toHaveCount(0);
-    await ws.getByRole("button", { name: "Usage", exact: true }).click();
+    await ws.getByRole("button", { name: /^Context: / }).click();
+    await page.getByRole("button", { name: "Usage details" }).click();
     const usage = page.getByRole("dialog", { name: "Usage" });
     await expect(usage.getByText("Claude Opus 5.6")).toBeVisible();
     await page.keyboard.press("Escape");

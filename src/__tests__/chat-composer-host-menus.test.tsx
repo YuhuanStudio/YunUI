@@ -266,11 +266,13 @@ describe("ChatComposer host-owned menus", () => {
     const trigger = screen.getByRole("button", { name: /^Select a model/ });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     const at = (name: string) => screen.getByRole("option", { name }).id;
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-activedescendant", at("Model Forty Two")));
+    const list = screen.getByRole("listbox");
+    await waitFor(() => expect(list).toHaveFocus());
+    expect(list).toHaveAttribute("aria-activedescendant", at("Model Forty Two"));
     // Rows without a group come first, so the other enabled model is above.
-    fireEvent.keyDown(trigger, { key: "ArrowUp" });
-    expect(trigger).toHaveAttribute("aria-activedescendant", at("Second model"));
-    fireEvent.keyDown(trigger, { key: "Escape" });
+    fireEvent.keyDown(list, { key: "ArrowUp" });
+    expect(list).toHaveAttribute("aria-activedescendant", at("Second model"));
+    fireEvent.keyDown(list, { key: "Escape" });
     expect(screen.queryByRole("option")).toBeNull();
     expect(trigger).toHaveFocus();
   });

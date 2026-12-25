@@ -53,18 +53,19 @@ export const panelClass = "z-50 overflow-hidden rounded-2xl border border-border
 /** A dialog, sheet or palette. */
 export const dialogClass = "rounded-2xl border border-border bg-popover text-foreground shadow-overlay";
 /** Heading over a group of rows, level with their text. */
-export const rowHeadingClass = "pb-1 pl-5 pr-2 pt-2 text-2xs font-medium text-muted-foreground";
+export const rowHeadingClass = "pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground";
 
 const ICON_ACTION = {
     sm: "size-6 rounded-full [&_svg]:size-3.5",
     md: "size-7 rounded-full [&_svg]:size-3.5",
     lg: "size-9 rounded-full [&_svg]:size-4",
 } as const;
+/** A glyph button on a photograph or a dark scrim. */
+export const onDarkClass = "bg-white/10 text-white hover:bg-white/20 hover:text-white";
 const TONE = {
     default: "text-muted-foreground hover:bg-hover hover:text-foreground",
     danger: "text-muted-foreground hover:bg-error-soft hover:text-error",
-    /** On a photograph or a dark scrim. */
-    onDark: "bg-white/10 text-white hover:bg-white/20",
+    onDark: onDarkClass,
 } as const;
 
 export interface ActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {

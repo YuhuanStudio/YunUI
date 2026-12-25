@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { onDarkClass } from "./parts";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,6 +21,8 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md";
+    /** `onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action. @defaultValue "default" */
+    tone?: "default" | "onDark";
     /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
     tooltip?: boolean;
 }
@@ -32,7 +35,7 @@ const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, pressed, size = "md", tooltip = true, ...props }, ref) => {
+    ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, ...props }, ref) => {
         const button = (
             <button
                 ref={ref}
@@ -43,6 +46,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                     "inline-flex shrink-0 items-center justify-center p-0 text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-40",
                     iconButtonSizes[size],
                     pressed && "bg-selected text-foreground",
+                    tone === "onDark" && onDarkClass,
                     className
                 )}
                 {...props}

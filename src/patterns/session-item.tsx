@@ -102,7 +102,7 @@ export function SessionItem({
                 data-selected={selected || undefined}
                 data-running={running || undefined}
                 aria-busy={running || undefined}
-                className={cn("group/session relative flex min-w-0 items-center gap-2 pl-5", inactive && "text-muted-foreground", className)}
+                className={cn("group/session relative flex min-w-0 items-center gap-2 pl-(--row-x)", inactive && "text-muted-foreground", className)}
             >
                 {(selected || running) && <NavStateIndicator active running={running} />}
                 {icon != null && <span className="flex size-4 shrink-0 items-center justify-center text-foreground">{icon}</span>}

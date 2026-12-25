@@ -127,7 +127,8 @@ interface ImageLightboxProps {
     onIndexChange?: (index: number) => void;
     /** What `src` is. @defaultValue "image" */
     type?: "image" | "video";
-    /** Host buttons in the toolbar; a function gets the item on screen. */
+    /** Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone="onDark">` matches the built-in buttons.
+     */
     actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
     /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
     src?: string;

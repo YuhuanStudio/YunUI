@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, type ReactNode } from "react";
+import { useState, useMemo, useEffect, type ReactNode } from "react";
 import { AgentWorkspaceDemo } from "@/components/docs/agent-workspace";
 import { useTranslations } from "next-intl";
 import {
@@ -918,7 +918,20 @@ const COLOR_TOKENS: { name: string; varName: string }[] = [
   { name: "error", varName: "--error" },
 ];
 
+// Spinners and shimmers far down the page kept the browser restyling sixty times a second while nobody
+// could see them. Paused rather than `content-visibility`, which left anchor jumps a hundred pixels off.
+function usePauseOffscreen() {
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    }, { rootMargin: "200px 0px" });
+    document.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+}
+
 export default function Showcase() {
+  usePauseOffscreen();
   const t = useTranslations("showcase");
   const CATEGORY_NAV: { label: string; href: string }[] = [
     { label: t("nav.foundations"), href: "#foundations" },

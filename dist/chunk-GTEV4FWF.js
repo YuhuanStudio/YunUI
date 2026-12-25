@@ -1,0 +1,141 @@
+"use client";
+import { useScrollableTabStop } from './chunk-ASHJD3FR.js';
+import { TextAction } from './chunk-XYEYUS2E.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import * as React from 'react';
+import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
+import { jsx, jsxs } from 'react/jsx-runtime';
+
+var Table = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, containerClassName, responsive, scrollLabel, ...props }, ref) => {
+  const scrollRef = React.useRef(null);
+  const tabIndex = useScrollableTabStop(scrollRef);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref: scrollRef,
+      tabIndex,
+      role: tabIndex === 0 && scrollLabel ? "region" : void 0,
+      "aria-label": tabIndex === 0 ? scrollLabel : void 0,
+      className: cn("relative w-full overflow-x-auto rounded-lg focus-ring", containerClassName),
+      children: /* @__PURE__ */ jsx(
+        "table",
+        {
+          ref,
+          className: cn(
+            "yunui-table w-full caption-bottom border-collapse text-ui",
+            responsive && "yunui-table-responsive",
+            className
+          ),
+          ...props
+        }
+      )
+    }
+  );
+}); c.displayName = "Table"; return c; })();
+
+var TableHeader = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  "thead",
+  {
+    ref,
+    className: cn("[&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent", className),
+    ...props
+  }
+)); c.displayName = "TableHeader"; return c; })();
+
+var TableBody = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  "tbody",
+  {
+    ref,
+    className: cn("[&_tr:last-child]:border-0", className),
+    ...props
+  }
+)); c.displayName = "TableBody"; return c; })();
+
+var TableFooter = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  "tfoot",
+  {
+    ref,
+    className: cn(
+      "border-t border-border bg-muted-soft font-medium [&>tr]:last:border-b-0",
+      className
+    ),
+    ...props
+  }
+)); c.displayName = "TableFooter"; return c; })();
+
+var TableRow = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  "tr",
+  {
+    ref,
+    className: cn(
+      "border-b border-hairline transition-colors duration-(--dur-fast) hover:bg-hover aria-selected:bg-selected data-[state=selected]:bg-selected",
+      className
+    ),
+    ...props
+  }
+)); c.displayName = "TableRow"; return c; })();
+
+var TableHead = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, onSort, sortDirection, align = "left", uppercase = false, children, ...props }, ref) => {
+  const alignClass = align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+  const caseClass = uppercase ? "text-2xs font-medium uppercase tracking-wider" : "text-xs font-medium normal-case tracking-normal";
+  const head = cn(
+    // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
+    // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
+    "yunui-th h-9 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
+    caseClass,
+    alignClass,
+    className
+  );
+  if (!onSort) {
+    return /* @__PURE__ */ jsx("th", { ref, className: head, ...props, children });
+  }
+  const Icon = sortDirection === "asc" ? ChevronUp : sortDirection === "desc" ? ChevronDown : ChevronsUpDown;
+  return /* @__PURE__ */ jsx(
+    "th",
+    {
+      ref,
+      "aria-sort": sortDirection === "asc" ? "ascending" : sortDirection === "desc" ? "descending" : "none",
+      className: head,
+      ...props,
+      children: /* @__PURE__ */ jsxs(
+        TextAction,
+        {
+          onClick: onSort,
+          className: cn(
+            "hit-area -mx-1.5",
+            // design-ok: as its heading
+            uppercase ? "uppercase tracking-wider" : "text-xs font-medium normal-case tracking-normal"
+          ),
+          children: [
+            children,
+            /* @__PURE__ */ jsx(Icon, { "aria-hidden": true, className: cn("shrink-0", sortDirection ? "text-foreground" : "opacity-60") })
+          ]
+        }
+      )
+    }
+  );
+}); c.displayName = "TableHead"; return c; })();
+
+var TableCell = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, label, ...props }, ref) => /* @__PURE__ */ jsx(
+  "td",
+  {
+    ref,
+    "data-label": label,
+    className: cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className),
+    ...props
+  }
+)); c.displayName = "TableCell"; return c; })();
+
+var TableCaption = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  "caption",
+  {
+    ref,
+    className: cn("mt-3 text-xs text-muted-foreground", className),
+    ...props
+  }
+)); c.displayName = "TableCaption"; return c; })();
+
+
+export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+//# sourceMappingURL=chunk-GTEV4FWF.js.map
+//# sourceMappingURL=chunk-GTEV4FWF.js.map

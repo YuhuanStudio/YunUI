@@ -1,25 +1,17 @@
 "use client";
 
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check as CheckIcon, Copy as CopyIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
-import { codeHeaderClass } from "./code-block-header";
-import { copyToClipboard } from "../lib/clipboard";
-import { Chevron, TextAction, disclosureClass } from "../primitives/parts";
+import { TextAction } from "../primitives/parts";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeFrameClass, useCodeBlock, useIsomorphicLayoutEffect } from "./code-block-shell";
 import {
     CODE_BLOCK_FOLD_THRESHOLD,
-    captureCodeBlockScroll,
     codeLineCount,
     codeLineCountLabel,
     previewCode,
-    restoreCodeBlockScroll,
-    scheduleCodeBlockScrollRestore,
     translateCodeBlockLabel,
-    type CodeBlockScrollSnapshot,
 } from "../lib/code-block";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** One line the host has already highlighted. */
 export interface CodeLine {
@@ -271,20 +263,9 @@ export function CodeBlock({
     // the host's own rendering: nothing here tokenizes, folds or numbers it
     const ready = lines !== undefined || children != null;
     const translate = useYunUI().useT("common");
-    const [copied, setCopied] = useState(false);
-    const [copyError, setCopyError] = useState(false);
-    const [expanded, setExpanded] = useState(false);
     const [activeTabId, setActiveTabId] = useState<string | null>(null);
     const codeRegionRef = useRef<HTMLPreElement>(null);
-    const headerRef = useRef<HTMLDivElement>(null);
-    const copyButtonRef = useRef<HTMLButtonElement>(null);
-    const disclosureRef = useRef<HTMLButtonElement>(null);
-    const disclosureScroll = useRef<CodeBlockScrollSnapshot | null>(null);
-    const restoreExpandedFocus = useRef(false);
-    const restoreDisclosureFocus = useRef(false);
     const codeBlockId = useId();
-    const copyRequestRef = useRef(0);
-    const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const hasTabs = !ready && Boolean(tabs?.length);
     const activeTabData = hasTabs
         ? tabs?.find((tab) => tab.id === activeTabId) ?? tabs?.[0]
@@ -292,10 +273,11 @@ export function CodeBlock({
     const resolvedActiveTabId = activeTabData?.id ?? null;
     const currentCode = (activeTabData ? activeTabData.code : code) ?? "";
     const currentLanguage = activeTabData?.language || language;
-    const previousCopyPayloadRef = useRef(currentCode);
     const lineCount = lines ? lines.length : codeLineCount(currentCode);
     const knownCount = lines !== undefined || !ready || code !== undefined;
     const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
+    const { copyState, copy, reset, expanded, toggle, onCodeKey, headerRef, copyRef, disclosureRef } = useCodeBlock({ payload: currentCode, foldable, region: () => codeRegionRef.current });
+    const copied = copyState === "copied";
     const shownCode = foldable && !expanded ? previewCode(currentCode) : currentCode;
     const highlightedHtml = useMemo(
         () => (ready ? "" : highlightCode(shownCode, showLineNumbers)),
@@ -328,97 +310,11 @@ export function CodeBlock({
         if (activeTabId !== resolvedActiveTabId) setActiveTabId(resolvedActiveTabId);
     }, [activeTabId, resolvedActiveTabId]);
 
-    useIsomorphicLayoutEffect(() => {
-        if (previousCopyPayloadRef.current === currentCode) return;
-        previousCopyPayloadRef.current = currentCode;
-        copyRequestRef.current += 1;
-        setCopied(false);
-        setCopyError(false);
-        if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-        copyTimeoutRef.current = null;
-    }, [currentCode]);
-
-    useEffect(() => () => {
-        copyRequestRef.current += 1;
-        if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-    }, []);
-
-    useIsomorphicLayoutEffect(() => {
-        if (!disclosureScroll.current) return;
-        const snapshot = disclosureScroll.current;
-        if (expanded && restoreExpandedFocus.current) {
-            restoreExpandedFocus.current = false;
-            codeRegionRef.current?.focus({ preventScroll: true });
-        }
-        if (!expanded && restoreDisclosureFocus.current) {
-            restoreDisclosureFocus.current = false;
-            disclosureRef.current?.focus({ preventScroll: true });
-        }
-        restoreCodeBlockScroll(snapshot);
-        return scheduleCodeBlockScrollRestore(snapshot, () => {
-            if (disclosureScroll.current === snapshot) disclosureScroll.current = null;
-        });
-    }, [expanded]);
-
     const codeLinesOrText = () => (lines ? codeLinesText(codeRegionRef.current) : codeRegionRef.current?.textContent ?? "");
-
-    const handleCopy = async () => {
-        const requestId = ++copyRequestRef.current;
-        const payload = ready && code === undefined ? codeLinesOrText() : currentCode;
-        if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-        copyTimeoutRef.current = null;
-        setCopied(false);
-        setCopyError(false);
-        if (!(await copyToClipboard(payload))) {
-            if (requestId !== copyRequestRef.current) return;
-            setCopied(false);
-            setCopyError(true);
-            return;
-        }
-        if (requestId !== copyRequestRef.current) return;
-        setCopied(true);
-        copyTimeoutRef.current = setTimeout(() => {
-            if (requestId !== copyRequestRef.current) return;
-            setCopied(false);
-            copyTimeoutRef.current = null;
-        }, 2000);
-    };
-
+    const handleCopy = () => copy(ready && code === undefined ? codeLinesOrText() : currentCode);
     const handleTabChange = (id: string) => {
         setActiveTabId(id);
-        setCopied(false);
-        setCopyError(false);
-    };
-
-    const toggleExpanded = () => {
-        const nextExpanded = !expanded;
-        disclosureScroll.current = captureCodeBlockScroll(disclosureRef.current);
-        restoreExpandedFocus.current = nextExpanded;
-        restoreDisclosureFocus.current = !nextExpanded;
-        setExpanded(nextExpanded);
-    };
-
-    const handleCodeKeyDown = (event: React.KeyboardEvent<HTMLPreElement>) => {
-        const region = event.currentTarget;
-        if (foldable && expanded && event.key === "Tab") {
-            const headerButtons = headerRef.current?.querySelectorAll<HTMLButtonElement>("button");
-            const previousControl = copyButtonRef.current ?? headerButtons?.[headerButtons.length - 1] ?? null;
-            const nextControl = event.shiftKey ? previousControl : disclosureRef.current;
-            if (nextControl) {
-                event.preventDefault();
-                nextControl.focus();
-                return;
-            }
-        }
-        const before = region.scrollLeft;
-        if (event.key === "ArrowRight" && region.scrollWidth > region.clientWidth) {
-            region.scrollLeft += 48;
-        } else if (event.key === "ArrowLeft" && region.scrollWidth > region.clientWidth) {
-            region.scrollLeft -= 48;
-        } else {
-            return;
-        }
-        if (region.scrollLeft !== before) event.preventDefault();
+        reset();
     };
 
     const legacyCopy = translate("copy");
@@ -427,59 +323,38 @@ export function CodeBlock({
     const copiedText = !legacyCopied || legacyCopied === "copied" || legacyCopied.endsWith(".copied") ? "Copied" : legacyCopied;
 
     return (
-        <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-hairline bg-background", className)}>
-            {/* The header of both code blocks: 36px, what it is, how long, copy. */}
-            <div ref={headerRef} className={codeHeaderClass}>
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                    {hasTabs ? (
-                        <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
-                            {tabs!.map((tab) => (
-                                <TextAction
-                                    key={tab.id}
-                                    aria-pressed={activeTabData?.id === tab.id}
-                                    onClick={() => handleTabChange(tab.id)}
-                                    className={cn("focus-ring-inset", activeTabData?.id === tab.id ? "bg-selected text-foreground" : "hover:bg-selected")}
-                                >
-                                    {tab.label}
-                                </TextAction>
-                            ))}
-                        </div>
-                    ) : (
-                        <span className={cn("min-w-0 truncate text-xs font-medium text-soft", filename && "font-mono")} title={filename || currentLanguage}>
-                            {filename || currentLanguage}
-                        </span>
-                    )}
-                    {filename && !hasTabs && <span className="shrink-0 text-2xs text-muted-foreground">{currentLanguage}</span>}
-                    {knownCount && (
-                        <span className={cn("shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground", hasTabs && "max-sm:hidden")}>
-                            {translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
-                        </span>
-                    )}
-                    {currentCode.split("\n").some((line) => line.length > 72) && (
-                        <span className="min-w-0 truncate text-2xs text-muted-foreground max-sm:hidden">
-                            {scrollCueLabel} <span aria-hidden="true">→</span>
-                        </span>
-                    )}
-                </div>
-                {copyable && (
-                    <TextAction
-                        ref={copyButtonRef}
-                        aria-label={copied ? copiedText : copyFullLabel}
-                        onClick={handleCopy}
-                        className={cn("hover:bg-selected", copied && "text-success hover:text-success")}
-                    >
-                        {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-                        {copied ? copiedText : copyText}
-                    </TextAction>
+        <div className={cn(codeFrameClass, className)}>
+            <CodeHeader
+                headerRef={headerRef}
+                language={filename && !hasTabs ? currentLanguage : undefined}
+                lineCount={knownCount ? translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount }) : undefined}
+                scrollCue={currentCode.split("\n").some((line) => line.length > 72) && scrollCueLabel}
+                actions={copyable && <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: copyText, copied: copiedText, full: copyFullLabel, done: copiedText }} />}
+            >
+                {hasTabs ? (
+                    <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
+                        {tabs!.map((tab) => (
+                            <TextAction
+                                key={tab.id}
+                                aria-pressed={activeTabData?.id === tab.id}
+                                onClick={() => handleTabChange(tab.id)}
+                                className={cn("focus-ring-inset", activeTabData?.id === tab.id ? "bg-selected text-foreground" : "hover:bg-selected")}
+                            >
+                                {tab.label}
+                            </TextAction>
+                        ))}
+                    </div>
+                ) : (
+                    <CodeName filename={filename} language={currentLanguage} />
                 )}
-            </div>
-            {copyError && <p role="alert" className="border-b border-hairline px-3 py-1 text-xs text-error">{copyErrorLabel}</p>}
+            </CodeHeader>
+            {copyState === "failed" && <CodeCopyError>{copyErrorLabel}</CodeCopyError>}
             <pre
                 ref={codeRegionRef}
                 id={`${codeBlockId}-code`}
                 tabIndex={0}
                 aria-label={codeRegionLabel}
-                onKeyDown={handleCodeKeyDown}
+                onKeyDown={(event) => onCodeKey(event, event.currentTarget)}
                 className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && !ready && "code-with-line-numbers")}
             >
                 {lines ? (
@@ -499,17 +374,9 @@ export function CodeBlock({
                 )}
             </pre>
             {foldable && (
-                <button
-                    ref={disclosureRef}
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={`${codeBlockId}-code`}
-                    onClick={toggleExpanded}
-                    className={cn(disclosureClass, "rounded-none border-t border-hairline px-3 text-xs text-soft")}
-                >
+                <CodeFold buttonRef={disclosureRef} expanded={expanded} controls={`${codeBlockId}-code`} onToggle={toggle}>
                     {expanded ? showLessLabel : showAllLabel}
-                    <Chevron open={expanded} />
-                </button>
+                </CodeFold>
             )}
         </div>
     );

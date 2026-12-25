@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { useMemo, useState } from "react";
-import { Check, ChevronRight, Copy } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextAction } from "../primitives/parts";
+import { CopyAction } from "../primitives/copy-action";
+import { useCopy } from "../lib/use-copy";
 
 export interface JsonViewLabels {
   copy?: string;
@@ -95,20 +97,13 @@ function Node({ name, value, depth, open, items }: { name?: string; value: unkno
 export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, className }: JsonViewProps) {
   const copy = { ...DEFAULT_LABELS, ...labels };
   const parsed = useMemo(() => parse(value), [value]);
-  const [copied, setCopied] = useState(false);
+  const { state, copy: copyText } = useCopy(1500);
+  const copied = state === "copied";
   const [version, setVersion] = useState(0);
   const [depth, setDepth] = useState(defaultDepth);
   const text = parsed.ok ? (JSON.stringify(parsed.data, null, 2) ?? "") : parsed.text;
-  const doCopy = async () => {
-    try {
-      if (onCopy) await onCopy(text);
-      else await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* the host decides how a failed copy is told */
-    }
-  };
+  // A host writer that throws tells the reader itself.
+  const doCopy = () => copyText(onCopy ? () => onCopy(text) : text);
   return (
     <section data-yunui="json-view" className={cn("min-w-0 rounded-2xl border border-border bg-card px-3 py-2", className)}>
       <div className="mb-1 flex flex-wrap items-center justify-end gap-1">
@@ -118,10 +113,7 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
             <TextAction onClick={() => { setDepth(0); setVersion((v) => v + 1); }}>{copy.collapseAll}</TextAction>
           </>
         ) : null}
-        <TextAction onClick={doCopy}>
-          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-          {copied ? copy.copied : copy.copy}
-        </TextAction>
+        <CopyAction copied={copied} onClick={doCopy}>{copied ? copy.copied : copy.copy}</CopyAction>
       </div>
       {parsed.ok ? (
         <div className="overflow-x-auto font-mono text-xs leading-6" key={version}>

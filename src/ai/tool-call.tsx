@@ -17,6 +17,7 @@ import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
+import { useCopy } from "../lib/use-copy";
 import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, type AgentRowState } from "./agent-row";
 
 /** `warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`. */
@@ -94,23 +95,11 @@ export interface ToolCallProps {
 const ROW_STATE: Record<ToolCallStatus, AgentRowState> = { running: "running", success: "done", warning: "warning", error: "failed", approval: "waiting", denied: "cancelled" };
 
 function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; label: string; copiedLabel: string; failedLabel: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const onClick = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState("idle"), 1600);
-  };
+  const { state, copy } = useCopy(1600, { revertFailed: true });
   const shown = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label;
   return (
     // Fixed-width slot: the label swaps in place so the row never changes width.
-    <TextAction onClick={onClick} className="min-w-[4.5rem]">
+    <TextAction onClick={() => copy(text)} className="min-w-[4.5rem]">
       <span key={state} className="yunui-swap-in inline-flex items-center gap-1">
         {state === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
         {shown}

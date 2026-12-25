@@ -1,0 +1,327 @@
+"use client";
+import { stateMark, AgentRowLine, AgentDisclosure, AgentStatus, agentIndent, onAnswerKey, agentMonoClass, AgentDecision } from './chunk-QYQSQD3R.js';
+import { Button } from './chunk-IERJ7TNA.js';
+import { TextAction } from './chunk-XYEYUS2E.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { useId, useState } from 'react';
+import { Sparkles, FileText, Terminal, Pencil, Wrench, Image, Globe, Search } from 'lucide-react';
+import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
+
+function domIdPart(value) {
+  return Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0").join("-") || "empty";
+}
+var ICONS = {
+  terminal: Terminal,
+  search: Search,
+  globe: Globe,
+  image: Image,
+  file: FileText,
+  tool: Wrench,
+  think: Sparkles,
+  write: Pencil,
+  run: Terminal,
+  read: FileText
+};
+function useDisclosure({ id, open: controlledOpen, defaultOpen = false, onToggleRow }) {
+  const [userOpen, setUserOpen] = useState(null);
+  const controlled = controlledOpen !== void 0;
+  const open = controlled ? controlledOpen : userOpen ?? defaultOpen;
+  const canToggle = !controlled || Boolean(onToggleRow);
+  const toggle = () => {
+    if (!canToggle) return;
+    const next = !open;
+    if (!controlled) setUserOpen(next);
+    onToggleRow?.(id, next);
+  };
+  return { open, canToggle, toggle };
+}
+var rowState = (status) => status === "error" ? "failed" : status;
+function statusIcon(status) {
+  return stateMark(rowState(status));
+}
+function statusText(status, labels) {
+  if (status === "done") return labels.completed ?? "Completed";
+  if (status === "failed") return labels.failed ?? "Failed";
+  if (status === "cancelled") return labels.cancelled ?? "Cancelled";
+  if (status === "error") return labels.error ?? "Error";
+  if (status === "pending") return labels.pending ?? "Pending";
+  if (status === "paused") return labels.paused ?? "Paused";
+  return labels.running ?? "Running";
+}
+function toneClass(tone) {
+  if (tone === "add") return "text-(--success)";
+  if (tone === "del") return "text-(--error)";
+  return "text-muted-foreground";
+}
+function ReasoningRow({ block, labels, onToggleRow, renderContent }) {
+  const instanceId = useId();
+  const expandable = Boolean(block.content.trim());
+  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
+  const title = `${instanceId}-reasoning-${domIdPart(block.id)}`;
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-timeline-reasoning-disclosure", className: "min-w-0", children: [
+    /* @__PURE__ */ jsx(
+      AgentRowLine,
+      {
+        mark: /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: "size-3.5" }),
+        title: block.label,
+        live: block.active,
+        titleProps: block.active ? { "data-agent-timeline-active": "true" } : void 0,
+        status: block.active ? /* @__PURE__ */ jsx(AgentStatus, { state: "running", label: labels.running ?? "Running" }) : null,
+        open: expandable ? disclosure.open : void 0,
+        disabled: !expandable || !disclosure.canToggle,
+        "aria-expanded": expandable ? disclosure.open : void 0,
+        "aria-controls": expandable ? title : void 0,
+        onClick: disclosure.toggle
+      }
+    ),
+    expandable ? /* @__PURE__ */ jsx(AgentDisclosure, { id: title, open: disclosure.open, children: /* @__PURE__ */ jsx("div", { "data-yunui": "agent-timeline-reasoning-content", className: cn("py-1 pr-2 text-ui leading-relaxed text-muted-foreground", agentIndent(true)), children: renderContent ? renderContent(block.content) : /* @__PURE__ */ jsx("div", { className: "whitespace-pre-wrap", children: block.content }) }) }) : null
+  ] });
+}
+function Decision({ decision, label }) {
+  return /* @__PURE__ */ jsx("span", { "data-decision": decision, className: cn("shrink-0 text-xs", decision === "rejected" ? "text-soft" : "text-muted-foreground"), children: label ?? decision });
+}
+function Expired({ id, label, askedAt, labels, onAskAgain }) {
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-approval-expired", className: "flex min-w-0 flex-wrap items-center justify-between gap-2", children: [
+    /* @__PURE__ */ jsxs("p", { className: "m-0 min-w-0 text-xs text-muted-foreground", children: [
+      label ?? labels.expiredDetail ?? "Expired \xB7 nobody answered in time",
+      askedAt ? ` \xB7 ${labels.askedAt?.(askedAt) ?? `Asked ${askedAt}`}` : null
+    ] }),
+    onAskAgain ? /* @__PURE__ */ jsx(Button, { type: "button", size: "sm", variant: "secondary", onClick: () => onAskAgain(id), children: labels.askAgain ?? "Ask again" }) : null
+  ] });
+}
+var queueText = (queue, labels) => queue && queue.total > 1 ? labels.queue?.(queue.current, queue.total) ?? `${queue.current} of ${queue.total}` : void 0;
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject, onAskAgain }) {
+  const approval = block.approval;
+  const pending = Boolean(approval && !approval.decision);
+  const expired = approval?.decision === "expired";
+  const approvalId = approval?.id ?? block.id;
+  const instanceId = useId();
+  const expandable = Boolean(block.command || block.output || block.outputContent != null || block.details?.length || block.files?.length || approval);
+  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen ?? (pending || expired ? true : void 0), onToggleRow });
+  const [openDiff, setOpenDiff] = useState(null);
+  const Icon = ICONS[block.icon ?? "tool"];
+  const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
+  const summary = block.summary ?? block.command;
+  const outputName = labels.toolOutput?.(block.verb) ?? `${block.verb} output`;
+  const fileChip = "inline-flex h-6 max-w-full items-center gap-2 rounded-full bg-muted px-2.5 font-mono text-2xs font-normal text-soft";
+  return /* @__PURE__ */ jsxs("div", { className: cn("min-w-0", block.indent && "ml-5"), "data-yunui": "agent-tool-row", onKeyDown: pending ? onAnswerKey : void 0, children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-1", children: [
+      /* @__PURE__ */ jsx(
+        AgentRowLine,
+        {
+          mark: /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex", children: block.iconNode ?? /* @__PURE__ */ jsx(Icon, { className: "size-3.5" }) }),
+          title: block.verb,
+          live: block.status === "running" && !pending,
+          marked: pending,
+          note: summary,
+          status: /* @__PURE__ */ jsxs(Fragment, { children: [
+            approval?.decision ? /* @__PURE__ */ jsx(Decision, { decision: approval.decision, label: expired ? labels.expired ?? "Expired" : approval.decidedLabel }) : null,
+            pending ? /* @__PURE__ */ jsx(AgentStatus, { state: "waiting", label: labels.waiting ?? "Waiting for approval" }) : approval?.decision === "rejected" || expired ? /* @__PURE__ */ jsx("span", { className: "sr-only", children: statusText(block.status, labels) }) : /* @__PURE__ */ jsx(AgentStatus, { state: rowState(block.status), label: statusText(block.status, labels) })
+          ] }),
+          meta: pending ? queueText(approval?.queue, labels) : void 0,
+          open: expandable ? disclosure.open : void 0,
+          disabled: !expandable || !disclosure.canToggle,
+          "aria-expanded": expandable ? disclosure.open : void 0,
+          "aria-controls": expandable ? detailId : void 0,
+          onClick: disclosure.toggle
+        }
+      ),
+      block.action != null ? /* @__PURE__ */ jsx("div", { "data-yunui": "agent-tool-row-action", className: "flex shrink-0 items-center", children: block.action }) : null
+    ] }),
+    expandable ? /* @__PURE__ */ jsx(AgentDisclosure, { id: detailId, open: disclosure.open, children: /* @__PURE__ */ jsxs("div", { className: cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true)), children: [
+      approval?.message != null ? /* @__PURE__ */ jsx("p", { className: "m-0 text-ui text-muted-foreground", children: approval.message }) : null,
+      approval?.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": `${block.verb}: ${summary ?? ""}`, className: agentMonoClass, children: approval.argsText }) : null,
+      approval?.content,
+      expired && approval ? /* @__PURE__ */ jsx(Expired, { id: approvalId, label: approval.decidedLabel, askedAt: approval.askedAt, labels, onAskAgain }) : null,
+      pending && approval ? /* @__PURE__ */ jsx(
+        AgentDecision,
+        {
+          allowLabel: approval.allowLabel,
+          alwaysLabel: approval.alwaysLabel,
+          denyLabel: approval.denyLabel,
+          onAllow: onApprove && (() => onApprove(approvalId)),
+          onAlways: onApproveAlways && (() => onApproveAlways(approvalId)),
+          onDeny: onReject && (() => onReject(approvalId)),
+          busy: approval.busy,
+          disabled: approval.disabled,
+          busyLabel: labels.waitingForHost ?? "Waiting for host\u2026",
+          choice: approval.choice,
+          keyHints: approval.keyHints
+        }
+      ) : null,
+      block.command ? /* @__PURE__ */ jsxs("div", { className: "break-all font-mono text-xs text-soft", children: [
+        "$ ",
+        block.command
+      ] }) : null,
+      block.outputContent != null ? /* @__PURE__ */ jsx("div", { role: "region", "aria-label": outputName, className: "min-w-0", children: block.outputContent }) : block.output ? /* @__PURE__ */ jsx("pre", { role: "region", "aria-label": outputName, tabIndex: 0, className: agentMonoClass, children: block.output }) : null,
+      block.details?.length ? /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-1", children: block.details.map((detail) => /* @__PURE__ */ jsx("div", { className: cn("flex items-baseline justify-between gap-3 text-xs", toneClass(detail.tone ?? "context"), detail.mono && "font-mono"), children: /* @__PURE__ */ jsx("span", { className: "min-w-0 whitespace-pre-wrap break-words", children: detail.text }) }, detail.id)) }) : null,
+      block.files?.length ? /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-1.5", children: block.files.map((file, fileIndex) => {
+        const fileOpen = openDiff === file.id;
+        const canShowLines = Boolean(file.lines?.length || onToggleDiff);
+        const diffId = `${instanceId}-diff-${fileIndex}-${domIdPart(file.id)}`;
+        const chip = /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", title: file.file, children: file.file }),
+          /* @__PURE__ */ jsxs("span", { className: "shrink-0 text-success tabular-nums", children: [
+            "+",
+            file.additions
+          ] }),
+          file.deletions ? /* @__PURE__ */ jsxs("span", { className: "shrink-0 text-error tabular-nums", children: [
+            "\u2212",
+            file.deletions
+          ] }) : null
+        ] });
+        return /* @__PURE__ */ jsxs("span", { className: "min-w-0 max-w-full", children: [
+          canShowLines ? /* @__PURE__ */ jsx(TextAction, { "aria-expanded": fileOpen, "aria-controls": file.lines?.length ? diffId : void 0, "aria-label": labels.showDiff?.(file.file) ?? `Show diff for ${file.file}`, onClick: () => {
+            const next = fileOpen ? null : file.id;
+            setOpenDiff(next);
+            onToggleDiff?.(file.id, next !== null);
+          }, className: cn(fileChip, "shrink hover:bg-selected"), children: chip }) : /* @__PURE__ */ jsx("span", { className: fileChip, children: chip }),
+          file.lines?.length ? /* @__PURE__ */ jsx(AgentDisclosure, { open: fileOpen, id: diffId, children: /* @__PURE__ */ jsx("pre", { className: cn(agentMonoClass, "mt-1 max-h-48"), children: file.lines.map((line) => /* @__PURE__ */ jsxs("span", { className: cn("block whitespace-pre-wrap", toneClass(line.tone)), children: [
+            line.text,
+            "\n"
+          ] }, line.id)) }) }) : null
+        ] }, file.id);
+      }) }) : null
+    ] }) }) : null
+  ] });
+}
+function TaskRow({ block, labels, onToggleRow }) {
+  const instanceId = useId();
+  const expandable = Boolean(block.details?.length);
+  const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
+  const detailId = `${instanceId}-task-${domIdPart(block.id)}`;
+  const running = block.status === "running";
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "agent-task-row", className: "min-w-0", children: [
+    /* @__PURE__ */ jsx(
+      AgentRowLine,
+      {
+        mark: block.wrap ? /* @__PURE__ */ jsx("span", { className: "flex h-5 items-center", children: statusIcon(block.status) }) : statusIcon(block.status),
+        title: block.wrap ? /* @__PURE__ */ jsx(Fragment, { children: block.label }) : block.label,
+        titleClassName: block.wrap ? "whitespace-normal! break-words leading-5" : void 0,
+        className: block.wrap ? "items-start" : void 0,
+        live: running,
+        status: /* @__PURE__ */ jsx(AgentStatus, { marked: true, state: rowState(block.status), label: statusText(block.status, labels) }),
+        meta: block.amount != null || block.step !== void 0 && running ? /* @__PURE__ */ jsxs(Fragment, { children: [
+          block.amount,
+          block.step !== void 0 && running ? /* @__PURE__ */ jsx("span", { className: block.amount != null ? "ml-2 font-mono" : "font-mono", children: block.step }) : null
+        ] }) : void 0,
+        open: expandable ? disclosure.open : void 0,
+        disabled: !expandable || !disclosure.canToggle,
+        "aria-expanded": expandable ? disclosure.open : void 0,
+        "aria-controls": expandable ? detailId : void 0,
+        onClick: disclosure.toggle
+      }
+    ),
+    expandable ? /* @__PURE__ */ jsx(AgentDisclosure, { id: detailId, open: disclosure.open, children: /* @__PURE__ */ jsx("div", { className: cn("pb-2 pr-2 pt-1", agentIndent(true)), children: block.details?.map((detail) => /* @__PURE__ */ jsxs("div", { className: "flex items-baseline justify-between gap-3 py-0.5 text-xs", children: [
+      /* @__PURE__ */ jsx("span", { className: "min-w-0 break-words text-muted-foreground", children: detail.label }),
+      detail.meta != null ? /* @__PURE__ */ jsx("span", { className: "shrink-0 tabular-nums text-muted-foreground", children: detail.meta }) : null
+    ] }, detail.id)) }) }) : null
+  ] });
+}
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAskAgain, labels }) {
+  const expired = block.decision === "expired";
+  return (
+    // Focusable so a press on its text puts the number keys in reach.
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0 rounded-xl focus-ring-inset", role: "group", "aria-label": block.title, tabIndex: block.decision ? void 0 : -1, onKeyDown: block.decision ? void 0 : onAnswerKey, "data-yunui": "agent-approval-row", "data-last": isLast || void 0, "aria-busy": block.busy || void 0, children: [
+      /* @__PURE__ */ jsx(
+        AgentRowLine,
+        {
+          as: "div",
+          mark: stateMark(block.decision === "approved" ? "done" : block.decision === "rejected" ? "cancelled" : expired ? "pending" : "waiting"),
+          title: block.title,
+          marked: !block.decision,
+          note: block.verb ? /* @__PURE__ */ jsx("span", { className: "font-mono text-xs", children: block.verb }) : void 0,
+          status: expired ? null : block.decision ? /* @__PURE__ */ jsx(Decision, { decision: block.decision, label: block.decidedLabel }) : /* @__PURE__ */ jsx(AgentStatus, { marked: true, state: "waiting", label: labels?.waiting ?? "Waiting for approval" }),
+          meta: block.decision ? void 0 : queueText(block.queue, labels ?? {})
+        }
+      ),
+      block.message != null || block.argsText || block.content != null || !block.decision || expired ? /* @__PURE__ */ jsxs("div", { className: cn("flex min-w-0 flex-col gap-2 pb-2 pr-2", agentIndent(true)), children: [
+        block.message != null ? /* @__PURE__ */ jsx("p", { className: "m-0 text-ui text-muted-foreground", children: block.message }) : null,
+        block.argsText ? /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": block.verb ? `${block.title}: ${block.verb}` : block.title, className: cn(agentMonoClass, "max-h-40"), children: block.argsText }) : null,
+        block.content,
+        expired ? /* @__PURE__ */ jsx(Expired, { id: block.id, label: block.decidedLabel, askedAt: block.askedAt, labels: labels ?? {}, onAskAgain }) : null,
+        !block.decision ? /* @__PURE__ */ jsx(
+          AgentDecision,
+          {
+            allowLabel: block.allowLabel,
+            alwaysLabel: block.alwaysLabel,
+            denyLabel: block.denyLabel,
+            onAllow: onApprove && (() => onApprove(block.id)),
+            onAlways: onApproveAlways && (() => onApproveAlways(block.id)),
+            onDeny: onReject && (() => onReject(block.id)),
+            busy: block.busy,
+            disabled: block.disabled,
+            busyLabel: labels?.waitingForHost ?? "Waiting for host\u2026",
+            choice: block.choice,
+            keyHints: block.keyHints
+          }
+        ) : null
+      ] }) : null
+    ] })
+  );
+}
+function AgentTimeline({
+  blocks,
+  renderContent,
+  onApprove,
+  onApproveAlways,
+  onReject,
+  onAskAgain,
+  labels,
+  open,
+  defaultOpen = true,
+  onOpenChange,
+  onToggleRow,
+  onToggleDiff,
+  active = false,
+  className
+}) {
+  const contentId = `${useId()}-timeline-content`;
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const controlled = open !== void 0;
+  const isOpen = controlled ? open : internalOpen;
+  const canToggle = !controlled || Boolean(onOpenChange);
+  const visible = blocks.filter((block) => !(block.kind === "reasoning" && !block.content.trim() && !block.active));
+  if (!visible.length) return null;
+  const counts = {
+    steps: visible.length,
+    reasoning: visible.filter((block) => block.kind === "reasoning").length,
+    tools: visible.filter((block) => block.kind === "tool").length,
+    tasks: visible.filter((block) => block.kind === "task").length,
+    approvals: visible.filter((block) => block.kind === "approval").length
+  };
+  const summary = labels?.summary?.(counts) ?? labels?.stepCount?.(counts.steps) ?? (counts.steps ? `${counts.steps} ${counts.steps === 1 ? "step" : "steps"}` : labels?.process ?? "Process");
+  const requestOpen = () => {
+    if (!canToggle) return;
+    const next = !isOpen;
+    if (!controlled) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+  const showSummary = controlled || !defaultOpen || active || visible.length > 1 || !["tool", "approval"].includes(visible[0].kind);
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex min-w-0 flex-col", className), "data-yunui": "agent-timeline", children: [
+    showSummary ? /* @__PURE__ */ jsx(
+      AgentRowLine,
+      {
+        mark: /* @__PURE__ */ jsx(Sparkles, { "aria-hidden": true, className: "size-3.5" }),
+        title: summary,
+        live: active,
+        titleProps: active ? { "data-agent-timeline-active": "true" } : void 0,
+        open: isOpen,
+        disabled: !canToggle,
+        "aria-expanded": isOpen,
+        "aria-controls": contentId,
+        onClick: requestOpen
+      }
+    ) : null,
+    /* @__PURE__ */ jsx(AgentDisclosure, { open: isOpen, id: contentId, children: /* @__PURE__ */ jsx("div", { className: "mt-0.5 flex min-w-0 flex-col gap-0.5", children: visible.map((block, index) => {
+      if (block.kind === "reasoning") return /* @__PURE__ */ jsx(ReasoningRow, { block, labels: labels ?? {}, onToggleRow, renderContent }, block.id);
+      if (block.kind === "tool") return /* @__PURE__ */ jsx(ToolRow, { block, labels: labels ?? {}, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject, onAskAgain }, block.id);
+      if (block.kind === "task") return /* @__PURE__ */ jsx(TaskRow, { block, labels: labels ?? {}, onToggleRow }, block.id);
+      return /* @__PURE__ */ jsx(ApprovalRow, { block, isLast: index === visible.length - 1, onApprove, onApproveAlways, onReject, onAskAgain, labels }, block.id);
+    }) }) })
+  ] });
+}
+
+export { AgentTimeline, statusIcon, statusText };
+//# sourceMappingURL=chunk-X2ZWLIST.js.map
+//# sourceMappingURL=chunk-X2ZWLIST.js.map

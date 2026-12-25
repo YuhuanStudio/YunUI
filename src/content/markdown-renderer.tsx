@@ -10,6 +10,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import { Check, Link2, ExternalLink } from "lucide-react";
+import { useCopy } from "../lib/use-copy";
 import { cn } from "../lib/cn";
 import { Kbd } from "../primitives/kbd";
 import { useContentT } from "./use-content-t";
@@ -519,19 +520,15 @@ function RemoteImageLink({ src, alt }: { src: unknown; alt?: string }) {
 }
 
 function HeadingAnchor({ id }: { id: string }) {
-  const [copied, setCopied] = useState(false);
+  const { state, copy } = useCopy();
+  const copied = state === "copied";
   const t = useContentT();
 
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     const url = `${window.location.origin}${window.location.pathname}#${id}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.hash = id;
-    }
+    // With no clipboard at all, the address bar still gets the link.
+    if (!(await copy(url))) window.location.hash = id;
   };
 
   return (

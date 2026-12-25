@@ -98,8 +98,8 @@ import {
 import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getDeveloperIdFromBaseModel } from "yunui/model";
 import { ModelCard } from "yunui/model-card";
 import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
-import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
-import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox, ExternalLink } from "lucide-react";
+import { MarkdownRenderer, ImageLightbox, type LightboxItem, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
+import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox, ExternalLink, Play } from "lucide-react";
 
 export function StatCardDemo() {
   return (
@@ -1346,17 +1346,20 @@ export function ContentImageDemo() {
   );
 }
 
-const GALLERY = ["forest", "harbor", "studio", "ridge"].map((seed) => ({ src: `https://picsum.photos/seed/yunui-${seed}/1280/720`, alt: seed[0].toUpperCase() + seed.slice(1) }));
+const PHOTOS = ["forest", "harbor", "studio", "ridge"].map((seed) => ({ src: `https://picsum.photos/seed/yunui-${seed}/1280/720`, alt: seed[0].toUpperCase() + seed.slice(1) }));
+const GALLERY: LightboxItem[] = [...PHOTOS, { src: "/sample-motion.mp4", type: "video", alt: "Motion" }];
 
 export function ImageLightboxGalleryDemo() {
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="grid w-full max-w-md grid-cols-4 gap-2">
+      <div className="grid w-full max-w-md grid-cols-5 gap-2">
         {GALLERY.map((item, i) => (
           <button key={item.src} type="button" aria-label={`Open ${item.alt}`} onClick={() => { setAt(i); setOpen(true); }} className="overflow-hidden rounded-xl focus-ring">
-            <img src={item.src} alt="" className="aspect-square w-full object-cover" />
+            {item.type === "video"
+              ? <span className="relative block"><video src={item.src} muted playsInline preload="metadata" aria-hidden className="aspect-square w-full object-cover" /><Play aria-hidden className="absolute inset-0 m-auto size-5 fill-white text-white" /></span>
+              : <img src={item.src} alt="" className="aspect-square w-full object-cover" />}
           </button>
         ))}
       </div>
@@ -1366,7 +1369,7 @@ export function ImageLightboxGalleryDemo() {
         items={GALLERY}
         index={at}
         onIndexChange={setAt}
-        actions={(item) => <IconButton size="sm" label="Open original" icon={<ExternalLink />} className="text-white/80 hover:bg-white/15 hover:text-white" onClick={() => window.open(item.src, "_blank", "noopener")} />}
+        actions={(item) => <IconButton tone="onDark" label="Open original" icon={<ExternalLink />} onClick={() => window.open(item.src, "_blank", "noopener")} />}
       />
     </>
   );

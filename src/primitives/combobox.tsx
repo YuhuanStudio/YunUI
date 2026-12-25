@@ -252,13 +252,13 @@ export function Combobox({
                                 option={{ value: option.value, label: option.label, description: option.description, icon: option.iconUrl ? icon(option.iconUrl) : undefined }}
                                 selected={option.value === value}
                                 active={i === highlighted}
-                                onSelect={() => handleSelect(option.value)}
+                                onSelect={handleSelect}
                             />
                         ))}
                         {canCreateNew && (
                             <PickerRow
                                 option={{ value: inputValue, label: resolvedCreatableText.replace("{value}", inputValue), icon: creatableIcon ?? <Plus size={14} aria-hidden /> }}
-                                onSelect={() => handleSelect(inputValue)}
+                                onSelect={handleSelect}
                             />
                         )}
                         {filteredOptions.length === 0 && !canCreateNew && (

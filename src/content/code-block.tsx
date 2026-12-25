@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useState, useEffect, useMemo, useCallback, useRef, useId, useLayoutEffect } from "react";
-import { Check, Copy, Edit3 } from "lucide-react";
+import { useState, useEffect, useMemo, useCallback, useRef, useId } from "react";
+import { Edit3 } from "lucide-react";
 import {
   createHighlighterCore,
   type HighlighterGeneric,
@@ -10,21 +10,16 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { cn } from "../lib/cn";
-import { codeHeaderClass } from "../patterns/code-block-header";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeFrameClass, useCodeBlock } from "../patterns/code-block-shell";
 import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block";
-import { Chevron, disclosureClass, TextAction } from "../primitives/parts";
-import { copyToClipboard } from "../lib/clipboard";
+import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
 import { useContentDarkMode } from "./use-content-dark-mode";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
-  captureCodeBlockScroll,
   codeLineCount,
   codeLineCountLabel,
   previewCode,
-  restoreCodeBlockScroll,
-  scheduleCodeBlockScrollRestore,
-  type CodeBlockScrollSnapshot,
 } from "../lib/code-block";
 
 export interface CodeBlockEditPayload {
@@ -58,7 +53,6 @@ export interface CodeBlockProps {
 }
 
 const NO_HIGHLIGHT_LINES: number[] = [];
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const languageNames: Record<string, string> = {
   js: "JavaScript",
@@ -285,21 +279,11 @@ export function CodeBlock({
   lines,
 }: CodeBlockProps) {
   const ready = lines !== undefined;
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
-  const [expanded, setExpanded] = useState(defaultExpanded);
   const [highlightedCode, setHighlightedCode] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const isDark = useContentDarkMode();
   const t = useContentT();
-  const copyRequestRef = useRef(0);
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const codeSurfaceRef = useRef<HTMLDivElement>(null);
-  const copyButtonRef = useRef<HTMLButtonElement>(null);
-  const disclosureRef = useRef<HTMLButtonElement>(null);
-  const restoreExpandedFocus = useRef(false);
-  const restoreDisclosureFocus = useRef(false);
-  const disclosureScroll = useRef<CodeBlockScrollSnapshot | null>(null);
   const codeBlockId = useId();
   // a host passes a new array on every render; only its contents should highlight again
   const highlightKey = highlightLines.join(",");
@@ -308,9 +292,17 @@ export function CodeBlock({
     () => (typeof children === "string" ? children : String(children ?? "")),
     [children],
   );
-  const previousCopyPayloadRef = useRef(code);
   const lineCount = lines ? lines.length : codeLineCount(code);
   const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
+  const { copyState, copy, expanded, toggle, onCodeKey, headerRef, copyRef, disclosureRef } = useCodeBlock({
+    payload: code,
+    foldable,
+    defaultExpanded,
+    region: () => codeSurfaceRef.current?.querySelector<HTMLElement>("pre.yunui-code-scroll"),
+    settled: !isLoading,
+    drawn: highlightedCode,
+  });
+  const copied = copyState === "copied";
   // with `lines` and no string, the text is read off the rows when it is asked for
   const fullCode = () => (ready && children === undefined ? codeLinesText(codeSurfaceRef.current) : code);
   const shownCode = foldable && !expanded ? previewCode(code) : code;
@@ -337,21 +329,6 @@ export function CodeBlock({
     { count: lineCount },
   );
   const showLessLabel = t("codeBlock.showLess", "Show less");
-
-  useIsomorphicLayoutEffect(() => {
-    if (previousCopyPayloadRef.current === code) return;
-    previousCopyPayloadRef.current = code;
-    copyRequestRef.current += 1;
-    setCopied(false);
-    setCopyError(false);
-    if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-    copyTimeoutRef.current = null;
-  }, [code]);
-
-  useEffect(() => () => {
-    copyRequestRef.current += 1;
-    if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-  }, []);
 
   const handleEdit = useCallback(() => {
     if (!onEdit) return;
@@ -414,131 +391,38 @@ export function CodeBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
   }, [ready, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
 
-  const handleCopy = async () => {
-    const requestId = ++copyRequestRef.current;
-    const payload = fullCode();
-    if (copyTimeoutRef.current !== null) clearTimeout(copyTimeoutRef.current);
-    copyTimeoutRef.current = null;
-    setCopied(false);
-    setCopyError(false);
-    if (!(await copyToClipboard(payload))) {
-      if (requestId !== copyRequestRef.current) return;
-      setCopied(false);
-      setCopyError(true);
-      return;
-    }
-    if (requestId !== copyRequestRef.current) return;
-    setCopied(true);
-    copyTimeoutRef.current = setTimeout(() => {
-      if (requestId !== copyRequestRef.current) return;
-      setCopied(false);
-      copyTimeoutRef.current = null;
-    }, 2000);
-  };
+  const handleCopy = () => copy(fullCode());
 
   const toggleExpanded = () => {
-    const nextExpanded = !expanded;
-    disclosureScroll.current = captureCodeBlockScroll(disclosureRef.current);
-    restoreExpandedFocus.current = nextExpanded;
-    restoreDisclosureFocus.current = !nextExpanded;
     setIsLoading(true);
-    setExpanded(nextExpanded);
+    toggle();
   };
 
-  useIsomorphicLayoutEffect(() => {
-    const snapshot = disclosureScroll.current;
-    if (!snapshot) return;
-    if (!expanded && restoreDisclosureFocus.current) {
-      restoreDisclosureFocus.current = false;
-      disclosureRef.current?.focus({ preventScroll: true });
-    }
-    if (expanded && !isLoading && restoreExpandedFocus.current) {
-      const codeRegion = codeSurfaceRef.current?.querySelector<HTMLElement>("pre.yunui-code-scroll");
-      if (codeRegion) {
-        restoreExpandedFocus.current = false;
-        codeRegion.focus({ preventScroll: true });
-      }
-    }
-    restoreCodeBlockScroll(snapshot);
-    return scheduleCodeBlockScrollRestore(snapshot, () => {
-      if (disclosureScroll.current === snapshot && !isLoading) disclosureScroll.current = null;
-    });
-  }, [expanded, isLoading, highlightedCode]);
-
-  const handleCodeKeyDown = useCallback((event: React.KeyboardEvent<HTMLElement>) => {
+  const handleCodeKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const region = event.target;
-    if (!(region instanceof HTMLElement) || region.tagName !== "PRE" || region.tabIndex < 0) return;
-
-    if (foldable && expanded && event.key === "Tab") {
-      const nextControl = event.shiftKey ? copyButtonRef.current : disclosureRef.current;
-      if (nextControl) {
-        event.preventDefault();
-        nextControl.focus();
-      }
-      return;
-    }
-
-    const before = region.scrollLeft;
-    if (event.key === "ArrowRight" && region.scrollWidth > region.clientWidth) {
-      region.scrollLeft += 48;
-    } else if (event.key === "ArrowLeft" && region.scrollWidth > region.clientWidth) {
-      region.scrollLeft -= 48;
-    } else {
-      return;
-    }
-
-    if (region.scrollLeft !== before) event.preventDefault();
-  }, [expanded, foldable]);
+    if (region instanceof HTMLElement && region.tagName === "PRE" && region.tabIndex >= 0) onCodeKey(event, region);
+  };
 
   return (
-    <div
-      className={cn(
-        "my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background",
-        className,
-      )}
-    >
-      <div className={codeHeaderClass}>
-        <span
-          className={cn(
-            "min-w-0 truncate text-xs font-medium text-soft",
-            filename && "font-mono",
-          )}
-          title={filename || displayLanguage}
-        >
-          {filename || displayLanguage}
-        </span>
-        {filename && (
-          <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">
-            {displayLanguage}
-          </span>
-        )}
-        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground max-sm:hidden">
-          {t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
-        </span>
-        {!ready && code.split("\n").some((line) => line.length > 72) && (
-          <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">
-            {scrollCueLabel} <span aria-hidden="true">→</span>
-          </span>
-        )}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+    <div className={cn(codeFrameClass, className)}>
+      <CodeHeader
+        headerRef={headerRef}
+        language={filename ? displayLanguage : undefined}
+        lineCount={t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
+        scrollCue={!ready && code.split("\n").some((line) => line.length > 72) && scrollCueLabel}
+        actions={<>
           {onEdit && (
             <TextAction size="md" className="text-soft" onClick={handleEdit} aria-label={editLabel}>
               <Edit3 aria-hidden />
               {editLabel}
             </TextAction>
           )}
-          <TextAction
-            ref={copyButtonRef}
-            size="md"
-            onClick={handleCopy}
-            className={copied ? "text-success hover:text-success" : "text-soft"}
-            aria-label={copied ? t("codeBlock.copied", t("copied", "Copied")) : copyFullLabel}
-          >
-            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? t("copied", "Copied") : t("copy", "Copy")}
-          </TextAction>
-        </div>
-      </div>
+          <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: t("copy", "Copy"), copied: t("copied", "Copied"), full: copyFullLabel, done: t("codeBlock.copied", t("copied", "Copied")) }} />
+        </>}
+      >
+        <CodeName filename={filename} language={displayLanguage} />
+      </CodeHeader>
+      {copyState === "failed" && <CodeCopyError>{copyErrorLabel}</CodeCopyError>}
       <div
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
@@ -575,19 +459,10 @@ export function CodeBlock({
           />
         )}
       </div>
-      {copyError && <p role="alert" className="border-t border-hairline px-3 py-1.5 text-xs text-error">{copyErrorLabel}</p>}
       {foldable && (
-        <button
-          ref={disclosureRef}
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={`${codeBlockId}-code`}
-          onClick={toggleExpanded}
-          className={cn(disclosureClass, "rounded-none border-t border-hairline px-3 text-xs text-soft")}
-        >
-          <span className="min-w-0 flex-1 truncate">{expanded ? showLessLabel : showAllLabel}</span>
-          <Chevron open={expanded} />
-        </button>
+        <CodeFold buttonRef={disclosureRef} expanded={expanded} controls={`${codeBlockId}-code`} onToggle={toggleExpanded}>
+          {expanded ? showLessLabel : showAllLabel}
+        </CodeFold>
       )}
     </div>
   );

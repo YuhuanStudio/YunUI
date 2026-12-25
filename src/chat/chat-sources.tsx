@@ -116,7 +116,7 @@ export function ChatSources({
                   {safeHref ? (
                     <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className="dropdown-item h-8 w-full min-w-0 focus-ring-inset">{row}</Link>
                   ) : (
-                    <div className="flex h-8 min-w-0 items-center gap-2.5 pl-5 pr-2.5 text-ui text-soft">{row}</div>
+                    <div className="flex h-8 min-w-0 items-center gap-2.5 pl-(--row-x) pr-(--row-x) text-ui text-soft">{row}</div>
                   )}
                 </li>
               );
