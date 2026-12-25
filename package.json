@@ -52,43 +52,43 @@
     "./package.json": "./package.json",
     "./theme": {
       "types": "./dist/theme.d.ts",
-      "import": "./dist/lib/theme.js"
+      "import": "./dist/theme.js"
     },
     "./adapters": {
       "types": "./dist/adapters.d.ts",
-      "import": "./dist/adapters/index.js"
+      "import": "./dist/adapters.js"
     },
     "./patterns": {
       "types": "./dist/patterns.d.ts",
-      "import": "./dist/patterns/index.js"
+      "import": "./dist/patterns.js"
     },
     "./ai": {
       "types": "./dist/ai.d.ts",
-      "import": "./dist/ai/index.js"
+      "import": "./dist/ai.js"
     },
     "./pickers": {
       "types": "./dist/pickers.d.ts",
-      "import": "./dist/ai/pickers.js"
+      "import": "./dist/pickers.js"
     },
     "./model": {
       "types": "./dist/model.d.ts",
-      "import": "./dist/ai/model.js"
+      "import": "./dist/model.js"
     },
     "./model-card": {
       "types": "./dist/model-card.d.ts",
-      "import": "./dist/ai/model-card-entry.js"
+      "import": "./dist/model-card.js"
     },
     "./language": {
       "types": "./dist/language.d.ts",
-      "import": "./dist/ai/language-switcher.js"
+      "import": "./dist/language.js"
     },
     "./content": {
       "types": "./dist/content.d.ts",
-      "import": "./dist/content/index.js"
+      "import": "./dist/content.js"
     },
     "./code": {
       "types": "./dist/code.d.ts",
-      "import": "./dist/content/code.js"
+      "import": "./dist/code.js"
     },
     "./motion": {
       "types": "./dist/motion.d.ts",
@@ -100,7 +100,7 @@
     },
     "./chat": {
       "types": "./dist/chat.d.ts",
-      "import": "./dist/chat/index.js"
+      "import": "./dist/chat.js"
     },
     "./css": "./styles/yunui.css",
     "./styles/yunui.css": "./styles/yunui.css",

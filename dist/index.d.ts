@@ -1,13 +1,16 @@
 import * as React$1 from 'react';
 import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, RefObject } from 'react';
+import { ClassValue } from 'clsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
+import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
@@ -19,9 +22,6 @@ import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { ToasterProps } from 'sonner';
-import { ClassValue } from 'clsx';
-import * as AccordionPrimitive from '@radix-ui/react-accordion';
-import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 
 /**
  * Modal Size Classes
@@ -201,6 +201,503 @@ declare const Checkbox: React$1.ForwardRefExoticComponent<CheckboxProps & React$
  * `cn("px-4", "px-8")` → `"px-8"`.
  */
 declare function cn(...inputs: ClassValue[]): string;
+
+interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /**
+     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
+     * @defaultValue "default"
+     */
+    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
+    size?: "xs" | "sm" | "md" | "lg" | "icon";
+    /** Show a spinner before the children and disable the button while busy. */
+    loading?: boolean;
+    /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
+    asChild?: boolean;
+}
+/** Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting. */
+declare const Button: React$1.ForwardRefExoticComponent<ButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
+
+interface InputProps extends React$1.InputHTMLAttributes<HTMLInputElement> {
+    /** Leading icon rendered inside the field on the left. */
+    icon?: React$1.ReactNode;
+    /** Error message shown below the field; also switches the border to a red error style. */
+    error?: string;
+}
+/** Single-line text input with an optional leading icon and inline error message. */
+declare const Input: React$1.ForwardRefExoticComponent<InputProps & React$1.RefAttributes<HTMLInputElement>>;
+
+interface TextareaProps extends React$1.TextareaHTMLAttributes<HTMLTextAreaElement> {
+    /** Error message shown below the field; also switches the border to a red error style. */
+    error?: string;
+}
+/** Multi-line text input with an inline error message. */
+declare const Textarea: React$1.ForwardRefExoticComponent<TextareaProps & React$1.RefAttributes<HTMLTextAreaElement>>;
+
+interface PasswordInputProps extends Omit<InputProps, "icon" | "type"> {
+    /** Accessible labels for the reveal toggle (English defaults). */
+    labels?: {
+        show?: string;
+        hide?: string;
+    };
+}
+/** Password field with a show/hide reveal toggle; same styling + error API as Input. */
+declare const PasswordInput: React$1.ForwardRefExoticComponent<PasswordInputProps & React$1.RefAttributes<HTMLInputElement>>;
+
+interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
+    /** Current value (controlled). */
+    value?: number;
+    /** Called with the next clamped value. */
+    onChange?: (value: number) => void;
+    min?: number;
+    max?: number;
+    /** Increment/decrement step. @defaultValue 1 */
+    step?: number;
+    /** Error message shown below the field; also switches the border to a red error style. */
+    error?: string;
+    /** Accessible labels for the steppers (English defaults). */
+    labels?: {
+        increment?: string;
+        decrement?: string;
+    };
+}
+/** Numeric field with −/+ steppers, min/max clamping, and the Input error API. */
+declare const NumberInput: React$1.ForwardRefExoticComponent<NumberInputProps & React$1.RefAttributes<HTMLInputElement>>;
+
+/** Inline keyboard-key / shortcut display, e.g. `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. */
+declare function Kbd({ className, ...props }: React$1.HTMLAttributes<HTMLElement>): React$1.JSX.Element;
+
+interface SearchInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type" | "size"> {
+    /** Current query (controlled). */
+    value?: string;
+    /** Called with the new query string — also called with `""` when cleared. */
+    onChange?: (value: string) => void;
+    /** Show a clear (×) button while there's a value. @defaultValue true */
+    clearable?: boolean;
+    /** Accessible label for the clear button (English default). */
+    clearLabel?: string;
+    /** Field size — `sm` for toolbars/dropdowns, `md` standalone. @defaultValue "md" */
+    size?: "sm" | "md";
+}
+/**
+ * Canonical search field: a leading magnifier with the right padding so typed
+ * text never sits under the icon, plus an optional clear (×) button. `onChange`
+ * receives the string directly (ergonomic for filtering), and the clear button
+ * fires `onChange("")`. Use this instead of hand-rolling `<input> + absolute icon`.
+ */
+declare const SearchInput: React$1.ForwardRefExoticComponent<SearchInputProps & React$1.RefAttributes<HTMLInputElement>>;
+
+interface CardProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    /** Add a hover lift (border + shadow transition). */
+    hover?: boolean;
+}
+/** Surface container rendering the canonical `.card` style. */
+declare const Card: React$1.ForwardRefExoticComponent<CardProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Header region of a Card — title + description live here. */
+declare const CardHeader: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
+/** Card title (renders an <h3>). */
+declare const CardTitle: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLHeadingElement> & React$1.RefAttributes<HTMLHeadingElement>>;
+/** Muted supporting text under the title. */
+declare const CardDescription: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLParagraphElement> & React$1.RefAttributes<HTMLParagraphElement>>;
+/** Main content region of a Card. */
+declare const CardContent: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
+/** Footer region of a Card (actions, meta). */
+declare const CardFooter: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
+
+interface BadgeProps extends React$1.HTMLAttributes<HTMLSpanElement> {
+    /**
+     * Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.
+     * Plus structural variants for shadcn-style call sites: `secondary`,
+     * `outline`, and `destructive` (alias of `error`).
+     */
+    variant?: "default" | "success" | "warning" | "error" | "info" | "secondary" | "outline" | "destructive";
+}
+/** Small inline pill for status/labels, with semantic + structural variants. */
+declare function Badge({ className, variant, ...props }: BadgeProps): React$1.JSX.Element;
+
+interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    orientation?: "horizontal" | "vertical";
+    /** Purely decorative — no semantic role announced to assistive tech. */
+    decorative?: boolean;
+}
+/** A thin divider line. Horizontal by default; set `orientation="vertical"` inside a flex row. */
+declare function Separator({ className, orientation, decorative, ...props }: SeparatorProps): React$1.JSX.Element;
+
+interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title"> {
+    variant?: "info" | "success" | "warning" | "error" | "accent" | "neutral";
+    /** Optional bold title above the body. */
+    title?: React$1.ReactNode;
+    /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
+    icon?: React$1.ReactNode;
+}
+/** Inline callout for info / success / warning / error messages. */
+declare function Alert({ className, variant, title, icon, children, ...props }: AlertProps): React$1.JSX.Element;
+
+interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
+    /** Show a remove (×) button and call this when it's pressed. */
+    onRemove?: () => void;
+    /** Accessible label for the remove button (English default). */
+    removeLabel?: string;
+}
+/** A small label, optionally removable. Use `Badge` for non-interactive status text. */
+declare function Tag({ className, children, onRemove, removeLabel, ...props }: TagProps): React$1.JSX.Element;
+
+interface ChipProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
+    pressed?: boolean;
+    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
+    asChild?: boolean;
+}
+/**
+ * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
+ * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
+ */
+declare const Chip: React$1.ForwardRefExoticComponent<ChipProps & React$1.RefAttributes<HTMLButtonElement>>;
+interface StatusIndicatorProps extends React$1.HTMLAttributes<HTMLSpanElement> {
+    status?: "online" | "offline" | "busy" | "away" | "neutral";
+    /** Add a pulsing halo to signal "live". */
+    pulse?: boolean;
+}
+/** A small colored status dot with an optional label (e.g. provider online/offline). */
+declare function StatusIndicator({ status, pulse, className, children, ...props }: StatusIndicatorProps): React$1.JSX.Element;
+
+type InlineStatusKind = "pending" | "processing" | "completed" | "failed";
+interface InlineStatusProps {
+    /** Job phase — drives the icon, color and whether it spins. */
+    status: InlineStatusKind;
+    /** The label for this status (host-supplied; no bundled copy). */
+    label?: React$1.ReactNode;
+    /** When in-progress and > 0, the percent replaces the label. */
+    progress?: number;
+    /** Icon size in px. */
+    size?: number;
+    className?: string;
+}
+/** A compact inline async-job status: a (spinning) icon plus a label or percent.
+ *  For a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`. */
+declare function InlineStatus({ status, label, progress, size, className }: InlineStatusProps): React$1.JSX.Element;
+
+/** Inline `<code>` styling for code spans in prose or chat. Use `Kbd` for keys. */
+declare function InlineCode({ className, ...props }: React$1.HTMLAttributes<HTMLElement>): React$1.JSX.Element;
+
+interface Step {
+    /** The milestone's label. */
+    title: React$1.ReactNode;
+    /** Optional second line under the title. */
+    description?: React$1.ReactNode;
+}
+interface StepsProps extends Omit<React$1.HTMLAttributes<HTMLOListElement>, "children"> {
+    /** The milestones, in order, from first to last. */
+    steps: Step[];
+    /** Zero-based index of the active step; earlier steps render as completed. */
+    current?: number;
+}
+/** Vertical progress stepper: completed / active / upcoming states with a connector. */
+declare function Steps({ steps, current, className, ...props }: StepsProps): React$1.JSX.Element;
+
+/**
+ * Radix Dialog root — controls open state for a modal dialog. Compose with Dialog* parts.
+ *
+ * The accessible default for dialogs (focus trap, escape, scroll lock, full ARIA).
+ * For the prop-driven styled modal use `Modal`; for confirmations use
+ * `ConfirmModal`/`DeleteConfirmModal`/`RegenerateConfirmModal` — see Modal's doc
+ * for the full "which dialog do I use" guidance.
+ */
+declare const Dialog: React$1.FC<DialogPrimitive.DialogProps>;
+/** Element that opens the dialog when activated. */
+declare const DialogTrigger: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+/** Portals dialog content into the document body. */
+declare const DialogPortal: React$1.FC<DialogPrimitive.DialogPortalProps>;
+/** Element that closes the dialog when activated. */
+declare const DialogClose: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React$1.RefAttributes<HTMLButtonElement>>;
+/** Dimmed, blurred backdrop behind the dialog content. */
+declare const DialogOverlay: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogOverlayProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Centered, animated dialog panel (includes the overlay and a built-in close button). */
+declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Accessible name for the built-in close button. The library ships no
+     *  copy of its own; the English default only keeps it usable untranslated. */
+    closeLabel?: string;
+} & React$1.RefAttributes<HTMLDivElement>>;
+/** Header layout block for the dialog title/description. */
+declare function DialogHeader({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+/** Accessible dialog title (labels the dialog for screen readers). */
+declare const DialogTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
+/** Accessible dialog description (supplementary text under the title). */
+declare const DialogDescription: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
+/** Footer layout block (right-aligned action buttons) for the dialog. */
+declare function DialogFooter({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+
+/**
+ * Radix Select root — a styled native-feeling single-select. Compose with Select* parts.
+ *
+ * Choosing a select (so you never have to guess):
+ * - `Select` (this, Radix): the accessible default for a fixed, smallish list of
+ *   options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.
+ * - `CustomSelect`: data-driven (`options` array) with optional search/icons —
+ *   reach for it when options come from data or you need a searchable list.
+ * - `Combobox`: data-driven select with a filterable text input (type-ahead),
+ *   for longer lists where the user types to narrow.
+ * - `SegmentedSelect`: a small inline segmented control (2-5 visible choices),
+ *   not a dropdown.
+ */
+declare const Select: React$1.FC<SelectPrimitive.SelectProps>;
+/** Renders the selected value (or placeholder) inside the trigger. */
+declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & React$1.RefAttributes<HTMLSpanElement>>;
+/** Groups related SelectItems together. */
+declare const SelectGroup: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Button that opens the select dropdown and shows the current value. */
+declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
+    /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
+    size?: "md" | "sm";
+} & React$1.RefAttributes<HTMLButtonElement>>;
+/** Portalled, animated dropdown panel holding the SelectItems. */
+declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** A selectable option in the dropdown (shows a check when selected). */
+declare const SelectItem: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Non-selectable heading for a group of options. */
+declare const SelectLabel: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Divider between option groups. */
+declare const SelectSeparator: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Auto-scroll affordance shown at the top of a long, scrollable list. */
+declare const SelectScrollUpButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollUpButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Auto-scroll affordance shown at the bottom of a long, scrollable list. */
+declare const SelectScrollDownButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollDownButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+
+/** Range slider with a track, filled range, and draggable thumb. */
+declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.SliderProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & {
+    /**
+     * Accessible name for the thumb. Radix gives it `role="slider"`, and a
+     * slider with no name is announced as an unlabelled one — the value
+     * without any idea what it sets.
+     */
+    label?: string;
+    /**
+     * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
+     * scrubber in a card, a widget). The thumb keeps a 28px touch target.
+     */
+    size?: "default" | "sm";
+} & React$1.RefAttributes<HTMLSpanElement>>;
+
+/**
+ * Horizontal progress bar; `value` is the percent complete (0–100). Set
+ * `indeterminate` when the amount of work is unknown (waiting on a queue,
+ * loading a model): the bar slides, the root drops `aria-valuenow` and gains
+ * `aria-busy`. Under `prefers-reduced-motion` the slide stops and a static
+ * half-strength bar is shown instead.
+ */
+declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive.ProgressProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Percent complete, 0–100. Ignored while `indeterminate`. */
+    value?: number;
+    /** Unknown duration: animated sliding bar, no percentage announced. */
+    indeterminate?: boolean;
+    /**
+     * Accessible name, e.g. "Upload progress". Radix gives the root
+     * `role="progressbar"`, and a progressbar with no name is announced as
+     * an unlabelled one — the percentage without any idea what it measures.
+     */
+    label?: string;
+} & React$1.RefAttributes<HTMLDivElement>>;
+
+/** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
+declare const Tabs: React$1.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Horizontal container holding the TabsTriggers. */
+declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /**
+     * Draw a raised indicator behind the active trigger that slides to the next one (0.15 s
+     * ease-out, none on first paint, instant under reduced motion). The active trigger then
+     * needs no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.
+     */
+    indicator?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
+/** Clickable tab that activates its matching TabsContent. */
+declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+/** Panel shown when its matching TabsTrigger is active. */
+declare const TabsContent: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+
+/** Circular avatar container. Compose with AvatarImage + AvatarFallback. */
+declare const Avatar: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & React$1.RefAttributes<HTMLSpanElement>>;
+/** The avatar's image; falls back to AvatarFallback if it fails to load. */
+declare const AvatarImage: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarImageProps & React$1.RefAttributes<HTMLImageElement>, "ref"> & React$1.RefAttributes<HTMLImageElement>>;
+/** Placeholder (e.g. initials) shown when the avatar image is missing or loading. */
+declare const AvatarFallback: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarFallbackProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & React$1.RefAttributes<HTMLSpanElement>>;
+
+interface AvatarGroupProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    /** Cap how many avatars render; the remainder collapse into a "+N" chip. */
+    max?: number;
+}
+/** Overlapping row of `Avatar`s with an optional "+N" overflow chip. */
+declare function AvatarGroup({ className, max, children, ...props }: AvatarGroupProps): React$1.JSX.Element;
+
+/** Wraps tooltips to share open/close timing; place once near the app root. */
+declare const TooltipProvider: React$1.FC<TooltipPrimitive.TooltipProviderProps>;
+/** Radix Tooltip root — pairs a trigger with its content. */
+declare const Tooltip: React$1.FC<TooltipPrimitive.TooltipProps>;
+/** Element that shows the tooltip on hover/focus. */
+declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+/** The floating tooltip bubble. */
+declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+
+/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
+declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+
+interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
+    size?: "sm" | "md" | "lg";
+}
+/** Animated loading spinner with an accessible "Loading…" label. */
+declare function Spinner({ size, className, ...props }: SpinnerProps): React$1.JSX.Element;
+
+interface PageLoaderProps extends React$1.HTMLAttributes<HTMLDivElement> {
+    /** Primary loading message shown under the spinner. */
+    title?: string;
+    /** Secondary, lighter message under the title. */
+    subtitle?: string;
+}
+/** Full-viewport centered loading screen with a spinner and optional title/subtitle. */
+declare function PageLoader({ title, subtitle, className, ...props }: PageLoaderProps): React$1.JSX.Element;
+
+interface EmptyStateProps {
+    /** Icon/illustration shown above the title. */
+    icon?: React$1.ReactNode;
+    /** Heading text. In the `inline` size this is the message itself. */
+    title: React$1.ReactNode;
+    /** Supporting text below the title. */
+    description?: React$1.ReactNode;
+    /** Action slot (e.g. a primary button) below the text. */
+    action?: React$1.ReactNode;
+    /**
+     * `default` is the full-screen placeholder. `compact` fits a small card (a dashboard
+     * tile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.
+     * `inline` is the compact variant for a card or pane that has nothing in it (after
+     * YunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,
+     * at most 260px wide. A card holding one line of grey text reads as a bug; a glyph above
+     * the sentence makes the emptiness look deliberate.
+     * @defaultValue "default"
+     */
+    size?: "default" | "compact" | "inline";
+    className?: string;
+}
+/** Centered "nothing here" placeholder with an icon, title, description, and action. */
+declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
+
+declare const fadeIn: {
+    initial: {
+        opacity: number;
+        y: number;
+    };
+    animate: {
+        opacity: number;
+        y: number;
+    };
+    exit: {
+        opacity: number;
+        y: number;
+    };
+    transition: {
+        duration: number;
+    };
+};
+declare const staggerContainer: {
+    animate: {
+        transition: {
+            staggerChildren: number;
+        };
+    };
+};
+declare const staggerItem: {
+    initial: {
+        opacity: number;
+        y: number;
+    };
+    animate: {
+        opacity: number;
+        y: number;
+    };
+};
+
+interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** The icon to render inside the button. */
+    icon: React$1.ReactNode;
+    /** Accessible label, also shown as the hover tooltip. */
+    label: string;
+    /**
+     * Toggle state for buttons that open a panel or switch something on. Sets
+     * `aria-pressed` and holds the hover surface so the active tool reads at a glance.
+     */
+    pressed?: boolean;
+    /**
+     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
+     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
+     * @defaultValue "md"
+     */
+    size?: "xs" | "sm" | "md";
+    /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
+    tooltip?: boolean;
+}
+/** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
+declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
+
+/**
+ * An unstyled button for controls the app draws itself (a record you tap to play, a day dot, a
+ * drag handle, a cell in a grid): keyboard and focus behaviour of a real <button>, a visible
+ * focus ring, `type="button"` by default, and no look of its own. Reach for Button or IconButton
+ * first; this is for when neither shape fits.
+ */
+declare const Pressable: React$1.ForwardRefExoticComponent<React$1.ButtonHTMLAttributes<HTMLButtonElement> & React$1.RefAttributes<HTMLButtonElement>>;
+
+interface LabelProps extends React$1.LabelHTMLAttributes<HTMLLabelElement> {
+    /**
+     * `xs` (default) is the compact 11px label; `sm` is 12px, for denser forms
+     * where the label sits directly above a full-height input and 11px reads as
+     * an afterthought.
+     * @defaultValue "xs"
+     */
+    size?: "xs" | "sm";
+}
+/** Uppercase, muted form-field label. */
+declare function Label({ className, size, ...props }: LabelProps): React$1.JSX.Element;
+
+/** Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts. */
+declare const DropdownMenu: React$1.FC<DropdownMenuPrimitive.DropdownMenuProps>;
+/** Element that opens the dropdown menu. */
+declare const DropdownMenuTrigger: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+/** Groups related menu items. */
+declare const DropdownMenuGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuGroupProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Portals menu content into the document body. */
+declare const DropdownMenuPortal: React$1.FC<DropdownMenuPrimitive.DropdownMenuPortalProps>;
+/** Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent). */
+declare const DropdownMenuSub: React$1.FC<DropdownMenuPrimitive.DropdownMenuSubProps>;
+/** Groups DropdownMenuRadioItems into a single-choice set. */
+declare const DropdownMenuRadioGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuRadioGroupProps & React$1.RefAttributes<HTMLDivElement>>;
+/** Item that opens a nested submenu. `inset` adds left padding to align with checkable items. */
+declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubTriggerProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    inset?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
+/** The panel for a nested submenu. */
+declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Portalled, animated dropdown menu panel holding the items. */
+declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** A clickable menu action. `inset` adds left padding to align with checkable items. */
+declare const DropdownMenuItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Indent to align with checkbox/radio items. */
+    inset?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
+/** A toggleable menu item showing a check when `checked`. */
+declare const DropdownMenuCheckboxItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuCheckboxItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** A single-choice menu item; use inside a DropdownMenuRadioGroup. */
+declare const DropdownMenuRadioItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuRadioItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Non-interactive section heading inside the menu. `inset` indents it to align with items. */
+declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** Indent to align with checkbox/radio items. */
+    inset?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
+/** Thin divider between groups of menu items. */
+declare const DropdownMenuSeparator: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Right-aligned keyboard-shortcut hint shown inside a menu item. */
+declare const DropdownMenuShortcut: {
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): React$1.JSX.Element;
+    displayName: string;
+};
 
 interface ComboboxOption {
     /** The value reported to `onChange` when selected. */
@@ -606,471 +1103,6 @@ interface DatePickerProps {
 }
 /** Pick a day from a calendar in a popover; keyboard: the calendar's own (arrows, PageUp/Down, Enter), Escape closes. */
 declare const DatePicker: React$1.ForwardRefExoticComponent<DatePickerProps & React$1.RefAttributes<HTMLButtonElement>>;
-
-interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
-    /**
-     * Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.
-     * @defaultValue "default"
-     */
-    variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
-    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
-    size?: "xs" | "sm" | "md" | "lg" | "icon";
-    /** Show a spinner before the children and disable the button while busy. */
-    loading?: boolean;
-    /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
-    asChild?: boolean;
-}
-/** Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting. */
-declare const Button: React$1.ForwardRefExoticComponent<ButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
-interface InputProps extends React$1.InputHTMLAttributes<HTMLInputElement> {
-    /** Leading icon rendered inside the field on the left. */
-    icon?: React$1.ReactNode;
-    /** Error message shown below the field; also switches the border to a red error style. */
-    error?: string;
-}
-/** Single-line text input with an optional leading icon and inline error message. */
-declare const Input: React$1.ForwardRefExoticComponent<InputProps & React$1.RefAttributes<HTMLInputElement>>;
-interface TextareaProps extends React$1.TextareaHTMLAttributes<HTMLTextAreaElement> {
-    /** Error message shown below the field; also switches the border to a red error style. */
-    error?: string;
-}
-/** Multi-line text input with an inline error message. */
-declare const Textarea: React$1.ForwardRefExoticComponent<TextareaProps & React$1.RefAttributes<HTMLTextAreaElement>>;
-interface PasswordInputProps extends Omit<InputProps, "icon" | "type"> {
-    /** Accessible labels for the reveal toggle (English defaults). */
-    labels?: {
-        show?: string;
-        hide?: string;
-    };
-}
-/** Password field with a show/hide reveal toggle; same styling + error API as Input. */
-declare const PasswordInput: React$1.ForwardRefExoticComponent<PasswordInputProps & React$1.RefAttributes<HTMLInputElement>>;
-interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
-    /** Current value (controlled). */
-    value?: number;
-    /** Called with the next clamped value. */
-    onChange?: (value: number) => void;
-    min?: number;
-    max?: number;
-    /** Increment/decrement step. @defaultValue 1 */
-    step?: number;
-    /** Error message shown below the field; also switches the border to a red error style. */
-    error?: string;
-    /** Accessible labels for the steppers (English defaults). */
-    labels?: {
-        increment?: string;
-        decrement?: string;
-    };
-}
-/** Numeric field with −/+ steppers, min/max clamping, and the Input error API. */
-declare const NumberInput: React$1.ForwardRefExoticComponent<NumberInputProps & React$1.RefAttributes<HTMLInputElement>>;
-/** Inline keyboard-key / shortcut display, e.g. `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. */
-declare function Kbd({ className, ...props }: React$1.HTMLAttributes<HTMLElement>): React$1.JSX.Element;
-interface SearchInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type" | "size"> {
-    /** Current query (controlled). */
-    value?: string;
-    /** Called with the new query string — also called with `""` when cleared. */
-    onChange?: (value: string) => void;
-    /** Show a clear (×) button while there's a value. @defaultValue true */
-    clearable?: boolean;
-    /** Accessible label for the clear button (English default). */
-    clearLabel?: string;
-    /** Field size — `sm` for toolbars/dropdowns, `md` standalone. @defaultValue "md" */
-    size?: "sm" | "md";
-}
-/**
- * Canonical search field: a leading magnifier with the right padding so typed
- * text never sits under the icon, plus an optional clear (×) button. `onChange`
- * receives the string directly (ergonomic for filtering), and the clear button
- * fires `onChange("")`. Use this instead of hand-rolling `<input> + absolute icon`.
- */
-declare const SearchInput: React$1.ForwardRefExoticComponent<SearchInputProps & React$1.RefAttributes<HTMLInputElement>>;
-interface CardProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    /** Add a hover lift (border + shadow transition). */
-    hover?: boolean;
-}
-/** Surface container rendering the canonical `.card` style. */
-declare const Card: React$1.ForwardRefExoticComponent<CardProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Header region of a Card — title + description live here. */
-declare const CardHeader: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
-/** Card title (renders an <h3>). */
-declare const CardTitle: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLHeadingElement> & React$1.RefAttributes<HTMLHeadingElement>>;
-/** Muted supporting text under the title. */
-declare const CardDescription: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLParagraphElement> & React$1.RefAttributes<HTMLParagraphElement>>;
-/** Main content region of a Card. */
-declare const CardContent: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
-/** Footer region of a Card (actions, meta). */
-declare const CardFooter: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
-interface BadgeProps extends React$1.HTMLAttributes<HTMLSpanElement> {
-    /**
-     * Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.
-     * Plus structural variants for shadcn-style call sites: `secondary`,
-     * `outline`, and `destructive` (alias of `error`).
-     */
-    variant?: "default" | "success" | "warning" | "error" | "info" | "secondary" | "outline" | "destructive";
-}
-/** Small inline pill for status/labels, with semantic + structural variants. */
-declare function Badge({ className, variant, ...props }: BadgeProps): React$1.JSX.Element;
-interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    orientation?: "horizontal" | "vertical";
-    /** Purely decorative — no semantic role announced to assistive tech. */
-    decorative?: boolean;
-}
-/** A thin divider line. Horizontal by default; set `orientation="vertical"` inside a flex row. */
-declare function Separator({ className, orientation, decorative, ...props }: SeparatorProps): React$1.JSX.Element;
-interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title"> {
-    variant?: "info" | "success" | "warning" | "error" | "accent" | "neutral";
-    /** Optional bold title above the body. */
-    title?: React$1.ReactNode;
-    /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
-    icon?: React$1.ReactNode;
-}
-/** Inline callout for info / success / warning / error messages. */
-declare function Alert({ className, variant, title, icon, children, ...props }: AlertProps): React$1.JSX.Element;
-interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
-    /** Show a remove (×) button and call this when it's pressed. */
-    onRemove?: () => void;
-    /** Accessible label for the remove button (English default). */
-    removeLabel?: string;
-}
-/** A small label, optionally removable. Use `Badge` for non-interactive status text. */
-declare function Tag({ className, children, onRemove, removeLabel, ...props }: TagProps): React$1.JSX.Element;
-interface ChipProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
-    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
-    pressed?: boolean;
-    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
-    asChild?: boolean;
-}
-/**
- * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
- * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
- */
-declare const Chip: React$1.ForwardRefExoticComponent<ChipProps & React$1.RefAttributes<HTMLButtonElement>>;
-interface StatusIndicatorProps extends React$1.HTMLAttributes<HTMLSpanElement> {
-    status?: "online" | "offline" | "busy" | "away" | "neutral";
-    /** Add a pulsing halo to signal "live". */
-    pulse?: boolean;
-}
-/** A small colored status dot with an optional label (e.g. provider online/offline). */
-declare function StatusIndicator({ status, pulse, className, children, ...props }: StatusIndicatorProps): React$1.JSX.Element;
-type InlineStatusKind = "pending" | "processing" | "completed" | "failed";
-interface InlineStatusProps {
-    /** Job phase — drives the icon, color and whether it spins. */
-    status: InlineStatusKind;
-    /** The label for this status (host-supplied; no bundled copy). */
-    label?: React$1.ReactNode;
-    /** When in-progress and > 0, the percent replaces the label. */
-    progress?: number;
-    /** Icon size in px. */
-    size?: number;
-    className?: string;
-}
-/** A compact inline async-job status: a (spinning) icon plus a label or percent.
- *  For a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`. */
-declare function InlineStatus({ status, label, progress, size, className }: InlineStatusProps): React$1.JSX.Element;
-/** Inline `<code>` styling for code spans in prose or chat. Use `Kbd` for keys. */
-declare function InlineCode({ className, ...props }: React$1.HTMLAttributes<HTMLElement>): React$1.JSX.Element;
-interface Step {
-    /** The milestone's label. */
-    title: React$1.ReactNode;
-    /** Optional second line under the title. */
-    description?: React$1.ReactNode;
-}
-interface StepsProps extends Omit<React$1.HTMLAttributes<HTMLOListElement>, "children"> {
-    /** The milestones, in order, from first to last. */
-    steps: Step[];
-    /** Zero-based index of the active step; earlier steps render as completed. */
-    current?: number;
-}
-/** Vertical progress stepper: completed / active / upcoming states with a connector. */
-declare function Steps({ steps, current, className, ...props }: StepsProps): React$1.JSX.Element;
-/**
- * Radix Dialog root — controls open state for a modal dialog. Compose with Dialog* parts.
- *
- * The accessible default for dialogs (focus trap, escape, scroll lock, full ARIA).
- * For the prop-driven styled modal use `Modal`; for confirmations use
- * `ConfirmModal`/`DeleteConfirmModal`/`RegenerateConfirmModal` — see Modal's doc
- * for the full "which dialog do I use" guidance.
- */
-declare const Dialog: React$1.FC<DialogPrimitive.DialogProps>;
-/** Element that opens the dialog when activated. */
-declare const DialogTrigger: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
-/** Portals dialog content into the document body. */
-declare const DialogPortal: React$1.FC<DialogPrimitive.DialogPortalProps>;
-/** Element that closes the dialog when activated. */
-declare const DialogClose: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React$1.RefAttributes<HTMLButtonElement>>;
-/** Dimmed, blurred backdrop behind the dialog content. */
-declare const DialogOverlay: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogOverlayProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Centered, animated dialog panel (includes the overlay and a built-in close button). */
-declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Accessible name for the built-in close button. The library ships no
-     *  copy of its own; the English default only keeps it usable untranslated. */
-    closeLabel?: string;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** Header layout block for the dialog title/description. */
-declare function DialogHeader({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
-/** Accessible dialog title (labels the dialog for screen readers). */
-declare const DialogTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
-/** Accessible dialog description (supplementary text under the title). */
-declare const DialogDescription: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
-/** Footer layout block (right-aligned action buttons) for the dialog. */
-declare function DialogFooter({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
-/**
- * Radix Select root — a styled native-feeling single-select. Compose with Select* parts.
- *
- * Choosing a select (so you never have to guess):
- * - `Select` (this, Radix): the accessible default for a fixed, smallish list of
- *   options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.
- * - `CustomSelect`: data-driven (`options` array) with optional search/icons —
- *   reach for it when options come from data or you need a searchable list.
- * - `Combobox`: data-driven select with a filterable text input (type-ahead),
- *   for longer lists where the user types to narrow.
- * - `SegmentedSelect`: a small inline segmented control (2-5 visible choices),
- *   not a dropdown.
- */
-declare const Select: React$1.FC<SelectPrimitive.SelectProps>;
-/** Renders the selected value (or placeholder) inside the trigger. */
-declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & React$1.RefAttributes<HTMLSpanElement>>;
-/** Groups related SelectItems together. */
-declare const SelectGroup: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Button that opens the select dropdown and shows the current value. */
-declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
-    /** `md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars. */
-    size?: "md" | "sm";
-} & React$1.RefAttributes<HTMLButtonElement>>;
-/** Portalled, animated dropdown panel holding the SelectItems. */
-declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** A selectable option in the dropdown (shows a check when selected). */
-declare const SelectItem: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Non-selectable heading for a group of options. */
-declare const SelectLabel: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Divider between option groups. */
-declare const SelectSeparator: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Auto-scroll affordance shown at the top of a long, scrollable list. */
-declare const SelectScrollUpButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollUpButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Auto-scroll affordance shown at the bottom of a long, scrollable list. */
-declare const SelectScrollDownButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollDownButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Range slider with a track, filled range, and draggable thumb. */
-declare const Slider: React$1.ForwardRefExoticComponent<Omit<SliderPrimitive.SliderProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & {
-    /**
-     * Accessible name for the thumb. Radix gives it `role="slider"`, and a
-     * slider with no name is announced as an unlabelled one — the value
-     * without any idea what it sets.
-     */
-    label?: string;
-    /**
-     * `sm` is a thin track with a 12px thumb, for tight surfaces (a media
-     * scrubber in a card, a widget). The thumb keeps a 28px touch target.
-     */
-    size?: "default" | "sm";
-} & React$1.RefAttributes<HTMLSpanElement>>;
-/**
- * Horizontal progress bar; `value` is the percent complete (0–100). Set
- * `indeterminate` when the amount of work is unknown (waiting on a queue,
- * loading a model): the bar slides, the root drops `aria-valuenow` and gains
- * `aria-busy`. Under `prefers-reduced-motion` the slide stops and a static
- * half-strength bar is shown instead.
- */
-declare const Progress: React$1.ForwardRefExoticComponent<Omit<ProgressPrimitive.ProgressProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Percent complete, 0–100. Ignored while `indeterminate`. */
-    value?: number;
-    /** Unknown duration: animated sliding bar, no percentage announced. */
-    indeterminate?: boolean;
-    /**
-     * Accessible name, e.g. "Upload progress". Radix gives the root
-     * `role="progressbar"`, and a progressbar with no name is announced as
-     * an unlabelled one — the percentage without any idea what it measures.
-     */
-    label?: string;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
-declare const Tabs: React$1.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Horizontal container holding the TabsTriggers. */
-declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /**
-     * Draw a raised indicator behind the active trigger that slides to the next one (0.15 s
-     * ease-out, none on first paint, instant under reduced motion). The active trigger then
-     * needs no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.
-     */
-    indicator?: boolean;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** Clickable tab that activates its matching TabsContent. */
-declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
-/** Panel shown when its matching TabsTrigger is active. */
-declare const TabsContent: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Circular avatar container. Compose with AvatarImage + AvatarFallback. */
-declare const Avatar: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & React$1.RefAttributes<HTMLSpanElement>>;
-/** The avatar's image; falls back to AvatarFallback if it fails to load. */
-declare const AvatarImage: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarImageProps & React$1.RefAttributes<HTMLImageElement>, "ref"> & React$1.RefAttributes<HTMLImageElement>>;
-/** Placeholder (e.g. initials) shown when the avatar image is missing or loading. */
-declare const AvatarFallback: React$1.ForwardRefExoticComponent<Omit<AvatarPrimitive.AvatarFallbackProps & React$1.RefAttributes<HTMLSpanElement>, "ref"> & React$1.RefAttributes<HTMLSpanElement>>;
-interface AvatarGroupProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    /** Cap how many avatars render; the remainder collapse into a "+N" chip. */
-    max?: number;
-}
-/** Overlapping row of `Avatar`s with an optional "+N" overflow chip. */
-declare function AvatarGroup({ className, max, children, ...props }: AvatarGroupProps): React$1.JSX.Element;
-/** Wraps tooltips to share open/close timing; place once near the app root. */
-declare const TooltipProvider: React$1.FC<TooltipPrimitive.TooltipProviderProps>;
-/** Radix Tooltip root — pairs a trigger with its content. */
-declare const Tooltip: React$1.FC<TooltipPrimitive.TooltipProps>;
-/** Element that shows the tooltip on hover/focus. */
-declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
-/** The floating tooltip bubble. */
-declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`. */
-declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
-interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
-    size?: "sm" | "md" | "lg";
-}
-/** Animated loading spinner with an accessible "Loading…" label. */
-declare function Spinner({ size, className, ...props }: SpinnerProps): React$1.JSX.Element;
-interface PageLoaderProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    /** Primary loading message shown under the spinner. */
-    title?: string;
-    /** Secondary, lighter message under the title. */
-    subtitle?: string;
-}
-/** Full-viewport centered loading screen with a spinner and optional title/subtitle. */
-declare function PageLoader({ title, subtitle, className, ...props }: PageLoaderProps): React$1.JSX.Element;
-interface EmptyStateProps {
-    /** Icon/illustration shown above the title. */
-    icon?: React$1.ReactNode;
-    /** Heading text. In the `inline` size this is the message itself. */
-    title: React$1.ReactNode;
-    /** Supporting text below the title. */
-    description?: React$1.ReactNode;
-    /** Action slot (e.g. a primary button) below the text. */
-    action?: React$1.ReactNode;
-    /**
-     * `default` is the full-screen placeholder. `compact` fits a small card (a dashboard
-     * tile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.
-     * `inline` is the compact variant for a card or pane that has nothing in it (after
-     * YunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,
-     * at most 260px wide. A card holding one line of grey text reads as a bug; a glyph above
-     * the sentence makes the emptiness look deliberate.
-     * @defaultValue "default"
-     */
-    size?: "default" | "compact" | "inline";
-    className?: string;
-}
-/** Centered "nothing here" placeholder with an icon, title, description, and action. */
-declare function EmptyState({ icon, title, description, action, size, className }: EmptyStateProps): React$1.JSX.Element;
-declare const fadeIn: {
-    initial: {
-        opacity: number;
-        y: number;
-    };
-    animate: {
-        opacity: number;
-        y: number;
-    };
-    exit: {
-        opacity: number;
-        y: number;
-    };
-    transition: {
-        duration: number;
-    };
-};
-declare const staggerContainer: {
-    animate: {
-        transition: {
-            staggerChildren: number;
-        };
-    };
-};
-declare const staggerItem: {
-    initial: {
-        opacity: number;
-        y: number;
-    };
-    animate: {
-        opacity: number;
-        y: number;
-    };
-};
-interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
-    /** The icon to render inside the button. */
-    icon: React$1.ReactNode;
-    /** Accessible label, also shown as the hover tooltip. */
-    label: string;
-    /**
-     * Toggle state for buttons that open a panel or switch something on. Sets
-     * `aria-pressed` and holds the hover surface so the active tool reads at a glance.
-     */
-    pressed?: boolean;
-    /**
-     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
-     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
-     * @defaultValue "md"
-     */
-    size?: "xs" | "sm" | "md";
-    /** Show the hover/focus tooltip with `label`. Pass `false` when the label is enough. @defaultValue true */
-    tooltip?: boolean;
-}
-/** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
-declare const IconButton: React$1.ForwardRefExoticComponent<IconButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
-/**
- * An unstyled button for controls the app draws itself (a record you tap to play, a day dot, a
- * drag handle, a cell in a grid): keyboard and focus behaviour of a real <button>, a visible
- * focus ring, `type="button"` by default, and no look of its own. Reach for Button or IconButton
- * first; this is for when neither shape fits.
- */
-declare const Pressable: React$1.ForwardRefExoticComponent<React$1.ButtonHTMLAttributes<HTMLButtonElement> & React$1.RefAttributes<HTMLButtonElement>>;
-interface LabelProps extends React$1.LabelHTMLAttributes<HTMLLabelElement> {
-    /**
-     * `xs` (default) is the compact 11px label; `sm` is 12px, for denser forms
-     * where the label sits directly above a full-height input and 11px reads as
-     * an afterthought.
-     * @defaultValue "xs"
-     */
-    size?: "xs" | "sm";
-}
-/** Uppercase, muted form-field label. */
-declare function Label({ className, size, ...props }: LabelProps): React$1.JSX.Element;
-/** Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts. */
-declare const DropdownMenu: React$1.FC<DropdownMenuPrimitive.DropdownMenuProps>;
-/** Element that opens the dropdown menu. */
-declare const DropdownMenuTrigger: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
-/** Groups related menu items. */
-declare const DropdownMenuGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Portals menu content into the document body. */
-declare const DropdownMenuPortal: React$1.FC<DropdownMenuPrimitive.DropdownMenuPortalProps>;
-/** Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent). */
-declare const DropdownMenuSub: React$1.FC<DropdownMenuPrimitive.DropdownMenuSubProps>;
-/** Groups DropdownMenuRadioItems into a single-choice set. */
-declare const DropdownMenuRadioGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuRadioGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Item that opens a nested submenu. `inset` adds left padding to align with checkable items. */
-declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubTriggerProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    inset?: boolean;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** The panel for a nested submenu. */
-declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Portalled, animated dropdown menu panel holding the items. */
-declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** A clickable menu action. `inset` adds left padding to align with checkable items. */
-declare const DropdownMenuItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Indent to align with checkbox/radio items. */
-    inset?: boolean;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** A toggleable menu item showing a check when `checked`. */
-declare const DropdownMenuCheckboxItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuCheckboxItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** A single-choice menu item; use inside a DropdownMenuRadioGroup. */
-declare const DropdownMenuRadioItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuRadioItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Non-interactive section heading inside the menu. `inset` indents it to align with items. */
-declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
-    /** Indent to align with checkbox/radio items. */
-    inset?: boolean;
-} & React$1.RefAttributes<HTMLDivElement>>;
-/** Thin divider between groups of menu items. */
-declare const DropdownMenuSeparator: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Right-aligned keyboard-shortcut hint shown inside a menu item. */
-declare const DropdownMenuShortcut: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): React$1.JSX.Element;
-    displayName: string;
-};
 
 interface SelectOption {
     /** The value reported to `onChange` when selected. */

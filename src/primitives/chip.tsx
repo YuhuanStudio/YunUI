@@ -1,0 +1,81 @@
+"use client";
+
+import * as React from "react";
+import { cn } from "../lib/cn";
+
+interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
+    pressed?: boolean;
+    /** Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger). */
+    asChild?: boolean;
+}
+
+/**
+ * Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a
+ * button with a pressed state; it reuses Badge's `text-xs` size and colour tokens.
+ */
+export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
+    ({ className, pressed = false, asChild, children, ...props }, ref) => {
+        const classes = cn(
+            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            pressed ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/80 hover:text-foreground",
+            className
+        );
+
+        // asChild: merge the chip styling and aria-pressed onto the provided child (e.g. a popover trigger).
+        if (asChild && React.isValidElement<{ className?: string }>(children)) {
+            return React.cloneElement(children, {
+                className: cn(classes, children.props.className),
+                "aria-pressed": pressed,
+            } as React.HTMLAttributes<HTMLElement>);
+        }
+
+        return (
+            <button ref={ref} type="button" aria-pressed={pressed} className={classes} {...props}>
+                {children}
+            </button>
+        );
+    }
+);
+Chip.displayName = "Chip";
+
+interface StatusIndicatorProps extends React.HTMLAttributes<HTMLSpanElement> {
+    status?: "online" | "offline" | "busy" | "away" | "neutral";
+    /** Add a pulsing halo to signal "live". */
+    pulse?: boolean;
+}
+
+/** A small colored status dot with an optional label (e.g. provider online/offline). */
+export function StatusIndicator({
+    status = "neutral",
+    pulse = false,
+    className,
+    children,
+    ...props
+}: StatusIndicatorProps) {
+    const color = {
+        online: "bg-(--success)",
+        // Token, not `zinc-400`: every other state in this map is token-driven,
+        // and a raw palette value would not follow a theme.
+        offline: "bg-muted-foreground/60",
+        busy: "bg-(--error)",
+        away: "bg-(--warning)",
+        neutral: "bg-muted-foreground",
+    }[status];
+    return (
+        <span className={cn("inline-flex items-center gap-1.5 text-sm", className)} {...props}>
+            <span className="relative flex h-2 w-2 shrink-0">
+                {pulse && (
+                    <span
+                        aria-hidden="true"
+                        className={cn("absolute inline-flex h-full w-full animate-ping rounded-full opacity-75", color)}
+                    />
+                )}
+                <span className={cn("relative inline-flex h-2 w-2 rounded-full", color)} />
+            </span>
+            {children}
+        </span>
+    );
+}
