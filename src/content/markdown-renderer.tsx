@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, Suspense, use, useContext, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkCjkFriendly from "remark-cjk-friendly";
-import rehypeRaw from "rehype-raw";
+import { HTML, loadHtml } from "./html-engine";
 import rehypeSlug from "rehype-slug";
 import { Check, Link2, ExternalLink } from "lucide-react";
 import { useCopy } from "../lib/use-copy";
@@ -403,6 +403,8 @@ export function MarkdownRenderer({
   // the first dollar sign of an answer fetches KaTeX, before the formula it opens has closed
   const maths = content.includes("$");
   useEffect(() => { if (maths) void loadMath(); }, [maths]);
+  const tags = HTML.test(content);
+  useEffect(() => { if (tags) void loadHtml(); }, [tags]);
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; }, []);
   const latest = useRef({ onCodeEdit, diagramSize });
@@ -450,6 +452,31 @@ export function MarkdownRenderer({
   );
 }
 
+interface Parse { text: string; repeats: number; streaming: boolean; fade: ChunkFadeState; urlTransform: (url: string) => string }
+
+function Parsed({ html, text, repeats, streaming, fade, urlTransform }: Parse & { html: boolean }) {
+  // once rehype-raw is in, this reads it without suspending
+  const raw = html ? use(loadHtml()) : undefined;
+  return (
+    <ReactMarkdown
+      // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
+      remarkPlugins={[remarkGfm, remarkCjkFriendly, ...(text.includes("$") ? [remarkMath] : []), remarkCodeMeta]}
+      rehypePlugins={[
+        // a second HTML parser over the block: only where there is HTML
+        raw ?? rehypeTagsAsText,
+        rehypeSlug,
+        ...(repeats ? [rehypeRepeatedAnchor(repeats)] : []),
+        rehypeSanitizeMarkdown,
+        ...(streaming ? [rehypeChunkFade(fade)] : []),
+      ]}
+      urlTransform={urlTransform}
+      components={ELEMENTS}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+}
+
 const MarkdownBlock = React.memo(function MarkdownBlock({ text, repeats, unfinished, streaming, mounted, urlTransform }: {
   text: string;
   /** How often the anchor of its first heading was used by the blocks before. */
@@ -469,24 +496,13 @@ const MarkdownBlock = React.memo(function MarkdownBlock({ text, repeats, unfinis
     if (st.total !== st.prev) st.flip = !st.flip;
     st.prev = st.total;
   });
+  const parsed: Parse = { text, repeats, streaming, fade: fade.current, urlTransform };
   return (
     <Unfinished.Provider value={unfinished}>
-      <ReactMarkdown
-        // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
-        remarkPlugins={[remarkGfm, remarkCjkFriendly, ...(text.includes("$") ? [remarkMath] : []), remarkCodeMeta]}
-        rehypePlugins={[
-          // a second HTML parser over the block: only where there is HTML
-          ...(text.includes("<") ? [rehypeRaw] : []),
-          rehypeSlug,
-          ...(repeats ? [rehypeRepeatedAnchor(repeats)] : []),
-          rehypeSanitizeMarkdown,
-          ...(streaming ? [rehypeChunkFade(fade.current)] : []),
-        ]}
-        urlTransform={urlTransform}
-        components={ELEMENTS}
-      >
-        {text}
-      </ReactMarkdown>
+      {/* until the parser is here, tags read as text; the boundary is always there so a tag remounts nothing later */}
+      <Suspense fallback={<Parsed html={false} {...parsed} />}>
+        <Parsed html={HTML.test(text)} {...parsed} />
+      </Suspense>
     </Unfinished.Provider>
   );
 });
@@ -518,6 +534,15 @@ function useSettledTransform(host?: (url: string) => string): (url: string) => s
 }
 
 type HastNode = { type: string; tagName?: string; properties?: Record<string, unknown>; children?: HastNode[] };
+/** What stands until the HTML parser is here: tags as the text they are, so nothing the answer says goes missing. */
+const rehypeTagsAsText = () => (tree: HastNode) => {
+  const walk = (node: HastNode) => {
+    if (node.type === "raw") node.type = "text";
+    node.children?.forEach(walk);
+  };
+  walk(tree);
+};
+
 /** "example" used twice before becomes "example-2", as it would if the whole answer were parsed at once. */
 const rehypeRepeatedAnchor = (repeats: number) => () => (tree: HastNode) => {
   const heading = tree.children?.find((node) => /^h[1-6]$/.test(node.tagName ?? ""));

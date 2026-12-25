@@ -1,8 +1,12 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { MarkdownRenderer } from "../content/markdown-renderer";
+import { loadHtml } from "../content/html-engine";
+
 
 describe("Markdown trust boundary", () => {
+  // rehype-raw is fetched on demand; these read what it makes
+  beforeAll(async () => { await loadHtml(); });
   it("removes executable and embedded HTML with unsafe attributes", () => {
     const { container } = render(<MarkdownRenderer content={`
 <script>window.attacked = true</script>
