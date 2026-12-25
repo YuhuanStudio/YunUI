@@ -1,30 +1,51 @@
 import { defineConfig } from "tsup";
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readdirSync } from "node:fs";
+import { readFile, writeFile, readdir, rm } from "node:fs/promises";
+import { markPure } from "./scripts/mark-pure.mjs";
+
+/** What consumers import (package.json `exports`). */
+const PUBLIC = {
+  index: "src/index.ts",
+  adapters: "src/adapters/index.ts",
+  // the palette list and applyTheme alone, for code that must not pull the whole barrel in
+  theme: "src/lib/theme.ts",
+  patterns: "src/patterns/index.ts",
+  ai: "src/ai/index.ts",
+  // The language picker alone: a host that shows it on every page imports it without the rest of the AI entry.
+  language: "src/ai/language-switcher.tsx",
+  // The model pickers (ModelSelect, ModelMultiSelect): large, and a page that only shows model names should not load them.
+  pickers: "src/ai/pickers.ts",
+  // Model name + id + icon blocks: tiny, shown on nearly every page of a model-aware host.
+  model: "src/ai/model.ts",
+  // The model card: a models page loads it, a page that only shows model names does not.
+  "model-card": "src/ai/model-card-entry.ts",
+  content: "src/content/index.ts",
+  code: "src/content/code.ts",
+  chat: "src/chat/index.ts",
+  motion: "src/motion.ts",
+  charts: "src/charts.ts",
+};
+
+/**
+ * Every source module as an entry too. Next.js decides per FILE what a page loads: with only the
+ * public entries, esbuild put all primitives into two shared chunks, and a page with one button
+ * downloaded every select, menu and chart (45-60 KB gzipped on each page of Yunxin). As entries,
+ * modules keep a chunk each, and the public barrels re-export from them.
+ */
+const PARTS = "parts";
+function modules() {
+  const sources = readdirSync("src", { recursive: true })
+    .map((file) => String(file).replaceAll("\\", "/"))
+    .filter((file) => /\.tsx?$/.test(file) && !/\.(test|spec|d)\.tsx?$|(^|\/)(_deferred|__tests__)\//.test(file))
+    // Directory order differs between systems, and the order of entries decides what the chunks look like.
+    .sort();
+  return Object.fromEntries(sources.map((file) => [`${PARTS}/${file.replace(/\.tsx?$/, "")}`, `src/${file}`]));
+}
 
 export default defineConfig({
-  entry: {
-    index: "src/index.ts",
-    adapters: "src/adapters/index.ts",
-    // the palette list and applyTheme alone, for code that must not pull the whole barrel in
-    theme: "src/lib/theme.ts",
-    patterns: "src/patterns/index.ts",
-    ai: "src/ai/index.ts",
-    // The language picker alone: a host that shows it on every page imports it without the rest of the AI entry.
-    language: "src/ai/language-switcher.tsx",
-    // The model pickers (ModelSelect, ModelMultiSelect): large, and a page that only shows model names should not load them.
-    pickers: "src/ai/pickers.ts",
-    // Model name + id + icon blocks: tiny, shown on nearly every page of a model-aware host.
-    model: "src/ai/model.ts",
-    // The model card: a models page loads it, a page that only shows model names does not.
-    "model-card": "src/ai/model-card-entry.ts",
-    content: "src/content/index.ts",
-    code: "src/content/code.ts",
-    chat: "src/chat/index.ts",
-    motion: "src/motion.ts",
-    charts: "src/charts.ts",
-  },
+  entry: { ...PUBLIC, ...modules() },
   format: ["esm"],
-  dts: true,
+  dts: { entry: PUBLIC },
   sourcemap: true,
   clean: true,
   treeshake: true,
@@ -55,13 +76,14 @@ export default defineConfig({
   // (entries AND shared chunks) so Next.js App Router treats them as client.
   async onSuccess() {
     const directive = '"use client";\n';
+    // Only there to give each module its own chunk: nothing imports them.
+    await rm(`dist/${PARTS}`, { recursive: true, force: true });
     const files = (await readdir("dist")).filter((f) => f.endsWith(".js"));
     for (const name of files) {
       const file = `dist/${name}`;
       const code = await readFile(file, "utf8");
-      if (!code.startsWith(directive.trim())) {
-        await writeFile(file, directive + code);
-      }
+      const marked = markPure(code);
+      await writeFile(file, marked.startsWith(directive.trim()) ? marked : directive + marked);
     }
   },
 });
