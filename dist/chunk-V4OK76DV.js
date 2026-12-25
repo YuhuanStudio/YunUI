@@ -8,7 +8,7 @@ import { panelClass, IconAction, TextAction, Chevron } from './chunk-4JOKVHAR.js
 import { cn } from './chunk-B6TUHL4I.js';
 import { memo, useMemo, useState, useRef, useId, useEffect } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { X, Search, Loader2, Plus, ListFilter } from 'lucide-react';
+import { PinOff, Pin, X, Search, Loader2, Plus, ListFilter } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 
 var LABELS = {
@@ -479,8 +479,9 @@ var PickerRow = /* @__PURE__ */ memo(function PickerRow2({ option, domId, select
       onClick: disabled ? void 0 : onSelect,
       className: cn(
         // The bar at the left, its hover and its chosen state are the house menu row's.
-        "dropdown-item group/row py-0 pr-2",
-        pin && "yunui-pin-row pl-6",
+        "dropdown-item group/row py-0",
+        // the pin row sets its own right side: it widens while the pin is out
+        pin ? "yunui-pin-row" : "pr-2",
         selected && "active",
         disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer"
       ),
@@ -505,7 +506,7 @@ var PickerRow = /* @__PURE__ */ memo(function PickerRow2({ option, domId, select
                   option.meta != null && option.meta !== false && /* @__PURE__ */ jsx("span", { className: "max-w-32 shrink-0 truncate text-2xs font-normal tabular-nums text-muted-foreground [&_*]:text-2xs", children: option.meta })
                 ] }),
                 detail && /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 items-center gap-2", children: [
-                  /* @__PURE__ */ jsx("span", { className: "flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate", children: typeof option.description === "string" ? /* @__PURE__ */ jsx("span", { children: option.description }) : option.description }),
+                  /* @__PURE__ */ jsx("span", { className: "flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]", children: typeof option.description === "string" ? /* @__PURE__ */ jsx("span", { children: option.description }) : option.description }),
                   marks
                 ] })
               ] })
@@ -513,12 +514,10 @@ var PickerRow = /* @__PURE__ */ memo(function PickerRow2({ option, domId, select
           }
         ),
         pin && /* @__PURE__ */ jsx(
-          "button",
+          IconAction,
           {
-            type: "button",
+            label: pin.label,
             "data-pin": "",
-            "aria-label": pin.label,
-            title: pin.label,
             "data-pin-id": domId,
             "aria-pressed": pin.on,
             "aria-describedby": domId,
@@ -526,8 +525,8 @@ var PickerRow = /* @__PURE__ */ memo(function PickerRow2({ option, domId, select
               e.stopPropagation();
               pin.toggle(e.currentTarget);
             },
-            className: "absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl focus-ring-inset",
-            children: /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "yunui-pin-mark" })
+            className: "absolute right-1.5 top-1/2 -translate-y-1/2",
+            children: pin.on ? /* @__PURE__ */ jsx(PinOff, { "aria-hidden": true }) : /* @__PURE__ */ jsx(Pin, { "aria-hidden": true })
           }
         )
       ]
@@ -557,5 +556,5 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
 }
 
 export { Picker, PickerRow };
-//# sourceMappingURL=chunk-F3465D4A.js.map
-//# sourceMappingURL=chunk-F3465D4A.js.map
+//# sourceMappingURL=chunk-V4OK76DV.js.map
+//# sourceMappingURL=chunk-V4OK76DV.js.map

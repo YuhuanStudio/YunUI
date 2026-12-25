@@ -109,7 +109,7 @@ for (const width of [390, 1440]) {
     const message = ws.getByRole("textbox", { name: "Message" });
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpEWQAAAABJRU5ErkJggg==", "base64");
     await ws.locator("input[type=file]").setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: png });
-    await expect(ws.getByRole("list", { name: "Files to send" }).getByRole("img", { name: "shot.png" })).toBeVisible();
+    await expect(ws.getByRole("list", { name: "Files to send" }).locator('[title="shot.png"] img')).toBeVisible();
 
     // tools are in the row, or in the attach button's menu when there is no room
     const more = ws.getByRole("button", { name: "Add files and tools" });
@@ -140,7 +140,7 @@ for (const width of [390, 1440]) {
 
     await ws.getByRole("button", { name: "Send" }).click();
     await expect(ws.getByText("Searched")).toBeVisible();
-    await expect(ws.getByRole("img", { name: "shot.png" })).toBeVisible();
+    await expect(ws.locator('[title="shot.png"] img')).toBeVisible();
     await clean(page, "sent");
     await ws.locator("[data-yunui=context-meter]").click();
     await expect(page.getByText("Files and sources")).toBeVisible();

@@ -946,11 +946,11 @@ export function ModelSelectDemo() {
     ),
     detail: (
       <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
+        <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
         <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
         {(m.aliases ?? []).map((a) => (
           <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-full text-2xs text-muted-foreground">{a}</span>
         ))}
-        <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
       </div>
     ),
   }));

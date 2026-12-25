@@ -25,7 +25,7 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - Row: class `dropdown-item` (menus, lists) or `nav-item`; `active` when chosen, `data-highlighted` for the keyboard. The line at the left is the ONLY mark of a chosen row: no check, no extra fill.
 - Overlay: `panelClass`, `dialogClass`, `rowHeadingClass`.
 - Windows (Dialog, Modal, ConfirmModal, Sheet) share `modal/anatomy.tsx`: 16px title level with the close button, words under it, buttons at the right, no lines but one under the title while content is scrolled. Cancel is `secondary`. A title is never cut.
-- Pinning lives in the place of the line: pinned is the line as a dot, pointing at the row turns it into the pin, chosen is the full line.
+- Pinned rows hang on one thin rail in the place of the line; the chosen row is where the rail is thick and solid. The pin button is at the far end, comes with the pointer, and the row's marks move over for it. No pin glyph at rest, no characters or mascots anywhere.
 - Disclosure: `disclosureClass` + `Chevron`.
 - Empty, loading, error: `StateMessage`. Status: `Badge` with a status variant, drawn as a coloured dot (or `icon`) and words in ordinary ink. Never a tinted box behind a status word. Other labels: `Badge` default or outline.
 - Choosing: `Picker`, `Segmented`, `Chip`. Pages: `Pagination`.

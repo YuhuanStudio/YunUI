@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { ListFilter, Loader2, Plus, Search, X } from "lucide-react";
+import { ListFilter, Loader2, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Chevron, IconAction, panelClass, TextAction } from "./parts";
 import { isComposingKey } from "../lib/composing";
@@ -681,8 +681,9 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
             onClick={disabled ? undefined : onSelect}
             className={cn(
                 // The bar at the left, its hover and its chosen state are the house menu row's.
-                "dropdown-item group/row py-0 pr-2",
-                pin && "yunui-pin-row pl-6",
+                "dropdown-item group/row py-0",
+                // the pin row sets its own right side: it widens while the pin is out
+                pin ? "yunui-pin-row" : "pr-2",
                 selected && "active",
                 disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer",
             )}
@@ -709,7 +710,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     {/* The glyphs share the second line: beside the name they took the room that tells two models apart. */}
                     {detail && (
                         <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate">
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]">
                                 {typeof option.description === "string" ? <span>{option.description}</span> : option.description}
                             </span>
                             {marks}
@@ -717,21 +718,18 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     )}
                 </span>
             </div>
-            {/* The line of the row is the needle of the pin (yunui.css). */}
             {pin && (
-                <button
-                    type="button"
+                <IconAction
+                    label={pin.label}
                     data-pin=""
-                    aria-label={pin.label}
-                    title={pin.label}
                     data-pin-id={domId}
                     aria-pressed={pin.on}
                     aria-describedby={domId}
                     onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
-                    className="absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl focus-ring-inset"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2"
                 >
-                    <span aria-hidden className="yunui-pin-mark" />
-                </button>
+                    {pin.on ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+                </IconAction>
             )}
         </div>
     );

@@ -161,7 +161,7 @@ export function AgentWorkspaceDemo() {
           name={file.name}
           meta={file.url ? undefined : `${Math.max(1, Math.round(file.size / 1024))} KB`}
           // eslint-disable-next-line @next/next/no-img-element
-          preview={file.url ? <img src={file.url} alt={file.name} /> : undefined}
+          preview={file.url ? <img src={file.url} alt="" /> : undefined}
           onOpen={file.url ? () => setArtifact({ title: file.name, image: file.url }) : undefined}
           openLabel={c.openFile(file.name)}
           actions={remove ? <IconButton size="xs" label={c.removeFile(file.name)} icon={<X className="size-3" />} onClick={() => remove(file.id)} /> : undefined}

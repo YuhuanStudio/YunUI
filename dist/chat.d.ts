@@ -213,7 +213,7 @@ interface ChatAttachmentProps extends React.HTMLAttributes<HTMLDivElement> {
     status?: ChatAttachmentStatus;
     progress?: number;
     actions?: React.ReactNode;
-    /** `lg` is a 64px thumbnail for a picture: the name is its tooltip, status and actions sit over its corners. @defaultValue "sm" */
+    /** `lg` is a 64px thumbnail for a picture: the name is its tooltip and is read out (give the image `alt=""`), status and actions sit over its corners. @defaultValue "sm" */
     size?: "sm" | "lg";
     /** Opens the picture or file: the preview becomes a button. */
     onOpen?: () => void;

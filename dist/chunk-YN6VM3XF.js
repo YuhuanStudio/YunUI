@@ -1,5 +1,5 @@
 "use client";
-import { ChatAttachment } from './chunk-4UVUKG34.js';
+import { ChatAttachment } from './chunk-HCWM2VCZ.js';
 import { Segmented } from './chunk-XJE5NAQ3.js';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem } from './chunk-6DOAXVV4.js';
 import { StateMessage } from './chunk-USTLOWT6.js';
@@ -720,5 +720,5 @@ function ChatComposer({
 }
 
 export { ChatComposer };
-//# sourceMappingURL=chunk-6NGBQWOD.js.map
-//# sourceMappingURL=chunk-6NGBQWOD.js.map
+//# sourceMappingURL=chunk-YN6VM3XF.js.map
+//# sourceMappingURL=chunk-YN6VM3XF.js.map
