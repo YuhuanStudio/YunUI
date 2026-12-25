@@ -6,38 +6,72 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextAction } from "../primitives/parts";
 
-/** What a row far from the screen is assumed to take until it has been drawn once. */
+/** What a row is assumed to take until it has been drawn once. */
 const ROW_ESTIMATE = "auto 120px";
 
 /**
  * Rows far from the screen are neither styled, laid out nor painted (`content-visibility: auto`): a long thread cost
  * every one of them on every streamed word and every scrolled frame. A row is drawn whole once first, so its height
- * is remembered and nothing shifts when it is scrolled back to, and a row near the screen is left without any
- * containment, so what hangs out of it is not clipped. Find in page, selection, focus and readers reach the rest.
+ * is remembered and nothing shifts when it is scrolled back to, and a row within a screen of the view is left without
+ * any containment, so what hangs out of it is not clipped. Find in page, selection, focus and readers reach the rest.
+ *
+ * Which rows are near is found by halving, a handful of rects a scrolled frame: an IntersectionObserver over a
+ * thousand rows cost more in every frame than what it saved.
  */
-function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>, hasChildren: boolean) {
-  const observer = useRef<IntersectionObserver | null>(null);
-  const seen = useRef(new WeakSet<Element>());
-  useEffect(() => {
-    const root = scroller.current;
-    if (!root || typeof IntersectionObserver === "undefined") return;
-    observer.current = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) (target as HTMLElement).style.contentVisibility = isIntersecting ? "" : "auto";
-    }, { root, rootMargin: "100% 0px" });
-    seen.current = new WeakSet();
-    return () => { observer.current?.disconnect(); observer.current = null; };
-  }, [scroller, hasChildren]);
+function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>) {
+  const state = useRef({ near: new Set<HTMLElement>(), seen: new WeakSet<HTMLElement>(), fresh: [] as HTMLElement[], frame: 0, count: 0 });
+  const rows = useRef<HTMLCollectionOf<HTMLElement> | null>(null);
+
+  const sort = useCallback(() => {
+    const now = state.current;
+    now.frame = 0;
+    const root = scroller.current, all = rows.current;
+    if (!root || !all) return;
+    const view = root.getBoundingClientRect();
+    const from = view.top - view.height, to = view.bottom + view.height;
+    let low = 0, high = all.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (all[middle].getBoundingClientRect().bottom < from) low = middle + 1; else high = middle;
+    }
+    const near = new Set<HTMLElement>();
+    for (let i = low; i < all.length && all[i].getBoundingClientRect().top <= to; i++) near.add(all[i]);
+    for (const row of now.near) if (!near.has(row)) row.style.contentVisibility = "auto";
+    for (const row of near) if (row.style.contentVisibility) row.style.contentVisibility = "";
+    // new since the last look, and drawn by now
+    for (const row of now.fresh) if (!near.has(row)) row.style.contentVisibility = "auto";
+    now.fresh = [];
+    now.near = near;
+  }, [scroller]);
+
+  const schedule = useCallback(() => {
+    const now = state.current;
+    // two frames: the first may be the one that draws the new rows
+    if (!now.frame) now.frame = requestAnimationFrame(() => { now.frame = requestAnimationFrame(sort); });
+  }, [sort]);
+
   // after every render of the list: rows come with its children
   useEffect(() => {
-    const watch = observer.current;
-    if (!watch) return;
-    for (const row of scroller.current?.querySelectorAll<HTMLElement>('[data-yunui="chat-message"]') ?? []) {
-      if (seen.current.has(row)) continue;
-      seen.current.add(row);
+    const root = scroller.current;
+    if (!root || typeof CSS === "undefined" || !CSS.supports?.("content-visibility", "auto")) return;
+    const all = (rows.current ??= root.getElementsByClassName("yunui-chat-row") as HTMLCollectionOf<HTMLElement>);
+    const now = state.current;
+    const first = all[0], last = all[all.length - 1];
+    // a streamed word changes no row: look only when rows came or went
+    if (all.length === now.count && (!first || now.seen.has(first)) && (!last || now.seen.has(last))) return;
+    now.count = all.length;
+    for (const row of all) {
+      if (now.seen.has(row)) continue;
+      now.seen.add(row);
       row.style.containIntrinsicSize = ROW_ESTIMATE;
-      watch.observe(row);
+      now.fresh.push(row);
     }
+    schedule();
   });
+
+  useEffect(() => () => { cancelAnimationFrame(state.current.frame); state.current.frame = 0; }, []);
+
+  return schedule;
 }
 
 export interface ChatMessageListProps {
@@ -78,7 +112,7 @@ export function ChatMessageList({
   const [away, setAway] = useState(false);
   const hasChildren = React.Children.count(children) > 0;
 
-  useSkipFarRows(scrollRef, hasChildren);
+  const sortRows = useSkipFarRows(scrollRef);
 
   const atBottom = useCallback(() => {
     const el = scrollRef.current;
@@ -89,12 +123,13 @@ export function ChatMessageList({
   const handleScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+    sortRows();
     // Our own steps only ever move down; a move up is the person reading back.
     const movedUp = el.scrollTop < lastTopRef.current - 2;
     lastTopRef.current = el.scrollTop;
     if (movedUp || !stickRef.current) stickRef.current = atBottom();
     setAway((prev) => (prev === !stickRef.current ? prev : !stickRef.current));
-  }, [atBottom]);
+  }, [atBottom, sortRows]);
 
   // Follow new content on a soft lerp so text glides up instead of jumping a line at a
   // time. Scrolling up releases the pin; reaching the bottom again takes it back.
@@ -129,6 +164,7 @@ export function ChatMessageList({
       lastTopRef.current = el.scrollTop;
     }
     const observer = new ResizeObserver(() => {
+      sortRows();
       if (stickRef.current) follow();
     });
     observer.observe(el);
@@ -140,7 +176,7 @@ export function ChatMessageList({
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
       frameRef.current = 0;
     };
-  }, [autoScroll, hasChildren, follow]);
+  }, [autoScroll, hasChildren, follow, sortRows]);
 
   const jumpToLatest = (event: React.MouseEvent<HTMLButtonElement>) => {
     const el = scrollRef.current;

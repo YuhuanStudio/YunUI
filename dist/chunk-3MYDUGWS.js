@@ -5,7 +5,7 @@ import * as React from 'react';
 import { EyeOff, Eye } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var PasswordInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var PasswordInput = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, error, id, labels, disabled, "aria-describedby": describedBy, ...props }, ref) => {
     const [show, setShow] = React.useState(false);
     const reactId = React.useId();
@@ -41,7 +41,7 @@ var PasswordInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.for
       error && /* @__PURE__ */ jsx(FieldError, { id: errorId, children: error })
     ] });
   }
-); c.displayName = "PasswordInput"; return c; })();
+); yunuiPart.displayName = "PasswordInput"; return yunuiPart; })();
 
 
 export { PasswordInput };

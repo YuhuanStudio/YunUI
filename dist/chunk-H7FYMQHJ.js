@@ -4,7 +4,7 @@ import { Minus, Check } from 'lucide-react';
 import { jsx } from 'react/jsx-runtime';
 
 // src/primitives/checkbox.tsx
-var Checkbox = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
+var Checkbox = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ forwardRef(
   ({ checked = false, onCheckedChange, disabled = false, className = "", id, ...props }, ref) => {
     const filled = checked === true || checked === "indeterminate";
     return /* @__PURE__ */ jsx(
@@ -31,7 +31,7 @@ var Checkbox = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
       }
     );
   }
-); c.displayName = "Checkbox"; return c; })();
+); yunuiPart.displayName = "Checkbox"; return yunuiPart; })();
 
 
 export { Checkbox };

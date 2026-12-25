@@ -114,7 +114,7 @@ var rowsMap = {
   11: "grid-rows-11",
   12: "grid-rows-12"
 };
-var Flex = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Flex = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({
     as,
     direction = "row",
@@ -151,9 +151,9 @@ var Flex = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
       }
     );
   }
-); c.displayName = "Flex"; return c; })();
+); yunuiPart.displayName = "Flex"; return yunuiPart; })();
 
-var Grid = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Grid = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ as, columns, rows, gap, align, padding, responsive = true, className, children, ...props }, ref) => {
     const Comp = as ?? "div";
     return /* @__PURE__ */ jsx(
@@ -174,19 +174,19 @@ var Grid = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
       }
     );
   }
-); c.displayName = "Grid"; return c; })();
+); yunuiPart.displayName = "Grid"; return yunuiPart; })();
 
-var Column = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Column = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   (props, ref) => /* @__PURE__ */ jsx(Flex, { ref, direction: "col", ...props })
-); c.displayName = "Column"; return c; })();
+); yunuiPart.displayName = "Column"; return yunuiPart; })();
 
-var Row = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Row = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   (props, ref) => /* @__PURE__ */ jsx(Flex, { ref, direction: "row", ...props })
-); c.displayName = "Row"; return c; })();
+); yunuiPart.displayName = "Row"; return yunuiPart; })();
 
-var Stack = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Stack = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ gap = 4, ...props }, ref) => /* @__PURE__ */ jsx(Flex, { ref, direction: "col", gap, ...props })
-); c.displayName = "Stack"; return c; })();
+); yunuiPart.displayName = "Stack"; return yunuiPart; })();
 
 
 export { Column, Flex, Grid, Row, Stack };

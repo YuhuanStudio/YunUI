@@ -4,7 +4,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var ToolbarItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var ToolbarItem = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ icon, label, showLabel = false, pressed, emphasis = false, tooltipSide = "top", className, type, children, ...props }, ref) => {
     const button = /* @__PURE__ */ jsxs(
       "button",
@@ -31,7 +31,7 @@ var ToolbarItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
     );
     return showLabel || children ? button : /* @__PURE__ */ jsx(HoverTip, { content: label, side: tooltipSide, children: button });
   }
-); c.displayName = "ToolbarItem"; return c; })();
+); yunuiPart.displayName = "ToolbarItem"; return yunuiPart; })();
 
 
 export { ToolbarItem };

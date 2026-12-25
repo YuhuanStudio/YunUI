@@ -231,6 +231,22 @@ The host bench's `idle 5 s` line (agent screen) still reads about 300 style reca
 a frame 60 times a second, and each frame updates running animations. Without it (`anims.mjs` on the same build):
 120 recalcs in 2 s before, 10 after (13 ms and 1 ms).
 
+The text shimmer is now two moving windows over still copies of the label (the sweep's resting colour and its peak),
+each with a counter-moving copy inside: transforms only. Frames held at the same times beside the old stylesheet
+(`shim.mjs`, both engines, light, dark, true black, brand, truncated, right to left, emoji, a host text colour,
+reduced motion) differ in glyph anti-aliasing, and in one way on purpose or at least knowingly: a colour emoji now
+stays in colour where it was filled with the sweep's grey. A label is one line (it truncates), so there is no wrapped
+case.
+
+### Screenshots
+
+Every English docs page, `/` and `/showcase` (218 of 221 loaded), the same DOM rendered with the old and the new
+stylesheet (`shots-css/cmp.mjs`, `cmp-shim.mjs`), 1440px, light, dark, true black and a brand, both engines.
+Differences left: shimmering labels (6-160 pixels of anti-aliasing each); one to four pixel noise on five pages; in
+true black, MembershipCard, where the old attribute selectors painted a `bg-white/8` chip solid white and a
+`text-white/45` label solid. One WebKit light `/docs/chat` frame differed by a reflow that did not repeat in the
+other themes.
+
 ### Ordinary operations (median of 9 per run, ms), Chromium 4x, `app` page
 
 `node bench.mjs chromium before,after plain,app`. Differences under about 15% are noise on this machine.
@@ -288,6 +304,383 @@ server component's import brought the whole barrel. They no longer carry the dir
 re-export does). webpack needs the opposite (without the directive: 308 KB), so `tsup` writes a second copy,
 `<entry>.webpack.js`, chosen by the `webpack` export condition. Vite and other bundlers take `<entry>.js`.
 `experimental.optimizePackageImports` did not help Turbopack.
+
+Avoidable, in order: Shiki's static core (above); KaTeX for hosts with no formulas (needs a design decision);
+`react-remove-scroll` and floating-ui arrive with anything that opens a Radix popover, which is what they are for.
+Icon tables are small (`ProviderIcon` 4.6 KB). "Before" and "now" differ for some rows because of other work on the
+same branch, not because of anything here.
+
+### Every public export alone (KB min+gzip; parts: KB min of the 25 largest modules)
+
+| Export | entry | before | now | made of |
+| --- | --- | --- | --- | --- |
+| MarkdownRenderer | content | 278.4 | 280.4 | yunui 569, other deps 44, tailwind-merge 27 |
+| AgentChat | ai | 89.7 | 95.6 | yunui 163, tailwind-merge 27 |
+| BlockMath | content | 86.6 | 86.6 | yunui 267, tailwind-merge 27 |
+| InlineMath | content | 86.6 | 86.6 | yunui 267, tailwind-merge 27 |
+| MathRenderer | content | 86.6 | 86.6 | yunui 267, tailwind-merge 27 |
+| CodeBlock | content | 70.0 | 70.8 | yunui 138, other deps 30, tailwind-merge 27 |
+| CodeBlock | code | 69.8 | 70.7 | yunui 138, other deps 30, tailwind-merge 27 |
+| ChatComposer | chat | 63.7 | 65.8 | yunui 130, tailwind-merge 27 |
+| AgentCompare | ai | 42.6 | 45.6 | yunui 87, tailwind-merge 27 |
+| AgentReply | ai | 42.3 | 45.3 | yunui 87, tailwind-merge 27 |
+| AutomationSentence | ai | 43.9 | 44.2 | yunui 87, tailwind-merge 27 |
+| CustomSelect | index | 43.6 | 44.0 | yunui 85, tailwind-merge 27 |
+| ModelMultiSelect | pickers | 42.8 | 43.1 | yunui 83, tailwind-merge 27 |
+| ModelSelect | pickers | 42.8 | 43.1 | yunui 83, tailwind-merge 27 |
+| Picker | index | 42.2 | 42.5 | yunui 83, tailwind-merge 27 |
+| SettingsShell | patterns | 40.8 | 41.1 | yunui 81, tailwind-merge 27 |
+| MotionSpan | motion | 39.9 | 39.9 | yunui 75 |
+| MotionDiv | motion | 39.9 | 39.9 | yunui 75 |
+| ContextMeter | ai | 36.6 | 37.7 | yunui 69, tailwind-merge 27 |
+| DropdownMenuContent | index | 35.6 | 36.9 | yunui 73, tailwind-merge 27 |
+| DatePicker | index | 36.0 | 36.7 | yunui 67, tailwind-merge 27 |
+| SelectContent | index | 36.5 | 36.5 | yunui 72, tailwind-merge 27 |
+| DropdownMenuSubContent | index | 34.8 | 34.8 | yunui 68, tailwind-merge 27 |
+| MediaGallery | patterns | 34.1 | 34.3 | yunui 66, tailwind-merge 27 |
+| PopoverContent | index | 30.2 | 32.1 | yunui 60, tailwind-merge 27 |
+| GenerationStats | chat | 30.7 | 31.5 | yunui 61, tailwind-merge 27 |
+| InlineCitation | content | 29.0 | 29.8 | yunui 56, tailwind-merge 27 |
+| UsageDialog | ai | 29.4 | 29.6 | yunui 52, tailwind-merge 27 |
+| StatusPill | patterns | 27.5 | 28.3 | yunui 56, tailwind-merge 27 |
+| ToolbarItem | index | 27.5 | 28.2 | yunui 55, tailwind-merge 27 |
+| IconButton | index | 27.5 | 28.2 | yunui 55, tailwind-merge 27 |
+| MermaidDiagram | content | 27.0 | 27.4 | yunui 46, tailwind-merge 27 |
+| TooltipContent | index | 25.1 | 25.1 | yunui 46, tailwind-merge 27 |
+| ContentImage | content | 24.3 | 24.4 | yunui 41, tailwind-merge 27 |
+| TraceTimeline | patterns | 23.8 | 24.0 | yunui 42, tailwind-merge 27 |
+| MetricChart | charts | 23.7 | 23.8 | yunui 38, tailwind-merge 27 |
+| ShortcutSheet | patterns | 23.8 | 23.8 | yunui 38, tailwind-merge 27 |
+| ApprovalQuestion | ai | 23.3 | 23.7 | yunui 41, tailwind-merge 27 |
+| ImageLightbox | content | 22.9 | 23.0 | yunui 38, tailwind-merge 27 |
+| QuizCard | ai | 23.0 | 23.0 | yunui 39, tailwind-merge 27 |
+| DialogContent | index | 22.2 | 22.2 | yunui 35, tailwind-merge 27 |
+| AudioPlayer | patterns | 20.5 | 20.5 | yunui 32, tailwind-merge 27 |
+| Toaster | index | 18.9 | 18.9 | yunui 36, tailwind-merge 27 |
+| AgentTimeline | ai | 16.9 | 18.9 | yunui 28, tailwind-merge 27 |
+| SegmentedMultiSelect | index | 18.8 | 18.8 | yunui 29, tailwind-merge 27 |
+| SegmentedSelect | index | 18.8 | 18.8 | yunui 29, tailwind-merge 27 |
+| SegmentedTray | index | 18.8 | 18.8 | yunui 29, tailwind-merge 27 |
+| Segmented | index | 18.8 | 18.8 | yunui 29, tailwind-merge 27 |
+| Slider | index | 18.4 | 18.4 | yunui 28, tailwind-merge 27 |
+| Navbar | patterns | 18.0 | 18.0 | tailwind-merge 27, yunui 23 |
+| SelectTrigger | index | 17.9 | 17.9 | tailwind-merge 27, yunui 24 |
+| Combobox | index | 16.6 | 17.6 | tailwind-merge 27, yunui 23 |
+| DropdownMenuSubTrigger | index | 17.6 | 17.6 | tailwind-merge 27, yunui 24 |
+| RadioGroupItem | index | 17.3 | 17.3 | tailwind-merge 27, yunui 25 |
+| SelectScrollDownButton | index | 17.3 | 17.3 | tailwind-merge 27, yunui 23 |
+| SelectScrollUpButton | index | 17.2 | 17.2 | tailwind-merge 27, yunui 23 |
+| DialogOverlay | index | 17.1 | 17.1 | tailwind-merge 27, yunui 23 |
+| CodeDemo | patterns | 16.5 | 17.0 | tailwind-merge 27, yunui 21 |
+| SelectItem | index | 16.7 | 16.7 | tailwind-merge 27, yunui 23 |
+| AgentJobCard | ai | 16.4 | 16.5 | tailwind-merge 27, yunui 21 |
+| CodeBlock | patterns | 15.9 | 16.4 | tailwind-merge 27, yunui 19 |
+| TimeSeriesChart | index | 16.4 | 16.4 | tailwind-merge 27, yunui 19 |
+| DropdownMenuCheckboxItem | index | 16.2 | 16.2 | tailwind-merge 27, yunui 21 |
+| DropdownMenuRadioItem | index | 16.2 | 16.2 | tailwind-merge 27, yunui 21 |
+| TabsList | index | 16.2 | 16.2 | tailwind-merge 27, yunui 22 |
+| DropdownMenuItem | index | 16.2 | 16.2 | tailwind-merge 27, yunui 21 |
+| RadioGroup | index | 16.1 | 16.1 | tailwind-merge 27, yunui 21 |
+| CommandPalette | index | 16.0 | 16.1 | tailwind-merge 27, yunui 19 |
+| ScrollArea | index | 16.0 | 16.0 | tailwind-merge 27, yunui 24 |
+| ThemeToggle | index | 16.0 | 16.0 | tailwind-merge 27, yunui 17 |
+| RegenerateConfirmModal | index | 15.8 | 15.8 | tailwind-merge 27, yunui 18 |
+| DeleteConfirmModal | index | 15.8 | 15.8 | tailwind-merge 27, yunui 18 |
+| ConfirmModal | index | 15.7 | 15.8 | tailwind-merge 27, yunui 18 |
+| StreamingText | chat | 15.6 | 15.8 | tailwind-merge 27, yunui 18 |
+| SelectLabel | index | 15.6 | 15.6 | tailwind-merge 27, yunui 20 |
+| SelectSeparator | index | 15.6 | 15.6 | tailwind-merge 27, yunui 20 |
+| AccountMenu | ai | 15.3 | 15.3 | tailwind-merge 27, yunui 16 |
+| Accordion | index | 15.3 | 15.3 | tailwind-merge 27, yunui 19 |
+| ToolCall | ai | 14.7 | 15.3 | tailwind-merge 27, yunui 17 |
+| AccordionTrigger | index | 15.2 | 15.2 | tailwind-merge 27, yunui 17 |
+| ModelCard | model-card | 15.2 | 15.2 | tailwind-merge 27, yunui 16 |
+| BlogPostHeader | patterns | 15.2 | 15.2 | tailwind-merge 27, yunui 16 |
+| TabsTrigger | index | 15.2 | 15.2 | tailwind-merge 27, yunui 18 |
+| ScrollBar | index | 15.0 | 15.0 | tailwind-merge 27, yunui 20 |
+| AccordionContent | index | 14.9 | 14.9 | tailwind-merge 27, yunui 18 |
+| TabsContent | index | 14.7 | 14.7 | tailwind-merge 27, yunui 17 |
+| ContextCards | chat | 14.6 | 14.6 | tailwind-merge 27, yunui 15 |
+| CapabilityBadge | patterns | 14.5 | 14.6 | tailwind-merge 27, yunui 17 |
+| DropdownMenuLabel | index | 14.5 | 14.5 | tailwind-merge 27, yunui 16 |
+| Modal | index | 14.5 | 14.5 | tailwind-merge 27, yunui 15 |
+| DropdownMenuSeparator | index | 14.5 | 14.5 | tailwind-merge 27, yunui 16 |
+| CredentialSetup | ai | 14.3 | 14.3 | tailwind-merge 27, yunui 14 |
+| Heatmap | index | 13.9 | 14.1 | tailwind-merge 27, yunui 13 |
+| ThinkingBlock | ai | 14.0 | 14.0 | tailwind-merge 27, yunui 14 |
+| BrandTile | patterns | 14.0 | 14.0 | tailwind-merge 27, yunui 12 |
+| SelectionActions | ai | 13.8 | 13.9 | tailwind-merge 27, yunui 13 |
+| ChatAttachment | chat | 13.7 | 13.7 | tailwind-merge 27, yunui 13 |
+| ColumnChart | charts | 13.7 | 13.7 | tailwind-merge 27, yunui 12 |
+| LanguageSwitcher | ai | 13.6 | 13.6 | tailwind-merge 27, yunui 12 |
+| AreaChart | index | 13.6 | 13.6 | tailwind-merge 27, yunui 12 |
+| ArtifactCard | ai | 11.8 | 13.4 | tailwind-merge 27, yunui 11 |
+| BarChart | index | 13.1 | 13.4 | tailwind-merge 27, yunui 12 |
+| Sidebar | patterns | 13.3 | 13.3 | tailwind-merge 27, yunui 11 |
+| ContextBreakdown | ai | 13.1 | 13.3 | tailwind-merge 27, yunui 11 |
+| ConnectRequest | ai | 13.2 | 13.2 | tailwind-merge 27, yunui 12 |
+| ChatNudgeBubble | chat | 13.2 | 13.2 | tailwind-merge 27, yunui 12 |
+| CalloutBlock | content | 13.1 | 13.1 | tailwind-merge 27, yunui 10 |
+| MediaPageHeader | patterns | 13.1 | 13.1 | tailwind-merge 27, yunui 11 |
+| ChatSources | chat | 12.8 | 12.8 | tailwind-merge 27, yunui 10 |
+| DiffTable | ai | 12.8 | 12.8 | tailwind-merge 27, yunui 11 |
+| Sheet | index | 12.7 | 12.8 | tailwind-merge 27, yunui 10 |
+| ModelEntity | model | 12.7 | 12.7 | tailwind-merge 27, yunui 9 |
+| BlogCard | patterns | 12.6 | 12.6 | tailwind-merge 27, yunui 9 |
+| MediaErrorState | patterns | 12.6 | 12.5 | tailwind-merge 27, yunui 9 |
+| DisclosureCard | patterns | 15.1 | 12.5 | tailwind-merge 27, yunui 10 |
+| MediaLoadingState | patterns | 12.5 | 12.5 | tailwind-merge 27, yunui 9 |
+| DonutChart | index | 12.5 | 12.5 | tailwind-merge 27, yunui 9 |
+| AgentPlan | ai | 12.4 | 12.5 | tailwind-merge 27, yunui 10 |
+| AccountLockedCard | patterns | 12.3 | 12.3 | tailwind-merge 27, yunui 9 |
+| FellowsBanner | patterns | 12.2 | 12.2 | tailwind-merge 27, yunui 8 |
+| ModelUsageRow | ai | 12.2 | 12.2 | tailwind-merge 27, yunui 10 |
+| CapabilityIcon | model | 12.0 | 12.0 | tailwind-merge 27, yunui 9 |
+| Calendar | index | 12.0 | 12.0 | tailwind-merge 27, yunui 8 |
+| SessionItem | patterns | 11.8 | 12.0 | tailwind-merge 27, yunui 9 |
+| ChatEmptyState | chat | 12.0 | 12.0 | tailwind-merge 27, yunui 8 |
+| NotificationItem | patterns | 11.9 | 11.9 | tailwind-merge 27, yunui 8 |
+| StatusBadge | patterns | 11.9 | 11.9 | tailwind-merge 27, yunui 7 |
+| ToolCallGroup | ai | 11.8 | 11.9 | tailwind-merge 27, yunui 8 |
+| ActiveBadge | patterns | 11.8 | 11.8 | tailwind-merge 27, yunui 7 |
+| SourceBadge | patterns | 11.8 | 11.8 | tailwind-merge 27, yunui 7 |
+| NotificationPanel | patterns | 11.7 | 11.7 | tailwind-merge 27, yunui 7 |
+| StatusIsland | patterns | 11.6 | 11.7 | tailwind-merge 27, yunui 8 |
+| FellowBadge | patterns | 11.7 | 11.7 | tailwind-merge 27, yunui 7 |
+| Progress | index | 11.7 | 11.7 | tailwind-merge 27, yunui 8 |
+| JsonView | ai | 11.6 | 11.6 | tailwind-merge 27, yunui 7 |
+| StepSlider | index | 11.6 | 11.6 | tailwind-merge 27, yunui 7 |
+| ErrorBoundary | patterns | 11.5 | 11.5 | tailwind-merge 27, yunui 7 |
+| FeatureLockedState | patterns | 11.5 | 11.5 | tailwind-merge 27, yunui 7 |
+| AvatarImage | index | 11.5 | 11.5 | tailwind-merge 27, yunui 8 |
+| DeprecatedBadge | patterns | 11.5 | 11.5 | tailwind-merge 27, yunui 7 |
+| RankedList | patterns | 11.5 | 11.5 | tailwind-merge 27, yunui 7 |
+| SourceFavicon | chat | 11.4 | 11.4 | tailwind-merge 27, yunui 6 |
+| AvatarFallback | index | 11.4 | 11.4 | tailwind-merge 27, yunui 7 |
+| ArtifactKindTile | ai | 11.4 | 11.4 | tailwind-merge 27, yunui 6 |
+| Avatar | index | 11.4 | 11.4 | tailwind-merge 27, yunui 7 |
+| ChatMessageList | chat | 10.9 | 11.4 | tailwind-merge 27, yunui 6 |
+| LinkRow | patterns | 11.4 | 11.4 | tailwind-merge 27, yunui 6 |
+| EmptyState | index | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| TableState | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| ArchiveCalendar | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 7 |
+| ShinyButton | index | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| PageEmptyState | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| PageErrorState | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| PageLoadingState | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| MediaEmptyState | patterns | 11.3 | 11.3 | tailwind-merge 27, yunui 6 |
+| PageLoader | index | 11.3 | 11.2 | tailwind-merge 27, yunui 6 |
+| StateMessage | index | 11.2 | 11.2 | tailwind-merge 27, yunui 6 |
+| QuotaRow | patterns | 11.1 | 11.1 | tailwind-merge 27, yunui 6 |
+| BackLink | patterns | 11.1 | 11.1 | tailwind-merge 27, yunui 6 |
+| DialogTitle | index | 11.0 | 11.0 | tailwind-merge 27, yunui 7 |
+| ConnectedAccountRow | patterns | 10.8 | 11.0 | tailwind-merge 27, yunui 6 |
+| StatCard | patterns | 10.8 | 11.0 | tailwind-merge 27, yunui 5 |
+| DialogDescription | index | 11.0 | 11.0 | tailwind-merge 27, yunui 6 |
+| AgentRunStatus | ai | 10.9 | 11.0 | tailwind-merge 27, yunui 6 |
+| Banner | patterns | 10.9 | 10.9 | tailwind-merge 27, yunui 5 |
+| MessageEditor | chat | 10.8 | 10.9 | tailwind-merge 27, yunui 5 |
+| PasswordInput | index | 10.9 | 10.9 | tailwind-merge 27, yunui 5 |
+| NumberInput | index | 10.8 | 10.9 | tailwind-merge 27, yunui 5 |
+| Alert | index | 10.9 | 10.9 | tailwind-merge 27, yunui 5 |
+| LLMCopyButton | patterns | 10.8 | 10.8 | tailwind-merge 27, yunui 5 |
+| ChatMessage | chat | 10.8 | 10.8 | tailwind-merge 27, yunui 6 |
+| MetricHero | index | 10.7 | 10.8 | tailwind-merge 27, yunui 5 |
+| CollapsibleContent | index | 12.2 | 10.7 | tailwind-merge 27, yunui 6 |
+| SparklineTip | charts | 10.7 | 10.7 | tailwind-merge 27, yunui 5 |
+| SimplePagination | patterns | 10.7 | 10.7 | tailwind-merge 27, yunui 5 |
+| BlogPagination | patterns | 10.7 | 10.7 | tailwind-merge 27, yunui 4 |
+| Pagination | index | 10.6 | 10.6 | tailwind-merge 27, yunui 4 |
+| SearchInput | index | 10.6 | 10.6 | tailwind-merge 27, yunui 4 |
+| NavItem | index | 10.3 | 10.6 | tailwind-merge 27, yunui 5 |
+| MistakeCard | ai | 10.6 | 10.6 | tailwind-merge 27, yunui 4 |
+| OAuthButtons | patterns | 10.6 | 10.6 | tailwind-merge 27, yunui 4 |
+| AvatarUploader | patterns | 10.5 | 10.5 | tailwind-merge 27, yunui 4 |
+| AuthShell | patterns | 10.4 | 10.4 | tailwind-merge 27, yunui 5 |
+| MarketingHero | patterns | 10.3 | 10.4 | tailwind-merge 27, yunui 4 |
+| MemoryItem | ai | 10.4 | 10.4 | tailwind-merge 27, yunui 4 |
+| TableHead | index | 10.4 | 10.4 | tailwind-merge 27, yunui 4 |
+| Th | index | 10.4 | 10.4 | tailwind-merge 27, yunui 4 |
+| NotificationBell | patterns | 10.3 | 10.3 | tailwind-merge 27, yunui 3 |
+| MessageVersions | chat | 10.3 | 10.3 | tailwind-merge 27, yunui 4 |
+| StackedProgress | index | 10.3 | 10.3 | tailwind-merge 27, yunui 4 |
+| Input | index | 10.3 | 10.3 | tailwind-merge 27, yunui 3 |
+| Textarea | index | 10.2 | 10.2 | tailwind-merge 27, yunui 3 |
+| Tag | index | 10.2 | 10.2 | tailwind-merge 27, yunui 3 |
+| MessageEditButton | chat | 10.2 | 10.2 | tailwind-merge 27, yunui 3 |
+| Badge | index | 10.2 | 10.2 | tailwind-merge 27, yunui 3 |
+| InlineStatus | index | 10.1 | 10.1 | tailwind-merge 27, yunui 3 |
+| Button | index | 10.1 | 10.1 | tailwind-merge 27, yunui 3 |
+| BreadcrumbLink | index | 10.1 | 10.1 | tailwind-merge 27, yunui 4 |
+| SegmentedBar | index | 10.1 | 10.1 | tailwind-merge 27, yunui 4 |
+| StatusIslandNavRow | patterns | 10.1 | 10.1 | tailwind-merge 27, yunui 3 |
+| Steps | index | 10.1 | 10.1 | tailwind-merge 27, yunui 3 |
+| LiveNumber | index | 10.0 | 10.0 | tailwind-merge 27, yunui 4 |
+| LiveBar | index | 10.0 | 10.0 | tailwind-merge 27, yunui 4 |
+| PullQuote | patterns | 10.0 | 10.0 | tailwind-merge 27, yunui 3 |
+| AgentAvatar | ai | 9.9 | 9.9 | tailwind-merge 27, yunui 3 |
+| Spinner | index | 9.9 | 9.9 | tailwind-merge 27, yunui 2 |
+| SectionNav | patterns | 9.7 | 9.9 | tailwind-merge 27, yunui 3 |
+| BreadcrumbEllipsis | index | 9.8 | 9.8 | tailwind-merge 27, yunui 2 |
+| MembershipCard | patterns | 9.8 | 9.8 | tailwind-merge 27, yunui 4 |
+| BreadcrumbSeparator | index | 9.8 | 9.8 | tailwind-merge 27, yunui 2 |
+| DetailRow | patterns | 9.7 | 9.7 | tailwind-merge 27, yunui 3 |
+| Sparkline | index | 9.7 | 9.7 | tailwind-merge 27, yunui 3 |
+| AgentLoading | ai | 9.6 | 9.6 | tailwind-merge 27, yunui 3 |
+| HeldText | index | 9.6 | 9.6 | tailwind-merge 27, yunui 3 |
+| Table | index | 9.6 | 9.6 | tailwind-merge 27, yunui 3 |
+| DropdownMenuPortal | index | 6.8 | 9.5 | yunui 27 |
+| MotionNumber | index | 9.3 | 9.5 | tailwind-merge 27, yunui 2 |
+| HoldButton | index | 9.5 | 9.5 | tailwind-merge 27, yunui 2 |
+| SegmentMeter | index | 9.5 | 9.5 | tailwind-merge 27, yunui 2 |
+| HugWidth | index | 9.5 | 9.5 | tailwind-merge 27, yunui 2 |
+| Toolbar | index | 9.4 | 9.4 | tailwind-merge 27 |
+| TokenConfidence | patterns | 9.4 | 9.4 | tailwind-merge 27, yunui 2 |
+| PaletteSwatches | index | 9.4 | 9.4 | tailwind-merge 27 |
+| ModelManagerCard | ai | 9.4 | 9.4 | tailwind-merge 27, yunui 3 |
+| ScrollFade | index | 9.4 | 9.4 | tailwind-merge 27 |
+| FileDropzone | index | 9.3 | 9.3 | tailwind-merge 27 |
+| Gauge | index | 9.3 | 9.3 | tailwind-merge 27 |
+| StreamHealth | patterns | 9.3 | 9.3 | tailwind-merge 27, yunui 2 |
+| MediaInspector | patterns | 9.3 | 9.3 | tailwind-merge 27, yunui 2 |
+| CategoryFilter | patterns | 9.2 | 9.2 | tailwind-merge 27 |
+| InlineCode | content | 9.2 | 9.2 | tailwind-merge 27 |
+| Marquee | index | 9.2 | 9.2 | tailwind-merge 27 |
+| Stack | index | 9.2 | 9.2 | tailwind-merge 27 |
+| FeatureCard | patterns | 9.2 | 9.2 | tailwind-merge 27 |
+| Grid | index | 9.2 | 9.2 | tailwind-merge 27, yunui 2 |
+| Presence | index | 9.2 | 9.2 | tailwind-merge 27 |
+| Column | index | 9.2 | 9.2 | tailwind-merge 27 |
+| Row | index | 9.2 | 9.2 | tailwind-merge 27 |
+| SettingRow | patterns | 9.2 | 9.2 | tailwind-merge 27 |
+| Flex | index | 9.1 | 9.1 | tailwind-merge 27 |
+| MetricBar | patterns | 9.1 | 9.1 | tailwind-merge 27 |
+| BoundedText | patterns | 9.1 | 9.1 | tailwind-merge 27 |
+| CTASection | patterns | 9.1 | 9.1 | tailwind-merge 27 |
+| MemoryGroup | ai | 9.1 | 9.1 | tailwind-merge 27 |
+| Chip | index | 9.0 | 9.1 | tailwind-merge 27 |
+| BentoCard | index | 9.0 | 9.0 | tailwind-merge 27 |
+| SectionHeading | patterns | 9.0 | 9.0 | tailwind-merge 27 |
+| StatusIslandHeader | patterns | 9.0 | 9.0 | tailwind-merge 27 |
+| IconTile | index | 9.0 | 9.0 | tailwind-merge 27 |
+| ChoiceCard | index | 9.0 | 9.0 | tailwind-merge 27 |
+| StatusIslandCard | patterns | 9.0 | 9.0 | tailwind-merge 27 |
+| AvatarGroup | index | 9.0 | 9.0 | tailwind-merge 27 |
+| SkeletonSwap | index | 9.0 | 9.0 | tailwind-merge 27 |
+| StatusIndicator | index | 9.0 | 9.0 | tailwind-merge 27 |
+| ListItem | index | 9.0 | 9.0 | tailwind-merge 27 |
+| StatusIslandMetric | patterns | 9.0 | 9.0 | tailwind-merge 27 |
+| WorkspaceLayout | patterns | 9.0 | 9.0 | tailwind-merge 27 |
+| ChatHeader | chat | 8.9 | 8.9 | tailwind-merge 27 |
+| Figure | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| GroupLabel | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| MemoryList | ai | 8.9 | 8.9 | tailwind-merge 27 |
+| SettingsGroup | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| TextShimmer | index | 8.9 | 8.9 | tailwind-merge 27 |
+| StatusPillBar | patterns | 11.7 | 8.9 | tailwind-merge 27 |
+| ChatAttachmentList | chat | 8.9 | 8.9 | tailwind-merge 27 |
+| StatusIslandNavGroup | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| HoverRow | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| PageHeader | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| InlineCode | code | 8.9 | 8.9 | tailwind-merge 27 |
+| RowList | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| TableCell | index | 8.9 | 8.9 | tailwind-merge 27 |
+| Td | index | 8.9 | 8.9 | tailwind-merge 27 |
+| PageLayout | patterns | 8.9 | 8.9 | tailwind-merge 27 |
+| TableRow | index | 8.9 | 8.9 | tailwind-merge 27 |
+| Tr | index | 8.9 | 8.9 | tailwind-merge 27 |
+| SectionRow | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| Eyebrow | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| Tfoot | index | 8.8 | 8.8 | tailwind-merge 27 |
+| TableFooter | index | 8.8 | 8.8 | tailwind-merge 27 |
+| DialogFooter | index | 8.8 | 8.8 | tailwind-merge 27 |
+| BreadcrumbList | index | 8.8 | 8.8 | tailwind-merge 27 |
+| BreadcrumbPage | index | 8.8 | 8.8 | tailwind-merge 27 |
+| DetailList | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| Separator | index | 8.8 | 8.8 | tailwind-merge 27 |
+| UnitValue | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Thead | index | 8.8 | 8.8 | tailwind-merge 27 |
+| TableHeader | index | 8.8 | 8.8 | tailwind-merge 27 |
+| ProseArticle | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| BreadcrumbItem | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Pressable | index | 8.8 | 8.8 | tailwind-merge 27 |
+| DropdownMenuShortcut | index | 8.8 | 8.8 | tailwind-merge 27 |
+| CardTitle | index | 8.8 | 8.8 | tailwind-merge 27 |
+| EmptyValue | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Tbody | index | 8.8 | 8.8 | tailwind-merge 27 |
+| TableCaption | index | 8.8 | 8.8 | tailwind-merge 27 |
+| TableBody | index | 8.8 | 8.8 | tailwind-merge 27 |
+| DashboardPage | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| CardFooter | index | 8.8 | 8.8 | tailwind-merge 27 |
+| CardDescription | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Kbd | index | 8.8 | 8.8 | tailwind-merge 27 |
+| StatGrid | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| Card | index | 8.8 | 8.8 | tailwind-merge 27 |
+| CardHeader | index | 8.8 | 8.8 | tailwind-merge 27 |
+| NavStateIndicator | patterns | 8.8 | 8.8 | tailwind-merge 27 |
+| CardContent | index | 8.8 | 8.8 | tailwind-merge 27 |
+| InlineCode | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Label | index | 8.8 | 8.8 | tailwind-merge 27 |
+| BentoGrid | index | 8.8 | 8.8 | tailwind-merge 27 |
+| DialogHeader | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Skeleton | index | 8.8 | 8.8 | tailwind-merge 27 |
+| Select | index | 7.4 | 7.4 | yunui 20 |
+| SelectValue | index | 7.1 | 7.1 | yunui 19 |
+| SelectGroup | index | 7.0 | 7.0 | yunui 19 |
+| DropdownMenuSub | index | 6.8 | 6.8 | yunui 19 |
+| Tabs | index | 6.1 | 6.1 | yunui 17 |
+| AccordionItem | index | 6.0 | 6.0 | yunui 16 |
+| DropdownMenuRadioGroup | index | 6.0 | 5.9 | yunui 16 |
+| DropdownMenuGroup | index | 5.8 | 5.8 | yunui 16 |
+| ModelAvatar | model | 5.3 | 5.3 | yunui 14 |
+| ModelIcon | model | 5.3 | 5.3 | yunui 14 |
+| CapabilitySelector | ai | 5.0 | 5.0 | yunui 13 |
+| ProviderIconImg | ai | 4.6 | 4.6 | yunui 11 |
+| ProviderAvatar | ai | 4.6 | 4.6 | yunui 11 |
+| ProviderIcon | ai | 4.6 | 4.6 | yunui 11 |
+| Tooltip | index | 4.2 | 4.4 | yunui 12 |
+| TooltipTrigger | index | 3.9 | 3.9 | yunui 10 |
+| IDBadge | model | 3.5 | 3.5 | yunui 7 |
+| DialogPortal | index | 3.3 | 3.3 | yunui 9 |
+| Dialog | index | 3.2 | 3.2 | yunui 8 |
+| TooltipProvider | index | 2.9 | 3.0 | yunui 7 |
+| PopoverClose | index | 2.8 | 2.9 | yunui 7 |
+| ModelTypeIcon | ai | 2.8 | 2.8 | yunui 6 |
+| PopoverAnchor | index | 2.6 | 2.8 | yunui 7 |
+| DialogTrigger | index | 2.7 | 2.7 | yunui 7 |
+| DialogClose | index | 2.7 | 2.7 | yunui 7 |
+| FloatingPanel | index | 2.6 | 2.6 | yunui 6 |
+| ArtifactKindIcon | ai | 2.4 | 2.4 | yunui 5 |
+| NavTabs | index | 2.2 | 2.2 | yunui 5 |
+| Footer | patterns | 2.1 | 2.1 | yunui 5 |
+| ReadingProgress | patterns | 2.0 | 2.0 | yunui 3 |
+| DropdownMenuTrigger | index | 6.6 | 1.8 | yunui 4 |
+| Collapsible | index | 3.3 | 1.6 | yunui 4 |
+| PopoverTrigger | index | 3.1 | 1.6 | yunui 4 |
+| ViewOptions | patterns | 1.6 | 1.6 | yunui 3 |
+| Checkbox | index | 1.6 | 1.6 | yunui 3 |
+| CollapsibleTrigger | index | 2.7 | 1.6 | yunui 3 |
+| LiveSparkline | index | 1.5 | 1.5 | yunui 3 |
+| YunUIProvider | adapters | 1.4 | 1.5 | yunui 3 |
+| YunUIContext | adapters | 1.4 | 1.4 | yunui 3 |
+| ProviderNames | ai | 0.9 | 0.9 |  |
+| Switch | index | 0.8 | 0.8 | yunui 2 |
+| AnimatedNumber | index | 0.7 | 0.8 |  |
+| InstagramIcon | ai | 0.6 | 0.6 |  |
+| DiscordIcon | ai | 0.6 | 0.6 |  |
+| StableHeight | index | 0.6 | 0.6 |  |
+| GithubIcon | ai | 0.5 | 0.5 |  |
+| DropdownMenu | index | 7.1 | 0.5 |  |
+| Popover | index | 3.4 | 0.4 |  |
+| WidthRatchet | index | 0.4 | 0.4 |  |
+| BackgroundEffects | patterns | 0.3 | 0.3 |  |
+| BarModel | index | 0.3 | 0.3 |  |
+| Ticker | index | 0.3 | 0.3 |  |
+| MetricChartGroup | index | 0.3 | 0.3 |  |
+| Readout | index | 0.2 | 0.2 |  |
+| Breadcrumb | index | 0.2 | 0.2 |  |
+| HeroAccent | patterns | 0.2 | 0.2 |  |
+| BurstGovernor | index | 0.2 | 0.2 |  |
 
 ## Guards for both
 

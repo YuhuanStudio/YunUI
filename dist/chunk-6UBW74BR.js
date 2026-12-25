@@ -9,7 +9,7 @@ import { jsxs, jsx } from 'react/jsx-runtime';
 var Select = SelectPrimitive.Root;
 var SelectValue = SelectPrimitive.Value;
 var SelectGroup = SelectPrimitive.Group;
-var SelectTrigger = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, size = "md", ...props }, ref) => /* @__PURE__ */ jsxs(
+var SelectTrigger = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, size = "md", ...props }, ref) => /* @__PURE__ */ jsxs(
   SelectPrimitive.Trigger,
   {
     ref,
@@ -25,9 +25,9 @@ var SelectTrigger = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.for
       /* @__PURE__ */ jsx(SelectPrimitive.Icon, { asChild: true, children: /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": true, className: "size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) group-data-[state=open]/select:rotate-180 motion-reduce:transition-none" }) })
     ]
   }
-)); c.displayName = SelectPrimitive.Trigger.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.Trigger.displayName; return yunuiPart; })();
 
-var SelectContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var SelectContent = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   SelectPrimitive.Content,
   {
     ref,
@@ -50,9 +50,9 @@ var SelectContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.for
       }
     )
   }
-) })); c.displayName = SelectPrimitive.Content.displayName; return c; })();
+) })); yunuiPart.displayName = SelectPrimitive.Content.displayName; return yunuiPart; })();
 
-var SelectItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectItem = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Item,
   {
     ref,
@@ -65,27 +65,27 @@ var SelectItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
     ...props,
     children: /* @__PURE__ */ jsx(SelectPrimitive.ItemText, { children })
   }
-)); c.displayName = SelectPrimitive.Item.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.Item.displayName; return yunuiPart; })();
 
-var SelectLabel = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectLabel = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Label,
   {
     ref,
     className: cn(rowHeadingClass, className),
     ...props
   }
-)); c.displayName = SelectPrimitive.Label.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.Label.displayName; return yunuiPart; })();
 
-var SelectSeparator = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectSeparator = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Separator,
   {
     ref,
     className: cn("-mx-1 my-1 h-px bg-border", className),
     ...props
   }
-)); c.displayName = SelectPrimitive.Separator.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.Separator.displayName; return yunuiPart; })();
 
-var SelectScrollUpButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollUpButton = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollUpButton,
   {
     ref,
@@ -93,9 +93,9 @@ var SelectScrollUpButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ Re
     ...props,
     children: /* @__PURE__ */ jsx(ChevronUp, { className: "h-4 w-4" })
   }
-)); c.displayName = SelectPrimitive.ScrollUpButton.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.ScrollUpButton.displayName; return yunuiPart; })();
 
-var SelectScrollDownButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollDownButton = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollDownButton,
   {
     ref,
@@ -103,7 +103,7 @@ var SelectScrollDownButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ 
     ...props,
     children: /* @__PURE__ */ jsx(ChevronDown, { className: "h-4 w-4" })
   }
-)); c.displayName = SelectPrimitive.ScrollDownButton.displayName; return c; })();
+)); yunuiPart.displayName = SelectPrimitive.ScrollDownButton.displayName; return yunuiPart; })();
 
 
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue };

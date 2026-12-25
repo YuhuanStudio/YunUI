@@ -32,6 +32,10 @@ export function markPure(code) {
     ts.forEachChild(node, markCalls);
   };
 
+  // The wrapper's local must be a name the module does not use: inside it, the initialiser reads the module's own.
+  let local = "yunuiPart";
+  while (code.includes(local)) local += "_";
+
   const names = new Map();
   for (const statement of file.statements) {
     if (!isDisplayName(statement)) continue;
@@ -52,8 +56,8 @@ export function markPure(code) {
       markCalls(initializer);
       if (!label) continue;
       const value = label.value.getText(file).replace(/\s*\n\s*/g, " ");
-      edits.push({ at: initializer.getStart(file), end: initializer.getStart(file), text: `${PURE}(() => { const c = ` });
-      edits.push({ at: initializer.end, end: initializer.end, text: `; c.displayName = ${value}; return c; })()` });
+      edits.push({ at: initializer.getStart(file), end: initializer.getStart(file), text: `${PURE}(() => { const ${local} = ` });
+      edits.push({ at: initializer.end, end: initializer.end, text: `; ${local}.displayName = ${value}; return ${local}; })()` });
       moved.add(label.statement);
     }
   }

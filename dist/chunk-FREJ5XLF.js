@@ -3,7 +3,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsx } from 'react/jsx-runtime';
 
-var ListItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var ListItem = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, asChild, children, ...props }, ref) => {
     const classes = cn("dropdown-item min-h-8 w-full justify-start text-left disabled:pointer-events-none disabled:opacity-50 focus-ring-inset", className);
     if (asChild && React.isValidElement(children)) {
@@ -15,7 +15,7 @@ var ListItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardR
     }
     return /* @__PURE__ */ jsx("button", { ref, type: "button", className: classes, ...props, children: typeof children === "string" ? /* @__PURE__ */ jsx("span", { className: "min-w-0 truncate", title: children, children }) : children });
   }
-); c.displayName = "ListItem"; return c; })();
+); yunuiPart.displayName = "ListItem"; return yunuiPart; })();
 
 
 export { ListItem };

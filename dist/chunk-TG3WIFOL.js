@@ -4,7 +4,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var Button = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Button = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, variant = "default", size = "md", loading, disabled, asChild, children, ...props }, ref) => {
     const variantMap = {
       default: "btn-primary",
@@ -54,7 +54,7 @@ var Button = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef
       )
     );
   }
-); c.displayName = "Button"; return c; })();
+); yunuiPart.displayName = "Button"; return yunuiPart; })();
 
 
 export { Button };

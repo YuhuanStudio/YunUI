@@ -24,6 +24,11 @@ patch = fixes, anything may change between 0.x releases).
 - `DonutChart` slices without a tone use the accent and then neutrals. Charts of values that are never negative start at 0.
 - `MetricBar` has no dot. A failed `MediaGallery` tile shows the reason, Retry and Delete, never Download.
 - The stylesheet no longer sets `html { scroll-behavior: smooth }`: how a page scrolls is the host's choice. To keep it, add `html { scroll-behavior: smooth; }` to your own CSS.
+- Text shimmer and skeleton animate by `transform` only, so a waiting screen no longer repaints 60 times a second. A colour emoji in a shimmering label stays in colour.
+- True black dims `white` utilities class by class. A translucent or hover-only white utility is no longer painted solid.
+- Under reduced motion only movement and fading keep a transition: a theme switch on a large page went from seconds to under 100 ms. `transitionend` no longer fires there for colour changes.
+- Section links (`SectionNav`, `MarketingHero`) ask for smooth scrolling themselves.
+- The public entries no longer carry `"use client"` (their modules do), with a second copy for webpack: a Next server component importing one component from the root now sends only that one with Turbopack.
 
 ### Added
 
@@ -145,6 +150,7 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - `--accent-foreground` follows the brand, as `--accent` does.
 - The code blocks said "Scroll horizontally" for a line over 72 characters even when it fitted. It is measured now.
 - **`MarkdownRenderer` rebuilt every answer on each token** when a host passed `renderLink`, `onCodeEdit`, `urlTransform` or `diagramSize` inline. It keeps its elements now, whatever is passed. An HTML block, a `[^` in code, a repeated heading or a list of link definitions no longer makes the whole answer parse again, and a Mermaid diagram is drawn once its fence is closed.
+- A theme change (`applyTheme`, `useYunUITheme`, `ThemeToggle`) no longer runs a colour transition on every element of the page.
 - `YunUIProvider` redrew every component below it when `adapters` was written inline.
 - Closing a `Modal`, `Sheet` or `CommandPalette` on a touch device scrolled the page back from the top, in sight.
 - `CommandPalette` lost its place when the results changed under the cursor.

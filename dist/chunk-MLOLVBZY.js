@@ -10,7 +10,7 @@ var iconButtonSizes = {
   sm: "h-7 w-7 rounded-full [&_svg]:size-3.5",
   xs: "h-[11px] w-[11px] rounded-sm hit-area"
 };
-var IconButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var IconButton = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, onPointerEnter, onFocus, ...props }, ref) => {
     const { on, tip } = useHoverTip({ content: label });
     const button = /* @__PURE__ */ jsx(
@@ -44,7 +44,7 @@ var IconButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
       button
     ] });
   }
-); c.displayName = "IconButton"; return c; })();
+); yunuiPart.displayName = "IconButton"; return yunuiPart; })();
 
 
 export { IconButton };

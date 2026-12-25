@@ -109,6 +109,26 @@ function resolveTarget(el?: HTMLElement | null): HTMLElement | null {
   return typeof document !== "undefined" ? document.documentElement : null;
 }
 
+let hold: CSSStyleSheet | null = null;
+let held = 0;
+/**
+ * No colour transitions for the next two frames. A theme changes every colour on the page: with them, each element
+ * animates to its new one, several hundred milliseconds of work in which old and new stand side by side.
+ */
+export function holdTransitions(): void {
+  if (typeof document === "undefined" || typeof requestAnimationFrame === "undefined" || !document.adoptedStyleSheets) return;
+  if (!hold) {
+    hold = new CSSStyleSheet();
+    hold.replaceSync("*,*::before,*::after{transition:none!important}");
+  }
+  const sheet = hold;
+  if (held++ === 0) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  // two frames: a host sets its class in an effect, one after the press
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (--held === 0) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((one) => one !== sheet);
+  }));
+}
+
 /**
  * Apply theme attributes to an element (defaults to <html>). Only the keys you
  * pass are written; pass `null` for a key to clear it. Safe to call on the
@@ -117,6 +137,9 @@ function resolveTarget(el?: HTMLElement | null): HTMLElement | null {
 export function applyTheme(theme: Partial<Record<keyof YunUITheme, string | null>>, el?: HTMLElement | null): void {
   const target = resolveTarget(el);
   if (!target) return;
+  const changes = (Object.keys(theme) as (keyof YunUITheme)[]).some((key) => ATTR[key] && (target.getAttribute(ATTR[key]) ?? null) !== (theme[key] ?? null));
+  if (!changes) return;
+  if (target === document.documentElement) holdTransitions();
   for (const key of Object.keys(theme) as (keyof YunUITheme)[]) {
     const value = theme[key];
     const attr = ATTR[key];

@@ -33,6 +33,8 @@ const PUBLIC = {
  * modules keep a chunk each, and the public barrels re-export from them.
  */
 const PARTS = "parts";
+/** Where the build goes. The test that loads a build (scripts/tests/dist-load.test.mjs) builds its own. */
+const OUT = process.env.YUNUI_OUT ?? "dist";
 function modules() {
   const sources = readdirSync("src", { recursive: true })
     .map((file) => String(file).replaceAll("\\", "/"))
@@ -54,6 +56,7 @@ export default defineConfig({
   // inlines its own copy of the context, so YunUIProvider and consumers end up on
   // different React contexts and injected adapters never reach components.
   splitting: true,
+  outDir: OUT,
   // Never bundle these — they ship as deps so the consumer resolves a single
   // copy (no duplicate Radix/framer instances, and the SAME versions Yunxin
   // uses, so interactions/animations are byte-identical, not version-drifted).
@@ -82,10 +85,10 @@ export default defineConfig({
     const isBarrel = (name, code) => name.replace(/\.js$/, "") in PUBLIC &&
       /^(?:\s|\/\/[^\n]*|(?:import|export)\s*(?:\*|\{[^}]*\})?\s*(?:from\s*)?['"]\.\/[^'"]+['"];|export\s*\{[^}]*\};|import\s*\{[^}]*\}\s*from\s*['"]\.\/[^'"]+['"];|"use client";)*$/.test(code);
     // Only there to give each module its own chunk: nothing imports them.
-    await rm(`dist/${PARTS}`, { recursive: true, force: true });
-    const files = (await readdir("dist")).filter((f) => f.endsWith(".js"));
+    await rm(`${OUT}/${PARTS}`, { recursive: true, force: true });
+    const files = (await readdir(OUT)).filter((f) => f.endsWith(".js"));
     for (const name of files) {
-      const file = `dist/${name}`;
+      const file = `${OUT}/${name}`;
       const code = await readFile(file, "utf8");
       const marked = markPure(code);
       if (isBarrel(name, marked)) {

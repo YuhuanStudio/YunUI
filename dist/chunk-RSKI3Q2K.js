@@ -3,7 +3,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsx } from 'react/jsx-runtime';
 
-var Pressable = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Pressable = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, type = "button", ...props }, ref) => /* @__PURE__ */ jsx(
     "button",
     {
@@ -13,7 +13,7 @@ var Pressable = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forward
       ...props
     }
   )
-); c.displayName = "Pressable"; return c; })();
+); yunuiPart.displayName = "Pressable"; return yunuiPart; })();
 
 
 export { Pressable };

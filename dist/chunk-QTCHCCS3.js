@@ -4,7 +4,7 @@ import * as React from 'react';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import { jsx } from 'react/jsx-runtime';
 
-var Avatar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var Avatar = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   AvatarPrimitive.Root,
   {
     ref,
@@ -14,18 +14,18 @@ var Avatar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef
     ),
     ...props
   }
-)); c.displayName = AvatarPrimitive.Root.displayName; return c; })();
+)); yunuiPart.displayName = AvatarPrimitive.Root.displayName; return yunuiPart; })();
 
-var AvatarImage = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var AvatarImage = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   AvatarPrimitive.Image,
   {
     ref,
     className: cn("aspect-square h-full w-full object-cover", className),
     ...props
   }
-)); c.displayName = AvatarPrimitive.Image.displayName; return c; })();
+)); yunuiPart.displayName = AvatarPrimitive.Image.displayName; return yunuiPart; })();
 
-var AvatarFallback = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var AvatarFallback = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   AvatarPrimitive.Fallback,
   {
     ref,
@@ -35,7 +35,7 @@ var AvatarFallback = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.fo
     ),
     ...props
   }
-)); c.displayName = AvatarPrimitive.Fallback.displayName; return c; })();
+)); yunuiPart.displayName = AvatarPrimitive.Fallback.displayName; return yunuiPart; })();
 
 
 export { Avatar, AvatarFallback, AvatarImage };

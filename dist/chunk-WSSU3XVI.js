@@ -5,7 +5,7 @@ import * as React from 'react';
 import { jsx } from 'react/jsx-runtime';
 
 var controls = (root) => Array.from(root?.querySelectorAll("button:not([disabled]), [role=button]:not([aria-disabled=true]), a[href]") ?? []);
-var Toolbar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Toolbar = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, onFocus, children, ...props }, ref) => {
     const inner = React.useRef(null);
     const setRef = React.useCallback(
@@ -57,7 +57,7 @@ var Toolbar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRe
       }
     );
   }
-); c.displayName = "Toolbar"; return c; })();
+); yunuiPart.displayName = "Toolbar"; return yunuiPart; })();
 
 
 export { Toolbar };

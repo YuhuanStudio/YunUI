@@ -5,7 +5,7 @@ import { jsxs, jsx } from 'react/jsx-runtime';
 
 var VARIANT = { secondary: "btn-secondary", ghost: "btn-ghost", outline: "btn-outline", destructive: "btn-red" };
 var SIZE = { sm: "btn-sm", md: "", lg: "btn-lg" };
-var HoldButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var HoldButton = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ onHold, duration = 3e3, variant = "secondary", size = "md", className, children, disabled, onPointerDown, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, onContextMenu, ...props }, ref) => {
     const [holding, setHolding] = React.useState(false);
     const timer = React.useRef(null);
@@ -79,7 +79,7 @@ var HoldButton = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
       }
     );
   }
-); c.displayName = "HoldButton"; return c; })();
+); yunuiPart.displayName = "HoldButton"; return yunuiPart; })();
 
 
 export { HoldButton };

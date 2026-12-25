@@ -5,7 +5,7 @@ import * as React from 'react';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
 import { jsx } from 'react/jsx-runtime';
 
-var Progress = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, value, indeterminate = false, label, indicatorClassName = "bg-[var(--fill-ink,var(--text-primary))]", ...props }, ref) => /* @__PURE__ */ jsx(
+var Progress = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, value, indeterminate = false, label, indicatorClassName = "bg-[var(--fill-ink,var(--text-primary))]", ...props }, ref) => /* @__PURE__ */ jsx(
   ProgressPrimitive.Root,
   {
     ref,
@@ -27,7 +27,7 @@ var Progress = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardR
       }
     )
   }
-)); c.displayName = ProgressPrimitive.Root.displayName; return c; })();
+)); yunuiPart.displayName = ProgressPrimitive.Root.displayName; return yunuiPart; })();
 
 
 export { Progress };

@@ -11,7 +11,7 @@ var Dialog = DialogPrimitive.Root;
 var DialogTrigger = DialogPrimitive.Trigger;
 var DialogPortal = DialogPrimitive.Portal;
 var DialogClose = DialogPrimitive.Close;
-var DialogOverlay = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogOverlay = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Overlay,
   {
     ref,
@@ -24,9 +24,9 @@ var DialogOverlay = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.for
     ),
     ...props
   }
-)); c.displayName = DialogPrimitive.Overlay.displayName; return c; })();
+)); yunuiPart.displayName = DialogPrimitive.Overlay.displayName; return yunuiPart; })();
 
-var DialogContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, closeLabel, ...props }, ref) => /* @__PURE__ */ jsxs(DialogPortal, { children: [
+var DialogContent = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, closeLabel, ...props }, ref) => /* @__PURE__ */ jsxs(DialogPortal, { children: [
   /* @__PURE__ */ jsx(DialogOverlay, {}),
   /* @__PURE__ */ jsxs(
     DialogPrimitive.Content,
@@ -48,28 +48,28 @@ var DialogContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.for
       ]
     }
   )
-] })); c.displayName = DialogPrimitive.Content.displayName; return c; })();
+] })); yunuiPart.displayName = DialogPrimitive.Content.displayName; return yunuiPart; })();
 
 function DialogHeader({ className, ...props }) {
   return /* @__PURE__ */ jsx("div", { className: cn("mb-3 flex flex-col", className), ...props });
 }
-var DialogTitle = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogTitle = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Title,
   {
     ref,
     className: cn(titleClass, "pr-9", className),
     ...props
   }
-)); c.displayName = DialogPrimitive.Title.displayName; return c; })();
+)); yunuiPart.displayName = DialogPrimitive.Title.displayName; return yunuiPart; })();
 
-var DialogDescription = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogDescription = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Description,
   {
     ref,
     className: cn("m-0 text-ui text-muted-foreground", className),
     ...props
   }
-)); c.displayName = DialogPrimitive.Description.displayName; return c; })();
+)); yunuiPart.displayName = DialogPrimitive.Description.displayName; return yunuiPart; })();
 
 function DialogFooter({ className, ...props }) {
   return /* @__PURE__ */ jsx("div", { className: cn(footerClass, "mt-5 px-0 pb-0", className), ...props });

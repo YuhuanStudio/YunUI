@@ -41,7 +41,7 @@ var variantClasses = {
     uncheckedThumb: "bg-edge"
   }
 };
-var Switch = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
+var Switch = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ forwardRef(
   ({ checked, onCheckedChange, disabled = false, size = "sm", variant = "default", className = "", id, label, ...props }, ref) => {
     const sizeClass = sizeClasses[size];
     const variantClass = variantClasses[variant];
@@ -79,7 +79,7 @@ var Switch = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
       }
     );
   }
-); c.displayName = "Switch"; return c; })();
+); yunuiPart.displayName = "Switch"; return yunuiPart; })();
 
 
 export { Switch };

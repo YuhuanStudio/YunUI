@@ -6,22 +6,22 @@ import * as React from 'react';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-var Accordion = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => (
+var Accordion = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => (
   // One surface with hairlines, as `FAQ` and every other list of rows. The rows were separate cards once, so hosts
   // still pass `space-y-*`, which would now push the first line of each row down.
   /* @__PURE__ */ jsx(AccordionPrimitive.Root, { ref, className: cn(accordionBox, className), ...props })
-)); c.displayName = AccordionPrimitive.Root.displayName; return c; })();
+)); yunuiPart.displayName = AccordionPrimitive.Root.displayName; return yunuiPart; })();
 
-var AccordionItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var AccordionItem = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   AccordionPrimitive.Item,
   {
     ref,
     className,
     ...props
   }
-)); c.displayName = AccordionPrimitive.Item.displayName; return c; })();
+)); yunuiPart.displayName = AccordionPrimitive.Item.displayName; return yunuiPart; })();
 
-var AccordionTrigger = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(AccordionPrimitive.Header, { className: accordionHeading, children: /* @__PURE__ */ jsxs(
+var AccordionTrigger = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(AccordionPrimitive.Header, { className: accordionHeading, children: /* @__PURE__ */ jsxs(
   AccordionPrimitive.Trigger,
   {
     ref,
@@ -32,13 +32,13 @@ var AccordionTrigger = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.
       /* @__PURE__ */ jsx(Chevron, {})
     ]
   }
-) })); c.displayName = AccordionPrimitive.Trigger.displayName; return c; })();
+) })); yunuiPart.displayName = AccordionPrimitive.Trigger.displayName; return yunuiPart; })();
 
-var InertWhenClosed = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var InertWhenClosed = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   (props, ref) => /* @__PURE__ */ jsx("div", { ref, ...props, inert: props["data-state"] === "closed" })
-); c.displayName = "InertWhenClosed"; return c; })();
+); yunuiPart.displayName = "InertWhenClosed"; return yunuiPart; })();
 
-var AccordionContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, keepMounted = false, ...props }, ref) => {
+var AccordionContent = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, keepMounted = false, ...props }, ref) => {
   const body = /* @__PURE__ */ jsx("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsx("div", { className: accordionAnswer, children }) });
   return /* @__PURE__ */ jsx(
     AccordionPrimitive.Content,
@@ -58,7 +58,7 @@ var AccordionContent = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.
       children: keepMounted ? /* @__PURE__ */ jsx(InertWhenClosed, { children: body }) : body
     }
   );
-}); c.displayName = AccordionPrimitive.Content.displayName; return c; })();
+}); yunuiPart.displayName = AccordionPrimitive.Content.displayName; return yunuiPart; })();
 
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var NumberInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var NumberInput = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, value: valueProp, defaultValue, onChange: onChangeProp, min, max, step = 1, error, disabled, labels, id, "aria-describedby": describedBy, ...props }, ref) => {
     const [own, setOwn] = React.useState(defaultValue);
     const uncontrolled = valueProp === void 0 && defaultValue !== void 0;
@@ -59,7 +59,7 @@ var NumberInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
       error && /* @__PURE__ */ jsx(FieldError, { id: errorId, children: error })
     ] });
   }
-); c.displayName = "NumberInput"; return c; })();
+); yunuiPart.displayName = "NumberInput"; return yunuiPart; })();
 
 
 export { NumberInput };

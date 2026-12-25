@@ -100,7 +100,9 @@ function Forms() {
   const [form, setForm] = useState({});
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   window.__ops = {};
+  // ?v=k3: the Input being typed in and the ten fields of one kind (0 Input, 1 Select, 2 Picker, 3 Switch, 4 Slider, 5 Combobox)
   return <div className="grid grid-cols-3 gap-3 p-4">{Array.from({ length: 60 }, (_, i) => {
+    if (variant?.startsWith("k") && i && i % 6 !== Number(variant.slice(1))) return null;
     const k = `f${i}`;
     switch (i % 6) {
       case 0: return <Y.Input key={k} aria-label={k} value={form[k] ?? ""} onChange={(e) => set(k)(e.target.value)} />;
