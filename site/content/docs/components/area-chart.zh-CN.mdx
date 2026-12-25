@@ -1,6 +1,6 @@
 import { AreaChart } from "yunui";
 
-用于单条时间序列的交互式折线/面积图——流量、成本、令牌或延迟随时间的变化。平滑贝塞尔曲线、渐变面积填充、虚线网格，以及带数值提示的悬停参考线。它通过 `ResizeObserver` 撑满容器宽度，纯 SVG，不依赖图表库。`tone` 从设计令牌为线条与填充着色，`color` 可覆盖它。
+用于单条时间序列的交互式折线/面积图——流量、成本、令牌或延迟随时间的变化。平滑的单调曲线、淡淡的渐变填充、细线网格，悬停或按方向键时显示带数值提示的参考线。它通过 `ResizeObserver` 撑满容器宽度，纯 SVG，不依赖图表库。`tone` 从设计令牌为线条与填充着色，`color` 可覆盖它。
 
 若只需无坐标轴、无提示的一目了然的趋势，请改用 [Sparkline](/docs/components/sparkline)。
 
@@ -12,7 +12,7 @@ import { AreaChart } from "@yuhuanowo/yunui";
 
 ## 示例
 
-传入一组 `{ value, label }`（或纯数字）。悬停即可显示参考线与提示。
+传入一组 `{ value, label }`（或纯数字）。悬停，或让图表获得焦点后按方向键，即可显示参考线与提示。少于两个点时显示 `noDataLabel`。
 
 <ComponentPreview
   title="AreaChart"

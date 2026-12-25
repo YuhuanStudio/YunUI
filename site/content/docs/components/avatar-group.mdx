@@ -10,7 +10,7 @@ import { AvatarGroup, Avatar, AvatarImage, AvatarFallback } from "@yuhuanowo/yun
 
 ## Usage
 
-Pass `Avatar` children; the group overlaps them and gives each a separating ring. Set `max` to cap how many are drawn — the remainder collapses into a `+N` chip at the end. Without `max`, every child is shown.
+Pass `Avatar` children; the group overlaps them and gives each a separating ring. Set `max` to cap how many are drawn — the remainder collapses into a `+N` circle at the end, which takes the first avatar's `className` and so its size. Without `max`, every child is shown.
 
 <ComponentPreview title="Avatar group">
   <div className="flex flex-col gap-5">

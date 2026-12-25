@@ -23,19 +23,23 @@ import {
 
 ## 组合到一起
 
-[展示页](/showcase#chat)用这个组件演示一段完整对话：建议问题、思考、工具、提问、批准、后台任务、测验、记忆与用量。下方预览则用来切换固定状态。两者都是公开导出的 `AgentChat`（`@yuhuanowo/yunui/ai`）：host 把自己的状态对应到 `messages` 与 `composer`，组件不保存数据，也不执行模型。请直接使用它，不要自行拼装标题、消息列表与输入框。来源/模型列表和五种 agent 状态都是本地文档 fixture；页面不会发送消息或工具请求。
+[展示页](/showcase#chat)用这个组件演示一段完整对话：建议问题、思考、工具、提问、批准、后台任务、测验、记忆与用量。下方预览则用来切换固定状态。两者都是公开导出的 `AgentChat`（`@yuhuanowo/yunui/ai`）：host 把自己的状态对应到 `messages` 与 `composer`，并通过 `renderContent` 渲染 Markdown，组件不保存数据，也不执行模型。`AgentReply` 是同一个回复主体的独立版本，用于对比栏或对话记录以外的地方；`ChatSources` 是带 `SourceFavicon` 的「N 个来源」控件。请直接使用它，不要自行拼装标题、消息列表与输入框。来源/模型列表和五种 agent 状态都是本地文档 fixture；页面不会发送消息或工具请求。
 
 <ComponentPreview
   compactPadding
   title="聊天工作区"
-  code={`import { ChatMessage, ChatMessageList, ChatComposer, ChatHeader } from "@yuhuanowo/yunui/chat";\nimport { AgentRunStatus, AgentTimeline, ApprovalQuestion } from "@yuhuanowo/yunui/ai";\nimport { MarkdownRenderer } from "@yuhuanowo/yunui/content";`}
+  code={`import { ChatHeader } from "@yuhuanowo/yunui/chat";\nimport { AgentChat } from "@yuhuanowo/yunui/ai";\nimport { MarkdownRenderer } from "@yuhuanowo/yunui/content";`}
 >
   <ChatDemo />
 </ComponentPreview>
 
+## 回复与头像
+
 回复可以是一组按顺序排列的 `parts`（文字、工具、计划、文件、任务），`messages[].avatar` 可让某一行用自己的头像。见 [Agent Reply](/docs/chat/agent-reply)。
 
 ## 各个部件
+
+- [Agent Chat](/docs/chat) —— `AgentChat` 与 `AgentReply`：整个工作区和单条回复，都由 host 驱动。
 
 每个构件都单独导出，你也可以自行拼装布局：
 

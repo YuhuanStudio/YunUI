@@ -83,6 +83,26 @@ import {
   </Tabs>
 </ComponentPreview>
 
+## 滑動指示器
+
+清單是 36px 高的膠囊底槽，作用中的頁籤是其中凸起的膠囊。放不下時清單可捲動，並從第一個頁籤開始。為 `TabsList` 加上 `indicator`，反白塊會滑到下一個頁籤。
+
+<ComponentPreview title="指示器">
+  <Tabs defaultValue="day" className="w-full max-w-md">
+    <TabsList indicator>
+      <TabsTrigger value="day">Day</TabsTrigger>
+      <TabsTrigger value="week">Week</TabsTrigger>
+      <TabsTrigger value="month">Month</TabsTrigger>
+    </TabsList>
+  </Tabs>
+</ComponentPreview>
+
+<PropsTable
+  rows={[
+    { name: "TabsList.indicator", type: "boolean", defaultValue: "false", description: "讓一個反白塊在頁籤之間滑動。" },
+  ]}
+/>
+
 ## 組成部分
 
 | 部分 | 作用 |

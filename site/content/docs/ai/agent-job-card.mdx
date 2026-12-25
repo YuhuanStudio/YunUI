@@ -30,7 +30,7 @@ The card runs nothing: the host reports `done`, `total` and `steps`. When the jo
 
 ## States and sub-jobs
 
-`status` is `queued`, `running`, `waiting` (it needs the person), `paused`, `done`, `failed` or `cancelled`. `onPause` shows a button while running, `onResume` while paused, and Stop shows until the job is over.
+`status` is `queued`, `running`, `waiting` (it needs the person), `paused`, `stopping`, `done`, `failed` or `cancelled`. `onPause` shows a button while running, `onResume` while paused, and Stop shows until the job is over.
 
 `children` are sub-agents' jobs, drawn as rows that can nest. A row with `onOpen` can be pressed, to show that sub-agent's own transcript.
 

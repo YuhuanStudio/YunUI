@@ -1,6 +1,6 @@
 import { StatusIsland, StatusIslandHeader, StatusIslandCard, StatusIslandMetric, StatusIslandNavRow } from "yunui/patterns";
 
-A **floating card that opens in place from a status pill**, after the panel of YunAudio's menu-bar app and the expanded layout of the iOS Dynamic Island. It is not a sheet: it never covers the page or dims it, it is as tall as its content (capped at 70vh, scrolling inside), and it grows from the trigger with a 150 ms opacity and scale morph that respects reduced motion.
+A **floating card that opens in place from a status pill**, after the panel of YunAudio's menu-bar app and the expanded layout of the iOS Dynamic Island. It is as tall as its content (capped at 70vh, scrolling inside) and grows from the trigger with a 200 ms opacity and scale morph that respects reduced motion. On desktop the page is not covered or dimmed; on phones a light scrim sits behind the card and the page does not scroll.
 
 The component owns placement (anchored above the trigger at the left on desktop, a card with 12 px side margins on phones), Esc and outside-press close, a focus trap that returns focus to the trigger, and swipe-down to dismiss on phones (drag the grip or the header). The host owns the open state and the content, built from grouped cards: a header, `StatusIslandCard` with `StatusIslandMetric` lines, a `SegmentMeter` or `Sparkline`, and `StatusIslandNavRow` links with chevrons. A card with nothing to say is simply not rendered.
 

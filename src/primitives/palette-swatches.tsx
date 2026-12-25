@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { rovingIndex } from "../lib/roving";
 import { YUNUI_PALETTES, type YunUIPalette } from "../lib/theme";
 
 export interface PaletteSwatchesProps {
@@ -28,11 +29,6 @@ export interface PaletteSwatchesProps {
 export function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, label, names, size = "md", className }: PaletteSwatchesProps) {
     const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
     const current = Math.max(0, palettes.findIndex((p) => p === value));
-    const move = (to: number) => {
-        const i = (to + palettes.length) % palettes.length;
-        onChange(palettes[i]);
-        refs.current[i]?.focus();
-    };
     return (
         <div role="radiogroup" aria-label={label} className={cn("flex flex-wrap gap-2", className)}>
             {palettes.map((p, i) => {
@@ -51,10 +47,11 @@ export function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, la
                         tabIndex={i === current ? 0 : -1}
                         onClick={() => onChange(p)}
                         onKeyDown={(e) => {
-                            if (e.key === "ArrowRight" || e.key === "ArrowDown") (e.preventDefault(), move(i + 1));
-                            if (e.key === "ArrowLeft" || e.key === "ArrowUp") (e.preventDefault(), move(i - 1));
-                            if (e.key === "Home") (e.preventDefault(), move(0));
-                            if (e.key === "End") (e.preventDefault(), move(-1));
+                            const to = rovingIndex(e.key, i, palettes.length, "both");
+                            if (to === null) return;
+                            e.preventDefault();
+                            onChange(palettes[to]);
+                            refs.current[to]?.focus();
                         }}
                         className={cn(
                             "shrink-0 rounded-full border-2 transition-transform duration-(--dur-fast) ease-(--ease-standard) hover:scale-110",

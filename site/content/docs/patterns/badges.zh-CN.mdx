@@ -1,6 +1,6 @@
 import { FellowBadge, CapabilityBadge, StatusBadge, SourceBadge, ActiveBadge, DeprecatedBadge } from "yunui/patterns";
 
-一组小巧、自带标签的状态徽章。每个徽章接收一个简单的值（状态键、能力键或布尔值），并渲染出带正确图标和颜色的本地化标签——文案来自注入的 i18n 适配器，因此你只需传入数据。
+自带文字的小型状态徽章。每个徽章接收一个简单的值（状态键、能力键或布尔值），渲染出 `Badge`，文字来自 i18n 适配器，你只需传数据。状态是彩色圆点或图标加普通颜色的文字；标签是低调的胶囊。
 
 ## 导入
 
@@ -13,7 +13,7 @@ import {
 
 ## FellowBadge
 
-已通过审核的 Fellows 级成员的认可标记。使用 `variant="pill"` 获得带边框的胶囊，或使用默认的 `inline` 获得轻量的内联标记。
+已通过审核的 Fellows 级成员标记。`variant="pill"` 绘制低调的胶囊；默认的 `inline` 去掉底色与内距。
 
 <ComponentPreview
   title="FellowBadge"
@@ -26,7 +26,7 @@ import {
 
 ## CapabilityBadge
 
-用于模型能力的彩色、带图标徽章。传入能力键，如 `chat`、`vision`、`thinking`、`streaming` 或 `function_calling`。
+模型能力：一个胶囊，只有图标带颜色。传入 `capability` 键，如 `chat`、`vision`、`thinking`、`streaming` 或 `function_calling`。
 
 <ComponentPreview
   title="CapabilityBadge"
@@ -43,7 +43,7 @@ import {
 
 ## StatusBadge
 
-审批状态胶囊。传入 `status` 为 `pending`、`approved`、`auto_approved` 或 `rejected`，并可附带可选的 `size`。
+审批状态：带状态色的图标，后接文字。传入 `status` 为 `pending`、`approved`、`auto_approved` 或 `rejected`，可选 `size`。
 
 <ComponentPreview
   title="StatusBadge"

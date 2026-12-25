@@ -8,7 +8,7 @@ import { Chevron, fieldClass, IconAction, panelClass } from "./parts";
 import { PickerRow } from "./picker";
 import { useYunUI } from "../adapters/context";
 import { FloatingPanel } from "../lib/floating-panel";
-import { useDismissOnOutside } from "../lib/hooks";
+import { useDismissOnOutside, useLayerEscape } from "../lib/hooks";
 
 export interface ComboboxOption {
     /** The value reported to `onChange` when selected. */
@@ -89,8 +89,7 @@ export function Combobox({
         setInputValue(selectedDisplayValue);
     }, [selectedDisplayValue]);
 
-    // Escape is handled separately below (it is used up there),
-    // so this only takes the outside-press half.
+    // Escape is handled separately below (it is used up there), so this only takes the outside-press half.
     useDismissOnOutside(
         isOpen,
         () => {
@@ -101,20 +100,11 @@ export function Combobox({
         { escape: false, extraRefs: insideRefs },
     );
 
-    // On window (before a dialog's own listener on the document), not the input: a press on the list's edge or scrollbar takes focus off the input. The press
-    // is used up here, so it closes the list only and not the surface the field sits on.
-    useEffect(() => {
-        if (!isOpen) return;
-        const onEscape = (e: globalThis.KeyboardEvent) => {
-            if (e.key !== "Escape" || isComposingKey(e)) return;
-            e.preventDefault();
-            e.stopPropagation();
-            setIsOpen(false);
-            setInputValue(selectedDisplayValue);
-        };
-        window.addEventListener("keydown", onEscape, true);
-        return () => window.removeEventListener("keydown", onEscape, true);
-    }, [isOpen, selectedDisplayValue]);
+    // Heard on window, not the input: a press on the list's edge or scrollbar takes focus off the input.
+    useLayerEscape(isOpen, () => {
+        setIsOpen(false);
+        setInputValue(selectedDisplayValue);
+    });
 
     // Reset the keyboard highlight when the list changes or the panel closes —
     // start at "no highlight" (-1) so the ring only appears after an arrow press.

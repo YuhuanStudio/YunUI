@@ -12,7 +12,7 @@ import { CommandPalette, useCommandPaletteShortcut } from "@yuhuanowo/yunui";
 
 ## 基础用法
 
-方向键移动光标、Enter 选取，因此整份列表不需要鼠标。结果变动时光标会归零，才不会指向一个已经被换掉的行。
+方向键移动光标、Enter 选取，因此整份列表不需要鼠标。结果变动时，光标停在原来的项目上；只有该项目消失或查询改变时才回到第一行。Tab 留在面板内，关闭后焦点回到原处。
 
 <ComponentPreview title="面板">
   <CommandPaletteDemo />
@@ -79,7 +79,7 @@ footer={
 
 - 列表是真正的 `role="listbox"`，每一行是 `role="option"`，输入框则是带 `aria-activedescendant` 的 `role="combobox"`——因此方向键移动时屏幕阅读器会念出当前行，而焦点始终留在输入框。
 - `loading` 会在输入框那一行显示旋转指示，同时保留画面上既有的结果；只有在没有东西可留时列表才会清空。
-- 输入框是 `16px`;再小 iOS Safari 就会在聚焦时放大整页。
+- 输入框在小屏幕是 `16px`，从 `md` 断点起为 13px；小于 16px 时 iOS Safari 会在聚焦时放大整页。
 - 面板打开时页面停止滚动，浮层通过 portal 渲染，因此不会被任何祖先的 `overflow` 裁切。
 - `useCommandPaletteShortcut` 是分开的，已有快捷键层的宿主可以略过它。
 

@@ -1,6 +1,6 @@
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button } from "yunui";
 
-A modal dialog built on Radix `Dialog` — a composed family of parts that renders a portalled, focus-trapped, keyboard-accessible panel over a dimmed backdrop. `DialogContent` includes the overlay and a built-in close button. Drive it with a `DialogTrigger`, or control it yourself with `open`/`onOpenChange`.
+A modal dialog built on Radix `Dialog` — a composed family of parts that renders a portalled, focus-trapped, keyboard-accessible panel over a dimmed backdrop. `DialogContent` includes the overlay and a built-in close button, and scrolls when taller than 85% of the screen. Drive it with a `DialogTrigger`, or control it yourself with `open`/`onOpenChange`.
 
 ## Import
 
@@ -62,13 +62,17 @@ import {
   </Dialog>
 </ComponentPreview>
 
+## Layout
+
+`Dialog`, `Modal`, `ConfirmModal`, `Sheet` and `CommandPalette` share one scrim; the dialogs and sheets also share the header and footer: a 16px title level with the close button, the description under it, and buttons at the right. Cancel is `secondary`.
+
 ## Parts
 
 | Part | Role |
 | --- | --- |
 | `Dialog` | Root; holds `open`/`onOpenChange` (or runs uncontrolled). |
 | `DialogTrigger` | Element that opens the dialog (use `asChild` to wrap a `Button`). |
-| `DialogContent` | Portalled, centered panel — includes the overlay and a built-in close button. |
+| `DialogContent` | Portalled, centered panel with the overlay and a close button. `closeLabel` names that button (default `"Close"`). |
 | `DialogHeader` | Layout block for the title and description. |
 | `DialogTitle` | Accessible title that labels the dialog for screen readers. |
 | `DialogDescription` | Supplementary text under the title. |

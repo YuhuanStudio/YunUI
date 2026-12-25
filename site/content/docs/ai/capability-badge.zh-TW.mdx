@@ -1,7 +1,7 @@
 import { CapabilityIcon } from "yunui/model";
 import { CapabilityBadge } from "yunui/patterns";
 
-用於呈現模型能力的元件，兩者都由 YunUI 共用的能力設定驅動，因此圖示與顏色只定義一次。`CapabilityIcon`（來自 `yunui/ai`）僅是帶顏色的符號，對於未知能力不渲染任何內容。`CapabilityBadge`（來自 `yunui/patterns`）將該符號包裹在帶色調的膠囊中，並透過 `YunUIProvider` 的 `useT` 介接器自動產生標籤——因此你只需傳入 `capability`。
+用於呈現模型能力的元件，兩者都由 YunUI 共用的能力設定驅動，因此圖示與顏色只定義一次。`CapabilityIcon`（來自 `yunui/model`）僅是帶顏色的符號，對於未知能力不渲染任何內容。`CapabilityBadge`（來自 `yunui/patterns`）將該符號與名稱放進一個淡色的 `Badge`，並透過 `YunUIProvider` 的 `useT` 介接器自動產生標籤——因此你只需傳入 `capability`。
 
 ## 匯入
 
@@ -37,7 +37,7 @@ import { CapabilityBadge } from "@yuhuanowo/yunui/patterns";
 
 ## 能力徽章
 
-`CapabilityBadge` 在符號外增加帶色調的膠囊。標籤會透過 `YunUIProvider` 的 `useT("components.badges")` 介接器自動解析，因此你只需傳入 `capability`——無需 `label` 屬性。設定 `short` 可渲染精簡變體。
+`CapabilityBadge` 是一個一般 `Badge`，帶彩色符號和名稱。標籤會透過 `YunUIProvider` 的 `useT("components.badges")` 介接器自動解析，因此你只需傳入 `capability`——無需 `label` 屬性。`short` 仍可傳入，但沒有效果。它支援 LLM 與影像能力，以及 `prompt_caching` 和 `context_caching`；音訊、影片、3D 與即時能力不渲染任何內容，這些只有 `CapabilityIcon` 能畫。
 
 <ComponentPreview
   title="能力徽章"

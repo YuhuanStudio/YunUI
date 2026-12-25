@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { t as StreamingSource, j as ChatSourcesLabels, m as MessageEditorLabels, q as MessageVersionsProps, g as ChatComposerProps } from './chat-sources-xWzrrXqL.js';
+import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-Cq1_r1HD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';

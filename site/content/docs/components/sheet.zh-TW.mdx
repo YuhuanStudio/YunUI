@@ -1,6 +1,6 @@
 import { Sheet, Button } from "yunui";
 
-僅在行動端使用的面板，從右側滑入並疊加在背景之上（在 `lg` 及更大螢幕上隱藏）。它是受控的 YunUI 浮層：透過 `open` + `onClose` 驅動。它會渲染可選的標頭 `title` 和關閉按鈕，鎖定 body 捲動，點擊背景或按 Escape 鍵即可關閉。
+疊加在遮罩上的浮動面板。在 `sm` 斷點以下是高度隨內容的底部卡片，帶可向下滑動關閉的把手；`sm` 及以上是右側留有邊距的卡片。它由 `open` 和 `onClose` 控制，會鎖定 body 捲動、限定焦點，點擊遮罩或按 Escape 關閉。標頭、頁尾與遮罩與 `Modal`、`Dialog` 相同。
 
 ## 匯入
 
@@ -10,7 +10,7 @@ import { Sheet } from "@yuhuanowo/yunui";
 
 ## 基礎用法
 
-`Sheet` 完全受控：將它的 `open` 保存在 state 中，並傳入 `onClose` 關閉它。由於它只在 `lg` 斷點以下顯示，請將視窗收窄才能看到它滑入。
+`Sheet` 完全受控：將它的 `open` 保存在 state 中，並傳入 `onClose` 關閉它。`description` 在標題下加一行說明，`footer` 固定在捲動主體下方，`className` 可改寬度（`sm` 及以上預設 `24rem`）。設定 `mobileOnly` 可在 `lg` 及以上隱藏。
 
 <ComponentPreview title="滑入式面板">
   <SheetDemo />
@@ -20,7 +20,7 @@ import { Sheet } from "@yuhuanowo/yunui";
 "use client";
 
 import { useState } from "react";
-import { Sheet, Button } from "@yuhuanowo/yunui";
+import { Sheet, Button, NavItem } from "@yuhuanowo/yunui";
 
 export function SheetDemo() {
   const [open, setOpen] = useState(false);
@@ -28,10 +28,10 @@ export function SheetDemo() {
     <>
       <Button onClick={() => setOpen(true)}>Open sheet</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="選單">
-        <nav className="flex flex-col p-2">
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Dashboard</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Projects</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Settings</a>
+        <nav className="flex flex-col gap-1 p-2">
+          <NavItem label="Dashboard" href="#" active />
+          <NavItem label="Projects" href="#" />
+          <NavItem label="Settings" href="#" />
         </nav>
       </Sheet>
     </>

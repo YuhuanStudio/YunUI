@@ -2220,7 +2220,7 @@ export default function Showcase() {
         </Demo>
         <Demo title={t("demos.mermaidDiagram.title")} description={t("demos.mermaidDiagram.description")}>
           <div className="w-full max-w-xl">
-            <MermaidDiagram chart={`sequenceDiagram
+            <MermaidDiagram intrinsicSize={{ width: 610, height: 407 }} chart={`sequenceDiagram
   participant U as User
   participant A as App
   participant M as Model
@@ -2234,6 +2234,8 @@ export default function Showcase() {
           <div className="w-full max-w-md">
             <ContentImage
               src="/sample-scene.svg"
+              width={1200}
+              height={800}
               alt="Stylized night landscape with a full moon over mountain ridges"
             />
           </div>

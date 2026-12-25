@@ -24,7 +24,7 @@ From 80% the reading takes the warning colour, from 95% the error colour. The nu
 
 ## The meter
 
-`ContextMeter` is a 28px ring that opens the breakdown; its accessible name is "Context: 47% used".
+`ContextMeter` is a 28px button, nine small squares that fill with the window, and it opens the breakdown; its accessible name is "Context: 47% used".
 
 <ComponentPreview title="ContextMeter">
   <ContextNearLimitDemo />
@@ -32,7 +32,7 @@ From 80% the reading takes the warning colour, from 95% the error colour. The nu
 
 ## In a composer
 
-Put the meter in the composer's `toolbar` and lead to the full window with `onOpenDetails`.
+Pass the meter to the composer's `meter` slot, before the model, and lead to the full window with `onOpenDetails`.
 
 <ComponentPreview title="ChatComposer">
   <ContextComposerDemo />
@@ -45,6 +45,8 @@ Put the meter in the composer's `toolbar` and lead to the full window with `onOp
 <ComponentPreview title="UsageDialog">
   <UsageDialogDemo />
 </ComponentPreview>
+
+Use the meter and the window for one assistant's context and totals. For a model's line in a page of your own, use [ModelUsageRow](/docs/ai/model-usage-row).
 
 ## Words and numbers
 
@@ -63,14 +65,14 @@ Every string is replaceable through `labels`; numbers through `formatTokens`, `f
     { name: "limit", type: "number", required: true, description: "Size of the window." },
     { name: "segments", type: "ContextSegment[]", required: true, description: "Categories: id, label, tokens, tone, kind, items." },
     { name: "labels", type: "UsageLabels", description: "Replaces the English defaults." },
-    { name: "formatTokens", type: "(n: number) => string", description: "Token format. Default formatTokenCount." },
+    { name: "formatTokens", type: "(n: number) => string", description: "Token format. Default three digits, such as 475K or 1.24M." },
     { name: "formatPercent", type: "(percent: number, digits: number) => string", description: "Percent format; percent is 0-100." },
     { name: "onOpenDetails", type: "() => void", description: "ContextMeter only: adds the Usage details action." },
     { name: "open", type: "boolean", description: "UsageDialog: whether it is open." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "UsageDialog: called to open or close." },
     { name: "context", type: "{ used, limit, segments }", description: "UsageDialog: used, limit and segments for the context section." },
     { name: "totals", type: "UsageTotals", description: "UsageDialog: figures for the tokens section." },
-    { name: "models", type: "UsageModel[]", description: "UsageDialog: one row per model (name, calls, tokens, usd, share)." },
+    { name: "models", type: "UsageModel[]", description: "UsageDialog: one row per model (id, name, icon, detail, calls, tokens, usd, share)." },
     { name: "limits", type: "UsagePlanLimit[]", description: "UsageDialog: plan windows (label, percent, resets)." },
     { name: "history", type: "UsageDay[]", description: "UsageDialog: tokens by day." },
     { name: "formatCost", type: "(usd: number | null) => string", description: "UsageDialog: cost format. Default $0.00; null shows a dash." },

@@ -1,18 +1,13 @@
 import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "yunui/ai";
 import { ModelIcon, ModelAvatar } from "yunui/model";
 
-A family of icon components for AI providers and models. Logos are resolved by id from the bundled `/icons` assets, with sensible fallbacks. `ProviderIcon`/`ModelIcon` are flat by default; the `*Avatar` presets are always rounded tiles. `ModelIcon` resolves with a priority of model icon → developer icon → provider icon.
+A family of icon components for AI providers and models. Logos are resolved by id from the package's `icons/` files (served by jsDelivr unless `iconBasePath` says otherwise), with sensible fallbacks. `ProviderIcon`/`ModelIcon` are flat by default; the `*Avatar` presets are always rounded tiles. `ModelIcon` resolves with a priority of model icon → developer icon → provider icon.
 
 ## Import
 
 ```tsx
-import {
-  ProviderIcon,
-  ProviderAvatar,
-  ModelIcon,
-  ModelAvatar,
-  ModelTypeIcon,
-} from "@yuhuanowo/yunui/ai";
+import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "@yuhuanowo/yunui/ai";
+import { ModelIcon, ModelAvatar } from "@yuhuanowo/yunui/model";
 ```
 
 ## Provider icons
@@ -76,7 +71,7 @@ Pass a `provider` id (e.g. `openai`, `anthropic`, `google`, `deepseek`, `mistral
 
 ## Model icon helpers
 
-Resolve an icon file without rendering, for hosts that draw their own tile. Both are exported from `@yuhuanowo/yunui/ai`.
+Resolve an icon file without rendering, for hosts that draw their own tile. Both are exported from `@yuhuanowo/yunui/model`.
 
 ```tsx
 import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/model";
@@ -114,9 +109,8 @@ getDeveloperIdFromBaseModel(["Tongyi-MAI/Z-Image-Turbo"]);`}
 
 ## `ProviderIconImg`
 
-The bare `<img>` behind `ProviderIcon` — no wrapper, no fallback chrome, just the
-asset at the size you ask for. Reach for it when you are building your own tile
-and want to own the surrounding box.
+`ProviderIcon` with `rounded` already set, under a short name, for call sites
+that only pass a provider and a size (16 by default).
 
 ```tsx
 import { ProviderIconImg } from "@yuhuanowo/yunui/ai";
@@ -125,7 +119,7 @@ import { ProviderIconImg } from "@yuhuanowo/yunui/ai";
 ```
 
 Like everything in this family it degrades rather than throws: an unknown
-provider renders nothing instead of a broken-image glyph.
+provider gets a tile with its initial instead of a broken image.
 
 ## ModelTypeIcon props
 

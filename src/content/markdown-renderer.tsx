@@ -64,6 +64,11 @@ export interface MarkdownRendererProps {
    * Text already on screen, and the first render, never animate.
    */
   streaming?: boolean;
+  /**
+   * The size of a Mermaid chart where the host knows it (its SVG `viewBox`), so the diagram's room is held
+   * before it is drawn and nothing under it moves.
+   */
+  diagramSize?: (chart: string) => { width: number; height: number } | undefined;
 }
 
 /**
@@ -81,6 +86,7 @@ export function MarkdownRenderer({
   onCodeEdit,
   renderLink,
   streaming = false,
+  diagramSize,
 }: MarkdownRendererProps) {
   // Each top-level block is parsed on its own, so a token re-parses only the block it lands in.
   const blocks = useMemo(() => splitBlocks(content), [content]);
@@ -158,7 +164,7 @@ export function MarkdownRenderer({
         const codeString = String(children).replace(/\n$/, "");
 
         if (language === "mermaid") {
-          return <MermaidDiagram chart={codeString} />;
+          return <MermaidDiagram chart={codeString} intrinsicSize={diagramSize?.(codeString)} />;
         }
 
         if (codeClass || codeString.includes("\n")) {
@@ -366,7 +372,7 @@ export function MarkdownRenderer({
         <del className="text-muted-foreground line-through">{children}</del>
       ),
     }),
-    [onCodeEdit, renderLink, linkOrigin, blockRemoteImages],
+    [onCodeEdit, renderLink, linkOrigin, blockRemoteImages, diagramSize],
   );
 
   return (

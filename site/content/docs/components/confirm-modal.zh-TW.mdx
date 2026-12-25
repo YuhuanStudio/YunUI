@@ -1,6 +1,6 @@
 import { ConfirmModal, Button } from "yunui";
 
-針對破壞性或不可逆操作的精簡確認對話框。它會顯示一個按變體著色的圖示、`title`、`message` 以及取消 / 確認按鈕，並支援 `isLoading` 狀態——在操作執行期間停用按鈕並顯示載入指示器。與 [Modal](/docs/components/modal) 一樣，它透過 `isOpen` + `onClose` 受控，外加一個 `onConfirm` 回呼。此外還匯出了便捷預設 `DeleteConfirmModal` 和 `RegenerateConfirmModal`。
+針對破壞性或不可逆操作的精簡確認對話框。它在 `title` 旁顯示按變體著色的圖示，下面是 `message`，取消 / 確認按鈕靠右，並支援 `isLoading` 狀態——在操作執行期間停用按鈕並顯示載入指示器。與 [Modal](/docs/components/modal) 一樣，它透過 `isOpen` + `onClose` 受控，外加一個 `onConfirm` 回呼。此外還匯出了便捷預設 `DeleteConfirmModal` 和 `RegenerateConfirmModal`。
 
 ## 匯入
 
@@ -10,7 +10,7 @@ import { ConfirmModal } from "@yuhuanowo/yunui";
 
 ## 基礎用法
 
-將 `isOpen` 保存在 state 中，在 `onConfirm` 裡執行你的操作，並透過 `onClose` 關閉。`variant`（`danger` / `warning` / `info` / `success`）決定圖示和確認按鈕的顏色。
+將 `isOpen` 保存在 state 中，在 `onConfirm` 裡執行你的操作，並透過 `onClose` 關閉。`variant`（`danger` / `warning` / `info` / `success`，預設 `warning`）決定圖示及其顏色。確認按鈕在 `danger` 時為紅色，`warning` 時為琥珀色，其餘為實心主按鈕。焦點從確認按鈕開始，`isLoading` 期間任何方式都關不掉對話框。它與 `Dialog`、`Modal`、`Sheet` 共用標題區、底部和遮罩。
 
 <ComponentPreview title="確認操作">
   <ConfirmModalDemo />
@@ -40,22 +40,6 @@ export function ConfirmModalDemo() {
   );
 }
 ```
-
-## `ConfirmCloseDialog`
-
-針對一個反覆出現的情境的窄版手足元件：使用者正要關閉一個還有未儲存修改的東西。
-
-```tsx
-import { ConfirmCloseDialog } from "@yuhuanowo/yunui";
-
-<ConfirmCloseDialog
-  isOpen={showConfirm}
-  onDiscard={close}
-  onKeepEditing={() => setShowConfirm(false)}
-/>
-```
-
-它完全不帶文案——字串來自 `useYunUI().useT` 的 `components.confirmCloseDialog`，因為「捨棄」與「繼續編輯」的措辭通常是應用自己想掌握的。它會困住焦點、鎖住頁面捲動、按 Escape 關閉，並且把初始焦點放在**繼續編輯**而不是捨棄上，這樣誤按 Return 不會把成果丟掉。
 
 ## 屬性
 

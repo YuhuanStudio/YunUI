@@ -2,7 +2,7 @@ import { MarketingHero, HeroAccent, Eyebrow } from "yunui/patterns";
 import { Button } from "yunui";
 import { GraduationCap } from "lucide-react";
 
-The full-bleed landing hero: a soft radial wash, a pill badge, a large two-tone headline, subcopy, the actions, a row of reassurance chips, and a bouncing scroll-down chevron.
+The full-width landing hero: a soft radial wash, a pill badge, a large two-tone headline, subcopy, the actions, a row of short facts and a scroll-down chevron.
 
 Extracted from Yunxin, where the landing page and the Fellows page each hand-rolled the identical block. Everything is a slot — YunUI owns the geometry, the wash and the entrance stagger; you own every word.
 
@@ -36,7 +36,7 @@ Wrap the tail of the headline in `HeroAccent` so it washes into the muted tone. 
 - `badge` — anything; an [`Eyebrow`](/docs/patterns/section-heading) is the house choice.
 - `title` — wrap part of it in `HeroAccent` for the two-tone fade.
 - `facts` — short reassurance chips under the actions.
-- `scrollToId` — renders the bouncing chevron, linking to that anchor. Omit to hide it.
+- `scrollToId` — renders the chevron and links it to that anchor; omit to hide it.
 - `fullHeight` — `min-h-dvh` by default; turn it off for a shorter banner.
 
 ## Props

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { ArrowUp, Check, ChevronRight, CircleHelp, RefreshCw, Scissors, Sparkles, ThumbsUp, Type, X } from "lucide-react";
 import { Button } from "../primitives";
 import { IconAction } from "../primitives/parts";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { TextShimmer } from "../primitives/text-shimmer";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
@@ -83,7 +84,6 @@ const DEFAULT_ACTIONS: readonly SelectionAction[] = [
   { id: "Grammar", action: "Fix grammar", icon: <Type {...iconProps} /> },
 ];
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Contextual actions anchored below host-selected text. The host supplies the

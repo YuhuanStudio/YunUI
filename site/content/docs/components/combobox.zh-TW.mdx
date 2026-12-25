@@ -2,7 +2,7 @@ import { Combobox } from "yunui";
 
 `Combobox` 是直接在欄位裡打字的版本，列的畫法與 [Picker](/docs/components/picker) 相同。它照常可用，不會移除。若要的是點開清單的欄位，`Picker` 加上 `allowCustom` 也能接受輸入值。
 
-一個可搜尋、可選擇性支援建立新項目的組合框。輸入即可依標籤或值篩選 `options`，按 Enter 選取最相符的一項 —— 當 `allowCustom` 開啟時（預設開啟），還能建立清單中不存在的全新值。它是受控的：傳入 `value` 與 `onChange`。若需要無自由輸入的固定清單，請參閱 [CustomSelect](/docs/components/custom-select)；若需要以 Radix 為基礎的清單框，請參閱 [Select](/docs/components/select)。
+一個可搜尋、可選擇性支援建立新項目的組合框。輸入即可依標籤或值篩選 `options`，用方向鍵移動。Enter 選取反白的那一列。沒有反白列時，若 `allowCustom` 開啟（預設開啟）且沒有選項與輸入完全一致，Enter 把輸入內容當成新值；否則選第一個相符項目。它是受控的：傳入 `value` 與 `onChange`。若需要無自由輸入的固定清單，請參閱 [CustomSelect](/docs/components/custom-select)；若需要以 Radix 為基礎的清單框，請參閱 [Select](/docs/components/select)。
 
 ## 匯入
 

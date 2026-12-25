@@ -11,6 +11,7 @@ import {
 import { cn } from "../lib/cn";
 import { IconAction } from "../primitives/parts";
 import { Spinner } from "../primitives/spinner";
+import { Progress } from "../primitives/progress";
 import { StateMessage } from "../primitives/state-message";
 import { ImageLightbox } from "../content/image-lightbox";
 import { AudioPlayer } from "./audio-player";
@@ -150,12 +151,7 @@ function MediaBody({
     return (
       <StateMessage status="loading" size="panel" title={text} className="h-full w-full gap-2 bg-muted">
         {item.progress !== undefined && item.progress > 0 && (
-          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-selected">
-            <div
-              className="h-full bg-primary transition-[width] duration-(--dur-slow) ease-(--ease-standard)"
-              style={{ width: `${Math.min(item.progress, 95)}%` }}
-            />
-          </div>
+          <Progress value={Math.min(item.progress, 95)} label={text} className="w-24" indicatorClassName="bg-primary" />
         )}
       </StateMessage>
     );

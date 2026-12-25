@@ -4,8 +4,8 @@ YunUI 是一套不喧嘩的 React 19 + Tailwind v4 設計系統——設計權�
 
 ```bash
 pnpm add @yuhuanowo/yunui
-# peer deps (most apps already have these)
-pnpm add react react-dom lucide-react
+# peer 依賴（多數應用已經有了）
+pnpm add react react-dom tailwindcss
 ```
 
 YunUI 以 ESM 形式發布，並已內建 `"use client"` 邊界，因此可在 Next.js App Router 中開箱即用。
@@ -63,7 +63,7 @@ import { useRouter } from "next/navigation";
       const r = useRouter();
       return { push: r.push, replace: r.replace, back: r.back };
     },
-    useT: (ns) => (key) => key, // wire up next-intl / your i18n here
+    // useT：傳入你的 i18n hook。不傳則使用內建英文。
   }}
 >
   {children}

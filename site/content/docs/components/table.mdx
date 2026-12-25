@@ -102,6 +102,21 @@ Pass `onSort` to a `TableHead` to make it a sort control: the label becomes a bu
   <TableSortDemo />
 </ComponentPreview>
 
+## Narrow screens
+
+A wide table scrolls sideways. Give it `scrollLabel` to name that region for assistive technology. With `responsive`, each row becomes a labelled card below the `md` breakpoint; pass `label` to each `TableCell`.
+
+```tsx
+<Table responsive>
+  <TableBody>
+    <TableRow>
+      <TableCell label="Model">Qwen3.5-9B</TableCell>
+      <TableCell label="Context">128K</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
 ## Header case
 
 Headers are normal case by default. `uppercase` gives tracked capitals for a host that asks for them.
@@ -154,5 +169,15 @@ The sub-components forward the props of their underlying table elements (`<thead
     { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, muted, small. Normal case by default; `uppercase` gives tracked capitals." },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "Standard data cell <td>." },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "Caption rendered below the table; muted helper text." },
+  ]}
+/>
+
+<PropsTable
+  rows={[
+    { name: "TableHead.onSort", type: "() => void", description: "Makes the header a sort button and sets aria-sort." },
+    { name: "TableHead.sortDirection", type: "\"asc\" | \"desc\" | false", description: "This column's current sort state." },
+    { name: "TableHead.align", type: "\"left\" | \"right\" | \"center\"", defaultValue: "\"left\"", description: "Aligns the column and its sort button." },
+    { name: "TableHead.uppercase", type: "boolean", defaultValue: "false", description: "Capitals with tracking." },
+    { name: "TableCell.label", type: "string", description: "Label shown beside the value when a `responsive` table stacks its rows." },
   ]}
 />

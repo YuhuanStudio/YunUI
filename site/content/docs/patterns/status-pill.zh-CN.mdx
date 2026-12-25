@@ -1,15 +1,16 @@
 import { StatusPill, StatusPillBar } from "yunui/patterns";
 
-**膠囊狀態列**：顯示即時讀數的一排小膠囊，對應 YunDesign 的 `YunStatusPill`。色調只由圓點與文字承載，不用填色。沒有內容的 pill 不渲染；每個 pill 只放兩個字，完整句子放在 `help`（tooltip 與讀屏）；列可換行。
+**胶囊状态栏**：在窗口或页面底部显示即时读数的一排小胶囊，对应 YunDesign 在 YunAudio 与 Pocket3-Controller 中的 `YunStatusPill`。色调只由圆点（或 `icon`）承载，不用填色，多个胶囊不会看起来像红绿灯。
 
+组件遵循的规则：没有内容可说的胶囊不渲染（由宿主省略，`StatusPillBar` 为空时什么都不渲染）；每个胶囊两个词，完整句子放在 `help`（提示框与屏幕阅读器文字）；行可换行；它是一排胶囊，不是第二块面板。
 
-## Import
+## 导入
 
 ```tsx
 import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
 ```
 
-## Example
+## 示例
 
 <ComponentPreview
   title="StatusPillBar"
@@ -25,9 +26,9 @@ import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
   <StatusPillDemo />
 </ComponentPreview>
 
-## As a button
+## 作为按钮
 
-`asChild` makes the pill's root the single child element, so the pill can be a `<button>`. The child receives the pill classes, data attributes and any extra props (`onClick`, `aria-*`, `data-*`); the pill's dot, label and value render inside it.
+`asChild` 让胶囊的根元素成为那个唯一的子元素，因此胶囊可以是一个 `<button>`。子元素会得到胶囊的类名、data 属性和其他属性（`onClick`、`aria-*`、`data-*`）；圆点、标签与数值绘制在它里面。
 
 <ComponentPreview
   title="As a button"
@@ -40,7 +41,7 @@ import { StatusPill, StatusPillBar } from "@yuhuanowo/yunui/patterns";
   </StatusPill>
 </ComponentPreview>
 
-## Props
+## 属性
 
 ### StatusPill
 

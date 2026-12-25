@@ -61,6 +61,8 @@ const [questionOpen, setQuestionOpen] = useState(true);
 
 The host owns every answer and the active question. The panel advances only after the user chooses **Next** and the host's `onActiveQuestionChange` updates `activeQuestionId`. `onSkip` and `onSubmit` are separate host callbacks; without `onSubmit`, the final Submit button is disabled. An `onDismiss` callback adds a Dismiss control, but the host must use its state (for example, conditionally rendering the panel from `questionOpen`) to hide or restore it. Dismiss never submits an answer. `submitting` and `disabled` freeze all controls, including Dismiss. `labels` localizes the buttons, `progress(current, total)`, the other-choice placeholder and the submitting/dismiss labels.
 
+A question must be answered unless it sets `required: false`. The radio or checkbox is the only mark of a chosen option.
+
 ## Tool approvals are separate
 
 An `ApprovalQuestion` collects a response or clarification. Dismiss only closes it when the host changes its rendering state; it does not approve, reject or submit. It is not an authorization result. Render a tool-decision row with `AgentTimeline` and wire `onApprove` / `onReject` only when the host can perform that decision.

@@ -2,12 +2,13 @@
 
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { ListFilter, Loader2, Pin, PinOff, Plus, Search, X } from "lucide-react";
+import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Chevron, IconAction, panelClass, TextAction } from "./parts";
+import { SpinnerGlyph } from "./spinner";
 import { isComposingKey } from "../lib/composing";
 import { FloatingPanel } from "../lib/floating-panel";
-import { useDismissOnOutside } from "../lib/hooks";
+import { useDismissOnOutside, useLayerEscape } from "../lib/hooks";
 import { mergeLabels } from "../lib/merge-labels";
 import { canWindow, RowBlock, toBlocks, useShownBlocks } from "../lib/windowed-rows";
 
@@ -254,21 +255,12 @@ export function Picker(props: PickerProps) {
     };
     useDismissOnOutside(isOpen, () => close(false), rootRef, { escape: false, extraRefs: insideRefs });
 
-    // On window and used up there: the press closes this list only, not the dialog the field sits in.
-    useEffect(() => {
-        if (!isOpen) return;
-        const onEscape = (e: globalThis.KeyboardEvent) => {
-            if (e.key !== "Escape" || isComposingKey(e)) return;
-            if ((e.target as HTMLElement | null)?.closest?.("[data-yunui=picker-filter-menu]")) return;
-            e.preventDefault();
-            e.stopPropagation();
-            setOpen(false);
-            setQuery("");
-            triggerRef.current?.focus();
-        };
-        window.addEventListener("keydown", onEscape, true);
-        return () => window.removeEventListener("keydown", onEscape, true);
-    }, [isOpen]);
+    // The press closes this list only, not the dialog the field sits in; the filter menu takes its own.
+    useLayerEscape(isOpen, () => {
+        setOpen(false);
+        setQuery("");
+        triggerRef.current?.focus();
+    }, (e) => !!(e.target as HTMLElement | null)?.closest?.("[data-yunui=picker-filter-menu]"));
 
     // The host searches: tell it, after a pause. The first empty text is its own starting list.
     const onSearchRef = useRef(onSearch);
@@ -568,7 +560,7 @@ export function Picker(props: PickerProps) {
                                 className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui"
                             />
                             {loading
-                                ? <span className="inline-flex size-6 items-center justify-center text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></span>
+                                ? <span className="inline-flex size-6 items-center justify-center text-muted-foreground"><SpinnerGlyph size={14} /></span>
                                 : query && (
                                     <IconAction label={L.clearSearch} onClick={() => { setQuery(""); inputRef.current?.focus(); }}>
                                         <X size={13} aria-hidden />
@@ -633,7 +625,7 @@ export function Picker(props: PickerProps) {
                             <div id={`${uid}-empty`} role="option" aria-disabled="true" aria-selected="false" className="px-3 py-6 text-center text-ui text-muted-foreground">{L.noResults}</div>
                         )}
                         {loading && (
-                            <div className="flex justify-center py-3 text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></div>
+                            <div className="flex justify-center py-3 text-muted-foreground"><SpinnerGlyph size={14} /></div>
                         )}
                     </div>
                     {typeof footer === "function"

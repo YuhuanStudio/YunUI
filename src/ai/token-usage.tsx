@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { formatCostUsd } from "../chat/generation-stats";
+import { formatCallCount, formatCostUsd, formatPercent as defaultPercent } from "../lib/format";
 import { CellColumns, CellField, CellGlyph, cellInk, CellMark, type CellPart } from "../primitives/cells";
 import { TONE_VAR } from "../primitives/chart-parts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../primitives/dialog";
@@ -99,12 +99,9 @@ const EN: Required<UsageLabels> = {
   byDay: "By day",
   percentUsed: (p) => `${p} used`,
   resets: (when) => `Resets ${when}`,
-  calls: (n) => `${n.toLocaleString()} ${n === 1 ? "call" : "calls"}`,
+  calls: formatCallCount,
   modelTokens: (n) => `${defaultTokens(n)} tokens`,
 };
-
-const defaultPercent = (percent: number, digits: number) =>
-  digits > 0 && percent > 0 && percent < 0.05 ? "<0.1%" : `${percent.toFixed(digits)}%`;
 
 const amount = (n: number | undefined) => (n != null && Number.isFinite(n) ? Math.max(0, n) : 0);
 const share = (part: number, whole: number) => (whole > 0 ? (amount(part) / whole) * 100 : 0);

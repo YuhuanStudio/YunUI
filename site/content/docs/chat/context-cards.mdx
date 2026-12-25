@@ -8,7 +8,7 @@ import { ContextCards } from "@yuhuanowo/yunui/chat";
 
 ## Interactive example
 
-The controls below explicitly simulate host responses; no request is sent. All labels and accessibility copy can be overridden. Missing callbacks disable the corresponding request controls.
+The controls below explicitly simulate host responses; no request is sent. All labels and accessibility copy can be overridden. Without `onSelectionChange` there is no Include/Exclude button, and a source with no `href` and no `onSourceOpen` is plain text.
 
 <ComponentPreview compactPadding title="ContextCards">
   <ContextCardsDemo />

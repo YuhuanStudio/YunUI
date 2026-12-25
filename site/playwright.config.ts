@@ -40,7 +40,7 @@ export default defineConfig({
     // captures because its exact pixel output was not reproducible across runs.
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     // Deterministic content/keyboard/theme contracts, without pixel baselines.
-    { name: "webkit", testMatch: "**/{content,search,chat,agent-chat,model-select,conversation-units,yundesign-ports,polish,agent-workspace,lightbox-video}.spec.ts", use: { ...devices["Desktop Safari"] } },
+    { name: "webkit", testMatch: "**/{content,search,chat,agent-chat,model-select,conversation-units,yundesign-ports,polish,agent-workspace,lightbox-video,layout-shift,performance,brand}.spec.ts", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
     command: `pnpm build && pnpm start -p ${PORT}`,

@@ -83,6 +83,26 @@ import {
   </Tabs>
 </ComponentPreview>
 
+## 滑动指示器
+
+列表是 36px 高的胶囊底槽，当前标签是其中凸起的胶囊。放不下时列表可滚动，并从第一个标签开始。给 `TabsList` 加 `indicator`，高亮块会滑到下一个标签。
+
+<ComponentPreview title="指示器">
+  <Tabs defaultValue="day" className="w-full max-w-md">
+    <TabsList indicator>
+      <TabsTrigger value="day">Day</TabsTrigger>
+      <TabsTrigger value="week">Week</TabsTrigger>
+      <TabsTrigger value="month">Month</TabsTrigger>
+    </TabsList>
+  </Tabs>
+</ComponentPreview>
+
+<PropsTable
+  rows={[
+    { name: "TabsList.indicator", type: "boolean", defaultValue: "false", description: "让一个高亮块在标签之间滑动。" },
+  ]}
+/>
+
 ## 组成部分
 
 | 部分 | 作用 |

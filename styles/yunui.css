@@ -444,6 +444,9 @@
   --color-ring: var(--accent-ink);
   --focus-ring: var(--accent-ink);
   --line-ink: var(--brand-ink);
+  /* What fills a slider or a progress bar. Components read it with the ink as a fallback: a rule in this layer that
+     recoloured them would lose to their own utility classes. */
+  --fill-ink: var(--brand-solid-strong);
   /* Brand and accent as text: dark enough on a light page, light enough on a dark one. */
   --brand-ink: var(--function-brand-400);
   --accent-ink: var(--function-accent-400);
@@ -469,9 +472,8 @@
    rules (bottom of this file, "OPT-IN BRAND BUTTONS") so they win in dark mode
    too — placing them here would lose to the later, equal-specificity dark rules. */
 
-/* Filled elements that hard-code the foreground ink (Slider range + thumb,
-   Progress fill) follow the brand under opt-in too. Markers do nothing by
-   default, so the monochrome look is unchanged. */
+/* Markers for a host's own elements. They lose to a Tailwind colour utility on the same element: give the element no
+   `bg-*`, or use `bg-[var(--fill-ink,var(--text-primary))]` as Slider and Progress do. */
 [data-accent-source="brand"] .yunui-accent-bg {
   background-color: var(--brand-solid-strong);
 }
@@ -489,10 +491,6 @@
 [data-accent-source="brand"] .nav-item.active {
   color: var(--brand-ink);
 }
-/* The navbar's underline marks where you are, in the same ink as the tabs' and the sidebar's lines. */
-[data-accent-source="brand"] .yunui-navbar-line {
-  background: var(--brand-ink);
-}
 [data-accent-source="brand"] .nav-state-indicator {
   background: var(--brand-ink);
 }
@@ -503,9 +501,8 @@
   background: var(--brand-ink);
 }
 
-/* Radix Tabs active trigger — translucent brand tint instead of the plain pill. */
+/* The chosen tab: the words take the brand, the raised tray under them stays. */
 [data-accent-source="brand"] .yunui-tab-trigger[data-state="active"] {
-  background-color: var(--brand-alpha-weak);
   color: var(--brand-ink);
 }
 

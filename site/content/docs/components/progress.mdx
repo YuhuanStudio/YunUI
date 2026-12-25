@@ -1,6 +1,6 @@
 import { Progress } from "yunui";
 
-A horizontal progress bar built on Radix Progress. Pass a `value` between 0 and 100; the filled indicator animates to that percentage. Every Radix Progress attribute spreads through, and `className` lets you adjust the track height or color.
+A horizontal progress bar built on Radix Progress. Pass a `value` between 0 and 100; the filled indicator animates to that percentage. Every Radix Progress attribute spreads through, and The track is 4px tall and `className` changes it. The fill is the foreground colour, or the brand colour under `data-accent-source="brand"`.
 
 ## Import
 
@@ -57,6 +57,7 @@ When the amount of work is unknown (waiting in a queue, loading a model), set `i
   rows={[
     { name: "value", type: "number", defaultValue: "0", description: "Percent complete, 0–100. The filled indicator animates to this width." },
     { name: "indeterminate", type: "boolean", defaultValue: "false", description: "Unknown duration: animated sliding bar, aria-busy, no percentage. `value` is ignored." },
+    { name: "label", type: "string", description: "Accessible name, e.g. \"Upload progress\"." },
     { name: "className", type: "string", description: "Extra classes for the track (e.g. to change its height or background)." },
   ]}
 />

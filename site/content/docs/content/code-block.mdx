@@ -1,6 +1,6 @@
 import { CodeBlock, InlineCode } from "yunui/content";
 
-A syntax-highlighted code block powered by [Shiki](https://shiki.style). The Shiki core and JavaScript regex engine are part of the statically imported `/content` entry; supported grammar and theme modules load on demand. Unknown languages render as escaped plain text. Shows an optional `filename` header, line numbers, highlighted lines, a copy button, and — when you pass `onEdit` — an "Edit" action that hands back the code payload. Pass the code as the child string. Importing any named component from `@yuhuanowo/yunui/content` requires the entry's static peer dependencies listed in the [Content install guide](/docs/content).
+A syntax-highlighted code block powered by [Shiki](https://shiki.style). The Shiki core and JavaScript regex engine are part of the statically imported `/content` entry; supported grammar and theme modules load on demand, as a block comes near the viewport. Unknown languages render as escaped plain text. Shows an optional `filename` header, line numbers, highlighted lines, a copy button and, when you pass `onEdit`, an "Edit" action that hands back the code payload. Pass the code as the child string. A page that only shows code can import `CodeBlock` and `InlineCode` from `@yuhuanowo/yunui/code`, without the Markdown, math and diagram stack. Importing any named component from `@yuhuanowo/yunui/content` requires the entry's static peer dependencies listed in the [Content install guide](/docs/content). For a short illustrative snippet that needs no Shiki, use [`CodeBlock` from `yunui/patterns`](/docs/patterns/code-block).
 
 ## Import
 
@@ -36,7 +36,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
 
 ## Already highlighted lines
 
-When something else highlights the code (a server, a worker, a diff view), pass `lines` instead of a string. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter, `kind` draws diff marks and tints with a text alternative. Copy takes the code string when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded.
+Use this only when something else has already highlighted the code (a server, a worker, a diff view); otherwise pass the string as the child. Pass `lines` in place of it: Shiki is not loaded and `highlightLines` is ignored. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter. `kind` draws diff marks and tints, or the line at the left for `highlight`, with a text alternative for screen readers. Copy and Edit take the child string when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded.
 
 <ComponentPreview title="Lines from a stream">
   <ReadyLinesDemo />
@@ -47,8 +47,8 @@ When something else highlights the code (a server, a worker, a diff view), pass 
   language="ts"
   showLineNumbers
   lines={[
-    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
-    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+    { key: "a", content: "const retries = 1;", kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: "const retries = 3;", kind: "add", oldNumber: null, number: 7 },
   ]}
 />
 ```
@@ -59,8 +59,8 @@ When something else highlights the code (a server, a worker, a diff view), pass 
   name="CodeBlock"
   rows={[
     { name: "lines", type: "CodeLine[]", description: "key, content, number, oldNumber, kind: add | remove | context | highlight." },
-    { name: "children", type: "string", description: "The code to render, as a string." },
-    { name: "language", type: "string", description: "Language id for highlighting (e.g. tsx, python, bash)." },
+    { name: "children", type: "string", description: "The code to render, as a string. Optional with lines." },
+    { name: "language", type: "string", defaultValue: "plaintext", description: "Language id for highlighting (e.g. tsx, python, bash)." },
     { name: "filename", type: "string", description: "Shown in the block header; also passed to onEdit." },
     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "Render a line-number gutter." },
     { name: "defaultExpanded", type: "boolean", defaultValue: "false", description: "Show a block longer than 16 lines fully on first render instead of folded." },

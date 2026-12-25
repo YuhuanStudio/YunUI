@@ -1,7 +1,7 @@
 import { CapabilityIcon } from "yunui/model";
 import { CapabilityBadge } from "yunui/patterns";
 
-Renderers for a model capability, both driven by YunUI's shared capability config so the icon and color are defined once. `CapabilityIcon` (from `yunui/ai`) is just the colored glyph and renders nothing for an unknown capability. `CapabilityBadge` (from `yunui/patterns`) wraps that glyph in a tinted pill and auto-labels itself through the `YunUIProvider`'s `useT` adapter — so you only pass the `capability`.
+Renderers for a model capability, both driven by YunUI's shared capability config so the icon and color are defined once. `CapabilityIcon` (from `yunui/model`) is just the colored glyph and renders nothing for an unknown capability. `CapabilityBadge` (from `yunui/patterns`) puts that glyph and a name in a quiet `Badge` and auto-labels itself through the `YunUIProvider`'s `useT` adapter — so you only pass the `capability`.
 
 ## Import
 
@@ -37,7 +37,7 @@ Use `CapabilityIcon` for the inline glyphs shown after a model name — in rows,
 
 ## Capability badge
 
-`CapabilityBadge` adds a tinted pill around the glyph. The label is resolved for you through the `YunUIProvider`'s `useT("components.badges")` adapter, so you pass only the `capability` — no `label` prop. Set `short` to render a compact variant.
+`CapabilityBadge` is a plain `Badge` with the coloured glyph and a name. The label is resolved for you through the `YunUIProvider`'s `useT("components.badges")` adapter, so you pass only the `capability` — no `label` prop. `short` is accepted and has no effect. It covers the LLM and image capabilities plus `prompt_caching` and `context_caching`, and renders nothing for audio, video, 3D and realtime keys, which only `CapabilityIcon` draws.
 
 <ComponentPreview
   title="Capability badge"

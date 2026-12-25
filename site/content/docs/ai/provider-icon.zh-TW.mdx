@@ -1,18 +1,13 @@
 import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "yunui/ai";
 import { ModelIcon, ModelAvatar } from "yunui/model";
 
-一組用於 AI 提供商與模型的圖示元件。圖示會根據 id 從內建的 `/icons` 資源中解析，並帶有合理的回退。`ProviderIcon`/`ModelIcon` 預設為扁平樣式；`*Avatar` 預設一律為圓角圖塊。`ModelIcon` 按 模型圖示 → 開發者圖示 → 提供商圖示 的優先順序進行解析。
+一組用於 AI 提供商與模型的圖示元件。圖示根據 id 從套件裡的 `icons/` 檔案解析（預設由 jsDelivr 提供，可用 `iconBasePath` 改掉），並帶有合理的回退。`ProviderIcon`/`ModelIcon` 預設為扁平樣式；`*Avatar` 預設一律為圓角圖塊。`ModelIcon` 按 模型圖示 → 開發者圖示 → 提供商圖示 的優先順序進行解析。
 
 ## 匯入
 
 ```tsx
-import {
-  ProviderIcon,
-  ProviderAvatar,
-  ModelIcon,
-  ModelAvatar,
-  ModelTypeIcon,
-} from "@yuhuanowo/yunui/ai";
+import { ProviderIcon, ProviderAvatar, ModelTypeIcon } from "@yuhuanowo/yunui/ai";
+import { ModelIcon, ModelAvatar } from "@yuhuanowo/yunui/model";
 ```
 
 ## 供應商圖示
@@ -76,7 +71,7 @@ import {
 
 ## 模型圖示輔助函式
 
-不渲染即可解析圖示檔案，適合自行繪製圖示方塊的宿主。兩者皆由 `@yuhuanowo/yunui/ai` 匯出。
+不渲染即可解析圖示檔案，適合自行繪製圖示方塊的宿主。兩者皆由 `@yuhuanowo/yunui/model` 匯出。
 
 ```tsx
 import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/model";
@@ -114,7 +109,7 @@ getDeveloperIdFromBaseModel(["Tongyi-MAI/Z-Image-Turbo"]);`}
 
 ## `ProviderIconImg`
 
-`ProviderIcon` 背後那個純 `<img>`——沒有外框、沒有 fallback 裝飾，就只是你指定尺寸的那張圖。當你要自己做圖塊、想自行掌控外圍盒子時用它。
+已設好 `rounded` 的 `ProviderIcon`，取了個短名字，給只傳供應商與尺寸（預設 16）的呼叫處使用。
 
 ```tsx
 import { ProviderIconImg } from "@yuhuanowo/yunui/ai";
@@ -122,7 +117,7 @@ import { ProviderIconImg } from "@yuhuanowo/yunui/ai";
 <ProviderIconImg provider="openai" size={16} />
 ```
 
-跟這一族的其他成員一樣，它會優雅退化而不是拋錯：未知的供應商會渲染成空的，而不是破圖字符。
+跟這一族的其他成員一樣，它會優雅退化而不是拋錯：未知的供應商會顯示帶首字母的圖塊，而不是破圖。
 
 ## ModelTypeIcon 屬性
 

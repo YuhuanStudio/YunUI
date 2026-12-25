@@ -23,7 +23,7 @@ import { ErrorBoundary } from "@yuhuanowo/yunui/patterns";
 
 ## 自訂標籤
 
-傳入 `labels` 以在地化後備介面的標題、訊息與重試按鈕。
+傳入 `labels` 翻譯備援畫面的標題、訊息和重試按鈕。捕捉到的錯誤若有自己的 `message`，會直接顯示它；只有它為空時才用 `labels.message`。要隱藏它請傳 `fallback`。
 
 ```tsx
 <ErrorBoundary

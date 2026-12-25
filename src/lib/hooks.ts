@@ -7,6 +7,8 @@
  */
 
 import { useEffect, useCallback, useRef, useState, type RefObject, useReducer } from "react";
+import { isComposingKey } from "./composing";
+import { prefersReducedMotion } from "./motion-env";
 
 /**
  * Hook that calls the callback when Escape key is pressed
@@ -55,6 +57,26 @@ export function useEscapeKey(
             document.removeEventListener("keydown", handleKeyDown, true);
         };
     }, [handleKeyDown]);
+}
+
+/**
+ * Escape for a list or menu open over something else: heard on `window` in the capture phase, before a dialog around it
+ * hears it on `document`, and used up, so one press closes one layer. Not exported from the package.
+ */
+export function useLayerEscape(open: boolean, onEscape: () => void, skip?: (event: KeyboardEvent) => boolean): void {
+    const latest = useRef({ onEscape, skip });
+    latest.current = { onEscape, skip };
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape" || isComposingKey(event) || latest.current.skip?.(event)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            latest.current.onEscape();
+        };
+        window.addEventListener("keydown", onKey, true);
+        return () => window.removeEventListener("keydown", onKey, true);
+    }, [open]);
 }
 
 /**
@@ -398,7 +420,7 @@ export function usePresence(open: boolean, exitMs = 160): { present: boolean; sh
     const [present, setPresent] = useState(open);
     const [shown, setShown] = useState(false);
     useEffect(() => {
-        const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduced = prefersReducedMotion();
         if (open) {
             setPresent(true);
             if (reduced) {

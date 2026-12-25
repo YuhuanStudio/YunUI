@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
+import { useIsomorphicLayoutEffect } from "./motion-env";
 
 // SSR-safe layout effect: useLayoutEffect on the client, no-op on the server
 // (effects don't run during SSR, and this avoids React's dev warning).
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export interface AnchoredPosition {
     /** Horizontal nudge (px) to keep the panel on-screen. Apply as `marginLeft`
@@ -97,7 +97,7 @@ export function useAnchoredPosition(
     const gutter = opts?.gutter ?? 8;
     const minHeight = opts?.minHeight ?? 160;
     const [pos, setPos] = useState<AnchoredPosition>({ shift: 0, maxHeight: undefined, maxWidth: undefined, placement: "bottom" });
-    useIsoLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (!open) {
             setPos({ shift: 0, maxHeight: undefined, maxWidth: undefined, placement: "bottom" });
             return;

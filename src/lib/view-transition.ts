@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { flushSync } from "react-dom";
+import { prefersReducedMotion } from "./motion-env";
 
 export type ViewTransitionKind = "page" | "theme";
 
@@ -18,8 +19,7 @@ type StartViewTransition = (update: () => void | Promise<void>) => { finished: P
 export async function runViewTransition(update: () => void, kind: ViewTransitionKind = "page"): Promise<void> {
     const doc = typeof document === "undefined" ? undefined : document;
     const start = (doc as (Document & { startViewTransition?: StartViewTransition }) | undefined)?.startViewTransition;
-    const reduced =
-        typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    const reduced = prefersReducedMotion();
     if (!doc || typeof start !== "function" || reduced) {
         if (kind === "theme" && doc) {
             // No snapshot to fade: still silence element transitions for the frame of the swap.

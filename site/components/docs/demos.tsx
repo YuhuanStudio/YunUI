@@ -1308,10 +1308,13 @@ graph LR
 \`\`\`
 `;
 
+const sampleDiagramSize = () => ({ width: 553, height: 432 });
+
 export function MarkdownRendererDemo() {
   return (
     <div className="w-full max-w-2xl text-left">
-      <MarkdownRenderer content={SAMPLE_MARKDOWN} />
+      {/* the sample's one diagram: its room is held while Mermaid loads */}
+      <MarkdownRenderer content={SAMPLE_MARKDOWN} diagramSize={sampleDiagramSize} />
     </div>
   );
 }

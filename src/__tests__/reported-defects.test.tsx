@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Navbar } from "../ai/navbar";
 import { Picker } from "../primitives/picker";
 
 const options = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta", icon: <img src="x.png" alt="Beta" /> }];
@@ -53,9 +52,5 @@ describe("brand colour", () => {
   it("keeps the solid action in ink under the gray brand", () => {
     expect(css).toMatch(/\[data-accent-source="brand"\]\[data-brand="gray"\][^{]*\{[^}]*--brand-solid-strong: var\(--text-primary\)/);
   });
-  it("draws the navbar underline in the brand's ink, as the other marks are", () => {
-    const { container } = render(<Navbar appName="App" links={[{ href: "/", label: "Home" }]} />);
-    expect(container.querySelector(".yunui-navbar-line")).not.toBeNull();
-    expect(css).toMatch(/\[data-accent-source="brand"\] \.yunui-navbar-line \{\s*background: var\(--brand-ink\)/);
-  });
+  // Whether each part really takes the brand is measured in a browser: site/visual/brand.spec.ts.
 });

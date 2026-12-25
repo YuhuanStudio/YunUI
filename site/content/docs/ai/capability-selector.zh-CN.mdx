@@ -1,6 +1,6 @@
 import { CapabilitySelector } from "yunui/ai";
 
-一个可切换模型能力的多选网格。它完全受控——由你持有 `selected` 数组，并通过 `onChange` 更新。选项集合会随 `modelType` 变化（默认是 LLM 集合：chat、streaming、function calling、vision、thinking）。
+一排可换行的模型能力胶囊，可多选，选中的是实心。它完全受控——由你持有 `selected` 数组，并通过 `onChange` 更新。选项集合会随 `modelType` 变化（默认是 LLM 集合：chat、streaming、function calling、vision、thinking）。
 
 ## 导入
 
@@ -23,7 +23,6 @@ function Example() {
     <CapabilitySelector
       selected={selected}
       onChange={setSelected}
-      columns={3}
     />
   );
 }`}
@@ -32,6 +31,8 @@ function Example() {
     <CapabilitySelectorDemo />
   </div>
 </ComponentPreview>
+
+`columns` 已弃用，没有效果。
 
 ## 属性
 

@@ -2,7 +2,7 @@ import { SegmentedSelect } from "yunui";
 
 `SegmentedSelect` 現在就是單選的 [Segmented](/docs/components/segmented)，`SegmentedMultiSelect` 是帶 `multiple` 的 `Segmented`。兩者照常可用，不會移除。不帶 `wrap` 或 `fill` 時，`SegmentedSelect` 現在是底槽樣式的分頁清單。
 
-一個內嵌的分段控制項 —— 一排按鈕，任何時刻只有一個選項處於啟用狀態。適用於簡短、互斥的選擇，例如檢視切換器或篩選模式。它是受控的：傳入 `value`、`onChange` 以及一個 `options` 陣列。每個選項都可以攜帶一個可選的 Lucide `icon` 圖示與一個原生提示 `desc`。
+幾個一直看得見的選項，其中一個處於選取狀態。適用於簡短、互斥的選擇，例如檢視切換器或篩選模式。預設是一條底槽，反白塊滑到選取的分段，每個分段是一個分頁（`role="tab"`、`aria-selected`）。它是受控的：傳入 `value`、`onChange` 和 `options` 陣列。每個選項可帶 Lucide `icon` 圖示和原生提示 `desc`。
 
 ## 匯入
 
@@ -38,7 +38,7 @@ const [value, setValue] = useState("grid");
 
 ## 換行：`wrap` 與 `fill`
 
-在窄欄中，六個選項若每行放得下五個，會把最後一個孤零零留在第二行，看起來像出錯。`wrap` 會把一列分成**均衡的行**（三加三），且絕不比預設換行用更多行。`fill` 進一步讓同一行的每個選項平分寬度，兩側切齊，看起來像刻意畫的格狀控制項；`fill` 隱含 `wrap`。寬度由選項的隱形副本量測，因此拉伸不會回饋到斷行。兩者皆為選用，預設結構不變。對應 YunDesign 的 `YunWrap(balanced:fills:)`。
+在窄欄中，六個選項若每行放得下五個，會把最後一個孤零零留在第二行，看起來像出錯。`wrap` 會把一列分成**均衡的行**（三加三），且絕不比預設換行用更多行。`fill` 進一步讓同一行的每個選項平分寬度，兩側切齊，看起來像刻意畫的格狀控制項；`fill` 隱含 `wrap`。寬度由選項的隱形副本量測，因此拉伸不會回饋到斷行。使用任一項時，控制項是一組按壓按鈕（`aria-pressed`），不是分頁清單。對應 YunDesign 的 `YunWrap(balanced:fills:)`。
 
 <ComponentPreview title="預設、wrap、wrap + fill">
   <SegmentedSelectWrapDemo />
@@ -46,7 +46,7 @@ const [value, setValue] = useState("grid");
 
 ## 複選
 
-`SegmentedMultiSelect` 外觀相同，可以同時選取任意多個分段：星期幾、篩選條件。`value` 是已選值的清單。
+`SegmentedMultiSelect` 畫成分開的標籤，可以同時選取任意多個：星期幾、篩選條件。`value` 是已選值的清單。
 
 ```tsx
 import { SegmentedMultiSelect } from "@yuhuanowo/yunui";

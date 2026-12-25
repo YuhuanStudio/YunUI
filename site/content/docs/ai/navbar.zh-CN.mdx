@@ -72,6 +72,23 @@ import { Navbar } from "@yuhuanowo/yunui/ai";
 
 这些插槽之所以存在，是因为有两个应用宁可 fork 这个组件也不用它：YunUI 自己的站台需要只有图标的品牌与一个 GitHub 链接，YunNEWS 需要一个搜索按钮。两者都无法表达，于是各自复制了一份。那是 API 的设计失败，不是消费方的问题——插槽就是修正。
 
+```tsx
+<Navbar
+  appName="YunUI"
+  brand={<Logo size={24} />}
+  links={NAV_LINKS}
+  currentPath={pathname}
+  actions={<GithubLink />}
+  languageSwitcher={<LanguageSwitcher variant="pill" … />}
+  mobileMenuFooter={
+    <div className="flex items-center justify-between px-2 py-1">
+      <LanguageSwitcher variant="pill" … />
+      <GithubLink />
+    </div>
+  }
+/>
+```
+
 ## 属性
 
 <PropsTable name="Navbar" />

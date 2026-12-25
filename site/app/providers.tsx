@@ -70,6 +70,9 @@ export function Providers({
       attribute="class"
       defaultTheme="light"
       enableSystem
+      // Without this every element with a colour transition animates at once on a theme change: on the
+      // showcase that was thousands of running transitions and most of a second of blocked main thread.
+      disableTransitionOnChange
       themes={["light", "dark", "true-black"]}
       value={{ light: "light", dark: "dark", "true-black": "true-black" }}
     >

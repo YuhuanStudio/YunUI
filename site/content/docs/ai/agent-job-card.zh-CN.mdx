@@ -30,7 +30,7 @@ import { AgentJobCard } from "@yuhuanowo/yunui/ai";
 
 ## 状态与子任务
 
-`status` 可为 `queued`、`running`、`waiting`（需要你处理）、`paused`、`done`、`failed`、`cancelled`。执行中传了 `onPause` 就有暂停按钮，暂停时传了 `onResume` 就有继续按钮；任务结束前都有停止按钮。
+`status` 可为 `queued`、`running`、`waiting`（需要你处理）、`paused`、`stopping`、`done`、`failed`、`cancelled`。执行中传了 `onPause` 就有暂停按钮，暂停时传了 `onResume` 就有继续按钮；任务结束前都有停止按钮。
 
 `children` 是子代理的任务，以行显示，可层层嵌套。有 `onOpen` 的行可以点击，用来打开该子代理自己的记录。
 

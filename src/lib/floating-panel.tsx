@@ -14,9 +14,9 @@ import {
     type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { useIsomorphicLayoutEffect } from "./motion-env";
 
 // SSR-safe layout effect (see use-anchored-position.ts).
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export interface FloatingPosition {
     /** Viewport x of the panel's left edge (px). */
@@ -114,7 +114,7 @@ export function useFloatingPosition(
     const [pos, setPos] = useState<FloatingPosition>(INITIAL);
     const placementRef = useRef<"top" | "bottom">("bottom");
 
-    useIsoLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (!open) {
             placementRef.current = "bottom";
             setPos(INITIAL);

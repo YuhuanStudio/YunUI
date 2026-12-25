@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "../lib/motion-env";
 import { ArrowUp } from "lucide-react";
 
 interface ReadingProgressProps {
@@ -79,7 +80,7 @@ export function ReadingProgress({
         ? {
             type: "button" as const,
             "aria-label": backToTopLabel,
-            onClick: () => window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
+            onClick: () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }),
           }
         : { "aria-hidden": true })}
       className={

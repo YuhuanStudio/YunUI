@@ -1,6 +1,6 @@
 import { MediaInspector } from "yunui/patterns";
 
-An input image beside what the model read from it. When the engine reports where each piece of text sits (`boxes`, normalised 0 to 1), hovering or focusing a box and its text highlight each other; when it does not, pass no boxes and the inspector says so instead of faking a link. Stacked on phones, side by side from `sm`.
+An input image beside what the model read from it. When the engine reports where each piece of text sits (`boxes`, normalised 0 to 1), hovering or focusing a box reports its id through `onActiveChange`; the host marks the matching text, and `activeId` marks the box. Without boxes, `labels.noBoxes` says so. Stacked on phones, side by side from `sm`.
 
 ## Import
 

@@ -1,4 +1,5 @@
-import { ModelManagerCard } from "yunui/ai";
+import { ModelManagerCard, ProviderIcon } from "yunui/ai";
+import { IDBadge } from "yunui/model";
 
 A dense **admin "model row" rendered as a card**. It carries every column a model-management table needs — a select control, an icon, the name with status badges, id chips, a 2-column labelled spec grid (provider, developer, type, status, context **or** resolution, max output, price in/out), capability badges, and row actions — laid out top-to-bottom so model management reads on any width instead of a wide scrolling table.
 
@@ -51,6 +52,21 @@ function Example() {
 }`}
 >
   <ModelManagerCardDemo />
+</ComponentPreview>
+
+## Row
+
+`variant="row"` is one lean line for a long list inside a settings group: the icon, the name with `nameBadges` and the capability glyphs, `ids` under it, and `actions` and `selectSlot` (a switch, say) at the end. `fields` are not shown.
+
+<ComponentPreview title="Row">
+  <div className="w-full max-w-xl">
+    <ModelManagerCard
+      variant="row"
+      icon={<ProviderIcon provider="anthropic" size={28} rounded />}
+      name="Claude Opus 4.8"
+      ids={<IDBadge text="claude-opus-4-8" />}
+    />
+  </div>
 </ComponentPreview>
 
 ## Anatomy

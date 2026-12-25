@@ -1,7 +1,8 @@
 "use client";
 
 import { isValidElement, type ReactNode } from "react";
-import { Clock, X, Loader2 } from "lucide-react";
+import { Clock, X } from "lucide-react";
+import { SpinnerGlyph } from "../primitives/spinner";
 import { cn } from "../lib/cn";
 import { IconTile } from "../primitives/icon-tile";
 import { IconAction } from "../primitives/parts";
@@ -82,7 +83,7 @@ export function ConnectedAccountRow({
             </div>
             {onUnlink && (
                 <IconAction size="md" tone="danger" label={unlinkLabel ?? "Unlink"} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}>
-                    {unlinking ? <Loader2 className="animate-spin" /> : <X />}
+                    {unlinking ? <SpinnerGlyph /> : <X />}
                 </IconAction>
             )}
         </div>

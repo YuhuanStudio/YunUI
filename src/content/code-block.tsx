@@ -15,6 +15,7 @@ import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block"
 import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
 import { useContentDarkMode } from "./use-content-dark-mode";
+import { afterPaint } from "./after-paint";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
   codeLineCount,
@@ -337,8 +338,22 @@ export function CodeBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fullCode reads the props listed
   }, [onEdit, code, language, filename, ready, children]);
 
+  // Highlighting is the dearest thing a page of code does at load: a block waits until it is nearly in view,
+  // showing the same lines uncoloured.
+  const [near, setNear] = useState(false);
   useEffect(() => {
-    if (ready) return;
+    const surface = codeSurfaceRef.current;
+    if (ready || near || !surface) return;
+    if (typeof IntersectionObserver === "undefined") return setNear(true);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+    }, { rootMargin: "600px 0px" });
+    observer.observe(surface);
+    return () => observer.disconnect();
+  }, [ready, near]);
+
+  useEffect(() => {
+    if (ready || !near) return;
     let cancelled = false;
 
     // the last result stays on screen until the next one is ready, so a block that is still arriving does not blink
@@ -347,6 +362,8 @@ export function CodeBlock({
         const theme = isDark ? "github-dark-default" : "github-light-default";
         const lang = resolveShikiLanguage(language || "plaintext");
 
+        await afterPaint();
+        if (cancelled) return;
         const html = await highlightToHtml(shownCode, {
           lang,
           theme,
@@ -389,7 +406,7 @@ export function CodeBlock({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
-  }, [ready, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
+  }, [ready, near, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
 
   const handleCopy = () => copy(fullCode());
 

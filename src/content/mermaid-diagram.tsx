@@ -6,6 +6,7 @@ import { cn } from "../lib/cn";
 import { useContentT } from "./use-content-t";
 import { ImageLightbox } from "./image-lightbox";
 import { useContentDarkMode } from "./use-content-dark-mode";
+import { afterPaint } from "./after-paint";
 import { Chevron, disclosureClass } from "../primitives/parts";
 import { StateMessage } from "../primitives/state-message";
 
@@ -14,6 +15,8 @@ export interface MermaidDiagramProps {
   className?: string;
   /** Click the diagram to open a full-screen zoomable view. @defaultValue true */
   enableZoom?: boolean;
+  /** The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn. */
+  intrinsicSize?: { width: number; height: number };
 }
 
 let mermaidSeq = 0;
@@ -89,6 +92,14 @@ function roughenSvg(svg: string, id: string): string {
   return svg.replace(/(<svg\b[^>]*>)/, `$1${defs}`);
 }
 
+type Size = { width: number; height: number };
+/** The size each chart was last drawn at, so one drawn before holds its room while it is drawn again. */
+const drawnSizes = new Map<string, Size>();
+function sizeOf(svg: string): Size | undefined {
+  const box = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg);
+  return box ? { width: Number(box[1]), height: Number(box[2]) } : undefined;
+}
+
 /**
  * Render a Mermaid diagram (flowchart, sequence, gantt, …). The `mermaid`
  * library is loaded on demand the first time a diagram renders, so it never
@@ -98,6 +109,7 @@ export function MermaidDiagram({
   chart,
   className,
   enableZoom = true,
+  intrinsicSize,
 }: MermaidDiagramProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>("");
@@ -141,6 +153,8 @@ export function MermaidDiagram({
           gantt: { barHeight: 20, barGap: 4 },
         });
 
+        await afterPaint();
+        if (cancelled) return;
         const { svg: renderedSvg } = await mermaid.render(diagramId, chart.trim());
 
         if (!cancelled) {
@@ -148,6 +162,8 @@ export function MermaidDiagram({
           // applying our displacement filter on top would double-distort them
           // (tear fills off borders). Only roughen the types mermaid leaves
           // perfectly straight, so EVERY diagram ends up hand-drawn.
+          const size = sizeOf(renderedSvg);
+          if (size) drawnSizes.set(chart, size);
           setSvg(
             needsManualRoughening(chart)
               ? roughenSvg(renderedSvg, diagramId)
@@ -197,10 +213,16 @@ export function MermaidDiagram({
 
   // a diagram already drawn stays while its next version renders, so a theme change does not blink
   if (isLoading && !svg) {
-    return (
-      <div className={cn(frame, className)}>
-        <StateMessage status="loading" size="panel" title={t("renderingDiagram", "Rendering diagram…")} />
+    const wait = <StateMessage status="loading" size="panel" title={t("renderingDiagram", "Rendering diagram…")} />;
+    const size = intrinsicSize ?? drawnSizes.get(chart);
+    return size ? (
+      // An empty drawing of the same size in the same box, so it takes exactly the room the diagram will.
+      <div className={cn("mermaid-container relative overflow-hidden p-4", frame, "flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto", className)}>
+        <svg aria-hidden="true" width="100%" viewBox={`0 0 ${size.width} ${size.height}`} style={{ maxWidth: size.width }} />
+        <div className="absolute inset-0 flex items-center justify-center">{wait}</div>
       </div>
+    ) : (
+      <div className={cn(frame, className)}>{wait}</div>
     );
   }
 

@@ -40,7 +40,7 @@ import { Grid } from "@yuhuanowo/yunui";
 
 ## 響應式
 
-`Grid` 設定固定的欄數；如需響應式佈局，可透過 `className` 結合 Tailwind 的響應式工具類別，或改用原始的 `grid-cols-*` 類別。
+預設情況下 `columns` 是最寬時的版面：窄螢幕上 `Grid` 用較少的欄（3 變 1，4 變 2），到 `sm` 或 `lg` 斷點才達到完整欄數。傳 `responsive={false}` 可在任何寬度保持該欄數。
 
 <ComponentPreview
   title="統計磚"

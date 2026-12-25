@@ -5852,6 +5852,14 @@
           "default": "\"md\""
         },
         {
+          "name": "tone",
+          "required": false,
+          "type": "\"default\" | \"onDark\" | undefined",
+          "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action.",
+          "source": "src/primitives/icon-button.tsx",
+          "default": "\"default\""
+        },
+        {
           "name": "tooltip",
           "required": false,
           "type": "boolean | undefined",
@@ -8373,13 +8381,6 @@
           "source": "src/primitives/picker.tsx"
         },
         {
-          "name": "note",
-          "required": false,
-          "type": "string | undefined",
-          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
-          "source": "src/primitives/picker.tsx"
-        },
-        {
           "name": "onChange",
           "required": true,
           "type": "((value: string) => void) | ((value: string[]) => void)",
@@ -8811,13 +8812,6 @@
           "source": "src/primitives/picker.tsx"
         },
         {
-          "name": "note",
-          "required": false,
-          "type": "string | undefined",
-          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
-          "source": "src/primitives/picker.tsx"
-        },
-        {
           "name": "onChange",
           "required": true,
           "type": "(value: string[]) => void",
@@ -9161,13 +9155,6 @@
           "source": "src/primitives/picker.tsx"
         },
         {
-          "name": "note",
-          "required": false,
-          "type": "string | undefined",
-          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
-          "source": "src/primitives/picker.tsx"
-        },
-        {
           "name": "onChange",
           "required": true,
           "type": "((value: string) => void) | ((value: string[]) => void)",
@@ -9412,13 +9399,6 @@
           "required": false,
           "type": "false | undefined",
           "description": "",
-          "source": "src/primitives/picker.tsx"
-        },
-        {
-          "name": "note",
-          "required": false,
-          "type": "string | undefined",
-          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -9781,14 +9761,21 @@
           "route": "/docs/components/progress"
         }
       },
-      "signature": "(props: Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; } & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; indicatorClassName?: string; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<ProgressPrimitive.ProgressProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & { value?: number; indeterminate?: boolean; label?: string; indicatorClassName?: string; } & React.RefAttributes<HTMLDivElement>",
       "propsFields": [
         {
           "name": "indeterminate",
           "required": false,
           "type": "boolean | undefined",
           "description": "Unknown duration: animated sliding bar, no percentage announced.",
+          "source": "src/primitives/progress.tsx"
+        },
+        {
+          "name": "indicatorClassName",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Colour of the filled part, replacing the default ink (`bg-primary` for a proportion in the brand colour).",
           "source": "src/primitives/progress.tsx"
         },
         {
@@ -15602,7 +15589,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[]): { containerRef: RefObject<C | null>; pillRef: RefObject<P | null>; }"
+      "signature": "<C extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement>(selector: string, deps: readonly unknown[], watch?: string): { containerRef: RefObject<C | null>; pillRef: RefObject<P | null>; }"
     },
     {
       "entry": ".",
@@ -27638,7 +27625,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, attach, tools, meter, onVoice, recording, effort, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, attach, tools, meter, onVoice, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -27678,6 +27665,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "connectors",
+          "required": false,
+          "type": "ChatComposerConnectors | undefined",
+          "description": "Outside services (MCP servers): a button with the marks of those that are on, opening a panel of switches.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "disabled",
           "required": false,
           "type": "boolean | undefined",
@@ -27688,7 +27682,7 @@
           "name": "effort",
           "required": false,
           "type": "ChatComposerEffort | undefined",
-          "description": "Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`.",
+          "description": "Reasoning effort, beside the model. Leave it out for a model that has none.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -27740,6 +27734,13 @@
           "required": false,
           "type": "readonly ChatComposerModel[] | undefined",
           "description": "Optional host-owned model list. Supplying `[]` renders the localized empty state.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "modes",
+          "required": false,
+          "type": "ChatComposerModes | undefined",
+          "description": "How much the assistant may do unasked: a button that names the choice.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -27887,7 +27888,7 @@
           "name": "tools",
           "required": false,
           "type": "readonly ChatComposerTool[] | undefined",
-          "description": "Switches beside the attach button. They fold into its menu when the composer is too narrow for one line.",
+          "description": "Switches in the \"+\" menu. One that is on is also a chip in the row, which turns it off.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -27961,13 +27962,178 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatComposerConnector",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/composer-connectors.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerConnector } from \"@yuhuanowo/yunui/chat\";",
+      "description": "An outside service (an MCP server) whose tools the assistant may use.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A few words under the name: \"12 tools\", the account, why it failed.",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "enabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "On for this conversation. Only a connected one can be.",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "\"failed\" | \"connecting\" | \"connected\" | \"disconnected\" | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"connected\""
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatComposerConnectorLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/composer-connectors.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerConnectorLabels } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "connect",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connect\""
+        },
+        {
+          "name": "connecting",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connecting…\""
+        },
+        {
+          "name": "connectors",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The button and the heading of its panel.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connectors\""
+        },
+        {
+          "name": "connectorsOn",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Added to the button's name.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"3 on\""
+        },
+        {
+          "name": "manageConnectors",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Manage connectors\""
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatComposerConnectors",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/composer-connectors.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerConnectors } from \"@yuhuanowo/yunui/chat\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "items",
+          "required": true,
+          "type": "readonly ChatComposerConnector[]",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "onConnect",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "Starts the sign-in of one that is not connected, or failed.",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "onManage",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Adds a row at the foot that leads to the host's own settings.",
+          "source": "src/chat/composer-connectors.tsx"
+        },
+        {
+          "name": "onToggle",
+          "required": true,
+          "type": "(id: string, enabled: boolean) => void",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "ChatComposerEffort",
       "kind": "type",
       "typeOnly": true,
       "source": "src/chat/chat-composer.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import type { ChatComposerEffort } from \"@yuhuanowo/yunui/chat\";",
-      "description": "How hard the model should think, chosen at the foot of the model menu and named in its trigger.",
+      "description": "How hard the model should think: a button of its own after the model, which opens a slider.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
@@ -28038,12 +28204,52 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "connect",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connect\""
+        },
+        {
+          "name": "connecting",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connecting…\""
+        },
+        {
+          "name": "connectors",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The button and the heading of its panel.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Connectors\""
+        },
+        {
+          "name": "connectorsOn",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "Added to the button's name.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"3 on\""
+        },
+        {
           "name": "drop",
           "required": false,
           "type": "string | undefined",
           "description": "The line shown over the composer while files are dragged onto it.",
           "source": "src/chat/chat-composer.tsx",
           "default": "\"Drop files to attach\""
+        },
+        {
+          "name": "manageConnectors",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Manage connectors\""
         },
         {
           "name": "model",
@@ -28056,7 +28262,7 @@
           "name": "more",
           "required": false,
           "type": "string | undefined",
-          "description": "The same button once tools are folded into it.",
+          "description": "The same button when it opens a menu.",
           "source": "src/chat/chat-composer.tsx",
           "default": "\"Add files and tools\""
         },
@@ -28414,6 +28620,53 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatComposerModes",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-composer.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerModes } from \"@yuhuanowo/yunui/chat\";",
+      "description": "How much the assistant may do without asking.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Permissions\""
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: string) => void",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "readonly { value: string; label: string; description?: React.ReactNode; icon?: React.ReactNode; caution?: boolean; }[]",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "ChatComposerProps",
       "kind": "type",
       "typeOnly": true,
@@ -28465,6 +28718,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "connectors",
+          "required": false,
+          "type": "ChatComposerConnectors | undefined",
+          "description": "Outside services (MCP servers): a button with the marks of those that are on, opening a panel of switches.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "disabled",
           "required": false,
           "type": "boolean | undefined",
@@ -28475,7 +28735,7 @@
           "name": "effort",
           "required": false,
           "type": "ChatComposerEffort | undefined",
-          "description": "Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`.",
+          "description": "Reasoning effort, beside the model. Leave it out for a model that has none.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -28527,6 +28787,13 @@
           "required": false,
           "type": "readonly ChatComposerModel[] | undefined",
           "description": "Optional host-owned model list. Supplying `[]` renders the localized empty state.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "modes",
+          "required": false,
+          "type": "ChatComposerModes | undefined",
+          "description": "How much the assistant may do unasked: a button that names the choice.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -28674,7 +28941,7 @@
           "name": "tools",
           "required": false,
           "type": "readonly ChatComposerTool[] | undefined",
-          "description": "Switches beside the attach button. They fold into its menu when the composer is too narrow for one line.",
+          "description": "Switches in the \"+\" menu. One that is on is also a chip in the row, which turns it off.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -28694,7 +28961,7 @@
       "source": "src/chat/chat-composer.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import type { ChatComposerTool } from \"@yuhuanowo/yunui/chat\";",
-      "description": "A switch beside the attach button: web search, research, code.",
+      "description": "Something the user turns on for a message, in the \"+\" menu: web search, research. While on it is a chip in the row.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
@@ -28734,7 +29001,7 @@
           "name": "label",
           "required": true,
           "type": "string",
-          "description": "Accessible name and tooltip; also shown beside the glyph while on.",
+          "description": "",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -32297,7 +32564,7 @@
           "name": "actions",
           "required": false,
           "type": "React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode)",
-          "description": "Host buttons in the toolbar; a function gets the item on screen.",
+          "description": "Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone=\"onDark\">` matches the built-in buttons.",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -32401,7 +32668,7 @@
           "name": "actions",
           "required": false,
           "type": "React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode)",
-          "description": "Host buttons in the toolbar; a function gets the item on screen.",
+          "description": "Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone=\"onDark\">` matches the built-in buttons.",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -32752,7 +33019,7 @@
           "route": "/docs/content/markdown-renderer"
         }
       },
-      "signature": "({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, }: MarkdownRendererProps): React.JSX.Element",
+      "signature": "({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, }: MarkdownRendererProps): React.JSX.Element",
       "props": "MarkdownRendererProps",
       "propsFields": [
         {
@@ -32774,6 +33041,13 @@
           "required": true,
           "type": "string",
           "description": "",
+          "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "diagramSize",
+          "required": false,
+          "type": "((chart: string) => { width: number; height: number; } | undefined) | undefined",
+          "description": "The size of a Mermaid chart where the host knows it (its SVG `viewBox`), so the diagram's room is held\nbefore it is drawn and nothing under it moves.",
           "source": "src/content/markdown-renderer.tsx"
         },
         {
@@ -32848,6 +33122,13 @@
           "required": true,
           "type": "string",
           "description": "",
+          "source": "src/content/markdown-renderer.tsx"
+        },
+        {
+          "name": "diagramSize",
+          "required": false,
+          "type": "((chart: string) => { width: number; height: number; } | undefined) | undefined",
+          "description": "The size of a Mermaid chart where the host knows it (its SVG `viewBox`), so the diagram's room is held\nbefore it is drawn and nothing under it moves.",
           "source": "src/content/markdown-renderer.tsx"
         },
         {
@@ -32990,7 +33271,7 @@
           "route": "/docs/content/mermaid-diagram"
         }
       },
-      "signature": "({ chart, className, enableZoom, }: MermaidDiagramProps): React.JSX.Element",
+      "signature": "({ chart, className, enableZoom, intrinsicSize, }: MermaidDiagramProps): React.JSX.Element",
       "props": "MermaidDiagramProps",
       "propsFields": [
         {
@@ -33014,6 +33295,13 @@
           "description": "Click the diagram to open a full-screen zoomable view.",
           "source": "src/content/mermaid-diagram.tsx",
           "default": "true"
+        },
+        {
+          "name": "intrinsicSize",
+          "required": false,
+          "type": "{ width: number; height: number; } | undefined",
+          "description": "The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn.",
+          "source": "src/content/mermaid-diagram.tsx"
         }
       ]
     },
@@ -33054,6 +33342,13 @@
           "description": "Click the diagram to open a full-screen zoomable view.",
           "source": "src/content/mermaid-diagram.tsx",
           "default": "true"
+        },
+        {
+          "name": "intrinsicSize",
+          "required": false,
+          "type": "{ width: number; height: number; } | undefined",
+          "description": "The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn.",
+          "source": "src/content/mermaid-diagram.tsx"
         }
       ]
     },

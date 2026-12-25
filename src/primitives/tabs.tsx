@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "../lib/cn";
+import { useSlidingPill } from "../lib/use-sliding-pill";
 
 /** Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
 export const Tabs = TabsPrimitive.Root;
@@ -19,41 +20,15 @@ type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &
 /** Horizontal container holding the TabsTriggers. */
 export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive.List>, TabsListProps>(
     ({ className, indicator = false, children, ...props }, forwarded) => {
-        const innerRef = React.useRef<HTMLDivElement | null>(null);
-        const [box, setBox] = React.useState<{ x: number; w: number; h: number; y: number } | null>(null);
-        const [armed, setArmed] = React.useState(false);
+        const { containerRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>('[data-state="active"]', [indicator], "data-state");
         const setRef = React.useCallback(
             (node: HTMLDivElement | null) => {
-                innerRef.current = node;
+                containerRef.current = node;
                 if (typeof forwarded === "function") forwarded(node);
                 else if (forwarded) (forwarded as React.MutableRefObject<HTMLDivElement | null>).current = node;
             },
-            [forwarded]
+            [forwarded, containerRef]
         );
-        React.useLayoutEffect(() => {
-            if (!indicator) return;
-            const list = innerRef.current;
-            if (!list) return;
-            const measure = () => {
-                const el = list.querySelector<HTMLElement>('[data-state="active"]');
-                setBox(el ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null);
-            };
-            measure();
-            const mo = new MutationObserver(measure);
-            mo.observe(list, { attributes: true, attributeFilter: ["data-state"], subtree: true, childList: true });
-            const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-            ro?.observe(list);
-            return () => {
-                mo.disconnect();
-                ro?.disconnect();
-            };
-        }, [indicator]);
-        React.useEffect(() => {
-            if (box && !armed) {
-                const id = requestAnimationFrame(() => setArmed(true));
-                return () => cancelAnimationFrame(id);
-            }
-        }, [box, armed]);
         return (
             <TabsPrimitive.List
                 ref={setRef}
@@ -68,15 +43,12 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                 )}
                 {...props}
             >
-                {indicator && box && (
+                {indicator && (
                     <span
+                        ref={pillRef}
                         aria-hidden
                         data-yunui="tabs-indicator"
-                        className={cn(
-                            "pointer-events-none absolute left-0 top-0 rounded-full bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
-                            armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
-                        )}
-                        style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
+                        className="pointer-events-none absolute left-0 top-0 h-(--pill-h) w-(--pill-w) translate-x-(--pill-x) translate-y-(--pill-y) rounded-full bg-(--tray-selected,var(--bg-card)) opacity-(--pill-o,0) ring-1 ring-(--tray-selected-ring,var(--border-subtle)) data-[ready=true]:transition-[translate,width,height] data-[ready=true]:duration-(--dur-slow) data-[ready=true]:ease-(--ease-standard) motion-reduce:transition-none!"
                     />
                 )}
                 {children}

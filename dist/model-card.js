@@ -1,9 +1,10 @@
 "use client";
 import './chunk-KOPQNRYU.js';
-export { ModelCard } from './chunk-UMURAOBG.js';
+export { ModelCard } from './chunk-I6SZXJ4S.js';
 import './chunk-KFMQFIHV.js';
 import './chunk-QYPDAQKN.js';
-import './chunk-IVPTWEX3.js';
+import './chunk-BVCU3SEQ.js';
+import './chunk-SYYXWRZU.js';
 import './chunk-KCOW537J.js';
 import './chunk-PQGWA4C6.js';
 import './chunk-I56ONVB5.js';

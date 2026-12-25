@@ -45,6 +45,14 @@ interface MarkdownRendererProps {
      * Text already on screen, and the first render, never animate.
      */
     streaming?: boolean;
+    /**
+     * The size of a Mermaid chart where the host knows it (its SVG `viewBox`), so the diagram's room is held
+     * before it is drawn and nothing under it moves.
+     */
+    diagramSize?: (chart: string) => {
+        width: number;
+        height: number;
+    } | undefined;
 }
 /**
  * Full markdown renderer: GFM (tables, task lists, strikethrough), math (KaTeX),
@@ -52,7 +60,7 @@ interface MarkdownRendererProps {
  * and lazy, zoomable images. Requires `katex/dist/katex.min.css` and the YunUI
  * content styles to be imported by the host app.
  */
-declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, }: MarkdownRendererProps): React.JSX.Element;
+declare function MarkdownRenderer({ content, className, urlTransform, linkOrigin, blockRemoteImages, onCodeEdit, renderLink, streaming, diagramSize, }: MarkdownRendererProps): React.JSX.Element;
 
 type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "success";
 interface CalloutBlockProps {
@@ -101,13 +109,18 @@ interface MermaidDiagramProps {
     className?: string;
     /** Click the diagram to open a full-screen zoomable view. @defaultValue true */
     enableZoom?: boolean;
+    /** The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn. */
+    intrinsicSize?: {
+        width: number;
+        height: number;
+    };
 }
 /**
  * Render a Mermaid diagram (flowchart, sequence, gantt, …). The `mermaid`
  * library is loaded on demand the first time a diagram renders, so it never
  * ships in the initial bundle. Re-themes automatically for light/dark.
  */
-declare function MermaidDiagram({ chart, className, enableZoom, }: MermaidDiagramProps): React.JSX.Element;
+declare function MermaidDiagram({ chart, className, enableZoom, intrinsicSize, }: MermaidDiagramProps): React.JSX.Element;
 
 interface LightboxItem {
     src: string;

@@ -1,6 +1,6 @@
 import { ConfirmModal, Button } from "yunui";
 
-A focused confirmation dialog for destructive or irreversible actions. It shows a variant-coloured icon, a `title`, `message`, and Cancel / Confirm buttons, and supports an `isLoading` state that disables the buttons and shows a spinner while the action runs. Like [Modal](/docs/components/modal), it's controlled via `isOpen` + `onClose`, plus an `onConfirm` callback. Convenience presets `DeleteConfirmModal` and `RegenerateConfirmModal` are also exported.
+A focused confirmation dialog for destructive or irreversible actions. It shows a variant-coloured icon beside the `title`, the `message`, and Cancel / Confirm buttons at the right, and supports an `isLoading` state that disables the buttons and shows a spinner while the action runs. Like [Modal](/docs/components/modal), it's controlled via `isOpen` + `onClose`, plus an `onConfirm` callback. Convenience presets `DeleteConfirmModal` and `RegenerateConfirmModal` are also exported.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { ConfirmModal } from "@yuhuanowo/yunui";
 
 ## Basic
 
-Keep `isOpen` in state, run your action in `onConfirm`, and close via `onClose`. The `variant` (`danger` / `warning` / `info` / `success`) sets the icon and confirm-button colour.
+Keep `isOpen` in state, run your action in `onConfirm`, and close via `onClose`. The `variant` (`danger` / `warning` / `info` / `success`, default `warning`) sets the icon and its colour. The confirm button is red for `danger`, amber for `warning` and the solid primary for the others. Focus starts on the confirm button, and nothing closes the dialog while `isLoading`. It shares its header, footer and scrim with `Dialog`, `Modal` and `Sheet`.
 
 <ComponentPreview title="Confirm an action">
   <ConfirmModalDemo />
@@ -40,27 +40,6 @@ export function ConfirmModalDemo() {
   );
 }
 ```
-
-## `ConfirmCloseDialog`
-
-A narrower sibling for the one case that keeps recurring: the reader is about to
-close something with unsaved edits.
-
-```tsx
-import { ConfirmCloseDialog } from "@yuhuanowo/yunui";
-
-<ConfirmCloseDialog
-  isOpen={showConfirm}
-  onDiscard={close}
-  onKeepEditing={() => setShowConfirm(false)}
-/>
-```
-
-It takes no copy at all — its strings come from `useYunUI().useT` under
-`components.confirmCloseDialog`, because "discard" versus "keep editing" is
-wording an app usually wants to own. It traps focus, locks body scroll, closes
-on Escape, and puts initial focus on **Keep editing** rather than Discard, so a
-stray Return does not throw the work away.
 
 ## Props
 

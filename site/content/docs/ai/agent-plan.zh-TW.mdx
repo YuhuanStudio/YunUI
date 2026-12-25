@@ -30,7 +30,7 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
 | `skipped` | 短橫線，文字劃掉 |
 | `failed` | 錯誤標記 |
 
-`note` 多一行說明。清單可以收合；工作結束時不會自己收起來。用 `open` / `onOpenChange` 控制開合，用 `labels` 替換標題、計數和螢幕報讀的狀態文字。
+`note` 多一行說明。按標頭即可收合清單。沒有傳 `status` 或 `elapsedMs` 時，工作結束不會改變開合狀態。用 `open` / `onOpenChange` 控制開合，用 `labels` 替換標題、計數和螢幕報讀的狀態文字。
 
 ## 進行中的計畫
 

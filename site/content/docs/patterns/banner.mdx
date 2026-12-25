@@ -1,8 +1,8 @@
 import { Banner } from "yunui/patterns";
 
-A tinted, horizontal **banner row** for dashboard headers and home screens: a tone-tinted card with an icon, a title + optional inline description, optional meta (e.g. a timestamp), a trailing actions slot, and an optional dismiss button. It covers announcement / release / verification-style banners with one component.
+A tinted, horizontal **banner row** for dashboard headers and home screens: an icon, a title with an optional description, optional meta (such as a timestamp), an actions slot and an optional dismiss button. It covers announcement, release and verification banners.
 
-Presentation only — the host owns fetching, dismiss persistence, and copy. (For a stacked, solid form-message box, use the [`Alert`](/docs/components/alert) primitive instead.)
+Presentation only: the host owns fetching, remembering a dismissal and the copy. For a message box stacked inside a form or a page, use [`Alert`](/docs/components/alert).
 
 ## Import
 
@@ -12,7 +12,7 @@ import { Banner } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-`tone` drives the tint, border, text and icon color (and a default icon). `dismissible` adds the ✕ button; `actions` and `meta` are slots.
+`tone` drives the surface, border, title and icon colour, and the default icon. `dismissible` adds the dismiss button (name it with `dismissLabel`); `actions` and `meta` are slots.
 
 <ComponentPreview
   title="Banner"

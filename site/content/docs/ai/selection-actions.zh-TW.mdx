@@ -8,7 +8,7 @@ import { SelectionActions } from "@yuhuanowo/yunui/ai";
 
 ## 互動範例
 
-下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；缺少回呼時，對應請求控制不可操作。
+下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；沒有 `onAction` 時動作停用，沒有 `onAccept` 時 Keep 停用，沒有 `onDismiss` 或 `onRetry` 時不顯示對應按鈕。
 
 <ComponentPreview compactPadding title="SelectionActions">
   <SelectionActionsDemo />

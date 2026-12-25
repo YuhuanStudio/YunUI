@@ -18,25 +18,6 @@ That second line is the whole point: every component here takes a `className`
 that must be able to *override* its defaults, which only works if the merge is
 conflict-aware.
 
-## Dates
-
-Four formatters over `Intl.DateTimeFormat`, each taking a `Date`, an ISO string
-or a timestamp, plus a locale (defaults to `en`).
-
-```tsx
-import { formatDate, formatDateTime, formatShortDate, formatLongDate } from "@yuhuanowo/yunui";
-```
-
-| Function | Example output |
-| --- | --- |
-| `formatDate` | Jan 5, 2026 |
-| `formatDateTime` | Jan 5, 2026, 3:24 PM |
-| `formatShortDate` | 1/5/26 |
-| `formatLongDate` | January 5, 2026 |
-
-`BlogPostHeader` and `ArchiveCalendar` use these, so a host that passes the same
-locale gets dates that match the rest of its UI.
-
 ## Provider icons
 
 Helpers for the AI provider/model icon set. The PNG files ship in the
@@ -47,37 +28,30 @@ self-host them:** run `npx yunui icons public/icons`, then
 CDN once `iconBasePath` is set.
 
 ```tsx
-import {
-  getIconPath, getProviderName, normalizeProviderId,
-  getProviderIconOptions, getModelDeveloperId, getDeveloperIconPath,
-} from "@yuhuanowo/yunui/ai";
+import { getIconPath, getProviderIconOptions, normalizeProviderId, getDeveloperIconPath } from "@yuhuanowo/yunui/ai";
+import { getProviderName, getModelDeveloperId } from "@yuhuanowo/yunui/model";
 ```
 
 | Function | Returns |
 | --- | --- |
-| `normalizeProviderId(id)` | The canonical id — folds aliases and casing, so `"OpenAI"`, `"open-ai"` and `"openai"` agree. |
-| `getIconPath(id)` | Path to the provider's icon, or `null` when there is none. |
-| `getProviderName(id)` | Display name for an id. |
-| `getProviderIconOptions()` | `{ value, label }[]` for every known provider — for a picker. |
-| `getModelDeveloperId(model)` | The developer behind a model id (e.g. `gpt-4o` → `openai`). |
-| `getDeveloperIconPath(developer)` | Icon path for that developer. |
+| `normalizeProviderId(id)` | The id in lower case without spaces, `-` or `_`, so `"OpenAI"`, `"open-ai"` and `"openai"` agree. |
+| `getIconPath(id)` | Path under `/icons/providers/`, or `null` when there is none. |
+| `getProviderName(id)` | Display name. An unknown id comes back capitalised. |
+| `getProviderIconOptions()` | `{ value, label }[]`, one per icon file: `value` is the path, `label` the provider key. |
+| `getModelDeveloperId(model)` | The developer behind a model id (`gpt-4o` → `openai`). An unknown id comes back as its last path segment. |
+| `getDeveloperIconPath(developer)` | Path under `/icons/models/`, or `null`. |
 
-Every one of them returns `null` rather than throwing on an unknown id, and the
-icon components fall back to a neutral glyph — a model the library has never
-heard of must never break a page.
+None of them throws on an unknown id, and the icon components fall back to a neutral glyph: a model the library has never heard of must not break a page. The paths do not include `iconBasePath`; the icon components add it.
 
-## Capability colours
+## Capability icons
+
+`CapabilityIcon` draws the glyph of a capability key (`vision`, `thinking`, `function_calling`, …) in that capability's colour, the same as in `ModelCard` and `CapabilityBadge`. An unknown key draws nothing.
 
 ```tsx
-import { capabilityIconColor, capabilityBadgeColor, CAPABILITY_COLORS } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon } from "@yuhuanowo/yunui/model";
+
+<CapabilityIcon capability="vision" />
 ```
-
-One map from a capability key (`vision`, `thinking`, `function_calling`, …) to
-its icon colour and its badge classes, so a capability is the same colour in
-`ModelCard`, in `CapabilityBadge` and anywhere you render your own.
-
-The classes are written out in full on purpose. `text-${hue}-500` would compile
-to nothing — Tailwind scans source text and never sees the interpolated result.
 
 ## Hit area
 

@@ -13,54 +13,35 @@ cn("p-4", "p-6")   // → "p-6"，而不是 "p-4 p-6"
 
 第二行正是重點：這裡每個元件都接受 `className`，而那個 `className` 必須能**覆蓋**元件的預設值——只有在合併時能辨識衝突，這件事才成立。
 
-## 日期
-
-四個基於 `Intl.DateTimeFormat` 的格式化函式，都接受 `Date`、ISO 字串或時間戳，外加一個 locale（預設 `en`）。
-
-```tsx
-import { formatDate, formatDateTime, formatShortDate, formatLongDate } from "@yuhuanowo/yunui";
-```
-
-| 函式 | 輸出範例 |
-| --- | --- |
-| `formatDate` | Jan 5, 2026 |
-| `formatDateTime` | Jan 5, 2026, 3:24 PM |
-| `formatShortDate` | 1/5/26 |
-| `formatLongDate` | January 5, 2026 |
-
-`BlogPostHeader` 與 `ArchiveCalendar` 都用這幾個，因此宿主只要傳入同一個 locale，日期就會與介面其餘部分一致。
-
 ## Provider 圖示
 
 AI 供應商／模型圖示集的輔助函式。圖檔隨套件的 `icons/` 資料夾發佈（不在 JavaScript 套件內），預設從 jsDelivr CDN 載入，開箱即用。**離線或本機優先的應用請自行託管**：執行 `npx yunui icons public/icons`，再設定 `<YunUIProvider adapters={{ iconBasePath: "/icons" }}>`。設定 `iconBasePath` 後不會再向 CDN 請求。
 
 ```tsx
-import {
-  getIconPath, getProviderName, normalizeProviderId,
-  getProviderIconOptions, getModelDeveloperId, getDeveloperIconPath,
-} from "@yuhuanowo/yunui/ai";
+import { getIconPath, getProviderIconOptions, normalizeProviderId, getDeveloperIconPath } from "@yuhuanowo/yunui/ai";
+import { getProviderName, getModelDeveloperId } from "@yuhuanowo/yunui/model";
 ```
 
 | 函式 | 回傳 |
 | --- | --- |
-| `normalizeProviderId(id)` | 正規化後的 id——統一別名與大小寫，讓 `"OpenAI"`、`"open-ai"`、`"openai"` 視為同一個。 |
-| `getIconPath(id)` | 該供應商圖示的路徑，沒有則回傳 `null`。 |
-| `getProviderName(id)` | 該 id 的顯示名稱。 |
-| `getProviderIconOptions()` | 所有已知供應商的 `{ value, label }[]`——用來做選擇器。 |
-| `getModelDeveloperId(model)` | 模型 id 背後的開發者（例如 `gpt-4o` → `openai`）。 |
-| `getDeveloperIconPath(developer)` | 該開發者的圖示路徑。 |
+| `normalizeProviderId(id)` | 轉小寫並去掉空格、`-`、`_` 的 id，讓 `"OpenAI"`、`"open-ai"`、`"openai"` 視為同一個。 |
+| `getIconPath(id)` | `/icons/providers/` 下的路徑，沒有則回傳 `null`。 |
+| `getProviderName(id)` | 顯示名稱。未知 id 回傳首字母大寫的原值。 |
+| `getProviderIconOptions()` | 每個圖示檔案一項的 `{ value, label }[]`：`value` 是路徑，`label` 是供應商鍵。 |
+| `getModelDeveloperId(model)` | 模型 id 背後的開發者（`gpt-4o` → `openai`）。未知 id 回傳路徑最後一段。 |
+| `getDeveloperIconPath(developer)` | `/icons/models/` 下的路徑，或 `null`。 |
 
-遇到未知 id 時，這些函式一律回傳 `null` 而不拋錯，圖示元件也會退回中性字符——函式庫沒聽過的模型絕不該弄壞一個頁面。
+這些函式遇到未知 id 都不會拋錯，圖示元件會退回中性圖形：函式庫沒聽過的模型絕不該弄壞頁面。路徑不含 `iconBasePath`，由圖示元件加上。
 
-## 能力色
+## 能力圖示
+
+`CapabilityIcon` 用對應顏色繪製能力鍵（`vision`、`thinking`、`function_calling`…）的圖示，與 `ModelCard`、`CapabilityBadge` 一致。未知鍵不繪製任何東西。
 
 ```tsx
-import { capabilityIconColor, capabilityBadgeColor, CAPABILITY_COLORS } from "@yuhuanowo/yunui/ai";
+import { CapabilityIcon } from "@yuhuanowo/yunui/model";
+
+<CapabilityIcon capability="vision" />
 ```
-
-一張從能力鍵（`vision`、`thinking`、`function_calling`…）到圖示顏色與徽章 class 的對照表，因此同一個能力在 `ModelCard`、`CapabilityBadge`，以及你自己渲染的地方都是同一個顏色。
-
-class 是刻意完整寫出的。`text-${hue}-500` 會編譯成空的——Tailwind 掃描的是原始碼文字，永遠看不到內插後的結果。
 
 ## 點擊區
 

@@ -11,7 +11,7 @@ import { TableState, StatGrid, DashboardPage, SectionRow } from "@yuhuanowo/yunu
 
 ## TableState
 
-表格為空或載入中時，用來取代列的那一行低調文字。Yunxin 以三種不同寫法重複了 **39 次**。它刻意**不是** [`EmptyState`](/docs/components/empty-state)——那是整頁的圖示＋標題＋說明＋操作區塊;這個是表格內的單行儲存格。
+表格為空或載入中時取代列的那一行低調文字，即 `size="line"` 的 [StateMessage](/docs/components/state-message)。Yunxin 曾以三種寫法重複了 **39 次**。需要圖示、說明和操作的整塊區域請用 [`EmptyState`](/docs/components/empty-state)。
 
 <ComponentPreview title="空與載入">
   <div className="w-full max-w-lg flex flex-col gap-3">

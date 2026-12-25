@@ -8,7 +8,7 @@ import { DiffTable } from "@yuhuanowo/yunui/ai";
 
 ## 互動範例
 
-下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；缺少回呼時，對應請求控制不可操作。
+下方控制明確模擬 host 回傳狀態，不會送出請求。所有標籤與無障礙文字都可覆寫；沒有 `onApply` 時套用按鈕停用；沒有 `onReject` 時不顯示拒絕按鈕。
 
 <ComponentPreview compactPadding title="DiffTable">
   <DiffTableDemo />

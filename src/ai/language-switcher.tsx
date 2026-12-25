@@ -1,9 +1,9 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { useState, useRef, useEffect, useId, useMemo } from "react";
+import { useId } from "react";
 import { FloatingPanel } from "../lib/floating-panel";
-import { useDismissOnOutside } from "../lib/hooks";
+import { useMenu } from "../lib/use-menu";
 import { cn } from "../lib/cn";
 import { panelClass } from "../primitives/parts";
 
@@ -44,66 +44,12 @@ export function LanguageSwitcher({
     pending = false,
     className = "",
 }: LanguageSwitcherProps) {
-    const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const panelRef = useRef<HTMLDivElement>(null);
-    const id = useId();
-    const panelId = `${id}-language-options`;
-    const insideRefs = useMemo(() => [panelRef], []);
-
-    // Escape is handled separately below (it also restores focus to the trigger).
-    useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs });
-
-    // Close on Escape + restore focus to the trigger. A document-level listener
-    // (not a container onKeyDown) because WebKit/Safari on macOS doesn't focus a
-    // <button> on click, so focus wouldn't be inside the container to bubble from.
-    // On window, capturing: a dialog around it listens on the document, and would close first.
-    useEffect(() => {
-        if (!isOpen) return;
-        const options = () => Array.from(panelRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
-        const frame = requestAnimationFrame(() => {
-            const all = options();
-            (all.find((option) => option.getAttribute("aria-pressed") === "true") ?? all[0])?.focus();
-        });
-        const onKey = (e: KeyboardEvent) => {
-            const all = options();
-            const at = all.indexOf(document.activeElement as HTMLButtonElement);
-            const next = e.key === "ArrowDown" ? (at + 1) % all.length
-                : e.key === "ArrowUp" ? (at <= 0 ? all.length : at) - 1
-                    : e.key === "Home" ? 0
-                        : e.key === "End" ? all.length - 1
-                            : undefined;
-            if (at >= 0 && next !== undefined) {
-                e.preventDefault();
-                e.stopPropagation();
-                all[next]?.focus();
-                return;
-            }
-            // The panel is portalled: from the trigger, Tab goes on to what follows it.
-            if (e.key === "Tab" && at >= 0) {
-                triggerRef.current?.focus();
-                setIsOpen(false);
-                return;
-            }
-            if (e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-                setIsOpen(false);
-                triggerRef.current?.focus();
-            }
-        };
-        window.addEventListener("keydown", onKey, true);
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener("keydown", onKey, true);
-        };
-    }, [isOpen]);
+    const { open: isOpen, setOpen: setIsOpen, close, rootRef: containerRef, triggerRef, panelRef } = useMenu();
+    const panelId = `${useId()}-language-options`;
 
     const handleLocaleChange = (newLocale: string) => {
         if (pending) return;
-        triggerRef.current?.focus();
-        setIsOpen(false);
+        close();
         if (newLocale === currentLocale) return;
         onChange(newLocale);
     };

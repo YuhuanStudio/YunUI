@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { rovingIndex } from "../lib/roving";
 
 const controls = (root: HTMLElement | null) =>
     Array.from(root?.querySelectorAll<HTMLElement>("button:not([disabled]), [role=button]:not([aria-disabled=true]), a[href]") ?? []);
@@ -45,14 +46,11 @@ export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
         const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
             onKeyDown?.(e);
             if (e.defaultPrevented) return;
-            const next = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
-            const prev = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
-            if (![next, prev, "Home", "End"].includes(e.key)) return;
             const items = controls(e.currentTarget);
             const at = items.indexOf(document.activeElement as HTMLElement);
-            if (at < 0) return;
+            const to = at < 0 ? null : rovingIndex(e.key, at, items.length, orientation);
+            if (to === null) return;
             e.preventDefault();
-            const to = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (at + (e.key === next ? 1 : -1) + items.length) % items.length;
             items[to]?.focus();
         };
         return (

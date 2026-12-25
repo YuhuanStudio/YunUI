@@ -1,6 +1,6 @@
 import { Progress } from "yunui";
 
-基於 Radix Progress 建構的水平進度條。傳入 0 到 100 之間的 `value`，已填滿的指示條會動畫過渡到該百分比。所有 Radix Progress 屬性都會透傳，`className` 可用於調整軌道的高度或顏色。
+基於 Radix Progress 建構的水平進度條。傳入 0 到 100 之間的 `value`，已填滿的指示條會動畫過渡到該百分比。所有 Radix Progress 屬性都會透傳，軌道高 4px，可用 `className` 調整。填滿色為前景色，設定 `data-accent-source="brand"` 時為品牌色。
 
 ## 匯入
 
@@ -57,6 +57,7 @@ import { Progress } from "@yuhuanowo/yunui";
   rows={[
     { name: "value", type: "number", defaultValue: "0", description: "完成百分比，0–100。已填滿的指示條會動畫過渡到該寬度。" },
     { name: "indeterminate", type: "boolean", defaultValue: "false", description: "不確定時長：滑動動畫、aria-busy、不顯示百分比。會忽略 `value`。" },
+    { name: "label", type: "string", description: "無障礙名稱，例如「上傳進度」。" },
     { name: "className", type: "string", description: "軌道的額外類名（例如用於變更高度或背景）。" },
   ]}
 />

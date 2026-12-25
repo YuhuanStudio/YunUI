@@ -215,7 +215,7 @@ export function Navbar({
                                 }`}>
                                 {link.label}
                             </span>
-                            <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 h-0.5 bg-foreground rounded-full transition-[opacity,transform] duration-(--dur-base) ease-(--ease-standard) yunui-navbar-line ${isActive(link.href) ? "w-8" : "w-0 group-hover:w-8"}`}></span>
+                            <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 h-0.5 bg-(--line-ink) rounded-full transition-[opacity,transform] duration-(--dur-base) ease-(--ease-standard) ${isActive(link.href) ? "w-8" : "w-0 group-hover:w-8"}`}></span>
                         </Link>
                     ))}
                 </div>

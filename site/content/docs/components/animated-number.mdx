@@ -1,6 +1,6 @@
 import { AnimatedNumber } from "yunui";
 
-A number that springs from 0 up to `value` on mount (and whenever `value` changes). It starts at 0 on both server and client, so it is safe to render during SSR and hydration. Use `suffix` for units and `decimals` for fractional precision.
+A number that counts up from 0 to `value` on mount, easing out over 900ms. Later changes can count too (see Polled values). It starts at 0 on both server and client, so it is safe to render during SSR and hydration. Use `suffix` for units and `decimals` for fractional precision.
 
 ## Import
 
@@ -47,7 +47,7 @@ Set `decimals` for fractional values; trailing zeros are stripped.
 
 ## Polled values
 
-The spring runs on mount. A later change springs only when it arrives at least `settleMs` (default 5000) after the previous one; faster updates, such as a polled metric, jump straight to the new value so digits are never mid-flight. The figures are tabular, so the width stays constant.
+The count runs on mount. A later change counts only when it arrives at least `settleMs` (default 5000) after the previous one; faster updates, such as a polled metric, jump straight to the new value so digits are never mid-flight. Under reduced motion every value is shown at once. The figures are tabular, so the width stays constant.
 
 ## Props
 

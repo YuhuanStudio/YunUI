@@ -40,7 +40,7 @@ import { Grid } from "@yuhuanowo/yunui";
 
 ## 响应式
 
-`Grid` 设置固定的列数；如需响应式布局，可通过 `className` 结合 Tailwind 的响应式工具类，或改用原始的 `grid-cols-*` 类。
+默认情况下 `columns` 是最宽时的布局：窄屏上 `Grid` 用较少的列（3 变 1，4 变 2），到 `sm` 或 `lg` 断点才达到完整列数。传 `responsive={false}` 可在任何宽度保持该列数。
 
 <ComponentPreview
   title="统计磁贴"

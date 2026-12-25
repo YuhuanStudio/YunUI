@@ -24,7 +24,7 @@ import { StreamingText } from "@yuhuanowo/yunui/chat";
 
 ## Rendered answers
 
-Pass `renderContent` to draw the visible text yourself, e.g. with `MarkdownRenderer`. The caret, state messages, actions, sources and follow-ups stay the same; citation chips are not drawn in this mode, so encode citations in the rendered content.
+Pass `renderContent` to draw the visible text yourself, e.g. with `MarkdownRenderer`. The caret, state messages, actions, sources and follow-ups stay the same; citation chips are not drawn in this mode. A citation token with a known source is written into the text as a link to `citationHref(sourceId)`; read it back with `parseCitationHref` and draw it yourself, for example as an `InlineCitation`.
 
 ```tsx
 import { MarkdownRenderer } from "@yuhuanowo/yunui/content";

@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Badge, Button } from "yunui";
 
-渲染標準 `.card` 樣式的表面容器——與原始 `className="card"` 用法外觀一致，但收斂為一個元件。傳入 `hover` 可獲得互動式抬升效果。
+渲染標準 `.card` 樣式的表面容器——與原始 `className="card"` 用法外觀一致，但收斂為一個元件。它有邊框、18px 圓角，沒有陰影。傳入 `hover` 可獲得互動式抬升效果。
 
 ## 匯入
 
@@ -21,7 +21,7 @@ import { Card } from "@yuhuanowo/yunui";
 
 ## 懸停
 
-`hover` 為可點擊的卡片新增邊框 + 陰影過渡效果。
+`hover` 用於可點擊的卡片：懸停時邊框加深，卡片上移一像素。
 
 <ComponentPreview title="懸停上浮">
   <Card hover className="w-60">
@@ -30,7 +30,7 @@ import { Card } from "@yuhuanowo/yunui";
         <CardTitle>Pro plan</CardTitle>
         <Badge variant="success">Active</Badge>
       </div>
-      <CardDescription>Hover me — the border and shadow animate.</CardDescription>
+      <CardDescription>Hover me: the border darkens and the card lifts.</CardDescription>
     </CardHeader>
   </Card>
 </ComponentPreview>
@@ -58,11 +58,11 @@ import { Card } from "@yuhuanowo/yunui";
 | 部件 | 作用 |
 | --- | --- |
 | `Card` | 表面本身（邊框、圓角、背景、可選 `hover`）。 |
-| `CardHeader` | 標頭區域，`p-6`，子元素以 `space-y-1.5` 堆疊。 |
-| `CardTitle` | 標題——渲染為真正的 `<h3>`，讓頁面保有文件大綱。 |
+| `CardHeader` | 標頭區域，`p-4`，子元素以 `space-y-1` 堆疊。 |
+| `CardTitle` | 14px 標題——渲染為真正的 `<h3>`，讓頁面保有文件大綱。 |
 | `CardDescription` | 標題下方的淡出說明行。 |
-| `CardContent` | 主體區域；`p-6 pt-0`，緊貼標頭下方。 |
-| `CardFooter` | 操作／附註列；`p-6 pt-0`，flex 且垂直置中。 |
+| `CardContent` | 主體區域；`p-4 pt-0`，緊貼標頭下方。 |
+| `CardFooter` | 操作／附註列；`p-4 pt-0`，flex 且垂直置中。 |
 
 每個部件都會轉發 ref 與全部標準 `<div>`（或 `<h3>`／`<p>`）屬性。
 

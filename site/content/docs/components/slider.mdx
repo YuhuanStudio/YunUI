@@ -1,6 +1,6 @@
 import { Slider } from "yunui";
 
-A range slider built on Radix `Slider`. It renders the design-system track, range and thumb, and forwards every Radix Slider prop (`defaultValue`, `value`/`onValueChange`, `min`, `max`, `step`, `disabled`).
+A range slider built on Radix `Slider`. It draws the design-system track, range and one thumb per value, filled with the foreground colour (the brand colour under `data-accent-source="brand"`), and forwards every Radix Slider prop (`defaultValue`, `value`/`onValueChange`, `min`, `max`, `step`, `disabled`).
 
 ## Import
 
@@ -42,3 +42,20 @@ import { Slider } from "@yuhuanowo/yunui";
 </ComponentPreview>
 
 `Slider` is a thin styling wrapper over Radix `Slider`. For the full prop reference (controlled `value`/`onValueChange`, `minStepsBetweenThumbs`, orientation, …) see the [Radix Slider docs](https://www.radix-ui.com/primitives/docs/components/slider).
+
+## Small
+
+`size="sm"` is a thin track with a 12px thumb, for a media scrubber or a widget. `label` names the thumb for assistive technology.
+
+<ComponentPreview title="Small">
+  <div className="w-full max-w-sm">
+    <Slider size="sm" label="Volume" defaultValue={[60]} max={100} />
+  </div>
+</ComponentPreview>
+
+<PropsTable
+  rows={[
+    { name: "label", type: "string", description: "Accessible name of the thumb. A range adds \"(1/2)\" to each." },
+    { name: "size", type: "\"default\" | \"sm\"", defaultValue: "\"default\"", description: "A thinner track and a 12px thumb." },
+  ]}
+/>

@@ -49,6 +49,12 @@ export function ModalDemo() {
 }
 ```
 
+## 版面与行为
+
+`Modal`、`Dialog`、`Sheet`、`ConfirmModal` 和 `CommandPalette` 共用同一套头部、底部与遮罩。标题为 16px，与关闭按钮齐平，副标题在标题下方，底部按钮靠右。只有内容滚动时，标题下方才出现一条线。
+
+焦点会移入对话框，关闭前不会离开。浮层叠放时，Escape 只关闭最上层。`size` 从 `sm` 到 `6xl`，另有 `full`，默认 `lg`。
+
 ## 属性
 
 <PropsTable name="Modal" />

@@ -40,3 +40,13 @@ import { Segmented } from "@yuhuanowo/yunui";
 ## 属性
 
 <PropsTable name="Segmented" />
+
+以下仅适用于单选（不带 `multiple`）：
+
+<PropsTable
+  rows={[
+    { name: "wrap", type: "boolean", defaultValue: "false", description: "把过长的一行分成均匀的几行。" },
+    { name: "fill", type: "boolean", defaultValue: "false", description: "让同一行的分段等宽。隐含 `wrap`。" },
+    { name: "fillOnPhone", type: "boolean", defaultValue: "false", description: "在手机上底槽占满整行，各分段均分。" },
+  ]}
+/>

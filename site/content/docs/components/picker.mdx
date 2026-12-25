@@ -46,11 +46,17 @@ A search box appears from nine options (`searchable="auto"`). The chosen row has
 
 ## Filters and pinned rows
 
-`filters` sit behind the button beside the search box; every active filter must pass. With several groups and more than eight options the groups are listed there too. `onTogglePin` shows a pin on each row and `pinned` rows come first.
+`filters` sit behind the button beside the search box; every active filter must pass. The button is part of the search row, so a short list needs `searchable` for its filters to show. With several groups and more than eight options the groups are listed there too.
+
+`pinned` rows come first, under their own heading, on a thin rail where the line at the left would be; the chosen row is where the rail is thick and solid. `onTogglePin` adds a pin button at the far end of each row. It shows while the row is pointed at or the button has focus, and is always shown on touch screens.
 
 <ComponentPreview title="Filters and pinned rows">
   <PickerFilterDemo />
 </ComponentPreview>
+
+## Header and footer
+
+`header` stays above the search box whatever the list holds. `footer` sits under the list. A function gets the number of rows shown and is left out when there are none. A node, such as a setting that goes with the choice, always stays.
 
 ## Ghost
 

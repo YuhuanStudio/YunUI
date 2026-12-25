@@ -76,6 +76,33 @@ import { ModelCard } from "@yuhuanowo/yunui/model-card";
   </div>
 </ComponentPreview>
 
+## 可点击卡片与可复制 ID
+
+传入 `onClick` 时，点卡片本身会选中模型，每个 ID 徽章仍各自负责复制。下面的预览两种操作都可以试。
+
+<ComponentPreview
+  title="可点击卡片与独立的复制操作"
+  code={`import { useState } from "react";
+import { ModelCard } from "@yuhuanowo/yunui/model-card";
+
+function Example() {
+  const [selected, setSelected] = useState(false);
+  return (
+    <>
+      <ModelCard
+        name="GPT-4o"
+        ids={["gpt-4o", "gpt-4o-latest"]}
+        description="Click the card to select; click an ID to copy."
+        onClick={() => setSelected((value) => !value)}
+      />
+      <output>{selected ? "Selected for routing" : "No model selected"}</output>
+    </>
+  );
+}`}
+>
+  <ModelCardInteractiveDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="ModelCard" />

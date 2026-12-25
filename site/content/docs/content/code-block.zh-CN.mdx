@@ -1,6 +1,6 @@
 import { CodeBlock, InlineCode } from "yunui/content";
 
-由 [Shiki](https://shiki.style) 驱动的语法高亮代码块。Shiki 核心与 JavaScript 正则引擎属于静态导入的 `/content` 入口；支持的语法模块和主题按需加载。未知语言会渲染为转义后的纯文本。可显示可选的 `filename` 标头、行号、高亮行、复制按钮，以及——传入 `onEdit` 时——回传代码载荷的「编辑」操作。把代码作为子字符串传入。从 `@yuhuanowo/yunui/content` 导入任一命名组件都需要安装该入口的静态 peer 依赖，详见[内容安装说明](/docs/content)。
+由 [Shiki](https://shiki.style) 驱动的语法高亮代码块。Shiki 核心与 JavaScript 正则引擎属于静态导入的 `/content` 入口；支持的语法模块和主题在代码块接近视口时按需加载。未知语言会渲染为转义后的纯文本。可显示可选的 `filename` 标头、行号、高亮行、复制按钮，以及传入 `onEdit` 时回传代码载荷的「编辑」操作。把代码作为子字符串传入。只展示代码的页面可以从 `@yuhuanowo/yunui/code` 导入 `CodeBlock` 和 `InlineCode`，不带 Markdown、数学公式和图表模块。从 `@yuhuanowo/yunui/content` 导入任一命名组件都需要安装该入口的静态 peer 依赖，详见[内容安装说明](/docs/content)。不需要 Shiki 的简短示意片段请用 [`yunui/patterns` 的 `CodeBlock`](/docs/patterns/code-block)。
 
 ## 导入
 
@@ -36,7 +36,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
 
 ## 已高亮的行
 
-当代码由别处高亮时（服务端、Worker、差异视图），传入 `lines` 代替字符串。行按 `key`（或位置）识别并做了记忆化，流式追加时已选中的文字与滚动位置保持不变。`number`、`oldNumber` 设置行号，`kind` 绘制差异标记与底色，并附带文字说明。复制时优先取代码字符串，否则取各行文本（不含行号与标记）。这种代码块完整显示，不折叠。
+只在代码已由别处高亮时使用（服务端、Worker、差异视图），否则把字符串作为子内容传入。用 `lines` 代替它时不会加载 Shiki，`highlightLines` 也会被忽略。行按 `key`（或位置）识别并做了记忆化，流式追加时已选中的文字与滚动位置保持不变。`number`、`oldNumber` 设置行号。`kind` 绘制差异标记与底色，`highlight` 则在左侧画线，并为屏幕阅读器附带文字说明。复制和编辑优先取子字符串，否则取各行文本（不含行号与标记）。这种代码块完整显示，不折叠。
 
 <ComponentPreview title="流式传入的行">
   <ReadyLinesDemo />
@@ -47,8 +47,8 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   language="ts"
   showLineNumbers
   lines={[
-    { key: "a", content: <span className="tok">const retries = 1;</span>, kind: "remove", oldNumber: 7, number: null },
-    { key: "b", content: <span className="tok">const retries = 3;</span>, kind: "add", oldNumber: null, number: 7 },
+    { key: "a", content: "const retries = 1;", kind: "remove", oldNumber: 7, number: null },
+    { key: "b", content: "const retries = 3;", kind: "add", oldNumber: null, number: 7 },
   ]}
 />
 ```
@@ -60,7 +60,7 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
   rows={[
     { name: "lines", type: "CodeLine[]", description: "key, content, number, oldNumber, kind: add | remove | context | highlight." },
     { name: "children", type: "string", description: "要渲染的代码（字符串形式）。" },
-    { name: "language", type: "string", description: "用于高亮的语言标识（例如 tsx、python、bash）。" },
+    { name: "language", type: "string", defaultValue: "plaintext", description: "用于高亮的语言标识（例如 tsx、python、bash）。" },
     { name: "filename", type: "string", description: "显示在代码块头部；同时会传递给 onEdit。" },
     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "渲染行号栏。" },
     { name: "defaultExpanded", type: "boolean", defaultValue: "false", description: "超过 16 行的代码首次渲染即完整显示，而非折叠。" },

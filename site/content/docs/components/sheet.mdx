@@ -1,6 +1,6 @@
 import { Sheet, Button } from "yunui";
 
-A mobile-only panel that slides in from the right over a backdrop (hidden on `lg` screens and up). It's a controlled YunUI overlay: drive it with `open` + `onClose`. It renders an optional header `title` and close button, locks body scroll, and closes on backdrop click or the Escape key.
+A floating panel over a backdrop. Below the `sm` breakpoint it is a bottom card, as tall as its content, with a grabber you can swipe down to close. From `sm` up it is a card inset from the right edge. It is controlled by `open` and `onClose`, locks body scroll, traps focus, and closes on a backdrop click or Escape. It shares its header, footer and scrim with `Modal` and `Dialog`.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { Sheet } from "@yuhuanowo/yunui";
 
 ## Basic
 
-A `Sheet` is fully controlled: keep its `open` in state and pass `onClose` to dismiss it. Because it only shows below the `lg` breakpoint, narrow your viewport to see it slide in.
+A `Sheet` is fully controlled: keep its `open` in state and pass `onClose` to dismiss it. `description` adds a line under the title, `footer` stays under the scrolling body, and `className` changes the width (the default is `24rem` from `sm` up). Set `mobileOnly` to hide it from `lg` up.
 
 <ComponentPreview title="Slide-in sheet">
   <SheetDemo />
@@ -20,7 +20,7 @@ A `Sheet` is fully controlled: keep its `open` in state and pass `onClose` to di
 "use client";
 
 import { useState } from "react";
-import { Sheet, Button } from "@yuhuanowo/yunui";
+import { Sheet, Button, NavItem } from "@yuhuanowo/yunui";
 
 export function SheetDemo() {
   const [open, setOpen] = useState(false);
@@ -28,10 +28,10 @@ export function SheetDemo() {
     <>
       <Button onClick={() => setOpen(true)}>Open sheet</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu">
-        <nav className="flex flex-col p-2">
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Dashboard</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Projects</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Settings</a>
+        <nav className="flex flex-col gap-1 p-2">
+          <NavItem label="Dashboard" href="#" active />
+          <NavItem label="Projects" href="#" />
+          <NavItem label="Settings" href="#" />
         </nav>
       </Sheet>
     </>

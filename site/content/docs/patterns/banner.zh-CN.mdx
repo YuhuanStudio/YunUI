@@ -1,8 +1,8 @@
 import { Banner } from "yunui/patterns";
 
-用于仪表盘头部与首页的彩色**横幅条**：一张带色调衬底的卡片，含图标、标题 + 可选的内联描述、可选的元信息（如时间戳）、尾部操作插槽，以及可选的关闭按钮。一个组件即可覆盖公告 / 版本发布 / 邮箱验证类横幅。
+用于仪表盘头部与首页的彩色**横幅条**：图标、标题加可选描述、可选元信息（如时间戳）、操作插槽和可选的关闭按钮。适用于公告、版本发布和邮箱验证类横幅。
 
-仅负责展示——数据获取、关闭状态持久化和文案都由宿主负责。（若需要堆叠式、实心的表单消息框，请改用 [`Alert`](/docs/components/alert) 基础组件。）
+仅负责展示：数据获取、记住关闭状态和文案由宿主负责。表单或页面内堆叠的消息框请用 [`Alert`](/docs/components/alert)。
 
 ## 导入
 
@@ -12,7 +12,7 @@ import { Banner } from "@yuhuanowo/yunui/patterns";
 
 ## 示例
 
-`tone` 驱动衬底、边框、文字与图标颜色（并提供默认图标）。`dismissible` 添加 ✕ 按钮；`actions` 和 `meta` 是插槽。
+`tone` 决定底色、边框、标题与图标颜色，以及默认图标。`dismissible` 添加关闭按钮（用 `dismissLabel` 命名）；`actions` 和 `meta` 是插槽。
 
 <ComponentPreview
   title="Banner"

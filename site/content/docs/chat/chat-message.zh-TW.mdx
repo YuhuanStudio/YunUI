@@ -3,7 +3,7 @@ import { IconButton } from "yunui";
 import { Badge } from "yunui";
 import { Copy, RefreshCw } from "lucide-react";
 
-單則聊天訊息列：頭像、標頭（名稱 + 徽章 + 時間戳）、透過 `children` 傳入的主體、用於推理 / 工具詳情的選用 `footer` 插槽，以及選用的 `actions`。操作按鈕會在主體下方正常排列，不必懸停即可找到。此元件只負責呈現：`role`（`user` / `assistant` / `system`）決定預設頭像和名稱，其餘內容由 host 提供。主體可傳純文字，也可傳來自 `@yuhuanowo/yunui/content` 的 `MarkdownRenderer`。
+單則聊天訊息列：頭像、標頭（名稱 + 徽章 + 時間戳）、透過 `children` 傳入的主體、用於推理 / 工具詳情的選用 `footer` 插槽，以及選用的 `actions`。操作按鈕會在主體下方正常排列，不必懸停即可找到。此元件只負責呈現：`role`（`user` / `assistant` / `system`）決定版面：使用者訊息是靠右的泡泡，不傳就沒有頭像和名稱；助理與系統列有預設頭像和名稱。其餘內容由 host 提供。主體可傳純文字，也可傳來自 `@yuhuanowo/yunui/content` 的 `MarkdownRenderer`。
 
 ## 匯入
 
@@ -39,6 +39,10 @@ import { ChatMessage } from "@yuhuanowo/yunui/chat";
     </ChatMessage>
   </div>
 </ComponentPreview>
+
+## 密度與其他樣式
+
+`density="compact"` 收緊間距，`AgentChat` 用的就是它。`user` 以外的角色可用 `variant="inline"`（一行淡色文字，如本機指令的結果）或 `variant="note"`（帶邊框的提示卡片）。
 
 ## Markdown 主體
 

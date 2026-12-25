@@ -1,8 +1,8 @@
 import { Banner } from "yunui/patterns";
 
-用於儀表板頂部與首頁的彩色**橫幅條**：一張帶色調襯底的卡片，含圖示、標題 + 可選的內聯描述、可選的中繼資訊（如時間戳）、尾部操作插槽，以及可選的關閉按鈕。一個元件即可涵蓋公告 / 版本發布 / 信箱驗證類橫幅。
+用於儀表板頂部與首頁的彩色**橫幅列**：圖示、標題加上可選的說明、可選的附加資訊（例如時間戳）、操作插槽和可選的關閉按鈕。適用於公告、版本發布和信箱驗證類橫幅。
 
-僅負責展示——資料抓取、關閉狀態持久化和文案都由宿主負責。（若需要堆疊式、實心的表單訊息框，請改用 [`Alert`](/docs/components/alert) 基礎元件。）
+僅負責呈現：資料取得、記住關閉狀態和文案由宿主負責。表單或頁面內堆疊的訊息框請用 [`Alert`](/docs/components/alert)。
 
 ## 匯入
 
@@ -12,7 +12,7 @@ import { Banner } from "@yuhuanowo/yunui/patterns";
 
 ## 範例
 
-`tone` 驅動襯底、邊框、文字與圖示顏色（並提供預設圖示）。`dismissible` 加上 ✕ 按鈕；`actions` 和 `meta` 是插槽。
+`tone` 決定底色、邊框、標題與圖示顏色，以及預設圖示。`dismissible` 加上關閉按鈕（用 `dismissLabel` 命名）；`actions` 和 `meta` 是插槽。
 
 <ComponentPreview
   title="Banner"

@@ -1,6 +1,6 @@
 import { Alert } from "yunui";
 
-內聯的提示框，用於讀者需要處理或知悉的訊息——實心堆疊式方塊，帶前置圖示與可選的粗體標題。
+內聯的提示框，用於讀者需要處理或知悉的訊息——帶前置圖示與可選標題的實心方塊。
 
 若需要可關閉、橫跨頁面頂端的滿版長條，請改用 [`Banner`](/docs/patterns/banner)。Alert 是待在內容流*之中*、緊鄰它所描述對象的那個方塊。
 
@@ -12,7 +12,7 @@ import { Alert } from "@yuhuanowo/yunui";
 
 ## 變體
 
-每種色調都由 token 驅動（`bg-*-soft` / `text-*` / `border-*-soft`），因此表達相同嚴重度的 Alert 與 Banner 在任何主題下都是同一個顏色。
+`info`、`success`、`warning` 和 `error` 使用 `surface-*` 方框：淡色底加邊框，狀態色只用在圖示和標題上，內文保持一般文字色。`accent` 用強調色淡染，`neutral` 是樸素的灰框。`error` 和 `warning` 以 `alert` 播報，其餘為 `status`。
 
 <ComponentPreview title="變體">
   <div className="w-full max-w-lg flex flex-col gap-2">
@@ -20,7 +20,8 @@ import { Alert } from "@yuhuanowo/yunui";
     <Alert variant="success" title="Saved">Your changes have been saved.</Alert>
     <Alert variant="warning">Usage is approaching your monthly limit.</Alert>
     <Alert variant="error" title="Payment failed">Update your billing details to continue.</Alert>
-    <Alert variant="accent">A neutral, brand-toned note.</Alert>
+    <Alert variant="accent">A note in the accent colour.</Alert>
+    <Alert variant="neutral">Information that is not a signal.</Alert>
   </div>
 </ComponentPreview>
 

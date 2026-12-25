@@ -1,6 +1,6 @@
 import { CapabilitySelector } from "yunui/ai";
 
-A multi-select grid of toggleable model capabilities. It is fully controlled — you own the `selected` array and update it from `onChange`. The option set adapts to `modelType` (defaults to the LLM set: chat, streaming, function calling, vision, thinking).
+A row of model capability chips that wraps; several can be on, and a chosen chip is solid. It is fully controlled — you own the `selected` array and update it from `onChange`. The option set adapts to `modelType` (defaults to the LLM set: chat, streaming, function calling, vision, thinking).
 
 ## Import
 
@@ -23,7 +23,6 @@ function Example() {
     <CapabilitySelector
       selected={selected}
       onChange={setSelected}
-      columns={3}
     />
   );
 }`}
@@ -32,6 +31,8 @@ function Example() {
     <CapabilitySelectorDemo />
   </div>
 </ComponentPreview>
+
+`columns` is deprecated and has no effect.
 
 ## Props
 

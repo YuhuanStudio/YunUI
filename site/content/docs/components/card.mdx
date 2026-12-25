@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Badge, Button } from "yunui";
 
-A surface container rendering the canonical `.card` style — the same look as raw `className="card"` usages, consolidated into one component. Pass `hover` for an interactive lift.
+A surface container rendering the canonical `.card` style — the same look as raw `className="card"` usages, consolidated into one component. It has a border, 18px corners and no shadow. Pass `hover` for an interactive lift.
 
 ## Import
 
@@ -21,7 +21,7 @@ import { Card } from "@yuhuanowo/yunui";
 
 ## Hover
 
-`hover` adds a border + shadow transition for clickable cards.
+`hover` is for clickable cards: on hover the border gets stronger and the card lifts one pixel.
 
 <ComponentPreview title="Hover lift">
   <Card hover className="w-60">
@@ -30,7 +30,7 @@ import { Card } from "@yuhuanowo/yunui";
         <CardTitle>Pro plan</CardTitle>
         <Badge variant="success">Active</Badge>
       </div>
-      <CardDescription>Hover me — the border and shadow animate.</CardDescription>
+      <CardDescription>Hover me: the border darkens and the card lifts.</CardDescription>
     </CardHeader>
   </Card>
 </ComponentPreview>
@@ -60,11 +60,11 @@ rather than each one inventing its own padding.
 | Part | Role |
 | --- | --- |
 | `Card` | The surface itself (border, radius, background, optional `hover`). |
-| `CardHeader` | Header region, `p-6`, stacks its children with `space-y-1.5`. |
-| `CardTitle` | The heading — renders a real `<h3>`, so the page keeps a document outline. |
+| `CardHeader` | Header region, `p-4`, stacks its children with `space-y-1`. |
+| `CardTitle` | A 14px heading. It renders a real `<h3>`, so the page keeps a document outline. |
 | `CardDescription` | Muted supporting line under the title. |
-| `CardContent` | Body region; `p-6 pt-0`, so it sits flush under the header. |
-| `CardFooter` | Actions/meta row; `p-6 pt-0`, flex with centered items. |
+| `CardContent` | Body region; `p-4 pt-0`, so it sits flush under the header. |
+| `CardFooter` | Actions/meta row; `p-4 pt-0`, flex with centered items. |
 
 Every part forwards its ref and all standard `<div>` (or `<h3>`/`<p>`) props.
 

@@ -2,7 +2,7 @@ import { MotionDiv, MotionSpan } from "yunui/motion";
 
 `MotionDiv` and `MotionSpan` are YunUI's re-exports of Framer Motion's `motion.div` and `motion.span`.
 
-They exist so an app can animate with the *same* Framer Motion instance the library already bundles, instead of adding its own dependency — two copies of Framer Motion in one page means two animation loops and duplicated `AnimatePresence` context.
+They exist so an app can animate with the *same* Framer Motion instance the library already depends on, instead of adding its own dependency — two copies of Framer Motion in one page means two animation loops and duplicated `AnimatePresence` context.
 
 ## Import
 
@@ -36,8 +36,8 @@ They are the Framer Motion components unchanged, so every `initial` / `animate` 
 
 ## Shared variant presets
 
-Three ready-made variant objects ship alongside the components, so a fade or a
-staggered list is the same fade and the same stagger everywhere:
+Three ready-made variant objects are exported from the main entry,
+`@yuhuanowo/yunui`, so a fade or a staggered list is the same everywhere:
 
 | Export | What it does |
 | --- | --- |
@@ -46,7 +46,8 @@ staggered list is the same fade and the same stagger everywhere:
 | `staggerItem` | Fade + 20px rise. Goes on each child of a `staggerContainer`. |
 
 ```tsx
-import { MotionDiv, fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui/motion";
+import { fadeIn, staggerContainer, staggerItem } from "@yuhuanowo/yunui";
+import { MotionDiv } from "@yuhuanowo/yunui/motion";
 
 <MotionDiv {...fadeIn}>Appears once</MotionDiv>
 

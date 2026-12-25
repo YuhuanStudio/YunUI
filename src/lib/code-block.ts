@@ -15,6 +15,13 @@ export function previewCode(code: string): string {
   return code.split("\n").slice(0, CODE_BLOCK_PREVIEW_LINES).join("\n");
 }
 
+const HTML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "/": "&#x2F;", "`": "&#x60;", "=": "&#x3D;" };
+
+/** Code on its way into `innerHTML`: everything that could open a tag or leave an attribute is written as an entity. */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"'`=/]/g, (char) => HTML_ENTITIES[char] || char);
+}
+
 /** Use host translations when available, with a visible English fallback. */
 export function translateCodeBlockLabel(
   translate: TranslateFn,

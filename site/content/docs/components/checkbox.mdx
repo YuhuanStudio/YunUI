@@ -1,6 +1,6 @@
 import { Checkbox } from "yunui";
 
-A controlled checkbox. It's controlled-only: pass `checked` and `onCheckedChange`. Pair it with a `<label htmlFor>` (via the `id` prop) for an accessible, click-to-toggle row.
+A controlled checkbox: pass `checked` and `onCheckedChange`. The box is 18px with a pressable area of at least 24px, and `checked="indeterminate"` draws a dash.
 
 ## Import
 
@@ -15,7 +15,7 @@ import { Checkbox } from "@yuhuanowo/yunui";
 ```tsx
 const [checked, setChecked] = useState(false);
 <label className="flex items-center gap-2">
-  <Checkbox checked={checked} onCheckedChange={setChecked} id="terms" aria-label="Accept terms" />
+  <Checkbox checked={checked} onCheckedChange={setChecked} />
   Accept terms
 </label>
 ```
@@ -28,9 +28,7 @@ const [checked, setChecked] = useState(false);
 
 ## Naming it
 
-`Checkbox` renders a `<button role="checkbox">`. A `<label>` — wrapping it, or
-via `htmlFor` — **does not name it**: labels only apply to real form controls.
-Use `aria-label`, or point `aria-labelledby` at the text beside it.
+`Checkbox` renders a `<button role="checkbox">`. A `<label>`, wrapping it or pointing at its `id` with `htmlFor`, names it, and a press on the words toggles it. Without a label, use `aria-label`, or point `aria-labelledby` at the text beside it.
 
 ```tsx
 <span className="flex items-center gap-2 text-sm">

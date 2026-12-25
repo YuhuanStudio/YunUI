@@ -2,7 +2,7 @@ import { Combobox } from "yunui";
 
 `Combobox` is the typed-in field; its rows are the [Picker](/docs/components/picker) rows. It still works and is not being removed. For a field that opens a list, `Picker` with `allowCustom` also takes typed values.
 
-A searchable, optionally creatable combobox. Type to filter the `options` by label or value, press Enter to pick the top match — and, when `allowCustom` is on (the default), to create a brand-new value that isn't in the list. It's controlled: pass `value` and `onChange`. For a fixed list without free text see [CustomSelect](/docs/components/custom-select); for the Radix-based listbox see [Select](/docs/components/select).
+A searchable, optionally creatable combobox. Type to filter the `options` by label or value, and move through them with the arrow keys. Enter picks the highlighted row. With no row highlighted, Enter takes the typed text as a new value when `allowCustom` is on (the default) and no option matches it exactly, and otherwise the first match. It's controlled: pass `value` and `onChange`. For a fixed list without free text see [CustomSelect](/docs/components/custom-select); for the Radix-based listbox see [Select](/docs/components/select).
 
 ## Import
 
