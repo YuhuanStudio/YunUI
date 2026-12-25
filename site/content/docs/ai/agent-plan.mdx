@@ -32,6 +32,14 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
 
 `note` adds a second line. The list folds; it stays as the reader left it when the work finishes. Use `open` / `onOpenChange` to control it, and `labels` for the title, the count and the spoken statuses.
 
+## A running plan
+
+Pass `elapsedMs`, `status`, an item's `result` and `onStop` to show the run: time, a result at the end of each step, and a foot with the current step and Stop. A complete plan folds to one line; `collapseWhenDone={false}` keeps the list. The component starts no clock: the host counts the time.
+
+<ComponentPreview title="A running plan">
+  <AgentPlanRunDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="AgentPlan" />

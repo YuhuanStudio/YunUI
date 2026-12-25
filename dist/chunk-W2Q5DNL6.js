@@ -1,6 +1,6 @@
 "use client";
 import { ModelUsageRow } from './chunk-O6UQ3M6I.js';
-import { formatTokenCount, formatCostUsd } from './chunk-E7JALZGA.js';
+import { formatCostUsd } from './chunk-E7JALZGA.js';
 import { SegmentedBar } from './chunk-M5BR5CJF.js';
 import { Gauge } from './chunk-CZOHAY3X.js';
 import { StatCard } from './chunk-DKUBOBJX.js';
@@ -13,6 +13,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 
+var defaultTokens = (n) => n >= 999500 ? `${Number((n / 1e6).toPrecision(3))}M` : n >= 1e3 ? `${Number((n / 1e3).toPrecision(3))}K` : `${n}`;
 var EN = {
   context: "Context",
   used: (p) => `Used ${p}`,
@@ -37,7 +38,7 @@ var EN = {
   percentUsed: (p) => `${p} used`,
   resets: (when) => `Resets ${when}`,
   calls: (n) => `${n.toLocaleString()} ${n === 1 ? "call" : "calls"}`,
-  modelTokens: (n) => `${formatTokenCount(n)} tokens`
+  modelTokens: (n) => `${defaultTokens(n)} tokens`
 };
 var defaultPercent = (percent, digits) => digits > 0 && percent > 0 && percent < 0.05 ? "<0.1%" : `${percent.toFixed(digits)}%`;
 var amount = (n) => n != null && Number.isFinite(n) ? Math.max(0, n) : 0;
@@ -74,7 +75,7 @@ function BreakdownRow({ row, limit, formatTokens, formatPercent }) {
     )) })
   ] });
 }
-function ContextBreakdown({ used, limit, segments, labels, formatTokens = formatTokenCount, formatPercent = defaultPercent, className }) {
+function ContextBreakdown({ used, limit, segments, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, className }) {
   const text = { ...EN, ...labels };
   let slot = 0;
   const rows = segments.map((s) => ({
@@ -181,7 +182,7 @@ function DayBars({ history, text, formatTokens }) {
     ] }, day.id)) })
   ] });
 }
-function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = formatTokenCount, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }) {
+function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }) {
   const text = { ...EN, ...labels };
   const hasTotals = !!totals && Object.values(totals).some((v) => v !== void 0);
   const sections = [
@@ -199,7 +200,7 @@ function UsageDialog({ open, onOpenChange, context, totals, models, limits, hist
       "aria-describedby": void 0,
       "data-yunui": "usage-dialog",
       className: cn(
-        "flex h-[min(40rem,85dvh)] flex-col overflow-hidden sm:max-w-2xl",
+        "flex h-[min(32rem,85dvh)] flex-col overflow-hidden sm:max-w-2xl",
         "max-sm:top-3 max-sm:h-[calc(100dvh-0.75rem)] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none",
         className
       ),
@@ -209,7 +210,7 @@ function UsageDialog({ open, onOpenChange, context, totals, models, limits, hist
         section && /* @__PURE__ */ jsxs("div", { role: "region", "aria-label": section.label, tabIndex: 0, className: "-mx-2 min-h-0 flex-1 overflow-y-auto rounded-xl px-2 focus-ring-inset", children: [
           section.value === "context" && context && /* @__PURE__ */ jsx(ContextBreakdown, { ...context, labels, formatTokens, formatPercent }),
           section.value === "tokens" && /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
-            hasTotals && /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: [
+            hasTotals && /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-4", children: [
               COUNTS.map((k) => totals[k] != null && /* @__PURE__ */ jsx(StatCard, { compact: true, label: text[k], value: formatTokens(totals[k]) }, k)),
               totals.cacheHitRate != null && /* @__PURE__ */ jsx(StatCard, { compact: true, label: text.cacheHitRate, value: formatPercent(totals.cacheHitRate, 1) }),
               totals.cost !== void 0 && /* @__PURE__ */ jsx(StatCard, { compact: true, label: text.cost, value: formatCost(totals.cost) })
@@ -237,5 +238,5 @@ function UsageDialog({ open, onOpenChange, context, totals, models, limits, hist
 }
 
 export { ContextBreakdown, ContextMeter, UsageDialog };
-//# sourceMappingURL=chunk-CNZZHX4F.js.map
-//# sourceMappingURL=chunk-CNZZHX4F.js.map
+//# sourceMappingURL=chunk-W2Q5DNL6.js.map
+//# sourceMappingURL=chunk-W2Q5DNL6.js.map

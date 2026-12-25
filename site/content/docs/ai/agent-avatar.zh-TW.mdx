@@ -1,0 +1,25 @@
+由種子產生的 Agent 頭像：同一個種子永遠畫出同樣的泡泡。預設為墨色，也可以改成彩色。只用幾層 CSS 漸層繪製，清單再長也幾乎沒有負擔。
+
+## 匯入
+
+```tsx
+import { AgentAvatar } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="AgentAvatar">
+  <AgentAvatarDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AgentAvatar seed={agent.id} size={36} state="working" label={`${agent.name}, working`} />
+```
+
+尺寸為 20、28、36、44、104。`working` 時泡泡緩慢轉動，離開畫面即暫停，開啟減少動態效果時保持靜止；`waiting` 時多一個圓點。沒有傳 `label` 時頭像只是裝飾；如果其他地方沒有說明狀態，請寫進 `label`。
+
+## 屬性
+
+<PropsTable name="AgentAvatar" />

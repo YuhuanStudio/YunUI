@@ -24,6 +24,14 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 含詳細內容的列是帶有 `aria-expanded` 與 `aria-controls` 的按鈕，收合的面板為 `inert`。掛載後的狀態變化透過 polite live region 播報。所有文字（`labels`）皆可替換，英文預設僅為後備。在 `prefers-reduced-motion` 下，彈簧、依序浮現、光掃與打勾描繪都變為瞬間變化，所有狀態、標籤與播報保持不變。
 
+## 完成但有警告
+
+`status="warning"` 表示呼叫已結束但並不順利，例如指令以非零代碼結束。原因寫在 `reason`。群組標題會統計數量。
+
+<ComponentPreview title="完成但有警告">
+  <ToolCallWarningDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ToolCall" />

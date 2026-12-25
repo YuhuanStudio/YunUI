@@ -13,9 +13,9 @@ describe("ContextBreakdown", () => {
     it("reads the window, computes free space and keeps deferred out of the percentages", () => {
         render(<ContextBreakdown used={470_000} limit={1_000_000} segments={segments} />);
         expect(screen.getByText("Used 47%")).toBeTruthy();
-        expect(screen.getByText("470.00K / 1.00M")).toBeTruthy();
+        expect(screen.getByText("470K / 1M")).toBeTruthy();
         const free = screen.getByText("Free space").closest("li")!;
-        expect(within(free).getByText("497.00K")).toBeTruthy();
+        expect(within(free).getByText("497K")).toBeTruthy();
         expect(within(screen.getByText("MCP tools").closest("li")!).getByText("—")).toBeTruthy();
         expect(screen.getByRole("img").getAttribute("aria-label")).toBe("Context: 47% used, Messages 43.8%, Memory files 0.3%");
     });
@@ -73,7 +73,7 @@ describe("UsageDialog", () => {
 
     it("stacks history by day with a text alternative", () => {
         render(<UsageDialog open onOpenChange={() => {}} history={[{ id: "mon", label: "Mon", input: 1000, output: 500 }]} />);
-        expect(screen.getByRole("img", { name: "Mon: Input 1.00K, Output 500" })).toBeTruthy();
-        expect(screen.getByText("1.50K")).toBeTruthy();
+        expect(screen.getByRole("img", { name: "Mon: Input 1K, Output 500" })).toBeTruthy();
+        expect(screen.getByText("1.5K")).toBeTruthy();
     });
 });

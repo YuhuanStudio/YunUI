@@ -45,6 +45,7 @@ import { MessageVersions, MessageEditor, MessageEditButton } from "@yuhuanowo/yu
 ```
 
 - 使用者列的 `edit` 會顯示鉛筆按鈕與列內編輯器；空白或未修改的文字不能儲存。
+- `edit.onSaveOnly`（或 `MessageEditor` 的 `onSaveOnly`）會在「儲存並送出」旁多一個「僅儲存」，只保留文字而不重新送出；以 `labels.saveOnly` 改名。
 - 任何一列的 `versions` 都會顯示「2 / 3」切換器；少於兩個版本時不渲染；回覆串流中由 host 以 `disabled` 停用切換。
 - `onFiles` 接收貼到輸入框或拖放到輸入框上的檔案，純文字貼上不受影響；host 負責驗證檔案並透過 `attachments` 顯示。
 - 在空輸入框按 ↑ 會觸發 `onEditLast`；用 `editingId` 開啟編輯器。

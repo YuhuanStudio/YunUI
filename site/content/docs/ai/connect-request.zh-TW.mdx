@@ -1,0 +1,29 @@
+Agent 請求一項能讓它做更多事的連線：能做什麼、為什麼需要、是什麼讓它提出，以及寫明服務名稱的按鈕。其餘請求疊在後面等待，整張卡片可以收成一行。
+
+## 匯入
+
+```tsx
+import { ConnectRequest } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="ConnectRequest">
+  <ConnectRequestDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ConnectRequest
+  requests={[{ id: "drive", service: "Drive", title: "Let the assistant read shared files", state: "idle" }]}
+  onConnect={connect}
+  onDismiss={remove}
+/>
+```
+
+請求由 host 掌握。把每一項的 `state` 設為 `connecting`、`connected` 或 `failed`（附 `error`），在收到 `onDismiss` 時移除。點按後面請求露出的邊緣，或用 Tab 移到它上面，即可拉到前面。Escape 收合。使用者操作之前不會有任何移動，開啟減少動態效果時也不會。所有英文字串都可用 `labels` 替換。
+
+## 屬性
+
+<PropsTable name="ConnectRequest" />

@@ -1,0 +1,36 @@
+A rule written as a sentence whose variable parts are capsules: pick from a list, type a word, or set a time. The foot holds the on/off switch and the last run.
+
+## Import
+
+```tsx
+import { AutomationSentence } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="AutomationSentence">
+  <AutomationSentenceDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<AutomationSentence
+  parts={[
+    "Every day at ",
+    { id: "time", kind: "time", label: "Time", value: time },
+    ", send ",
+    { id: "what", label: "Content", value: what, options },
+    ".",
+  ]}
+  onChange={(id, value) => update(id, value)}
+  enabled={enabled}
+  onEnabledChange={setEnabled}
+/>
+```
+
+`parts` are read in order; put spaces and punctuation in the words. `label` names each control, and a screen reader hears the whole sentence as the group's name. The host owns the values, so write the words per language: parts can be reordered freely.
+
+## Props
+
+<PropsTable name="AutomationSentence" />

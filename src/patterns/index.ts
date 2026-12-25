@@ -230,3 +230,4 @@ export { MediaInspector, type MediaInspectorProps, type MediaBox } from "./media
 export { StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState } from "./stream-health";
 export { RankedList, type RankedListProps, type RankedListItem } from "./ranked-list";
 export { QuotaRow, type QuotaRowProps, type QuotaLimit } from "./quota-row";
+export type { CodeLine } from "./code-block";

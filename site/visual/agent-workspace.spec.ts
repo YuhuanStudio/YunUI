@@ -93,12 +93,58 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await clean(page, "graded");
     await page.locator("[data-yunui=chat-nudge-bubble]").getByRole("button", { name: "Dismiss" }).click();
 
-    await ws.getByRole("tab", { name: "Memory" }).click();
-    await ws.getByRole("button", { name: /Forget: Reads metric units/ }).click();
-    await expect(ws.getByText("Reads metric units")).toHaveCount(0);
-    await clean(page, "memory");
-    await ws.getByRole("tab", { name: "Usage" }).click();
-    await clean(page, "usage");
+    await expect(ws.getByRole("tab", { name: "Memory" })).toHaveCount(0);
+    await ws.getByRole("button", { name: "Usage", exact: true }).click();
+    const usage = page.getByRole("dialog", { name: "Usage" });
+    await usage.getByRole("tab", { name: "Models" }).click();
+    await expect(usage.getByText("Claude Opus 5.6")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(usage).toHaveCount(0);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`composer controls ${width}px`, async ({ page }) => {
+    await open(page, width, "light");
+    const ws = workspace(page);
+    const message = ws.getByRole("textbox", { name: "Message" });
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpEWQAAAABJRU5ErkJggg==", "base64");
+    await ws.locator("input[type=file]").setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: png });
+    await expect(ws.getByRole("list", { name: "Files to send" }).getByRole("img", { name: "shot.png" })).toBeVisible();
+
+    // tools are in the row, or in the attach button's menu when there is no room
+    const more = ws.getByRole("button", { name: "Add files and tools" });
+    await expect(more).toHaveCount(width < 500 ? 1 : 0);
+    if (width < 500) {
+      await more.click();
+      await page.getByRole("menuitemcheckbox", { name: "Web search" }).click();
+    } else {
+      await ws.getByRole("button", { name: "Web search" }).click();
+      await expect(ws.getByRole("button", { name: "Web search" })).toHaveAttribute("aria-pressed", "true");
+    }
+
+    // one line: attach, model and send share a centre
+    const centre = async (name: string | RegExp) => { const box = (await ws.getByRole("button", { name }).boundingBox())!; return Math.round(box.y + box.height / 2); };
+    expect(await centre(/^Add files/)).toBe(await centre("Send"));
+    expect(await centre(/^Select a model/)).toBe(await centre("Send"));
+
+    await ws.getByRole("button", { name: /^Select a model/ }).click();
+    const menu = page.getByRole("dialog", { name: "Select a model" });
+    await menu.getByRole("textbox", { name: "Search models…" }).fill("sonnet");
+    await menu.getByRole("button", { name: "High" }).click();
+    await menu.getByRole("option", { name: "Claude Sonnet 5.6" }).click();
+    await expect(ws.getByRole("button", { name: "Select a model: Claude Sonnet 5.6 · High" })).toBeVisible();
+
+    await ws.getByRole("button", { name: "Voice input" }).click();
+    await expect(ws.getByRole("button", { name: "Voice input" })).toHaveAttribute("aria-pressed", "true");
+    await expect(message).toHaveValue(/Summarise what changed/, { timeout: 5_000 });
+
+    await ws.getByRole("button", { name: "Send" }).click();
+    await expect(ws.getByText("Searched")).toBeVisible();
+    await expect(ws.getByRole("img", { name: "shot.png" })).toBeVisible();
+    await clean(page, "sent");
+    await ws.locator("[data-yunui=context-meter]").click();
+    await expect(page.getByText("Files and sources")).toBeVisible();
   });
 }
 

@@ -1,5 +1,6 @@
 import * as libraryDemos from "@/components/docs/library-demos";
 import * as languageDemos from "@/components/docs/language-demos";
+import * as agentExtras from "@/components/docs/agent-extras-demos";
 import * as tokenUsageDemos from "@/components/docs/token-usage-demos";
 import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo, MessageEditDemo, ShortcutSheetDemo } from "@/components/docs/conversation-units";
 import type { MDXComponents } from "mdx/types";
@@ -251,6 +252,15 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     AccountMenuDemo,
     ArchiveCalendarDemo,
     CommandPaletteDemo,
+    ConnectRequestDemo: agentExtras.ConnectRequestDemo,
+    AgentAvatarDemo: agentExtras.AgentAvatarDemo,
+    AutomationSentenceDemo: agentExtras.AutomationSentenceDemo,
+    CredentialSetupDemo: agentExtras.CredentialSetupDemo,
+    AgentPlanRunDemo: agentExtras.AgentPlanRunDemo,
+    TimelineRequestDemo: agentExtras.TimelineRequestDemo,
+    ToolCallWarningDemo: agentExtras.ToolCallWarningDemo,
+    AgentJobStoppingDemo: agentExtras.AgentJobStoppingDemo,
+    ApprovalQuestionPagesDemo: agentExtras.ApprovalQuestionPagesDemo,
     ...components,
   };
 }

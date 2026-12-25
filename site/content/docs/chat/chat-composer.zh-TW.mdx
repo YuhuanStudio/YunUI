@@ -61,6 +61,34 @@ const modelItems: ChatComposerModel[] = [
 
 - `onFiles`：貼到輸入框或拖放到輸入框的檔案（host 負責驗證，並透過 `attachments` 顯示）；`onEditLast`：在空輸入框按 ↑。見[編輯、版本與檔案](/docs/chat/message-edit)。
 
+## 附件、工具、語音與思考強度
+
+```tsx
+<ChatComposer
+  attach={{ accept: "image/*,.pdf" }}
+  onFiles={addFiles}
+  tools={[{ id: "web", label: "Web search", icon: <Globe />, active: web, onToggle: toggleWeb }]}
+  meter={<ContextMeter {...context} />}
+  modelItems={models}
+  selectedModelId={model}
+  onModelChange={setModel}
+  effort={{ value: effort, onChange: setEffort, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] }}
+  onVoice={toggleRecording}
+  recording={recording}
+  value={value}
+  onChange={setValue}
+  onSend={send}
+/>
+```
+
+- `attach` 顯示附件按鈕，開啟檔案選擇器並把檔案交給 `onFiles`。除非設定 `multiple: false`，否則可一次選多個。
+- `tools` 是開關（網路搜尋、研究、程式）：帶 `aria-pressed` 的圓形按鈕，開啟時顯示名稱。
+- `meter` 位於模型按鈕之前；`onVoice` 與 `recording` 顯示麥克風按鈕，錄音由 host 處理。
+- `effort` 在模型選單底部選擇，模型按鈕顯示「模型 · High」。
+- 模型列可帶 `meta`（上下文長度、價格）、`description` 與 `marks`（能力圖示）。模型達到九個時選單會出現搜尋框。
+- 控制項一律排在同一行。輸入框本身太窄時，先把工具、再把 `@` 與 `/` 收進附件按鈕的選單；依據的是輸入框寬度，而不是視窗寬度。
+- 新增的文字都在 `labels`：`attach`、`more`、`tools`、`voice`、`searchModels`、`noMatchingModels`；思考強度標題用 `effort.label`。
+
 ## 精簡版面
 
 `minRows={1}` 讓輸入框從一行開始、打字時才長高。`sourceChips={false}` 在 host 用自己的控制項總結已選來源時隱藏來源 chip；`menuButtons={false}` 隱藏「來源／指令」按鈕，打 `@` 或 `/` 仍會開啟選單。

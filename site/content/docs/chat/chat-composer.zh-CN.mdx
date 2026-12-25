@@ -61,6 +61,34 @@ const modelItems: ChatComposerModel[] = [
 
 - `onFiles`：粘贴到输入框或拖放到输入框的文件（host 负责校验，并通过 `attachments` 显示）；`onEditLast`：在空输入框按 ↑。见[编辑、版本与文件](/docs/chat/message-edit)。
 
+## 附件、工具、语音与思考强度
+
+```tsx
+<ChatComposer
+  attach={{ accept: "image/*,.pdf" }}
+  onFiles={addFiles}
+  tools={[{ id: "web", label: "Web search", icon: <Globe />, active: web, onToggle: toggleWeb }]}
+  meter={<ContextMeter {...context} />}
+  modelItems={models}
+  selectedModelId={model}
+  onModelChange={setModel}
+  effort={{ value: effort, onChange: setEffort, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] }}
+  onVoice={toggleRecording}
+  recording={recording}
+  value={value}
+  onChange={setValue}
+  onSend={send}
+/>
+```
+
+- `attach` 显示附件按钮，打开文件选择器并把文件交给 `onFiles`。除非设 `multiple: false`，否则可多选。
+- `tools` 是开关（联网搜索、研究、代码）：带 `aria-pressed` 的圆形按钮，开启时显示名称。
+- `meter` 位于模型按钮之前；`onVoice` 与 `recording` 显示麦克风按钮，录音由 host 处理。
+- `effort` 在模型菜单底部选择，模型按钮显示「模型 · High」。
+- 模型行可带 `meta`（上下文长度、价格）、`description` 和 `marks`（能力图标）。模型达到九个时菜单出现搜索框。
+- 控件始终排在一行。输入框本身太窄时，先把工具、再把 `@` 和 `/` 收进附件按钮的菜单；依据的是输入框宽度，而非视口宽度。
+- 新增文案都在 `labels`：`attach`、`more`、`tools`、`voice`、`searchModels`、`noMatchingModels`；思考强度标题用 `effort.label`。
+
 ## 精简布局
 
 `minRows={1}` 让输入框从一行开始、输入时才变高。`sourceChips={false}` 在 host 用自己的控件汇总已选来源时隐藏来源 chip；`menuButtons={false}` 隐藏「来源／命令」按钮，输入 `@` 或 `/` 仍会打开菜单。

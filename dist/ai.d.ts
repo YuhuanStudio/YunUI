@@ -1542,7 +1542,7 @@ interface UsageLabels {
     modelTokens?: (n: number) => string;
 }
 interface UsageFormatters {
-    /** Default `formatTokenCount`. */
+    /** Default three digits: "475K", "1.24M". */
     formatTokens?: (n: number) => string;
     /** `percent` is 0-100. Default "43.8%", or "<0.1%" for a trace. */
     formatPercent?: (percent: number, digits: number) => string;

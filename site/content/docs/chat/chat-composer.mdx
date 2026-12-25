@@ -61,6 +61,34 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 
 - `onFiles`: files pasted into the prompt or dropped on the composer (the host validates and shows them through `attachments`); `onEditLast`: Up Arrow in an empty prompt. See [Edit, versions and files](/docs/chat/message-edit).
 
+## Attach, tools, voice and effort
+
+```tsx
+<ChatComposer
+  attach={{ accept: "image/*,.pdf" }}
+  onFiles={addFiles}
+  tools={[{ id: "web", label: "Web search", icon: <Globe />, active: web, onToggle: toggleWeb }]}
+  meter={<ContextMeter {...context} />}
+  modelItems={models}
+  selectedModelId={model}
+  onModelChange={setModel}
+  effort={{ value: effort, onChange: setEffort, options: [{ value: "low", label: "Low" }, { value: "high", label: "High" }] }}
+  onVoice={toggleRecording}
+  recording={recording}
+  value={value}
+  onChange={setValue}
+  onSend={send}
+/>
+```
+
+- `attach` draws a button that opens a file picker and hands the files to `onFiles`. It takes several files unless `multiple: false`.
+- `tools` are switches (web search, research, code): round buttons with `aria-pressed` that show their name while on.
+- `meter` sits before the model trigger; `onVoice` and `recording` draw the microphone. The host does the recording.
+- `effort` is chosen at the foot of the model menu, and the trigger reads "Model · High".
+- A model row takes `meta` (context size, price), `description` and `marks` (capability glyphs). From nine models the menu has a search box.
+- The controls stay on one line. When the composer itself is too narrow, the tools, then `@` and `/`, fold into the menu of the attach button. This follows the composer's width, not the viewport's.
+- New strings are in `labels`: `attach`, `more`, `tools`, `voice`, `searchModels`, `noMatchingModels`; the effort heading is `effort.label`.
+
 ## Compact layout
 
 `minRows={1}` starts the prompt on one line and grows it as you type. `sourceChips={false}` hides the selected-source chips when the host summarises the selection in its own control, and `menuButtons={false}` hides the Sources / Commands buttons; typing `@` or `/` still opens those menus.

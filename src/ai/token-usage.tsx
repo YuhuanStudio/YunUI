@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { formatCostUsd, formatTokenCount } from "../chat/generation-stats";
+import { formatCostUsd } from "../chat/generation-stats";
 import { StatCard } from "../patterns/stat-card";
 import { ChartLegend, Swatch, TONE_VAR, TRACK_VAR } from "../primitives/chart-parts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../primitives/dialog";
@@ -59,13 +59,17 @@ export interface UsageLabels {
 }
 
 export interface UsageFormatters {
-  /** Default `formatTokenCount`. */
+  /** Default three digits: "475K", "1.24M". */
   formatTokens?: (n: number) => string;
   /** `percent` is 0-100. Default "43.8%", or "<0.1%" for a trace. */
   formatPercent?: (percent: number, digits: number) => string;
   /** Default `$0.00`; `null` (price unknown) shows a dash. */
   formatCost?: (usd: number | null) => string;
 }
+
+/** Three digits, no empty decimals: a column of "438.00K" reads slower than "438K". */
+const defaultTokens = (n: number) =>
+  n >= 999_500 ? `${Number((n / 1_000_000).toPrecision(3))}M` : n >= 1_000 ? `${Number((n / 1_000).toPrecision(3))}K` : `${n}`;
 
 const EN: Required<UsageLabels> = {
   context: "Context",
@@ -91,7 +95,7 @@ const EN: Required<UsageLabels> = {
   percentUsed: (p) => `${p} used`,
   resets: (when) => `Resets ${when}`,
   calls: (n) => `${n.toLocaleString()} ${n === 1 ? "call" : "calls"}`,
-  modelTokens: (n) => `${formatTokenCount(n)} tokens`,
+  modelTokens: (n) => `${defaultTokens(n)} tokens`,
 };
 
 const defaultPercent = (percent: number, digits: number) =>
@@ -166,7 +170,7 @@ function BreakdownRow({ row, limit, formatTokens, formatPercent }: { row: Row; l
 }
 
 /** What fills a context window: one bar split by category, then a row for each. */
-export function ContextBreakdown({ used, limit, segments, labels, formatTokens = formatTokenCount, formatPercent = defaultPercent, className }: ContextBreakdownProps) {
+export function ContextBreakdown({ used, limit, segments, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, className }: ContextBreakdownProps) {
   const text = { ...EN, ...labels };
   let slot = 0;
   const rows: Row[] = segments.map((s) => ({
@@ -356,7 +360,7 @@ function DayBars({ history, text, formatTokens }: { history: readonly UsageDay[]
 }
 
 /** The whole of usage in a window of its own: context, tokens, models and plan limits. Sections without data are left out. */
-export function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = formatTokenCount, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }: UsageDialogProps) {
+export function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }: UsageDialogProps) {
   const text = { ...EN, ...labels };
   const hasTotals = !!totals && Object.values(totals).some((v) => v !== undefined);
   const sections = [
@@ -375,7 +379,7 @@ export function UsageDialog({ open, onOpenChange, context, totals, models, limit
         aria-describedby={undefined}
         data-yunui="usage-dialog"
         className={cn(
-          "flex h-[min(40rem,85dvh)] flex-col overflow-hidden sm:max-w-2xl",
+          "flex h-[min(32rem,85dvh)] flex-col overflow-hidden sm:max-w-2xl",
           "max-sm:top-3 max-sm:h-[calc(100dvh-0.75rem)] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none",
           className,
         )}
@@ -390,7 +394,7 @@ export function UsageDialog({ open, onOpenChange, context, totals, models, limit
             {section.value === "tokens" && (
               <div className="flex flex-col gap-4">
                 {hasTotals && (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {COUNTS.map((k) => totals![k] != null && <StatCard key={k} compact label={text[k]} value={formatTokens(totals![k]!)} />)}
                     {totals!.cacheHitRate != null && <StatCard compact label={text.cacheHitRate} value={formatPercent(totals!.cacheHitRate, 1)} />}
                     {totals!.cost !== undefined && <StatCard compact label={text.cost} value={formatCost(totals!.cost)} />}

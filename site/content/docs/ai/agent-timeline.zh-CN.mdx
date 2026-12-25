@@ -96,6 +96,14 @@ const blocks: AgentTimelineEntry[] = [
 
 `labels.waiting` 是等待批准的调用上显示的文字。
 
+## 排队、过期与暂停
+
+授权区块支持 `content`（回答前要看的内容）、`queue`（“1 of 3”）、`choice` 和 `keyHints`。焦点在请求内时，数字键 1 到 9 会按下对应答案，包括 `content` 中标有 `data-agent-answer` 的元素；在输入框里打字不受影响。`decision: "expired"` 配合 `askedAt` 表示无人回应，传入 `onAskAgain` 会显示重新询问按钮。任务可以是 `paused`，`wrap` 让长标签换行。
+
+<ComponentPreview title="排队、过期与暂停">
+  <TimelineRequestDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="AgentTimeline" />

@@ -92,6 +92,14 @@ Tool `details` can carry context/add/delete rows and `files` can carry unified d
 
 `labels.waiting` names a call that is waiting for approval.
 
+## Queued, expired and paused
+
+An approval takes `content` (anything to read first), `queue` ("1 of 3"), `choice` and `keyHints`. While focus is inside the request, keys 1 to 9 press its answers, including elements in `content` marked `data-agent-answer`; typing in a field is left alone. `decision: "expired"` with `askedAt` says nobody answered, and `onAskAgain` adds the button. A task can be `paused`, and `wrap` lets a long label wrap.
+
+<ComponentPreview title="Queued, expired and paused">
+  <TimelineRequestDemo />
+</ComponentPreview>
+
 ## Props
 
 For rendered tool content, the additive `AgentTimelineToolEntryBlock.outputContent`

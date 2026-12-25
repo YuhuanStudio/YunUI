@@ -45,6 +45,7 @@ import { MessageVersions, MessageEditor, MessageEditButton } from "@yuhuanowo/yu
 ```
 
 - 用户行的 `edit` 会显示铅笔按钮与行内编辑器；空白或未修改的文字不能保存。
+- `edit.onSaveOnly`（或 `MessageEditor` 的 `onSaveOnly`）会在「保存并发送」旁多一个「仅保存」，只保留文字而不重新发送；用 `labels.saveOnly` 改名。
 - 任何一行的 `versions` 都会显示「2 / 3」切换器；少于两个版本时不渲染；回复串流中由 host 用 `disabled` 停用切换。
 - `onFiles` 接收粘贴到输入框或拖放到输入框上的文件，纯文字粘贴不受影响；host 负责校验文件并通过 `attachments` 显示。
 - 在空输入框按 ↑ 会触发 `onEditLast`；用 `editingId` 打开编辑器。

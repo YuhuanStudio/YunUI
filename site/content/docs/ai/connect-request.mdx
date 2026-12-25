@@ -1,0 +1,29 @@
+The agent asks for the one connection that would let it do more: what it would gain, why it is asking, what made it ask, and an action that names the service. Further requests wait as a stack behind, and the whole thing folds to one line.
+
+## Import
+
+```tsx
+import { ConnectRequest } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="ConnectRequest">
+  <ConnectRequestDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ConnectRequest
+  requests={[{ id: "drive", service: "Drive", title: "Let the assistant read shared files", state: "idle" }]}
+  onConnect={connect}
+  onDismiss={remove}
+/>
+```
+
+The host owns the requests. Set each item's `state` to `connecting`, `connected` or `failed` (with `error`), and remove it when `onDismiss` is called. Press the edge of a waiting request, or Tab to it, to bring it forward. Escape folds. Nothing moves until the person acts, or under reduced motion. Every English string can be replaced with `labels`.
+
+## Props
+
+<PropsTable name="ConnectRequest" />

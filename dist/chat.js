@@ -8,8 +8,8 @@ export { GenerationStats, LIVE_READING_INTERVAL_MS, formatCostUsd, formatTokenCo
 export { nextRevealEnd, useStreamReveal } from './chunk-RWPYSXVN.js';
 export { ChatSources, SourceFavicon } from './chunk-BGTP5BRL.js';
 export { MessageEditButton, MessageEditor, MessageVersions } from './chunk-EATYEVQ2.js';
-export { ChatComposer } from './chunk-BOBNY7BP.js';
-export { ChatAttachment, ChatAttachmentList } from './chunk-THIS4KGW.js';
+export { ChatComposer } from './chunk-6NGBQWOD.js';
+export { ChatAttachment, ChatAttachmentList } from './chunk-4UVUKG34.js';
 export { ChatEmptyState } from './chunk-C3LUFYH4.js';
 import './chunk-KNONNYVM.js';
 export { ChatMessageList } from './chunk-YOQ6QYVB.js';

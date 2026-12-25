@@ -1,5 +1,5 @@
 "use client";
-import { AgentReply } from './chunk-Q63N2KBE.js';
+import { AgentReply } from './chunk-7HI4JLHT.js';
 import { Card } from './chunk-D7ROWNKN.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import { jsxs, jsx } from 'react/jsx-runtime';
@@ -20,5 +20,5 @@ function AgentCompare({ columns, children, className, "data-testid": testId }) {
 }
 
 export { AgentCompare };
-//# sourceMappingURL=chunk-P7UMQQBN.js.map
-//# sourceMappingURL=chunk-P7UMQQBN.js.map
+//# sourceMappingURL=chunk-BSLHGF5E.js.map
+//# sourceMappingURL=chunk-BSLHGF5E.js.map

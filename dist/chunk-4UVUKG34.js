@@ -34,7 +34,7 @@ function ChatAttachment({
       onOpen ? /* @__PURE__ */ jsx("button", { type: "button", "aria-label": openName, onClick: onOpen, className: "absolute inset-0 rounded-xl focus-ring" }) : null,
       status === "loading" ? /* @__PURE__ */ jsx("span", { className: "pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover", children: /* @__PURE__ */ jsx(Loader2, { "aria-hidden": true, className: "size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none" }) }) : status === "error" ? /* @__PURE__ */ jsx("span", { className: "pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover", children: /* @__PURE__ */ jsx(AlertCircle, { "aria-hidden": true, className: "size-3.5 text-error" }) }) : null,
       status === "loading" && boundedProgress !== void 0 ? /* @__PURE__ */ jsx("div", { role: "progressbar", "aria-label": title, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": boundedProgress, className: "absolute inset-x-2 bottom-0.5 h-0.5 overflow-hidden rounded-full bg-border", children: /* @__PURE__ */ jsx("div", { className: "h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)", style: { width: `${boundedProgress}%` } }) }) : null,
-      actions ? /* @__PURE__ */ jsx("div", { className: "absolute -right-1.5 -top-1.5 flex gap-1 [&>*]:border [&>*]:border-border [&>*]:bg-popover", children: actions }) : null
+      actions ? /* @__PURE__ */ jsx("div", { className: "absolute -right-1.5 -top-1.5 flex rounded-full border border-border bg-popover", children: actions }) : null
     ] });
   }
   return /* @__PURE__ */ jsxs(
@@ -87,5 +87,5 @@ function ChatAttachmentList({ label, children, className, ...props }) {
 }
 
 export { ChatAttachment, ChatAttachmentList };
-//# sourceMappingURL=chunk-THIS4KGW.js.map
-//# sourceMappingURL=chunk-THIS4KGW.js.map
+//# sourceMappingURL=chunk-4UVUKG34.js.map
+//# sourceMappingURL=chunk-4UVUKG34.js.map

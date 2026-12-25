@@ -1,0 +1,36 @@
+寫成一句話的自動化規則，可變的部分是膠囊控制項：從清單挑選、輸入文字或設定時間。底部放開關和上次執行時間。
+
+## 匯入
+
+```tsx
+import { AutomationSentence } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="AutomationSentence">
+  <AutomationSentenceDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AutomationSentence
+  parts={[
+    "Every day at ",
+    { id: "time", kind: "time", label: "Time", value: time },
+    ", send ",
+    { id: "what", label: "Content", value: what, options },
+    ".",
+  ]}
+  onChange={(id, value) => update(id, value)}
+  enabled={enabled}
+  onEnabledChange={setEnabled}
+/>
+```
+
+`parts` 依順序排列；空格和標點寫在文字裡。`label` 是各個控制項的名稱，螢幕報讀器會把整句話讀作這一組的名稱。數值由 host 掌握；各語言可以自由調整 parts 的順序。
+
+## 屬性
+
+<PropsTable name="AutomationSentence" />

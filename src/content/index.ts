@@ -54,3 +54,5 @@ export {
   InlineCitation,
   type InlineCitationProps,
 } from "./inline-citation";
+export type { CodeLine } from "../patterns/code-block";
+export type { LightboxItem } from "./image-lightbox";
