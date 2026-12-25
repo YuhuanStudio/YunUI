@@ -46,12 +46,14 @@ export function ContextNearLimitDemo() {
 
 const usage = {
   totals: { input: 402_000, output: 73_000, reasoning: 21_000, cacheRead: 1_240_000, cacheWrite: 88_000, total: 1_803_000, cacheHitRate: 71.7, cost: 4.82 },
-  history: [
-    { id: "mon", label: "Mon", input: 80_000, output: 12_000, cacheRead: 190_000, cacheWrite: 20_000 },
-    { id: "tue", label: "Tue", input: 142_000, output: 26_000, cacheRead: 460_000, cacheWrite: 31_000 },
-    { id: "wed", label: "Wed", input: 60_000, output: 9_000, cacheRead: 210_000, cacheWrite: 7_000 },
-    { id: "thu", label: "Thu", input: 120_000, output: 26_000, cacheRead: 380_000, cacheWrite: 30_000 },
-  ],
+  history: [38, 52, 0, 0, 71, 64, 90, 47, 33, 0, 12, 78, 100, 85].map((n, i) => ({
+    id: `d${i}`,
+    label: `Dec ${12 + i}`,
+    input: n * 2_100,
+    output: n * 640,
+    cacheRead: n * 6_400,
+    cacheWrite: n * 480,
+  })),
   models: [
     { id: "opus", name: "Claude Opus 5.6", detail: "Answers", calls: 42, tokens: 1_284_000, usd: 3.1, share: 71 },
     { id: "gemini", name: "Gemini 3 Pro", detail: "Reports", calls: 6, tokens: 510_000, usd: 1.72, share: 28 },

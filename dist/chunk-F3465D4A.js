@@ -8,7 +8,7 @@ import { panelClass, IconAction, TextAction, Chevron } from './chunk-4JOKVHAR.js
 import { cn } from './chunk-B6TUHL4I.js';
 import { memo, useMemo, useState, useRef, useId, useEffect } from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Pin, X, Search, Loader2, Plus, ListFilter } from 'lucide-react';
+import { X, Search, Loader2, Plus, ListFilter } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 
 var LABELS = {
@@ -526,8 +526,8 @@ var PickerRow = /* @__PURE__ */ memo(function PickerRow2({ option, domId, select
               e.stopPropagation();
               pin.toggle(e.currentTarget);
             },
-            className: "absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl text-muted-foreground hover:text-foreground focus-ring-inset",
-            children: /* @__PURE__ */ jsx(Pin, { "aria-hidden": true, className: cn("size-3", pin.on && "fill-current") })
+            className: "absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl focus-ring-inset",
+            children: /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "yunui-pin-mark" })
           }
         )
       ]
@@ -557,5 +557,5 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
 }
 
 export { Picker, PickerRow };
-//# sourceMappingURL=chunk-JGH2V3JN.js.map
-//# sourceMappingURL=chunk-JGH2V3JN.js.map
+//# sourceMappingURL=chunk-F3465D4A.js.map
+//# sourceMappingURL=chunk-F3465D4A.js.map

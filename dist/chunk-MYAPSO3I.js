@@ -1,5 +1,5 @@
 "use client";
-import { MotionNumber } from './chunk-J2Y5WQEP.js';
+import { MotionNumber } from './chunk-VJCO6HT5.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';
@@ -44,5 +44,5 @@ function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, de
 }
 
 export { StatCard };
-//# sourceMappingURL=chunk-DKUBOBJX.js.map
-//# sourceMappingURL=chunk-DKUBOBJX.js.map
+//# sourceMappingURL=chunk-MYAPSO3I.js.map
+//# sourceMappingURL=chunk-MYAPSO3I.js.map

@@ -3,6 +3,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import { useRef, useLayoutEffect, useState, useEffect } from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
+var layoutWidth = (el) => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
 function Digit({ digit }) {
   const [rolling, setRolling] = useState(false);
   const first = useRef(true);
@@ -27,7 +28,7 @@ function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format, g
     const o = outer.current;
     const i = inner.current;
     if (!o || !i) return;
-    const w = i.getBoundingClientRect().width;
+    const w = layoutWidth(i);
     if (!mounted.current) {
       o.style.transition = "none";
       o.style.width = `${w}px`;
@@ -48,5 +49,5 @@ function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", format, g
 }
 
 export { MotionNumber };
-//# sourceMappingURL=chunk-J2Y5WQEP.js.map
-//# sourceMappingURL=chunk-J2Y5WQEP.js.map
+//# sourceMappingURL=chunk-VJCO6HT5.js.map
+//# sourceMappingURL=chunk-VJCO6HT5.js.map

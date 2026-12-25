@@ -18,6 +18,10 @@ export interface MotionNumberProps {
     className?: string;
 }
 
+/** The width it is laid out at. The rectangle on the screen is smaller while a dialog around it scales in, and the last
+ * character was cut off for good. */
+const layoutWidth = (el: HTMLElement) => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
+
 function Digit({ digit }: { digit: number }) {
     const [rolling, setRolling] = useState(false);
     const first = useRef(true);
@@ -66,7 +70,7 @@ export function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", fo
         const o = outer.current;
         const i = inner.current;
         if (!o || !i) return;
-        const w = i.getBoundingClientRect().width;
+        const w = layoutWidth(i);
         if (!mounted.current) {
             o.style.transition = "none";
             o.style.width = `${w}px`;

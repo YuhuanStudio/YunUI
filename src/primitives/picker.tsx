@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { ListFilter, Loader2, Pin, Plus, Search, X } from "lucide-react";
+import { ListFilter, Loader2, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Chevron, IconAction, panelClass, TextAction } from "./parts";
 import { isComposingKey } from "../lib/composing";
@@ -717,8 +717,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     )}
                 </span>
             </div>
-            {/* The place of the line is the place of the pin: a pinned row keeps the line as a dot, and pointing at a row
-                turns it into the pin. */}
+            {/* The line of the row is the needle of the pin (yunui.css). */}
             {pin && (
                 <button
                     type="button"
@@ -729,9 +728,9 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     aria-pressed={pin.on}
                     aria-describedby={domId}
                     onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
-                    className="absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl text-muted-foreground hover:text-foreground focus-ring-inset"
+                    className="absolute inset-y-0 left-0 flex w-6 items-center justify-center rounded-l-xl focus-ring-inset"
                 >
-                    <Pin aria-hidden className={cn("size-3", pin.on && "fill-current")} />
+                    <span aria-hidden className="yunui-pin-mark" />
                 </button>
             )}
         </div>

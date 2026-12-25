@@ -95,10 +95,14 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
 
     // The pressed control is gone after a change; focus goes to the front's first action.
     useEffect(() => {
-        if (!refocus.current) return;
+        const focused = document.activeElement;
+        // Not if the person has moved on in the meantime.
+        if (!refocus.current || (focused !== document.body && !root.current?.contains(focused))) return;
+        const first = root.current?.querySelector<HTMLElement>("[data-focus-first]:not(:disabled)");
+        if (!first) return; // still connecting
         refocus.current = false;
-        root.current?.querySelector<HTMLElement>("[data-focus-first]:not(:disabled)")?.focus({ preventScroll: true });
-    }, [front?.id, isOpen]);
+        first.focus({ preventScroll: true });
+    }, [front?.id, front?.state, isOpen]);
 
     if (!front) return null;
     const waiting = requests.filter((request) => request.id !== front.id);

@@ -1792,43 +1792,115 @@ select.input option,
   height: 18px;
 }
 
-/* A row that can be pinned: the line and the pin share one place. */
-.yunui-pin-row[data-pinned]:not(.active)::before {
-  transform: translateY(-50%);
-  height: 4px;
-  width: 4px;
-  opacity: 0.45;
+/* A row that can be pinned. The line is the needle of a pin: pinned, it has a head. Chosen, it is solid; chosen and
+   pinned, both. Pointed at, the pin is pulled up and tilted, and pressing pushes it in (or lets it out). */
+.yunui-pin-row::before {
+  content: none;
 }
-.yunui-pin-row > [data-pin] > svg {
+.yunui-pin-mark {
+  --pin-line: 12px;
+  position: relative;
+  width: var(--line);
+  height: var(--pin-line);
+  border-radius: var(--line-end);
+  background: var(--line-ink);
   opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-standard);
+  transform: translateX(-10px);
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--dur-spring) var(--ease-spring),
+    height var(--dur-slow) var(--ease-standard),
+    opacity var(--dur-base) var(--ease-standard);
 }
-.yunui-pin-row:is(:focus-within, [data-highlighted]):not(.active) > [data-pin] > svg,
-.yunui-pin-row > [data-pin]:focus-visible > svg {
+.yunui-pin-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line-ink);
+  transform: translateX(-50%) scale(0);
+  transition: transform var(--dur-spring) var(--ease-spring);
+}
+.yunui-pin-row[data-highlighted] .yunui-pin-mark {
+  opacity: var(--line-faint);
+  transform: none;
+}
+.yunui-pin-row[data-pinned] .yunui-pin-mark {
+  opacity: 0.55;
+  transform: none;
+}
+.yunui-pin-row[data-pinned] .yunui-pin-mark::after {
+  transform: translateX(-50%) scale(1);
+}
+.yunui-pin-row.active .yunui-pin-mark {
+  --pin-line: 18px;
   opacity: 1;
-}
-.yunui-pin-row:is(:focus-within, [data-highlighted]):not(.active)::before,
-.yunui-pin-row:has(> [data-pin]:focus-visible)::before {
-  opacity: 0;
+  transform: none;
 }
 @media (hover: hover) {
-.yunui-pin-row:hover:not(.active) > [data-pin] > svg,
-.yunui-pin-row > [data-pin]:hover > svg {
+.yunui-pin-row:hover .yunui-pin-mark {
+  opacity: var(--line-faint);
+  transform: none;
+}
+.yunui-pin-row[data-pinned]:hover .yunui-pin-mark {
+  opacity: 0.7;
+}
+.yunui-pin-row.active:hover .yunui-pin-mark {
   opacity: 1;
 }
-.yunui-pin-row:hover:not(.active)::before,
-.yunui-pin-row.active:has(> [data-pin]:hover)::before {
-  opacity: 0;
 }
+.yunui-pin-row > [data-pin]:is(:hover, :focus-visible) .yunui-pin-mark {
+  --pin-line: 13px;
+  opacity: 1;
+  transform: translateY(-1px) rotate(-20deg);
 }
-/* No pointer to reveal it: the pin is simply there, except beside the chosen line. */
+.yunui-pin-row > [data-pin]:is(:hover, :focus-visible) .yunui-pin-mark::after {
+  transform: translateX(-50%) scale(1);
+}
+.yunui-pin-row > [data-pin]:active .yunui-pin-mark {
+  transform: translateY(2px) scaleY(0.86);
+  transition-duration: var(--dur-instant);
+}
+/* No pointer to reveal it: every row shows its pin, faintly. */
 @media (hover: none) {
-.yunui-pin-row:not(.active) > [data-pin] > svg {
-  opacity: 0.6;
+.yunui-pin-row:not(.active, [data-pinned]) .yunui-pin-mark {
+  opacity: 0.22;
+  transform: none;
 }
-.yunui-pin-row[data-pinned]:not(.active)::before {
-  opacity: 0;
+.yunui-pin-row:not(.active, [data-pinned]) .yunui-pin-mark::after {
+  transform: translateX(-50%) scale(1);
 }
+}
+@media (prefers-reduced-motion: reduce) {
+.yunui-pin-mark,
+.yunui-pin-mark::after {
+  transition-duration: 1ms;
+}
+}
+
+/* Squares (src/primitives/cells.tsx): the ink of the page, the brand's under a colour theme, a status near a limit. */
+:root {
+  --cell-ink: var(--color-primary);
+}
+.yunui-cells path,
+.yunui-cells g {
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+@media (prefers-reduced-motion: no-preference) {
+.yunui-cells {
+  animation: yunui-cells-in var(--dur-spring) var(--ease-out);
+}
+}
+@keyframes yunui-cells-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 /* Radix-driven states — let the SAME .dropdown-item drive @radix-ui Select /

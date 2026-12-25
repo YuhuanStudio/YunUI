@@ -1498,7 +1498,7 @@ interface ContextSegment {
     id: string;
     label: string;
     tokens: number;
-    /** Semantic colour. Default: the next `--chart-N` slot. */
+    /** A status colour for a category that needs attention. Default: a step of ink, or of the brand under a colour theme. */
     tone?: SegmentTone;
     /** `reserved` is held back (auto-compact buffer), `deferred` is listed but not loaded and not counted. @defaultValue "used" */
     kind?: "used" | "reserved" | "free" | "deferred";
@@ -1511,25 +1511,29 @@ interface ContextSegment {
 }
 interface UsageLabels {
     context?: string;
-    /** The reading above the bar. Default "Used 47%". */
-    used?: (percent: string) => string;
-    /** Accessible name of the meter button and the bar. Default "Context: 47% used". */
+    /** Beside the percent. Default "475K of 1M". */
+    of?: (used: string, limit: string) => string;
+    /** Default "492K left". */
+    left?: (tokens: string) => string;
+    /** Accessible name of the meter button and the field. Default "Context: 47% used". */
     contextUsed?: (percent: string) => string;
     freeSpace?: string;
     details?: string;
     title?: string;
     close?: string;
-    sections?: string;
     tokens?: string;
     models?: string;
     limits?: string;
     input?: string;
     output?: string;
+    /** Output without its reasoning. Default "Answer". */
+    answer?: string;
     reasoning?: string;
     cacheRead?: string;
     cacheWrite?: string;
     total?: string;
-    cacheHitRate?: string;
+    /** Default "72% from cache". */
+    fromCache?: (percent: string) => string;
     cost?: string;
     byDay?: string;
     /** Default "62% used". */
@@ -1538,7 +1542,7 @@ interface UsageLabels {
     resets?: (when: string) => string;
     /** "12 calls" in a model row. */
     calls?: (n: number) => string;
-    /** "3.40K tokens" in a model row. */
+    /** "3.4K tokens" in a model row. */
     modelTokens?: (n: number) => string;
 }
 interface UsageFormatters {
@@ -1558,13 +1562,16 @@ interface ContextBreakdownProps extends Pick<UsageFormatters, "formatTokens" | "
     labels?: UsageLabels;
     className?: string;
 }
-/** What fills a context window: one bar split by category, then a row for each. */
+/**
+ * What fills a context window: the window as a field of squares, filled by category, and a row for each. Pointing at a
+ * row lights its squares, and the other way round.
+ */
 declare function ContextBreakdown({ used, limit, segments, labels, formatTokens, formatPercent, className }: ContextBreakdownProps): React.JSX.Element;
 interface ContextMeterProps extends ContextBreakdownProps {
     /** Adds the "Usage details" action to the popover. */
     onOpenDetails?: () => void;
 }
-/** A small ring of how full the context window is; pressing it shows the breakdown. */
+/** Nine small squares that fill with the context window; pressing them shows the breakdown. */
 declare function ContextMeter({ onOpenDetails, className, ...breakdown }: ContextMeterProps): React.JSX.Element;
 interface UsageTotals {
     input?: number;
@@ -1610,7 +1617,7 @@ interface UsageDialogProps extends UsageFormatters {
     labels?: UsageLabels;
     className?: string;
 }
-/** The whole of usage in a window of its own: context, tokens, models and plan limits. Sections without data are left out. */
+/** The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out. */
 declare function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element;
 
 export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentAnswer, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
