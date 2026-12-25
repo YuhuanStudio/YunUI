@@ -529,6 +529,123 @@
   --color-white: #d4d4d8;
 }
 
+/* System dark mode is handled by .dark class through ThemeProvider */
+
+/* =====================================================
+   Base
+   ===================================================== */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Kill the grey tap-highlight box iOS Safari draws over buttons/links on tap —
+   it read as an ugly box "popping up" when tapping e.g. pagination. We provide
+   our own hover/active feedback, so suppress the native overlay everywhere. */
+a,
+button,
+[role="button"],
+[role="checkbox"],
+[role="tab"],
+.btn,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Token-based thumb, not rgba(0,0,0,…): a black-alpha thumb is invisible on
+   dark/true-black backgrounds. */
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 3px;
+}
+
+@media (hover: hover) {
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+}
+
+/* =====================================================
+   Glass Components
+   ===================================================== */
+
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-subtle);
+}
+
+.glass-panel {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-sm);
+}
+
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+
+@media (hover: hover) {
+.glass-card:hover {
+  background: var(--bg-glass-hover);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+}
+
+/* =====================================================
+   Cards
+   ===================================================== */
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+
+@media (hover: hover) {
+.card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+}
+
+.card-interactive {
+  cursor: pointer;
+}
+
+.card-interactive:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
 @media (hover: hover) {
 .card-interactive:hover {
   transform: translateY(-1px);
