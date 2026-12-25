@@ -670,6 +670,35 @@
       "generationStats": {
         "title": "GenerationStats",
         "description": "助手回复的一排指标胶囊——输出 token 数、吞吐量与延迟。可通过 labels 本地化。"
+      },
+      "modelAdmin": {
+        "provider": "供应商",
+        "developer": "开发者",
+        "type": "类型",
+        "status": "状态",
+        "context": "上下文 / 分辨率",
+        "maxOutput": "最大输出 token",
+        "price": "价格（输入 / 输出）",
+        "capabilities": "能力",
+        "name": "名称",
+        "actions": "操作",
+        "chat": "对话",
+        "imageGeneration": "图像生成",
+        "approved": "已批准",
+        "pending": "待审核",
+        "suspended": "已暂停",
+        "edit": "编辑",
+        "disable": "停用",
+        "deprecate": "标记弃用",
+        "pause": "暂停",
+        "delete": "删除",
+        "selectAll": "选择所有行",
+        "select": "选择 {name}",
+        "perRequest": "/ 次",
+        "tableTitle": "表格",
+        "tableDescription": "一行信息密集的后台模型数据：图标、ID、徽章组、价格与行操作。列放不下时可左右滚动。",
+        "cardTitle": "模型管理卡片",
+        "cardDescription": "同一个模型的卡片形式，字段一项不少。"
       }
     },
     "content": {
@@ -727,7 +756,14 @@
       "deprecated": "已弃用",
       "api": "API",
       "yaml": "YAML",
-      "fellow": "Fellow"
+      "fellow": "Fellow",
+      "tts": "文字转语音",
+      "stt": "语音转文字",
+      "audioTranslation": "音频翻译",
+      "videoGeneration": "视频生成",
+      "musicGeneration": "音乐生成",
+      "threedGeneration": "3D 生成",
+      "realtimeVoice": "实时语音"
     },
     "confirmModal": {
       "confirm": "确认",

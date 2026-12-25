@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+import { HoverTip } from "./hover-tip";
 
 export interface ToolbarItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Leading icon, drawn at 16px. */
@@ -55,15 +55,7 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                 {children}
             </button>
         );
-        if (showLabel || children) return button;
-        return (
-            <TooltipProvider delayDuration={300}>
-                <Tooltip>
-                    <TooltipTrigger asChild>{button}</TooltipTrigger>
-                    <TooltipContent side={tooltipSide}>{label}</TooltipContent>
-                </Tooltip>
-            </TooltipProvider>
-        );
+        return showLabel || children ? button : <HoverTip content={label} side={tooltipSide}>{button}</HoverTip>;
     },
 );
 ToolbarItem.displayName = "ToolbarItem";

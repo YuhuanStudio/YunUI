@@ -18,18 +18,14 @@ import { Button } from "@yuhuanowo/yunui";
 <Button variant="ghost">Ghost</Button>
 <Button variant="link">Link</Button>
 <Button variant="outline">Outline</Button>
-<Button variant="accent">Accent</Button>
-<Button variant="amber">Amber</Button>
-<Button variant="red">Red</Button>`}
+<Button variant="destructive">Delete</Button>`}
 >
   <Button variant="primary">Primary</Button>
   <Button variant="secondary">Secondary</Button>
   <Button variant="ghost">Ghost</Button>
   <Button variant="link">Link</Button>
   <Button variant="outline">Outline</Button>
-  <Button variant="accent">Accent</Button>
-  <Button variant="amber">Amber</Button>
-  <Button variant="red">Red</Button>
+  <Button variant="destructive">Delete</Button>
 </ComponentPreview>
 
 ## 尺寸
@@ -60,7 +56,7 @@ import { Button } from "@yuhuanowo/yunui";
 
 ## 颜色
 
-`primary` 是一个画面里唯一的实心按钮。`accent` 看起来与它相同，直到用 `data-accent-source="brand"` 套用颜色主题，两者都会改用品牌色。`brand` 始终用品牌 token 填充。`destructive` 与 `red` 相同。
+每个视图只有一个实心的 `primary`；删除用 `destructive`。`accent`、`brand`、`amber`、`red` 为既有代码保留。
 
 ## 状态
 

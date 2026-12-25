@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { C as CodeLine } from './code-block-DlEw48j6.js';
+import { C as CodeLine } from './code-block-CPEYKppD.js';
 
 interface CodeBlockEditPayload {
     code: string;
@@ -23,6 +23,10 @@ interface CodeBlockProps {
      * @defaultValue false
      */
     defaultExpanded?: boolean;
+    /** Long lines wrap instead of scrolling sideways. @defaultValue false */
+    wrap?: boolean;
+    /** Called after a copy that succeeded. */
+    onCopy?: () => void;
     /**
      * When provided, an "Edit" button appears in the header and calls this with
      * the code payload (e.g. to open it in an editor/workspace). Hidden if unset.
@@ -36,7 +40,7 @@ interface CodeBlockProps {
  * numbers, highlighted lines, a filename header, copy, and an optional edit
  * action. Unknown fence labels degrade to escaped plaintext.
  */
-declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, }: CodeBlockProps): React.JSX.Element;
+declare function CodeBlock({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, wrap, onCopy, }: CodeBlockProps): React.JSX.Element;
 /** Inline code (`` `code` ``) — used by the markdown renderer. */
 declare function InlineCode({ children, className, }: {
     children: React.ReactNode;

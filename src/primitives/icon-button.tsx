@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
 import { onDarkClass } from "./parts";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+import { useHoverTip } from "./hover-tip";
 
 interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /** The icon to render inside the button. */
@@ -35,7 +35,8 @@ const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, ...props }, ref) => {
+    ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, onPointerEnter, onFocus, ...props }, ref) => {
+        const { on, tip } = useHoverTip({ content: label });
         const button = (
             <button
                 ref={ref}
@@ -50,18 +51,18 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                     className
                 )}
                 {...props}
+                onPointerEnter={tooltip ? (event) => { onPointerEnter?.(event); on.onPointerEnter(event); } : onPointerEnter}
+                onFocus={tooltip ? (event) => { onFocus?.(event); on.onFocus(event); } : onFocus}
             >
                 <span aria-hidden="true" className="flex">{icon}</span>
             </button>
         );
-        if (!tooltip) return button;
+        // `tip` is nothing until the pointer or the focus asks; it stands before the button, which never moves
         return (
-            <TooltipProvider delayDuration={300}>
-                <Tooltip>
-                    <TooltipTrigger asChild>{button}</TooltipTrigger>
-                    <TooltipContent>{label}</TooltipContent>
-                </Tooltip>
-            </TooltipProvider>
+            <>
+                {tip}
+                {button}
+            </>
         );
     }
 );

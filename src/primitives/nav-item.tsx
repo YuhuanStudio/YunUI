@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
 
@@ -27,7 +27,31 @@ export interface NavItemProps {
      * `--nav-indent` step of left padding through the `.nav-item` token.
      */
     depth?: number;
+    /** Something in this row is still going: the line at the left breathes, and the row is `aria-busy`. */
+    running?: boolean;
+    /** Said to a screen reader while `running`. @defaultValue "Running" */
+    runningLabel?: string;
+    /**
+     * A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,
+     * comes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.
+     */
+    action?: ReactNode;
     className?: string;
+}
+
+/** True while the line is out of view, where it has no reason to move. Watches only while something runs. */
+function useOffScreen(running: boolean) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const [off, setOff] = useState(false);
+    useEffect(() => {
+        const node = ref.current;
+        if (!running || !node || typeof IntersectionObserver === "undefined") return;
+        const observer = new IntersectionObserver(([entry]) => setOff(!entry.isIntersecting));
+        // the row, not the line: the line waits beside its place with a transform
+        observer.observe(node.parentElement ?? node);
+        return () => observer.disconnect();
+    }, [running]);
+    return [ref, running && off] as const;
 }
 
 /**
@@ -35,28 +59,26 @@ export interface NavItemProps {
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
  * and active indicator as the sidebar. `NavTabs` is the horizontal counterpart.
  */
-export function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, className }: NavItemProps) {
+export function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className }: NavItemProps) {
     const { Link } = useYunUI();
+    const [line, offScreen] = useOffScreen(running);
     const cls = cn("nav-item w-full text-left", active && "active", className);
     const style = depth > 0 ? ({ "--nav-depth": depth } as CSSProperties) : undefined;
     const content = (
         <>
-            <span className="nav-state-indicator" data-active={active ? "true" : "false"} aria-hidden="true" />
+            <span ref={line} className="nav-state-indicator" data-active={active ? "true" : "false"} data-running={running ? "true" : undefined} data-offscreen={offScreen ? "" : undefined} aria-hidden="true" />
             {icon}
             <span className="min-w-0 flex-1 truncate" title={typeof label === "string" ? label : undefined}>{label}</span>
+            {running && <span className="sr-only">{runningLabel}</span>}
             {chevron && <span className="ml-auto flex shrink-0 items-center">{chevron}</span>}
         </>
     );
 
-    if (href) {
-        return (
-            <Link href={href} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded}>
-                {content}
-            </Link>
-        );
-    }
-
-    return (
+    const row = href ? (
+        <Link href={href} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
+            {content}
+        </Link>
+    ) : (
         <button
             type="button"
             onClick={onClick}
@@ -64,8 +86,17 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
             style={style}
             aria-current={active ? "true" : undefined}
             aria-expanded={expanded}
+            aria-busy={running || undefined}
         >
             {content}
         </button>
+    );
+
+    if (action == null) return row;
+    return (
+        <div className="nav-item-row">
+            {row}
+            <div className="nav-item-action">{action}</div>
+        </div>
     );
 }

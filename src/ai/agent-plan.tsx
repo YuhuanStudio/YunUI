@@ -18,6 +18,8 @@ export interface AgentPlanItem {
   note?: React.ReactNode;
   /** What the step came to, at the end of its row ("128 files"). */
   result?: React.ReactNode;
+  /** A long label and note wrap instead of being cut off. */
+  wrap?: boolean;
 }
 
 /** How the run as a whole stands. */
@@ -159,8 +161,8 @@ export function AgentPlan({ items, open, defaultOpen = true, onOpenChange, label
             </span>
             <span className="sr-only">{labels?.[item.status] ?? WORDS[item.status]}</span>
             <span className="min-w-0 flex-1">
-              <span title={typeof item.label === "string" ? item.label : undefined} className={cn("block truncate text-ui leading-5", INK[item.status])}>{item.label}</span>
-              {item.note != null && <span title={typeof item.note === "string" ? item.note : undefined} className="block truncate text-xs leading-4 text-muted-foreground">{item.note}</span>}
+              <span title={typeof item.label === "string" ? item.label : undefined} className={cn("block text-ui leading-5", item.wrap ? "break-words" : "truncate", INK[item.status])}>{item.label}</span>
+              {item.note != null && <span title={typeof item.note === "string" ? item.note : undefined} className={cn("block text-xs leading-4 text-muted-foreground", item.wrap ? "break-words" : "truncate")}>{item.note}</span>}
             </span>
             {item.result != null && <span title={typeof item.result === "string" ? item.result : undefined} className="max-w-[40%] shrink-0 truncate text-right text-xs leading-5 tabular-nums text-muted-foreground">{item.result}</span>}
           </li>

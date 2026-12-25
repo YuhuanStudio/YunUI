@@ -5,9 +5,11 @@ import { Minus, Plus } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FieldError, fieldBoxClass, IconAction } from "./parts";
 
-interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
+interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type"> {
     /** Current value (controlled). */
     value?: number;
+    /** Starting value of a field the host does not control; the field then keeps its own. */
+    defaultValue?: number;
     /** Called with the next clamped value. */
     onChange?: (value: number) => void;
     min?: number;
@@ -22,14 +24,21 @@ interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEleme
 
 /** Numeric field with −/+ steppers, min/max clamping, and the Input error API. */
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
-    ({ className, value, onChange, min, max, step = 1, error, disabled, labels, id, "aria-describedby": describedBy, ...props }, ref) => {
+    ({ className, value: valueProp, defaultValue, onChange: onChangeProp, min, max, step = 1, error, disabled, labels, id, "aria-describedby": describedBy, ...props }, ref) => {
+        const [own, setOwn] = React.useState(defaultValue);
+        const uncontrolled = valueProp === undefined && defaultValue !== undefined;
+        const value = uncontrolled ? own : valueProp;
+        const onChange = (next: number) => {
+            if (uncontrolled) setOwn(next);
+            onChangeProp?.(next);
+        };
         const reactId = React.useId();
         const fieldId = id ?? reactId;
         const errorId = error ? `${fieldId}-error` : undefined;
         const describedByIds = [describedBy, errorId].filter(Boolean).join(" ") || undefined;
         const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
         const base = typeof value === "number" && !Number.isNaN(value) ? value : 0;
-        const bump = (delta: number) => onChange?.(clamp(base + delta));
+        const bump = (delta: number) => onChange(clamp(base + delta));
         const atMin = min != null && base <= min;
         const atMax = max != null && base >= max;
         return (
@@ -49,7 +58,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         type="number"
                         inputMode="numeric"
                         value={typeof value === "number" ? value : ""}
-                        onChange={(e) => onChange?.(e.target.value === "" ? base : clamp(Number(e.target.value)))}
+                        onChange={(e) => onChange(e.target.value === "" ? base : clamp(Number(e.target.value)))}
                         min={min}
                         max={max}
                         step={step}

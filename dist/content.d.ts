@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { CodeBlockEditPayload } from './code.js';
 export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
-export { C as CodeLine } from './code-block-DlEw48j6.js';
+export { C as CodeLine } from './code-block-CPEYKppD.js';
 
 interface MarkdownRendererProps {
     content: string;
@@ -129,6 +129,8 @@ interface LightboxItem {
     type?: "image" | "video";
     /** A video's still before it plays. */
     poster?: string;
+    /** Words under this item. */
+    caption?: React.ReactNode;
 }
 interface ImageLightboxProps {
     /** A list to page through, instead of `src`: buttons, arrow keys and "2 of 5". */
@@ -146,6 +148,8 @@ interface ImageLightboxProps {
     /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
     src?: string;
     alt?: string;
+    /** Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown. */
+    caption?: React.ReactNode;
     /** Accessible dialog name; defaults to alt or the host's content translation. */
     label?: string;
     isOpen: boolean;
@@ -161,7 +165,7 @@ interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-declare function ImageLightbox({ src: ownSrc, alt: ownAlt, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null;
+declare function ImageLightbox({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null;
 
 interface ContentImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     /** Open a zoom/rotate/download lightbox on click or keyboard activation. @defaultValue true */

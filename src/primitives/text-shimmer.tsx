@@ -32,7 +32,10 @@ export const TextShimmer = React.forwardRef<HTMLSpanElement, TextShimmerProps>(
       <span className="sr-only">{text}</span>
       <span className="yunui-text-shimmer__paint" aria-hidden="true">
         <span className="yunui-text-shimmer__base">{text}</span>
-        <span className="yunui-text-shimmer__sweep">{text}</span>
+        {/* a moving window over a still copy in the peak colour (yunui.css): compositor only */}
+        <span className="yunui-text-shimmer__sweep">
+          <span className="yunui-text-shimmer__glint">{text}</span>
+        </span>
       </span>
     </span>
   ),

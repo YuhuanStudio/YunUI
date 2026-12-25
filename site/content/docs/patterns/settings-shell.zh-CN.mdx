@@ -43,6 +43,8 @@ const groups: SettingsNavGroup[] = [
 
 `header` 插槽接受宿主自己的标题原件（例如在对话框内用 `DialogTitle` 以维持无障碍）。它会填满父层高度（`h-full`），因此请给它一个有界限的容器——一个有尺寸的对话框内容区，或一个弹性页面区域。
 
+`onClose` 在标题旁画一个关闭按钮（用 `closeLabel` 命名）；放在 `Dialog` 里时请隐藏对话框自带的那个。`footer` 位于导航下方，手机上位于画面底部。
+
 ## 属性
 
 <PropsTable name="SettingsShell" />

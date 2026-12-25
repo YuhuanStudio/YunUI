@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button, Checkbox, RadioGroup, RadioGroupItem } from "../primitives";
 import { fieldClass, IconAction } from "../primitives/parts";
@@ -76,6 +76,12 @@ export interface ApprovalQuestionProps {
     pageMarks?: boolean;
     /** Offers Submit on every question, once all required ones are answered. */
     canSubmitAnytime?: boolean;
+    /** Keys 1-9 choose the answers, in the order drawn, while focus is in the card and not in a field. @defaultValue false */
+    numberKeys?: boolean;
+    /** Draws each answer's number (and turns the number keys on). @defaultValue false */
+    keyHints?: boolean;
+    /** At the start of the foot, after Back: a link, a note, a control of the host's. */
+    footer?: ReactNode;
     /** Host-controlled read-only state. */
     disabled?: boolean;
     labels?: ApprovalQuestionLabels;
@@ -119,6 +125,9 @@ export function ApprovalQuestion({
     disabled = false,
     pageMarks = false,
     canSubmitAnytime = false,
+    numberKeys = false,
+    keyHints = false,
+    footer,
     labels,
     className,
 }: ApprovalQuestionProps) {
@@ -202,11 +211,27 @@ export function ApprovalQuestion({
             onActiveQuestionChange?.(questions[questionIndex + 1].id);
         }, ADVANCE_AFTER_MS);
     };
+    const keys = numberKeys || keyHints;
+    const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        if (locked || event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing || !/^[1-9]$/.test(event.key)) return;
+        if ((event.target as HTMLElement).closest("input:not([type=radio]):not([type=checkbox]), textarea, select, [contenteditable]:not([contenteditable=false])")) return;
+        const ids = [...question.options.map((option) => option.id), ...(question.other ? [question.other.id] : [])];
+        const id = ids[Number(event.key) - 1];
+        const option = question.options.find((item) => item.id === id);
+        if (id === undefined || option?.disabled) return;
+        event.preventDefault();
+        toggleOption(id);
+        arrowed.current = false;
+        if (single) choose(id);
+        // the field it opens is where the typing goes
+        if (id === question.other?.id) requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>("[data-other-field]")?.focus());
+    };
+
     // Both kinds read as the same rows; the radio or checkbox is the only mark of a chosen one.
     const rows = [
         ...question.options.map((option) => ({ ...option, other: false })),
         ...(question.other ? [{ id: question.other.id, label: question.other.label, detail: undefined, disabled: false, other: true }] : []),
-    ].map((option) => {
+    ].map((option, position) => {
         const checked = answer.optionIds.includes(option.id);
         const off = locked || option.disabled;
         const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
@@ -222,10 +247,12 @@ export function ApprovalQuestion({
                         <span className="block">{option.label}</span>
                         {option.detail != null ? <span className="block text-xs text-muted-foreground">{option.detail}</span> : null}
                     </span>
+                    {keyHints && position < 9 ? <kbd aria-hidden className="mt-0.5 shrink-0 font-mono text-2xs text-muted-foreground">{position + 1}</kbd> : null}
                 </label>
                 {option.other && checked ? (
                     <div className="pb-1.5 pl-8 pr-2">
                         <input
+                            data-other-field=""
                             value={answer.otherText ?? ""}
                             disabled={locked}
                             onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
@@ -271,7 +298,8 @@ export function ApprovalQuestion({
     ) : null;
 
     return (
-        <section ref={root} data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
+        // Focusable so a press on its text puts the number keys in reach.
+        <section ref={root} tabIndex={keys ? -1 : undefined} onKeyDown={keys ? onKeyDown : undefined} data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", keys && "focus-ring-inset", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
             <div className="mb-2 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     {marks}
@@ -320,14 +348,16 @@ export function ApprovalQuestion({
                 </label>
             ) : null}
 
-            {showBack || showSkip || showSubmitEarly || showNext ? (
+            {showBack || showSkip || showSubmitEarly || showNext || footer != null ? (
                 // Only what can be used is drawn. Ghost buttons hang out by their padding, so their words keep the column.
                 <div className="mt-3 flex flex-wrap items-center justify-end gap-x-1 gap-y-2">
                     {showBack ? (
-                        <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)} className="-ml-3.5 mr-auto">
+                        <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)} className="-ml-3.5">
                             {copy.back}
                         </Button>
                     ) : null}
+                    {/* Takes what the actions leave, so they stay at the end. */}
+                    <div data-yunui="approval-question-footer" className="mr-auto min-w-0 text-xs text-muted-foreground">{footer}</div>
                     {showSkip ? (
                         <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onSkip?.(question.id)}>
                             {copy.skip}

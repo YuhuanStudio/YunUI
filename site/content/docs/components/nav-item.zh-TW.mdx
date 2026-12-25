@@ -48,6 +48,23 @@ import { NavItem } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 進行中與列內操作
+
+`running` 讓左側的線呼吸，並把該列標記為 `aria-busy`；減少動態效果時以及移出視野時它會靜止。`action` 是這一列的按鈕或選單：它與列並排而不是包在裡面，懸停或聚焦時出現，選單開啟時保持顯示，觸控裝置上一直顯示。
+
+<ComponentPreview
+  title="對話清單"
+  code={`<NavItem
+  label={conversation.title}
+  active={conversation.id === current}
+  running={conversation.replying}
+  onClick={() => open(conversation.id)}
+  action={<IconButton size="sm" label="Delete" icon={<Trash2 />} onClick={() => remove(conversation.id)} />}
+/>`}
+>
+  <NavItemActionDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="NavItem" />

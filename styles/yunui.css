@@ -484,6 +484,7 @@
 [data-accent-source="brand"] .nav-item.active {
   color: var(--brand-ink);
 }
+[data-accent-source="brand"] .nav-item.active::before,
 [data-accent-source="brand"] .nav-state-indicator {
   background: var(--brand-ink);
 }
@@ -757,8 +758,9 @@ summary {
 
 /* Footer pinned to the bottom of a `.card-col`, with the standard hairline rule.
    Add your own flex/justify utilities for the footer's inner layout. */
-/* :where, so any margin the host sets wins. */
-:where(.card-col > :has(+ .card-footer)) {
+/* Any margin utility of the host still wins: its layer is later than this one. `.card-col` stays outside `:where`
+   so the browser can skip the `:has` on every element that is not in such a card. */
+.card-col > :where(:has(+ .card-footer)) {
   margin-bottom: 1rem;
 }
 
@@ -1275,7 +1277,11 @@ select.input option,
   color: var(--text-secondary);
 }
 
-:is(.badge-success, .badge-warning, .badge-error, .badge-info)::before {
+/* Listed one by one: behind `:is()` the browser cannot file the rule under a class and tries it on every element. */
+.badge-success::before,
+.badge-warning::before,
+.badge-error::before,
+.badge-info::before {
   content: "";
   width: 6px;
   height: 6px;
@@ -1284,7 +1290,10 @@ select.input option,
   background: var(--badge-dot);
 }
 
-:is(.badge-success, .badge-warning, .badge-error, .badge-info):has(> svg)::before {
+.badge-success:has(> svg)::before,
+.badge-warning:has(> svg)::before,
+.badge-error:has(> svg)::before,
+.badge-info:has(> svg)::before {
   display: none;
 }
 
@@ -1398,6 +1407,20 @@ select.input option,
   color: var(--text-primary);
 }
 
+/* The class on its own, as apps write it in plain markup, keeps the line. A row with an indicator of its own
+   (every component here) draws none of this. `:has` is only asked of the chosen rows. */
+.nav-item.active:not(:has(> .nav-state-indicator))::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--line-x) + var(--nav-depth, 0) * var(--nav-indent, 0.75rem));
+  top: 50%;
+  width: var(--line);
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--line-ink);
+  border-radius: var(--line-end);
+}
+
 .nav-state-indicator[data-active="true"] {
   transform: translateY(-50%) translateX(0);
   opacity: 1;
@@ -1419,11 +1442,64 @@ select.input option,
   animation: yunui-nav-state-running 1.6s var(--ease-standard) infinite;
 }
 
+.nav-state-indicator[data-offscreen] {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav-state-indicator[data-running="true"] {
   transform: translateY(-50%) translateX(0);
   height: 18px;
     animation: none;
+  }
+  /* still there, and quieter than the chosen row's */
+  .nav-state-indicator[data-running="true"]:not([data-active="true"]) {
+    opacity: 0.55;
+  }
+}
+
+/* A row with its own button: the two are siblings, and the row makes room while the button shows. */
+.nav-item-row {
+  position: relative;
+}
+.nav-item-action {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+.nav-item-row:focus-within > .nav-item,
+.nav-item-row:has(> .nav-item-action [aria-expanded="true"]) > .nav-item {
+  padding-right: 2.25rem;
+  color: var(--text-primary);
+}
+.nav-item-row:focus-within > .nav-item-action,
+.nav-item-action:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .nav-item-row:hover > .nav-item {
+    padding-right: 2.25rem;
+    color: var(--text-primary);
+    background: var(--color-hover);
+  }
+  .nav-item-row:hover > .nav-item > .nav-state-indicator:not([data-active="true"], [data-running="true"]) {
+    transform: translateY(-50%) translateX(0);
+    opacity: var(--line-faint);
+  }
+  .nav-item-row:hover > .nav-item-action {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .nav-item-row > .nav-item {
+    padding-right: 2.25rem;
+  }
+  .nav-item-action {
+    opacity: 1;
   }
 }
 
@@ -1591,11 +1667,11 @@ select.input option,
 
 @keyframes yunui-skeleton-sweep {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
 
   100% {
-    background-position: -100% 0;
+    transform: translateX(50%);
   }
 }
 
@@ -1627,13 +1703,26 @@ select.input option,
   }
 }
 
+/* The light sweeps as a moved layer, not as a moving background: a background is repainted by the main thread on
+   every frame, about a fifth of it on a large page (4x slower CPU), for as long as anything is loading. */
 .skeleton {
+  position: relative;
+  overflow: hidden;
   background-color: color-mix(in srgb, var(--text-primary) 5%, transparent);
-  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 5%, transparent) 50%, transparent 100%);
-  background-size: 200% 100%;
-  background-repeat: no-repeat;
-  animation: yunui-skeleton-sweep 1.6s linear infinite;
   border-radius: 8px;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 5%, transparent) 50%, transparent 100%);
+  /* endless: a placeholder is only there while something loads */
+  animation: yunui-skeleton-sweep 1.6s linear infinite;
 }
 
 @keyframes float {
@@ -2347,37 +2436,65 @@ html {
   opacity: 0;
 }
 
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__base {
-    /* Keep the complete label painted below the moving highlight. Making the
-       base transparent causes the leading/trailing glyphs to disappear while
-       the non-repeating gradient moves beyond them, especially in WebKit. */
+/* The sweep is a window that moves over a still copy of the label in the peak colour: the window goes one way and
+   the copy inside it goes back by the same distance, so only transforms animate and the compositor does all of it.
+   It was a moving `background-position` under clipped text, which the main thread repainted on every frame for as
+   long as anything was working. The window is 2.6 labels wide and travels from 1.92 labels before to 1.92 past. */
+.yunui-text-shimmer__paint {
+  position: relative;
+}
+
+.yunui-text-shimmer__sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 260%;
+  transform: translateX(-73.846154%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 48%, transparent 76%);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 48%, transparent 76%);
+}
+
+.yunui-text-shimmer__glint {
+  display: block;
+  /* one label wide, and half a pixel over: rounding a hair under it would bring in the ellipsis */
+  width: calc(38.461538% + 0.5px);
+  /* at the window's left in right-to-left text too: the way back is measured from there */
+  margin: 0 auto 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--yunui-text-shimmer-peak);
+  /* 192% of its width, less 192% of that half pixel */
+  transform: translateX(calc(192% - 0.96px));
+}
+
+@supports ((-webkit-mask-image: linear-gradient(#000, #000)) or (mask-image: linear-gradient(#000, #000))) {
+  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__sweep {
     opacity: 1;
+    /* endless: only while work is going on (`active`) */
+    animation: yunui-text-shimmer 1.65s linear infinite;
   }
 
-  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__sweep {
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    background-image: linear-gradient(
-      90deg,
-      var(--yunui-text-shimmer-base) 20%,
-      var(--yunui-text-shimmer-peak) 48%,
-      var(--yunui-text-shimmer-base) 76%
-    );
-    background-position: 120% 0;
-    background-repeat: no-repeat;
-    background-size: 260% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    opacity: 1;
-    animation: yunui-text-shimmer 1.65s linear infinite;
-    will-change: background-position;
+  /* The weight the label had while it was painted twice under the sweep. */
+  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__base {
+    text-shadow: 0 0 currentColor;
+  }
+
+  .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__glint {
+    animation: yunui-text-shimmer-back 1.65s linear infinite;
   }
 }
 
 @keyframes yunui-text-shimmer {
   to {
-    background-position: -120% 0;
+    transform: translateX(73.846154%);
+  }
+}
+
+@keyframes yunui-text-shimmer-back {
+  to {
+    transform: translateX(calc(-192% + 0.96px));
   }
 }
 
@@ -2419,6 +2536,10 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    /* Only movement and fading keep their (instant) transition, so `transitionend` still fires for them. With
+       the default `all`, this duration made every element on the host's page start one for every property that
+       changed: a theme switch on 5,000 elements took 6.7 s instead of 0.08 s. */
+    transition-property: transform, translate, scale, rotate, opacity, width, height, max-height, grid-template-rows !important;
     scroll-behavior: auto !important;
   }
   /* The motion utilities keep a short opacity change (<= 120 ms): the tokens
@@ -3564,7 +3685,10 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   scale: 1.14;
 }
 /* the last step breathes */
-.yunui-step[data-last] .yunui-step-track {
+[data-accent-source="brand"] .yunui-step[data-last] .yunui-step-track {
+  /* endless, and painted on the main thread: a shadow drawn outside a box that clips its children cannot be moved
+     to the compositor without new markup. Only under a brand (without one the glow is transparent) and only while
+     the slider rests on its last step. */
   animation: yunui-step-breathe 2.4s ease-in-out infinite;
 }
 @keyframes yunui-step-breathe {
@@ -3594,6 +3718,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     scale: 1 !important;
   }
   .yunui-step[data-last] .yunui-step-track,
+  [data-accent-source="brand"] .yunui-step[data-last] .yunui-step-track,
   .yunui-step-name {
     animation: none;
   }
@@ -3637,7 +3762,8 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 /* Gray has no colour to give: what is pressed stays the ink, as without a brand. Outside every layer, or
    the unlayered tokens in tokens.css win. */
 [data-accent-source="brand"][data-brand="gray"],
-[data-accent-source="brand"][data-brand="gray"] :is(.dark, .true-black) {
+[data-accent-source="brand"][data-brand="gray"] .dark,
+[data-accent-source="brand"][data-brand="gray"] .true-black {
   --brand-solid-strong: var(--text-primary);
   --brand-solid-medium: color-mix(in srgb, var(--text-primary) 86%, var(--bg-base));
   --brand-on-solid-strong: var(--bg-base);

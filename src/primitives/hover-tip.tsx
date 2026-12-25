@@ -1,0 +1,148 @@
+"use client";
+
+import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { TooltipContent } from "./tooltip";
+
+// A tooltip that is not there until it is wanted. A Radix tooltip around every icon button was nineteen
+// components drawn again on each render of the page; at rest this is the element itself and nothing else.
+// The bubble is the same Radix content, mounted for the one element under the pointer, hung on an unseen box
+// laid over it, beside it in the tree so the element is never remounted. Not exported from the package.
+
+/** When a bubble was last put away: the neighbour entered within this moment opens at once, as Radix does. */
+const SKIP_MS = 300;
+/** Long enough to carry the pointer from the element onto its bubble. */
+const LEAVE_MS = 80;
+let closedAt = 0;
+
+type BubbleProps = Omit<ComponentProps<typeof TooltipContent>, "content">;
+export type HoverTipOptions = BubbleProps & {
+    content: ReactNode;
+    delay?: number;
+    /** The bubble says more than the element's own name: tie it to the element for assistive technology. */
+    describes?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+};
+type Target = { element: HTMLElement; now: boolean };
+
+/**
+ * The handlers an element needs to have a tooltip, and the tooltip itself once it is wanted. At rest it holds
+ * one piece of state; timers, listeners and the Radix parts belong to the bubble, which is not there yet.
+ * Put `tip` beside the element, before it.
+ */
+export function useHoverTip({ open, ...options }: HoverTipOptions) {
+    const [target, setTarget] = useState<Target | null>(null);
+    const element = useRef<HTMLElement | null>(null);
+    const on = {
+        onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+            element.current = event.currentTarget;
+            if (event.pointerType !== "touch") setTarget({ element: event.currentTarget, now: false });
+        },
+        onFocus: (event: FocusEvent<HTMLElement>) => {
+            element.current = event.currentTarget;
+            // focus a press left behind shows nothing: only focus the reader can see
+            let pressed = false;
+            try {
+                pressed = event.currentTarget.matches(":focus:not(:focus-visible)");
+            } catch {
+                // an engine without the selector: any focus will do
+            }
+            if (!pressed) setTarget({ element: event.currentTarget, now: true });
+        },
+        // a host that opens it itself (a press, on a touch screen) has to say from where
+        onClickCapture: open === undefined ? undefined : (event: MouseEvent<HTMLElement>) => { element.current = event.currentTarget; },
+    };
+    const at = target?.element ?? (open ? element.current : null);
+    const tip = at ? <Bubble {...options} element={at} now={target?.now ?? true} open={open} gone={() => setTarget(null)} /> : null;
+    return { on, tip };
+}
+
+/** The bubble of one element, from the moment it is wanted until it is put away. */
+function Bubble({ element, now, gone, content, delay = 300, describes = false, open, onOpenChange, ...bubble }: HoverTipOptions & { element: HTMLElement; now: boolean; gone: () => void }) {
+    const [own, setOwn] = useState(false);
+    const shown = open ?? own;
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const anchor = useRef<HTMLSpanElement>(null);
+    const latest = useRef({ shown, onOpenChange, gone });
+    latest.current = { shown, onOpenChange, gone };
+
+    const set = useRef((next: boolean) => {
+        clearTimeout(timer.current);
+        const { shown: was, onOpenChange: tell, gone: done } = latest.current;
+        if (next !== was) {
+            if (!next) closedAt = Date.now();
+            latest.current.shown = next;
+            setOwn(next);
+            tell?.(next);
+        }
+        if (!next) done();
+    }).current;
+
+    useLayoutEffect(() => {
+        if (latest.current.shown) return;
+        if (now) set(true);
+        else timer.current = setTimeout(() => set(true), Date.now() - closedAt < SKIP_MS ? 0 : delay);
+        return () => clearTimeout(timer.current);
+    }, [element, now, delay, set]);
+
+    useLayoutEffect(() => {
+        const leave = () => {
+            if (!latest.current.shown) return set(false);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => set(false), LEAVE_MS);
+        };
+        const stay = () => clearTimeout(timer.current);
+        const close = () => set(false);
+        element.addEventListener("pointerenter", stay);
+        element.addEventListener("pointerleave", leave);
+        element.addEventListener("pointerdown", close);
+        element.addEventListener("blur", close);
+        // anything scrolling moves the element from under its bubble
+        window.addEventListener("scroll", close, { capture: true, passive: true });
+        return () => {
+            element.removeEventListener("pointerenter", stay);
+            element.removeEventListener("pointerleave", leave);
+            element.removeEventListener("pointerdown", close);
+            element.removeEventListener("blur", close);
+            window.removeEventListener("scroll", close, true);
+        };
+    }, [element, set]);
+
+    useEffect(() => {
+        const id = anchor.current?.getAttribute("aria-describedby");
+        if (!shown || !describes || !id) return;
+        element.setAttribute("aria-describedby", id);
+        return () => element.removeAttribute("aria-describedby");
+    });
+
+    if (!shown) return null;
+    const box = element.getBoundingClientRect();
+    return (
+        <TooltipPrimitive.Provider delayDuration={0}>
+            <TooltipPrimitive.Root open onOpenChange={(next) => !next && set(false)}>
+                {createPortal(
+                    <TooltipPrimitive.Trigger asChild>
+                        <span ref={anchor} aria-hidden="true" tabIndex={-1} style={{ position: "fixed", left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: "none" }} />
+                    </TooltipPrimitive.Trigger>,
+                    document.body,
+                )}
+                <TooltipContent {...bubble} onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => set(false)}>{content}</TooltipContent>
+            </TooltipPrimitive.Root>
+        </TooltipPrimitive.Provider>
+    );
+}
+
+/** A tooltip around one element, whatever it is: its own handlers still run. */
+export function HoverTip({ children, ...options }: HoverTipOptions & { children: ReactElement }) {
+    const { on, tip } = useHoverTip(options);
+    const own = children.props as Partial<Record<keyof typeof on, (event: never) => void>>;
+    const merged = Object.fromEntries(Object.entries(on).map(([name, handle]) => [name, handle && ((event: never) => { own[name as keyof typeof on]?.(event); (handle as (e: never) => void)(event); })]).filter(([, handle]) => handle));
+    return (
+        <>
+            {tip}
+            {cloneElement(children, merged)}
+        </>
+    );
+}

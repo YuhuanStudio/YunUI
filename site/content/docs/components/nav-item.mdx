@@ -48,6 +48,23 @@ Pass `href` to render a route link. `active` marks the current page with `aria-c
   </div>
 </ComponentPreview>
 
+## Running and row actions
+
+`running` sets the line at the left breathing and marks the row `aria-busy`; it rests under reduced motion and while out of view. `action` is a button or menu for the row. It sits beside the row, not inside it, shows on hover and focus, stays while its menu is open, and is always there on touch.
+
+<ComponentPreview
+  title="Conversations"
+  code={`<NavItem
+  label={conversation.title}
+  active={conversation.id === current}
+  running={conversation.replying}
+  onClick={() => open(conversation.id)}
+  action={<IconButton size="sm" label="Delete" icon={<Trash2 />} onClick={() => remove(conversation.id)} />}
+/>`}
+>
+  <NavItemActionDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="NavItem" />

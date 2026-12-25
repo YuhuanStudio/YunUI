@@ -2,10 +2,10 @@
 
 /** Live examples for doc pages, one per component. Registered in `mdx-components.tsx`; see `demos.tsx` for why they are client-side. */
 import { useRef, useState } from "react";
-import { Bell, Copy, Download, Eye, Maximize2, Pause, Play } from "lucide-react";
+import { Bell, Copy, Download, Eye, Maximize2, Pause, Play, Trash2 } from "lucide-react";
 import {
   Button, Calendar, ChoiceCard, DatePicker, FloatingPanel, HoldButton, IconButton, MotionNumber, PaletteSwatches, Pressable,
-  SegmentedMultiSelect, StepSlider, Toolbar, ToolbarItem, toast, useDismissOnOutside, type YunUIPalette,
+  SegmentedMultiSelect, StepSlider, Toolbar, ToolbarItem, toast, useDismissOnOutside, type YunUIPalette, NavItem,
 } from "yunui";
 import { BrandTile, OAUTH_ICONS, OAuthButtons, QuotaRow, RankedList, SettingRow, SettingsGroup } from "yunui/patterns";
 import {
@@ -323,3 +323,28 @@ export function ChatNudgeBubbleDemo() {
   );
 }
 
+const CONVERSATIONS = [
+  { id: "a", title: "Quarterly report: rewrite the summary for the board meeting", running: true },
+  { id: "b", title: "Trip to Kyoto" },
+  { id: "c", title: "幫我把這份研究計畫的摘要改得更精簡一點，並保留引用" },
+];
+
+export function NavItemActionDemo() {
+  const [active, setActive] = useState("b");
+  const [list, setList] = useState(CONVERSATIONS);
+  return (
+    <div className="flex w-60 max-w-full flex-col gap-0.5">
+      {list.map((c) => (
+        <NavItem
+          key={c.id}
+          label={c.title}
+          active={active === c.id}
+          running={c.running}
+          onClick={() => setActive(c.id)}
+          action={<IconButton size="sm" label={`Delete ${c.title}`} icon={<Trash2 />} tooltip={false} onClick={() => setList((l) => l.filter((x) => x.id !== c.id))} />}
+        />
+      ))}
+      {list.length < CONVERSATIONS.length && <Button variant="ghost" size="sm" onClick={() => setList(CONVERSATIONS)}>Reset</Button>}
+    </div>
+  );
+}

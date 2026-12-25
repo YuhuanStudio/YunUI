@@ -122,6 +122,11 @@ export interface ChatComposerProps {
   /** 0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it. */
   progress?: number;
   loading?: boolean;
+  /**
+   * While `loading`, Enter (and a send button beside Stop) calls `onSend` for a follow-up: the host queues it or steers
+   * the run with it. @defaultValue false
+   */
+  sendWhileLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
   /** Attachment chips / previews, rendered above the textarea. The host owns the content and its actions. */
@@ -159,6 +164,12 @@ export interface ChatComposerProps {
   selectedModelId?: string;
   /** Host callback for model selection. Without it, model options are disabled. */
   onModelChange?: (id: string) => void;
+  /** At the foot of the model menu, e.g. an "All models…" row (`className="dropdown-item w-full"`). Pressing a button or link in it closes the menu. */
+  modelFooter?: React.ReactNode;
+  /** Shows the drop surface, controlled by a host that watches a larger area (the whole page). Leave out to let the composer manage it. */
+  dragging?: boolean;
+  /** Files entered or left the composer. */
+  onDraggingChange?: (dragging: boolean) => void;
   /**
    * Files pasted into the prompt or dropped on the composer. The host decides what to accept and how to show it
    * (through `attachments`); the composer only hands the files over. Plain-text paste is left alone.
@@ -305,6 +316,7 @@ export function ChatComposer({
   onStop,
   progress,
   loading = false,
+  sendWhileLoading = false,
   disabled = false,
   placeholder = "Send a message…",
   attachments,
@@ -325,6 +337,9 @@ export function ChatComposer({
   modelItems,
   selectedModelId,
   onModelChange,
+  modelFooter,
+  dragging: draggingProp,
+  onDraggingChange,
   sendDisabled = false,
   onFiles,
   onEditLast,
@@ -529,7 +544,7 @@ export function ChatComposer({
     }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (!loading && canSend) onSend();
+      if ((!loading || sendWhileLoading) && canSend) onSend();
     } else if (
       e.key === "ArrowUp" && onEditLast && !disabled && value === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey
     ) {
@@ -538,7 +553,15 @@ export function ChatComposer({
     }
   };
 
-  const [dragging, setDragging] = useState(false);
+  const [ownDragging, setOwnDragging] = useState(false);
+  const dragging = draggingProp ?? ownDragging;
+  const dragged = useRef(false);
+  const setDragging = (next: boolean) => {
+    if (dragged.current === next) return;
+    dragged.current = next;
+    setOwnDragging(next);
+    onDraggingChange?.(next);
+  };
   const dragDepth = useRef(0);
   const hasFiles = (event: React.DragEvent) => Boolean(onFiles) && !disabled && Array.from(event.dataTransfer?.types ?? []).includes("Files");
   const onPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
@@ -818,6 +841,14 @@ export function ChatComposer({
               onChange={(id) => onModelChange?.(id)}
               disabled={disabled}
               labels={{ placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }}
+              footer={modelFooter == null ? undefined : (
+                // Out to the rows' own edges. The menu closes first, so what the press opens takes the focus from the trigger.
+                <div className="-mx-[calc(var(--row-x)+0.25rem)] -my-2 px-1" onClickCapture={(event) => {
+                  if ((event.target as Element).closest("button, a")) rootRef.current?.querySelector<HTMLButtonElement>("[data-model-trigger]")?.click();
+                }}>
+                  {modelFooter}
+                </div>
+              )}
               className={cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&>button>svg:last-child]:hidden")}
             />
           )}
@@ -839,6 +870,12 @@ export function ChatComposer({
               {recording ? <><span aria-hidden className="yunui-listening flex h-3.5 items-center gap-[2px]"><i /><i /><i /><i /></span>{labels?.recording ?? "Listening"}</> : <Mic aria-hidden />}
             </TextAction>
           )}
+          {/* A follow-up has its own button; Stop keeps its place, so a hand on its way to it never sends. */}
+          {loading && sendWhileLoading && canSend ? (
+            <button type="button" data-yunui="chat-composer-follow-up" onClick={onSend} aria-label={sendButtonLabel} title={sendButtonLabel} className="flex size-7 shrink-0 items-center justify-center rounded-full bg-selected text-foreground focus-ring transition-colors duration-(--dur-fast) hover:bg-hover active:scale-[0.97]">
+              <ArrowUp aria-hidden className="h-4 w-4" />
+            </button>
+          ) : null}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
               spring, and an optional ring around it fills with the reply's progress. */}
           <span className="relative shrink-0 rounded-full">

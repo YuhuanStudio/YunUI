@@ -22,6 +22,7 @@ import {
   AgentTimeline,
   type AgentTimelineEntry,
   type AgentTimelineLabels,
+  type AgentTimelineProps,
 } from "./agent-timeline";
 import {
   ApprovalQuestion,
@@ -58,15 +59,8 @@ export interface AgentChatReasoning {
 export type AgentReplyPart = { id: string } & (
   | { type: "text"; content: string; streaming?: boolean }
   | ({ type: "reasoning" } & AgentChatReasoning)
-  | {
-      type: "tools";
-      entries: AgentTimelineEntry[];
-      labels?: AgentTimelineLabels;
-      /** These win over the reply's handlers, for this part's approvals. */
-      onApprove?: (id: string) => void;
-      onReject?: (id: string) => void;
-      onApproveAlways?: (id: string) => void;
-    }
+  /** An `AgentTimeline`, with all its props. Its handlers win over the reply's, for this part's approvals. */
+  | ({ type: "tools"; entries: AgentTimelineEntry[] } & Omit<AgentTimelineProps, "blocks">)
   | ({ type: "plan" } & AgentPlanProps)
   | ({ type: "question" } & ApprovalQuestionProps)
   | ({ type: "artifact" } & ArtifactCardProps)
@@ -148,16 +142,18 @@ function PartView({ part, renderContent, renderReasoning, sources, structured, o
       return <Answer content={part.content} streaming={Boolean(part.streaming)} sources={sources} structured={structured} renderContent={renderContent} />;
     case "reasoning":
       return <Reasoning reasoning={part} defaultOpen={Boolean(part.streaming)} renderReasoning={renderReasoning} />;
-    case "tools":
+    case "tools": {
+      const { type: _type, id: _id, entries, ...timeline } = part;
       return (
         <AgentTimeline
-          blocks={part.entries}
-          labels={part.labels}
-          onApprove={part.onApprove ?? onApprove}
-          onReject={part.onReject ?? onReject}
-          onApproveAlways={part.onApproveAlways ?? onApproveAlways}
+          {...timeline}
+          blocks={entries}
+          onApprove={timeline.onApprove ?? onApprove}
+          onReject={timeline.onReject ?? onReject}
+          onApproveAlways={timeline.onApproveAlways ?? onApproveAlways}
         />
       );
+    }
     case "plan": {
       const { type: _type, id: _id, className, ...plan } = part;
       return <AgentPlan {...plan} className={cn("max-w-md", className)} />;

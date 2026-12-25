@@ -32,6 +32,8 @@ import { DatePicker, Calendar } from "@yuhuanowo/yunui";
 
 `marks` 在日期下方顯示最多三個圓點。圓點不會被讀出，請透過 `labels.day` 說明。星期與月份名稱由 host 透過 `weekdays` 和 `formatMonth` 提供。
 
+月份標題、星期縮寫和第一欄取自 `locale`（預設是頁面的 `lang`）；可用 `formatMonth`、`weekdays`、`weekStartsOn` 覆寫。Intl 無法得知每週從哪天開始時用週一。
+
 ## 屬性
 
 ### DatePicker

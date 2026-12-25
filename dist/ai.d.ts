@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-DQUlR-wI.js';
-import { C as CodeLine } from './code-block-DlEw48j6.js';
+import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-CA01_kWN.js';
+import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
 import * as class_variance_authority_types from 'class-variance-authority/types';
@@ -60,6 +60,19 @@ interface ThinkingBlockProps {
 declare function ThinkingBlock({ content, isStreaming, doneLabel, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): React.JSX.Element;
 
 type AgentAnswer = "allow" | "always" | "deny";
+/** Attributes a host hangs on an answer's button, for its own styles, tests and analytics. */
+type AgentAnswerAttributes = {
+    [key: `data-${string}`]: string | undefined;
+    [key: `aria-${string}`]: string | boolean | undefined;
+};
+/** An answer of the host's own, beside allow, always and deny. */
+interface AgentExtraAnswer {
+    /** Reported with the request's id; also the button's `data-agent-answer`. */
+    id: string;
+    label: string;
+    disabled?: boolean;
+    attributes?: AgentAnswerAttributes;
+}
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
@@ -78,6 +91,8 @@ type AgentTimelineEntryIconName = AgentTimelineIconName | "think" | "write" | "r
 type AgentTimelineToolStatus = "running" | "done" | "error";
 type AgentTimelineTaskStatus = "pending" | "running" | "paused" | "done" | "failed" | "cancelled";
 type AgentTimelineDiffTone = "add" | "del" | "context";
+/** A tool entry's states: a run's three, plus `cancelled`, `warning` (finished, not cleanly) and `waiting` (for the person). */
+type AgentTimelineToolEntryStatus = AgentTimelineToolStatus | "cancelled" | "warning" | "waiting";
 interface AgentTimelineToolDetail {
     id: string;
     text: ReactNode;
@@ -149,7 +164,11 @@ type AgentTimelineBlock = {
     /** Anything the person should see before answering. Elements with `data-agent-answer` join the number keys. */
     content?: ReactNode;
     /** The current answer, shown on its button; otherwise the one last pressed. */
-    choice?: AgentAnswer;
+    choice?: AgentAnswer | (string & {});
+    /** Answers of the host's own beside these, reported through `onAnswer`. */
+    answers?: readonly AgentExtraAnswer[];
+    /** `data-*` and `aria-*` attributes of the allow, always and deny buttons. */
+    answerAttributes?: Partial<Record<AgentAnswer, AgentAnswerAttributes>>;
     /** This request's place among those waiting: "1 of 3". */
     queue?: {
         current: number;
@@ -183,7 +202,9 @@ type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
     icon?: AgentTimelineEntryIconName;
     /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); at most 20px. */
     iconNode?: ReactNode;
-    status: AgentTimelineToolStatus | "cancelled";
+    status: AgentTimelineToolEntryStatus;
+    /** Host-formatted time the call took ("1.2s"), at the end of the row. */
+    duration?: string;
     /** Additive rich host output slot; takes precedence over the legacy text output. */
     output?: string;
     outputContent?: ReactNode;
@@ -208,7 +229,11 @@ interface AgentTimelineToolApproval {
     busy?: boolean;
     disabled?: boolean;
     content?: ReactNode;
-    choice?: AgentAnswer;
+    choice?: AgentAnswer | (string & {});
+    /** Answers of the host's own beside these, reported through `onAnswer`. */
+    answers?: readonly AgentExtraAnswer[];
+    /** `data-*` and `aria-*` attributes of the allow, always and deny buttons. */
+    answerAttributes?: Partial<Record<AgentAnswer, AgentAnswerAttributes>>;
     queue?: {
         current: number;
         total: number;
@@ -258,6 +283,12 @@ interface AgentTimelineLabels {
     askAgain?: string;
     /** @defaultValue "1 of 3" */
     queue?: (current: number, total: number) => string;
+    /** A call that finished, but not cleanly. @defaultValue "Done with warnings" */
+    warning?: string;
+    /** Said before an added line of a file's diff. @defaultValue "Added:" */
+    addedLine?: string;
+    /** @defaultValue "Removed:" */
+    removedLine?: string;
     toolOutput?: (verb: string) => string;
     showDiff?: (file: string) => string;
 }
@@ -269,6 +300,8 @@ interface AgentTimelineProps {
     onReject?: (id: string) => void;
     /** Called by an approval block's optional third choice (`alwaysLabel`). */
     onApproveAlways?: (id: string) => void;
+    /** One of a request's own `answers` was pressed. */
+    onAnswer?: (id: string, answerId: string) => void;
     /** An expired request's way on; without it no button is drawn. */
     onAskAgain?: (id: string) => void;
     labels?: AgentTimelineLabels;
@@ -283,7 +316,7 @@ interface AgentTimelineProps {
     active?: boolean;
     className?: string;
 }
-declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
+declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAnswer, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
 
 /** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now; `stopping` was told to stop and has not yet. */
 type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "stopping" | "done" | "failed" | "cancelled";
@@ -419,6 +452,12 @@ interface ApprovalQuestionProps {
     pageMarks?: boolean;
     /** Offers Submit on every question, once all required ones are answered. */
     canSubmitAnytime?: boolean;
+    /** Keys 1-9 choose the answers, in the order drawn, while focus is in the card and not in a field. @defaultValue false */
+    numberKeys?: boolean;
+    /** Draws each answer's number (and turns the number keys on). @defaultValue false */
+    keyHints?: boolean;
+    /** At the start of the foot, after Back: a link, a note, a control of the host's. */
+    footer?: ReactNode;
     /** Host-controlled read-only state. */
     disabled?: boolean;
     labels?: ApprovalQuestionLabels;
@@ -431,7 +470,7 @@ interface ApprovalQuestionProps {
  * executes a tool. Upstream MIT attribution is preserved in
  * `licenses/beautiful-ui-MIT.txt`.
  */
-declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, labels, className, }: ApprovalQuestionProps): React.JSX.Element | null;
+declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, numberKeys, keyHints, footer, labels, className, }: ApprovalQuestionProps): React.JSX.Element | null;
 
 type AgentPlanStatus = "pending" | "active" | "done" | "skipped" | "failed";
 interface AgentPlanItem {
@@ -442,6 +481,8 @@ interface AgentPlanItem {
     note?: React.ReactNode;
     /** What the step came to, at the end of its row ("128 files"). */
     result?: React.ReactNode;
+    /** A long label and note wrap instead of being cut off. */
+    wrap?: boolean;
 }
 /** How the run as a whole stands. */
 type AgentPlanRunStatus = "running" | "waiting" | "stopped" | "done" | "failed";
@@ -621,15 +662,12 @@ type AgentReplyPart = {
     streaming?: boolean;
 } | ({
     type: "reasoning";
-} & AgentChatReasoning) | {
+} & AgentChatReasoning)
+/** An `AgentTimeline`, with all its props. Its handlers win over the reply's, for this part's approvals. */
+ | ({
     type: "tools";
     entries: AgentTimelineEntry[];
-    labels?: AgentTimelineLabels;
-    /** These win over the reply's handlers, for this part's approvals. */
-    onApprove?: (id: string) => void;
-    onReject?: (id: string) => void;
-    onApproveAlways?: (id: string) => void;
-} | ({
+} & Omit<AgentTimelineProps, "blocks">) | ({
     type: "plan";
 } & AgentPlanProps) | ({
     type: "question";
@@ -1639,4 +1677,4 @@ interface UsageDialogProps extends UsageFormatters {
 /** The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out. */
 declare function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentAnswer, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentAnswer, type AgentAnswerAttributes, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, type AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

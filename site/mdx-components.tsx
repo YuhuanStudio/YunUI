@@ -248,6 +248,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     SegmentedMultiSelectDemo: libraryDemos.SegmentedMultiSelectDemo,
     BrandTileDemo: libraryDemos.BrandTileDemo,
     SettingsGroupDemo: libraryDemos.SettingsGroupDemo,
+    NavItemActionDemo: libraryDemos.NavItemActionDemo,
     AgentLoadingClockDemo,
     ToolCallStatesDemo,
     ToolCallGroupDemo,

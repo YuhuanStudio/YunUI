@@ -156,35 +156,54 @@ export function onAnswerKey(event: KeyboardEvent<HTMLElement>) {
 
 export type AgentAnswer = "allow" | "always" | "deny";
 
+/** Attributes a host hangs on an answer's button, for its own styles, tests and analytics. */
+export type AgentAnswerAttributes = { [key: `data-${string}`]: string | undefined; [key: `aria-${string}`]: string | boolean | undefined };
+
+/** An answer of the host's own, beside allow, always and deny. */
+export interface AgentExtraAnswer {
+    /** Reported with the request's id; also the button's `data-agent-answer`. */
+    id: string;
+    label: string;
+    disabled?: boolean;
+    attributes?: AgentAnswerAttributes;
+}
+
 /** The answers to a request: one solid, the rest quiet. */
-export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, busy, disabled, busyLabel, choice, keyHints }: {
+export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, answers: extra = [], onAnswer, attributes, busy, disabled, busyLabel, choice, keyHints }: {
     allowLabel: string;
     alwaysLabel?: string;
     denyLabel: string;
     onAllow?: () => void;
     onAlways?: () => void;
     onDeny?: () => void;
+    /** Drawn between the allowing answers and the refusing one. */
+    answers?: readonly AgentExtraAnswer[];
+    onAnswer?: (answerId: string) => void;
+    /** Attributes of the three fixed buttons. */
+    attributes?: Partial<Record<AgentAnswer, AgentAnswerAttributes>>;
     /** The host is delivering an answer. */
     busy?: boolean;
     disabled?: boolean;
     busyLabel?: string;
     /** The current answer, when the host knows it; otherwise the one last pressed. */
-    choice?: AgentAnswer;
+    choice?: AgentAnswer | (string & {});
     /** Draws each answer's number key. */
     keyHints?: boolean;
 }) {
-    const [pressed, setPressed] = useState<AgentAnswer>();
+    const [pressed, setPressed] = useState<string>();
     const chosen = choice ?? pressed;
-    const answers = [
-        { id: "allow" as const, label: allowLabel, run: onAllow, shown: true },
-        { id: "always" as const, label: alwaysLabel, run: onAlways, shown: Boolean(alwaysLabel && onAlways) },
-        { id: "deny" as const, label: denyLabel, run: onDeny, shown: true },
+    const answers: { id: string; label?: string; run?: () => void; shown: boolean; disabled?: boolean; attributes?: AgentAnswerAttributes }[] = [
+        { id: "allow", label: allowLabel, run: onAllow, shown: true, attributes: attributes?.allow },
+        { id: "always", label: alwaysLabel, run: onAlways, shown: Boolean(alwaysLabel && onAlways), attributes: attributes?.always },
+        ...extra.map((answer) => ({ id: answer.id, label: answer.label, run: onAnswer && (() => onAnswer(answer.id)), shown: true, disabled: answer.disabled, attributes: answer.attributes })),
+        { id: "deny", label: denyLabel, run: onDeny, shown: true, attributes: attributes?.deny },
     ].filter((answer) => answer.shown);
     const off = disabled || busy;
     return (
         <div className="flex flex-wrap items-center gap-1">
             {answers.map((answer, index) => (
                 <Button
+                    {...answer.attributes}
                     key={answer.id}
                     type="button"
                     size="sm"
@@ -192,7 +211,7 @@ export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onA
                     data-agent-answer={answer.id}
                     aria-current={chosen === answer.id ? "true" : undefined}
                     aria-keyshortcuts={String(index + 1)}
-                    disabled={off || !answer.run}
+                    disabled={off || answer.disabled || !answer.run}
                     onClick={() => { if (off) return; setPressed(answer.id); answer.run?.(); }}
                 >
                     {chosen === answer.id ? <Check aria-hidden className="size-3.5" /> : null}

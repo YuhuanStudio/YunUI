@@ -1,6 +1,6 @@
 import { Badge } from "yunui";
 
-A few words beside something else. `default`, `secondary` and `outline` are labels in a quiet capsule. `success`, `warning`, `error` and `info` are statuses: a coloured dot (or the `icon`) and words in ordinary ink, with no tinted box. Every native `<span>` attribute is forwarded.
+A few words beside something else. `default`, `secondary` and `outline` are labels in a quiet capsule. `success`, `warning`, `error` and `info` are statuses: a coloured dot (or the `icon`) and words in ordinary ink, with no tinted box. Every native `<span>` attribute is forwarded. `secondary` (as `default`) and `destructive` (as `error`) are kept for shadcn-style call sites.
 
 ## Import
 
@@ -13,31 +13,18 @@ import { Badge } from "@yuhuanowo/yunui";
 <ComponentPreview
   title="Variants"
   code={`<Badge>Default</Badge>
+<Badge variant="outline">Outline</Badge>
 <Badge variant="success">Success</Badge>
 <Badge variant="warning">Warning</Badge>
 <Badge variant="error">Error</Badge>
 <Badge variant="info">Info</Badge>`}
 >
   <Badge>Default</Badge>
+  <Badge variant="outline">Outline</Badge>
   <Badge variant="success">Success</Badge>
   <Badge variant="warning">Warning</Badge>
   <Badge variant="error">Error</Badge>
   <Badge variant="info">Info</Badge>
-</ComponentPreview>
-
-## Structural variants
-
-`secondary`, `outline` and `destructive` round out the palette for shadcn-style call sites (`destructive` is an alias of `error`).
-
-<ComponentPreview
-  title="Structural variants"
-  code={`<Badge variant="secondary">Secondary</Badge>
-<Badge variant="outline">Outline</Badge>
-<Badge variant="destructive">Destructive</Badge>`}
->
-  <Badge variant="secondary">Secondary</Badge>
-  <Badge variant="outline">Outline</Badge>
-  <Badge variant="destructive">Destructive</Badge>
 </ComponentPreview>
 
 ## In context

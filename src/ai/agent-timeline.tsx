@@ -8,7 +8,10 @@ import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { RevealedText } from "../lib/reveal-hidden";
-import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, Fit, stateMark, type AgentAnswer, type AgentRowState } from "./agent-row";
+import { CodeLines, type CodeLine } from "../patterns/code-block";
+import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, Fit, stateMark, type AgentAnswer, type AgentAnswerAttributes, type AgentExtraAnswer, type AgentRowState } from "./agent-row";
+
+export type { AgentAnswerAttributes, AgentExtraAnswer };
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
@@ -28,6 +31,8 @@ export type AgentTimelineEntryIconName = AgentTimelineIconName | "think" | "writ
 export type AgentTimelineToolStatus = "running" | "done" | "error";
 export type AgentTimelineTaskStatus = "pending" | "running" | "paused" | "done" | "failed" | "cancelled";
 export type AgentTimelineDiffTone = "add" | "del" | "context";
+/** A tool entry's states: a run's three, plus `cancelled`, `warning` (finished, not cleanly) and `waiting` (for the person). */
+export type AgentTimelineToolEntryStatus = AgentTimelineToolStatus | "cancelled" | "warning" | "waiting";
 
 export interface AgentTimelineToolDetail {
     id: string;
@@ -92,7 +97,11 @@ export type AgentTimelineBlock =
           /** Anything the person should see before answering. Elements with `data-agent-answer` join the number keys. */
           content?: ReactNode
           /** The current answer, shown on its button; otherwise the one last pressed. */
-          choice?: AgentAnswer
+          choice?: AgentAnswer | (string & {})
+          /** Answers of the host's own beside these, reported through `onAnswer`. */
+          answers?: readonly AgentExtraAnswer[]
+          /** `data-*` and `aria-*` attributes of the allow, always and deny buttons. */
+          answerAttributes?: Partial<Record<AgentAnswer, AgentAnswerAttributes>>
           /** This request's place among those waiting: "1 of 3". */
           queue?: { current: number; total: number }
           /** Draws each answer's number key. */
@@ -123,7 +132,9 @@ export type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, { kin
     icon?: AgentTimelineEntryIconName;
     /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); at most 20px. */
     iconNode?: ReactNode;
-    status: AgentTimelineToolStatus | "cancelled";
+    status: AgentTimelineToolEntryStatus;
+    /** Host-formatted time the call took ("1.2s"), at the end of the row. */
+    duration?: string;
     /** Additive rich host output slot; takes precedence over the legacy text output. */
     output?: string;
     outputContent?: ReactNode;
@@ -149,7 +160,11 @@ export interface AgentTimelineToolApproval {
     busy?: boolean;
     disabled?: boolean;
     content?: ReactNode;
-    choice?: AgentAnswer;
+    choice?: AgentAnswer | (string & {});
+    /** Answers of the host's own beside these, reported through `onAnswer`. */
+    answers?: readonly AgentExtraAnswer[];
+    /** `data-*` and `aria-*` attributes of the allow, always and deny buttons. */
+    answerAttributes?: Partial<Record<AgentAnswer, AgentAnswerAttributes>>;
     queue?: { current: number; total: number };
     keyHints?: boolean;
     askedAt?: string;
@@ -197,6 +212,12 @@ export interface AgentTimelineLabels {
     askAgain?: string;
     /** @defaultValue "1 of 3" */
     queue?: (current: number, total: number) => string;
+    /** A call that finished, but not cleanly. @defaultValue "Done with warnings" */
+    warning?: string;
+    /** Said before an added line of a file's diff. @defaultValue "Added:" */
+    addedLine?: string;
+    /** @defaultValue "Removed:" */
+    removedLine?: string;
     toolOutput?: (verb: string) => string;
     showDiff?: (file: string) => string;
 }
@@ -209,6 +230,8 @@ export interface AgentTimelineProps {
     onReject?: (id: string) => void;
     /** Called by an approval block's optional third choice (`alwaysLabel`). */
     onApproveAlways?: (id: string) => void;
+    /** One of a request's own `answers` was pressed. */
+    onAnswer?: (id: string, answerId: string) => void;
     /** An expired request's way on; without it no button is drawn. */
     onAskAgain?: (id: string) => void;
     labels?: AgentTimelineLabels;
@@ -264,14 +287,16 @@ function useDisclosure({ id, open: controlledOpen, defaultOpen = false, onToggle
     return { open, canToggle, toggle };
 }
 
-const rowState = (status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled"): AgentRowState => (status === "error" ? "failed" : status);
+const rowState = (status: AgentTimelineToolEntryStatus | AgentTimelineTaskStatus): AgentRowState => (status === "error" ? "failed" : status);
 
 /** Shared with AgentJobCard; not part of the public API. */
 export function statusIcon(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled") {
     return stateMark(rowState(status));
 }
 
-export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled", labels: AgentTimelineLabels) {
+export function statusText(status: AgentTimelineToolEntryStatus | AgentTimelineTaskStatus, labels: AgentTimelineLabels) {
+    if (status === "warning") return labels.warning ?? "Done with warnings";
+    if (status === "waiting") return labels.waiting ?? "Waiting for approval";
     if (status === "done") return labels.completed ?? "Completed";
     if (status === "failed") return labels.failed ?? "Failed";
     if (status === "cancelled") return labels.cancelled ?? "Cancelled";
@@ -279,6 +304,17 @@ export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskSt
     if (status === "pending") return labels.pending ?? "Pending";
     if (status === "paused") return labels.paused ?? "Paused";
     return labels.running ?? "Running";
+}
+
+const LINE_KIND = { add: "add", del: "remove", context: "context" } as const;
+
+/** A file's diff, drawn like every other: marks and tints from `CodeLines`. A written "+ " or "- " gives way to the mark. */
+function diffLines(lines: readonly AgentTimelineDiffLine[]): CodeLine[] {
+    return lines.map((line) => ({
+        key: line.id,
+        kind: LINE_KIND[line.tone],
+        content: line.tone === "context" ? line.text : line.text.replace(line.tone === "add" ? /^\+ ?/ : /^[-−] ?/, ""),
+    }));
 }
 
 function toneClass(tone: AgentTimelineDiffTone) {
@@ -350,7 +386,7 @@ function Expired({ id, label, askedAt, labels, onAskAgain }: { id: string; label
 const queueText = (queue: { current: number; total: number } | undefined, labels: AgentTimelineLabels) =>
     queue && queue.total > 1 ? labels.queue?.(queue.current, queue.total) ?? `${queue.current} of ${queue.total}` : undefined;
 
-function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject, onAskAgain }: {
+function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject, onAnswer, onAskAgain }: {
     block: AgentTimelineToolEntryBlock;
     labels: AgentTimelineLabels;
     onToggleRow?: (id: string, open: boolean) => void;
@@ -358,9 +394,12 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     onApprove?: (id: string) => void;
     onApproveAlways?: (id: string) => void;
     onReject?: (id: string) => void;
+    onAnswer?: (id: string, answerId: string) => void;
     onAskAgain?: (id: string) => void;
 }) {
     const approval = block.approval;
+    // Waiting for the person, whether or not the answers are given here.
+    const waiting = block.status === "waiting";
     const pending = Boolean(approval && !approval.decision);
     const expired = approval?.decision === "expired";
     const approvalId = approval?.id ?? block.id;
@@ -382,10 +421,10 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                     as={pending ? "div" : "button"}
                     mark={<span aria-hidden className="flex">{block.iconNode ?? <Icon className="size-3.5" />}</span>}
                     // What is being asked for is never cut.
-                    titleClassName={pending ? "whitespace-normal! break-words leading-5" : undefined}
+                    titleClassName={pending || waiting ? "whitespace-normal! break-words leading-5" : undefined}
                     title={block.verb}
                     live={block.status === "running" && !pending}
-                    marked={pending}
+                    marked={pending || waiting}
                     note={summary ? <RevealedText>{summary}</RevealedText> : undefined}
                     status={
                         <>
@@ -397,7 +436,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                     : <AgentStatus state={rowState(block.status)} label={statusText(block.status, labels)} />}
                         </>
                     }
-                    meta={pending ? queueText(approval?.queue, labels) : undefined}
+                    meta={pending ? queueText(approval?.queue, labels) : block.duration}
                     open={expandable && !pending ? disclosure.open : undefined}
                     disabled={!expandable || !disclosure.canToggle}
                     aria-expanded={expandable && !pending ? disclosure.open : undefined}
@@ -421,6 +460,9 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                 onAllow={onApprove && (() => onApprove(approvalId))}
                                 onAlways={onApproveAlways && (() => onApproveAlways(approvalId))}
                                 onDeny={onReject && (() => onReject(approvalId))}
+                                answers={approval.answers}
+                                onAnswer={onAnswer && ((answerId) => onAnswer(approvalId, answerId))}
+                                attributes={approval.answerAttributes}
                                 busy={approval.busy}
                                 disabled={approval.disabled}
                                 busyLabel={labels.waitingForHost ?? "Waiting for host…"}
@@ -459,8 +501,8 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                                             ) : <span className={fileChip}>{chip}</span>}
                                             {file.lines?.length ? (
                                                 <AgentDisclosure open={fileOpen} id={diffId}>
-                                                    <pre className={cn(agentMonoClass, "mt-1 max-h-48")}>
-                                                        {file.lines.map((line) => <span key={line.id} className={cn("block whitespace-pre-wrap", toneClass(line.tone))}>{line.text}{"\n"}</span>)}
+                                                    <pre tabIndex={0} aria-label={file.file} className="m-0 mt-1 max-h-48 min-w-0 overflow-auto rounded-xl bg-muted-soft px-3 py-2 text-xs leading-5 focus-ring-inset">
+                                                        <CodeLines lines={diffLines(file.lines)} marks={{ add: labels.addedLine ?? "Added:", remove: labels.removedLine ?? "Removed:", highlight: "" }} />
                                                     </pre>
                                                 </AgentDisclosure>
                                             ) : null}
@@ -519,7 +561,7 @@ function TaskRow({ block, labels, onToggleRow }: {
     );
 }
 
-function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAskAgain, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; onAskAgain?: (id: string) => void; labels?: AgentTimelineLabels }) {
+function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAnswer, onAskAgain, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; onAnswer?: (id: string, answerId: string) => void; onAskAgain?: (id: string) => void; labels?: AgentTimelineLabels }) {
     const expired = block.decision === "expired";
     return (
         // Focusable so a press on its text puts the number keys in reach.
@@ -553,6 +595,9 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAs
                             onAllow={onApprove && (() => onApprove(block.id))}
                             onAlways={onApproveAlways && (() => onApproveAlways(block.id))}
                             onDeny={onReject && (() => onReject(block.id))}
+                            answers={block.answers}
+                            onAnswer={onAnswer && ((answerId) => onAnswer(block.id, answerId))}
+                            attributes={block.answerAttributes}
                             busy={block.busy}
                             disabled={block.disabled}
                             busyLabel={labels?.waitingForHost ?? "Waiting for host…"}
@@ -572,6 +617,7 @@ export function AgentTimeline({
     onApprove,
     onApproveAlways,
     onReject,
+    onAnswer,
     onAskAgain,
     labels,
     open,
@@ -627,9 +673,9 @@ export function AgentTimeline({
                 <div className={cn("flex min-w-0 flex-col", showSummary && "pl-[1.375rem]")}>
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
-                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAskAgain={onAskAgain} />;
+                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} />;
                         if (block.kind === "task") return <TaskRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
-                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAskAgain={onAskAgain} labels={labels} />;
+                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} labels={labels} />;
                     })}
                 </div>
             </AgentDisclosure>

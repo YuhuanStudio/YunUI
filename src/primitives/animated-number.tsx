@@ -5,8 +5,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export interface AnimatedNumberProps {
   value: number;
   suffix?: string;
-  /** Decimal places; trailing zeros are stripped (100.00 → 100). */
+  /** Written before the number ("$"). */
+  prefix?: string;
+  /** Decimal places; trailing zeros are stripped (100.00 → 100) unless `fixed`. */
   decimals?: number;
+  /** Keep all the decimal places, as money is written (72.40). @defaultValue false */
+  fixed?: boolean;
+  /** Group thousands (48,213). Pass `false` for a year or an id. @defaultValue true */
+  group?: boolean;
   /**
    * Skip the animation and print `value` immediately.
    *
@@ -34,9 +40,12 @@ export function shouldSpring(lastChangeAt: number | null, now: number, settleMs:
 }
 
 /** Format once, the same way the live transform does. */
-function format(value: number, decimals: number, suffix: string) {
-  const numStr = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
-  return Number(numStr).toString() + suffix;
+function format(value: number, decimals: number, suffix: string, prefix: string, fixed: boolean, group: boolean) {
+  const rounded = decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString();
+  const [int = "", dec] = (fixed ? rounded : Number(rounded).toString()).split(".");
+  // Written here and not by the locale, so the server and the browser agree.
+  const whole = group ? int.replace(/\B(?=(\d{3})+$)/g, ",") : int;
+  return prefix + whole + (dec === undefined ? "" : `.${dec}`) + suffix;
 }
 
 /**
@@ -48,7 +57,10 @@ function format(value: number, decimals: number, suffix: string) {
 export function AnimatedNumber({
   value,
   suffix = "",
+  prefix = "",
   decimals = 0,
+  fixed = false,
+  group = true,
   immediate,
   settleMs = 5000,
 }: AnimatedNumberProps) {
@@ -74,11 +86,11 @@ export function AnimatedNumber({
   const current = useRef(skip ? value : 0);
   const node = useRef<HTMLSpanElement>(null);
   // Rendered once; every later figure is written straight to the element, so a count-up costs no React render.
-  const [initial] = useState(() => format(current.current, decimals, suffix));
+  const [initial] = useState(() => format(current.current, decimals, suffix, prefix, fixed, group));
   useLayoutEffect(() => {
     const draw = (v: number) => {
       current.current = v;
-      if (node.current) node.current.textContent = format(v, decimals, suffix);
+      if (node.current) node.current.textContent = format(v, decimals, suffix, prefix, fixed, group);
     };
     const now = Date.now();
     const animate = !skip && current.current !== value && shouldSpring(lastChangeAt.current, now, settleMs);
@@ -101,7 +113,7 @@ export function AnimatedNumber({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, skip, settleMs, decimals, suffix]);
+  }, [value, skip, settleMs, decimals, suffix, prefix, fixed, group]);
 
   return <span ref={node} className="yunui-num">{initial}</span>;
 }
