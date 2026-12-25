@@ -1,0 +1,32 @@
+讓使用者從 YunUI 的 24 種配色中選擇一種。它只回報選擇；要套用請傳給 `applyTheme`，見[主題](/docs/theming)。
+
+## 匯入
+
+```tsx
+import { PaletteSwatches } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="PaletteSwatches">
+  <PaletteSwatchesDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<PaletteSwatches
+  label="Accent color"
+  value={palette}
+  onChange={(next) => {
+    setPalette(next);
+    applyTheme({ brand: next });
+  }}
+/>
+```
+
+`palettes` 限制可選清單。`names` 為每個色塊提供使用者語言的名稱；沒有時，輔助技術會讀出配色 id。
+
+## 屬性
+
+<PropsTable name="PaletteSwatches" />

@@ -1,0 +1,34 @@
+A few named steps along one scale (effort, quality, detail), chosen by sliding. The name of the current step is always shown, so the position never has to be decoded.
+
+## Import
+
+```tsx
+import { StepSlider } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="StepSlider">
+  <StepSliderDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<StepSlider
+  label="Effort"
+  value={effort}
+  onValueChange={setEffort}
+  steps={[
+    { value: "off", label: "Off" },
+    { value: "low", label: "Low" },
+    { value: "high", label: "High" },
+  ]}
+/>
+```
+
+The value changes on letting go, on a press and on a key; while dragging, only the slider previews it. Arrow keys, Home and End work. It fills with the foreground colour, and with the brand under `data-accent-source="brand"`. For steps with no order between them use [SegmentedSelect](/docs/components/segmented-select); for a number, [Slider](/docs/components/slider).
+
+## Props
+
+<PropsTable name="StepSlider" />

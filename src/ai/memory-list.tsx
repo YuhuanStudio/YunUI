@@ -89,9 +89,9 @@ export function MemoryGroup({ label, children, className }: MemoryGroupProps) {
   const id = React.useId();
   return (
     <section data-yunui="memory-group" aria-labelledby={id} className={cn("pt-4 first:pt-3.5", className)}>
-      <h4 id={id} className="text-xs font-medium text-muted-foreground">
+      <h3 id={id} className="text-xs font-medium text-muted-foreground">
         {label}
-      </h4>
+      </h3>
       <MemoryList>{children}</MemoryList>
     </section>
   );

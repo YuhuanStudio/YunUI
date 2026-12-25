@@ -2,10 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import {
-  ChatComposer,
   ChatHeader,
-  ChatMessage,
-  ChatMessageList,
   type ChatComposerCommand,
   type ChatComposerLabels,
   type ChatComposerMenuItem,
@@ -13,8 +10,9 @@ import {
   type ChatRole,
 } from "@yuhuanowo/yunui/chat";
 import {
-  AgentRunStatus,
-  AgentTimeline,
+  AgentChat,
+  type AgentChatEmptyState,
+  type AgentChatMessage,
   type AgentRunState,
   type AgentTimelineEntry,
 } from "@yuhuanowo/yunui/ai";
@@ -52,14 +50,16 @@ export interface YunUIConversationProps {
   attachments?: ReactNode;
   toolbar?: ReactNode;
   title?: ReactNode;
-  /** Host-composed ApprovalQuestion or other public conversational blocks. */
+  /** Host-composed ApprovalQuestion, AgentJobCard, ArtifactCard, QuizCard or other public blocks, under the latest reply. */
   approval?: ReactNode;
+  /** The first screen: a greeting and starter prompts. */
+  empty?: AgentChatEmptyState;
 }
 
 /**
- * Full chat composition using YunUI's public chat, AI and content exports.
- * The host owns message history, menu data, runtime phases and every side
- * effect; this recipe adds no transport, model call or simulated reply.
+ * A chat on `AgentChat`, which already lays out the header, transcript, empty screen and composer:
+ * do not assemble those by hand. The host owns message history, menu data, runtime phases and every
+ * side effect; this recipe adds no transport, model call or simulated reply.
  */
 export function YunUIConversation({
   messages,
@@ -85,14 +85,20 @@ export function YunUIConversation({
   toolbar,
   title,
   approval,
+  empty,
 }: YunUIConversationProps) {
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const pending = useRef(false);
   const phase = runPhase ?? (running ? "acting" : "waiting");
   const label = runLabel ?? (running ? "Working" : "Ready");
-  let lastAssistantIndex = -1;
-  messages.forEach((message, index) => { if (message.role === "assistant") lastAssistantIndex = index; });
+  const lastAssistant = [...messages].reverse().find((message) => message.role === "assistant")?.id;
+  const live = { status: { label, phase }, tools: blocks, onApprove, onReject, footer: approval };
+  const rows: AgentChatMessage[] = messages.map(({ id, role, content }) => (
+    role === "user" ? { id, role, content } : { id, role: "assistant", content, ...(id === lastAssistant ? live : undefined) }
+  ));
+  // Work that starts before the first words of a reply still needs a row to live in.
+  if (!lastAssistant && (blocks.length > 0 || approval)) rows.push({ id: "pending-reply", role: "assistant", ...live });
 
   const send = async () => {
     if (pending.current || running || !draft.trim()) return;
@@ -112,43 +118,31 @@ export function YunUIConversation({
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <ChatHeader left={title ?? "Conversation"} />
-      <ChatMessageList className="px-4" empty="Start a conversation.">
-        {messages.map((message, index) => (
-          <ChatMessage key={message.id} role={message.role} density="compact" badges={index === lastAssistantIndex ? <AgentRunStatus label={label} phase={phase} /> : undefined}>
-            <MarkdownRenderer content={message.content} />
-            {index === lastAssistantIndex && blocks.length > 0 ? <AgentTimeline blocks={blocks} onApprove={onApprove} onReject={onReject} /> : null}
-            {index === lastAssistantIndex ? approval : null}
-          </ChatMessage>
-        ))}
-        {lastAssistantIndex < 0 && (blocks.length > 0 || approval) ? (
-          <ChatMessage role="assistant" density="compact" badges={<AgentRunStatus label={label} phase={phase} />}>
-            {blocks.length > 0 ? <AgentTimeline blocks={blocks} onApprove={onApprove} onReject={onReject} /> : null}
-            {approval}
-          </ChatMessage>
-        ) : null}
-      </ChatMessageList>
-      <div className="p-4">
-        <ChatComposer
-          value={draft}
-          onChange={setDraft}
-          loading={running}
-          onStop={onStop}
-          onSend={() => { void send(); }}
-          sendDisabled={submitting}
-          sourceItems={sourceItems}
-          selectedSourceIds={selectedSourceIds}
-          onSourceToggle={onSourceToggle}
-          commandItems={commandItems}
-          onCommandSelect={onCommandSelect}
-          modelItems={modelItems}
-          selectedModelId={selectedModelId}
-          onModelChange={onModelChange}
-          labels={composerLabels}
-          attachments={attachments}
-          toolbar={toolbar}
-        />
-      </div>
+      <AgentChat
+        header={<ChatHeader left={title ?? "Conversation"} />}
+        messages={rows}
+        empty={empty ?? { title: "Start a conversation." }}
+        renderContent={(text, { streaming }) => <MarkdownRenderer content={text} streaming={streaming} />}
+        composer={{
+          value: draft,
+          onChange: setDraft,
+          loading: running,
+          onStop,
+          onSend: () => { void send(); },
+          sendDisabled: submitting,
+          sourceItems,
+          selectedSourceIds,
+          onSourceToggle,
+          commandItems,
+          onCommandSelect,
+          modelItems,
+          selectedModelId,
+          onModelChange,
+          labels: composerLabels,
+          attachments,
+          toolbar,
+        }}
+      />
     </div>
   );
 }

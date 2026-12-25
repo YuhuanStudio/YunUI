@@ -1,0 +1,42 @@
+助理在不同對話之間保留的內容。`MemoryItem` 是一句記憶加一行淡色說明，`MemoryGroup` 為一組記憶命名，`MemoryList` 是有分隔線與空白文字的基本清單。
+
+## 匯入
+
+```tsx
+import { MemoryList, MemoryGroup, MemoryItem } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="MemoryList">
+  <MemoryListDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<MemoryGroup label="Preferences">
+  <MemoryItem
+    value="Prefers short answers"
+    meta="Said on Monday"
+    onForget={forget}
+    forgetLabel="Forget: Prefers short answers"
+  />
+</MemoryGroup>
+```
+
+移除按鈕在游標停留與聚焦時顯示，觸控螢幕上一直顯示。請用 `toast.undo` 提供復原。
+
+## 屬性
+
+### MemoryItem
+
+<PropsTable name="MemoryItem" />
+
+### MemoryGroup
+
+<PropsTable name="MemoryGroup" />
+
+### MemoryList
+
+<PropsTable name="MemoryList" />

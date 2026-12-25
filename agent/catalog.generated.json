@@ -1302,7 +1302,7 @@
           "name": "size",
           "required": false,
           "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-          "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
+          "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36).",
           "source": "src/primitives/index.tsx"
         },
         {
@@ -2012,6 +2012,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/choice-card.mdx",
+          "route": "/docs/components/choice-card"
         }
       },
       "signature": "(props: ChoiceCardProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
@@ -2997,6 +3001,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/date-picker.mdx",
+          "route": "/docs/components/date-picker"
         }
       },
       "signature": "(props: DatePickerProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
@@ -4179,7 +4187,7 @@
         {
           "name": "description",
           "required": false,
-          "type": "string | undefined",
+          "type": "React.ReactNode",
           "description": "Supporting text below the title.",
           "source": "src/primitives/index.tsx"
         },
@@ -4201,7 +4209,7 @@
         {
           "name": "title",
           "required": true,
-          "type": "string",
+          "type": "React.ReactNode",
           "description": "Heading text. In the `inline` size this is the message itself.",
           "source": "src/primitives/index.tsx"
         }
@@ -4690,6 +4698,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/floating-panel.mdx",
+          "route": "/docs/components/floating-panel"
         }
       },
       "signature": "(props: FloatingPanelProps & RefAttributes<HTMLDivElement>): ReactNode",
@@ -5576,6 +5588,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/hold-button.mdx",
+          "route": "/docs/components/hold-button"
         }
       },
       "signature": "(props: HoldButtonProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
@@ -7284,6 +7300,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/motion-number.mdx",
+          "route": "/docs/components/motion-number"
         }
       },
       "signature": "({ value, decimals, prefix, suffix, format, grouping, locale, className }: MotionNumberProps): JSX.Element",
@@ -7974,6 +7994,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/palette-swatches.mdx",
+          "route": "/docs/components/palette-swatches"
         }
       },
       "signature": "({ value, onChange, palettes, label, names, size, className }: PaletteSwatchesProps): React.JSX.Element",
@@ -8362,6 +8386,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/pressable.mdx",
+          "route": "/docs/components/pressable"
         }
       },
       "signature": "(props: React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
@@ -10857,11 +10885,15 @@
       "source": "src/primitives/step-slider.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { StepSlider } from \"@yuhuanowo/yunui\";",
-      "description": "A few named steps along one scale — effort, quality, detail — chosen by sliding. The setting's name and the chosen\nstep on top; below, a track that fills with the brand colour and a field of small squares, livelier the higher it goes,\nand is empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at\nthe ends and springs into place; choosing a step sends a wave through the squares, and the last step keeps glowing.\nDrag, press a stop, or use the arrow keys, Home and End. Under reduced motion it moves without any of this. For steps\nwith no order between them use `SegmentedSelect`; for a number, `Slider`.",
+      "description": "A few named steps along one scale — effort, quality, detail — chosen by sliding. The setting's name and the chosen\nstep on top; below, a track that fills with the foreground ink (the brand under `data-accent-source=\"brand\"`) and a field of small squares, livelier the higher it goes,\nand is empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at\nthe ends and springs into place; choosing a step sends a wave through the squares, and the last step keeps glowing.\nDrag, press a stop, or use the arrow keys, Home and End. Under reduced motion it moves without any of this. For steps\nwith no order between them use `SegmentedSelect`; for a number, `Slider`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/step-slider.mdx",
+          "route": "/docs/components/step-slider"
         }
       },
       "signature": "<T extends string = string>({ label, steps, value, onValueChange, disabled, className }: StepSliderProps<T>): React.JSX.Element",
@@ -12468,6 +12500,10 @@
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
+        },
+        "component": {
+          "path": "site/content/docs/components/toolbar.mdx",
+          "route": "/docs/components/toolbar"
         }
       },
       "signature": "(props: ToolbarProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
@@ -15068,11 +15104,15 @@
       "source": "src/ai/agent-job-card.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { AgentJobCard } from \"@yuhuanowo/yunui/ai\";",
-      "description": "A background job in a conversation: what it is, one status line, a progress\nbar, the steps it takes and, when it lands, what it made. Presentational: the\nhost polls the job and maps it onto these props.",
+      "description": "A long job an assistant runs in the background. One line says what it is and where it has got to, a hairline shows how\nfar, and the steps sit under it: open while it runs, folded once it is over. Presentational: the host runs the job,\nreports `done` / `total` / `steps`, and handles the stop.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/agent-job-card.mdx",
+          "route": "/docs/ai/agent-job-card"
         }
       },
       "signature": "({ title, icon, status, done, total, statusText, onCancel, steps, result, compact, labels, className }: AgentJobCardProps): React.JSX.Element",
@@ -15089,7 +15129,7 @@
           "name": "compact",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name).",
+          "description": "Plain placement inside something that already is a row or card: no border, no title (the title stays as the accessible name).",
           "source": "src/ai/agent-job-card.tsx"
         },
         {
@@ -15103,7 +15143,7 @@
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
-          "description": "The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default.",
+          "description": "An optional glyph before the title. The status line already carries the spinner or check.",
           "source": "src/ai/agent-job-card.tsx"
         },
         {
@@ -15307,7 +15347,7 @@
           "name": "compact",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Plain placement inside something that already is a row or card: no border, no tile, no title (the title stays as the accessible name).",
+          "description": "Plain placement inside something that already is a row or card: no border, no title (the title stays as the accessible name).",
           "source": "src/ai/agent-job-card.tsx"
         },
         {
@@ -15321,7 +15361,7 @@
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
-          "description": "The leading mark; shown in a rounded-square tile. An hourglass while running and a check when done by default.",
+          "description": "An optional glyph before the title. The status line already carries the spinner or check.",
           "source": "src/ai/agent-job-card.tsx"
         },
         {
@@ -17632,6 +17672,10 @@
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/artifact-card.mdx",
+          "route": "/docs/ai/artifact-card"
         }
       },
       "signature": "({ title, kind, variant, meta, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element",
@@ -19223,6 +19267,10 @@
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/memory-list.mdx",
+          "route": "/docs/ai/memory-list"
         }
       },
       "signature": "({ children, empty, ariaLabel, className }: MemoryListProps): React.JSX.Element | null",
@@ -19312,11 +19360,15 @@
       "source": "src/ai/quiz-card.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { MistakeCard } from \"@yuhuanowo/yunui/ai\";",
-      "description": "One question the student got wrong: the prompt, what they answered and what was right (in the\nsame tinted boxes `QuizCard` grades with), and a way to say \"I know this now\".",
+      "description": "One question the student got wrong: the prompt, what they answered and what was right (marked\nthe way `QuizCard` marks a graded question), and a way to say \"I know this now\".",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/mistake-card.mdx",
+          "route": "/docs/ai/mistake-card"
         }
       },
       "signature": "({ prompt, given, answer, explanation, meta, onResolve, renderText, labels, className }: MistakeCardProps): React.JSX.Element",
@@ -19796,6 +19848,10 @@
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/model-usage-row.mdx",
+          "route": "/docs/ai/model-usage-row"
         }
       },
       "signature": "({ icon, name, detail, calls, tokens, usd, share, formatTokens, formatCost, labels, className }: ModelUsageRowProps): React.JSX.Element",
@@ -20391,6 +20447,10 @@
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/quiz-card.mdx",
+          "route": "/docs/ai/quiz-card"
         }
       },
       "signature": "({ title, intro, questions, answers, onAnswersChange, results, onSubmit, onRetry, submitting, renderText, actions, labels, className }: QuizCardProps): React.JSX.Element",
@@ -23374,21 +23434,25 @@
       "source": "src/chat/chat-empty-state.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { ChatEmptyState } from \"@yuhuanowo/yunui/chat\";",
-      "description": "The first screen of a conversation: the assistant says hello and offers a few\nways to start. It lines up with the assistant rows below it (same avatar\ncolumn), so the first answer continues the same column.",
+      "description": "The empty screen of a chat: who is speaking, a greeting, a line of context, and starter prompts. It is YunUI's\n`EmptyState` with suggestions, and what `AgentChat` draws for its `empty` object. Presentational: the host writes\nthe greeting, decides the suggestions and handles the pick.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
           "route": "/docs/chat"
+        },
+        "component": {
+          "path": "site/content/docs/chat/chat-empty-state.mdx",
+          "route": "/docs/chat/chat-empty-state"
         }
       },
-      "signature": "({ avatar, title, subtitle, suggestions, onSuggest, labels, className }: ChatEmptyStateProps): React.JSX.Element",
+      "signature": "({ avatar, title, subtitle, suggestions, onSuggest, disabled, labels, className, suggestionsTestId }: ChatEmptyStateProps): React.JSX.Element",
       "props": "ChatEmptyStateProps",
       "propsFields": [
         {
           "name": "avatar",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses.",
+          "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default; `null` for none.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -23396,6 +23460,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/chat/chat-empty-state.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Show the suggestions but do not accept a pick, e.g. while a model loads.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -23423,7 +23494,14 @@
           "name": "suggestions",
           "required": false,
           "type": "readonly string[] | undefined",
-          "description": "Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups.",
+          "description": "Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`.",
+          "source": "src/chat/chat-empty-state.tsx"
+        },
+        {
+          "name": "suggestionsTestId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`data-testid` of the suggestions group.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -23455,7 +23533,7 @@
           "name": "avatar",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses.",
+          "description": "Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default; `null` for none.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -23463,6 +23541,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/chat/chat-empty-state.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Show the suggestions but do not accept a pick, e.g. while a model loads.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -23490,7 +23575,14 @@
           "name": "suggestions",
           "required": false,
           "type": "readonly string[] | undefined",
-          "description": "Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups.",
+          "description": "Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`.",
+          "source": "src/chat/chat-empty-state.tsx"
+        },
+        {
+          "name": "suggestionsTestId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`data-testid` of the suggestions group.",
           "source": "src/chat/chat-empty-state.tsx"
         },
         {
@@ -24003,6 +24095,10 @@
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
           "route": "/docs/chat"
+        },
+        "component": {
+          "path": "site/content/docs/chat/chat-nudge-bubble.mdx",
+          "route": "/docs/chat/chat-nudge-bubble"
         }
       },
       "signature": "({ label, text, action, onReply, onDismiss, variant, anchor, placement, avoid, autoDismissMs, labels, className, ...rest }: ChatNudgeBubbleProps): React.JSX.Element",
@@ -34366,6 +34462,10 @@
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
           "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/quota-row.mdx",
+          "route": "/docs/patterns/quota-row"
         }
       },
       "signature": "({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React.JSX.Element",
@@ -34530,6 +34630,10 @@
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
           "route": "/docs/patterns"
+        },
+        "component": {
+          "path": "site/content/docs/patterns/ranked-list.mdx",
+          "route": "/docs/patterns/ranked-list"
         }
       },
       "signature": "({ items, ariaLabel, empty, className }: RankedListProps): React.JSX.Element | null",

@@ -613,7 +613,7 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
      * @defaultValue "default"
      */
     variant?: /** @deprecated alias of `primary` */ "default" | "primary" | "secondary" | "ghost" | /** Text action: no fill, no padding, underline on hover. */ "link" | "accent" | /** Solid fill from the runtime-themeable brand token (data-brand). */ "brand" | "outline" | "amber" | /** @deprecated alias of `destructive` */ "red" | "destructive";
-    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40). */
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
     size?: "xs" | "sm" | "md" | "lg" | "icon";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
@@ -938,9 +938,9 @@ interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React$1.ReactNode;
     /** Heading text. In the `inline` size this is the message itself. */
-    title: string;
+    title: React$1.ReactNode;
     /** Supporting text below the title. */
-    description?: string;
+    description?: React$1.ReactNode;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React$1.ReactNode;
     /**
@@ -1751,7 +1751,7 @@ interface StepSliderProps<T extends string = string> {
 }
 /**
  * A few named steps along one scale — effort, quality, detail — chosen by sliding. The setting's name and the chosen
- * step on top; below, a track that fills with the brand colour and a field of small squares, livelier the higher it goes,
+ * step on top; below, a track that fills with the foreground ink (the brand under `data-accent-source="brand"`) and a field of small squares, livelier the higher it goes,
  * and is empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at
  * the ends and springs into place; choosing a step sends a wave through the squares, and the last step keeps glowing.
  * Drag, press a stop, or use the arrow keys, Home and End. Under reduced motion it moves without any of this. For steps

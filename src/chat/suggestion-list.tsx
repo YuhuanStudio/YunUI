@@ -2,29 +2,35 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { Button } from "../primitives";
 
 /**
- * The list of tappable follow-up lines under an answer (and the starter suggestions
- * of an empty chat): one line per suggestion with a reply arrow, a hairline between.
- * Shared by `StreamingText` and `ChatEmptyState` so they read as one thing.
+ * Tappable suggestions: the starter prompts of an empty chat and the follow-ups under an answer, as
+ * YunUI's small secondary buttons. Shared by `ChatEmptyState`, `AgentChat` and `StreamingText`, so a
+ * suggestion looks the same everywhere. Internal: hosts use one of those three.
  */
-export function SuggestionList({ items, onPick, idBase, className }: { items: readonly string[]; onPick?: (text: string, index: number) => void; idBase: string; className?: string }) {
+export function SuggestionList({ items, onPick, idBase, disabled, align = "start", className }: {
+  items: readonly string[];
+  onPick?: (text: string, index: number) => void;
+  idBase: string;
+  disabled?: boolean;
+  /** `start` wraps them along the text; `center` stacks them under a centred heading. */
+  align?: "start" | "center";
+  className?: string;
+}) {
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div className={cn(align === "center" ? "flex w-full flex-col items-stretch gap-1.5 sm:items-center" : "flex flex-wrap gap-1.5", className)}>
       {items.map((text, index) => (
-        <button
+        <Button
           key={`${idBase}-${index}`}
-          type="button"
-          disabled={!onPick}
+          size="sm"
+          variant="secondary"
+          className={cn("h-auto max-w-full justify-start whitespace-normal py-1.5 text-left", align === "center" && "sm:justify-center sm:text-center")}
+          disabled={disabled || !onPick}
           onClick={() => onPick?.(text, index)}
-          className="-mx-1.5 flex min-h-8 items-center gap-2 rounded-md border-b border-border px-1.5 py-1.5 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted-foreground" aria-hidden="true">
-            <path d="M9 10l-5 5 5 5" />
-            <path d="M20 4v7a4 4 0 0 1-4 4H4" />
-          </svg>
           {text}
-        </button>
+        </Button>
       ))}
     </div>
   );

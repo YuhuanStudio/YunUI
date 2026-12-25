@@ -1,0 +1,43 @@
+`DatePicker` 是會打開日曆的欄位。`Calendar` 是單獨的月曆（或一週），用於一直顯示日期的頁面。兩者都使用 `YYYY-MM-DD` 字串，不會有時區問題。
+
+## 匯入
+
+```tsx
+import { DatePicker, Calendar } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="DatePicker">
+  <DatePickerDemo />
+</ComponentPreview>
+
+<ComponentPreview title="Calendar">
+  <CalendarDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<DatePicker value={day} onChange={setDay} min="2026-06-01" clearable />
+
+<Calendar
+  month={month}
+  onMonthChange={setMonth}
+  selected={day}
+  onSelect={setDay}
+  marks={{ "2026-06-12": ["var(--chart-1)"] }}
+/>
+```
+
+`marks` 在日期下方顯示最多三個圓點。圓點不會被讀出，請透過 `labels.day` 說明。星期與月份名稱由 host 透過 `weekdays` 和 `formatMonth` 提供。
+
+## 屬性
+
+### DatePicker
+
+<PropsTable name="DatePicker" />
+
+### Calendar
+
+<PropsTable name="Calendar" />

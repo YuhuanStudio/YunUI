@@ -74,7 +74,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         | "amber"
         | /** @deprecated alias of `destructive` */ "red"
         | "destructive";
-    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40). */
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
     size?: "xs" | "sm" | "md" | "lg" | "icon";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
@@ -107,7 +107,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             sm: "btn-sm",
             md: "",
             lg: "btn-lg",
-            icon: "w-10 h-10 p-0",
+            icon: "w-9 h-9 p-0",
         };
 
         const classes = cn("btn", variantClass, sizes[size], className);
@@ -1653,9 +1653,9 @@ interface EmptyStateProps {
     /** Icon/illustration shown above the title. */
     icon?: React.ReactNode;
     /** Heading text. In the `inline` size this is the message itself. */
-    title: string;
+    title: React.ReactNode;
     /** Supporting text below the title. */
-    description?: string;
+    description?: React.ReactNode;
     /** Action slot (e.g. a primary button) below the text. */
     action?: React.ReactNode;
     /**

@@ -1,0 +1,34 @@
+在一条刻度上滑动选择几个有名称的级别（思考强度、质量、细节）。当前级别的名称一直显示，不必从位置去猜。
+
+## 导入
+
+```tsx
+import { StepSlider } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="StepSlider">
+  <StepSliderDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<StepSlider
+  label="Effort"
+  value={effort}
+  onValueChange={setEffort}
+  steps={[
+    { value: "off", label: "Off" },
+    { value: "low", label: "Low" },
+    { value: "high", label: "High" },
+  ]}
+/>
+```
+
+松手、点按或按键时才会更改值；拖动过程中只有滑块自己预览。支持方向键、Home 与 End。默认以前景色填充，设置 `data-accent-source="brand"` 后使用品牌色。级别之间没有顺序时用 [SegmentedSelect](/docs/components/segmented-select)；要选数字时用 [Slider](/docs/components/slider)。
+
+## 属性
+
+<PropsTable name="StepSlider" />

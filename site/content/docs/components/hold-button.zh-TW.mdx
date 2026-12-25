@@ -1,0 +1,27 @@
+按住 `duration` 毫秒後才會執行的按鈕。按住時逐漸填滿，提早放手就取消。適合不該誤觸、但用確認對話框又太重的操作。
+
+## 匯入
+
+```tsx
+import { HoldButton } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="HoldButton">
+  <HoldButtonDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<HoldButton duration={1500} onHold={endSession}>
+  Hold to end session
+</HoldButton>
+```
+
+也可以按住空白鍵或 Enter。標籤裡要寫明「按住」，否則沒人知道單擊不夠。啟用減少動態效果時，填滿會分段前進，仍然需要按住。
+
+## 屬性
+
+<PropsTable name="HoldButton" />

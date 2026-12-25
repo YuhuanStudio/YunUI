@@ -1,0 +1,28 @@
+An unstyled `<button>` for a control the app draws itself: a day dot, a cell in a grid, a cover you tap to play. It brings the focus ring, `type="button"` and the disabled state, and no look. Reach for [Button](/docs/components/button) or [IconButton](/docs/components/icon-button) first.
+
+## Import
+
+```tsx
+import { Pressable } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="Pressable">
+  <PressableDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<Pressable
+  aria-label="Day 3"
+  aria-pressed={selected}
+  onClick={select}
+  className="size-8 rounded-full bg-muted"
+>
+  3
+</Pressable>
+```
+
+It accepts every `<button>` attribute. Give it an accessible name when its content is not text.

@@ -1,0 +1,42 @@
+What an assistant keeps between conversations. `MemoryItem` is one remembered sentence with a quiet line under it, `MemoryGroup` names a set of them, and `MemoryList` is the plain divided list with an empty line.
+
+## Import
+
+```tsx
+import { MemoryList, MemoryGroup, MemoryItem } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="MemoryList">
+  <MemoryListDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<MemoryGroup label="Preferences">
+  <MemoryItem
+    value="Prefers short answers"
+    meta="Said on Monday"
+    onForget={forget}
+    forgetLabel="Forget: Prefers short answers"
+  />
+</MemoryGroup>
+```
+
+The forget button shows on hover and focus, and always on touch screens. Offer an undo with `toast.undo`.
+
+## Props
+
+### MemoryItem
+
+<PropsTable name="MemoryItem" />
+
+### MemoryGroup
+
+<PropsTable name="MemoryGroup" />
+
+### MemoryList
+
+<PropsTable name="MemoryList" />

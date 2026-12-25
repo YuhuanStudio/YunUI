@@ -1,0 +1,34 @@
+放在媒體、畫布或卡片標題上的一組控制項。整組只佔一個 Tab 停駐點，用方向鍵在項目間移動。`ToolbarItem` 可以是帶提示的圖示、帶文字的分段（`showLabel`），或唯一的主要動作（`emphasis`）。
+
+## 匯入
+
+```tsx
+import { Toolbar, ToolbarItem } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="Toolbar">
+  <ToolbarDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Toolbar label="Player">
+  <ToolbarItem label="Play" icon={<Play size={16} />} pressed={playing} onClick={toggle} />
+  <ToolbarItem label="Export" icon={<Download size={16} />} showLabel emphasis />
+</Toolbar>
+```
+
+`variant="floating"`（預設）自帶底色；`inline` 沒有底色，適合放在卡片內。最多只用一個 `emphasis` 項目。
+
+## 屬性
+
+### Toolbar
+
+<PropsTable name="Toolbar" />
+
+### ToolbarItem
+
+<PropsTable name="ToolbarItem" />

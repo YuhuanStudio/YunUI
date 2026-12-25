@@ -23,7 +23,7 @@ import {
 
 ## Everything together
 
-The workspace preview is the exported `AgentChat` component (`@yuhuanowo/yunui/ai`). It is fully host-driven: the host maps its own stream and state to `messages` (streamed text, reasoning, tool entries, sources, run status, questions), `composer` props and callbacks, and renders Markdown through `renderContent`. The component holds no data and runs no model. Its source/model lists and five agent states are local documentation fixtures; no message or tool request is sent. `AgentReply` is the same reply body on its own, for a compare column or any place outside a transcript, and `ChatSources` is the "N sources" control with `SourceFavicon`.
+The [showcase](/showcase#chat) plays a whole conversation on this component: suggestions, thinking, tools, questions, approval, a background job, a quiz, memory and usage. The preview below switches between fixed states instead. Both are the exported `AgentChat` component (`@yuhuanowo/yunui/ai`). It is fully host-driven: the host maps its own stream and state to `messages` (streamed text, reasoning, tool entries, sources, run status, questions), `composer` props and callbacks, and renders Markdown through `renderContent`. The component holds no data and runs no model. Its source/model lists and five agent states are local documentation fixtures; no message or tool request is sent. `AgentReply` is the same reply body on its own, for a compare column or any place outside a transcript, and `ChatSources` is the "N sources" control with `SourceFavicon`.
 
 <ComponentPreview
   compactPadding

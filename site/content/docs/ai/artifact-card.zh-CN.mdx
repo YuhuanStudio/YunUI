@@ -1,0 +1,37 @@
+助手产出内容的精简卡片。`kind` 决定标志，让笔记、资料包、测验与来源在各处一致。`variant="row"` 是没有边框的同一行，用于列表。
+
+## 导入
+
+```tsx
+import { ArtifactCard, ArtifactKindTile } from "@yuhuanowo/yunui/ai";
+```
+
+## 示例
+
+<ComponentPreview title="ArtifactCard">
+  <ArtifactCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ArtifactCard
+  kind="note"
+  title="Release notes"
+  meta="Note · 4 sections"
+  onOpen={open}
+  openLabel="Open the release notes"
+/>
+```
+
+`ArtifactKindTile` 与 `ArtifactKindIcon` 只绘制标志，供自有布局使用。
+
+## 属性
+
+### ArtifactCard
+
+<PropsTable name="ArtifactCard" />
+
+### ArtifactKindTile
+
+<PropsTable name="ArtifactKindTile" />

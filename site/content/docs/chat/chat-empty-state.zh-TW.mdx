@@ -1,0 +1,30 @@
+對話的第一個畫面。[AgentChat](/docs/chat) 的 `empty` 物件就是用它繪製，只有自訂版面時才需要直接使用。建議的樣式與 [StreamingText](/docs/chat/streaming-text) 回答下方的後續問題相同。
+
+## 匯入
+
+```tsx
+import { ChatEmptyState } from "@yuhuanowo/yunui/chat";
+```
+
+## 範例
+
+<ComponentPreview title="ChatEmptyState">
+  <ChatEmptyStateDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ChatEmptyState
+  title="What are we working on?"
+  subtitle="I can read your files, answer, or draft something."
+  suggestions={["Summarise the release notes", "Draft a reply"]}
+  onSuggest={(text) => send(text)}
+/>
+```
+
+三到四個簡短的建議就夠了。`avatar={null}` 可去掉標誌。
+
+## 屬性
+
+<PropsTable name="ChatEmptyState" />

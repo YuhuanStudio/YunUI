@@ -1,0 +1,28 @@
+无样式的 `<button>`，供应用自行绘制外观：日期圆点、网格单元格、点按播放的封面。它提供焦点环、`type="button"` 与禁用状态，没有任何外观。请先考虑 [Button](/docs/components/button) 或 [IconButton](/docs/components/icon-button)。
+
+## 导入
+
+```tsx
+import { Pressable } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="Pressable">
+  <PressableDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Pressable
+  aria-label="Day 3"
+  aria-pressed={selected}
+  onClick={select}
+  className="size-8 rounded-full bg-muted"
+>
+  3
+</Pressable>
+```
+
+接受所有 `<button>` 属性。内容不是文字时，请提供无障碍名称。

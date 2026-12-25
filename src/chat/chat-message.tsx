@@ -117,7 +117,7 @@ export function ChatMessage({
       className={cn(
         "group min-w-0",
         isUser
-          ? density === "compact" ? "flex justify-end py-1.5" : "flex justify-end py-2.5"
+          ? density === "compact" ? "mx-auto flex w-full max-w-[820px] justify-end py-1.5" : "mx-auto flex w-full max-w-[820px] justify-end py-2.5"
           : density === "compact" ? "mx-auto flex w-full max-w-[820px] gap-2.5 py-3" : "mx-auto flex w-full max-w-[820px] gap-3 py-5",
         className,
       )}

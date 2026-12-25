@@ -1,0 +1,25 @@
+One model's line in a usage summary: calls, tokens, cost, and a thin bar for its share of the whole.
+
+## Import
+
+```tsx
+import { ModelUsageRow } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="ModelUsageRow">
+  <ModelUsageRowDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<ModelUsageRow name="Balanced" detail="Answers" calls={42} tokens={128_400} usd={0.31} share={62} />
+```
+
+`usd={null}` means the price is unknown and shows a dash; leave `usd` out to drop the cost. The bar is decorative, so the figures must carry the meaning.
+
+## Props
+
+<PropsTable name="ModelUsageRow" />

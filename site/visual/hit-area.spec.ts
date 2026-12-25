@@ -28,7 +28,7 @@ for (const [name, width] of [["desktop", 1440], ["phone", 390]] as const) {
     expect(m.afterH).toBeGreaterThanOrEqual(24);
   });
 
-  test(`Button variant link: 14 px text box, 24 px hit area (${name})`, async ({ page }) => {
+  test(`Button variant link: 13 px text box, 24 px hit area (${name})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/docs/components/button");
     const link = page.locator("button.btn-link.hit-area").first();
@@ -38,7 +38,7 @@ for (const [name, width] of [["desktop", 1440], ["phone", 390]] as const) {
       const after = getComputedStyle(el, "::after");
       return { ownH: own.height, afterW: parseFloat(after.width), afterH: parseFloat(after.height) };
     });
-    expect(m.ownH).toBe(14);
+    expect(m.ownH).toBe(13);
     expect(m.afterW).toBeGreaterThanOrEqual(24);
     expect(m.afterH).toBeGreaterThanOrEqual(24);
   });

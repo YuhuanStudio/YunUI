@@ -1,0 +1,29 @@
+简短的排行：名次、名称和一个数值。需要以长度比较时请用 [MetricBar](/docs/patterns/metric-bar)。
+
+## 导入
+
+```tsx
+import { RankedList } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="RankedList">
+  <RankedListDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<RankedList
+  ariaLabel="Most used tools"
+  items={[{ id: "search", title: "Search", subtitle: "Web and documents", value: "412 calls" }]}
+  empty="No calls yet."
+/>
+```
+
+顺序由 host 决定，列表不会排序。
+
+## 属性
+
+<PropsTable name="RankedList" />

@@ -1,0 +1,31 @@
+"use client";
+import { jsx, Fragment, jsxs } from 'react/jsx-runtime';
+import { useRef, useState } from 'react';
+import { cn } from '../lib/cn.js';
+
+function SkeletonSwap({ ready, skeleton, children, className }) {
+  const hadSkeleton = useRef(!ready);
+  const [skeletonGone, setSkeletonGone] = useState(ready);
+  if (!ready) {
+    hadSkeleton.current = true;
+    if (skeletonGone) setSkeletonGone(false);
+  }
+  if (!hadSkeleton.current) return /* @__PURE__ */ jsx(Fragment, { children });
+  return /* @__PURE__ */ jsxs("div", { "data-yunui": "skeleton-swap", "data-swap": ready ? "ready" : "loading", className: cn("grid", className), children: [
+    !skeletonGone && /* @__PURE__ */ jsx(
+      "div",
+      {
+        "aria-hidden": "true",
+        style: { gridArea: "1 / 1" },
+        className: ready ? "motion-exit pointer-events-none" : void 0,
+        onAnimationEnd: () => ready && setSkeletonGone(true),
+        children: skeleton
+      }
+    ),
+    ready && /* @__PURE__ */ jsx("div", { style: { gridArea: "1 / 1" }, className: "motion-enter min-w-0", children })
+  ] });
+}
+
+export { SkeletonSwap };
+//# sourceMappingURL=skeleton-swap.js.map
+//# sourceMappingURL=skeleton-swap.js.map

@@ -1,0 +1,31 @@
+以外觀來選擇的選項：場景、範本、封面。上方是預覽，下方是名稱和可選的說明。只有文字的選項請用 [RadioGroup](/docs/components/radio-group)。
+
+## 匯入
+
+```tsx
+import { ChoiceCard } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="ChoiceCard">
+  <ChoiceCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ChoiceCard
+  selected={scene === "dawn"}
+  title="Dawn"
+  description="Warm, low light"
+  media={<img src={dawn} alt="" />}
+  onClick={() => setScene("dawn")}
+/>
+```
+
+`selected` 會設定 `aria-pressed`。請把卡片放在帶名稱且 `role="group"` 的元素中。
+
+## 屬性
+
+<PropsTable name="ChoiceCard" />

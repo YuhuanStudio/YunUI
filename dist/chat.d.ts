@@ -277,27 +277,31 @@ interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement>
 declare function ChatAttachmentList({ label, children, className, ...props }: ChatAttachmentListProps): React.JSX.Element | null;
 
 interface ChatEmptyStateProps {
-    /** Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default, the same one `ChatMessage` uses. */
+    /** Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default; `null` for none. */
     avatar?: React.ReactNode;
     /** The greeting. */
     title: React.ReactNode;
     /** A line under it (what the assistant knows, what it can do). */
     subtitle?: React.ReactNode;
-    /** Starter prompts; each is one tappable line, styled like `StreamingText` follow-ups. */
+    /** Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`. */
     suggestions?: readonly string[];
     onSuggest?: (text: string, index: number) => void;
+    /** Show the suggestions but do not accept a pick, e.g. while a model loads. */
+    disabled?: boolean;
     labels?: {
         /** Accessible name of the suggestions group. Default "Suggestions". */
         suggestions?: string;
     };
     className?: string;
+    /** `data-testid` of the suggestions group. */
+    suggestionsTestId?: string;
 }
 /**
- * The first screen of a conversation: the assistant says hello and offers a few
- * ways to start. It lines up with the assistant rows below it (same avatar
- * column), so the first answer continues the same column.
+ * The empty screen of a chat: who is speaking, a greeting, a line of context, and starter prompts. It is YunUI's
+ * `EmptyState` with suggestions, and what `AgentChat` draws for its `empty` object. Presentational: the host writes
+ * the greeting, decides the suggestions and handles the pick.
  */
-declare function ChatEmptyState({ avatar, title, subtitle, suggestions, onSuggest, labels, className }: ChatEmptyStateProps): React.JSX.Element;
+declare function ChatEmptyState({ avatar, title, subtitle, suggestions, onSuggest, disabled, labels, className, suggestionsTestId }: ChatEmptyStateProps): React.JSX.Element;
 
 interface ChatNudgeAction {
     label: string;

@@ -96,7 +96,7 @@ export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, varia
   }, [autoDismissMs, text]);
 
   const actionButton = action ? (
-    <Button size="sm" variant={variant === "bubble" ? "primary" : "secondary"} className="h-7 px-2.5 text-xs" onClick={action.onClick}>
+    <Button size="sm" variant={variant === "bubble" ? "primary" : "secondary"} onClick={action.onClick}>
       {action.label}
     </Button>
   ) : null;
@@ -113,7 +113,7 @@ export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, varia
             <>
               {actionButton}
               {onReply && (
-                <Button size="sm" variant="ghost" className="h-7 px-2.5 text-xs" onClick={onReply}>
+                <Button size="sm" variant="ghost" onClick={onReply}>
                   {labels?.reply ?? "Reply"}
                 </Button>
               )}
@@ -202,7 +202,7 @@ function BubbleBody({
       className={cn("fixed z-50 w-[min(300px,calc(100vw-32px))]", !pos && "invisible", className)}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0 }}
     >
-      <div className="relative rounded-2xl border border-border bg-popover/90 p-3 text-[13px] text-popover-foreground shadow-lg shadow-black/5 backdrop-blur-2xl">
+      <div className="relative rounded-2xl border border-border bg-popover p-3 text-[13px] text-popover-foreground shadow-lg shadow-black/5">
         <div className="mb-1 flex min-h-5 items-center justify-between gap-2">
           <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
           {onDismiss && (
@@ -227,7 +227,7 @@ function BubbleBody({
           <div className="mt-2 flex flex-wrap gap-1.5">
             {actionButton}
             {onReply && (
-              <Button size="sm" variant="ghost" className="h-7 px-2.5 text-xs" onClick={onReply}>
+              <Button size="sm" variant="ghost" onClick={onReply}>
                 {labels?.reply ?? "Reply"}
               </Button>
             )}
@@ -238,7 +238,7 @@ function BubbleBody({
           <span
             aria-hidden
             data-arrow
-            className={cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover/90", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r")}
+            className={cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r")}
             style={{ left: pos?.arrowLeft ?? 0 }}
           />
         )}

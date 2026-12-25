@@ -1,0 +1,26 @@
+數字逐位滾動到新值。適合偶爾改變的數值，例如操作後的總計。每秒更新多次的讀數請用 [LiveNumber](/docs/components/live-number)，它會保持穩定。
+
+## 匯入
+
+```tsx
+import { MotionNumber } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="MotionNumber">
+  <MotionNumberDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<MotionNumber value={total} grouping />
+<MotionNumber value={0.4213} decimals={2} prefix="$" />
+```
+
+也接受已格式化的字串：數字滾動，其他字元不動。啟用減少動態效果時直接改變。
+
+## 屬性
+
+<PropsTable name="MotionNumber" />

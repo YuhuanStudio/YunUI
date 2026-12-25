@@ -1,0 +1,32 @@
+One question a person got wrong: what they answered, what was right, and why. It marks answers the way [QuizCard](/docs/ai/quiz-card) does.
+
+## Import
+
+```tsx
+import { MistakeCard } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="MistakeCard">
+  <MistakeCardDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<MistakeCard
+  prompt="Which key moves between controls?"
+  given="Arrow keys"
+  answer="Tab"
+  explanation="Arrow keys move inside one control."
+  meta="Missed twice"
+  onResolve={markLearned}
+/>
+```
+
+An empty `given` reads "(no answer)". The button that marks it learned appears only with `onResolve`.
+
+## Props
+
+<PropsTable name="MistakeCard" />

@@ -1,0 +1,29 @@
+The layer YunUI's own dropdowns use. It is drawn in `<body>`, so no ancestor can clip it; it opens under its anchor, flips above when there is more room there, and follows scrolling. For ordinary content use [Popover](/docs/components/popover), which also manages opening and closing.
+
+## Import
+
+```tsx
+import { FloatingPanel, useFloatingPosition } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="FloatingPanel">
+  <FloatingPanelDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+{open && (
+  <FloatingPanel ref={panel} anchorRef={anchor} align="end" className="w-56 rounded-xl border bg-popover p-3">
+    …
+  </FloatingPanel>
+)}
+```
+
+Mount it only while it is open. It is outside the trigger in the DOM, so pass its ref to `useDismissOnOutside` through `extraRefs`. `useFloatingPosition` gives the position alone.
+
+## Props
+
+<PropsTable name="FloatingPanel" />

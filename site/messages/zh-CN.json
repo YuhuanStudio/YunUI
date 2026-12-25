@@ -520,9 +520,6 @@
         "emptyDesc": "你生成的图片将显示在这里。",
         "generate": "生成"
       },
-      "thinkingBlock": {
-        "title": "思考块（AI）"
-      },
       "toast": {
         "title": "轻提示（sonner）",
         "description": "主题化的轻提示助手——成功 / 错误 / 信息 / 警告。",
@@ -666,8 +663,8 @@
         "description": "为 markdown / LLM 输出设计的懒加载、点击放大图片——圆角、带边框、内置灯箱。"
       },
       "chatDemo": {
-        "title": "聊天",
-        "description": "一个 ChatHeader、由 ChatMessage 行组成的 ChatMessageList(助手主体通过 MarkdownRenderer 渲染),以及受控的 ChatComposer。输入消息并按 Enter。"
+        "title": "对话与代理",
+        "description": "用 YunUI 组成的完整助手，以脚本播放：提问、看它思考和使用工具、回答它的问题、批准步骤、做测验，也能查看它记得什么、用了多少。"
       },
       "generationStats": {
         "title": "GenerationStats",

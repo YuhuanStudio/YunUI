@@ -1,0 +1,301 @@
+"use client";
+import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+import { useRef, useState, useLayoutEffect, useMemo, useEffect } from 'react';
+import { cn } from '../lib/cn.js';
+
+const TONE_COLOR = {
+  accent: "var(--accent-solid-strong)",
+  success: "var(--success-solid-strong)",
+  warning: "var(--warning-solid-strong)",
+  error: "var(--danger-solid-strong)",
+  info: "var(--info-solid-strong)",
+  neutral: "var(--neutral-solid-strong)"
+};
+const TONE_TEXT = {
+  accent: "var(--accent-on-solid-strong)",
+  success: "var(--success-on-solid-strong)",
+  warning: "var(--warning-on-solid-strong)",
+  error: "var(--danger-on-solid-strong)",
+  info: "var(--info-on-solid-strong)",
+  neutral: "var(--neutral-on-solid-strong)"
+};
+const monoColor = (index) => `color-mix(in srgb, var(--color-foreground) ${Math.max(16, 58 - index * 16)}%, transparent)`;
+const valueText = (value, formatValue) => formatValue ? formatValue(value) : String(value);
+const BAR_SLOT_PX = 56;
+const BAR_GUTTER_PX = 56;
+const BAR_SLOT_COMPACT_PX = 28;
+function BarChart({
+  data,
+  ariaLabel,
+  formatValue,
+  emptyLabel = "No data",
+  unavailableLabel = "Unavailable",
+  height = 240,
+  onSelect,
+  density = "default",
+  axis = true,
+  className
+}) {
+  const compact = density === "compact";
+  const showAxis = axis && !compact;
+  const values = data.map(
+    (datum) => typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null
+  );
+  const max = Math.max(0, ...values.filter((value) => value !== null));
+  const scroller = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data.length === 0]);
+  const slot = compact ? BAR_SLOT_COMPACT_PX : BAR_SLOT_PX;
+  const room = width > 0 ? Math.max(1, width - (showAxis ? BAR_GUTTER_PX : 0)) : Number.POSITIVE_INFINITY;
+  const fits = data.length * slot <= room;
+  const every = fits ? 1 : Math.max(1, Math.ceil(data.length * slot / room));
+  if (data.length === 0) {
+    return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("flex items-center justify-center text-sm text-muted-foreground", className), style: { height }, children: emptyLabel });
+  }
+  return /* @__PURE__ */ jsx("div", { role: "group", "aria-label": ariaLabel, className: cn("w-full", className), children: /* @__PURE__ */ jsxs("div", { ref: scroller, "data-fit": fits ? void 0 : "true", className: cn("relative min-w-0 border-b border-border/60 pb-2", fits ? "overflow-x-auto" : "overflow-x-hidden"), style: { height }, children: [
+    showAxis && /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute left-1 top-1 text-[10px] tabular-nums text-muted-foreground", children: valueText(max, formatValue) }),
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-1 text-[10px] tabular-nums text-muted-foreground", children: "0" }),
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "absolute bottom-8 left-7 top-8 border-l border-border/60" })
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && "pl-10 pt-5", fits ? "gap-3" : "gap-1")), children: data.map((datum, index) => {
+      const value = values[index];
+      const unavailable = value === null;
+      const percent = value === null ? 0 : max > 0 ? value / max * 100 : 0;
+      const color = datum.color ?? TONE_COLOR[datum.tone ?? "accent"];
+      const text = unavailable ? unavailableLabel : valueText(value, formatValue);
+      const label = `${datum.label}: ${text}`;
+      return /* @__PURE__ */ jsxs("div", { className: cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0 gap-1" : cn("gap-2", fits ? "min-w-14" : "min-w-0")), children: [
+        /* @__PURE__ */ jsx("span", { className: cn("truncate text-center tabular-nums text-muted-foreground", compact ? "max-w-full text-[10px]" : "max-w-28 text-xs", index % every !== 0 && "invisible"), children: text }),
+        /* @__PURE__ */ jsx("div", { className: "flex min-h-0 w-full flex-1 items-end justify-center", children: /* @__PURE__ */ jsx(
+          "div",
+          {
+            role: onSelect ? "button" : "img",
+            "aria-label": label,
+            "aria-disabled": onSelect ? unavailable || void 0 : void 0,
+            tabIndex: 0,
+            onClick: (event) => {
+              if (unavailable) return;
+              event.currentTarget.focus({ preventScroll: true });
+              onSelect?.(datum);
+            },
+            onKeyDown: (event) => {
+              if (onSelect && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                if (!unavailable) onSelect(datum);
+              }
+            },
+            className: cn(
+              "relative flex w-full max-w-12 justify-center rounded-t-md outline-none transition-[height,opacity] focus-visible:ring-2 focus-visible:ring-accent-solid-strong focus-visible:ring-offset-2",
+              unavailable ? "min-h-1 border border-dashed border-border bg-muted/50" : value === 0 ? "h-px" : "",
+              onSelect && !unavailable && "cursor-pointer hover:opacity-80",
+              onSelect && unavailable && "cursor-not-allowed"
+            ),
+            style: unavailable ? { height: "5%" } : { height: value === 0 ? "1px" : `${Math.max(percent, 2)}%`, backgroundColor: color },
+            title: label
+          }
+        ) }),
+        /* @__PURE__ */ jsx("span", { className: cn("text-center text-foreground", compact ? "text-[10px] whitespace-nowrap" : "max-w-28 truncate text-xs", index % every !== 0 && "invisible"), children: datum.label })
+      ] }, `${datum.id}:${index}`);
+    }) })
+  ] }) });
+}
+function DonutChart({
+  data,
+  ariaLabel,
+  formatValue,
+  emptyLabel = "No data",
+  unavailableLabel = "Unavailable",
+  center,
+  monochrome = false,
+  size = 208,
+  onSelect,
+  density = "default",
+  className
+}) {
+  const compact = density === "compact";
+  const values = data.map(
+    (datum) => typeof datum.value === "number" && Number.isFinite(datum.value) && datum.value >= 0 ? datum.value : null
+  );
+  const total = values.reduce((sum, value) => sum + (value ?? 0), 0);
+  const hasValidValues = values.some((value) => value !== null);
+  let cursor = 0;
+  const stops = data.flatMap((datum, index) => {
+    const value = values[index];
+    if (value === null || value <= 0 || total <= 0) return [];
+    const start = cursor / total * 100;
+    cursor += value;
+    const end = cursor / total * 100;
+    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"])} ${start}% ${end}%`];
+  });
+  const ring = total > 0 ? `conic-gradient(${stops.join(", ")})` : "conic-gradient(var(--border) 0% 100%)";
+  return /* @__PURE__ */ jsxs("figure", { role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-wrap items-center justify-center", compact ? "gap-3" : "gap-6", className), children: [
+    /* @__PURE__ */ jsx("div", { className: "relative shrink-0 rounded-full", style: { width: `min(${size}px, 100%)`, aspectRatio: "1 / 1", background: ring }, "aria-hidden": "true", children: /* @__PURE__ */ jsx("div", { className: cn("absolute inset-[18%] flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background px-2 text-center font-medium tabular-nums", compact ? "text-xs" : "text-sm"), children: center ?? (hasValidValues ? valueText(total, formatValue) : emptyLabel) }) }),
+    /* @__PURE__ */ jsx("ul", { className: cn("m-0 grid flex-1 list-none p-0", compact ? "min-w-0 gap-0.5" : "min-w-44 gap-2"), children: data.length === 0 ? /* @__PURE__ */ jsx("li", { className: "text-sm text-muted-foreground", children: emptyLabel }) : data.map((datum, index) => {
+      const value = values[index];
+      const available = value !== null;
+      const percent = available && total > 0 ? value / total * 100 : null;
+      const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("span", { className: cn("shrink-0 rounded-sm", compact ? "mt-1 size-2" : "mt-1 size-2.5"), style: { backgroundColor: available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"]) : "var(--border)" }, "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: datum.label }),
+        /* @__PURE__ */ jsx("span", { className: "shrink-0 text-muted-foreground tabular-nums", children: available ? valueText(value, formatValue) : unavailableLabel }),
+        /* @__PURE__ */ jsx("span", { className: cn("shrink-0 text-right text-muted-foreground tabular-nums", compact ? "w-8" : "w-12"), children: percent === null ? "\u2014" : `${percent.toFixed(compact ? 0 : 1)}%` })
+      ] });
+      return /* @__PURE__ */ jsx("li", { children: onSelect ? /* @__PURE__ */ jsx("button", { type: "button", disabled: !available, className: cn("flex w-full items-start gap-2 rounded-md text-left", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm", "outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-accent-solid-strong disabled:cursor-not-allowed disabled:opacity-60"), onClick: (event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onSelect(datum);
+      }, children: content }) : /* @__PURE__ */ jsx("div", { className: cn("flex items-start gap-2", compact ? "px-1 py-0.5 text-xs" : "px-2 py-1 text-sm"), children: content }) }, `${datum.id}:${index}`);
+    }) })
+  ] });
+}
+function Heatmap({
+  rows,
+  columns,
+  data,
+  ariaLabel,
+  formatValue,
+  emptyLabel = "No data",
+  unavailableLabel = "Unavailable",
+  tone = "accent",
+  onSelect,
+  density = "table",
+  rowLabels = "all",
+  readout: showReadout = true,
+  className
+}) {
+  const [active, setActive] = useState({ row: 0, column: 0 });
+  const [hovered, setHovered] = useState(null);
+  const refs = useRef([]);
+  const color = TONE_COLOR[tone];
+  const values = useMemo(() => rows.flatMap((_, rowIndex) => columns.map((_2, columnIndex) => {
+    const value = data[rowIndex]?.[columnIndex];
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  })), [rows, columns, data]);
+  const maxMagnitude = Math.max(0, ...values.filter((value) => value !== null).map(Math.abs));
+  const hasCells = rows.length > 0 && columns.length > 0;
+  const rowCount = rows.length;
+  const columnCount = columns.length;
+  const readout = hovered ?? active;
+  const activeRow = Math.min(active.row, Math.max(rowCount - 1, 0));
+  const activeColumn = Math.min(active.column, Math.max(columnCount - 1, 0));
+  const compact = density === "compact";
+  const labelEvery = compact ? Math.max(1, Math.ceil(columnCount / 6)) : 1;
+  useEffect(() => {
+    setActive({ row: 0, column: 0 });
+    setHovered(null);
+    refs.current = [];
+  }, [rowCount, columnCount]);
+  const focusCell = (row, column) => {
+    const next = { row: Math.max(0, Math.min(rowCount - 1, row)), column: Math.max(0, Math.min(columnCount - 1, column)) };
+    setActive(next);
+    refs.current[next.row * columnCount + next.column]?.focus();
+  };
+  const moveFocus = (event, row, column) => {
+    let nextRow = row;
+    let nextColumn = column;
+    if (event.key === "ArrowUp") nextRow--;
+    else if (event.key === "ArrowDown") nextRow++;
+    else if (event.key === "ArrowLeft") nextColumn--;
+    else if (event.key === "ArrowRight") nextColumn++;
+    else if (event.key === "Home") nextColumn = 0;
+    else if (event.key === "End") nextColumn = columnCount - 1;
+    else return;
+    event.preventDefault();
+    focusCell(nextRow, nextColumn);
+  };
+  if (!hasCells) return /* @__PURE__ */ jsx("div", { role: "img", "aria-label": ariaLabel, className: cn("p-4 text-sm text-muted-foreground", className), children: emptyLabel });
+  return /* @__PURE__ */ jsxs("div", { className: cn("min-w-0", className), children: [
+    /* @__PURE__ */ jsx("div", { className: cn("max-w-full overflow-x-auto", !compact && "rounded-md border border-border/60"), children: /* @__PURE__ */ jsxs(
+      "div",
+      {
+        role: "grid",
+        "aria-label": ariaLabel,
+        className: cn("grid", compact ? "w-full gap-[3px]" : "w-max min-w-full"),
+        style: { gridTemplateColumns: compact ? `auto repeat(${columnCount}, minmax(0.625rem, 1fr))` : `minmax(4rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` },
+        children: [
+          /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
+            /* @__PURE__ */ jsx("span", { role: "columnheader", className: cn(compact ? "" : "sticky left-0 z-10 border-b border-border/60 bg-background p-2") }),
+            columns.map((column, index) => /* @__PURE__ */ jsx(
+              "span",
+              {
+                role: "columnheader",
+                "aria-label": column,
+                className: cn(
+                  "text-xs font-medium text-muted-foreground",
+                  compact ? "overflow-visible pb-1 text-[0.6875rem] leading-none whitespace-nowrap tabular-nums" : "border-b border-border/60 p-2 text-center"
+                ),
+                children: compact && (index % labelEvery !== 0 || index > 0 && columnCount - index < 3) ? "" : column
+              },
+              `${column}:${index}`
+            ))
+          ] }),
+          rows.map((row, rowIndex) => /* @__PURE__ */ jsxs("div", { role: "row", className: "contents", children: [
+            /* @__PURE__ */ jsx("span", { role: "rowheader", className: cn("flex items-center text-xs font-medium", !compact && "sticky left-0 z-10 bg-background", compact ? "pr-1.5 text-[0.6875rem] leading-none text-muted-foreground" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: compact && rowLabels === "alternate" && rowIndex % 2 === 0 ? /* @__PURE__ */ jsx("span", { className: "sr-only", children: row }) : row }),
+            columns.map((column, columnIndex) => {
+              const index = rowIndex * columnCount + columnIndex;
+              const value = values[index];
+              const unavailable = value === null;
+              const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
+              const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
+              const empty = !unavailable && value === 0;
+              return /* @__PURE__ */ jsx("div", { className: cn("group relative", !compact && "p-1", !compact && rowIndex < rowCount - 1 && "border-b border-border/40"), children: /* @__PURE__ */ jsx(
+                "button",
+                {
+                  ref: (node) => {
+                    refs.current[index] = node;
+                  },
+                  type: "button",
+                  role: "gridcell",
+                  "aria-label": label,
+                  tabIndex: activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1,
+                  onFocus: () => setActive({ row: rowIndex, column: columnIndex }),
+                  onMouseEnter: () => setHovered({ row: rowIndex, column: columnIndex }),
+                  onMouseLeave: () => setHovered(null),
+                  onClick: (event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setActive({ row: rowIndex, column: columnIndex });
+                    onSelect?.(rowIndex, columnIndex);
+                  },
+                  onKeyDown: (event) => moveFocus(event, rowIndex, columnIndex),
+                  className: cn(
+                    "relative flex w-full items-center justify-center outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-accent-solid-strong",
+                    compact ? cn("aspect-square rounded-[3px] transition-[box-shadow] hover:ring-1 hover:ring-foreground/50", unavailable ? "border border-dashed border-border/60" : empty && "bg-muted") : cn("h-9 min-w-12 rounded-sm border border-border/50 text-xs tabular-nums", unavailable ? "border-dashed bg-muted/50 text-muted-foreground" : "hover:border-foreground/60")
+                  ),
+                  style: unavailable || compact && empty ? void 0 : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: opacity >= 0.55 ? TONE_TEXT[tone] : "var(--foreground)" },
+                  title: compact && showReadout ? void 0 : label,
+                  children: !compact && /* @__PURE__ */ jsx("span", { className: "max-w-full truncate px-1", children: unavailable ? unavailableLabel : valueText(value, formatValue) })
+                }
+              ) }, `${rowIndex}:${columnIndex}`);
+            })
+          ] }, `${row}:${rowIndex}`))
+        ]
+      }
+    ) }),
+    showReadout && (() => {
+      const row = rows[readout.row];
+      const column = columns[readout.column];
+      const value = data[readout.row]?.[readout.column];
+      if (row === void 0 || column === void 0) return null;
+      const available = typeof value === "number" && Number.isFinite(value);
+      return /* @__PURE__ */ jsxs("p", { "aria-live": "off", className: "mt-2 break-words text-xs text-muted-foreground", children: [
+        row,
+        " \xB7 ",
+        column,
+        ": ",
+        available ? valueText(value, formatValue) : unavailableLabel
+      ] });
+    })()
+  ] });
+}
+
+export { BarChart, DonutChart, Heatmap };
+//# sourceMappingURL=distribution-charts.js.map
+//# sourceMappingURL=distribution-charts.js.map

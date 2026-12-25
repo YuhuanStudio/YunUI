@@ -1,8 +1,8 @@
 "use client";
 import { motion } from 'framer-motion';
 
-var MotionDiv = motion.div;
-var MotionSpan = motion.span;
+const MotionDiv = motion.div;
+const MotionSpan = motion.span;
 
 export { MotionDiv, MotionSpan };
 //# sourceMappingURL=motion.js.map

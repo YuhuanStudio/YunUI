@@ -111,7 +111,7 @@ function paint(canvas: HTMLCanvasElement, m: Motion, last: number, now: number, 
 
 /**
  * A few named steps along one scale — effort, quality, detail — chosen by sliding. The setting's name and the chosen
- * step on top; below, a track that fills with the brand colour and a field of small squares, livelier the higher it goes,
+ * step on top; below, a track that fills with the foreground ink (the brand under `data-accent-source="brand"`) and a field of small squares, livelier the higher it goes,
  * and is empty at the first step. The knob follows the pointer, is drawn to the stops, stretches with speed, gives at
  * the ends and springs into place; choosing a step sends a wave through the squares, and the last step keeps glowing.
  * Drag, press a stop, or use the arrow keys, Home and End. Under reduced motion it moves without any of this. For steps

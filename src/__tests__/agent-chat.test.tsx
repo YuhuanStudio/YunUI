@@ -33,7 +33,9 @@ describe("AgentChat", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Done");
     expect(screen.getByText("stats-badge")).toBeInTheDocument();
     expect(screen.getByText("Thought for 2 s")).toBeInTheDocument();
-    expect(screen.getByText("1 tool calls")).toBeInTheDocument();
+    // a single call is its own line: no "1 tool calls" above it
+    expect(screen.queryByText("1 tool calls")).not.toBeInTheDocument();
+    expect(document.querySelectorAll("[data-yunui=agent-tool-row]")).toHaveLength(1);
     expect(screen.getByTestId("body")).toHaveTextContent("It is sunny.");
     expect(screen.getByText("footer-note")).toBeInTheDocument();
     const copy = screen.getByRole("button", { name: "Copy" });

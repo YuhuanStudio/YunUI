@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, type ReactNode } from "react";
+import { AgentWorkspaceDemo } from "@/components/docs/agent-workspace";
 import { useTranslations } from "next-intl";
 import {
   Button,
@@ -118,9 +119,6 @@ import {
 } from "yunui";
 import { ChatAttachment } from "yunui/chat";
 import {
-  ThinkingBlock,
-  AgentTimeline,
-  AgentRunStatus,
   LanguageSwitcher,
   Navbar,
   Footer,
@@ -208,7 +206,6 @@ import {
   AudioPlayerDemo,
   MediaGalleryDemo,
   MarkdownRendererDemo,
-  ChatDemo,
   SettingsShellDemo,
 } from "@/components/docs/demos";
 import {
@@ -1786,27 +1783,8 @@ export default function Showcase() {
             <div className="rounded-xl border border-border"><MediaEmptyState icon={ImageIcon} title={t("demos.mediaStates.emptyTitle")} description={t("demos.mediaStates.emptyDesc")} action={<Button size="sm" variant="primary">{t("demos.mediaStates.generate")}</Button>} /></div>
           </div>
         </Demo>
-        <Demo title={t("demos.thinkingBlock.title")}>
-          <div className="w-full max-w-lg">
-            <ThinkingBlock content={"Let me reason about this step by step…\n1. Parse the request\n2. Plan the answer"} isStreaming defaultOpen />
-          </div>
-        </Demo>
-        <Demo title="Agent Timeline">
-          <div className="w-full max-w-xl">
-            <AgentTimeline
-              blocks={[
-                { kind: "reasoning", id: "r1", label: "Thought for 3s", content: "Isolate the failing test, then read the traceback." },
-                { kind: "tool", id: "t1", verb: "Search", summary: "expect(sum).toBe", status: "done", icon: "search" },
-                { kind: "tool", id: "t2", verb: "Run", summary: "pnpm test sum.test.ts", status: "done", icon: "terminal", command: "pnpm test sum.test.ts", output: "✓ adds positives\n✗ adds negatives\n\n1 failed, 1 passed" },
-                { kind: "tool", id: "t3", verb: "Fetch", summary: "api.example.com/models", status: "running", icon: "globe" },
-              ]}
-            />
-          </div>
-        </Demo>
-        <Demo title="Agent run status & text shimmer">
+        <Demo title="Text shimmer">
           <div className="w-full max-w-lg flex flex-col gap-3">
-            <AgentRunStatus label="Reading files…" phase="acting" />
-            <AgentRunStatus label="Writing response…" phase="responding" />
             <TextShimmer text="Thinking…" className="text-sm" />
           </div>
         </Demo>
@@ -2303,9 +2281,11 @@ export default function Showcase() {
         title={t("chat.title")}
         description={t("chat.description")}
       >
-        <Demo title={t("demos.chatDemo.title")} description={t("demos.chatDemo.description")}>
-          <ChatDemo />
-        </Demo>
+        {/* Unframed: a whole screen needs the width a preview card would take from it on a phone. */}
+        <div className="space-y-3">
+          <p className="max-w-2xl text-caption">{t("demos.chatDemo.description")}</p>
+          <AgentWorkspaceDemo />
+        </div>
       </Section>
     </div>
   );

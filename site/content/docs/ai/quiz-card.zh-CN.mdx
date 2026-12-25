@@ -1,0 +1,33 @@
+助手制作的测验。host 提供不含答案的题目、保存作答、批改并传回结果；卡片随后显示正确答案与原因。
+
+## 导入
+
+```tsx
+import { QuizCard } from "@yuhuanowo/yunui/ai";
+```
+
+## 示例
+
+<ComponentPreview title="QuizCard">
+  <QuizCardDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<QuizCard
+  title="Accessible controls"
+  questions={questions}
+  answers={answers}
+  onAnswersChange={setAnswers}
+  results={results}
+  onSubmit={grade}
+  onRetry={reset}
+/>
+```
+
+答案依题型为索引、索引列表、布尔值或字符串。`renderText` 可自定题目与说明的渲染，例如用 [MarkdownRenderer](/docs/content/markdown-renderer) 显示数学式。批改前不要把答案送到浏览器。
+
+## 属性
+
+<PropsTable name="QuizCard" />

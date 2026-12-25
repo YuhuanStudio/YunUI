@@ -1,0 +1,25 @@
+用量摘要中單一模型的一列：呼叫次數、token、費用，以及顯示佔比的細條。
+
+## 匯入
+
+```tsx
+import { ModelUsageRow } from "@yuhuanowo/yunui/ai";
+```
+
+## 範例
+
+<ComponentPreview title="ModelUsageRow">
+  <ModelUsageRowDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<ModelUsageRow name="Balanced" detail="Answers" calls={42} tokens={128_400} usd={0.31} share={62} />
+```
+
+`usd={null}` 表示價格未知，顯示破折號；不傳 `usd` 則不顯示費用。細條僅為裝飾，資訊必須由數字表達。
+
+## 屬性
+
+<PropsTable name="ModelUsageRow" />
