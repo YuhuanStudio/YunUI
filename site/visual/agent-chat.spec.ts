@@ -294,7 +294,10 @@ test.describe("Agent Chat host-controlled interactions", () => {
     await expect(demo.locator('[data-yunui="agent-tool-row"]').filter({ hasText: "pnpm test" })).toHaveCount(0);
     await setAgentState(page, "Error");
     await expect(demo.locator('[data-yunui="agent-run-status"]')).toHaveAttribute("data-phase", "failed");
-    await expect(demo.locator('[data-yunui="agent-task-row"]').filter({ hasText: "Typecheck failed" })).toBeVisible();
+    // a folded row builds what is in it when it is opened
+    const failedTask = demo.locator('[data-yunui="agent-task-row"]').filter({ hasText: "Run documentation checks" });
+    await failedTask.getByRole("button").click();
+    await expect(failedTask.getByText("Typecheck failed")).toBeVisible();
     await expect(demo.locator('[data-yunui="agent-tool-row"]').filter({ hasText: "pnpm test" })).toBeVisible();
     await setAgentState(page, "Approval");
 

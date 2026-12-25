@@ -3696,11 +3696,13 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 }
 .yunui-step-glow::before {
   box-shadow: 0 0 calc(var(--p) * 16px) color-mix(in srgb, var(--step-glow) calc(var(--p) * 55%), transparent);
+  /* endless: while the slider rests on its last step; opacity only, paused off screen */
   animation: yunui-step-breathe-out 2.4s ease-in-out infinite;
 }
 .yunui-step-glow::after {
   box-shadow: 0 0 24px color-mix(in srgb, var(--step-glow) 72%, transparent);
   opacity: 0;
+  /* endless: while the slider rests on its last step; opacity only, paused off screen */
   animation: yunui-step-breathe 2.4s ease-in-out infinite;
 }
 .yunui-step[data-offscreen] .yunui-step-glow::before,

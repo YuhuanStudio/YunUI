@@ -1133,7 +1133,7 @@ interface AgentAvatarProps {
     tone?: "ink" | "color";
     /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
-    /** Names the face for assistive technology. Without it the mark is decoration. */
+    /** Names the agent for assistive technology. Without it the mark is decoration. */
     label?: string;
     className?: string;
 }

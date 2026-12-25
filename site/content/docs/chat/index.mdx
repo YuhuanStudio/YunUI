@@ -33,6 +33,8 @@ The [showcase](/showcase#chat) plays a whole conversation on this component: sug
   <ChatDemo />
 </ComponentPreview>
 
+Give `renderContent` one identity (a module-level function or `useCallback`): a new function every render makes every finished reply in the transcript be asked for its content again on every token.
+
 ## Replies and avatars
 
 A reply can be a list of ordered `parts` (words, tools, a plan, a file, a job), and `messages[].avatar` gives a row its own avatar. See [Agent Reply](/docs/chat/agent-reply).

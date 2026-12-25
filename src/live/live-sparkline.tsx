@@ -50,23 +50,43 @@ export function LiveSparkline({ points, windowMs = 60_000, width = 160, height =
         // the newest sample is `age` old when it renders; the slide continues from there
         const born = performance.now() - Math.max(0, Date.now() - newest);
         let off: (() => void) | null = null;
+        let sleeping: ReturnType<typeof setTimeout> | undefined;
+        let drawn = 0;
+        // a quarter of a screen pixel, in viewBox units: the smallest move worth a picture
+        let step = 0.25;
+        let shown = true;
         const stop = () => {
             off?.();
             off = null;
+            clearTimeout(sleeping);
+            sleeping = undefined;
         };
         const run = () => {
-            off ??= ticker.subscribe((now) => {
+            if (off || sleeping !== undefined) return;
+            off = ticker.subscribe((now) => {
                 const shift = slide(now - born, pxPerMs);
-                place(shift);
                 // the last sample has left the window: nothing more to move
-                if (-shift > width) stop();
+                const done = -shift > width;
+                if (done || Math.abs(shift - drawn) >= step) place((drawn = shift));
+                if (done) stop();
+                // a slow window: sleep until there is a quarter pixel to move instead of asking on every frame
+                else if (step / pxPerMs > 50) {
+                    stop();
+                    sleeping = setTimeout(() => { sleeping = undefined; if (shown) run(); }, step / pxPerMs - 16);
+                }
             });
         };
         run();
-        const unwatch = g.current?.ownerSVGElement ? onScreen(g.current.ownerSVGElement, (visible) => (visible ? run() : stop())) : undefined;
+        const svg = g.current?.ownerSVGElement;
+        const resized = svg && typeof ResizeObserver !== "undefined"
+            ? new ResizeObserver((entries) => { const drawnAt = entries[entries.length - 1]?.contentRect.width; if (drawnAt) step = (0.25 * width) / drawnAt; })
+            : undefined;
+        if (svg) resized?.observe(svg);
+        const unwatch = svg ? onScreen(svg, (visible) => { shown = visible; if (visible) run(); else stop(); }) : undefined;
         return () => {
             stop();
             unwatch?.();
+            resized?.disconnect();
         };
     }, [newest, geo, width, pxPerMs]);
 

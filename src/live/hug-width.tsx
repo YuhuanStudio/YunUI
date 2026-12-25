@@ -48,14 +48,14 @@ export function HugWidth({ children, holdMs = 6000, align, className }: HugWidth
                     arm(t);
                 }, due + 5);
         };
-        const measure = () => {
+        // The observer's first report comes before the first paint, after every box on the page has mounted, and hands
+        // over the size: nothing is read here, where one read and one write a box laid the page out once for each.
+        const observer = new ResizeObserver((entries) => {
             const now = performance.now();
-            const natural = Math.ceil(content.getBoundingClientRect().width * 4) / 4;
-            apply(ratchet.observe(natural, now));
+            const size = entries[entries.length - 1]?.borderBoxSize?.[0]?.inlineSize ?? content.getBoundingClientRect().width;
+            apply(ratchet.observe(Math.ceil(size * 4) / 4, now));
             arm(now);
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
+        });
         observer.observe(content);
         return () => {
             observer.disconnect();

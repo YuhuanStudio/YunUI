@@ -69,6 +69,26 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
   const k = Math.max(1, Math.ceil((maxLabel * 6.4 + 10) / band));
   const maxIdx = max > 0 ? data.findIndex((d) => d.value === max) : -1;
 
+  const column = (p: (typeof data)[number], i: number) => {
+    const h = Math.max(p.value > 0 ? 1 : 0, (p.value / top) * plotH);
+    const x = band * i + (band - bw) / 2;
+    const r = Math.min(4, bw / 2, h);
+    // rounded at the data end (top), square at the baseline
+    const path = h > 0 ? `M${x},${plotH} V${plotH - h + r} Q${x},${plotH - h} ${x + r},${plotH - h} H${x + bw - r} Q${x + bw},${plotH - h} ${x + bw},${plotH - h + r} V${plotH} Z` : "";
+    return (
+      <g key={p.id}>
+        {path && <path d={path} fill={color} />}
+        {i % k === 0 && (
+          <text {...axisText} x={band * i + band / 2} y={plotH + 15} textAnchor="middle">
+            {p.label}
+          </text>
+        )}
+      </g>
+    );
+  };
+  // the columns are built from the data and the size; a move of the pointer leaves them alone
+  const columns = useMemo(() => data.map(column), [data, top, plotH, band, bw, k, color]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onMove = (e: PointerEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * n)));
@@ -119,23 +139,9 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
               </text>
             </g>
           ))}
-          {data.map((p, i) => {
-            const h = Math.max(p.value > 0 ? 1 : 0, (p.value / top) * plotH);
-            const x = band * i + (band - bw) / 2;
-            const r = Math.min(4, bw / 2, h);
-            // rounded at the data end (top), square at the baseline
-            const path = h > 0 ? `M${x},${plotH} V${plotH - h + r} Q${x},${plotH - h} ${x + r},${plotH - h} H${x + bw - r} Q${x + bw},${plotH - h} ${x + bw},${plotH - h + r} V${plotH} Z` : "";
-            return (
-              <g key={p.id} className="yunui-column-bar" opacity={active == null || active === i ? 1 : 0.55}>
-                {path && <path d={path} fill={color} />}
-                {i % k === 0 && (
-                  <text {...axisText} x={band * i + band / 2} y={plotH + 15} textAnchor="middle">
-                    {p.label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+          {/* dimmed as one: fading each column of a few hundred by itself restyled every one on every frame of the fade */}
+          <g className="yunui-column-bar" opacity={active == null ? 1 : 0.55}>{columns}</g>
+          {active != null && data[active] && column(data[active]!, active)}
           {maxIdx >= 0 && max > 0 && !markers?.some((m) => m.id === data[maxIdx]!.id) && (
             <text {...axisText} x={band * maxIdx + band / 2} y={y(max) - 5} textAnchor={edge(maxIdx)} fontWeight={600} fill="var(--color-foreground)">
               {formatValue(max)}

@@ -1526,7 +1526,7 @@ export function ChatDemo() {
       { kind: "task", id: "task-search-error", label: "Check documentation routes", amount: "3 locales", status: "done", details: [{ id: "task-detail-route-complete", label: "Navbar page rendered", meta: "3 / 3" }] },
       { kind: "tool", id: "tool-search-error", verb: "Render", summary: "/docs/patterns/navbar", status: "done", icon: "globe", command: "GET /docs/patterns/navbar", output: "200 in English, Simplified Chinese and Traditional Chinese." },
       ...(errorKind === "declined" ? [
-        { kind: "approval" as const, id: "approval-command-error", title: "Run documentation checks", verb: "pnpm test", message: "The reviewed action was rejected; the command was not run.", decision: "rejected" as const, decidedLabel: "Rejected", allowLabel: "Allow", denyLabel: "Deny" },
+        { kind: "approval" as const, id: "approval-command-error", title: "Run documentation checks", verb: "pnpm test", message: "The reviewed action was rejected; the command was not run.", decision: "rejected" as const, decidedLabel: "Denied", allowLabel: "Allow", denyLabel: "Deny" },
       ] : [
         { kind: "task" as const, id: "task-build-error", label: "Run documentation checks", amount: "1 command", status: "failed" as const, details: [{ id: "task-detail-error", label: "Typecheck failed", meta: "exit 2" }] },
         { kind: "tool" as const, id: "tool-build-error", verb: "Run", summary: "pnpm test", status: "error" as const, icon: "terminal" as const, command: "pnpm test", output: "Typecheck failed in the project configuration." },

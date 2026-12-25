@@ -15,7 +15,7 @@ export interface AgentAvatarProps {
     tone?: "ink" | "color";
     /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
-    /** Names the face for assistive technology. Without it the mark is decoration. */
+    /** Names the agent for assistive technology. Without it the mark is decoration. */
     label?: string;
     className?: string;
 }
@@ -32,18 +32,28 @@ function random(seed: string) {
     };
 }
 
+/** The four pairs of squares that change places when the mark is turned half round. The middle one stays. */
+const PAIRS = [[0, 8], [2, 6], [1, 7], [3, 5]] as const;
+const FAINT = 0.1;
+const HALF = 0.42;
+
 /**
- * Every shape a mark can have: nine squares, mirrored left to right, three to seven of them full. A row is two bits,
- * its sides and its middle. Left out are the ones that look back at you: two squares level with each other with
- * nothing between them (eyes) over a middle square or a full row (a mouth).
+ * Every shape a mark can have, as the ink of nine squares. Each reads the same upside down and none is its own mirror
+ * image: what has no head, no feet and no two sides alike is never taken for a face or a figure. One pair that is not
+ * full may stand at half ink, for more marks that differ in black alone.
  */
-const SHAPES: readonly (readonly boolean[])[] = Array.from({ length: 64 }, (_, n) => [0, 1, 2].map((r) => (n >> (r * 2)) & 3))
-    .filter((rows) => {
-        const count = rows.reduce((sum, row) => sum + (row & 1 ? 2 : 0) + (row & 2 ? 1 : 0), 0);
-        const face = [0, 1].some((r) => rows[r] === 1 && rows.slice(r + 1).some((below) => below === 2 || below === 3));
-        return count >= 3 && count <= 7 && !face;
-    })
-    .map((rows) => rows.flatMap((row) => [Boolean(row & 1), Boolean(row & 2), Boolean(row & 1)]));
+const SHAPES: readonly (readonly number[])[] = [0, 1].flatMap((corner) => Array.from({ length: 8 }, (_, n) => n).flatMap((n) => {
+    const full = [corner === 0, corner === 1, Boolean(n & 1), Boolean(n & 2)];
+    const middle = Boolean(n & 4);
+    if (n === 0) return [];
+    const draw = (half: number) => {
+        const ink = Array<number>(9).fill(FAINT);
+        PAIRS.forEach((pair, k) => pair.forEach((at) => { ink[at] = full[k] ? 1 : k === half ? HALF : FAINT; }));
+        ink[4] = middle ? 1 : FAINT;
+        return ink;
+    };
+    return [draw(-1), ...[2, 3].filter((k) => !full[k]).map(draw)];
+}));
 
 /** Eight hues an eighth of the circle apart, at one lightness and one chroma, so none shouts. */
 const HUES = [25, 70, 115, 160, 205, 250, 295, 340];
@@ -98,16 +108,18 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", lab
                 style={cut ? { maskImage: cut, WebkitMaskImage: cut } : undefined}
             >
                 <span data-cells className="grid grid-cols-3" style={{ gap }}>
-                    {cells.map((full, i) => (
+                    {cells.map((ink, i) => (
                         <span
                             key={i}
-                            data-off={full ? undefined : ""}
-                            className={cn("bg-current", working && visible && "yunui-pixel-cell")}
+                            data-off={ink === 1 ? undefined : ""}
+                            // Where nothing may move, a working agent keeps its shape rather than fading to the squares' resting ink.
+                            className={cn("bg-current", working && visible && "yunui-pixel-cell motion-reduce:opacity-(--ink)!")}
                             style={{
                                 width: cell,
                                 height: cell,
                                 borderRadius: Math.max(1, Math.round(cell * 0.25)),
-                                opacity: working && visible ? undefined : full ? 1 : 0.1,
+                                opacity: working && visible ? undefined : ink,
+                                ["--ink" as string]: ink,
                                 ["--yunui-pixel-dur" as string]: "1400ms",
                                 ["--yunui-pixel-delay" as string]: `${i * 100}ms`,
                             }}

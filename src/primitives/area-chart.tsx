@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } 
 import { ChartEmpty, ChartTooltip, consumeKey, GridLine, Swatch, TONE_VAR, tooltipSide, useWidth } from "./chart-parts";
 import { cn } from "../lib/cn";
 import { monotonePath } from "../lib/monotone-path";
+import { thinRun } from "../lib/chart-math";
 
 // =====================================================
 // AREA CHART
@@ -93,7 +94,8 @@ export function AreaChart({
   const x = (i: number) => PAD + (i / Math.max(points.length - 1, 1)) * (width - PAD * 2);
   const y = (i: number) => bottom - ((values[i]! - minVal) / span) * (bottom - Math.max(PAD, height * 0.1));
 
-  const linePath = monotonePath(points.map((_, i) => ({ x: x(i), y: y(i) })));
+  // built when the data or the size changes, not for every move of the pointer
+  const linePath = useMemo(() => monotonePath(thinRun(points.map((_, i) => ({ x: x(i), y: y(i) })), width)), [points, width, height]); // eslint-disable-line react-hooks/exhaustive-deps
   const areaPath = `${linePath} L ${x(points.length - 1)},${bottom} L ${x(0)},${bottom} Z`;
   const active = hovered !== null && hovered < points.length ? hovered : null;
   const fmt = formatValue ?? ((v: number) => String(v));

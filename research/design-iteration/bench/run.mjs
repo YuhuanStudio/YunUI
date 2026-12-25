@@ -29,11 +29,13 @@ async function open(query) {
 }
 const metrics = async (page) => (page.cdp ? Object.fromEntries((await page.cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value])) : {});
 const reset = (page) => page.evaluate(() => { const c = window.__c; c.commits = c.ms = c.renders = c.rafs = c.timeouts = 0; c.by = {}; c.long.length = 0; c.events.length = 0; window.__count = true; });
-async function measure(page, label, act) {
+// `quiet` counts no frames: asking for every frame makes each one update the running animations (120 style
+// recalculations in 2 s of an idle page that does 10 without it).
+async function measure(page, label, act, { quiet = false } = {}) {
   await reset(page);
   const a = await metrics(page);
   const t = Date.now();
-  await page.evaluate(() => { const f = (window.__frames = []); let p = performance.now(); const s = (n) => { f.push(n - p); p = n; if (window.__count) window.__raf0(s); }; window.__raf0(s); });
+  await page.evaluate((quiet) => { const f = (window.__frames = []); if (quiet) return; let p = performance.now(); const s = (n) => { f.push(n - p); p = n; if (window.__count) window.__raf0(s); }; window.__raf0(s); }, quiet);
   await act();
   await page.evaluate(() => window.__painted());
   const b = await metrics(page);
@@ -80,7 +82,7 @@ if (what === "catalog") {
     const page = await open(`?s=${s}${process.env.VARIANT ? `&v=${process.env.VARIANT}` : ""}${process.env.N ? `&n=${process.env.N}` : ""}`);
     console.log(s, await page.evaluate(() => `mount=${window.__mount.toFixed(0)}ms nodes=${document.getElementsByTagName("*").length} listeners=${window.__c.listeners} observers=${window.__c.observers} intervals=${window.__c.intervals.size}`));
     await page.waitForTimeout(1500);
-    await measure(page, "idle 5 s", () => page.waitForTimeout(5000));
+    await measure(page, "idle 5 s", () => page.waitForTimeout(5000), { quiet: true });
     if (s === "chat") {
       await measure(page, "type 30 keys", () => page.locator("textarea").first().pressSequentially("typing into the composer here ", { delay: 40 }));
       await measure(page, "stream 80/s for 10 s", () => page.evaluate(() => window.__ops.stream(80, 10)));

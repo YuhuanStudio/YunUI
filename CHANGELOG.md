@@ -62,6 +62,7 @@ patch = fixes, anything may change between 0.x releases).
 - `AgentTimeline`: tasks can `wrap` and be `"paused"`; an approval takes `content`, `choice`, `queue` and `keyHints` (number keys answer).
 - `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
 - `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
+- For hosts that had to work around it: `ChatComposer` sends while a reply runs (`sendWhileLoading`), takes a row at the foot of the model menu (`modelFooter`) and lets the host drive its drag state; an `AgentReply` `tools` part takes every control of `AgentTimeline`; `AgentTimeline` tools have warning and waiting states and a duration, and an approval any number of extra answers; `ApprovalQuestion` answers to number keys and has a foot; `AgentPlan` steps wrap; both `CodeBlock`s take `wrap` and `onCopy`; `MessageEditor` can submit on Enter and show a hint; `ImageLightbox` shows a caption; `CredentialField` can be not secret.
 - `ArtifactCard`: `changes` draws a change file by file, with counts, old and new line numbers and marked lines.
 - `Badge`: `size` and `onRemove`. `Alert`: `actions`, `meta`, `onDismiss` and `titleInline`. `AccordionContent`: `keepMounted` (closed content stays in the page). `SegmentedBar`: `progressbar` and `valueText`. `Progress`: `indicatorClassName`.
 - `CapabilityBadge` draws the audio, video, music, 3D and realtime capabilities. `AgentTimeline`: `labels.approved` and `labels.rejected`.
@@ -103,6 +104,10 @@ patch = fixes, anything may change between 0.x releases).
 - `Tag`, `Banner`, `FAQ` and `StackedProgress` are now built on `Badge`, `Alert`, `Accordion` and `SegmentedBar`. Names, props and looks are unchanged; `FAQ` questions are headings and answer to the arrow keys.
 - `AccountMenu` shows initials when there is no picture. `ModelUsageRow` writes short token counts ("128K"). `ThemeToggle` names its themes Light, Dark, Black and System, and `variant` no longer changes its look.
 - Deprecated: `HoverRow` (use `ListItem`) and `useAnchoredPosition` (use `FloatingPanel`).
+- `ApprovalQuestion`: a single choice goes on to the next question by itself (never the last), and buttons that cannot be used are not drawn.
+- One set of words and marks for agent states: "Failed" and "Denied" in place of "Error" and "Rejected", "Regenerate" where nothing failed. A row that waits for approval cannot be folded, and the title is the last thing to give way on a phone.
+- `AgentAvatar` draws other marks than before for every seed: abstract shapes that read the same upside down, told apart in black alone.
+- `AgentPlan` says its progress once, with Stop in the head. `ThinkingBlock` has no sparkle. `GenerationStats` writes a second or more in seconds. A closed `ChatSources` without favicons shows one globe. `MistakeCard`'s button says "Got it". A failed `ChatAttachment` is an ordinary box.
 - A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
 - The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
 - `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.

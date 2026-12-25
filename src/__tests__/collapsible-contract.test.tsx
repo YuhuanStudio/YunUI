@@ -79,6 +79,12 @@ describe("Collapsible", () => {
     expect(told).toHaveBeenCalledTimes(1);
   });
 
+  it("shows a force mounted body whether open or not, as Radix does: the host's classes say how it shuts", () => {
+    render(<Collapsible><CollapsibleTrigger>t</CollapsibleTrigger><CollapsibleContent forceMount>kept</CollapsibleContent></Collapsible>);
+    expect(screen.getByText("kept")).not.toHaveAttribute("hidden");
+    expect(screen.getByText("kept")).toHaveAttribute("data-state", "closed");
+  });
+
   it("toggles a DisclosureCard and shows the summary only shut", async () => {
     const user = userEvent.setup();
     render(<DisclosureCard title="Title" summary="one line">inside</DisclosureCard>);
