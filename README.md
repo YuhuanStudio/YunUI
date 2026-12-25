@@ -45,7 +45,7 @@ Consumers must be on **React 19** and **Tailwind CSS v4** (peer dependencies).
 
 If you import `@yuhuanowo/yunui/content`, install its statically imported
 rendering peers in your app as well: `react-markdown`, `remark-gfm`,
-`remark-math`, `rehype-raw`, `rehype-katex`, `rehype-slug`, `katex`, and `shiki`.
+`remark-math`, `rehype-raw`, `rehype-slug`, `katex`, and `shiki`.
 `mermaid` is loaded on demand and is only needed when rendering Mermaid charts.
 The `yunui doctor` command checks content stylesheet wiring; it does not check
 whether these renderer peers resolve in the host app, so verify with the host

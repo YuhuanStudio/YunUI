@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useMemo } from "react";
-import katex from "katex";
+import { Suspense, use, useMemo } from "react";
+import { loadMath } from "./math-engine";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useContentT } from "./use-content-t";
@@ -17,11 +17,22 @@ export interface MathRendererProps {
  * Render a LaTeX expression with KaTeX. Requires `katex/dist/katex.min.css` to
  * be imported by the host app.
  */
-export function MathRenderer({ math, block = false, className }: MathRendererProps) {
+export function MathRenderer(props: MathRendererProps) {
+  return (
+    <Suspense fallback={<code className={cn("font-mono text-[0.92em] [overflow-wrap:anywhere]", props.block && "my-4 block py-4 text-center", props.className)}>{props.math}</code>}>
+      <Typeset {...props} />
+    </Suspense>
+  );
+}
+
+function Typeset({ math, block = false, className }: MathRendererProps) {
+  // once KaTeX is in, this reads it without suspending
+  const katex = use(loadMath());
   const t = useContentT();
   // Drawn while rendering, not in an effect: a formula that appears a frame late starts at no height and
   // pushes everything under it down. The server's HTML holds it too.
   const { html, error } = useMemo(() => {
+    if (!katex) return { html: "", error: math };
     try {
       return {
         html: katex.renderToString(math, {
@@ -50,7 +61,7 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
     // `t` omitted on purpose — only read in the catch fallback; an unstable
     // host translator would otherwise redraw every formula on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [math, block]);
+  }, [katex, math, block]);
   const drawn = useMemo(() => ({ __html: html }), [html]);
 
   if (error) {
