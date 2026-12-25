@@ -55,6 +55,21 @@ the reasoning indicator.
 />
 ```
 
+## Inline and live
+
+`variant="inline"` draws the numbers as one muted line for a message header. While a reply streams, `live` updates them at a readable pace (at most every 240 ms) without moving the line, and `waitingLabel` shows until the first token. `details` adds a focusable tooltip with the exact numbers; name the row with `detailsLabel`.
+
+<ComponentPreview title="GenerationStats inline">
+  <GenerationStats
+    variant="inline"
+    promptTokens={28}
+    tokens={82}
+    tokensPerSecond={154.5}
+    ttftMs={103}
+    latencyMs={634}
+  />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="GenerationStats" />

@@ -1,7 +1,7 @@
 import { IconTile } from "yunui";
 import { Gauge } from "lucide-react";
 
-A small tile that carries one glyph (an icon, a provider mark, an initial): the leading slot of a section header, a table entity cell or a list row. `size` picks 36 px or 28 px, `shape` a soft square or a circle, `bordered` adds a hairline. It is decorative (`aria-hidden`) unless you give it an `aria-label`.
+A small tile that carries one glyph (an icon, a provider mark, an initial): the leading slot of a section header, a table entity cell or a list row. `size` takes px or a step (`"md"` 36 px, `"sm"` 28 px), `shape` a soft square or a circle, `bordered` adds a hairline. Leave it unnamed next to a visible label.
 
 ## Import
 
@@ -21,7 +21,7 @@ import { IconTile } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
-All other `<span>` props are forwarded; pass `role="img"` with `aria-label` when the glyph alone carries meaning.
+All other `<span>` props are forwarded; pass `label` when the glyph alone carries meaning.
 
 ## Props
 

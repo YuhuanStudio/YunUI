@@ -1,7 +1,7 @@
 import { IconTile } from "yunui";
 import { Gauge } from "lucide-react";
 
-承载单一符号（图标、供应商标志、首字母）的小方块：分区标题、表格实体单元格或列表行的前导位置。`size` 选择 36 px 或 28 px，`shape` 选择圆角方形或圆形，`bordered` 添加细边框。默认为装饰性（`aria-hidden`），提供 `aria-label` 后才会对外公开。
+承载单一符号（图标、供应商标志、首字母）的小方块：分区标题、表格实体单元格或列表行的前导位置。`size` 接受像素值或档位（`"md"` 36 px、`"sm"` 28 px），`shape` 选择圆角方形或圆形，`bordered` 添加细边框。旁边已有可见文字时不需要命名。
 
 ## 导入
 
@@ -21,7 +21,7 @@ import { IconTile } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
-其余 `<span>` 属性会原样转传；符号本身承载含义时，请同时传入 `role="img"` 与 `aria-label`。
+其余 `<span>` 属性会原样转传；符号本身承载含义时，请传入 `label`。
 
 ## 属性
 

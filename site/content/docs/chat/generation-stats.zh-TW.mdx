@@ -54,6 +54,22 @@ import { GenerationStats } from "@yuhuanowo/yunui/chat";
 />
 ```
 
+## 行內與即時
+
+`variant="inline"` 把數字畫成一行淡色文字，適合放在訊息標題旁。回覆仍在產生時，`live` 會以易讀的節奏更新（最多每 240 毫秒一次）且不會讓整行跳動，第一個 token 到達前顯示 `waitingLabel`。`details` 加上可聚焦的提示框，列出精確數字；用 `detailsLabel` 為這一行命名。
+
+<ComponentPreview title="GenerationStats inline">
+  <GenerationStats
+    variant="inline"
+    promptTokens={28}
+    tokens={82}
+    tokensPerSecond={154.5}
+    ttftMs={103}
+    latencyMs={634}
+    labels={{ in: "輸入", out: "輸出", ttft: "首字", seconds: "秒" }}
+  />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="GenerationStats" />
