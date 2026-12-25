@@ -38,6 +38,10 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
 
 當程式碼由別處完成語法上色（伺服器、Worker、差異檢視）時，傳入 `lines` 取代字串。各行以 `key`（或位置）辨識並做了記憶化，串流附加時已選取的文字與捲動位置維持不變。`number`、`oldNumber` 設定行號，`kind` 繪製差異標記與底色，並附文字說明。複製時優先取程式碼字串，否則取各行文字（不含行號與標記）。這種區塊完整顯示，不摺疊。
 
+<ComponentPreview title="串流傳入的行">
+  <ReadyLinesDemo />
+</ComponentPreview>
+
 ```tsx
 <CodeBlock
   language="ts"

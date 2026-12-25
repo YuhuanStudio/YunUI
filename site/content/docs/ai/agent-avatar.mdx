@@ -1,4 +1,4 @@
-A face for an agent, generated from a seed: the same seed always draws the same bubbles. Ink by default, coloured on request. It is a few CSS gradients, so a long roster costs next to nothing.
+A mark for an agent, from a seed: nine squares in an order of ink that is its own, and the same seed always draws the same one. Ink by default, a colour of its own on request. People are round and agents are tiles, so the two are told apart in a list. It is nine elements and nothing runs at rest.
 
 ## Import
 
@@ -18,7 +18,7 @@ import { AgentAvatar } from "@yuhuanowo/yunui/ai";
 <AgentAvatar seed={agent.id} size={36} state="working" label={`${agent.name}, working`} />
 ```
 
-Sizes are 20, 28, 36, 44 and 104. `working` turns the bubbles slowly, pauses off screen and stays still under reduced motion; `waiting` adds a dot. The face is decoration unless you pass `label`; put the state in that label when nothing else says it.
+Sizes are 20, 28, 36, 44 and 104. `working` lights the squares in turn, as while loading, pauses off screen and stays still under reduced motion; `waiting` adds a dot. The mark is decoration unless you pass `label`; put the state in that label when nothing else says it.
 
 ## Props
 

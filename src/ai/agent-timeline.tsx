@@ -319,7 +319,7 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
 
 /** Allowed and expired stay quiet; a refusal is said in red. */
 function Decision({ decision, label }: { decision: "approved" | "rejected" | "expired"; label?: string }) {
-    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "rejected" ? "text-error" : "text-muted-foreground")}>{label ?? decision}</span>;
+    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "rejected" ? "text-soft" : "text-muted-foreground")}>{label ?? decision}</span>;
 }
 
 /** What became of a request nobody answered, and the one way on. */
@@ -517,7 +517,7 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAs
                     ? null
                     : block.decision
                         ? <Decision decision={block.decision} label={block.decidedLabel} />
-                        : <AgentStatus state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
+                        : <AgentStatus marked state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
                 meta={block.decision ? undefined : queueText(block.queue, labels ?? {})}
             />
             {block.message != null || block.argsText || block.content != null || !block.decision || expired ? (

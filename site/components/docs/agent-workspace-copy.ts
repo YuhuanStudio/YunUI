@@ -33,7 +33,7 @@ const en = {
   segments: { system: "System prompt", tools: "Tools", files: "Files and sources", messages: "Messages" },
   builtIn: "Built-in tools",
   plan: { five: "5-hour limit", week: "Weekly limit", soon: "in 3 h", monday: "Monday 09:00" },
-  days: ["Monday", "Tuesday", "Wednesday"], today: "Today",
+  day: (date: Date) => date.toLocaleDateString("en", { month: "short", day: "numeric" }), today: "Today",
   usageLabels: {} as UsageLabels,
 };
 export type AgentWorkspaceCopy = typeof en;
@@ -69,10 +69,10 @@ const zhTW: AgentWorkspaceCopy = {
   segments: { system: "系統提示詞", tools: "工具", files: "檔案與來源", messages: "訊息" },
   builtIn: "內建工具",
   plan: { five: "5 小時上限", week: "每週上限", soon: "3 小時後", monday: "週一 09:00" },
-  days: ["週一", "週二", "週三"], today: "今天",
+  day: (date) => date.toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" }), today: "今天",
   usageLabels: {
-    context: "上下文", used: (p) => `已使用 ${p}`, contextUsed: (p) => `上下文：已使用 ${p}`, freeSpace: "剩餘空間", details: "用量詳情", title: "用量", close: "關閉", sections: "用量分類",
-    tokens: "Token", models: "模型", limits: "上限", input: "輸入", output: "輸出", reasoning: "推理", cacheRead: "快取讀取", cacheWrite: "快取寫入", total: "總計", cacheHitRate: "快取命中率", cost: "費用", byDay: "每日",
+    context: "上下文", of: (used, limit) => `${used} / ${limit}`, contextUsed: (p) => `上下文：已使用 ${p}`, left: (n) => `剩下 ${n}`, freeSpace: "剩餘空間", details: "用量詳情", title: "用量", close: "關閉",
+    tokens: "Token", models: "模型", limits: "上限", input: "輸入", output: "輸出", reasoning: "推理", cacheRead: "快取讀取", cacheWrite: "快取寫入", total: "總計", answer: "回答", fromCache: (p) => `${p} 來自快取`, cost: "費用", byDay: "每日",
     percentUsed: (p) => `已使用 ${p}`, resets: (when) => `${when}重置`, calls: (n) => `${n} 次`, modelTokens: (n) => `${n.toLocaleString()} token`,
   },
 };
@@ -108,10 +108,10 @@ const zhCN: AgentWorkspaceCopy = {
   segments: { system: "系统提示词", tools: "工具", files: "文件与来源", messages: "消息" },
   builtIn: "内置工具",
   plan: { five: "5 小时上限", week: "每周上限", soon: "3 小时后", monday: "周一 09:00" },
-  days: ["周一", "周二", "周三"], today: "今天",
+  day: (date) => date.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }), today: "今天",
   usageLabels: {
-    context: "上下文", used: (p) => `已使用 ${p}`, contextUsed: (p) => `上下文：已使用 ${p}`, freeSpace: "剩余空间", details: "用量详情", title: "用量", close: "关闭", sections: "用量分类",
-    tokens: "Token", models: "模型", limits: "上限", input: "输入", output: "输出", reasoning: "推理", cacheRead: "缓存读取", cacheWrite: "缓存写入", total: "总计", cacheHitRate: "缓存命中率", cost: "费用", byDay: "每日",
+    context: "上下文", of: (used, limit) => `${used} / ${limit}`, contextUsed: (p) => `上下文：已使用 ${p}`, left: (n) => `剩余 ${n}`, freeSpace: "剩余空间", details: "用量详情", title: "用量", close: "关闭",
+    tokens: "Token", models: "模型", limits: "上限", input: "输入", output: "输出", reasoning: "推理", cacheRead: "缓存读取", cacheWrite: "缓存写入", total: "总计", answer: "回答", fromCache: (p) => `${p} 来自缓存`, cost: "费用", byDay: "每日",
     percentUsed: (p) => `已使用 ${p}`, resets: (when) => `${when}重置`, calls: (n) => `${n} 次`, modelTokens: (n) => `${n.toLocaleString()} token`,
   },
 };

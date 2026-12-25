@@ -55,17 +55,22 @@ export function ConnectRequestDemo() {
   );
 }
 
+const TEAM = ["Research", "Release", "Support", "Finance", "Design", "Ops", "Legal", "Data"];
+
 export function AgentAvatarDemo() {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex w-full max-w-md flex-col items-center gap-6">
       {(["ink", "color"] as const).map((tone) => (
-        <div key={tone} className="flex flex-wrap items-end justify-center gap-3">
-          {([20, 28, 36, 44, 104] as const).map((size) => <AgentAvatar key={size} seed="research" size={size} tone={tone} />)}
+        <div key={tone} className="flex flex-wrap justify-center gap-2">
+          {TEAM.map((name) => <AgentAvatar key={name} seed={name} size={36} tone={tone} />)}
         </div>
       ))}
-      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-end justify-center gap-3">
+        {([20, 28, 36, 44, 104] as const).map((size) => <AgentAvatar key={size} seed="Release" size={size} />)}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground">
         {(["idle", "working", "waiting"] as const).map((state) => (
-          <span key={state} className="flex items-center gap-2"><AgentAvatar seed="release" size={44} state={state} />{state}</span>
+          <span key={state} className="flex items-center gap-2"><AgentAvatar seed="Ops" size={44} state={state} />{state}</span>
         ))}
       </div>
     </div>

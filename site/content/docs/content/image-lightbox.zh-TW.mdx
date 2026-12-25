@@ -35,6 +35,10 @@ const [open, setOpen] = useState(false);
 
 傳入 `items` 取代 `src`，即可用按鈕或方向鍵瀏覽圖片與影片（影片取得焦點時方向鍵用來快轉）。`index` / `onIndexChange` 用於受控，`defaultIndex` 指定開啟位置，`actions` 加入宿主按鈕。
 
+<ComponentPreview title="多張圖片">
+  <ImageLightboxGalleryDemo />
+</ComponentPreview>
+
 ```tsx
 <ImageLightbox
   isOpen={open}

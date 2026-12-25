@@ -38,6 +38,10 @@ import { CodeBlock, InlineCode } from "@yuhuanowo/yunui/content";
 
 When something else highlights the code (a server, a worker, a diff view), pass `lines` instead of a string. Rows are keyed by `key` (or position) and memoised, so a selection and the scroll position survive lines appended while streaming. `number` and `oldNumber` set the gutter, `kind` draws diff marks and tints with a text alternative. Copy takes the code string when given, otherwise the lines' text without numbers and marks. Such a block is shown whole, never folded.
 
+<ComponentPreview title="Lines from a stream">
+  <ReadyLinesDemo />
+</ComponentPreview>
+
 ```tsx
 <CodeBlock
   language="ts"

@@ -94,7 +94,12 @@ export function usageOf(c: AgentWorkspaceCopy, turns: readonly TurnCost[], model
   const all = [...byModel.values()].reduce((a, row) => a + row.tokens, 0);
   const models: UsageModel[] = [...byModel].map(([id, row]) => ({ id, name: find(id)[1], icon: icon(find(id)[2]), ...row, share: (row.tokens / all) * 100 }));
   const history: UsageDay[] = [
-    ...c.days.map((label, i) => ({ id: label, label, input: [22_000, 41_000, 18_000][i], output: [6_000, 11_000, 4_000][i], cacheRead: [9_000, 20_000, 7_000][i] })),
+    // thirteen made-up days before today
+    ...[22, 41, 18, 9, 4, 33, 47, 29, 38, 16, 6, 3, 35].map((k, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - 13 + i);
+      return { id: `day-${i}`, label: c.day(date), input: k * 1_000, output: k * 270, cacheRead: k * 450 };
+    }),
     { id: "today", label: c.today, input: totals.input, output: totals.output, cacheRead: totals.cacheRead },
   ];
   const limits = [

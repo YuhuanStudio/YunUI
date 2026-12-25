@@ -36,10 +36,10 @@ describe("ConnectRequest", () => {
 });
 
 describe("AgentAvatar", () => {
-    it("draws the same face for the same seed, and is decoration unless named", () => {
+    it("draws the same mark for the same seed, and is decoration unless named", () => {
         const face = (seed: string) => {
             const view = render(<AgentAvatar seed={seed} />);
-            const style = view.container.querySelector("[data-bubbles]")!.getAttribute("style");
+            const style = view.container.querySelector("[data-cells]")!.innerHTML;
             expect(view.container.firstChild).toHaveAttribute("aria-hidden", "true");
             view.unmount();
             return style;

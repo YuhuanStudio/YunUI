@@ -1852,13 +1852,23 @@ select.input option,
   opacity: 1;
 }
 }
-.yunui-pin-row > [data-pin]:is(:hover, :focus-visible) .yunui-pin-mark {
+.yunui-pin-row > [data-pin]:focus-visible .yunui-pin-mark {
   --pin-line: 13px;
   opacity: 1;
   transform: translateY(-1px) rotate(-20deg);
 }
-.yunui-pin-row > [data-pin]:is(:hover, :focus-visible) .yunui-pin-mark::after {
+.yunui-pin-row > [data-pin]:focus-visible .yunui-pin-mark::after {
   transform: translateX(-50%) scale(1);
+}
+@media (hover: hover) {
+.yunui-pin-row > [data-pin]:hover .yunui-pin-mark {
+  --pin-line: 13px;
+  opacity: 1;
+  transform: translateY(-1px) rotate(-20deg);
+}
+.yunui-pin-row > [data-pin]:hover .yunui-pin-mark::after {
+  transform: translateX(-50%) scale(1);
+}
 }
 .yunui-pin-row > [data-pin]:active .yunui-pin-mark {
   transform: translateY(2px) scaleY(0.86);
@@ -1877,7 +1887,7 @@ select.input option,
 @media (prefers-reduced-motion: reduce) {
 .yunui-pin-mark,
 .yunui-pin-mark::after {
-  transition-duration: 1ms;
+  transition: none;
 }
 }
 

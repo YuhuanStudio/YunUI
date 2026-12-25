@@ -210,12 +210,38 @@ export function ApprovalQuestion({
         );
     });
 
+    // In the place of "Question 1 of 2": it says where you are and takes you elsewhere.
+    const marks = pageMarks && questions.length > 1 ? (
+                <nav aria-label={labels?.pages ?? "Questions"} className="-ml-1.5 mb-1 flex flex-wrap gap-0.5">
+                    {questions.map((item, index) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            aria-current={index === questionIndex ? "step" : undefined}
+                            aria-label={labels?.page?.(index + 1, item.title) ?? `Question ${index + 1}: ${item.title}`}
+                            title={item.title}
+                            data-answered={answered(item) || undefined}
+                            disabled={locked || !onActiveQuestionChange}
+                            onClick={() => onActiveQuestionChange?.(item.id)}
+                            className={cn(
+                                "inline-flex size-6 items-center justify-center rounded-full text-2xs font-medium tabular-nums text-muted-foreground hover:bg-hover disabled:pointer-events-none focus-ring",
+                                answered(item) && "border border-edge text-foreground",
+                                index === questionIndex && "bg-selected text-foreground",
+                            )}
+                        >
+                            {index + 1}
+                        </button>
+                    ))}
+                </nav>
+    ) : null;
+
     return (
         <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
             <div className="mb-2 flex items-start justify-between gap-3">
                 <div className="min-w-0">
+                    {marks}
                     <div aria-live="polite" aria-atomic="true">
-                        <p className="m-0 mb-1 text-xs tabular-nums text-muted-foreground">{labels?.progress?.(questionIndex + 1, questions.length) ?? `Question ${questionIndex + 1} of ${questions.length}`}</p>
+                        <p className={cn("m-0 mb-1 text-xs tabular-nums text-muted-foreground", marks && "sr-only")}>{labels?.progress?.(questionIndex + 1, questions.length) ?? `Question ${questionIndex + 1} of ${questions.length}`}</p>
                         <h3 id={`${generatedId}-title`} className="m-0 break-words text-sm font-semibold text-foreground">{question.title}</h3>
                     </div>
                     {question.message != null ? <div className="mt-1 text-xs text-muted-foreground">{question.message}</div> : null}
@@ -249,33 +275,9 @@ export function ApprovalQuestion({
                         disabled={locked}
                         placeholder={typeof question.notes === "object" ? question.notes.placeholder : undefined}
                         onChange={(event) => updateAnswer({ ...answer, notes: event.target.value })}
-                        className={cn(fieldClass({ size: "sm" }), "mt-1 block h-auto min-h-14 rounded-2xl py-2 text-base text-foreground md:text-xs")}
+                        className={cn(fieldClass({ size: "sm" }), "mt-1 block h-auto min-h-14 resize-none rounded-2xl py-2 text-base text-foreground md:text-xs")}
                     />
                 </label>
-            ) : null}
-
-            {pageMarks && questions.length > 1 ? (
-                <nav aria-label={labels?.pages ?? "Questions"} className="mt-3 flex flex-wrap justify-center gap-1">
-                    {questions.map((item, index) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            aria-current={index === questionIndex ? "step" : undefined}
-                            aria-label={labels?.page?.(index + 1, item.title) ?? `Question ${index + 1}: ${item.title}`}
-                            title={item.title}
-                            data-answered={answered(item) || undefined}
-                            disabled={locked || !onActiveQuestionChange}
-                            onClick={() => onActiveQuestionChange?.(item.id)}
-                            className={cn(
-                                "inline-flex size-6 items-center justify-center rounded-full text-2xs font-medium tabular-nums text-muted-foreground hover:bg-hover disabled:pointer-events-none focus-ring",
-                                answered(item) && "border border-edge text-foreground",
-                                index === questionIndex && "bg-selected text-foreground",
-                            )}
-                        >
-                            {index + 1}
-                        </button>
-                    ))}
-                </nav>
             ) : null}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
