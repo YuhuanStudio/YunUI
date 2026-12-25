@@ -9,6 +9,8 @@ async function open(page: Page, width: number, theme: string) {
   await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
   await page.goto("/showcase");
   await workspace(page).scrollIntoViewIfNeeded();
+  // A press before the page is live is lost, and WebKit under load is slow to get there.
+  await expect.poll(() => workspace(page).locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")))).toBe(true);
 }
 
 async function clean(page: Page, state: string) {
@@ -132,7 +134,7 @@ for (const width of [390, 1440]) {
     const menu = page.locator('[data-yunui="chat-composer-models"]');
     await menu.getByRole("combobox", { name: "Search models…" }).fill("sonnet");
     await menu.getByRole("slider", { name: "Effort" }).press("End");
-    await menu.getByRole("option", { name: /^Claude Sonnet 5\.6/ }).click();
+    await menu.getByRole("option", { name: /Claude Sonnet 5\.6/ }).click();
     await expect(ws.getByRole("button", { name: "Select a model: Claude Sonnet 5.6 · High" })).toBeVisible();
 
     await ws.getByRole("button", { name: "Voice input" }).click();

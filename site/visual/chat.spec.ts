@@ -59,9 +59,7 @@ for (const theme of ["light", "dark"] as const) {
 
     const trigger = demo.getByRole("button", { name: "Select a model" });
     await trigger.click();
-    const id = await trigger.getAttribute("aria-controls");
-    expect(id).toBeTruthy();
-    const menu = page.locator(`#${id}`);
+    const menu = page.locator('[data-yunui="chat-composer-models"]');
     await expect(menu).toBeVisible();
     const readGeometry = () => menu.evaluate(element => {
       const bounds = { left: 0, right: window.innerWidth };
@@ -124,9 +122,8 @@ for (const theme of ["light", "dark"] as const) {
       const demo = page.getByTestId("chat-demo-root");
       const trigger = demo.getByRole("button", { name: "Select a model" });
       await trigger.click();
-      const menuId = await trigger.getAttribute("aria-controls");
-      expect(menuId).toBeTruthy();
-      const menu = page.locator(`#${menuId}`);
+      // The panel, not the list in it: the panel is what has to fit.
+      const menu = page.locator('[data-yunui="chat-composer-models"]');
       await expect(menu).toBeVisible();
       await expect(menu.getByRole("option", { name: "Reasoning model" })).toBeVisible();
 

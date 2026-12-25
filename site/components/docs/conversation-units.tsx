@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, SegmentedTray } from "yunui";
-import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
+import { ChatAttachment, StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
 import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, AgentChat, type SelectionActionsState, type DiffTableState, type AgentChatMessage } from "yunui/ai";
 import { TokenConfidence, ShortcutSheet } from "yunui/patterns";
 import { CodeBlock } from "yunui/content";
@@ -167,7 +167,7 @@ export function MessageEditDemo() {
       id: "u",
       role: "user",
       content: current.text,
-      edit: { onSubmit: (text) => { setTurn((t) => ({ ...t, prompt: t.prompts.length, prompts: [...t.prompts, { text, replies: answers(text).slice(0, 1), reply: 0 }] })); setEvent("Host resent the edited prompt as version " + (turn.prompts.length + 1) + "."); } },
+      edit: { onSubmit: (text) => { setTurn((t) => ({ ...t, prompt: t.prompts.length, prompts: [...t.prompts, { text, replies: answers(text).slice(0, 1), reply: 0 }] })); setEvent("Host resent the edited prompt as version " + (turn.prompts.length + 1) + "."); }, onSaveOnly: (text) => { setTurn((t) => ({ ...t, prompts: t.prompts.map((p, i) => (i === t.prompt ? { ...p, text } : p)) })); setEvent("Host saved the text. Nothing was resent."); } },
       versions: { index: turn.prompt, count: turn.prompts.length, onChange: (i) => setTurn((t) => ({ ...t, prompt: i })) },
     },
     {
@@ -193,7 +193,7 @@ export function MessageEditDemo() {
             placeholder: "Paste or drop a file; press Up Arrow to edit the last message",
             onFiles: (picked) => setFiles((f) => [...f, ...picked.map((file) => file.name)]),
             onEditLast: () => setEditing("u"),
-            attachments: files.map((name) => <span key={name} className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-xs text-muted-foreground">{name}</span>),
+            attachments: files.map((name) => <ChatAttachment key={name} name={name} />),
             labels: { drop: "Drop files to attach" },
           }}
         />
