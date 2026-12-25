@@ -26,6 +26,9 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- Provider icons match whole name tokens, as developer icons already do: a provider id that merely contains a known name no longer shows its icon.
+- `ChatComposer`: the border and the "Drop files" hint of a file being dragged over it used a class that emitted no CSS.
+- Docs: the AgentLoading, ToolCall and ScrollArea pages answered 500.
 - `--color-accent-foreground` follows the theme (`--accent-foreground`: white in light, near-black in dark and OLED). It was a fixed `#ffffff`, so in dark the AudioPlayer play button (and `MediaGallery` audio rows) drew a white glyph on a near-white circle, and the accent hovers of the docs button and page actions turned their text white on white.
 
 ## [0.2.21] - 2026-12-22

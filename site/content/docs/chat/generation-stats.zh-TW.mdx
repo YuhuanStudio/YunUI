@@ -1,3 +1,5 @@
+import { GenerationStats } from "yunui/chat";
+
 助手一則回覆的一排指標膠囊 —— 輸出 token 數、吞吐量(token/秒)與延遲。純展示、由資料驅動:傳入你手上有的數值,它只渲染那些,排成一排與其餘聊天外觀一致的 `bg-muted` 膠囊。完全沒有資料時,不渲染任何東西。
 
 未明確傳入 `tokensPerSecond` 時,吞吐量會由 `tokens` + `latencyMs` 推導。單位文字可透過 `labels` 設定,元件本身不內建任何文案 —— 預設為英文(`tokens` / `tok/s` / `ms`)。

@@ -176,6 +176,29 @@ export function getModelIconPath(developer: string | null | undefined, ...ids: A
     );
 }
 
+/**
+ * The longest known key (at least 3 characters) that starts a token of `input`, or a run of up to four
+ * adjacent tokens ("deep seek"). Tokens are letter runs and digit runs, so "qwen2.5" reads as "qwen".
+ * A key in the middle of a token never matches: "inkling" is not Ling.
+ */
+function matchKeyByTokens(input: string, keys: Iterable<string>): string | null {
+    const runs: string[] = [];
+    const tokens = input.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
+    for (let i = 0; i < tokens.length; i++) {
+        let run = "";
+        for (let j = i; j < tokens.length && j < i + 4; j++) {
+            run += tokens[j];
+            runs.push(run);
+        }
+    }
+    let best: { key: string; length: number } | null = null;
+    for (const key of keys) {
+        const bare = key.replace(/[^a-z0-9]/g, "");
+        if (bare.length >= 3 && runs.some((run) => run.startsWith(bare)) && (!best || bare.length > best.length)) best = { key, length: bare.length };
+    }
+    return best?.key ?? null;
+}
+
 // Get icon path for developer (returns full path under /icons/models/).
 // This is the canonical developer-icon resolver shared with ModelIcon/ModelAvatar,
 // so a developer label/badge always matches the model avatar's developer icon.
@@ -195,26 +218,9 @@ function getDeveloperIconFile(developer: string): string | null {
         return developerIconMap[normalized];
     }
 
-    // Partial match on whole name tokens: a key of >=3 chars must start a token (letter run or
-    // digit run, so "qwen2.5" reads as "qwen"), or a run of up to four adjacent tokens ("deep seek").
-    // "inkling" is one token and does not match "ling"; the longest key wins.
-    const runs: string[] = [];
-    const tokens = developer.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
-    for (let i = 0; i < tokens.length; i++) {
-        let run = "";
-        for (let j = i; j < tokens.length && j < i + 4; j++) {
-            run += tokens[j];
-            runs.push(run);
-        }
-    }
-    let best: { key: string; file: string } | null = null;
-    for (const [key, file] of Object.entries(developerIconMap)) {
-        const bare = key.replace(/[^a-z0-9]/g, "");
-        if (bare.length >= 3 && runs.some((r) => r.startsWith(bare)) && (!best || bare.length > best.key.length)) {
-            best = { key: bare, file };
-        }
-    }
-    if (best) return best.file;
+    // Partial match on whole name tokens ("inkling" is one token and does not match "ling"); the longest key wins.
+    const key = matchKeyByTokens(developer, Object.keys(developerIconMap));
+    if (key) return developerIconMap[key];
 
     return null;
 }
@@ -354,14 +360,9 @@ export function getIconPath(providerId: string | null | undefined): string | nul
         return `/icons/providers/${normalized}.webp`;
     }
 
-    // Partial match: input must contain a known key (>=3 chars); prefer longest.
-    let best: { key: string; file: string } | null = null;
-    for (const [key, file] of Object.entries(providerIconMap)) {
-        if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-            best = { key, file };
-        }
-    }
-    if (best) return `/icons/providers/${best.file}`;
+    // Partial match on whole name tokens, as for developers.
+    const key = matchKeyByTokens(providerId ?? "", Object.keys(providerIconMap));
+    if (key) return `/icons/providers/${providerIconMap[key]}`;
 
     return null;
 }

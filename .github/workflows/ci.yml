@@ -104,6 +104,10 @@ jobs:
           pnpm --filter yunui-site start -p 3000 &
           npx --yes wait-on http://localhost:3000/docs --timeout 90000
           pnpm --filter yunui-site a11y
+      # A doc page can break at request time while the build stays green (a function prop crossing
+      # the server boundary, a missing import): three pages answered 500 in production.
+      - name: Every doc page renders in every locale
+        run: PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test docs-pages.spec.ts --project chromium
       # the ~23-minute regression matrix in both engines runs before a release and by hand (browser.yml)
       - name: Lint package (publint)
         run: pnpm exec publint

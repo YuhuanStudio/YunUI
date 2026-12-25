@@ -605,6 +605,23 @@ function getModelIconPath(developer, ...ids) {
   const dev = getModelDeveloperId(developer, ...ids);
   return getDeveloperIconPath(dev) ?? getIconPath(dev) ?? getIconPath(developer) ?? null;
 }
+function matchKeyByTokens(input, keys) {
+  const runs = [];
+  const tokens = input.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
+  for (let i = 0; i < tokens.length; i++) {
+    let run = "";
+    for (let j = i; j < tokens.length && j < i + 4; j++) {
+      run += tokens[j];
+      runs.push(run);
+    }
+  }
+  let best = null;
+  for (const key of keys) {
+    const bare = key.replace(/[^a-z0-9]/g, "");
+    if (bare.length >= 3 && runs.some((run) => run.startsWith(bare)) && (!best || bare.length > best.length)) best = { key, length: bare.length };
+  }
+  return best?.key ?? null;
+}
 function getDeveloperIconPath(developer) {
   if (!developer) return null;
   const file = getDeveloperIconFile(developer);
@@ -616,23 +633,8 @@ function getDeveloperIconFile(developer) {
   if (developerIconMap[normalized]) {
     return developerIconMap[normalized];
   }
-  const runs = [];
-  const tokens = developer.toLowerCase().match(/[a-z]+|[0-9]+/g) ?? [];
-  for (let i = 0; i < tokens.length; i++) {
-    let run = "";
-    for (let j = i; j < tokens.length && j < i + 4; j++) {
-      run += tokens[j];
-      runs.push(run);
-    }
-  }
-  let best = null;
-  for (const [key, file] of Object.entries(developerIconMap)) {
-    const bare = key.replace(/[^a-z0-9]/g, "");
-    if (bare.length >= 3 && runs.some((r) => r.startsWith(bare)) && (!best || bare.length > best.key.length)) {
-      best = { key: bare, file };
-    }
-  }
-  if (best) return best.file;
+  const key = matchKeyByTokens(developer, Object.keys(developerIconMap));
+  if (key) return developerIconMap[key];
   return null;
 }
 var providerIconMap = {
@@ -747,13 +749,8 @@ function getIconPath(providerId) {
   if (PROVIDER_ICON_SLUGS.has(normalized)) {
     return `/icons/providers/${normalized}.webp`;
   }
-  let best = null;
-  for (const [key, file] of Object.entries(providerIconMap)) {
-    if (key.length >= 3 && normalized.includes(key) && (!best || key.length > best.key.length)) {
-      best = { key, file };
-    }
-  }
-  if (best) return `/icons/providers/${best.file}`;
+  const key = matchKeyByTokens(providerId ?? "", Object.keys(providerIconMap));
+  if (key) return `/icons/providers/${providerIconMap[key]}`;
   return null;
 }
 function applyIconBase(path, base) {
@@ -1111,5 +1108,5 @@ function ModelAvatar({
 }
 
 export { CapabilitySelector, ModelAvatar, ModelIcon, PROVIDER_ICON_SLUGS, ProviderAvatar, ProviderIcon, ProviderNames, audioCapabilityConfig, getDeveloperIconPath, getDeveloperIdFromBaseModel, getIconPath, getModelDeveloperId, getModelIconPath, getProviderIconOptions, getProviderName, imageCapabilityConfig, llmCapabilityConfig, musicCapabilityConfig, normalizeProviderId, realtimeCapabilityConfig, threedCapabilityConfig, videoCapabilityConfig };
-//# sourceMappingURL=chunk-ENCONHCA.js.map
-//# sourceMappingURL=chunk-ENCONHCA.js.map
+//# sourceMappingURL=chunk-QKITH43H.js.map
+//# sourceMappingURL=chunk-QKITH43H.js.map
