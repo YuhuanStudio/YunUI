@@ -30,7 +30,7 @@ const TONES = {
     success: { box: "surface-success", ink: "text-success", Icon: CheckCircle2 },
     warning: { box: "surface-warning", ink: "text-warning", Icon: AlertTriangle },
     error: { box: "surface-error", ink: "text-error", Icon: AlertCircle },
-    accent: { box: "bg-accent-soft border-accent-soft", ink: "text-accent", Icon: AlertCircle },
+    accent: { box: "bg-accent-soft border-accent-soft", ink: "text-[color:var(--accent-ink,var(--accent))]", Icon: AlertCircle },
     // Quiet notice: the surface and text of the page, for states that are information, not a signal.
     neutral: { box: "bg-muted border-border", ink: "text-foreground", Icon: Info },
 };

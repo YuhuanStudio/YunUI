@@ -446,7 +446,6 @@
   /* The second colour marks where you are, never what to press: the focus ring, selected text, links. */
   --color-ring: var(--accent-ink);
   --focus-ring: var(--accent-ink);
-  --line-ink: var(--brand-ink);
   /* What fills a slider or a progress bar. Components read it with the ink as a fallback: a rule in this layer that
      recoloured them would lose to their own utility classes. */
   --fill-ink: var(--brand-solid-strong);
@@ -1237,7 +1236,7 @@ select.input option,
 
 .badge-accent {
   background: var(--accent-subtle);
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 
 /* A status is a coloured dot and words in ordinary ink. No tinted box: with four statuses in a table the boxes were
@@ -1342,7 +1341,7 @@ select.input option,
   --line: 3px;
   --line-length: 16px;
   --line-end: 2px;
-  --line-ink: var(--text-primary);
+  --line-ink: var(--brand-ink, var(--text-primary));
   --line-faint: 0.3;
   /* A row that can carry the line keeps the same room at both ends, so it is balanced when no line is there. The
      line stands in the middle of that room. */
@@ -3650,11 +3649,7 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
   --step-glow: var(--step);
 }
 [data-accent-source="brand"] .yunui-step-ink {
-  color: var(--brand-solid-strong, var(--brand-solid));
-}
-[data-accent-source="brand"].dark .yunui-step-ink,
-[data-accent-source="brand"] .dark .yunui-step-ink {
-  color: color-mix(in oklab, var(--brand-solid-strong, var(--brand-solid)) 62%, white);
+  color: var(--brand-ink);
 }
 .yunui-step-knob {
   left: calc(2px + (100% - 20px) * var(--p));

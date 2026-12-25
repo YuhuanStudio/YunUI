@@ -221,7 +221,7 @@ function BalancedSegments<T>({ options, value, onChange, disabled, fill, classNa
                                     title={opt.desc}
                                     onClick={() => onChange(opt.value)}
                                     // a label longer than the whole line breaks inside its capsule, never touching its ends
-                                    className={cn(segment, motion, fill && "h-auto min-h-6 whitespace-normal py-0.5 text-center leading-tight", "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-foreground ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
+                                    className={cn(segment, motion, fill && "h-auto min-h-6 whitespace-normal py-0.5 text-center leading-tight", "min-w-0 disabled:pointer-events-none disabled:opacity-50", on ? "bg-(--tray-selected,var(--bg-card)) text-[color:var(--brand-ink,var(--text-primary))] ring-1 ring-(--tray-selected-ring,var(--border-subtle))" : "text-soft hover:text-foreground")}
                                 >
                                     {body(opt)}
                                 </button>
