@@ -1119,6 +1119,20 @@
       "description": "Host actions (open, export…)."
     },
     {
+      "name": "changeLabels",
+      "type": "{ added?: string; removed?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "What a screen reader hears before a changed line."
+    },
+    {
+      "name": "changes",
+      "type": "readonly ArtifactChange[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The changed files, for `kind=\"diff\"`: each with its counts, line numbers and marked lines. `card` only."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -10504,7 +10518,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "A hint bar under the list — result counts, keyboard legends. Omit it and\nthe bar is not rendered at all."
+      "description": "A hint bar under the list, usually a keyboard legend. Omit it and\nthe bar is not rendered at all. A bar with key caps (`Kbd`) is hidden on touch."
     },
     {
       "name": "initial",

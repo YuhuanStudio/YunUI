@@ -773,7 +773,7 @@
       "source": "src/primitives/distribution-charts.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { BarChart } from \"@yuhuanowo/yunui\";",
-      "description": "A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they\nshrink to the container (no sideways scroll) and only every n-th bar prints its value and label;\nevery bar keeps its aria-label and title.",
+      "description": "A comparison of nonnegative values. Up to twelve categories whose names would not fit are drawn as rows\nwith the name in full; a longer series shrinks to the container (no sideways scroll) and only every n-th\nbar prints its value and label. Every bar keeps its aria-label and title.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -1438,7 +1438,7 @@
           "type": "((year: number, month: number) => string) | undefined",
           "description": "Month heading.",
           "source": "src/primitives/calendar.tsx",
-          "default": "`${year}-${month}`"
+          "default": "the month and year as the locale writes them"
         },
         {
           "name": "hideHeader",
@@ -1453,6 +1453,14 @@
           "type": "CalendarLabels | undefined",
           "description": "Every string the control announces.",
           "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the month heading, weekday initials and first column.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "the page's `lang`"
         },
         {
           "name": "marks",
@@ -1514,10 +1522,10 @@
         {
           "name": "weekStartsOn",
           "required": false,
-          "type": "0 | 1 | undefined",
-          "description": "First column.",
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
           "source": "src/primitives/calendar.tsx",
-          "default": "1 (Monday)"
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
         },
         {
           "name": "weekdays",
@@ -1525,7 +1533,7 @@
           "type": "readonly string[] | undefined",
           "description": "Weekday headings, Sunday first.",
           "source": "src/primitives/calendar.tsx",
-          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+          "default": "the locale's initials"
         }
       ],
       "inheritsExternalProps": true
@@ -1641,7 +1649,7 @@
           "type": "((year: number, month: number) => string) | undefined",
           "description": "Month heading.",
           "source": "src/primitives/calendar.tsx",
-          "default": "`${year}-${month}`"
+          "default": "the month and year as the locale writes them"
         },
         {
           "name": "hideHeader",
@@ -1656,6 +1664,14 @@
           "type": "CalendarLabels | undefined",
           "description": "Every string the control announces.",
           "source": "src/primitives/calendar.tsx"
+        },
+        {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the month heading, weekday initials and first column.",
+          "source": "src/primitives/calendar.tsx",
+          "default": "the page's `lang`"
         },
         {
           "name": "marks",
@@ -1717,10 +1733,10 @@
         {
           "name": "weekStartsOn",
           "required": false,
-          "type": "0 | 1 | undefined",
-          "description": "First column.",
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
           "source": "src/primitives/calendar.tsx",
-          "default": "1 (Monday)"
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
         },
         {
           "name": "weekdays",
@@ -1728,7 +1744,7 @@
           "type": "readonly string[] | undefined",
           "description": "Weekday headings, Sunday first.",
           "source": "src/primitives/calendar.tsx",
-          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+          "default": "the locale's initials"
         }
       ]
     },
@@ -2608,7 +2624,7 @@
           "name": "footer",
           "required": false,
           "type": "ReactNode",
-          "description": "A hint bar under the list — result counts, keyboard legends. Omit it and\nthe bar is not rendered at all.",
+          "description": "A hint bar under the list, usually a keyboard legend. Omit it and\nthe bar is not rendered at all. A bar with key caps (`Kbd`) is hidden on touch.",
           "source": "src/primitives/command-palette.tsx"
         },
         {
@@ -2770,7 +2786,7 @@
           "name": "footer",
           "required": false,
           "type": "ReactNode",
-          "description": "A hint bar under the list — result counts, keyboard legends. Omit it and\nthe bar is not rendered at all.",
+          "description": "A hint bar under the list, usually a keyboard legend. Omit it and\nthe bar is not rendered at all. A bar with key caps (`Kbd`) is hidden on touch.",
           "source": "src/primitives/command-palette.tsx"
         },
         {
@@ -3152,6 +3168,14 @@
           "source": "src/primitives/date-picker.tsx"
         },
         {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the field, the month heading and the calendar.",
+          "source": "src/primitives/date-picker.tsx",
+          "default": "the page's `lang`"
+        },
+        {
           "name": "max",
           "required": false,
           "type": "string | undefined",
@@ -3197,10 +3221,10 @@
         {
           "name": "weekStartsOn",
           "required": false,
-          "type": "0 | 1 | undefined",
-          "description": "First column.",
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
           "source": "src/primitives/date-picker.tsx",
-          "default": "1 (Monday)"
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
         },
         {
           "name": "weekdays",
@@ -3352,6 +3376,14 @@
           "source": "src/primitives/date-picker.tsx"
         },
         {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the field, the month heading and the calendar.",
+          "source": "src/primitives/date-picker.tsx",
+          "default": "the page's `lang`"
+        },
+        {
           "name": "max",
           "required": false,
           "type": "string | undefined",
@@ -3397,10 +3429,10 @@
         {
           "name": "weekStartsOn",
           "required": false,
-          "type": "0 | 1 | undefined",
-          "description": "First column.",
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
           "source": "src/primitives/date-picker.tsx",
-          "default": "1 (Monday)"
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
         },
         {
           "name": "weekdays",
@@ -4766,6 +4798,13 @@
           "description": "Gap (px) between the anchor and the panel.",
           "source": "src/lib/floating-panel.tsx",
           "default": "8"
+        },
+        {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "The side taken while it has the room: `\"top\"` for a control at the foot of what it belongs to.",
+          "source": "src/lib/floating-panel.tsx"
         }
       ]
     },
@@ -4777,7 +4816,7 @@
       "source": "src/lib/floating-panel.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { FloatingPanel } from \"@yuhuanowo/yunui\";",
-      "description": "A dropdown panel that floats: rendered into `document.body` with `position: fixed`\n(never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.\nMount it only while the dropdown is open. The panel is outside the trigger's DOM,\nso pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still\nbubble to the trigger's component tree, so key handlers on the wrapper keep working.\nA host surface that closes on an outside press finds the panel by `[data-yunui-floating]`.",
+      "description": "A dropdown panel that floats: rendered into `document.body` with `position: fixed`\n(never clipped by an ancestor's overflow), placed by {@link useFloatingPosition}.\nOpened from inside a modal surface (`role=\"dialog\"`, `alertdialog`, `aria-modal`), it is rendered inside that\nelement instead and shown in the browser's top layer: still unclipped, and \"inside\" to the surface's focus trap,\nscroll lock, outside press and `aria-hidden`, whichever library they come from.\nMount it only while the dropdown is open. The panel is outside the trigger's DOM,\nso pass its ref to `useDismissOnOutside(..., { extraRefs })`; React events still\nbubble to the trigger's component tree, so key handlers on the wrapper keep working.\nA host surface that closes on an outside press finds the panel by `[data-yunui-floating]`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -4845,6 +4884,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "See `FloatingOptions.side`.",
           "source": "src/lib/floating-panel.tsx"
         },
         {
@@ -4930,6 +4976,13 @@
           "source": "src/lib/floating-panel.tsx"
         },
         {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "See `FloatingOptions.side`.",
+          "source": "src/lib/floating-panel.tsx"
+        },
+        {
           "name": "tabExits",
           "required": false,
           "type": "boolean | undefined",
@@ -5009,13 +5062,6 @@
           "required": false,
           "type": "number | undefined",
           "description": "Exact width (px) when the panel is asked to follow the anchor's width.",
-          "source": "src/lib/floating-panel.tsx"
-        },
-        {
-          "name": "zIndex",
-          "required": false,
-          "type": "number | undefined",
-          "description": "Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it.",
           "source": "src/lib/floating-panel.tsx"
         }
       ]
@@ -8528,6 +8574,13 @@
           "default": "\"auto\""
         },
         {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | undefined",
@@ -8959,6 +9012,13 @@
           "default": "\"auto\""
         },
         {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | undefined",
@@ -9302,6 +9362,13 @@
           "default": "\"auto\""
         },
         {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | undefined",
@@ -9547,6 +9614,13 @@
           "description": "A search box at the top of the panel. `\"auto\"` shows it from nine options.",
           "source": "src/primitives/picker.tsx",
           "default": "\"auto\""
+        },
+        {
+          "name": "side",
+          "required": false,
+          "type": "\"top\" | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
         },
         {
           "name": "size",
@@ -10177,7 +10251,7 @@
       "source": "src/primitives/scroll-fade.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { ScrollFade } from \"@yuhuanowo/yunui\";",
-      "description": "A vertically scrolling region that fades its bottom edge only while more content is below.\nGive it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.",
+      "description": "A scrolling region that fades its far edge only while more content is past it: the bottom, or with\n`axis=\"x\"` the right.\nGive it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -10191,6 +10265,14 @@
       "signature": "(props: ScrollFadeProps & RefAttributes<HTMLDivElement>): ReactNode",
       "props": "ScrollFadeProps & RefAttributes<HTMLDivElement>",
       "propsFields": [
+        {
+          "name": "axis",
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined",
+          "description": "`x` scrolls sideways and fades the right edge while more is past it (tables, charts).",
+          "source": "src/primitives/scroll-fade.tsx",
+          "default": "\"y\""
+        },
         {
           "name": "depth",
           "required": false,
@@ -10217,6 +10299,14 @@
         }
       },
       "propsFields": [
+        {
+          "name": "axis",
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined",
+          "description": "`x` scrolls sideways and fades the right edge while more is past it (tables, charts).",
+          "source": "src/primitives/scroll-fade.tsx",
+          "default": "\"y\""
+        },
         {
           "name": "depth",
           "required": false,
@@ -10645,16 +10735,9 @@
           "route": "/docs/components/segmented-bar"
         }
       },
-      "signature": "({ segments, total, marks, height, legend, formatValue, label, progressbar, valueText, className, barProps, }: SegmentedBarProps): JSX.Element",
+      "signature": "({ segments, total, marks, height, legend, formatValue, label, progressbar, valueText, className, ...internal }: SegmentedBarProps): JSX.Element",
       "props": "SegmentedBarProps",
       "propsFields": [
-        {
-          "name": "barProps",
-          "required": false,
-          "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; }) | undefined",
-          "description": "",
-          "source": "src/primitives/segmented-bar.tsx"
-        },
         {
           "name": "className",
           "required": false,
@@ -10743,13 +10826,6 @@
         }
       },
       "propsFields": [
-        {
-          "name": "barProps",
-          "required": false,
-          "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; }) | undefined",
-          "description": "",
-          "source": "src/primitives/segmented-bar.tsx"
-        },
         {
           "name": "className",
           "required": false,
@@ -14739,7 +14815,7 @@
       "source": "src/primitives/tooltip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tooltip } from \"@yuhuanowo/yunui\";",
-      "description": "Radix Tooltip root — pairs a trigger with its content.",
+      "description": "Pairs a trigger with its content. Without a `TooltipProvider` above it brings its own, where Radix would throw.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -14750,7 +14826,7 @@
           "route": "/docs/components/tooltip"
         }
       },
-      "signature": "(props: TooltipPrimitive.TooltipProps): React.ReactNode | Promise<React.ReactNode>",
+      "signature": "(props: React.ComponentProps<typeof TooltipPrimitive.Root>): React.JSX.Element",
       "props": "TooltipPrimitive.TooltipProps",
       "inheritsExternalProps": true
     },
@@ -14788,7 +14864,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: TooltipPrimitive.TooltipProviderProps): React.ReactNode | Promise<React.ReactNode>",
+      "signature": "(props: React.ComponentProps<typeof TooltipPrimitive.Provider>): React.JSX.Element",
       "props": "TooltipPrimitive.TooltipProviderProps",
       "inheritsExternalProps": true
     },
@@ -16285,7 +16361,7 @@
       "source": "src/ai/agent-avatar.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { AgentAvatar } from \"@yuhuanowo/yunui/ai\";",
-      "description": "An agent's mark, from a seed: nine squares in an order of ink that is its own, the squares of `AgentLoading` and the\ncontext meter. At work they light in turn, as while loading. The idea of a seeded mark with idle, working and waiting\nstates follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.",
+      "description": "An agent's mark, from a seed: a shape of its own out of nine squares, the squares of `AgentLoading` and the context\nmeter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and\nwaiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -20744,7 +20820,7 @@
           "route": "/docs/ai/artifact-card"
         }
       },
-      "signature": "({ title, kind, variant, meta, preview, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element",
+      "signature": "({ title, kind, variant, meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element",
       "props": "ArtifactCardProps",
       "propsFields": [
         {
@@ -20752,6 +20828,21 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Host actions (open, export…).",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "changeLabels",
+          "required": false,
+          "type": "{ added?: string; removed?: string; } | undefined",
+          "description": "What a screen reader hears before a changed line.",
+          "source": "src/ai/artifact-card.tsx",
+          "default": "\"Added:\" and \"Removed:\""
+        },
+        {
+          "name": "changes",
+          "required": false,
+          "type": "readonly ArtifactChange[] | undefined",
+          "description": "The changed files, for `kind=\"diff\"`: each with its counts, line numbers and marked lines. `card` only.",
           "source": "src/ai/artifact-card.tsx"
         },
         {
@@ -20843,6 +20934,21 @@
           "source": "src/ai/artifact-card.tsx"
         },
         {
+          "name": "changeLabels",
+          "required": false,
+          "type": "{ added?: string; removed?: string; } | undefined",
+          "description": "What a screen reader hears before a changed line.",
+          "source": "src/ai/artifact-card.tsx",
+          "default": "\"Added:\" and \"Removed:\""
+        },
+        {
+          "name": "changes",
+          "required": false,
+          "type": "readonly ArtifactChange[] | undefined",
+          "description": "The changed files, for `kind=\"diff\"`: each with its counts, line numbers and marked lines. `card` only.",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -20903,6 +21009,38 @@
           "required": false,
           "type": "\"row\" | \"card\" | undefined",
           "description": "`card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint.",
+          "source": "src/ai/artifact-card.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ArtifactChange",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/artifact-card.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ArtifactChange } from \"@yuhuanowo/yunui/ai\";",
+      "description": "One file of a change, as lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "lines",
+          "required": true,
+          "type": "readonly CodeLine[]",
+          "description": "",
+          "source": "src/ai/artifact-card.tsx"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "string",
+          "description": "",
           "source": "src/ai/artifact-card.tsx"
         }
       ]
@@ -21443,7 +21581,7 @@
           "name": "evidence",
           "required": false,
           "type": "ReactNode",
-          "description": "What made the agent ask: at the right, under the text when narrow.",
+          "description": "What made the agent ask: one quiet line under the reason, cut to that line. Hidden once it failed.",
           "source": "src/ai/connect-request.tsx"
         },
         {
@@ -22131,6 +22269,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "`false` for a value that is not secret (an id, a region, an address): a plain field that shows what was typed.",
+          "source": "src/ai/credential-setup.tsx",
+          "default": "true"
         }
       ]
     },
@@ -23906,7 +24052,7 @@
           "name": "resolve",
           "required": false,
           "type": "string | undefined",
-          "description": "Accessible name of the resolve button. Default \"I know this now\".",
+          "description": "The words of the resolve button. Default \"Got it\".",
           "source": "src/ai/learning/mistake-card.tsx"
         }
       ]
@@ -25247,7 +25393,7 @@
         {
           "name": "type",
           "required": true,
-          "type": "\"single\" | \"short\" | \"multi\" | \"truefalse\"",
+          "type": "\"single\" | \"multi\" | \"truefalse\" | \"short\"",
           "description": "",
           "source": "src/ai/learning/quiz-card.tsx"
         }
@@ -29894,7 +30040,7 @@
           "name": "label",
           "required": false,
           "type": "React.ReactNode",
-          "description": "What it noticed (\"Focus session ended\"): a small line above the words, or a badge inline.",
+          "description": "What it noticed (\"Focus session ended\"): a small line of plain words above what is said.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {
@@ -29908,7 +30054,7 @@
           "name": "onDismiss",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Close it. Shown as a close button on the bubble.",
+          "description": "Close it. Shown as a close button on the bubble and on the inline card.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {
@@ -29999,7 +30145,7 @@
           "name": "label",
           "required": false,
           "type": "React.ReactNode",
-          "description": "What it noticed (\"Focus session ended\"): a small line above the words, or a badge inline.",
+          "description": "What it noticed (\"Focus session ended\"): a small line of plain words above what is said.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {
@@ -30013,7 +30159,7 @@
           "name": "onDismiss",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Close it. Shown as a close button on the bubble.",
+          "description": "Close it. Shown as a close button on the bubble and on the inline card.",
           "source": "src/chat/chat-nudge-bubble.tsx"
         },
         {
@@ -30629,7 +30775,7 @@
           "name": "formatLatency",
           "required": false,
           "type": "((latencyMs: number) => string) | undefined",
-          "description": "Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`.",
+          "description": "Format the latency (and first-token) chip yourself. By default: milliseconds under a second, then seconds.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -30869,7 +31015,7 @@
           "name": "seconds",
           "required": false,
           "type": "string | undefined",
-          "description": "Inline variant: the unit of seconds, e.g. \"s\".",
+          "description": "The unit of seconds, e.g. \"s\": the inline variant, and any time of a second or more.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -30992,7 +31138,7 @@
           "name": "formatLatency",
           "required": false,
           "type": "((latencyMs: number) => string) | undefined",
-          "description": "Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`.",
+          "description": "Format the latency (and first-token) chip yourself. By default: milliseconds under a second, then seconds.",
           "source": "src/chat/generation-stats.tsx"
         },
         {
@@ -31909,8 +32055,9 @@
           "name": "retryAnswer",
           "required": false,
           "type": "string | undefined",
-          "description": "",
-          "source": "src/chat/chat-streaming-text.tsx"
+          "description": "The retry action.",
+          "source": "src/chat/chat-streaming-text.tsx",
+          "default": "\"Regenerate\", or \"Retry\" after a failed or stopped answer"
         },
         {
           "name": "sources",
@@ -32144,7 +32291,7 @@
       "name": "formatCostUsd",
       "kind": "function",
       "typeOnly": false,
-      "source": "src/chat/generation-stats.tsx",
+      "source": "src/lib/format.ts",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { formatCostUsd } from \"@yuhuanowo/yunui/chat\";",
       "description": "0.0123 → \"$0.0123\", 0 → \"$0.0000\"; `null`/`undefined` (no price known) → \"—\".",
@@ -32161,10 +32308,10 @@
       "name": "formatTokenCount",
       "kind": "function",
       "typeOnly": false,
-      "source": "src/chat/generation-stats.tsx",
+      "source": "src/lib/format.ts",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { formatTokenCount } from \"@yuhuanowo/yunui/chat\";",
-      "description": "2570 → \"2.57K\", 1_200_000 → \"1.20M\". The one token-count format of every YunUI stat.",
+      "description": "2570 → \"2.57K\", 1_200_000 → \"1.20M\". The running figure.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
@@ -33775,7 +33922,7 @@
           "route": "/docs/patterns/archive-calendar"
         }
       },
-      "signature": "({ dates, href, maxMonths, weekdays, formatMonth, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): JSX.Element | null",
+      "signature": "({ dates, href, maxMonths, weekdays: weekdaysProp, formatMonth: formatMonthProp, weekStartsOn: weekStartsOnProp, locale: localeProp, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): JSX.Element | null",
       "props": "ArchiveCalendarProps",
       "propsFields": [
         {
@@ -33813,7 +33960,7 @@
           "type": "((year: number, month: number) => string) | undefined",
           "description": "Format a month heading.",
           "source": "src/patterns/archive-calendar.tsx",
-          "default": "`${year}-${month}`"
+          "default": "the month and year as the locale writes them"
         },
         {
           "name": "href",
@@ -33823,6 +33970,14 @@
           "source": "src/patterns/archive-calendar.tsx"
         },
         {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the month headings, weekday initials and first column.",
+          "source": "src/patterns/archive-calendar.tsx",
+          "default": "the page's `lang`"
+        },
+        {
           "name": "maxMonths",
           "required": false,
           "type": "number | undefined",
@@ -33830,12 +33985,20 @@
           "source": "src/patterns/archive-calendar.tsx"
         },
         {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
+          "source": "src/patterns/archive-calendar.tsx",
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
+        },
+        {
           "name": "weekdays",
           "required": false,
           "type": "readonly string[] | undefined",
           "description": "Weekday initials, Sunday first.",
           "source": "src/patterns/archive-calendar.tsx",
-          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+          "default": "the locale's initials"
         }
       ]
     },
@@ -33890,7 +34053,7 @@
           "type": "((year: number, month: number) => string) | undefined",
           "description": "Format a month heading.",
           "source": "src/patterns/archive-calendar.tsx",
-          "default": "`${year}-${month}`"
+          "default": "the month and year as the locale writes them"
         },
         {
           "name": "href",
@@ -33900,6 +34063,14 @@
           "source": "src/patterns/archive-calendar.tsx"
         },
         {
+          "name": "locale",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For the month headings, weekday initials and first column.",
+          "source": "src/patterns/archive-calendar.tsx",
+          "default": "the page's `lang`"
+        },
+        {
           "name": "maxMonths",
           "required": false,
           "type": "number | undefined",
@@ -33907,12 +34078,20 @@
           "source": "src/patterns/archive-calendar.tsx"
         },
         {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "WeekStart | undefined",
+          "description": "First column, 0 is Sunday.",
+          "source": "src/patterns/archive-calendar.tsx",
+          "default": "the locale's, or 1 (Monday) where Intl does not say"
+        },
+        {
           "name": "weekdays",
           "required": false,
           "type": "readonly string[] | undefined",
           "description": "Weekday initials, Sunday first.",
           "source": "src/patterns/archive-calendar.tsx",
-          "default": "[\"S\",\"M\",\"T\",\"W\",\"T\",\"F\",\"S\"]"
+          "default": "the locale's initials"
         }
       ]
     },
@@ -35707,7 +35886,7 @@
           "route": "/docs/patterns/connected-account-row"
         }
       },
-      "signature": "({ icon, badge, avatarUrl, name, subname, detail, time, onUnlink, unlinking, unlinkLabel, className, }: ConnectedAccountRowProps): JSX.Element",
+      "signature": "({ icon, badge, avatarUrl, name, subname, detail, time, onUnlink, unlinking, unlinkLabel, unlinkText, className, }: ConnectedAccountRowProps): JSX.Element",
       "props": "ConnectedAccountRowProps",
       "propsFields": [
         {
@@ -35770,16 +35949,23 @@
           "name": "time",
           "required": false,
           "type": "ReactNode",
-          "description": "Host-formatted connected time (rendered after a clock glyph).",
+          "description": "Host-formatted connected time, on the third line.",
           "source": "src/patterns/connected-account-row.tsx"
         },
         {
           "name": "unlinkLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "Name of the unlink button.",
+          "description": "Name of the button. Also its words when `unlinkText` is left out.",
           "source": "src/patterns/connected-account-row.tsx",
-          "default": "\"Unlink\""
+          "default": "\"Disconnect\""
+        },
+        {
+          "name": "unlinkText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The words on the button, when `unlinkLabel` says more (\"Disconnect GitHub\").",
+          "source": "src/patterns/connected-account-row.tsx"
         },
         {
           "name": "unlinking",
@@ -35866,16 +36052,23 @@
           "name": "time",
           "required": false,
           "type": "ReactNode",
-          "description": "Host-formatted connected time (rendered after a clock glyph).",
+          "description": "Host-formatted connected time, on the third line.",
           "source": "src/patterns/connected-account-row.tsx"
         },
         {
           "name": "unlinkLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "Name of the unlink button.",
+          "description": "Name of the button. Also its words when `unlinkText` is left out.",
           "source": "src/patterns/connected-account-row.tsx",
-          "default": "\"Unlink\""
+          "default": "\"Disconnect\""
+        },
+        {
+          "name": "unlinkText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The words on the button, when `unlinkLabel` says more (\"Disconnect GitHub\").",
+          "source": "src/patterns/connected-account-row.tsx"
         },
         {
           "name": "unlinking",
@@ -36082,7 +36275,7 @@
           "route": "/docs/patterns/detail-row"
         }
       },
-      "signature": "({ label, value, tone, mono, maxLines, title, className }: DetailRowProps): JSX.Element",
+      "signature": "({ label, value, tone, mono, maxLines, title, labels, className }: DetailRowProps): JSX.Element",
       "props": "DetailRowProps",
       "propsFields": [
         {
@@ -36098,6 +36291,14 @@
           "type": "ReactNode",
           "description": "Caption on the left. Never shrinks and stays on one line.",
           "source": "src/patterns/detail-row.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "{ showAll?: string; showLess?: string; } | undefined",
+          "description": "The words of the button that opens a cut value.",
+          "source": "src/patterns/detail-row.tsx",
+          "default": "\"Show all\" / \"Show less\""
         },
         {
           "name": "maxLines",
@@ -36131,7 +36332,7 @@
           "name": "value",
           "required": true,
           "type": "ReactNode",
-          "description": "Value on the right, right-aligned.",
+          "description": "Value on the right; one that does not fit beside the caption goes under it, left-aligned.",
           "source": "src/patterns/detail-row.tsx"
         }
       ]
@@ -36167,6 +36368,14 @@
           "source": "src/patterns/detail-row.tsx"
         },
         {
+          "name": "labels",
+          "required": false,
+          "type": "{ showAll?: string; showLess?: string; } | undefined",
+          "description": "The words of the button that opens a cut value.",
+          "source": "src/patterns/detail-row.tsx",
+          "default": "\"Show all\" / \"Show less\""
+        },
+        {
           "name": "maxLines",
           "required": false,
           "type": "number | undefined",
@@ -36198,7 +36407,7 @@
           "name": "value",
           "required": true,
           "type": "ReactNode",
-          "description": "Value on the right, right-aligned.",
+          "description": "Value on the right; one that does not fit beside the caption goes under it, left-aligned.",
           "source": "src/patterns/detail-row.tsx"
         }
       ]
@@ -36723,9 +36932,16 @@
           "route": "/docs/patterns/feature-locked-state"
         }
       },
-      "signature": "({ icon, title, description, noteTitle, noteText, className }: FeatureLockedStateProps): JSX.Element",
+      "signature": "({ icon, title, description, action, noteTitle, noteText, className }: FeatureLockedStateProps): JSX.Element",
       "props": "FeatureLockedStateProps",
       "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The one thing to do about it, usually a `Button`.",
+          "source": "src/patterns/feature-locked-state.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -36751,14 +36967,14 @@
           "name": "noteText",
           "required": false,
           "type": "ReactNode",
-          "description": "Body of the dashed note card.",
+          "description": "A second, quieter line under the action.",
           "source": "src/patterns/feature-locked-state.tsx"
         },
         {
           "name": "noteTitle",
           "required": false,
           "type": "ReactNode",
-          "description": "Heading of the dashed note card; the card shows when this or `noteText` is set.",
+          "description": "A second, quieter heading. Prefer saying it all in `description`.",
           "source": "src/patterns/feature-locked-state.tsx"
         },
         {
@@ -36787,6 +37003,13 @@
       },
       "propsFields": [
         {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The one thing to do about it, usually a `Button`.",
+          "source": "src/patterns/feature-locked-state.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -36811,14 +37034,14 @@
           "name": "noteText",
           "required": false,
           "type": "ReactNode",
-          "description": "Body of the dashed note card.",
+          "description": "A second, quieter line under the action.",
           "source": "src/patterns/feature-locked-state.tsx"
         },
         {
           "name": "noteTitle",
           "required": false,
           "type": "ReactNode",
-          "description": "Heading of the dashed note card; the card shows when this or `noteText` is set.",
+          "description": "A second, quieter heading. Prefer saying it all in `description`.",
           "source": "src/patterns/feature-locked-state.tsx"
         },
         {
@@ -37370,7 +37593,7 @@
           "name": "description",
           "required": false,
           "type": "ReactNode",
-          "description": "One-line caption under the title.",
+          "description": "One-line caption beside the title.",
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
@@ -37423,7 +37646,7 @@
           "name": "description",
           "required": false,
           "type": "ReactNode",
-          "description": "One-line caption under the title.",
+          "description": "One-line caption beside the title.",
           "source": "src/patterns/workspace-layout.tsx"
         },
         {
@@ -38117,7 +38340,7 @@
           "route": "/docs/patterns/media-gallery"
         }
       },
-      "signature": "({ items, viewMode, onViewModeChange, onDownload, onDelete, onPreview, title, empty, labels, className, }: MediaGalleryProps): JSX.Element",
+      "signature": "({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, title, empty, labels, className, }: MediaGalleryProps): JSX.Element",
       "props": "MediaGalleryProps",
       "propsFields": [
         {
@@ -38167,6 +38390,13 @@
           "required": false,
           "type": "((item: MediaResult) => void) | undefined",
           "description": "Make completed items clickable (e.g. open a lightbox).",
+          "source": "src/patterns/media-gallery.tsx"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "type": "((item: MediaResult) => void) | undefined",
+          "description": "Show a retry control on a failed or expired item.",
           "source": "src/patterns/media-gallery.tsx"
         },
         {
@@ -38265,6 +38495,13 @@
           "source": "src/patterns/media-gallery.tsx"
         },
         {
+          "name": "retry",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/media-gallery.tsx"
+        },
+        {
           "name": "starting",
           "required": false,
           "type": "string | undefined",
@@ -38336,6 +38573,13 @@
           "required": false,
           "type": "((item: MediaResult) => void) | undefined",
           "description": "Make completed items clickable (e.g. open a lightbox).",
+          "source": "src/patterns/media-gallery.tsx"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "type": "((item: MediaResult) => void) | undefined",
+          "description": "Show a retry control on a failed or expired item.",
           "source": "src/patterns/media-gallery.tsx"
         },
         {
@@ -38728,7 +38972,7 @@
       "source": "src/patterns/membership-card.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { MembershipCard } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "A physical-feeling membership card: an inverted, lit surface with ambient\nglows, a bled-off watermark, a light sweep on hover, and a row of figures.\n\nExtracted class for class from Yunxin's Fellows landing page, where it is the\ntangible centrepiece of the pitch. **Yunxin is the original and stays the\nreference** — a page that adopts this renders exactly what its local copy did.\n\nIt is theme-adaptive rather than a fixed dark card: the surface is\n80% of the foreground with `text-background`, so it inverts with the theme and\nstays striking in light *and* dark, matching the system's solid buttons.\n\nThe outer element is `block` with `mx-auto`, not a flex child, so the\n`aspect-[1.586/1]` box (the real credit-card ratio) cannot be stretched or\ncollapsed by a flex parent.",
+      "description": "A membership card as an object: a graphite face with an edge that catches the light, a watermark bled off\nthe corner, a light sweep on hover and a row of figures.\n\nIt is the same card in every theme, as a card in the hand is: dark enough to stand on a white page, and\nlifted and edged enough to stand on a black one.\n\nThe outer element is a `grid` with `mx-auto`, not a flex child, so the `aspect-[1.586/1]` box (the real\ncredit-card ratio) cannot be stretched or collapsed by a flex parent, and its content fills it in every\nengine even where `min-h` makes it taller than the ratio.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -38760,9 +39004,9 @@
           "name": "chip",
           "required": false,
           "type": "boolean | undefined",
-          "description": "The little contactless-chip rectangle beside the status.",
+          "description": "A chip drawn beside the status.",
           "source": "src/patterns/membership-card.tsx",
-          "default": "true"
+          "default": "false"
         },
         {
           "name": "label",
@@ -38829,9 +39073,9 @@
           "name": "chip",
           "required": false,
           "type": "boolean | undefined",
-          "description": "The little contactless-chip rectangle beside the status.",
+          "description": "A chip drawn beside the status.",
           "source": "src/patterns/membership-card.tsx",
-          "default": "true"
+          "default": "false"
         },
         {
           "name": "label",
@@ -38929,14 +39173,14 @@
           "name": "color",
           "required": false,
           "type": "string | undefined",
-          "description": "CSS color for the bar fill (and the dot when there's no icon). Default: the primary color.",
+          "description": "CSS color for the bar fill. Default: the primary color.",
           "source": "src/patterns/metric-bar.tsx"
         },
         {
           "name": "icon",
           "required": false,
           "type": "ReactNode",
-          "description": "Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing.",
+          "description": "Leading icon. The bar carries the colour, so without one nothing leads the row (`false` means the same).",
           "source": "src/patterns/metric-bar.tsx"
         },
         {
@@ -38989,14 +39233,14 @@
           "name": "color",
           "required": false,
           "type": "string | undefined",
-          "description": "CSS color for the bar fill (and the dot when there's no icon). Default: the primary color.",
+          "description": "CSS color for the bar fill. Default: the primary color.",
           "source": "src/patterns/metric-bar.tsx"
         },
         {
           "name": "icon",
           "required": false,
           "type": "ReactNode",
-          "description": "Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing.",
+          "description": "Leading icon. The bar carries the colour, so without one nothing leads the row (`false` means the same).",
           "source": "src/patterns/metric-bar.tsx"
         },
         {
@@ -39420,7 +39664,7 @@
           "route": "/docs/patterns"
         }
       },
-      "signature": "({ icon, iconClassName, title, body, time, unread, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): JSX.Element",
+      "signature": "({ icon, iconClassName, title, body, time, unread, unreadLabel, href, onSelect, dismissible, onDismiss, dismissLabel, className, }: NotificationItemProps): JSX.Element",
       "props": "NotificationItemProps",
       "propsFields": [
         {
@@ -39505,8 +39749,16 @@
           "name": "unread",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Unread rows read bolder; read rows are muted.",
+          "description": "An unread row has an ink dot by its time and a darker title; read rows are muted.",
           "source": "src/patterns/notification.tsx"
+        },
+        {
+          "name": "unreadLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the dot says to a screen reader.",
+          "source": "src/patterns/notification.tsx",
+          "default": "\"Unread\""
         }
       ]
     },
@@ -39608,8 +39860,16 @@
           "name": "unread",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Unread rows read bolder; read rows are muted.",
+          "description": "An unread row has an ink dot by its time and a darker title; read rows are muted.",
           "source": "src/patterns/notification.tsx"
+        },
+        {
+          "name": "unreadLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the dot says to a screen reader.",
+          "source": "src/patterns/notification.tsx",
+          "default": "\"Unread\""
         }
       ]
     },
@@ -40519,7 +40779,7 @@
           "name": "ariaLabel",
           "required": true,
           "type": "string",
-          "description": "Accessible name of the field (there is no visible label: the placeholder shows the default).",
+          "description": "Accessible name of the field.",
           "source": "src/patterns/quota-row.tsx"
         },
         {
@@ -40558,6 +40818,13 @@
           "source": "src/patterns/quota-row.tsx"
         },
         {
+          "name": "unit",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What the number counts, written in the field after it (\"messages a day\").",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
           "name": "value",
           "required": true,
           "type": "number | null",
@@ -40574,7 +40841,7 @@
       "source": "src/patterns/quota-row.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { QuotaRow } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch.",
+      "description": "One person's quota line: who they are, their limits (blank = the default) and a pause / resume button.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -40585,7 +40852,7 @@
           "route": "/docs/patterns/quota-row"
         }
       },
-      "signature": "({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React.JSX.Element",
+      "signature": "({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, resumeLabel, resumeText, pausedText, className }: QuotaRowProps): React.JSX.Element",
       "props": "QuotaRowProps",
       "propsFields": [
         {
@@ -40599,14 +40866,14 @@
           "name": "blockLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "Accessible name of the switch. Default \"Pause\".",
+          "description": "Accessible name of the button while the person is not paused. Default: its words.",
           "source": "src/patterns/quota-row.tsx"
         },
         {
           "name": "blockText",
           "required": false,
           "type": "React.ReactNode",
-          "description": "The word beside the switch. Default \"Pause\".",
+          "description": "The button's words while the person is not paused. Default \"Pause\".",
           "source": "src/patterns/quota-row.tsx"
         },
         {
@@ -40641,7 +40908,28 @@
           "name": "onBlockedChange",
           "required": false,
           "type": "((blocked: boolean) => void) | undefined",
-          "description": "Pause / resume. The switch shows only when given.",
+          "description": "Pause / resume. The button shows only when given.",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "pausedText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The mark beside the name of a paused person. Default \"Paused\".",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "resumeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the button while the person is paused. Default: its words.",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "resumeText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The button's words while the person is paused. Default \"Resume\".",
           "source": "src/patterns/quota-row.tsx"
         },
         {
@@ -40680,14 +40968,14 @@
           "name": "blockLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "Accessible name of the switch. Default \"Pause\".",
+          "description": "Accessible name of the button while the person is not paused. Default: its words.",
           "source": "src/patterns/quota-row.tsx"
         },
         {
           "name": "blockText",
           "required": false,
           "type": "React.ReactNode",
-          "description": "The word beside the switch. Default \"Pause\".",
+          "description": "The button's words while the person is not paused. Default \"Pause\".",
           "source": "src/patterns/quota-row.tsx"
         },
         {
@@ -40722,7 +41010,28 @@
           "name": "onBlockedChange",
           "required": false,
           "type": "((blocked: boolean) => void) | undefined",
-          "description": "Pause / resume. The switch shows only when given.",
+          "description": "Pause / resume. The button shows only when given.",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "pausedText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The mark beside the name of a paused person. Default \"Paused\".",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "resumeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the button while the person is paused. Default: its words.",
+          "source": "src/patterns/quota-row.tsx"
+        },
+        {
+          "name": "resumeText",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The button's words while the person is paused. Default \"Resume\".",
           "source": "src/patterns/quota-row.tsx"
         },
         {
@@ -41407,7 +41716,7 @@
           "name": "current",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Marks the current session — shows a badge and hides the revoke button.",
+          "description": "Marks the current session — shows a badge and hides the sign-out button.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41435,7 +41744,7 @@
           "name": "inactive",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Dims the row and shows an \"inactive\" badge.",
+          "description": "Quiets the row; with no `time` to say so, an \"inactive\" badge.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41449,7 +41758,7 @@
           "name": "ip",
           "required": false,
           "type": "ReactNode",
-          "description": "IP address (rendered after a globe glyph).",
+          "description": "IP address, on the third line.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41512,7 +41821,7 @@
           "name": "time",
           "required": false,
           "type": "ReactNode",
-          "description": "Host-formatted relative time (rendered after a clock glyph).",
+          "description": "Host-formatted relative time. Not shown in a `card` for the current session, which the badge already says.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41558,7 +41867,7 @@
           "name": "current",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Marks the current session — shows a badge and hides the revoke button.",
+          "description": "Marks the current session — shows a badge and hides the sign-out button.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41586,7 +41895,7 @@
           "name": "inactive",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Dims the row and shows an \"inactive\" badge.",
+          "description": "Quiets the row; with no `time` to say so, an \"inactive\" badge.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41600,7 +41909,7 @@
           "name": "ip",
           "required": false,
           "type": "ReactNode",
-          "description": "IP address (rendered after a globe glyph).",
+          "description": "IP address, on the third line.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41663,7 +41972,7 @@
           "name": "time",
           "required": false,
           "type": "ReactNode",
-          "description": "Host-formatted relative time (rendered after a clock glyph).",
+          "description": "Host-formatted relative time. Not shown in a `card` for the current session, which the badge already says.",
           "source": "src/patterns/session-item.tsx"
         },
         {
@@ -41730,9 +42039,8 @@
           "name": "stack",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone.",
-          "source": "src/patterns/setting-row.tsx",
-          "default": "true"
+          "description": "Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox\nor button stays at the right at every width, and only a wide one (an input, a select, a slider, a\nsegmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself.",
+          "source": "src/patterns/setting-row.tsx"
         },
         {
           "name": "title",
@@ -41792,9 +42100,8 @@
           "name": "stack",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone.",
-          "source": "src/patterns/setting-row.tsx",
-          "default": "true"
+          "description": "Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox\nor button stays at the right at every width, and only a wide one (an input, a select, a slider, a\nsegmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself.",
+          "source": "src/patterns/setting-row.tsx"
         },
         {
           "name": "title",

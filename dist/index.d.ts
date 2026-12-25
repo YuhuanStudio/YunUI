@@ -562,9 +562,9 @@ interface AvatarGroupProps extends React$1.HTMLAttributes<HTMLDivElement> {
 declare function AvatarGroup({ className, max, children, ...props }: AvatarGroupProps): React$1.JSX.Element;
 
 /** Wraps tooltips to share open/close timing; place once near the app root. */
-declare const TooltipProvider: React$1.FC<TooltipPrimitive.TooltipProviderProps>;
-/** Radix Tooltip root — pairs a trigger with its content. */
-declare const Tooltip: React$1.FC<TooltipPrimitive.TooltipProps>;
+declare function TooltipProvider(props: React$1.ComponentProps<typeof TooltipPrimitive.Provider>): React$1.JSX.Element;
+/** Pairs a trigger with its content. Without a `TooltipProvider` above it brings its own, where Radix would throw. */
+declare function Tooltip(props: React$1.ComponentProps<typeof TooltipPrimitive.Root>): React$1.JSX.Element;
 /** Element that shows the tooltip on hover/focus. */
 declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
 /** The floating tooltip bubble. */

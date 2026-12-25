@@ -6,6 +6,7 @@ import { useYunUI } from "../adapters/context";
 import { TextAction } from "../primitives/parts";
 import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "./code-block-shell";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { revealHidden } from "../lib/reveal-hidden";
 import {
     CODE_BLOCK_FOLD_THRESHOLD,
     codeLineCount,
@@ -56,7 +57,7 @@ const Row = memo(function Row({ content, number, oldNumber, kind = "context", sh
                 </span>
             )}
             {mark && <span className="sr-only select-none">{mark} </span>}
-            <span data-line-content="" className="whitespace-pre">{content}</span>
+            <span data-line-content="" className="whitespace-pre">{typeof content === "string" ? revealHidden(content) : content}</span>
         </span>
     );
 });
@@ -262,9 +263,10 @@ export function CodeBlock({
     const lineCount = lines ? lines.length : codeLineCount(currentCode);
     const knownCount = lines !== undefined || !ready || code !== undefined;
     const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
-    const { copyState, copy, reset, expanded, toggle, onCodeKey, headerRef, copyRef, disclosureRef } = useCodeBlock({ payload: currentCode, foldable, region: () => codeRegionRef.current });
+    const { copyState, copy, reset, expanded, toggle, onCodeKey, overflows, headerRef, copyRef, disclosureRef } = useCodeBlock({ payload: currentCode, foldable, region: () => codeRegionRef.current });
     const copied = copyState === "copied";
-    const shownCode = foldable && !expanded ? previewCode(currentCode) : currentCode;
+    // what is drawn; copying takes the code as it was given
+    const shownCode = revealHidden(foldable && !expanded ? previewCode(currentCode) : currentCode);
     const highlightedHtml = useMemo(
         () => (ready ? "" : highlightCode(shownCode, showLineNumbers)),
         [ready, shownCode, showLineNumbers],
@@ -295,7 +297,7 @@ export function CodeBlock({
                 headerRef={headerRef}
                 language={filename && !hasTabs ? currentLanguage : undefined}
                 lineCount={text.lineCount}
-                scrollCue={currentCode.split("\n").some((line) => line.length > 72) && text.scrollCue}
+                scrollCue={overflows && text.scrollCue}
                 actions={copyable && <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: copyText, copied: copiedText, full: text.copyFull, done: copiedText }} />}
             >
                 {hasTabs ? (

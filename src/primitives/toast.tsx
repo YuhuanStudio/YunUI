@@ -13,12 +13,13 @@ import { SpinnerGlyph } from "./spinner";
 // TOAST PROVIDER
 // =====================================================
 
+// Sonner's own sheet is outside every layer and beats a utility class; `!` is what wins over it.
 const defaultClassNames = {
     toast: "bg-popover border border-border rounded-2xl shadow-raised p-3",
     title: "text-ui font-medium",
     description: "text-xs !text-muted-foreground",
-    actionButton: "h-7 rounded-full bg-foreground px-2.5 text-xs font-medium text-background",
-    cancelButton: "h-7 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-hover",
+    actionButton: "h-7! shrink-0! rounded-full! bg-foreground! px-2.5! text-xs! font-medium! text-background!",
+    cancelButton: "h-7! shrink-0! rounded-full! bg-transparent! px-2.5! text-xs! font-medium! text-muted-foreground! hover:bg-hover!",
 };
 
 export function Toaster({

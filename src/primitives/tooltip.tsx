@@ -4,10 +4,17 @@ import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { cn } from "../lib/cn";
 
+const Provided = React.createContext(false);
+
 /** Wraps tooltips to share open/close timing; place once near the app root. */
-export const TooltipProvider = TooltipPrimitive.Provider;
-/** Radix Tooltip root — pairs a trigger with its content. */
-export const Tooltip = TooltipPrimitive.Root;
+export function TooltipProvider(props: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+    return <Provided.Provider value={true}><TooltipPrimitive.Provider {...props} /></Provided.Provider>;
+}
+/** Pairs a trigger with its content. Without a `TooltipProvider` above it brings its own, where Radix would throw. */
+export function Tooltip(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+    const root = <TooltipPrimitive.Root {...props} />;
+    return React.useContext(Provided) ? root : <TooltipPrimitive.Provider delayDuration={300}>{root}</TooltipPrimitive.Provider>;
+}
 /** Element that shows the tooltip on hover/focus. */
 export const TooltipTrigger = TooltipPrimitive.Trigger;
 

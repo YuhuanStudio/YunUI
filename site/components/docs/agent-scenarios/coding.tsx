@@ -85,6 +85,28 @@ const SECOND_EDIT = [
   { id: "2", tone: "add" as const, text: "+ const end = new Date(Date.UTC(year, month + 1, 0));" },
 ];
 
+const CHANGES = [
+  {
+    name: "src/range.ts",
+    lines: [
+      { number: 12, oldNumber: 12, content: "  const days: Date[] = [];" },
+      { number: null, oldNumber: 13, kind: "remove" as const, content: "  while (day < end) {" },
+      { number: 13, kind: "add" as const, content: "  while (day <= end) {" },
+      { number: 14, oldNumber: 14, content: "    days.push(new Date(day));" },
+    ],
+  },
+  {
+    name: "src/month.ts",
+    lines: [
+      { number: 4, oldNumber: 4, content: "export function monthEnd(year: number, month: number) {" },
+      { number: null, oldNumber: 5, kind: "remove" as const, content: "  return new Date(year, month + 1, 0);" },
+      { number: 5, kind: "add" as const, content: "  // compared in UTC, so built in UTC" },
+      { number: 6, kind: "add" as const, content: "  return new Date(Date.UTC(year, month + 1, 0));" },
+      { number: 7, oldNumber: 6, content: "}" },
+    ],
+  },
+];
+
 export const coding: Scenario<typeof en> = {
   id: "coding",
   copy: { en, "zh-TW": zhTW, "zh-CN": zhCN },
@@ -140,7 +162,7 @@ export const coding: Scenario<typeof en> = {
     if (step >= 9) {
       parts.push(
         { id: "passed", type: "text", content: c.passed, streaming: live(9) },
-        { id: "diff", type: "artifact", kind: "diff", title: "fix/date-range", meta: c.diffMeta, preview: <pre className="overflow-x-auto font-mono leading-5"><span className="text-error">- while (day &lt; end) {"{"}</span>{"\n"}<span className="text-success">+ while (day &lt;= end) {"{"}</span></pre> },
+        { id: "diff", type: "artifact", kind: "diff", title: "fix/date-range", meta: c.diffMeta, changes: CHANGES },
       );
     }
     if (step >= 10) {

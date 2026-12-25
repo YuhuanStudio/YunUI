@@ -18,6 +18,7 @@ import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { useCopy } from "../lib/use-copy";
+import { RevealedText } from "../lib/reveal-hidden";
 import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentRowState } from "./agent-row";
 
 /** `warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`. */
@@ -120,7 +121,7 @@ function Block({ title, text, maxLines, labels }: { title: string; text: string;
         <span className="text-2xs font-medium text-muted-foreground">{title}</span>
         <CopyButton text={text} label={labels.copy} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
       </div>
-      <pre tabIndex={0} className={cn(agentMonoClass, "mt-1")}>{shown}</pre>
+      <pre tabIndex={0} className={cn(agentMonoClass, "mt-1")}><RevealedText>{shown}</RevealedText></pre>
       {long ? (
         <TextAction aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1">
           {expanded ? labels.showLess : labels.showMore}

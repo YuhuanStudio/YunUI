@@ -42,6 +42,7 @@ patch = fixes, anything may change between 0.x releases).
 - `AgentTimeline`: tasks can `wrap` and be `"paused"`; an approval takes `content`, `choice`, `queue` and `keyHints` (number keys answer).
 - `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
 - `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
+- `ArtifactCard`: `changes` draws a change file by file, with counts, old and new line numbers and marked lines.
 - `Badge`: `size` and `onRemove`. `Alert`: `actions`, `meta`, `onDismiss` and `titleInline`. `AccordionContent`: `keepMounted` (closed content stays in the page). `SegmentedBar`: `progressbar` and `valueText`. `Progress`: `indicatorClassName`.
 - `CapabilityBadge` draws the audio, video, music, 3D and realtime capabilities. `AgentTimeline`: `labels.approved` and `labels.rejected`.
 - `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
@@ -118,6 +119,12 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - `HoldButton` filled at once under reduced motion. `StableHeight` did not let go when the page itself scrolled. `StatusIsland` left before its exit had ended.
 - `Modal`, `ConfirmModal`, `Sheet`: the description and the body read as one paragraph; 12 px stand between them.
 - Menus and lists opened inside a `Dialog`, `Sheet` or `ConfirmModal` could not be reached with the keyboard or scrolled with the wheel, and opened under a `ConfirmModal`. `toast.loading` drew no spinner.
+- **Hidden characters are written out.** Direction overrides (such as U+202E), zero-width and control characters appear as `[U+202E]` in what `AgentTimeline` asks a person to approve, in `ToolCall` and in both code blocks. Copying still gives the original text.
+- `ChatComposer`: a press inside a panel it opened moved the panel, and the press was lost. Panels open beside the button that opens them.
+- Escape did not close `Modal`, `Sheet` or `CommandPalette` inside a shadow root.
+- The action of a toast is a capsule, as every other button. A `StatusPill` with `help`, and any `Tooltip`, works without a `TooltipProvider`.
+- `--accent-foreground` follows the brand, as `--accent` does.
+- The code blocks said "Scroll horizontally" for a line over 72 characters even when it fitted. It is measured now.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 

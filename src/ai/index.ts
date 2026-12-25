@@ -135,7 +135,7 @@ export {
     type AccountMenuUser,
     type AccountMenuItem,
 } from "./account-menu";
-export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactKind } from "./artifact-card";
+export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactChange, type ArtifactKind } from "./artifact-card";
 export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanRunStatus, type AgentPlanLabels } from "./agent-plan";
 export { AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState } from "./agent-avatar";
 export { ConnectRequest, type ConnectRequestProps, type ConnectRequestItem, type ConnectRequestState, type ConnectRequestLabels } from "./connect-request";
