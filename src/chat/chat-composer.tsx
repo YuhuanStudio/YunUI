@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AtSign, ArrowUp, AudioLines, ChevronDown, Command as CommandIcon, Mic, Plus, Search, Square, X } from "lucide-react";
+import { AtSign, ArrowUp, Mic, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { FloatingPanel } from "../lib/floating-panel";
 import { mergeLabels } from "../lib/merge-labels";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
-import { IconAction, panelClass, rowHeadingClass, TextAction } from "../primitives/parts";
-import { Segmented } from "../primitives/segmented";
+import { IconAction, panelClass, TextAction } from "../primitives/parts";
+import { Picker } from "../primitives/picker";
 import { StateMessage } from "../primitives/state-message";
+import { StepSlider } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
 
 /** A host-owned item shown in the Composer's source or model menu. */
@@ -89,6 +89,8 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels {
   more?: string;
   /** That button when there is no attach. @defaultValue "Tools" */
   tools?: string;
+  /** Beside the moving bars while recording. @defaultValue "Listening" */
+  recording?: string;
   /** Microphone button; its pressed state says whether it is recording. @defaultValue "Voice input" */
   voice?: string;
 }
@@ -167,7 +169,7 @@ export interface ChatComposerProps {
   className?: string;
 }
 
-type MenuKind = "sources" | "commands" | "models";
+type MenuKind = "sources" | "commands";
 /** The composer's buttons carry 14px glyphs. */
 const toolClass = "[&_svg]:size-3.5";
 /** A round 28px button, until it has a word beside its glyph. */
@@ -235,7 +237,7 @@ const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
   removeSource: (label) => `Remove ${label}`,
 };
 
-/** The one panel of the source, command and model menus. */
+/** The panel of the source and command menus. The models are a `Picker`. */
 const menuPanelClass = cn(panelClass, "motion-pop overflow-y-auto overscroll-contain p-1");
 
 /** The one row of those menus: a fixed mark box, the name, and up to two lines about it underneath. */
@@ -246,8 +248,7 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
   markBox: boolean;
   chosen: boolean;
 }>(function MenuRow({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
-  const { meta, marks } = item as ChatComposerModel;
-  const detail = item.description != null || marks != null;
+  const detail = item.description != null;
   return (
     <button
       ref={ref}
@@ -263,16 +264,8 @@ const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
     >
       {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{item.icon}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
-          <span title={item.label} className="min-w-0 flex-1 truncate">{item.label}</span>
-          {meta != null && <span className="shrink-0 text-2xs font-normal tabular-nums text-muted-foreground">{meta}</span>}
-        </span>
-        {detail && (
-          <span className="flex min-w-0 items-center gap-2">
-            <span id={descriptionId} className="line-clamp-2 min-w-0 flex-1 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>
-            {marks != null && <span className="flex shrink-0 items-center gap-1 text-muted-foreground [&_svg]:size-3">{marks}</span>}
-          </span>
-        )}
+        <span title={item.label} className="truncate">{item.label}</span>
+        {detail && <span id={descriptionId} className="line-clamp-2 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
       </span>
     </button>
   );
@@ -323,22 +316,13 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const modelTriggerRef = useRef<HTMLButtonElement>(null);
-  const modelMenuRef = useRef<HTMLDivElement>(null);
-  // WebKit does not focus a button it clicks: pressing an option blurs the focused one with nowhere to go
-  // (relatedTarget null). That is still a press inside the menu, not focus leaving it, so the menu stays.
-  const pressedInModelMenu = useRef(false);
-  const modelAnchorRef = useRef<HTMLDivElement>(null);
-  const modelSearchRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
-  const modelOptionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingSelectionRef = useRef<{ value: string; previousValue: string; start: number; end: number } | null>(null);
   const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const sourceListId = `${idBase}-source-listbox`;
   const commandListId = `${idBase}-command-listbox`;
-  const modelListId = `${idBase}-model-listbox`;
   const [explicitMenu, setExplicitMenu] = useState<MenuKind | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -359,34 +343,13 @@ export function ChatComposer({
   const requestedMenu = explicitMenu ?? tokenMenu;
   const hasMenuData = requestedMenu === "sources" ? sourceItems !== undefined
     : requestedMenu === "commands" ? commandItems !== undefined
-      : requestedMenu === "models" ? modelItems !== undefined
-        : false;
+      : false;
   const menu = disabled || !hasMenuData ? null : requestedMenu;
   const query = menu && token && token.kind === menu && !explicitMenu ? token.query : "";
 
   const sourceItemsResolved: readonly ChatComposerMenuItem[] = sourceItems ?? [];
   const commandItemsResolved: readonly ChatComposerCommand[] = commandItems ?? [];
-  const modelItemsResolved: readonly ChatComposerModel[] = modelItems ?? [];
-  const [modelQuery, setModelQuery] = useState("");
-  const searchableModels = modelItemsResolved.length > 8;
   const effortLabel = effort?.options.find((option) => option.value === effort.value)?.label;
-  const groupedModels = useMemo(() => {
-    const groups = new Map<string, { key: string; label: string; items: ChatComposerModel[] }>();
-    const q = searchableModels ? modelQuery.trim().toLowerCase() : "";
-    for (const item of modelItemsResolved) {
-      const text = [item.label, item.id, item.groupLabel ?? item.group, typeof item.description === "string" ? item.description : ""].join(" ");
-      if (q && !text.toLowerCase().includes(q)) continue;
-      const key = item.group ?? "";
-      const label = item.groupLabel ?? item.group ?? "";
-      const group = groups.get(key) ?? { key, label, items: [] };
-      group.items.push(item);
-      groups.set(key, group);
-    }
-    return Array.from(groups.values());
-  }, [modelItemsResolved, modelQuery, searchableModels]);
-  const shownModels = new Set(groupedModels.flatMap((group) => group.items));
-  const enabledModels = modelItemsResolved.filter((item) => shownModels.has(item) && !item.disabled && !!onModelChange && !disabled);
-  const [activeModelId, setActiveModelId] = useState<string | null>(null);
   const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
   const menuItems = useMemo<TextMenuItem[]>(() => {
     if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
@@ -408,7 +371,6 @@ export function ChatComposer({
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem
     ? `${textListId}-option-${safeId(activeItem.id)}`
     : undefined;
-  const selectedModels = modelItemsResolved.find((item) => item.id === selectedModelId);
   const canSend = !disabled && !sendDisabled && (allowSendEmpty || value.trim().length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
@@ -441,11 +403,6 @@ export function ChatComposer({
     else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
   }, [activeIndex, activeTextOptionId]);
   useEffect(() => {
-    if (menu === "models") return;
-    setActiveModelId(null);
-    setModelQuery("");
-  }, [menu]);
-  useEffect(() => {
     if (!disabled) return;
     setExplicitMenu(null);
     setDismissed(true);
@@ -453,8 +410,7 @@ export function ChatComposer({
   useEffect(() => {
     if (!menu) return;
     const closeOutside = (event: PointerEvent) => {
-      pressedInModelMenu.current = !!modelMenuRef.current?.contains(event.target as Node);
-      if (!rootRef.current?.contains(event.target as Node) && !modelMenuRef.current?.contains(event.target as Node)) {
+      if (!rootRef.current?.contains((event.composedPath()[0] ?? event.target) as Node)) {
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -563,11 +519,8 @@ export function ChatComposer({
 
   const openMenu = (kind: MenuKind) => {
     if (menu === kind) {
-      if (kind === "models") closeModelMenu();
-      else {
-        setExplicitMenu(null);
-        setDismissed(true);
-      }
+      setExplicitMenu(null);
+      setDismissed(true);
       return;
     }
     const input = textareaRef.current;
@@ -575,107 +528,8 @@ export function ChatComposer({
     setDismissed(false);
     setExplicitMenu(kind);
     setActiveIndex(-1);
-    if (kind !== "models") requestAnimationFrame(() => textareaRef.current?.focus());
-    else requestAnimationFrame(() => (searchableModels ? modelSearchRef.current?.focus() : focusModelIndex(0)));
+    requestAnimationFrame(() => textareaRef.current?.focus());
   };
-  const closeModelMenu = () => {
-    setExplicitMenu(null);
-    setDismissed(true);
-    setActiveIndex(-1);
-    requestAnimationFrame(() => modelTriggerRef.current?.focus());
-  };
-
-  const focusModelIndex = (index: number) => {
-    const item = enabledModels[index];
-    if (!item) return;
-    setActiveModelId(item.id);
-    requestAnimationFrame(() => modelOptionRefs.current[item.id]?.focus());
-  };
-
-  const moveModelFocus = (currentId: string | null, direction: 1 | -1) => {
-    if (!enabledModels.length) return;
-    const currentIndex = enabledModels.findIndex((item) => item.id === currentId);
-    const nextIndex = currentIndex < 0
-      ? (direction === 1 ? 0 : enabledModels.length - 1)
-      : (currentIndex + direction + enabledModels.length) % enabledModels.length;
-    focusModelIndex(nextIndex);
-  };
-
-  const onModelTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && menu !== "models") {
-      event.preventDefault();
-      openMenu("models");
-      if (event.key === "ArrowUp") requestAnimationFrame(() => focusModelIndex(enabledModels.length - 1));
-    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && menu === "models") {
-      event.preventDefault();
-      moveModelFocus(activeModelId, event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "Escape" && menu === "models") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeModelMenu();
-    }
-  };
-  const onModelMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeModelMenu();
-      return;
-    }
-    const target = event.target as HTMLElement;
-    const inSearch = target === modelSearchRef.current;
-    if (inSearch && event.key === "Enter") {
-      event.preventDefault();
-      const first = enabledModels[0];
-      if (first && !event.nativeEvent.isComposing) { onModelChange?.(first.id); closeModelMenu(); }
-      return;
-    }
-    if ((event.key !== "ArrowDown" && event.key !== "ArrowUp") || !(inSearch || target.getAttribute("role") === "option")) return;
-    event.preventDefault();
-    const down = event.key === "ArrowDown";
-    const at = enabledModels.findIndex((item) => item.id === activeModelId);
-    if (inSearch) focusModelIndex(down ? 0 : enabledModels.length - 1);
-    else if (searchableModels && at === (down ? enabledModels.length - 1 : 0)) modelSearchRef.current?.focus();
-    else moveModelFocus(activeModelId, down ? 1 : -1);
-  };
-  const onModelMenuBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    const to = event.relatedTarget as Node | null;
-    if (event.currentTarget.contains(to)) return;
-    if (to === null && pressedInModelMenu.current) {
-      // a press inside that left focus nowhere (WebKit, or a label / the scrollbar): keep the menu, and put focus
-      // back on the option it left so the keys (arrows, Escape) still reach the menu
-      const left = event.target as HTMLElement;
-      requestAnimationFrame(() => {
-        if (left.isConnected && (document.activeElement === document.body || document.activeElement === null)) left.focus({ preventScroll: true });
-      });
-      return;
-    }
-    setExplicitMenu(null);
-    setDismissed(true);
-  };
-  const modelMarkBox = modelItemsResolved.some((item) => item.icon != null);
-  const tabModelId = [activeModelId, selectedModelId].find((id) => enabledModels.some((item) => item.id === id)) ?? enabledModels[0]?.id;
-  const renderModelOption = (item: ChatComposerModel) => {
-    const unavailable = item.disabled || !onModelChange;
-    return (
-      <MenuRow
-        ref={(element) => { modelOptionRefs.current[item.id] = element; }}
-        id={`${modelListId}-option-${safeId(item.id)}`}
-        key={item.id}
-        item={item}
-        descriptionId={`${modelListId}-description-${safeId(item.id)}`}
-        markBox={modelMarkBox}
-        chosen={item.id === selectedModelId}
-        tabIndex={!unavailable && item.id === tabModelId ? 0 : -1}
-        aria-selected={item.id === selectedModelId}
-        aria-disabled={unavailable || undefined}
-        disabled={unavailable || disabled}
-        onFocus={() => setActiveModelId(item.id)}
-        onClick={() => { if (unavailable || disabled) return; onModelChange?.(item.id); closeModelMenu(); }}
-      />
-    );
-  };
-
   // The row stays on one line: tools fold into the attach menu first, then `@` and `/`.
   const hasTools = !!tools?.length;
   const hasMenuButtons = menuButtons && (sourceItems !== undefined || commandItems !== undefined);
@@ -686,6 +540,8 @@ export function ChatComposer({
   const fold = folded.key === foldKey ? folded.level : 0;
   const toolsFolded = hasTools && fold >= 1;
   const menusFolded = hasMenuButtons && fold >= 1 + Number(hasTools);
+  // Only a host toolbar may take a second line: its width is its own. Otherwise the model name truncates.
+  const mayWrap = !!toolbar && fold >= maxFold;
   useLayoutEffect(() => {
     const row = rowRef.current;
     const left = leftRef.current;
@@ -721,7 +577,7 @@ export function ChatComposer({
           </DropdownMenuCheckboxItem>
         ))}
         {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("sources"); }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
-        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><CommandIcon aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
+        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : attach ? (
@@ -812,8 +668,8 @@ export function ChatComposer({
         />
       </div>
 
-      <div ref={rowRef} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", fold >= maxFold && "flex-wrap")}>
-        <div ref={leftRef} className={cn("flex items-center gap-1", fold >= maxFold ? "min-w-0 flex-wrap" : "shrink-0")}>
+      <div ref={rowRef} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
+        <div ref={leftRef} className={cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0")}>
           {addButton}
           {hasMenuButtons && !menusFolded && sourceItems !== undefined && (
             <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} title={menuLabels.sources} onClick={() => openMenu("sources")} className={cn(roundClass, menu === "sources" && "bg-selected text-foreground")}>
@@ -822,7 +678,7 @@ export function ChatComposer({
           )}
           {hasMenuButtons && !menusFolded && commandItems !== undefined && (
             <TextAction size="md" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} title={menuLabels.commands} onClick={() => openMenu("commands")} className={cn(roundClass, menu === "commands" && "bg-selected text-foreground")}>
-              <CommandIcon aria-hidden />
+              <SquareSlash aria-hidden />
             </TextAction>
           )}
           {!toolsFolded && tools?.map((tool) => (
@@ -836,39 +692,28 @@ export function ChatComposer({
         <div className="ml-auto flex min-w-0 max-w-full items-center gap-1">
           {meter}
           {modelItems !== undefined && (
-            <div ref={modelAnchorRef} className="relative min-w-0">
-              <TextAction ref={modelTriggerRef} size="md" data-model-trigger="" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? (searchableModels || effort ? "dialog" : "listbox") : undefined} aria-label={effortLabel ? [`${menuLabels.model}: ${selectedModels?.label ?? ""}`, effortLabel].join(" · ") : menuLabels.model} title={[selectedModels?.label, effortLabel].filter(Boolean).join(" · ") || undefined} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn(toolClass, "min-w-0 max-w-full shrink", menu === "models" && "bg-selected text-foreground")}>
-                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}<span className="min-w-0 max-w-40 truncate">{selectedModels?.label ?? menuLabels.model}</span>{effortLabel && !menusFolded && !toolsFolded && <span className="shrink-0 font-normal">· {effortLabel}</span>}<ChevronDown aria-hidden className="shrink-0" />
-              </TextAction>
-              {menu === "models" && (
-                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="24rem" id={modelListId} role={searchableModels || effort ? "dialog" : undefined} aria-label={searchableModels || effort ? menuLabels.model : undefined} onKeyDown={onModelMenuKeyDown} onBlurCapture={onModelMenuBlur} className={cn(panelClass, "motion-pop flex w-72 max-w-[calc(100vw-1rem)] flex-col")}>
-                  {searchableModels && (
-                    <div className="flex h-10 shrink-0 items-center gap-2 border-b border-hairline px-3">
-                      <Search size={14} aria-hidden className="shrink-0 text-muted-foreground" />
-                      <input ref={modelSearchRef} type="text" value={modelQuery} onChange={(event) => { setModelQuery(event.target.value); setActiveModelId(null); }} placeholder={menuLabels.searchModels} aria-label={menuLabels.searchModels} autoComplete="off" spellCheck={false} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui" />
-                    </div>
-                  )}
-                  <div role={enabledModels.length || groupedModels.length ? "listbox" : "status"} aria-label={menuLabels.model} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
-                    {groupedModels.length === 0 ? <StateMessage size="line" title={modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels} /> : groupedModels.map((group) => (
-                      <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
-                        {group.label && <div className={rowHeadingClass}>{group.label}</div>}
-                        {group.items.map(renderModelOption)}
-                      </div>
-                    ))}
-                  </div>
-                  {effort && (
-                    <div data-yunui="chat-composer-effort" className="shrink-0 border-t border-hairline p-2">
-                      <div aria-hidden className="px-1 pb-1 text-2xs font-medium text-muted-foreground">{effort.label ?? "Effort"}</div>
-                      <Segmented fill aria-label={effort.label ?? "Effort"} options={[...effort.options]} value={effort.value} onChange={effort.onChange} />
-                    </div>
-                  )}
-                </FloatingPanel>
-              )}
-            </div>
+            <Picker
+              variant="ghost"
+              size="sm"
+              align="end"
+              triggerMark="model-trigger"
+              dataYunui="chat-composer-models"
+              boundaryRef={rootRef}
+              aria-label={menuLabels.model}
+              options={modelItems.map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !onModelChange }))}
+              value={modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : ""}
+              onChange={(id) => onModelChange?.(id)}
+              note={effortLabel}
+              disabled={disabled}
+              labels={{ placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }}
+              // How hard it thinks goes with which model it is, and has a scale of its own.
+              footer={effort && effort.options.length > 1 ? <StepSlider label={effort.label ?? "Effort"} steps={effort.options} value={effort.value} onValueChange={effort.onChange} /> : undefined}
+              className={cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&_[data-note]]:hidden")}
+            />
           )}
           {onVoice && (
-            <TextAction size="md" disabled={disabled} aria-pressed={recording} aria-label={labels?.voice ?? "Voice input"} title={labels?.voice ?? "Voice input"} onClick={onVoice} className={cn(roundClass, recording && "bg-selected text-foreground")}>
-              {recording ? <AudioLines aria-hidden /> : <Mic aria-hidden />}
+            <TextAction size="md" disabled={disabled} aria-pressed={recording} aria-label={labels?.voice ?? "Voice input"} title={labels?.voice ?? "Voice input"} onClick={onVoice} className={recording ? "gap-1.5 bg-selected px-2.5 text-foreground" : roundClass}>
+              {recording ? <><span aria-hidden className="yunui-listening flex h-3.5 items-center gap-[2px]"><i /><i /><i /><i /></span>{labels?.recording ?? "Listening"}</> : <Mic aria-hidden />}
             </TextAction>
           )}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the

@@ -78,9 +78,8 @@ for (const theme of ["light", "dark"] as const) {
     });
     // The model menu is a portaled floating panel (since a1bf745), so it is no longer
     // clipped by the 270px host window: it must sit inside the viewport and not be wider
-    // than its own cap. The cap is `w-64` (16rem) on the menu in src/chat/chat-composer.tsx,
-    // so it is read as 16rem from the rendered root font size.
-    const menuCap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 16);
+    // than its own cap, the `w-88` (22rem) of `Picker`.
+    const menuCap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 22);
     await expect.poll(async () => {
       const geometry = await readGeometry();
       return geometry.menu.left >= geometry.bounds.left
@@ -93,11 +92,11 @@ for (const theme of ["light", "dark"] as const) {
     expect(geometry.menu.right).toBeLessThanOrEqual(viewportWidth);
     expect(geometry.menu.width).toBeLessThanOrEqual(menuCap + 1);
 
-    const first = menu.getByRole("option", { name: "Reasoning model" });
-    await expect(first).toBeFocused();
+    const active = (name: string) => expect.poll(async () => (await trigger.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
+    await active("Reasoning model");
     await page.keyboard.press("ArrowDown");
     const last = menu.getByRole("option", { name: "Fast model" });
-    await expect(last).toBeFocused();
+    await active("Fast model");
     await expect.poll(async () => {
       const option = await last.boundingBox();
       const popup = await menu.boundingBox();
@@ -165,11 +164,10 @@ for (const theme of ["light", "dark"] as const) {
       expect(geometry.menu.top).toBeGreaterThanOrEqual(geometry.bounds.top + 7);
       expect(geometry.menu.bottom).toBeLessThanOrEqual(geometry.bounds.bottom - 7);
 
-      const first = menu.getByRole("option", { name: "Reasoning model" });
-      await expect(first).toBeFocused();
+      const active = (name: string) => expect.poll(async () => (await trigger.getAttribute("aria-activedescendant")) === (await menu.getByRole("option", { name }).getAttribute("id"))).toBe(true);
+      await active("Reasoning model");
       await page.keyboard.press("ArrowDown");
-      const second = menu.getByRole("option", { name: "Fast model" });
-      await expect(second).toBeFocused();
+      await active("Fast model");
       await page.keyboard.press("Enter");
       await expect(demo.getByTestId("chat-demo-host-event")).toContainText("Host selected model id: host-fast.");
       await expect(menu).toBeHidden();

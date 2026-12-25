@@ -68,7 +68,10 @@ export function ChatAttachment({
             <div className="h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)" style={{ width: `${boundedProgress}%` }} />
           </div>
         ) : null}
-        {actions ? <div className="absolute -right-1.5 -top-1.5 flex rounded-full border border-border bg-popover">{actions}</div> : null}
+        {actions ? (
+          // On the picture, so it needs a ground of its own.
+          <div className="absolute right-1 top-1 flex rounded-full bg-black/60 [&_button]:hit-area [&_button]:size-5 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:size-3">{actions}</div>
+        ) : null}
       </div>
     );
   }

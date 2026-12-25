@@ -74,6 +74,8 @@ interface ChatComposerLabels extends ChatComposerMenuLabels {
     more?: string;
     /** That button when there is no attach. @defaultValue "Tools" */
     tools?: string;
+    /** Beside the moving bars while recording. @defaultValue "Listening" */
+    recording?: string;
     /** Microphone button; its pressed state says whether it is recording. @defaultValue "Voice input" */
     voice?: string;
 }

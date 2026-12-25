@@ -2509,7 +2509,7 @@
       "source": "src/primitives/command-palette.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CommandPalette } from \"@yuhuanowo/yunui\";",
-      "description": "The ⌘K command palette: a centered overlay with one input, a keyboard-driven\nresult list, and Escape to leave.\n\nControlled on purpose — `query` and `items` live with the host, so the same\ncomponent covers a local fuzzy filter and a debounced server search without\nknowing which it is. Pair it with {@link useCommandPaletteShortcut}.\n\nArrow keys move the cursor and Enter selects, so the list is reachable\nwithout touching the mouse; the cursor resets whenever the results change so\nit never points at a row that has scrolled out from under it.",
+      "description": "The ⌘K command palette: a centered overlay with one input, a keyboard-driven\nresult list, and Escape to leave.\n\nControlled on purpose — `query` and `items` live with the host, so the same\ncomponent covers a local fuzzy filter and a debounced server search without\nknowing which it is. Pair it with {@link useCommandPaletteShortcut}.\n\nArrow keys move the cursor and Enter selects, so the list is reachable\nwithout touching the mouse; the cursor stays on its item when results arrive, and\nreturns to the first when that item is gone or the query changes.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -8267,6 +8267,13 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -8304,8 +8311,8 @@
         {
           "name": "footer",
           "required": false,
-          "type": "((count: number) => ReactNode) | undefined",
-          "description": "Under the list; receives the number of rows shown.",
+          "type": "ReactNode | ((count: number) => ReactNode)",
+          "description": "Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -8363,6 +8370,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -8445,6 +8459,13 @@
           "description": "`md` 36px, `sm` 28px.",
           "source": "src/primitives/picker.tsx",
           "default": "\"md\""
+        },
+        {
+          "name": "triggerMark",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
         },
         {
           "name": "value",
@@ -8684,6 +8705,13 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -8721,8 +8749,8 @@
         {
           "name": "footer",
           "required": false,
-          "type": "((count: number) => ReactNode) | undefined",
-          "description": "Under the list; receives the number of rows shown.",
+          "type": "ReactNode | ((count: number) => ReactNode)",
+          "description": "Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -8780,6 +8808,13 @@
           "required": true,
           "type": "true",
           "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -8862,6 +8897,13 @@
           "description": "`md` 36px, `sm` 28px.",
           "source": "src/primitives/picker.tsx",
           "default": "\"md\""
+        },
+        {
+          "name": "triggerMark",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
         },
         {
           "name": "value",
@@ -9013,6 +9055,13 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -9050,8 +9099,8 @@
         {
           "name": "footer",
           "required": false,
-          "type": "((count: number) => ReactNode) | undefined",
-          "description": "Under the list; receives the number of rows shown.",
+          "type": "ReactNode | ((count: number) => ReactNode)",
+          "description": "Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -9109,6 +9158,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Several values: chips in the field, and the panel stays open.",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -9193,6 +9249,13 @@
           "default": "\"md\""
         },
         {
+          "name": "triggerMark",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "value",
           "required": true,
           "type": "string | string[]",
@@ -9247,6 +9310,13 @@
           "source": "src/primitives/picker.tsx"
         },
         {
+          "name": "boundaryRef",
+          "required": false,
+          "type": "RefObject<HTMLElement | null> | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -9284,8 +9354,8 @@
         {
           "name": "footer",
           "required": false,
-          "type": "((count: number) => ReactNode) | undefined",
-          "description": "Under the list; receives the number of rows shown.",
+          "type": "ReactNode | ((count: number) => ReactNode)",
+          "description": "Under the list. A function gets the number of rows shown and is left out with none; a node (a setting that goes with the choice) always stays.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -9342,6 +9412,13 @@
           "required": false,
           "type": "false | undefined",
           "description": "",
+          "source": "src/primitives/picker.tsx"
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`.",
           "source": "src/primitives/picker.tsx"
         },
         {
@@ -9424,6 +9501,13 @@
           "description": "`md` 36px, `sm` 28px.",
           "source": "src/primitives/picker.tsx",
           "default": "\"md\""
+        },
+        {
+          "name": "triggerMark",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/primitives/picker.tsx"
         },
         {
           "name": "value",
@@ -11649,7 +11733,7 @@
       "source": "src/primitives/shiny-button.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { ShinyButton } from \"@yuhuanowo/yunui\";",
-      "description": "The large primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set.",
+      "description": "The primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -11660,8 +11744,8 @@
           "route": "/docs/components/shiny-button"
         }
       },
-      "signature": "({ children, className, href, onClick, }: { children: ReactNode; className?: string; href?: string; onClick?: () => void; }): JSX.Element",
-      "props": "{ children: ReactNode; className?: string; href?: string; onClick?: () => void; }",
+      "signature": "({ children, className, href, onClick, size, }: { children: ReactNode; className?: string; href?: string; onClick?: () => void; size?: \"md\" | \"lg\"; }): JSX.Element",
+      "props": "{ children: ReactNode; className?: string; href?: string; onClick?: () => void; size?: \"md\" | \"lg\"; }",
       "propsFields": [
         {
           "name": "children",
@@ -11690,6 +11774,14 @@
           "type": "(() => void) | undefined",
           "description": "",
           "source": "src/primitives/shiny-button.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"md\" | \"lg\" | undefined",
+          "description": "`lg` (44px) for a hero.",
+          "source": "src/primitives/shiny-button.tsx",
+          "default": "\"md\""
         }
       ]
     },
@@ -14380,7 +14472,7 @@
       "source": "src/primitives/toolbar-item.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { ToolbarItem } from \"@yuhuanowo/yunui\";",
-      "description": "The control that lives inside a `Toolbar`: a 36px full-round item — icon-only\nwith a tooltip, or icon + label as a segment. Every item in a bar shares the\nsame height, radius and states, so mixed bars (tools, modes, a primary\naction) read as one object.",
+      "description": "The control that lives inside a `Toolbar`: a 28px full-round item (36 for fingers) — icon-only\nwith a tooltip, or icon + label as a segment. Every item in a bar shares the\nsame height, radius and states, so mixed bars (tools, modes, a primary\naction) read as one object.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -16067,6 +16159,189 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentAnswer",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-row.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAnswer } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatar",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentAvatar } from \"@yuhuanowo/yunui/ai\";",
+      "description": "An agent's mark, from a seed: nine squares in an order of ink that is its own, the squares of `AgentLoading` and the\ncontext meter. At work they light in turn, as while loading. The idea of a seeded mark with idle, working and waiting\nstates follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/agent-avatar.mdx",
+          "route": "/docs/ai/agent-avatar"
+        }
+      },
+      "signature": "({ seed, size, tone, state, label, className }: AgentAvatarProps): JSX.Element",
+      "props": "AgentAvatarProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Names the face for assistive technology. Without it the mark is decoration.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "seed",
+          "required": true,
+          "type": "string",
+          "description": "The same seed always draws the same mark: an agent's id or name.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "AgentAvatarSize | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "28"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "AgentAvatarState | undefined",
+          "description": "`working` lights the squares in turn while on screen; `waiting` adds a dot.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "\"idle\""
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "\"color\" | \"ink\" | undefined",
+          "description": "Ink, or a colour of its own.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "\"ink\""
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatarProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAvatarProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Names the face for assistive technology. Without it the mark is decoration.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "seed",
+          "required": true,
+          "type": "string",
+          "description": "The same seed always draws the same mark: an agent's id or name.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "AgentAvatarSize | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "28"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "AgentAvatarState | undefined",
+          "description": "`working` lights the squares in turn while on screen; `waiting` adds a dot.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "\"idle\""
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "\"color\" | \"ink\" | undefined",
+          "description": "Ink, or a colour of its own.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "\"ink\""
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatarSize",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAvatarSize } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatarState",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAvatarState } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
       "name": "AgentChat",
       "kind": "component",
       "typeOnly": false,
@@ -16239,6 +16514,13 @@
           "required": false,
           "type": "(MessageEditorLabels & { open?: string; }) | undefined",
           "description": "",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "onSaveOnly",
+          "required": false,
+          "type": "((text: string) => void) | undefined",
+          "description": "Adds \"Save\" beside \"Save and send\": keep the text without resending.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -17095,6 +17377,22 @@
       },
       "propsFields": [
         {
+          "name": "askAgain",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Ask again\""
+        },
+        {
+          "name": "askedAt",
+          "required": false,
+          "type": "((when: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Asked 2:41 PM\""
+        },
+        {
           "name": "cancel",
           "required": false,
           "type": "string | undefined",
@@ -17123,6 +17421,22 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "expired",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Expired\""
+        },
+        {
+          "name": "expiredDetail",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The line under an expired request.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Expired · nobody answered in time\""
+        },
+        {
           "name": "failed",
           "required": false,
           "type": "string | undefined",
@@ -17141,7 +17455,8 @@
           "required": false,
           "type": "string | undefined",
           "description": "Default \"Paused\".",
-          "source": "src/ai/agent-job-card.tsx"
+          "source": "src/ai/agent-job-card.tsx",
+          "default": "\"Paused\""
         },
         {
           "name": "pending",
@@ -17163,6 +17478,14 @@
           "type": "string | undefined",
           "description": "Accessible name of the progress bar. Default \"Progress\".",
           "source": "src/ai/agent-job-card.tsx"
+        },
+        {
+          "name": "queue",
+          "required": false,
+          "type": "((current: number, total: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"1 of 3\""
         },
         {
           "name": "queued",
@@ -17198,6 +17521,13 @@
           "type": "((count: number) => string) | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "stopping",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The status line of a stopping job without `statusText`. Default \"Stopping…\".",
+          "source": "src/ai/agent-job-card.tsx"
         },
         {
           "name": "subJobs",
@@ -17368,7 +17698,7 @@
       "source": "src/ai/agent-job-card.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import type { AgentJobStatus } from \"@yuhuanowo/yunui/ai\";",
-      "description": "`waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now.",
+      "description": "`waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now; `stopping` was told to stop and has not yet.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -17518,7 +17848,7 @@
       "source": "src/ai/agent-plan.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { AgentPlan } from \"@yuhuanowo/yunui/ai\";",
-      "description": "The to-do list an agent keeps while it works: one line an item with an optional note, and how many are done.\nPresentational: the host owns the items and their status. It folds; a click wins.",
+      "description": "The to-do list an agent keeps while it works: one line an item with an optional note, and how many are done.\nPresentational: the host owns the items, their status and the time. It folds; a click wins.\nThe run's time, results, foot and one-line finish adapt Beautiful UI's `TaskRowsPlan.tsx` (commit d89776f, MIT).",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -17529,7 +17859,7 @@
           "route": "/docs/ai/agent-plan"
         }
       },
-      "signature": "({ items, open, defaultOpen, onOpenChange, labels, className }: AgentPlanProps): React.JSX.Element | null",
+      "signature": "({ items, open, defaultOpen, onOpenChange, labels, className, elapsedMs, status, onStop, collapseWhenDone }: AgentPlanProps): React.JSX.Element | null",
       "props": "AgentPlanProps",
       "propsFields": [
         {
@@ -17540,12 +17870,27 @@
           "source": "src/ai/agent-plan.tsx"
         },
         {
+          "name": "collapseWhenDone",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A complete plan (`status=\"done\"`, or a timed one with every step done or skipped) folds to one line.",
+          "source": "src/ai/agent-plan.tsx",
+          "default": "true"
+        },
+        {
           "name": "defaultOpen",
           "required": false,
           "type": "boolean | undefined",
           "description": "",
           "source": "src/ai/agent-plan.tsx",
           "default": "true"
+        },
+        {
+          "name": "elapsedMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Time spent so far, as the host counts it; shown as m:ss.",
+          "source": "src/ai/agent-plan.tsx"
         },
         {
           "name": "items",
@@ -17569,10 +17914,24 @@
           "source": "src/ai/agent-plan.tsx"
         },
         {
+          "name": "onStop",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Puts a foot under the list with \"Step 2 of 5\" and Stop.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
           "name": "open",
           "required": false,
           "type": "boolean | undefined",
           "description": "Controlled fold; pair with `onOpenChange`.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "AgentPlanRunStatus | undefined",
+          "description": "A status word in the header; `done` also says the plan is complete.",
           "source": "src/ai/agent-plan.tsx"
         }
       ]
@@ -17612,6 +17971,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "A short second line: why it was skipped, what failed, what it found.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "result",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "What the step came to, at the end of its row (\"128 files\").",
           "source": "src/ai/agent-plan.tsx"
         },
         {
@@ -17668,6 +18034,13 @@
           "source": "src/ai/agent-plan.tsx"
         },
         {
+          "name": "finished",
+          "required": false,
+          "type": "((time: string | undefined) => string) | undefined",
+          "description": "The one line of a finished plan. Default \"Finished in 0:10\", or \"Finished\" without a time.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
           "name": "pending",
           "required": false,
           "type": "string | undefined",
@@ -17679,6 +18052,41 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "Partial<Record<AgentPlanRunStatus, string>> | undefined",
+          "description": "The status word in the header. Defaults \"Running\", \"Waiting for you\", \"Stopped\", \"Finished\", \"Failed\".",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "((current: number, total: number) => string) | undefined",
+          "description": "Default \"Step 2 of 5\".",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "steps",
+          "required": false,
+          "type": "((done: number, total: number) => string) | undefined",
+          "description": "After it. Default \"5 steps\", or \"3 of 5 steps\" when some did not run.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "stop",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Default \"Stop\".",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "stoppedAfter",
+          "required": false,
+          "type": "((done: number, total: number) => string) | undefined",
+          "description": "Default \"Stopped after 2 of 5\".",
           "source": "src/ai/agent-plan.tsx"
         },
         {
@@ -17714,12 +18122,27 @@
           "source": "src/ai/agent-plan.tsx"
         },
         {
+          "name": "collapseWhenDone",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A complete plan (`status=\"done\"`, or a timed one with every step done or skipped) folds to one line.",
+          "source": "src/ai/agent-plan.tsx",
+          "default": "true"
+        },
+        {
           "name": "defaultOpen",
           "required": false,
           "type": "boolean | undefined",
           "description": "",
           "source": "src/ai/agent-plan.tsx",
           "default": "true"
+        },
+        {
+          "name": "elapsedMs",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Time spent so far, as the host counts it; shown as m:ss.",
+          "source": "src/ai/agent-plan.tsx"
         },
         {
           "name": "items",
@@ -17743,13 +18166,44 @@
           "source": "src/ai/agent-plan.tsx"
         },
         {
+          "name": "onStop",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Puts a foot under the list with \"Step 2 of 5\" and Stop.",
+          "source": "src/ai/agent-plan.tsx"
+        },
+        {
           "name": "open",
           "required": false,
           "type": "boolean | undefined",
           "description": "Controlled fold; pair with `onOpenChange`.",
           "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "AgentPlanRunStatus | undefined",
+          "description": "A status word in the header; `done` also says the plan is complete.",
+          "source": "src/ai/agent-plan.tsx"
         }
       ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentPlanRunStatus",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-plan.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentPlanRunStatus } from \"@yuhuanowo/yunui/ai\";",
+      "description": "How the run as a whole stands.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": "./ai",
@@ -18348,7 +18802,7 @@
           "route": "/docs/ai/agent-timeline"
         }
       },
-      "signature": "({ blocks, renderContent, onApprove, onApproveAlways, onReject, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): JSX.Element | null",
+      "signature": "({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): JSX.Element | null",
       "props": "AgentTimelineProps",
       "propsFields": [
         {
@@ -18398,6 +18852,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "Called by an approval block's optional third choice (`alwaysLabel`).",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onAskAgain",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "An expired request's way on; without it no button is drawn.",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -18805,6 +19266,22 @@
       },
       "propsFields": [
         {
+          "name": "askAgain",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Ask again\""
+        },
+        {
+          "name": "askedAt",
+          "required": false,
+          "type": "((when: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Asked 2:41 PM\""
+        },
+        {
           "name": "cancelled",
           "required": false,
           "type": "string | undefined",
@@ -18826,11 +19303,35 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "expired",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Expired\""
+        },
+        {
+          "name": "expiredDetail",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The line under an expired request.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Expired · nobody answered in time\""
+        },
+        {
           "name": "failed",
           "required": false,
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "paused",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A paused task.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Paused\""
         },
         {
           "name": "pending",
@@ -18845,6 +19346,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "queue",
+          "required": false,
+          "type": "((current: number, total: number) => string) | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"1 of 3\""
         },
         {
           "name": "running",
@@ -18961,6 +19470,13 @@
           "required": false,
           "type": "((id: string) => void) | undefined",
           "description": "Called by an approval block's optional third choice (`alwaysLabel`).",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onAskAgain",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "An expired request's way on; without it no button is drawn.",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -19138,6 +19654,13 @@
           "type": "number | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Long labels wrap instead of being cut off.",
+          "source": "src/ai/agent-timeline.tsx"
         }
       ]
     },
@@ -19235,10 +19758,31 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "askedAt",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
           "name": "busy",
           "required": false,
           "type": "boolean | undefined",
           "description": "The host is delivering the answer.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "choice",
+          "required": false,
+          "type": "AgentAnswer | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "content",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -19251,7 +19795,7 @@
         {
           "name": "decision",
           "required": false,
-          "type": "\"approved\" | \"rejected\" | undefined",
+          "type": "\"approved\" | \"rejected\" | \"expired\" | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
         },
@@ -19277,10 +19821,24 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "keyHints",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
           "name": "message",
           "required": false,
           "type": "string | undefined",
           "description": "Text above the arguments, e.g. why the tool wants to run.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "queue",
+          "required": false,
+          "type": "{ current: number; total: number; } | undefined",
+          "description": "",
           "source": "src/ai/agent-timeline.tsx"
         }
       ]
@@ -19504,7 +20062,7 @@
           "route": "/docs/ai/approval-question"
         }
       },
-      "signature": "({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, labels, className, }: ApprovalQuestionProps): JSX.Element | null",
+      "signature": "({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, labels, className, }: ApprovalQuestionProps): JSX.Element | null",
       "props": "ApprovalQuestionProps",
       "propsFields": [
         {
@@ -19519,6 +20077,13 @@
           "required": true,
           "type": "Readonly<Record<string, ApprovalQuestionAnswer>>",
           "description": "Controlled answers keyed by stable question ID, containing stable option IDs.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "canSubmitAnytime",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Offers Submit on every question, once all required ones are answered.",
           "source": "src/ai/approval-question.tsx"
         },
         {
@@ -19578,6 +20143,13 @@
           "source": "src/ai/approval-question.tsx"
         },
         {
+          "name": "pageMarks",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Numbered marks under the question that jump to any of them.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
           "name": "questions",
           "required": true,
           "type": "readonly ApprovalQuestionData[]",
@@ -19609,6 +20181,13 @@
         }
       },
       "propsFields": [
+        {
+          "name": "notes",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/approval-question.tsx"
+        },
         {
           "name": "optionIds",
           "required": true,
@@ -19669,6 +20248,13 @@
           "required": false,
           "type": "ReactNode",
           "description": "",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "boolean | { label?: string; placeholder?: string; } | undefined",
+          "description": "An optional free-text field under the choices; stored in the answer's `notes`.",
           "source": "src/ai/approval-question.tsx"
         },
         {
@@ -19746,10 +20332,31 @@
           "source": "src/ai/approval-question.tsx"
         },
         {
+          "name": "notes",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
           "name": "otherPlaceholder",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "page",
+          "required": false,
+          "type": "((number: number, title: string) => string) | undefined",
+          "description": "Name of a page mark.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "pages",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the row of page marks.",
           "source": "src/ai/approval-question.tsx"
         },
         {
@@ -19898,6 +20505,13 @@
           "source": "src/ai/approval-question.tsx"
         },
         {
+          "name": "canSubmitAnytime",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Offers Submit on every question, once all required ones are answered.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -19951,6 +20565,13 @@
           "required": false,
           "type": "((answers: ApprovalQuestionAnswers) => void) | undefined",
           "description": "",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "pageMarks",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Numbered marks under the question that jump to any of them.",
           "source": "src/ai/approval-question.tsx"
         },
         {
@@ -20238,6 +20859,230 @@
     },
     {
       "entry": "./ai",
+      "name": "AutomationPart",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/automation-sentence.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AutomationPart } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "AutomationSentence",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/automation-sentence.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AutomationSentence } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A rule written as a sentence: its variable parts are capsules to pick or type in, with on/off and the last run below.\nPresentational: the host owns the values. Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/automation-sentence.mdx",
+          "route": "/docs/ai/automation-sentence"
+        }
+      },
+      "signature": "({ parts, onChange, title, enabled, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps): JSX.Element",
+      "props": "AutomationSentenceProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "enabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "AutomationSentenceLabels | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "lastRun",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Host-formatted: \"Last run 2 hours ago\".",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": false,
+          "type": "((id: string, value: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "onEnabledChange",
+          "required": false,
+          "type": "((enabled: boolean) => void) | undefined",
+          "description": "Shows the on/off switch in the foot.",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "parts",
+          "required": true,
+          "type": "readonly AutomationPart[]",
+          "description": "Words and variable parts, in reading order. Spaces belong to the words.",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AutomationSentenceLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/automation-sentence.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AutomationSentenceLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "off",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "on",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "toggle",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the switch.",
+          "source": "src/ai/automation-sentence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AutomationSentenceProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/automation-sentence.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AutomationSentenceProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "enabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "AutomationSentenceLabels | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "lastRun",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Host-formatted: \"Last run 2 hours ago\".",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "onChange",
+          "required": false,
+          "type": "((id: string, value: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "onEnabledChange",
+          "required": false,
+          "type": "((enabled: boolean) => void) | undefined",
+          "description": "Shows the on/off switch in the foot.",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "parts",
+          "required": true,
+          "type": "readonly AutomationPart[]",
+          "description": "Words and variable parts, in reading order. Spaces belong to the words.",
+          "source": "src/ai/automation-sentence.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/automation-sentence.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "ButtonProps",
       "kind": "type",
       "typeOnly": true,
@@ -20340,6 +21185,1115 @@
           "source": "src/ai/capability-selector.tsx"
         }
       ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ConnectRequest",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/connect-request.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ConnectRequest } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The agent asks for the one connection that would let it do more. Several wait as a stack; all of it folds to a pill.\nPresentational: the host owns the requests and their state, and does the connecting.\nAdapts Beautiful UI's `AgentAsk.tsx` (commit d89776f, MIT).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/connect-request.mdx",
+          "route": "/docs/ai/connect-request"
+        }
+      },
+      "signature": "({ requests, activeId, onActiveChange, onConnect, onDismiss, open, defaultOpen, onOpenChange, labels, className }: ConnectRequestProps): JSX.Element | null",
+      "props": "ConnectRequestProps",
+      "propsFields": [
+        {
+          "name": "activeId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx",
+          "default": "true"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ConnectRequestLabels | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onConnect",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onDismiss",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "\"Not now\", and \"Done\" once connected. The host removes the request.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Unfolded. Pair with `onOpenChange` to control it.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "requests",
+          "required": true,
+          "type": "readonly ConnectRequestItem[]",
+          "description": "The first is in front unless `activeId` says otherwise; the rest wait behind it.",
+          "source": "src/ai/connect-request.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ConnectRequestItem",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/connect-request.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ConnectRequestItem } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "error",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Why it failed.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "evidence",
+          "required": false,
+          "type": "ReactNode",
+          "description": "What made the agent ask: at the right, under the text when narrow.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The service's mark (a brand icon, a ProviderIcon).",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "service",
+          "required": true,
+          "type": "string",
+          "description": "The service's name, used in \"Connect …\".",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "ConnectRequestState | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx",
+          "default": "\"idle\""
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "string",
+          "description": "What the connection would let the agent do.",
+          "source": "src/ai/connect-request.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ConnectRequestLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/connect-request.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ConnectRequestLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "connect",
+          "required": false,
+          "type": "((service: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "connected",
+          "required": false,
+          "type": "((service: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "connecting",
+          "required": false,
+          "type": "((service: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "done",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Closes a connected request.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "failed",
+          "required": false,
+          "type": "((service: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "fold",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "notNow",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "pill",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "The folded line.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "region",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "retry",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "show",
+          "required": false,
+          "type": "((title: string) => string) | undefined",
+          "description": "Name of a waiting request's edge.",
+          "source": "src/ai/connect-request.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ConnectRequestProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/connect-request.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ConnectRequestProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "activeId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "defaultOpen",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx",
+          "default": "true"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "ConnectRequestLabels | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onActiveChange",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onConnect",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onDismiss",
+          "required": false,
+          "type": "((id: string) => void) | undefined",
+          "description": "\"Not now\", and \"Done\" once connected. The host removes the request.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "((open: boolean) => void) | undefined",
+          "description": "",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "open",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Unfolded. Pair with `onOpenChange` to control it.",
+          "source": "src/ai/connect-request.tsx"
+        },
+        {
+          "name": "requests",
+          "required": true,
+          "type": "readonly ConnectRequestItem[]",
+          "description": "The first is in front unless `activeId` says otherwise; the rest wait behind it.",
+          "source": "src/ai/connect-request.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ConnectRequestState",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/connect-request.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ConnectRequestState } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "ContextBreakdown",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ContextBreakdown } from \"@yuhuanowo/yunui/ai\";",
+      "description": "What fills a context window: the window as a field of squares, filled by category, and a row for each. Pointing at a\nrow lights its squares, and the other way round.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ used, limit, segments, labels, formatTokens, formatPercent, className }: ContextBreakdownProps): React.JSX.Element",
+      "props": "ContextBreakdownProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limit",
+          "required": true,
+          "type": "number",
+          "description": "Size of the window.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly ContextSegment[]",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "used",
+          "required": true,
+          "type": "number",
+          "description": "Tokens in the window now.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ContextBreakdownProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ContextBreakdownProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limit",
+          "required": true,
+          "type": "number",
+          "description": "Size of the window.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly ContextSegment[]",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "used",
+          "required": true,
+          "type": "number",
+          "description": "Tokens in the window now.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ContextMeter",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { ContextMeter } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Nine small squares that fill with the context window; pressing them shows the breakdown.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ onOpenDetails, className, ...breakdown }: ContextMeterProps): React.JSX.Element",
+      "props": "ContextMeterProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limit",
+          "required": true,
+          "type": "number",
+          "description": "Size of the window.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "onOpenDetails",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Adds the \"Usage details\" action to the popover.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly ContextSegment[]",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "used",
+          "required": true,
+          "type": "number",
+          "description": "Tokens in the window now.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ContextMeterProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ContextMeterProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limit",
+          "required": true,
+          "type": "number",
+          "description": "Size of the window.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "onOpenDetails",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Adds the \"Usage details\" action to the popover.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "segments",
+          "required": true,
+          "type": "readonly ContextSegment[]",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "used",
+          "required": true,
+          "type": "number",
+          "description": "Tokens in the window now.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "ContextSegment",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { ContextSegment } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "readonly { id?: string; label: string; tokens?: number; }[] | undefined",
+          "description": "What the category is made of; the row then folds open.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "\"used\" | \"reserved\" | \"free\" | \"deferred\" | undefined",
+          "description": "`reserved` is held back (auto-compact buffer), `deferred` is listed but not loaded and not counted.",
+          "source": "src/ai/token-usage.tsx",
+          "default": "\"used\""
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "tokens",
+          "required": true,
+          "type": "number",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "tone",
+          "required": false,
+          "type": "SegmentTone | undefined",
+          "description": "A status colour for a category that needs attention. Default: a step of ink, or of the brand under a colour theme.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CredentialField",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/credential-setup.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CredentialField } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "env",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The variable's name in a pasted `.env` block (\"SERVICE_API_KEY\"); `id` also matches.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "error",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The host's complaint about this value.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "hint",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Where to find it.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A page where it is found.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "Key of the value handed to `onConnect`.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "linkLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "masked",
+          "required": false,
+          "type": "string | undefined",
+          "description": "What the host shows once connected (\"••••3f9a\"). The component keeps no value.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "matches",
+          "required": false,
+          "type": "((value: string) => boolean) | undefined",
+          "description": "Recognises this secret by its shape, so one pasted into the wrong field moves here.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "optional",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "placeholder",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CredentialSetup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/credential-setup.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { CredentialSetup } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Connect a service with named secrets. The values live only in the fields, and are dropped once connected.\nAdapts Beautiful UI's `CredentialSetup.tsx` (commit d89776f, MIT).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        },
+        "component": {
+          "path": "site/content/docs/ai/credential-setup.mdx",
+          "route": "/docs/ai/credential-setup"
+        }
+      },
+      "signature": "({ title, description, icon, fields, status, reason, onConnect, onReplace, labels, className }: CredentialSetupProps): JSX.Element",
+      "props": "CredentialSetupProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "readonly CredentialField[]",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The service's mark.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CredentialSetupLabels | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "onConnect",
+          "required": false,
+          "type": "((values: Record<string, string>) => void) | undefined",
+          "description": "Gets the trimmed values once. Keep them out of logs and state you persist.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "onReplace",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Shows \"Replace keys\" once connected; the host then sets `status` back to \"idle\".",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Why it failed.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "CredentialSetupStatus | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx",
+          "default": "\"idle\""
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CredentialSetupLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/credential-setup.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CredentialSetupLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "connect",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "connected",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "connecting",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "failed",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "getKey",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "hide",
+          "required": false,
+          "type": "((field: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "moved",
+          "required": false,
+          "type": "((field: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "optional",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "replace",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "required",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "show",
+          "required": false,
+          "type": "((field: string) => string) | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CredentialSetupProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/credential-setup.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CredentialSetupProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "readonly CredentialField[]",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "ReactNode",
+          "description": "The service's mark.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "CredentialSetupLabels | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "onConnect",
+          "required": false,
+          "type": "((values: Record<string, string>) => void) | undefined",
+          "description": "Gets the trimmed values once. Keep them out of logs and state you persist.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "onReplace",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Shows \"Replace keys\" once connected; the host then sets `status` back to \"idle\".",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Why it failed.",
+          "source": "src/ai/credential-setup.tsx"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "CredentialSetupStatus | undefined",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx",
+          "default": "\"idle\""
+        },
+        {
+          "name": "title",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/ai/credential-setup.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "CredentialSetupStatus",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/credential-setup.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { CredentialSetupStatus } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": "./ai",
@@ -24231,6 +26185,13 @@
           "type": "string | undefined",
           "description": "\"Waiting for you\" when a call needs a decision.",
           "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "warned",
+          "required": false,
+          "type": "((count: number) => string) | undefined",
+          "description": "\"1 warning\".",
+          "source": "src/ai/tool-call.tsx"
         }
       ]
     },
@@ -24436,6 +26397,13 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/tool-call.tsx"
+        },
+        {
+          "name": "warning",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/tool-call.tsx"
         }
       ]
     },
@@ -24592,7 +26560,7 @@
       "source": "src/ai/tool-call.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import type { ToolCallStatus } from \"@yuhuanowo/yunui/ai\";",
-      "description": "",
+      "description": "`warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -24600,6 +26568,698 @@
         }
       },
       "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageDay",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageDay } from \"@yuhuanowo/yunui/ai\";",
+      "description": "One day of the chart. The four parts are stacked, so they must not overlap (reasoning belongs to output).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "cacheRead",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cacheWrite",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageDialog",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { UsageDialog } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element",
+      "props": "UsageDialogProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "context",
+          "required": false,
+          "type": "Pick<ContextBreakdownProps, \"used\" | \"limit\" | \"segments\"> | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatCost",
+          "required": false,
+          "type": "((usd: number | null) => string) | undefined",
+          "description": "Default `$0.00`; `null` (price unknown) shows a dash.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "history",
+          "required": false,
+          "type": "readonly UsageDay[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limits",
+          "required": false,
+          "type": "readonly UsagePlanLimit[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "models",
+          "required": false,
+          "type": "readonly UsageModel[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": true,
+          "type": "(open: boolean) => void",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "totals",
+          "required": false,
+          "type": "UsageTotals | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageDialogProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageDialogProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "context",
+          "required": false,
+          "type": "Pick<ContextBreakdownProps, \"used\" | \"limit\" | \"segments\"> | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatCost",
+          "required": false,
+          "type": "((usd: number | null) => string) | undefined",
+          "description": "Default `$0.00`; `null` (price unknown) shows a dash.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "history",
+          "required": false,
+          "type": "readonly UsageDay[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "UsageLabels | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limits",
+          "required": false,
+          "type": "readonly UsagePlanLimit[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "models",
+          "required": false,
+          "type": "readonly UsageModel[] | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "onOpenChange",
+          "required": true,
+          "type": "(open: boolean) => void",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "open",
+          "required": true,
+          "type": "boolean",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "totals",
+          "required": false,
+          "type": "UsageTotals | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageFormatters",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageFormatters } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "formatCost",
+          "required": false,
+          "type": "((usd: number | null) => string) | undefined",
+          "description": "Default `$0.00`; `null` (price unknown) shows a dash.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatPercent",
+          "required": false,
+          "type": "((percent: number, digits: number) => string) | undefined",
+          "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "formatTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "Default three digits: \"475K\", \"1.24M\".",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageLabels",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageLabels } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "answer",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Output without its reasoning. Default \"Answer\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "byDay",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cacheRead",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cacheWrite",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "calls",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "\"12 calls\" in a model row.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "close",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "context",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "contextUsed",
+          "required": false,
+          "type": "((percent: string) => string) | undefined",
+          "description": "Accessible name of the meter button and the field. Default \"Context: 47% used\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cost",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "details",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "freeSpace",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "fromCache",
+          "required": false,
+          "type": "((percent: string) => string) | undefined",
+          "description": "Default \"72% from cache\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "left",
+          "required": false,
+          "type": "((tokens: string) => string) | undefined",
+          "description": "Default \"492K left\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "limits",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "modelTokens",
+          "required": false,
+          "type": "((n: number) => string) | undefined",
+          "description": "\"3.4K tokens\" in a model row.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "models",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "of",
+          "required": false,
+          "type": "((used: string, limit: string) => string) | undefined",
+          "description": "Beside the percent. Default \"475K of 1M\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "percentUsed",
+          "required": false,
+          "type": "((percent: string) => string) | undefined",
+          "description": "Default \"62% used\".",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "reasoning",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "resets",
+          "required": false,
+          "type": "((when: string) => string) | undefined",
+          "description": "Default `Resets ${when}`.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "tokens",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "total",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageModel",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageModel } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "calls",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "A muted line after the name: what it was used for.",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "The model's mark (an avatar in a rounded tile).",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "share",
+          "required": false,
+          "type": "number | undefined",
+          "description": "0–100: this row's share of the whole, drawn as a thin bar under the line.",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "tokens",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/model-usage-row.tsx"
+        },
+        {
+          "name": "usd",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Cost in USD; `null` means the price is unknown and shows \"—\". Omit to leave the cost out.",
+          "source": "src/ai/model-usage-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsagePlanLimit",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsagePlanLimit } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "percent",
+          "required": true,
+          "type": "number",
+          "description": "How much of the window is used, 0-100.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "resets",
+          "required": false,
+          "type": "string | undefined",
+          "description": "When it resets, already worded (\"in 2 h\", \"Mon 09:00\").",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "UsageTotals",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/token-usage.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { UsageTotals } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "cacheHitRate",
+          "required": false,
+          "type": "number | undefined",
+          "description": "0-100.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cacheRead",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cacheWrite",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "cost",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "USD; `null` = price unknown.",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "reasoning",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/token-usage.tsx"
+        },
+        {
+          "name": "total",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Shown only when given: providers differ on what a total includes.",
+          "source": "src/ai/token-usage.tsx"
+        }
+      ]
     },
     {
       "entry": "./ai",
@@ -24705,7 +27365,7 @@
           "route": "/docs/chat/chat-attachment"
         }
       },
-      "signature": "({ name, meta, icon, preview, status, progress, actions, className, ...props }: ChatAttachmentProps): React.JSX.Element",
+      "signature": "({ name, meta, icon, preview, status, progress, actions, size, onOpen, openLabel, className, ...props }: ChatAttachmentProps): React.JSX.Element",
       "props": "ChatAttachmentProps",
       "propsFields": [
         {
@@ -24737,6 +27397,21 @@
           "source": "src/chat/chat-attachment.tsx"
         },
         {
+          "name": "onOpen",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Opens the picture or file: the preview becomes a button.",
+          "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "openLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of that button.",
+          "source": "src/chat/chat-attachment.tsx",
+          "default": "\"Open \" followed by the name"
+        },
+        {
           "name": "preview",
           "required": false,
           "type": "React.ReactNode",
@@ -24749,6 +27424,14 @@
           "type": "number | undefined",
           "description": "",
           "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"lg\" | undefined",
+          "description": "`lg` is a 64px thumbnail for a picture: the name is its tooltip and is read out (give the image `alt=\"\"`), status and actions sit over its corners.",
+          "source": "src/chat/chat-attachment.tsx",
+          "default": "\"sm\""
         },
         {
           "name": "status",
@@ -24873,6 +27556,21 @@
           "source": "src/chat/chat-attachment.tsx"
         },
         {
+          "name": "onOpen",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Opens the picture or file: the preview becomes a button.",
+          "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "openLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of that button.",
+          "source": "src/chat/chat-attachment.tsx",
+          "default": "\"Open \" followed by the name"
+        },
+        {
           "name": "preview",
           "required": false,
           "type": "React.ReactNode",
@@ -24885,6 +27583,14 @@
           "type": "number | undefined",
           "description": "",
           "source": "src/chat/chat-attachment.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"lg\" | undefined",
+          "description": "`lg` is a 64px thumbnail for a picture: the name is its tooltip and is read out (give the image `alt=\"\"`), status and actions sit over its corners.",
+          "source": "src/chat/chat-attachment.tsx",
+          "default": "\"sm\""
         },
         {
           "name": "status",
@@ -24932,7 +27638,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, attach, tools, meter, onVoice, recording, effort, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -24942,6 +27648,13 @@
           "description": "Allow sending with empty text — e.g. when attachments alone make a valid message.",
           "source": "src/chat/chat-composer.tsx",
           "default": "false"
+        },
+        {
+          "name": "attach",
+          "required": false,
+          "type": "boolean | { accept?: string; multiple?: boolean; } | undefined",
+          "description": "Draws an attach button that opens a file picker and hands the files to `onFiles`. `multiple` defaults to true.",
+          "source": "src/chat/chat-composer.tsx"
         },
         {
           "name": "attachments",
@@ -24972,6 +27685,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "effort",
+          "required": false,
+          "type": "ChatComposerEffort | undefined",
+          "description": "Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "labels",
           "required": false,
           "type": "ChatComposerLabels | undefined",
@@ -24997,9 +27717,16 @@
           "name": "menuButtons",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way.",
+          "description": "Show the Sources / Commands buttons. Typing `@` and `/` opens the menus either way.",
           "source": "src/chat/chat-composer.tsx",
           "default": "true"
+        },
+        {
+          "name": "meter",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Drawn before the model trigger, e.g. a context usage ring.",
+          "source": "src/chat/chat-composer.tsx"
         },
         {
           "name": "minRows",
@@ -25072,6 +27799,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "onVoice",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Draws a microphone button.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "placeholder",
           "required": false,
           "type": "string | undefined",
@@ -25083,6 +27817,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "recording",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -25139,7 +27880,14 @@
           "name": "toolbar",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Left-aligned host toolbar (attach, mode, feature toggles, …).",
+          "description": "Left-aligned host controls, after the attach, `@`, `/` and tool buttons.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "readonly ChatComposerTool[] | undefined",
+          "description": "Switches beside the attach button. They fold into its menu when the composer is too narrow for one line.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -25213,6 +27961,53 @@
     },
     {
       "entry": "./chat",
+      "name": "ChatComposerEffort",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-composer.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerEffort } from \"@yuhuanowo/yunui/chat\";",
+      "description": "How hard the model should think, chosen at the foot of the model menu and named in its trigger.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Effort\""
+        },
+        {
+          "name": "onChange",
+          "required": true,
+          "type": "(value: string) => void",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "options",
+          "required": true,
+          "type": "readonly { value: string; label: string; }[]",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
       "name": "ChatComposerLabels",
       "kind": "type",
       "typeOnly": true,
@@ -25227,6 +28022,14 @@
         }
       },
       "propsFields": [
+        {
+          "name": "attach",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Attach button, and the first row of the folded menu.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Add files\""
+        },
         {
           "name": "commands",
           "required": false,
@@ -25250,6 +28053,14 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "more",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The same button once tools are folded into it.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Add files and tools\""
+        },
+        {
           "name": "noCommands",
           "required": false,
           "type": "string | undefined",
@@ -25262,6 +28073,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "noMatchingModels",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"No matching models\""
         },
         {
           "name": "noMatchingSources",
@@ -25292,11 +28111,27 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "recording",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Beside the moving bars while recording.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Listening\""
+        },
+        {
           "name": "removeSource",
           "required": false,
           "type": "((label: string) => string) | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "searchModels",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Search box of the model menu, shown from nine models.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Search models…\""
         },
         {
           "name": "send",
@@ -25320,6 +28155,22 @@
           "description": "Stop-generating button.",
           "source": "src/chat/chat-composer.tsx",
           "default": "\"Stop\""
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "string | undefined",
+          "description": "That button when there is no attach.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Tools\""
+        },
+        {
+          "name": "voice",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Microphone button; its pressed state says whether it is recording.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Voice input\""
         }
       ]
     },
@@ -25421,6 +28272,14 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "noMatchingModels",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"No matching models\""
+        },
+        {
           "name": "noMatchingSources",
           "required": false,
           "type": "string | undefined",
@@ -25454,6 +28313,14 @@
           "type": "((label: string) => string) | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "searchModels",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Search box of the model menu, shown from nine models.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "\"Search models…\""
         },
         {
           "name": "sources",
@@ -25528,6 +28395,20 @@
           "type": "string",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "marks",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Small capability glyphs on the second line.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Short trailing text on the first line: context size, price.",
+          "source": "src/chat/chat-composer.tsx"
         }
       ]
     },
@@ -25554,6 +28435,13 @@
           "description": "Allow sending with empty text — e.g. when attachments alone make a valid message.",
           "source": "src/chat/chat-composer.tsx",
           "default": "false"
+        },
+        {
+          "name": "attach",
+          "required": false,
+          "type": "boolean | { accept?: string; multiple?: boolean; } | undefined",
+          "description": "Draws an attach button that opens a file picker and hands the files to `onFiles`. `multiple` defaults to true.",
+          "source": "src/chat/chat-composer.tsx"
         },
         {
           "name": "attachments",
@@ -25584,6 +28472,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "effort",
+          "required": false,
+          "type": "ChatComposerEffort | undefined",
+          "description": "Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "labels",
           "required": false,
           "type": "ChatComposerLabels | undefined",
@@ -25609,9 +28504,16 @@
           "name": "menuButtons",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Show the toolbar's Sources / Commands buttons. Typing `@` and `/` opens the menus either way.",
+          "description": "Show the Sources / Commands buttons. Typing `@` and `/` opens the menus either way.",
           "source": "src/chat/chat-composer.tsx",
           "default": "true"
+        },
+        {
+          "name": "meter",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Drawn before the model trigger, e.g. a context usage ring.",
+          "source": "src/chat/chat-composer.tsx"
         },
         {
           "name": "minRows",
@@ -25684,6 +28586,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "onVoice",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Draws a microphone button.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "placeholder",
           "required": false,
           "type": "string | undefined",
@@ -25695,6 +28604,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "recording",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -25751,7 +28667,14 @@
           "name": "toolbar",
           "required": false,
           "type": "React.ReactNode",
-          "description": "Left-aligned host toolbar (attach, mode, feature toggles, …).",
+          "description": "Left-aligned host controls, after the attach, `@`, `/` and tool buttons.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "readonly ChatComposerTool[] | undefined",
+          "description": "Switches beside the attach button. They fold into its menu when the composer is too narrow for one line.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -25759,6 +28682,66 @@
           "required": true,
           "type": "string",
           "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./chat",
+      "name": "ChatComposerTool",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/chat/chat-composer.tsx",
+      "declarationFile": "dist/chat.d.ts",
+      "import": "import type { ChatComposerTool } from \"@yuhuanowo/yunui/chat\";",
+      "description": "A switch beside the attach button: web search, research, code.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/chat/index.mdx",
+          "route": "/docs/chat"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "icon",
+          "required": true,
+          "type": "React.ReactNode",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "Accessible name and tooltip; also shown beside the glyph while on.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onToggle",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Without it the tool is disabled.",
           "source": "src/chat/chat-composer.tsx"
         }
       ]
@@ -27740,7 +30723,7 @@
           "route": "/docs/chat"
         }
       },
-      "signature": "({ value, onSubmit, onCancel, labels, className }: MessageEditorProps): React.JSX.Element",
+      "signature": "({ value, onSubmit, onSaveOnly, onCancel, labels, className }: MessageEditorProps): React.JSX.Element",
       "props": "MessageEditorProps",
       "propsFields": [
         {
@@ -27762,6 +30745,13 @@
           "required": true,
           "type": "() => void",
           "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onSaveOnly",
+          "required": false,
+          "type": "((text: string) => void) | undefined",
+          "description": "Adds a button that keeps the new text without sending it again.",
           "source": "src/chat/message-edit.tsx"
         },
         {
@@ -27819,6 +30809,14 @@
           "description": "",
           "source": "src/chat/message-edit.tsx",
           "default": "\"Save and send\""
+        },
+        {
+          "name": "saveOnly",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The button `onSaveOnly` draws.",
+          "source": "src/chat/message-edit.tsx",
+          "default": "\"Save\""
         }
       ]
     },
@@ -27857,6 +30855,13 @@
           "required": true,
           "type": "() => void",
           "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "onSaveOnly",
+          "required": false,
+          "type": "((text: string) => void) | undefined",
+          "description": "Adds a button that keeps the new text without sending it again.",
           "source": "src/chat/message-edit.tsx"
         },
         {
@@ -28949,14 +31954,14 @@
           "route": "/docs/content/code-block"
         }
       },
-      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, }: CodeBlockProps): React.JSX.Element",
+      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, }: CodeBlockProps): React.JSX.Element",
       "props": "CodeBlockProps",
       "propsFields": [
         {
           "name": "children",
-          "required": true,
-          "type": "string",
-          "description": "",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The code. With `lines` it is optional and only what gets copied and edited.",
           "source": "src/content/code-block.tsx"
         },
         {
@@ -28993,6 +31998,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/content/code-block.tsx"
+        },
+        {
+          "name": "lines",
+          "required": false,
+          "type": "readonly CodeLine[] | undefined",
+          "description": "Lines the host has already highlighted: Shiki is not loaded, `highlightLines` is ignored and nothing folds.",
           "source": "src/content/code-block.tsx"
         },
         {
@@ -29068,9 +32080,9 @@
       "propsFields": [
         {
           "name": "children",
-          "required": true,
-          "type": "string",
-          "description": "",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The code. With `lines` it is optional and only what gets copied and edited.",
           "source": "src/content/code-block.tsx"
         },
         {
@@ -29110,6 +32122,13 @@
           "source": "src/content/code-block.tsx"
         },
         {
+          "name": "lines",
+          "required": false,
+          "type": "readonly CodeLine[] | undefined",
+          "description": "Lines the host has already highlighted: Shiki is not loaded, `highlightLines` is ignored and nothing folds.",
+          "source": "src/content/code-block.tsx"
+        },
+        {
           "name": "onEdit",
           "required": false,
           "type": "((payload: CodeBlockEditPayload) => void) | undefined",
@@ -29122,6 +32141,59 @@
           "type": "boolean | undefined",
           "description": "",
           "source": "src/content/code-block.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./content",
+      "name": "CodeLine",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/code-block.tsx",
+      "declarationFile": "dist/content.d.ts",
+      "import": "import type { CodeLine } from \"@yuhuanowo/yunui/content\";",
+      "description": "One line the host has already highlighted.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/content/index.mdx",
+          "route": "/docs/content"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "content",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "key",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Stable identity, so a finished line keeps its DOM node while more arrive. Default: its position.",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "\"add\" | \"remove\" | \"context\" | \"highlight\" | undefined",
+          "description": "",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "number",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Shown with `showLineNumbers`. Default: position from 1; `null` leaves it blank.",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "oldNumber",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "A second number column before `number` (the old side of a diff), drawn when any line has it.",
+          "source": "src/patterns/code-block.tsx"
         }
       ]
     },
@@ -29218,9 +32290,16 @@
           "route": "/docs/content/image-lightbox"
         }
       },
-      "signature": "({ src, alt, label, isOpen, onClose, children }: ImageLightboxProps): React.JSX.Element | null",
+      "signature": "({ src: ownSrc, alt: ownAlt, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null",
       "props": "ImageLightboxProps",
       "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode)",
+          "description": "Host buttons in the toolbar; a function gets the item on screen.",
+          "source": "src/content/image-lightbox.tsx"
+        },
         {
           "name": "alt",
           "required": false,
@@ -29236,10 +32315,32 @@
           "source": "src/content/image-lightbox.tsx"
         },
         {
+          "name": "defaultIndex",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The item shown on each opening when `index` is not given.",
+          "source": "src/content/image-lightbox.tsx",
+          "default": "0"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The item shown (controlled).",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "isOpen",
           "required": true,
           "type": "boolean",
           "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "readonly LightboxItem[] | undefined",
+          "description": "A list to page through, instead of `src`: buttons, arrow keys and \"2 of 5\".",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -29257,11 +32358,26 @@
           "source": "src/content/image-lightbox.tsx"
         },
         {
+          "name": "onIndexChange",
+          "required": false,
+          "type": "((index: number) => void) | undefined",
+          "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "src",
           "required": false,
           "type": "string | undefined",
           "description": "Image URL to view. Omit when providing custom `children` (e.g. an SVG).",
           "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "\"video\" | \"image\" | undefined",
+          "description": "What `src` is.",
+          "source": "src/content/image-lightbox.tsx",
+          "default": "\"image\""
         }
       ]
     },
@@ -29282,6 +32398,13 @@
       },
       "propsFields": [
         {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode)",
+          "description": "Host buttons in the toolbar; a function gets the item on screen.",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "alt",
           "required": false,
           "type": "string | undefined",
@@ -29296,10 +32419,32 @@
           "source": "src/content/image-lightbox.tsx"
         },
         {
+          "name": "defaultIndex",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The item shown on each opening when `index` is not given.",
+          "source": "src/content/image-lightbox.tsx",
+          "default": "0"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "type": "number | undefined",
+          "description": "The item shown (controlled).",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "isOpen",
           "required": true,
           "type": "boolean",
           "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "readonly LightboxItem[] | undefined",
+          "description": "A list to page through, instead of `src`: buttons, arrow keys and \"2 of 5\".",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -29317,11 +32462,26 @@
           "source": "src/content/image-lightbox.tsx"
         },
         {
+          "name": "onIndexChange",
+          "required": false,
+          "type": "((index: number) => void) | undefined",
+          "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "src",
           "required": false,
           "type": "string | undefined",
           "description": "Image URL to view. Omit when providing custom `children` (e.g. an SVG).",
           "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "\"video\" | \"image\" | undefined",
+          "description": "What `src` is.",
+          "source": "src/content/image-lightbox.tsx",
+          "default": "\"image\""
         }
       ]
     },
@@ -29523,6 +32683,53 @@
           "type": "string",
           "description": "",
           "source": "src/content/math-renderer.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./content",
+      "name": "LightboxItem",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/content/image-lightbox.tsx",
+      "declarationFile": "dist/content.d.ts",
+      "import": "import type { LightboxItem } from \"@yuhuanowo/yunui/content\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/content/index.mdx",
+          "route": "/docs/content"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "alt",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "poster",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A video's still before it plays.",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "src",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "\"video\" | \"image\" | undefined",
+          "description": "",
+          "source": "src/content/image-lightbox.tsx",
+          "default": "\"image\""
         }
       ]
     },
@@ -31769,9 +34976,16 @@
           "route": "/docs/patterns/code-block"
         }
       },
-      "signature": "({ code, language, filename, showLineNumbers, copyable, className, tabs, }: CodeBlockProps): JSX.Element",
+      "signature": "({ code, language, filename, showLineNumbers, copyable, className, tabs, lines, children, }: CodeBlockProps): JSX.Element",
       "props": "CodeBlockProps",
       "propsFields": [
+        {
+          "name": "children",
+          "required": false,
+          "type": "ReactNode",
+          "description": "A ready-highlighted body, instead of `code`. The host draws any line numbers.",
+          "source": "src/patterns/code-block.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -31781,9 +34995,9 @@
         },
         {
           "name": "code",
-          "required": true,
-          "type": "string",
-          "description": "The code to display (ignored when `tabs` are provided).",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The code to display (ignored when `tabs` are provided). With `lines` or `children` it is only what gets copied.",
           "source": "src/patterns/code-block.tsx"
         },
         {
@@ -31808,6 +35022,13 @@
           "description": "Language label, also used by the lightweight highlighter.",
           "source": "src/patterns/code-block.tsx",
           "default": "\"text\""
+        },
+        {
+          "name": "lines",
+          "required": false,
+          "type": "readonly CodeLine[] | undefined",
+          "description": "Lines the host has already highlighted, instead of `code`. Shown whole, never folded.",
+          "source": "src/patterns/code-block.tsx"
         },
         {
           "name": "showLineNumbers",
@@ -31889,6 +35110,59 @@
           "type": "string | undefined",
           "description": "Message body sent in the example request.",
           "source": "src/patterns/code-demo.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./patterns",
+      "name": "CodeLine",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/patterns/code-block.tsx",
+      "declarationFile": "dist/patterns.d.ts",
+      "import": "import type { CodeLine } from \"@yuhuanowo/yunui/patterns\";",
+      "description": "One line the host has already highlighted.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/patterns/index.mdx",
+          "route": "/docs/patterns"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "content",
+          "required": true,
+          "type": "ReactNode",
+          "description": "",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "key",
+          "required": false,
+          "type": "string | number | undefined",
+          "description": "Stable identity, so a finished line keeps its DOM node while more arrive. Default: its position.",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "type": "\"add\" | \"remove\" | \"context\" | \"highlight\" | undefined",
+          "description": "",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "number",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "Shown with `showLineNumbers`. Default: position from 1; `null` leaves it blank.",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "oldNumber",
+          "required": false,
+          "type": "number | null | undefined",
+          "description": "A second number column before `number` (the old side of a diff), drawn when any line has it.",
+          "source": "src/patterns/code-block.tsx"
         }
       ]
     },

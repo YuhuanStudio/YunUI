@@ -665,7 +665,7 @@
       },
       "chatDemo": {
         "title": "Agent",
-        "description": "A whole assistant on YunUI, played from a script: ask, watch it think and use tools, answer its questions, approve a step, take a quiz, and look at what it remembers and spends."
+        "description": "A whole assistant on YunUI, played from a script: ask, attach files, pick a model, watch it think and use tools, answer its questions, approve a step, and see what fills its context."
       },
       "generationStats": {
         "title": "GenerationStats",
