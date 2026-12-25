@@ -1,9 +1,4 @@
 "use client";
-import { motion } from 'framer-motion';
-
-const MotionDiv = motion.div;
-const MotionSpan = motion.span;
-
-export { MotionDiv, MotionSpan };
+export { MotionDiv, MotionSpan } from './chunk-I4UNC33D.js';
 //# sourceMappingURL=motion.js.map
 //# sourceMappingURL=motion.js.map

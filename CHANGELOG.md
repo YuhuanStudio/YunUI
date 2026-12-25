@@ -26,7 +26,6 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
-- The package ships one file per source module instead of shared chunks, so an app loads only the components it imports. Import paths and exports are unchanged.
 - `ShinyButton` is 42 px tall (was 48) with less side padding. `MemoryGroup` labels are `h3`.
 - `Button` is smaller at every size: `md` 36 px tall (was 43), `sm` 28 (was 34), `lg` 42 (was 52), `icon` 36 (was 40), with less side padding and smaller corners. `ghost` keeps a transparent border, so it is as tall as the button beside it.
 - `AgentTimeline`: a tool row is one line of text with its mark right after it (no grey bar across the row), rows are 28 px, a single tool call has no "1 step" line above it, an answered approval folds, and only Allow is outlined.
@@ -35,6 +34,8 @@ patch = fixes, anything may change between 0.x releases).
 - `ChatEmptyState` is YunUI's centred `EmptyState`, and `AgentChat` draws its `empty` object with it. Its suggestions and the follow-ups of `StreamingText` are small secondary buttons. `ChatEmptyState` takes `disabled`; `EmptyState` `title` and `description` take nodes.
 - `StepSlider` fills with the foreground colour, like `Slider`; the brand colour is opt-in with `data-accent-source="brand"`.
 - `ChatNudgeBubble` is opaque, like every other YunUI panel.
+- `ModelSelect` / `ModelMultiSelect`: from 200 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
+- **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
 
 ### Fixed
 

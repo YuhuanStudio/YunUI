@@ -4230,6 +4230,36 @@
       "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across."
     }
   ],
+  "RowBlock": [
+    {
+      "name": "count",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "keep",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "listRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onShown",
+      "type": "(shown: boolean) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "HeldText": [
     {
       "name": "holdMs",
@@ -8165,6 +8195,29 @@
       "description": "The uppercase 11px label above a card."
     }
   ],
+  "Alert": [
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional bold title above the body."
+    },
+    {
+      "name": "variant",
+      "type": "\"accent\" | \"error\" | \"warning\" | \"info\" | \"success\" | \"neutral\"",
+      "required": false,
+      "defaultValue": "info",
+      "description": ""
+    }
+  ],
   "AnimatedNumber": [
     {
       "name": "decimals",
@@ -8288,6 +8341,24 @@
       "description": "Semantic stroke/fill color. Ignored when `color` is set."
     }
   ],
+  "AvatarGroup": [
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Cap how many avatars render; the remainder collapse into a \"+N\" chip."
+    }
+  ],
+  "Badge": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"error\" | \"warning\" | \"info\" | \"success\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.\nPlus structural variants for shadcn-style call sites: `secondary`,\n`outline`, and `destructive` (alias of `error`)."
+    }
+  ],
   "BentoGrid": [
     {
       "name": "className",
@@ -8348,6 +8419,36 @@
       "required": true,
       "defaultValue": null,
       "description": "Destination URL."
+    }
+  ],
+  "Button": [
+    {
+      "name": "asChild",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>)."
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a spinner before the children and disable the button while busy."
+    },
+    {
+      "name": "size",
+      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36)."
+    },
+    {
+      "name": "variant",
+      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"link\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`."
     }
   ],
   "Calendar": [
@@ -8457,6 +8558,15 @@
       "description": "First column."
     }
   ],
+  "Card": [
+    {
+      "name": "hover",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Add a hover lift (border + shadow transition)."
+    }
+  ],
   "Checkbox": [
     {
       "name": "checked",
@@ -8492,6 +8602,38 @@
       "required": false,
       "defaultValue": null,
       "description": "Called with the next checked state when toggled (indeterminate → checked).\nOptional — omit for a read-only/display checkbox (it won't toggle)."
+    }
+  ],
+  "StatusIndicator": [
+    {
+      "name": "pulse",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Add a pulsing halo to signal \"live\"."
+    },
+    {
+      "name": "status",
+      "type": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\"",
+      "required": false,
+      "defaultValue": "neutral",
+      "description": ""
+    }
+  ],
+  "Chip": [
+    {
+      "name": "asChild",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger)."
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Pressed (selected) state of a filter chip. Rendered as `aria-pressed`."
     }
   ],
   "ChoiceCard": [
@@ -9184,6 +9326,15 @@
       "description": "First column."
     }
   ],
+  "DialogContent": [
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name for the built-in close button. The library ships no\ncopy of its own; the English default only keeps it usable untranslated."
+    }
+  ],
   "BarChart": [
     {
       "name": "ariaLabel",
@@ -9435,6 +9586,50 @@
       "description": ""
     }
   ],
+  "EmptyState": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Action slot (e.g. a primary button) below the text."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Supporting text below the title."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Icon/illustration shown above the title."
+    },
+    {
+      "name": "size",
+      "type": "\"default\" | \"inline\" | \"compact\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`default` is the full-screen placeholder. `compact` fits a small card (a dashboard\ntile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.\n`inline` is the compact variant for a card or pane that has nothing in it (after\nYunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,\nat most 260px wide. A card holding one line of grey text reads as a bug; a glyph above\nthe sentence makes the emptiness look deliberate."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Heading text. In the `inline` size this is the message itself."
+    }
+  ],
   "EmptyValue": [
     {
       "name": "label",
@@ -9611,224 +9806,41 @@
       "description": "Visual style, as Button."
     }
   ],
-  "Badge": [
-    {
-      "name": "variant",
-      "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"error\" | \"success\" | \"warning\" | \"info\"",
-      "required": false,
-      "defaultValue": "default",
-      "description": "Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.\nPlus structural variants for shadcn-style call sites: `secondary`,\n`outline`, and `destructive` (alias of `error`)."
-    }
-  ],
-  "Separator": [
-    {
-      "name": "decorative",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Purely decorative — no semantic role announced to assistive tech."
-    },
-    {
-      "name": "orientation",
-      "type": "\"horizontal\" | \"vertical\"",
-      "required": false,
-      "defaultValue": "horizontal",
-      "description": ""
-    }
-  ],
-  "Alert": [
+  "IconButton": [
     {
       "name": "icon",
       "type": "ReactNode",
-      "required": false,
+      "required": true,
       "defaultValue": null,
-      "description": "Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide."
-    },
-    {
-      "name": "title",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Optional bold title above the body."
-    },
-    {
-      "name": "variant",
-      "type": "\"accent\" | \"error\" | \"success\" | \"warning\" | \"info\" | \"neutral\"",
-      "required": false,
-      "defaultValue": "default",
-      "description": ""
-    }
-  ],
-  "Tag": [
-    {
-      "name": "onRemove",
-      "type": "(() => void)",
-      "required": false,
-      "defaultValue": null,
-      "description": "Show a remove (×) button and call this when it's pressed."
-    },
-    {
-      "name": "removeLabel",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Accessible label for the remove button (English default)."
-    }
-  ],
-  "StatusIndicator": [
-    {
-      "name": "pulse",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Add a pulsing halo to signal \"live\"."
-    },
-    {
-      "name": "status",
-      "type": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\"",
-      "required": false,
-      "defaultValue": "neutral",
-      "description": ""
-    }
-  ],
-  "InlineStatus": [
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
+      "description": "The icon to render inside the button."
     },
     {
       "name": "label",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "The label for this status (host-supplied; no bundled copy)."
-    },
-    {
-      "name": "progress",
-      "type": "number",
-      "required": false,
-      "defaultValue": null,
-      "description": "When in-progress and > 0, the percent replaces the label."
-    },
-    {
-      "name": "size",
-      "type": "number",
-      "required": false,
-      "defaultValue": "md",
-      "description": "Icon size in px."
-    },
-    {
-      "name": "status",
-      "type": "\"pending\" | \"processing\" | \"completed\" | \"failed\"",
+      "type": "string",
       "required": true,
       "defaultValue": null,
-      "description": "Job phase — drives the icon, color and whether it spins."
-    }
-  ],
-  "Steps": [
-    {
-      "name": "current",
-      "type": "number",
-      "required": false,
-      "defaultValue": "0",
-      "description": "Zero-based index of the active step; earlier steps render as completed."
+      "description": "Accessible label, also shown as the hover tooltip."
     },
     {
-      "name": "steps",
-      "type": "Step[]",
-      "required": true,
-      "defaultValue": null,
-      "description": "The milestones, in order, from first to last."
-    }
-  ],
-  "AvatarGroup": [
-    {
-      "name": "max",
-      "type": "number",
+      "name": "pressed",
+      "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Cap how many avatars render; the remainder collapse into a \"+N\" chip."
-    }
-  ],
-  "Spinner": [
-    {
-      "name": "size",
-      "type": "\"sm\" | \"md\" | \"lg\"",
-      "required": false,
-      "defaultValue": "md",
-      "description": "Size: `sm` (16px), `md` (24px, default), or `lg` (32px)."
-    }
-  ],
-  "PageLoader": [
-    {
-      "name": "subtitle",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Secondary, lighter message under the title."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "Primary loading message shown under the spinner."
-    }
-  ],
-  "EmptyState": [
-    {
-      "name": "action",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Action slot (e.g. a primary button) below the text."
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    },
-    {
-      "name": "description",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Supporting text below the title."
-    },
-    {
-      "name": "icon",
-      "type": "ReactNode",
-      "required": false,
-      "defaultValue": null,
-      "description": "Icon/illustration shown above the title."
+      "description": "Toggle state for buttons that open a panel or switch something on. Sets\n`aria-pressed` and holds the hover surface so the active tool reads at a glance."
     },
     {
       "name": "size",
-      "type": "\"default\" | \"inline\" | \"compact\"",
+      "type": "\"xs\" | \"sm\" | \"md\"",
       "required": false,
       "defaultValue": "md",
-      "description": "`default` is the full-screen placeholder. `compact` fits a small card (a dashboard\ntile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.\n`inline` is the compact variant for a card or pane that has nothing in it (after\nYunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,\nat most 260px wide. A card holding one line of grey text reads as a bug; a glyph above\nthe sentence makes the emptiness look deliberate."
+      "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons."
     },
     {
-      "name": "title",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "Heading text. In the `inline` size this is the message itself."
-    }
-  ],
-  "Label": [
-    {
-      "name": "size",
-      "type": "\"xs\" | \"sm\"",
+      "name": "tooltip",
+      "type": "boolean",
       "required": false,
-      "defaultValue": "md",
-      "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought."
+      "defaultValue": "true",
+      "description": "Show the hover/focus tooltip with `label`. Pass `false` when the label is enough."
     }
   ],
   "Modal": [
@@ -9989,36 +10001,6 @@
       "description": "Optional header title."
     }
   ],
-  "Button": [
-    {
-      "name": "asChild",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>)."
-    },
-    {
-      "name": "loading",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Show a spinner before the children and disable the button while busy."
-    },
-    {
-      "name": "size",
-      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\"",
-      "required": false,
-      "defaultValue": "md",
-      "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36)."
-    },
-    {
-      "name": "variant",
-      "type": "\"default\" | \"primary\" | \"secondary\" | \"ghost\" | \"link\" | \"accent\" | \"brand\" | \"outline\" | \"amber\" | \"red\" | \"destructive\"",
-      "required": false,
-      "defaultValue": "default",
-      "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`."
-    }
-  ],
   "Input": [
     {
       "name": "error",
@@ -10148,44 +10130,95 @@
       "description": "Current query (controlled)."
     }
   ],
-  "Card": [
+  "Separator": [
     {
-      "name": "hover",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Add a hover lift (border + shadow transition)."
-    }
-  ],
-  "Chip": [
-    {
-      "name": "asChild",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger)."
-    },
-    {
-      "name": "pressed",
+      "name": "decorative",
       "type": "boolean",
       "required": false,
       "defaultValue": "false",
-      "description": "Pressed (selected) state of a filter chip. Rendered as `aria-pressed`."
+      "description": "Purely decorative — no semantic role announced to assistive tech."
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\"",
+      "required": false,
+      "defaultValue": "horizontal",
+      "description": ""
     }
   ],
-  "DialogContent": [
+  "Tag": [
     {
-      "name": "closeLabel",
+      "name": "onRemove",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a remove (×) button and call this when it's pressed."
+    },
+    {
+      "name": "removeLabel",
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Accessible name for the built-in close button. The library ships no\ncopy of its own; the English default only keeps it usable untranslated."
+      "description": "Accessible label for the remove button (English default)."
+    }
+  ],
+  "InlineStatus": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The label for this status (host-supplied; no bundled copy)."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "When in-progress and > 0, the percent replaces the label."
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "12",
+      "description": "Icon size in px."
+    },
+    {
+      "name": "status",
+      "type": "\"pending\" | \"processing\" | \"completed\" | \"failed\"",
+      "required": true,
+      "defaultValue": null,
+      "description": "Job phase — drives the icon, color and whether it spins."
+    }
+  ],
+  "Steps": [
+    {
+      "name": "current",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Zero-based index of the active step; earlier steps render as completed."
+    },
+    {
+      "name": "steps",
+      "type": "Step[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The milestones, in order, from first to last."
     }
   ],
   "SelectTrigger": [
     {
       "name": "size",
-      "type": "\"sm\" | \"md\"",
+      "type": "\"md\" | \"sm\"",
       "required": false,
       "defaultValue": "md",
       "description": "`md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars."
@@ -10203,7 +10236,7 @@
       "name": "size",
       "type": "\"default\" | \"sm\"",
       "required": false,
-      "defaultValue": "md",
+      "defaultValue": "default",
       "description": "`sm` is a thin track with a 12px thumb, for tight surfaces (a media\nscrubber in a card, a widget). The thumb keeps a 28px touch target."
     }
   ],
@@ -10232,41 +10265,38 @@
       "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined."
     }
   ],
-  "IconButton": [
-    {
-      "name": "icon",
-      "type": "ReactNode",
-      "required": true,
-      "defaultValue": null,
-      "description": "The icon to render inside the button."
-    },
-    {
-      "name": "label",
-      "type": "string",
-      "required": true,
-      "defaultValue": null,
-      "description": "Accessible label, also shown as the hover tooltip."
-    },
-    {
-      "name": "pressed",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Toggle state for buttons that open a panel or switch something on. Sets\n`aria-pressed` and holds the hover surface so the active tool reads at a glance."
-    },
+  "Spinner": [
     {
       "name": "size",
-      "type": "\"xs\" | \"sm\" | \"md\"",
+      "type": "\"sm\" | \"md\" | \"lg\"",
       "required": false,
       "defaultValue": "md",
-      "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons."
+      "description": "Size: `sm` (16px), `md` (24px, default), or `lg` (32px)."
+    }
+  ],
+  "PageLoader": [
+    {
+      "name": "subtitle",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Secondary, lighter message under the title."
     },
     {
-      "name": "tooltip",
-      "type": "boolean",
+      "name": "title",
+      "type": "string",
       "required": false,
-      "defaultValue": "true",
-      "description": "Show the hover/focus tooltip with `label`. Pass `false` when the label is enough."
+      "defaultValue": null,
+      "description": "Primary loading message shown under the spinner."
+    }
+  ],
+  "Label": [
+    {
+      "name": "size",
+      "type": "\"xs\" | \"sm\"",
+      "required": false,
+      "defaultValue": "xs",
+      "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought."
     }
   ],
   "DropdownMenuSubTrigger": [
