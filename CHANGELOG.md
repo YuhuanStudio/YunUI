@@ -42,6 +42,7 @@ patch = fixes, anything may change between 0.x releases).
 - `AgentTimeline`: tasks can `wrap` and be `"paused"`; an approval takes `content`, `choice`, `queue` and `keyHints` (number keys answer).
 - `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
 - `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
+- `Badge`: `size` and `onRemove`. `Alert`: `actions`, `meta`, `onDismiss` and `titleInline`. `AccordionContent`: `keepMounted` (closed content stays in the page). `SegmentedBar`: `progressbar` and `valueText`. `Progress`: `indicatorClassName`.
 - `CapabilityBadge` draws the audio, video, music, 3D and realtime capabilities. `AgentTimeline`: `labels.approved` and `labels.rejected`.
 - `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
 - `Picker`: `footer` may be a node, always shown.
@@ -77,6 +78,9 @@ patch = fixes, anything may change between 0.x releases).
 - `ErrorBoundary` never shows the error's own message. `labels.message` may be `(error) => string` for a host that wants it.
 - Deprecated, since they never had an effect: `SelectScrollUpButton`, `SelectScrollDownButton`, and `solid` and `surface` in `applyTheme()`.
 - `Picker` chips fold into "+N" by the field's width.
+- `Tag`, `Banner`, `FAQ` and `StackedProgress` are now built on `Badge`, `Alert`, `Accordion` and `SegmentedBar`. Names, props and looks are unchanged; `FAQ` questions are headings and answer to the arrow keys.
+- `AccountMenu` shows initials when there is no picture. `ModelUsageRow` writes short token counts ("128K"). `ThemeToggle` names its themes Light, Dark, Black and System, and `variant` no longer changes its look.
+- Deprecated: `HoverRow` (use `ListItem`) and `useAnchoredPosition` (use `FloatingPanel`).
 - A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
 - The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
 - `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
@@ -113,6 +117,7 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - `Picker`: `filters` show with a short list too, and a list with pinned rows opens at its top.
 - `HoldButton` filled at once under reduced motion. `StableHeight` did not let go when the page itself scrolled. `StatusIsland` left before its exit had ended.
 - `Modal`, `ConfirmModal`, `Sheet`: the description and the body read as one paragraph; 12 px stand between them.
+- Menus and lists opened inside a `Dialog`, `Sheet` or `ConfirmModal` could not be reached with the keyboard or scrolled with the wheel, and opened under a `ConfirmModal`. `toast.loading` drew no spinner.
 - `CommandPalette` lost its place when the results changed under the cursor.
 - White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 
