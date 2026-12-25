@@ -198,5 +198,5 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
 }
 
 function Evidence({ className, children }: { className: string; children: ReactNode }) {
-    return <div data-evidence className={cn("min-w-0 break-words rounded-xl bg-muted-soft p-2.5 text-xs text-muted-foreground", className)}>{children}</div>;
+    return <div data-evidence className={cn("min-w-0 break-words border-l border-hairline pl-3 text-xs leading-5 text-muted-foreground @md:pl-4", className)}>{children}</div>;
 }

@@ -49,7 +49,13 @@ export function AgentStatus({ state, label, marked }: { state: AgentRowState; la
             </span>
         );
     }
-    return <span className={cn("shrink-0 text-xs", state === "failed" ? "text-error" : state === "waiting" ? "text-warning" : "text-muted-foreground")}>{label}</span>;
+    const dot = marked ? undefined : { failed: "bg-(--error)", waiting: "bg-(--warning)" }[state as string];
+    return (
+        <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-xs", state === "failed" || state === "waiting" ? "text-soft" : "text-muted-foreground")}>
+            {dot && <span aria-hidden className={cn("size-1.5 rounded-full", dot)} />}
+            {label}
+        </span>
+    );
 }
 
 /** The line stands at the row's edge and the text 12px in. In a reply the rows hang out by that much (`-ml-3`), so their marks stand under the first letter of the answer. */

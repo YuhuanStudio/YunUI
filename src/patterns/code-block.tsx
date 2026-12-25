@@ -40,7 +40,7 @@ export type CodeLineMarks = Record<"add" | "remove" | "highlight", string>;
 export const codeLinesText = (root: Element | null) =>
     Array.from(root?.querySelectorAll("[data-line-content]") ?? [], (el) => el.textContent ?? "").join("\n");
 
-const LINE_TINT = { add: "bg-success-soft", remove: "bg-error-soft", highlight: "bg-hover shadow-[inset_var(--line)_0_0_var(--line-ink)]", context: "" } as const;
+const LINE_TINT = { add: "bg-success-soft", remove: "bg-error-soft", highlight: "relative bg-muted-soft after:absolute after:left-1 after:top-1/2 after:h-(--line-length) after:w-(--line) after:-translate-y-1/2 after:rounded-(--line-end) after:bg-(--line-ink) after:content-['']", context: "" } as const;
 const numberClass = "mr-3 shrink-0 select-none text-right text-xs tabular-nums text-muted-foreground";
 
 interface RowProps extends Omit<CodeLine, "key"> {
@@ -54,7 +54,7 @@ interface RowProps extends Omit<CodeLine, "key"> {
 const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark }: RowProps) {
     const width = { width: `${digits}ch` };
     return (
-        <span data-line-kind={kind} className={cn("-mx-3 flex min-h-[1.5em] px-3", LINE_TINT[kind])}>
+        <span data-line-kind={kind} className={cn("-mx-3 flex min-h-[1.5em] items-baseline px-3", LINE_TINT[kind])}>
             {showOld && <span aria-hidden="true" className={numberClass} style={width}>{oldNumber}</span>}
             {showNumber && <span aria-hidden="true" className={numberClass} style={width}>{number}</span>}
             {diff && (
@@ -427,7 +427,7 @@ export function CodeBlock({
     const copiedText = !legacyCopied || legacyCopied === "copied" || legacyCopied.endsWith(".copied") ? "Copied" : legacyCopied;
 
     return (
-        <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-xl border border-hairline bg-background", className)}>
+        <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-hairline bg-background", className)}>
             {/* The header of both code blocks: 36px, what it is, how long, copy. */}
             <div ref={headerRef} className={codeHeaderClass}>
                 <div className="flex min-w-0 flex-1 items-center gap-2">

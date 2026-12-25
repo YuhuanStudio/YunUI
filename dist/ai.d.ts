@@ -1063,22 +1063,22 @@ declare function AccountMenu({ user, items, signInHref, onSignOut, labels, class
 type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
 type AgentAvatarState = "idle" | "working" | "waiting";
 interface AgentAvatarProps {
-    /** The same seed always draws the same face: an agent's id or name. */
+    /** The same seed always draws the same mark: an agent's id or name. */
     seed: string;
     /** @defaultValue 28 */
     size?: AgentAvatarSize;
-    /** Ink bubbles, or coloured ones. @defaultValue "ink" */
+    /** Ink, or a colour of its own. @defaultValue "ink" */
     tone?: "ink" | "color";
-    /** `working` turns the bubbles slowly while on screen; `waiting` adds a dot. @defaultValue "idle" */
+    /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
-    /** Names the face for assistive technology. Without it the face is decoration. */
+    /** Names the face for assistive technology. Without it the mark is decoration. */
     label?: string;
     className?: string;
 }
 /**
- * A face for an agent, grown from a seed: a few CSS gradients, no canvas, and nothing runs unless it is working.
- * The idea of a seeded marble with idle, working and waiting states follows Beautiful UI's `AgentAvatar.tsx`
- * (commit d89776f, MIT); the drawing is YunUI's own.
+ * An agent's mark, from a seed: nine squares in an order of ink that is its own, the squares of `AgentLoading` and the
+ * context meter. At work they light in turn, as while loading. The idea of a seeded mark with idle, working and waiting
+ * states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
 declare function AgentAvatar({ seed, size, tone, state, label, className }: AgentAvatarProps): React.JSX.Element;
 

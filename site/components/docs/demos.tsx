@@ -99,7 +99,7 @@ import { ModelEntity, CapabilityIcon, IDBadge, ModelIcon, getModelIconPath, getD
 import { ModelCard } from "yunui/model-card";
 import { ModelSelect, ModelMultiSelect, type ModelSelectOption } from "yunui/pickers";
 import { MarkdownRenderer, ImageLightbox, ContentImage, CodeBlock as ContentCodeBlock } from "yunui/content";
-import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox } from "lucide-react";
+import { ChevronDown, Coins, LayoutGrid, List, Table as TableIcon, ShieldAlert, Image as ImageIcon, PanelLeft, AlertTriangle, Crown, Pencil, Power, Trash2, CheckCircle, MessageSquare, CreditCard, Monitor, Smartphone, Code2, HelpCircle, FileText, Shield, Globe, UploadCloud, Maximize2, Bot, Copy, RefreshCw, Users, KeyRound, Bookmark, LayoutDashboard, Inbox, ExternalLink } from "lucide-react";
 
 export function StatCardDemo() {
   return (
@@ -1342,6 +1342,65 @@ export function ContentImageDemo() {
         alt="A random placeholder photo"
         className="w-80 rounded-xl"
       />
+    </div>
+  );
+}
+
+const GALLERY = ["forest", "harbor", "studio", "ridge"].map((seed) => ({ src: `https://picsum.photos/seed/yunui-${seed}/1280/720`, alt: seed[0].toUpperCase() + seed.slice(1) }));
+
+export function ImageLightboxGalleryDemo() {
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="grid w-full max-w-md grid-cols-4 gap-2">
+        {GALLERY.map((item, i) => (
+          <button key={item.src} type="button" aria-label={`Open ${item.alt}`} onClick={() => { setAt(i); setOpen(true); }} className="overflow-hidden rounded-xl focus-ring">
+            <img src={item.src} alt="" className="aspect-square w-full object-cover" />
+          </button>
+        ))}
+      </div>
+      <ImageLightbox
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        items={GALLERY}
+        index={at}
+        onIndexChange={setAt}
+        actions={(item) => <IconButton size="sm" label="Open original" icon={<ExternalLink />} className="text-white/80 hover:bg-white/15 hover:text-white" onClick={() => window.open(item.src, "_blank", "noopener")} />}
+      />
+    </>
+  );
+}
+
+const DIFF_LINES = ([
+  ["context", 11, 11, "export function days(from: Date, to: Date) {"],
+  ["context", 12, 12, "  const out: Date[] = [];"],
+  ["remove", 13, null, "  for (let day = from; day < to; day = next(day)) {"],
+  ["add", null, 13, "  const end = startOfDay(to);"],
+  ["add", null, 14, "  for (let day = startOfDay(from); day <= end; day = next(day)) {"],
+  ["context", 14, 15, "    out.push(day);"],
+  ["context", 15, 16, "  }"],
+  ["context", 16, 17, "  return out;"],
+  ["context", 17, 18, "}"],
+] as const);
+
+/** Lines arrive one by one, as from a stream; select some text while they do. */
+export function ReadyLinesDemo() {
+  const [shown, setShown] = useState(3);
+  useEffect(() => {
+    if (shown >= DIFF_LINES.length) return;
+    const timer = setTimeout(() => setShown((n) => n + 1), 450);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  return (
+    <div className="w-full max-w-xl">
+      <ContentCodeBlock
+        language="typescript"
+        filename="date-range.ts"
+        showLineNumbers
+        lines={DIFF_LINES.slice(0, shown).map(([kind, oldNumber, number, text], i) => ({ key: i, kind, oldNumber, number, content: text }))}
+      />
+      <Button variant="secondary" size="sm" disabled={shown < DIFF_LINES.length} onClick={() => setShown(1)}>Stream it again</Button>
     </div>
   );
 }

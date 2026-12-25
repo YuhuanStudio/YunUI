@@ -36,7 +36,7 @@ export { FeatureLockedState } from './chunk-BMSLH5WP.js';
 export { FellowsBanner } from './chunk-XB4GUY4V.js';
 export { HoverRow } from './chunk-R7KRIGYT.js';
 export { LinkRow } from './chunk-AH7CPP2L.js';
-export { CodeDemo } from './chunk-ZXLTLEQO.js';
+export { CodeDemo } from './chunk-6GG336GS.js';
 export { ConnectedAccountRow } from './chunk-ZRQ5II2Z.js';
 export { RowList, useInRowList } from './chunk-AVK3SMJV.js';
 export { CTASection } from './chunk-7FA4V3UO.js';
@@ -62,7 +62,7 @@ export { ActiveBadge, CapabilityBadge, DeprecatedBadge, FellowBadge, SourceBadge
 import './chunk-4PBFH7PA.js';
 import './chunk-KFMQFIHV.js';
 import './chunk-FIJAMJU6.js';
-export { CodeBlock } from './chunk-6GXTF4BP.js';
+export { CodeBlock } from './chunk-BE4QC2LT.js';
 import './chunk-TVYQ5JX7.js';
 import './chunk-LJGBPNNP.js';
 import './chunk-E5RZNAEW.js';

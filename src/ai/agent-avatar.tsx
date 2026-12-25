@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 
 export type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
 export type AgentAvatarState = "idle" | "working" | "waiting";
 
 export interface AgentAvatarProps {
-    /** The same seed always draws the same face: an agent's id or name. */
+    /** The same seed always draws the same mark: an agent's id or name. */
     seed: string;
     /** @defaultValue 28 */
     size?: AgentAvatarSize;
-    /** Ink bubbles, or coloured ones. @defaultValue "ink" */
+    /** Ink, or a colour of its own. @defaultValue "ink" */
     tone?: "ink" | "color";
-    /** `working` turns the bubbles slowly while on screen; `waiting` adds a dot. @defaultValue "idle" */
+    /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
-    /** Names the face for assistive technology. Without it the face is decoration. */
+    /** Names the face for assistive technology. Without it the mark is decoration. */
     label?: string;
     className?: string;
 }
@@ -32,29 +32,29 @@ function random(seed: string) {
     };
 }
 
-function bubbles(seed: string, tone: "ink" | "color") {
+/** Nine inks in an order of the seed's own: the same amount of ink in every mark, so none shouts. */
+const INKS = [1, 0.82, 0.64, 0.48, 0.34, 0.24, 0.16, 0.1, 0.1];
+
+function inks(seed: string) {
     const next = random(seed);
-    const between = (min: number, max: number) => Math.round(min + next() * (max - min));
-    const hue = between(0, 359);
-    // One bubble to each quarter, so no seed comes out empty or solid.
-    return [[18, 18], [62, 20], [20, 62], [58, 60]].map(([x, y], i) => {
-        const ink = tone === "color"
-            ? `oklch(${between(62, 80)}% 0.16 ${(hue + i * between(25, 70)) % 360})`
-            : `color-mix(in srgb, currentColor ${between(22, 78)}%, transparent)`;
-        const radius = between(18, 36);
-        return `radial-gradient(circle at ${x + between(0, 22)}% ${y + between(0, 22)}%, ${ink} 0 ${radius - 8}%, transparent ${radius + 6}%)`;
-    }).join(", ");
+    const order = [...INKS];
+    for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    return { order, hue: Math.floor(next() * 360) };
 }
 
 /**
- * A face for an agent, grown from a seed: a few CSS gradients, no canvas, and nothing runs unless it is working.
- * The idea of a seeded marble with idle, working and waiting states follows Beautiful UI's `AgentAvatar.tsx`
- * (commit d89776f, MIT); the drawing is YunUI's own.
+ * An agent's mark, from a seed: nine squares in an order of ink that is its own, the squares of `AgentLoading` and the
+ * context meter. At work they light in turn, as while loading. The idea of a seeded mark with idle, working and waiting
+ * states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
 export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", label, className }: AgentAvatarProps) {
     const ref = useRef<HTMLSpanElement>(null);
     const [visible, setVisible] = useState(true);
     const working = state === "working";
+    const { order, hue } = useMemo(() => inks(seed), [seed]);
 
     useEffect(() => {
         const element = ref.current;
@@ -64,9 +64,10 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", lab
         return () => observer.disconnect();
     }, [working]);
 
+    // Whole pixels, or the squares blur.
+    const cell = Math.max(3, Math.round(size * 0.17));
+    const gap = Math.max(1, Math.round(size * 0.045));
     const dot = Math.max(6, Math.min(16, Math.round(size * 0.24)));
-    const bubbleStyle: CSSProperties = { backgroundImage: bubbles(seed, tone), animationPlayState: visible ? "running" : "paused" };
-
     return (
         <span
             ref={ref}
@@ -76,14 +77,26 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", lab
             role={label ? "img" : undefined}
             aria-label={label}
             aria-hidden={label ? undefined : true}
-            className={cn("relative inline-block shrink-0 align-middle text-foreground", className)}
-            style={{ width: size, height: size }}
+            className={cn("relative inline-flex shrink-0 items-center justify-center bg-tile align-middle text-foreground", size <= 20 ? "rounded-md" : size <= 36 ? "rounded-lg" : size <= 44 ? "rounded-xl" : "rounded-2xl", className)}
+            style={{ width: size, height: size, ...(tone === "color" ? { color: `oklch(0.62 0.17 ${hue})` } : undefined) }}
         >
-            <span className="absolute inset-0 overflow-hidden rounded-full border border-border bg-muted">
-                <span data-bubbles className={cn("absolute -inset-[12%]", working && "motion-safe:animate-[spin_7s_linear_infinite]")} style={bubbleStyle} />
-                <span className="absolute inset-0 rounded-full" style={{ backgroundImage: "radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--bg-card) 75%, transparent) 0 6%, transparent 32%)" }} />
+            <span aria-hidden="true" data-cells className="grid grid-cols-3" style={{ gap }}>
+                {order.map((ink, i) => (
+                    <span
+                        key={i}
+                        className={cn("bg-current", working && visible && "yunui-pixel-cell")}
+                        style={{
+                            width: cell,
+                            height: cell,
+                            borderRadius: Math.max(1, Math.round(cell * 0.25)),
+                            opacity: working && visible ? undefined : ink,
+                            ["--yunui-pixel-dur" as string]: "1400ms",
+                            ["--yunui-pixel-delay" as string]: `${Math.round((1 - ink) * 900)}ms`,
+                        }}
+                    />
+                ))}
             </span>
-            {state === "waiting" ? <span data-dot className="absolute -right-px -top-px rounded-full border-2 border-card bg-(--warning)" style={{ width: dot, height: dot }} /> : null}
+            {state === "waiting" ? <span data-dot className="absolute -right-0.5 -top-0.5 rounded-full border-2 border-card bg-(--warning)" style={{ width: dot, height: dot }} /> : null}
         </span>
     );
 }

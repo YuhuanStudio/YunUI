@@ -1,5 +1,3 @@
-"use client";
-
 import { isValidElement, type ReactNode } from "react";
 import { CodeBlock } from "yunui/patterns";
 
@@ -9,6 +7,9 @@ import { CodeBlock } from "yunui/patterns";
  * of fumadocs' plain `<pre>`. The MDX pipeline emits no rehype highlighting, so
  * a ```lang block arrives as `<pre><code class="language-lang">…</code></pre>`;
  * we pull the raw string + language back out and hand them to CodeBlock.
+ *
+ * A server component on purpose: in the browser `children` can still be on its way (a lazy reference, not an
+ * element), and this fell back to a plain `<pre>` that did not match the server.
  */
 export function MdxPre({ children }: { children?: ReactNode }) {
   if (isValidElement(children)) {

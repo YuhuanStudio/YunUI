@@ -56,6 +56,9 @@ const spoken = (part: AutomationPart) => {
     return part.value || ("placeholder" in part ? part.placeholder : undefined) || part.label;
 };
 
+// A value is set in the size of the sentence around it and marked by a fill, so the line still reads as one.
+const VALUE = "[&_button]:border-transparent [&_button]:bg-hover [&_button]:text-base [&_button]:font-medium md:[&_button]:text-sm";
+
 /**
  * A rule written as a sentence: its variable parts are capsules to pick or type in, with on/off and the last run below.
  * Presentational: the host owns the values. Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).
@@ -69,7 +72,7 @@ export function AutomationSentence({ parts, onChange, title, enabled = false, on
             {title != null ? <div className="px-4 pt-3 text-xs font-medium text-muted-foreground">{title}</div> : null}
             {/* The group is named by the whole sentence, so it is heard in one piece before its controls. */}
             <span id={sentenceId} hidden>{parts.map(spoken).join("")}</span>
-            <div role="group" aria-labelledby={sentenceId} className="min-w-0 break-words px-4 py-2 text-sm leading-10 text-foreground">
+            <div role="group" aria-labelledby={sentenceId} className="min-w-0 break-words px-4 py-2 text-base leading-10 text-foreground md:text-sm">
                 {parts.map((part, index) => {
                     if (typeof part === "string") return <Fragment key={index}>{part}</Fragment>;
                     if ("options" in part) {
@@ -83,13 +86,13 @@ export function AutomationSentence({ parts, onChange, title, enabled = false, on
                                 options={part.icon ? part.options.map((option) => ({ ...option, icon: option.icon ?? part.icon })) : part.options}
                                 value={part.value}
                                 onChange={(value: string) => onChange?.(part.id, value)}
-                                className="mx-0.5 inline-block w-fit max-w-full align-middle leading-5"
+                                className={cn("mx-0.5 inline-block w-fit max-w-full align-middle leading-5", VALUE)}
                             />
                         );
                     }
                     const time = part.kind === "time";
                     return (
-                        <span key={part.id} className={cn(fieldBoxClass({ size: "sm", disabled: off }), "mx-0.5 inline-flex w-fit max-w-full gap-1.5 px-3 align-middle leading-5")}>
+                        <span key={part.id} className={cn(fieldBoxClass({ size: "sm", disabled: off }), "mx-0.5 inline-flex w-fit max-w-full gap-1.5 border-transparent bg-hover px-3 align-middle leading-5")}>
                             {part.icon != null ? <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">{part.icon}</span> : null}
                             <input
                                 type={time ? "time" : "text"}
@@ -99,7 +102,7 @@ export function AutomationSentence({ parts, onChange, title, enabled = false, on
                                 placeholder={time ? undefined : (part as { placeholder?: string }).placeholder}
                                 onChange={(event) => onChange?.(part.id, event.target.value)}
                                 // 16px below `md`, or iOS zooms on focus.
-                                className="min-w-0 max-w-full bg-transparent text-base font-medium outline-none md:text-xs"
+                                className="min-w-0 max-w-full bg-transparent text-base font-medium outline-none md:text-sm [&::-webkit-calendar-picker-indicator]:hidden"
                                 style={time ? undefined : { width: `${Math.max(6, width(part.value || (part as { placeholder?: string }).placeholder || "")) + 1}ch` }}
                             />
                         </span>
