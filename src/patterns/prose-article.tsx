@@ -55,7 +55,7 @@ export function BackLink({ href, children, className }: BackLinkProps) {
         <Link
             href={href}
             className={cn(
-                "mb-6 inline-flex min-h-6 items-center gap-1 rounded-md text-ui text-muted-foreground transition-colors hover:text-foreground focus-ring",
+                "mb-6 inline-flex min-h-6 items-center gap-1 rounded-full text-ui text-muted-foreground transition-colors hover:text-foreground focus-ring",
                 className,
             )}
         >

@@ -41,7 +41,7 @@ export function PropsTable({
 
   if (data.length === 0) {
     return (
-      <div className="my-6 rounded-xl border border-border bg-(--bg-elevated) p-4 text-sm text-muted-foreground not-prose">
+      <div className="my-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground not-prose">
         No documented props
         {name ? (
           <>
@@ -55,7 +55,7 @@ export function PropsTable({
   }
 
   return (
-    <div className="my-6 rounded-xl border border-border overflow-hidden not-prose">
+    <div className="my-6 rounded-2xl border border-border overflow-hidden not-prose">
       <Table>
         <TableHeader>
           <TableRow>

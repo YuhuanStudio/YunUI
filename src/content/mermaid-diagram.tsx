@@ -125,7 +125,7 @@ export function MermaidDiagram({
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
-          theme: isDark ? "dark" : "default",
+          theme: isDark ? "dark" : "neutral",
           // Native rough.js hand-drawn look — clean output for the types it
           // supports (flowchart, state, class, ER, requirement, C4, block…).
           look: "handDrawn",
@@ -188,7 +188,7 @@ export function MermaidDiagram({
           <span className="min-w-0 flex-1 truncate">{t("viewSource", "View source")}</span>
           <Chevron open={sourceOpen} />
         </button>
-        <pre id={sourceId} hidden={!sourceOpen} className="m-0 mt-1 overflow-auto rounded-lg bg-muted p-2 font-mono text-xs focus-ring-inset" tabIndex={0}>
+        <pre id={sourceId} hidden={!sourceOpen} className="m-0 mt-1 overflow-auto rounded-xl bg-muted p-2 font-mono text-xs focus-ring-inset" tabIndex={0}>
           {chart}
         </pre>
       </div>

@@ -25,14 +25,25 @@ YunUI 每個元件都遵守的規則。做自己的頁面時也適用；本儲�
 
 ## 圓角
 
-框裡的框用較小的圓角。
+形狀表示它是什麼。
 
 | 類別 | px | 用於 |
 | --- | --- | --- |
-| `rounded-md` | 6 | 小標記 |
-| `rounded-lg` | 8 | 小控制項、列 |
-| `rounded-xl` | 10 | 控制項 |
-| `rounded-2xl` | 14 | 卡片、面板、對話框 |
+| `rounded-full` | 膠囊 | 單行的可按或可填寫控制項（按鈕、輸入框、下拉選單、Chip、分頁籤、圖示按鈕）和標籤 |
+| `rounded-2xl` | 18 | 卡片、面板、對話框、提示框、內容區塊、多行輸入框 |
+| `rounded-xl` | 12 | 上述容器裡的列或小框 |
+| `rounded-lg` | 8 | 圖示背後的底塊 |
+| `rounded-md` | 6 | 小標記：核取方塊、按鍵、行內程式碼 |
+
+## 狀態與標籤
+
+狀態用 `<Badge variant="success | warning | error | info">`：一個彩色圓點（或圖示）加上一般顏色的文字，不加淡色底框。一般標籤用 `<Badge>`，是一顆低調的膠囊。分類不是狀態，不要給它狀態色。
+
+英文一律只有句首大寫。表頭、`Label`、`.text-label` 和側邊欄的分組名稱都不用全大寫加寬字距。
+
+## 數據卡片與頁面底色
+
+一個數字就用 `StatCard`：圖示與名稱一列，接著是數值和說明。`tone` 只替數值上色。所有頁面、頁首和頁尾都用同一個頁面底色。
 
 ## 字級
 
@@ -61,7 +72,7 @@ YunUI 每個元件都遵守的規則。做自己的頁面時也適用；本儲�
 
 ## 選取只有一個記號
 
-選單、清單和側邊欄裡，選取的列只在左側畫線，不打勾，也不另加底色。勾號只表示完成、已複製、答對，或是核取方塊。一個畫面只有一顆實心按鈕；框裡不套框；邊框和陰影二擇一。顏色只用於狀態、品牌標誌和資料。
+選單、清單和側邊欄裡，選取的列只在左側畫線，不打勾，也不另加底色。勾號只表示完成、已複製、答對，或是核取方塊。描述某個對象的列（人、裝置、帳號、訊息）以 28px 圖示底塊開頭；用來前往某處或執行動作的列只放一個 14px 圖示。一個畫面只有一顆實心按鈕；框裡不套框；邊框和陰影二擇一。顏色只用於狀態、品牌標誌和資料。
 
 ## 動態效果
 
@@ -73,4 +84,4 @@ YunUI 每個元件都遵守的規則。做自己的頁面時也適用；本儲�
 
 ## 刻意保留
 
-左側的線和分頁籤下的橫線；滑動反白（Segmented、Sidebar、NavTabs）；逐位滾動的數字；StepSlider 的像素；FeatureCard 與 BentoCard 上緣的光；按鈕掃光；串流文字淡入與游標；TextShimmer；手繪風的 Mermaid；StatusPill；大寫的 `Label`；ModelCard、ModelManagerCard、CapabilitySelector 的版面。
+左側的線和分頁籤下的橫線；滑動反白（Segmented、Sidebar、NavTabs）；逐位滾動的數字；StepSlider 的像素；FeatureCard 與 BentoCard 上緣的光；按鈕掃光；串流文字淡入與游標；TextShimmer；手繪風的 Mermaid；StatusPill；ModelCard、ModelManagerCard、CapabilitySelector 的版面。

@@ -667,7 +667,7 @@
       "source": "src/primitives/badge.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Badge } from \"@yuhuanowo/yunui\";",
-      "description": "Small inline pill for status/labels, with semantic + structural variants.",
+      "description": "A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a\ncoloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6009,7 +6009,7 @@
       "source": "src/primitives/inline-status.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { InlineStatus } from \"@yuhuanowo/yunui\";",
-      "description": "A compact inline async-job status: a (spinning) icon plus a label or percent.\nFor a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`.",
+      "description": "An async job in one line: a coloured mark, then a label or percent in ordinary ink, as `Badge`.\nFor a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6147,7 +6147,7 @@
       "source": "src/primitives/label.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Label } from \"@yuhuanowo/yunui\";",
-      "description": "Uppercase, muted form-field label.",
+      "description": "Muted form-field label.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -6165,7 +6165,7 @@
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"xs\" | undefined",
-          "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought.",
+          "description": "`xs` (default) is the 12px label; `sm` is 13px, for denser forms\nwhere the label sits directly above a full-height input and 12px reads as\nan afterthought.",
           "source": "src/primitives/label.tsx",
           "default": "\"xs\""
         }
@@ -6192,7 +6192,7 @@
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"xs\" | undefined",
-          "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought.",
+          "description": "`xs` (default) is the 12px label; `sm` is 13px, for denser forms\nwhere the label sits directly above a full-height input and 12px reads as\nan afterthought.",
           "source": "src/primitives/label.tsx",
           "default": "\"xs\""
         }
@@ -10427,8 +10427,8 @@
           "route": "/docs/components/segmented"
         }
       },
-      "signature": "<T = string>(props: SegmentedProps<T>): JSX.Element",
-      "props": "SegmentedProps<T>",
+      "signature": "<T = string>(props: SegmentedMultipleProps<T>): ReactElement",
+      "props": "SegmentedMultipleProps<T>",
       "propsFields": [
         {
           "name": "aria-label",
@@ -10453,16 +10453,16 @@
         },
         {
           "name": "multiple",
-          "required": false,
-          "type": "boolean | undefined",
+          "required": true,
+          "type": "true",
           "description": "Any number can be on: separate chips instead of one tray.",
           "source": "src/primitives/segmented.tsx"
         },
         {
           "name": "onChange",
           "required": true,
-          "type": "((value: NoInfer<T>) => void) | ((value: NoInfer<T>[]) => void)",
-          "description": "`T` comes from the options and the value, so a state setter can be passed as it is.",
+          "type": "(value: NoInfer<T>[]) => void",
+          "description": "",
           "source": "src/primitives/segmented.tsx"
         },
         {
@@ -10475,7 +10475,7 @@
         {
           "name": "value",
           "required": true,
-          "type": "T | T[]",
+          "type": "T[]",
           "description": "",
           "source": "src/primitives/segmented.tsx"
         }
@@ -13206,7 +13206,7 @@
       "source": "src/primitives/table.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TableHead } from \"@yuhuanowo/yunui\";",
-      "description": "Column header cell (`<th>`): uppercase, muted, small.\n\nPass `onSort` to make it a sort control — the content renders as a button with an\nasc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's\ncurrent state (`\"asc\"`/`\"desc\"`, or `false`/omitted when it isn't the active sort column).\n`align` also aligns the sort control (use `\"right\"` for numeric columns).",
+      "description": "Column header cell (`<th>`): muted, small.\n\nPass `onSort` to make it a sort control — the content renders as a button with an\nasc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's\ncurrent state (`\"asc\"`/`\"desc\"`, or `false`/omitted when it isn't the active sort column).\n`align` also aligns the sort control (use `\"right\"` for numeric columns).",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -13241,8 +13241,9 @@
           "name": "uppercase",
           "required": false,
           "type": "boolean | undefined",
-          "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare.",
-          "source": "src/primitives/table.tsx"
+          "description": "`true` sets capitals with tracking.",
+          "source": "src/primitives/table.tsx",
+          "default": "false"
         }
       ],
       "inheritsExternalProps": true
@@ -13587,7 +13588,7 @@
       "source": "src/primitives/table.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Th } from \"@yuhuanowo/yunui\";",
-      "description": "Column header cell (`<th>`): uppercase, muted, small.\n\nPass `onSort` to make it a sort control — the content renders as a button with an\nasc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's\ncurrent state (`\"asc\"`/`\"desc\"`, or `false`/omitted when it isn't the active sort column).\n`align` also aligns the sort control (use `\"right\"` for numeric columns).",
+      "description": "Column header cell (`<th>`): muted, small.\n\nPass `onSort` to make it a sort control — the content renders as a button with an\nasc/desc/unsorted chevron and the `<th>` gets `aria-sort`; `sortDirection` is the column's\ncurrent state (`\"asc\"`/`\"desc\"`, or `false`/omitted when it isn't the active sort column).\n`align` also aligns the sort control (use `\"right\"` for numeric columns).",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -13622,8 +13623,9 @@
           "name": "uppercase",
           "required": false,
           "type": "boolean | undefined",
-          "description": "`true` (default) is the uppercase, tracked label; `false` is normal case, as in ModelCompare.",
-          "source": "src/primitives/table.tsx"
+          "description": "`true` sets capitals with tracking.",
+          "source": "src/primitives/table.tsx",
+          "default": "false"
         }
       ],
       "inheritsExternalProps": true
@@ -20281,7 +20283,7 @@
       "source": "src/ai/capability-selector.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { CapabilitySelector } from \"@yuhuanowo/yunui/ai\";",
-      "description": "Multi-select grid of toggleable model capabilities; the option set adapts to `modelType`.",
+      "description": "Multi-select chips for model capabilities; the option set adapts to `modelType`.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -20292,16 +20294,15 @@
           "route": "/docs/ai/capability-selector"
         }
       },
-      "signature": "({ selected, onChange, disabled, size, columns, modelType }: CapabilitySelectorProps): JSX.Element",
+      "signature": "({ selected, onChange, disabled, size, modelType }: CapabilitySelectorProps): JSX.Element",
       "props": "CapabilitySelectorProps",
       "propsFields": [
         {
           "name": "columns",
           "required": false,
           "type": "3 | 4 | 2 | undefined",
-          "description": "Grid column count.",
-          "source": "src/ai/capability-selector.tsx",
-          "default": "4"
+          "description": "",
+          "source": "src/ai/capability-selector.tsx"
         },
         {
           "name": "disabled",
@@ -32863,7 +32864,7 @@
       "source": "src/patterns/feature-card.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { FeatureCard } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "The marketing feature tile: a tinted icon block, a title, a line of copy, and\n— the part that makes it feel considered — a hover that *glows* rather than\nmoves. A hairline catches the light along the top edge and a soft radial\nbloom fades in at the corner while the card lifts a single pixel.\n\nThis is the card that Yunxin's landing and Fellows pages repeat; it was\nhand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard } is\nthe sibling for asymmetric bento layouts — same hover language, glass surface.",
+      "description": "The marketing feature tile: an icon, a title, a line of copy, and\n— the part that makes it feel considered — a hover that *glows* rather than\nmoves. A hairline catches the light along the top edge and a soft radial\nbloom fades in at the corner while the card lifts a single pixel.\n\nThis is the card that Yunxin's landing and Fellows pages repeat; it was\nhand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard } is\nthe sibling for asymmetric bento layouts — same hover language, glass surface.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -32902,7 +32903,7 @@
           "name": "icon",
           "required": false,
           "type": "ReactNode",
-          "description": "Glyph shown in the tinted icon tile above the title.",
+          "description": "Glyph above the title.",
           "source": "src/patterns/feature-card.tsx"
         },
         {
@@ -32956,7 +32957,7 @@
           "name": "icon",
           "required": false,
           "type": "ReactNode",
-          "description": "Glyph shown in the tinted icon tile above the title.",
+          "description": "Glyph above the title.",
           "source": "src/patterns/feature-card.tsx"
         },
         {
@@ -33642,7 +33643,7 @@
           "name": "title",
           "required": true,
           "type": "ReactNode",
-          "description": "The uppercase 11px label above a card.",
+          "description": "The small label above a card.",
           "source": "src/patterns/workspace-layout.tsx"
         }
       ]
@@ -33695,7 +33696,7 @@
           "name": "title",
           "required": true,
           "type": "ReactNode",
-          "description": "The uppercase 11px label above a card.",
+          "description": "The small label above a card.",
           "source": "src/patterns/workspace-layout.tsx"
         }
       ]
@@ -39167,7 +39168,7 @@
           "route": "/docs/patterns/stat-card"
         }
       },
-      "signature": "({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): JSX.Element",
+      "signature": "({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, className }: StatCardProps): JSX.Element",
       "props": "StatCardProps",
       "propsFields": [
         {
@@ -39202,7 +39203,7 @@
           "name": "inline",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Compact layout: icon + label on one row, value below (admin insights style).",
+          "description": "",
           "source": "src/patterns/stat-card.tsx"
         },
         {
@@ -39223,7 +39224,7 @@
           "name": "tone",
           "required": false,
           "type": "string | undefined",
-          "description": "Semantic color tint for the card + value (amber/emerald/blue/red/purple).",
+          "description": "Colour of the number: `success`, `warning`, `error`, `info` or `accent`.",
           "source": "src/patterns/stat-card.tsx"
         },
         {
@@ -39244,7 +39245,7 @@
           "name": "valueFirst",
           "required": false,
           "type": "boolean | undefined",
-          "description": "Value-first layout: big number on top, label beneath (analytics / admin stats style).",
+          "description": "",
           "source": "src/patterns/stat-card.tsx"
         }
       ]

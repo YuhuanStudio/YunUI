@@ -117,7 +117,7 @@ export function Footer({
                         {/* Sections */}
                         {sections.map((section, sectionIndex) => (
                             <div key={`${sectionIndex}:${section.title}`}>
-                                <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{section.title}</h2>
+                                <h2 className="text-xs font-medium text-muted-foreground mb-1">{section.title}</h2>
                                 <ul className="text-ui">
                                     {section.links.map((link, linkIndex) => (
                                         <li key={`${sectionIndex}:${linkIndex}:${link.href}:${link.label}`}>
@@ -147,7 +147,7 @@ export function Footer({
                                     href={link.href}
                                     target={link.href.startsWith("/") || link.href.startsWith("mailto:") ? undefined : "_blank"}
                                     rel={link.href.startsWith("/") || link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                                    className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
+                                    className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                                     aria-label={link.label}
                                 >
                                     {link.icon}

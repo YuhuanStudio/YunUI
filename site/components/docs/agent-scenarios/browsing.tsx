@@ -70,7 +70,7 @@ const zhCN: typeof en = {
 /** A screenshot drawn as blocks: no real site or brand. */
 function Shot({ label, marked }: { label: string; marked: number }) {
   return (
-    <div role="img" aria-label={label} className="space-y-2 rounded-lg bg-muted p-2">
+    <div role="img" aria-label={label} className="space-y-2 rounded-xl bg-muted p-2">
       <div className="h-2 w-1/3 rounded-sm bg-selected" />
       <div className="grid grid-cols-4 gap-1">
         {Array.from({ length: 8 }, (_, i) => <span key={i} className={i === marked || i === marked + 3 ? "h-5 rounded-sm bg-foreground" : "h-5 rounded-sm bg-background"} />)}

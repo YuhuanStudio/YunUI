@@ -41,7 +41,7 @@ export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChan
         <div data-yunui="media-inspector" className={cn("grid divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0", className)}>
             <section className="min-w-0 p-4">
                 <h3 className="m-0 mb-2 text-sm font-semibold">{labels.preview}</h3>
-                <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-lg">
+                <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl">
                     <img src={src} alt={alt} className="block max-h-80 max-w-full object-contain" />
                     {hasBoxes &&
                         boxes!.map((b) => (

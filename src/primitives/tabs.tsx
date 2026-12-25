@@ -62,7 +62,7 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                     // strip grows past its parent and drags the page sideways on narrow
                     // screens instead of engaging its own overflow-x-auto.
                     // `safe`: a strip too long to fit starts at its first tab, so none is cut off out of reach.
-                    "inline-flex h-9 max-w-full items-center [justify-content:safe_center] rounded-xl bg-(--tray-track,var(--bg-elevated)) p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
+                    "inline-flex h-9 max-w-full items-center [justify-content:safe_center] rounded-full bg-(--tray-track,var(--bg-elevated)) p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
                     indicator && "relative",
                     className
                 )}
@@ -73,7 +73,7 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                         aria-hidden
                         data-yunui="tabs-indicator"
                         className={cn(
-                            "pointer-events-none absolute left-0 top-0 rounded-lg bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
+                            "pointer-events-none absolute left-0 top-0 rounded-full bg-(--tray-selected,var(--bg-card)) ring-1 ring-(--tray-selected-ring,var(--border-subtle))",
                             armed && "transition-[transform,width,height] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
                         )}
                         style={{ width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` }}
@@ -94,10 +94,10 @@ export const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-            "inline-flex items-center justify-center gap-1.5 h-full whitespace-nowrap rounded-lg px-3 text-ui font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
+            "inline-flex items-center justify-center gap-1.5 h-full whitespace-nowrap rounded-full px-3 text-ui font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
             "focus-ring",
             "disabled:pointer-events-none disabled:opacity-50",
-            "data-[state=active]:bg-card data-[state=active]:shadow-xs",
+            "data-[state=active]:bg-(--tray-selected,var(--bg-card)) data-[state=active]:shadow-xs",
             // Inactive tabs sit on bg-muted. The general muted-foreground token
             // is intentionally subtle and can fall just below WCAG AA on that
             // tinted surface, so tabs use a stronger foreground blend.

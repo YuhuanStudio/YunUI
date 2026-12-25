@@ -39,7 +39,7 @@ function Navbar({ pathname }: { pathname: string }) {
       target="_blank"
       rel="noreferrer noopener"
       aria-label={t("github")}
-      className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
+      className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-hover transition-colors"
     >
       <GithubIcon />
     </a>

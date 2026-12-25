@@ -16,8 +16,8 @@ const defaultClassNames = {
     toast: "bg-popover border border-border rounded-2xl shadow-raised p-3",
     title: "text-ui font-medium",
     description: "text-xs !text-muted-foreground",
-    actionButton: "h-7 rounded-lg bg-foreground px-2.5 text-xs font-medium text-background",
-    cancelButton: "h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-hover",
+    actionButton: "h-7 rounded-full bg-foreground px-2.5 text-xs font-medium text-background",
+    cancelButton: "h-7 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-hover",
 };
 
 export function Toaster({

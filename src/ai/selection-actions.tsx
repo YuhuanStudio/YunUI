@@ -235,7 +235,7 @@ export function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-xl border border-border bg-card p-1 font-sans text-foreground shadow-raised",
+              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-full border border-border bg-card p-1 font-sans text-foreground shadow-raised",
               state === "error" || state === "cancelled" || busy ? "min-h-9" : "h-9 overflow-hidden",
             )}
             style={maxBarWidth > 0 ? { maxWidth: maxBarWidth } : undefined}

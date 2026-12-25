@@ -380,6 +380,7 @@ export function TraceTimeline({
                               onClick={() => toggle(s)}
                               onKeyDown={(e) => onKeyDown(e, s)}
                               className={cn(
+                                // design-ok: a bar on a time axis, square so its ends mark its times
                                 "yunui-fine-print @container absolute bottom-0 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
@@ -405,7 +406,7 @@ export function TraceTimeline({
                         id={`${uid}-${s.id}`}
                         role="region"
                         aria-label={s.label}
-                        className="mt-1 ml-27 rounded-lg bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
+                        className="mt-1 ml-27 rounded-xl bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
                       >
                         <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
                           <span

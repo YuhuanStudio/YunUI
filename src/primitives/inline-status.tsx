@@ -25,15 +25,15 @@ const inlineStatusConfig: Record<InlineStatusKind, { icon: typeof Loader2; class
     failed: { icon: AlertCircle, className: "text-error" },
 };
 
-/** A compact inline async-job status: a (spinning) icon plus a label or percent.
+/** An async job in one line: a coloured mark, then a label or percent in ordinary ink, as `Badge`.
  *  For a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`. */
 export function InlineStatus({ status, label, progress, size = 12, className }: InlineStatusProps) {
     const config = inlineStatusConfig[status];
     const Icon = config.icon;
     const isProcessing = status === "processing" || status === "pending";
     return (
-        <span className={cn("inline-flex items-center gap-1 whitespace-nowrap tabular-nums", config.className, className)}>
-            <Icon size={size} aria-hidden="true" className={cn("shrink-0", status === "processing" && "animate-spin motion-reduce:animate-none")} />
+        <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums text-soft", className)}>
+            <Icon size={size} aria-hidden="true" className={cn("shrink-0", config.className, status === "processing" && "animate-spin motion-reduce:animate-none")} />
             <span>{isProcessing && progress !== undefined && progress > 0 ? `${progress}%` : label}</span>
         </span>
     );

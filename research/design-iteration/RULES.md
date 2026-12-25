@@ -12,9 +12,10 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 
 ## Scale
 - Control height 24 / 28 / 36 / 44. Rows 32, or 44 with a second line. Default control 36; inside a card, toolbar or list 28.
-- Radius `rounded-md` 6 marks, `rounded-lg` 8 small controls and rows, `rounded-xl` 10 controls, `rounded-2xl` 14 cards, panels, dialogs. A box inside a box has the smaller radius.
+- **Shape says what a thing is** (owner's choice, 2026-12-25). `rounded-full`: everything pressed or filled in on one line, and the labels beside it (button, input, select, chip, tag, tab, icon action). `rounded-2xl` 18: what holds things (card, panel, dialog, alert, content block) and fields of several lines; a 36px capsule turns on the same 18. `rounded-xl` 12: a row, or a box, inside one of those. `rounded-lg` 8: the tile behind an icon (12 from 32px up). `rounded-md` 6: marks (checkbox, key, inline code).
 - Type `text-2xs` 11, `text-xs` 12, `text-ui` 13 (interface text), `text-sm` 14 (reading text, titles in a card), `text-base` 16 section titles. Titles `font-semibold`, controls `font-medium`.
 - Icons 12 in fine print, 14 beside 12-13px text and in rows, 16 beside 14px text. Stroke stays default.
+- A row about a thing (a person, device, account, message) starts with a 28px tile; a row that goes somewhere or does something starts with a bare 14px glyph.
 - Spacing steps 4, 6, 8, 12, 16, 20, 24. Card padding 16 (dense 12). Things that belong together are closer than things that do not.
 - Pointer target at least 24px (`hit-area` when the drawing is smaller).
 
@@ -24,7 +25,7 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - Row: class `dropdown-item` (menus, lists) or `nav-item`; `active` when chosen, `data-highlighted` for the keyboard. The line at the left is the ONLY mark of a chosen row: no check, no extra fill.
 - Overlay: `panelClass`, `dialogClass`, `rowHeadingClass`.
 - Disclosure: `disclosureClass` + `Chevron`.
-- Empty, loading, error: `StateMessage`. Status labels: `Badge` (with `icon`).
+- Empty, loading, error: `StateMessage`. Status: `Badge` with a status variant, drawn as a coloured dot (or `icon`) and words in ordinary ink. Never a tinted box behind a status word. Other labels: `Badge` default or outline.
 - Choosing: `Picker`, `Segmented`, `Chip`. Pages: `Pagination`.
 - A raw `<button>` is right only for something none of these is (a card that is pressable, a calendar day). It then has `type="button"` and `focus-ring` or `focus-ring-inset`.
 
@@ -32,6 +33,8 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - One solid button per view. The rest are `secondary` or `ghost`.
 - No box in a box: inside a card, separate with space or a hairline.
 - Borders or shadow, not both: cards have a border, floating things have `shadow-raised`.
+- Words are in sentence case; no capitals with tracking, in labels, table heads or section names. A figure is a `StatCard`: bare icon and label, number, note; colour only on the number.
+- One page colour: every page and its header and footer stand on `bg-background`.
 - Monochrome. Colour is status, a brand mark or data.
 - Text and marks line up: a second line starts under the first, not under the icon; columns of numbers are `tabular-nums` and right aligned.
 - Long names truncate with `title`; nothing wraps inside a control; nothing overflows at 320px.
@@ -44,4 +47,4 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - `size: "sm" | "md" | "lg"`, `tone: "neutral" | "success" | "warning" | "error" | "info"`, `open` / `onOpenChange`, `labels={{…}}`. New names are added beside old ones; an existing prop is never removed or renamed. Every English default can be replaced.
 
 ## Leave as it is (the owner tuned these)
-The left line and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; uppercase `Label` / `text-label`; ModelCard, ModelManagerCard, CapabilitySelector (names and sizes only). When a code comment gives a reason for a look, keep the look.
+The left line and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; ModelCard, ModelManagerCard, the coloured glyphs of CapabilitySelector. When a code comment gives a reason for a look, keep the look.

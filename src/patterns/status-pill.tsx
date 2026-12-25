@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../pri
 // STATUS PILL / STATUS PILL BAR
 // Ported in spirit from YunDesign's `YunStatusPill` (YunAudio, Pocket3-Controller).
 // A pill is a small capsule: optional dot, a label, an optional mono value. Tone is
-// carried by the dot and the text, never by a saturated fill, so a row of pills
+// carried by the dot alone, never by the text or a saturated fill, so a row of pills
 // does not turn into a traffic light. The bar is a wrapping row of chips — not a
 // second panel — and a pill with nothing to say is simply not rendered by the host.
 // Two words per pill; the full sentence goes in `help` (tooltip + screen readers).
@@ -81,11 +81,11 @@ export function StatusPill({
             ) : dot ? (
                 <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
             ) : null}
-            <span style={{ color: tone === "neutral" ? "var(--text-secondary)" : color }}>{label}</span>
+            <span className="text-soft">{label}</span>
             {value != null && (
                 <span
                     className={cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
-                    style={{ color: tone === "neutral" ? (flat ? "var(--text-secondary)" : "var(--text-primary)") : color, minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
+                    style={{ color: flat ? "var(--text-secondary)" : "var(--text-primary)", minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
                 >
                     {value}
                 </span>

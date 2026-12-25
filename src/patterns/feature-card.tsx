@@ -1,9 +1,8 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { IconTile } from "../primitives/icon-tile";
 
 export interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-    /** Glyph shown in the tinted icon tile above the title. */
+    /** Glyph above the title. */
     icon?: ReactNode;
     /** Feature name. */
     title: ReactNode;
@@ -19,7 +18,7 @@ export interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 }
 
 /**
- * The marketing feature tile: a tinted icon block, a title, a line of copy, and
+ * The marketing feature tile: an icon, a title, a line of copy, and
  * — the part that makes it feel considered — a hover that *glows* rather than
  * moves. A hairline catches the light along the top edge and a soft radial
  * bloom fades in at the corner while the card lifts a single pixel.
@@ -41,7 +40,7 @@ export function FeatureCard({
     return (
         <div
             className={cn(
-                "group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-5",
+                "group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-4",
                 "transition-[border-color,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:border-edge motion-reduce:transform-none motion-reduce:transition-none",
                 delay != null && "animate-enter",
                 className,
@@ -61,9 +60,9 @@ export function FeatureCard({
             />
             <div className="relative">
                 {icon && (
-                    <IconTile size={36} className="mb-4 text-foreground transition-transform duration-(--dur-base) group-hover:scale-105 motion-reduce:transform-none">
+                    <span aria-hidden="true" className="mb-3 inline-flex text-foreground [&_svg]:size-[18px]">
                         {icon}
-                    </IconTile>
+                    </span>
                 )}
                 <h3 className="mb-1 break-words text-sm font-semibold">{title}</h3>
                 {description != null && (

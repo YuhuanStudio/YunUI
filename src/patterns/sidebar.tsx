@@ -240,7 +240,7 @@ export function Sidebar({
                 {header !== undefined ? header : <div className="shrink-0 p-3">
                     <div className="flex items-center gap-1">
                         {/* pl-5: the logo starts where the rows' icons do */}
-                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-lg pl-5 pr-2 hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
+                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-5 pr-2 hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
                             <Image src={logoSrc} alt="" width={28} height={28} className="shrink-0" />
                             <span className="truncate text-base font-semibold" title={appName}>{appName}</span>
                         </Link>
@@ -271,7 +271,7 @@ export function Sidebar({
                     {loading ? (
                         <div className="space-y-2">
                             {Array.from({ length: 5 }).map((_, i) => (
-                                <div key={i} className="skeleton h-9 rounded-lg" />
+                                <div key={i} className="skeleton h-9 rounded-xl" />
                             ))}
                         </div>
                     ) : (

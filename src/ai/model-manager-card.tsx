@@ -128,7 +128,7 @@ export function ModelManagerCard({
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 mt-4 text-ui">
                     {fields.map((f, i) => (
                         <div key={i} className={cn("min-w-0", f.full && "col-span-2")}>
-                            <dt className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{f.label}</dt>
+                            <dt className="text-xs font-medium text-muted-foreground">{f.label}</dt>
                             <dd className="mt-1">{f.value}</dd>
                         </div>
                     ))}
@@ -139,7 +139,7 @@ export function ModelManagerCard({
             {capabilities && (
                 <div className="mt-3">
                     {capabilities.label && (
-                        <div className="text-2xs font-medium uppercase tracking-wide text-muted-foreground mb-1.5">{capabilities.label}</div>
+                        <div className="text-xs font-medium text-muted-foreground mb-1.5">{capabilities.label}</div>
                     )}
                     <div className="flex flex-wrap gap-1.5">{capabilities.value}</div>
                 </div>

@@ -302,7 +302,7 @@ function MediaCard({
   // that can hover brings them in; on touch they are simply there.
   const actions = (onDownload || onDelete) &&
     (view === "grid" ? (
-      <div className="absolute right-2 top-2 flex gap-1 rounded-xl bg-black/55 p-0.5 transition-opacity duration-(--dur-fast) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 motion-reduce:transition-none">
+      <div className="absolute right-2 top-2 flex gap-1 rounded-full bg-black/55 p-0.5 transition-opacity duration-(--dur-fast) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 motion-reduce:transition-none">
         {buttons(true)}
       </div>
     ) : (
@@ -333,7 +333,7 @@ function MediaCard({
   if (view === "list") {
     return (
       <div className="card flex items-center gap-3 p-3">
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
           <MediaBody key={item.url} item={item} labels={labels} small />
         </div>
         {caption}

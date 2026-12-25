@@ -101,10 +101,10 @@ export function NotificationItem({
         </>
     );
 
-    const rowClass = cn("flex min-h-11 items-center gap-2 rounded-lg py-2 pl-3 focus-ring-inset", dismissible ? "pr-10 [@media(hover:hover)]:pr-3 [@media(hover:hover)]:group-hover/notif:pr-10 [@media(hover:hover)]:group-focus-within/notif:pr-10" : "pr-3");
+    const rowClass = cn("flex min-h-11 items-center gap-2 rounded-xl py-2 pl-3 focus-ring-inset", dismissible ? "pr-10 [@media(hover:hover)]:pr-3 [@media(hover:hover)]:group-hover/notif:pr-10 [@media(hover:hover)]:group-focus-within/notif:pr-10" : "pr-3");
 
     return (
-        <div className={cn("group/notif relative rounded-lg transition-colors hover:bg-hover", className)}>
+        <div className={cn("group/notif relative rounded-xl transition-colors hover:bg-hover", className)}>
             {href ? (
                 <Link href={href} onClick={onSelect} className={rowClass}>
                     {inner}

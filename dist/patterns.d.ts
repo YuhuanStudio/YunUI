@@ -360,10 +360,11 @@ interface PageEmptyStateProps {
 /** `StateMessage` for a page or panel with nothing in it. */
 declare function PageEmptyState({ icon: Icon, title, description, action, compact }: PageEmptyStateProps): React$1.JSX.Element;
 
-declare const TONES: Record<string, {
-    card: string;
-    value: string;
-}>;
+/**
+ * The one card for a figure: icon and label, trend at the right, the number, a note under it. `compact` is the same
+ * card with less padding.
+ */
+declare const TONES: Record<string, string>;
 interface StatCardProps {
     /** Optional leading icon component (e.g. a Lucide icon). */
     icon?: ElementType;
@@ -384,19 +385,19 @@ interface StatCardProps {
         /** Replaces the formatted percent (e.g. ">100%" for a capped change). */
         label?: string;
     };
-    /** Semantic color tint for the card + value (amber/emerald/blue/red/purple). */
+    /** Colour of the number: `success`, `warning`, `error`, `info` or `accent`. */
     tone?: keyof typeof TONES | string;
     /** Stagger entrance delay in ms. */
     delay?: number;
-    /** Compact layout: icon + label on one row, value below (admin insights style). */
+    /** @deprecated No effect: every stat card has one layout now. */
     inline?: boolean;
-    /** Value-first layout: big number on top, label beneath (analytics / admin stats style). */
+    /** @deprecated No effect: every stat card has one layout now. */
     valueFirst?: boolean;
     /** Dense tile: 12px of padding instead of 16 (admin stat grids). */
     compact?: boolean;
     className?: string;
 }
-declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, inline, valueFirst, compact, className }: StatCardProps): React$1.JSX.Element;
+declare function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay, compact, className }: StatCardProps): React$1.JSX.Element;
 
 interface ShortcutItem {
     /** What the keys do. */
@@ -994,7 +995,7 @@ interface SectionHeadingProps extends Omit<HTMLAttributes<HTMLDivElement>, "titl
 declare function SectionHeading({ badge, icon, title, subtitle, align, animate, className, ...props }: SectionHeadingProps): React$1.JSX.Element;
 
 interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-    /** Glyph shown in the tinted icon tile above the title. */
+    /** Glyph above the title. */
     icon?: ReactNode;
     /** Feature name. */
     title: ReactNode;
@@ -1009,7 +1010,7 @@ interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
     children?: ReactNode;
 }
 /**
- * The marketing feature tile: a tinted icon block, a title, a line of copy, and
+ * The marketing feature tile: an icon, a title, a line of copy, and
  * — the part that makes it feel considered — a hover that *glows* rather than
  * moves. A hairline catches the light along the top edge and a soft radial
  * bloom fades in at the corner while the card lifts a single pixel.
@@ -1615,7 +1616,7 @@ interface WorkspaceLayoutProps {
  */
 declare function WorkspaceLayout({ list, detail, detailWidth, stackDetail, scroll, detailLabel, className, }: WorkspaceLayoutProps): React$1.JSX.Element;
 interface GroupLabelProps {
-    /** The uppercase 11px label above a card. */
+    /** The small label above a card. */
     title: ReactNode;
     /** One-line caption under the title. */
     description?: ReactNode;

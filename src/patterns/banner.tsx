@@ -66,7 +66,7 @@ export function Banner({
     const resolvedIcon = icon === undefined ? <Icon size={16} className={tone === "neutral" ? "text-muted-foreground" : undefined} /> : icon;
 
     return (
-        <div role={role} className={cn("flex items-start gap-3 rounded-xl border p-3 text-sm", box, className)}>
+        <div role={role} className={cn("flex items-start gap-3 rounded-2xl border p-3 text-sm", box, className)}>
             {resolvedIcon != null && <span className={cn("mt-0.5 shrink-0", ink)} aria-hidden="true">{resolvedIcon}</span>}
             <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-2">
                 <div className="min-w-[10rem] flex-1 break-words">

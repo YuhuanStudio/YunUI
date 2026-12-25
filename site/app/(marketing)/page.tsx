@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ElementType } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
@@ -17,7 +17,7 @@ import {
   BentoCard,
   AnimatedNumber,
 } from "yunui";
-import { BackgroundEffects, CodeBlock, FAQ } from "yunui/patterns";
+import { BackgroundEffects, CodeBlock, Eyebrow, FAQ, SectionHeading, StatCard } from "yunui/patterns";
 import {
   Search,
   Boxes,
@@ -41,37 +41,6 @@ import {
 import { GithubIcon } from "yunui/ai";
 import { version as PKG_VERSION } from "yunui/package.json";
 import { LogoMark } from "@/components/logo";
-
-// ---------------------------------------------------------------------------
-// Section header — the centered pill-badge + gradient title + subcopy rhythm
-// that Yunxin's landing repeats above every band.
-// ---------------------------------------------------------------------------
-function SectionHeading({
-  badge,
-  icon,
-  title,
-  subtitle,
-}: {
-  badge: string;
-  icon: ReactNode;
-  title: ReactNode;
-  subtitle: ReactNode;
-}) {
-  return (
-    <div className="text-center mb-12">
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-subtle) border border-(--accent-muted) mb-4 animate-enter">
-        {icon}
-        <span className="text-xs font-medium">{badge}</span>
-      </div>
-      <h2 className="heading-xl mb-4 animate-enter" style={{ animationDelay: "100ms" }}>
-        {title}
-      </h2>
-      <p className="text-body text-lg max-w-2xl mx-auto animate-enter" style={{ animationDelay: "200ms" }}>
-        {subtitle}
-      </p>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Code tabs — install / usage / theming, fed to the CodeBlock pattern. The
@@ -136,11 +105,11 @@ export default function Home() {
 
   // Stats strip — AnimatedNumber tiles. Real counts: 41+ components + patterns,
   // 141 test cases, 3 themes, 5 subpath entry points. Labels are localized.
-  const STATS: { value: number; suffix?: string; label: string; icon: ReactNode }[] = [
-    { value: 41, suffix: "+", label: t("stats.components"), icon: <Boxes className="w-6 h-6" /> },
-    { value: 141, label: t("stats.tests"), icon: <TestTube2 className="w-6 h-6" /> },
-    { value: 3, label: t("stats.themes"), icon: <Palette className="w-6 h-6" /> },
-    { value: 5, label: t("stats.entryPoints"), icon: <Package className="w-6 h-6" /> },
+  const STATS: { value: number; suffix?: string; label: string; icon: ElementType }[] = [
+    { value: 41, suffix: "+", label: t("stats.components"), icon: Boxes },
+    { value: 141, label: t("stats.tests"), icon: TestTube2 },
+    { value: 3, label: t("stats.themes"), icon: Palette },
+    { value: 5, label: t("stats.entryPoints"), icon: Package },
   ];
 
   const CODE_TAB_LABELS: Record<string, string> = {
@@ -177,13 +146,13 @@ export default function Home() {
       >
         {/* Pill badge — links to the changelog and always shows the live
             package version, so it never goes stale between releases. */}
-        <Link
-          href="/changelog"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-(--accent-subtle)/80 backdrop-blur-sm border border-(--accent-muted) mb-8 animate-enter hover:bg-(--accent-subtle) transition-colors"
-        >
-          <span className="text-foreground"><LogoMark size={16} /></span>
-          <span className="text-sm font-medium">{t("heroBadge", { version: PKG_VERSION })}</span>
-          <ArrowRight className="w-4 h-4" />
+        <Link href="/changelog" className="mb-8 rounded-full animate-enter focus-ring">
+          <Eyebrow icon={<LogoMark size={16} />}>
+            <span className="inline-flex items-center gap-2">
+              {t("heroBadge", { version: PKG_VERSION })}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Eyebrow>
         </Link>
 
         {/* Gradient headline */}
@@ -192,7 +161,7 @@ export default function Home() {
           style={{ animationDelay: "100ms" }}
         >
           {t("heroTitleLead")}{" "}
-          <span className="bg-linear-to-r from-foreground via-foreground to-muted-foreground/70 bg-clip-text text-transparent">
+          <span className="bg-linear-to-r from-foreground via-foreground to-muted-foreground bg-clip-text text-transparent">
             {t("heroTitleAccent")}
           </span>
         </h1>
@@ -213,12 +182,12 @@ export default function Home() {
           <Button variant="primary" size="lg" asChild>
             <Link href="/showcase" className="group whitespace-nowrap">
               {t("browseComponents")}
-              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </Button>
           <Button variant="secondary" size="lg" asChild>
             <Link href="/docs" className="group whitespace-nowrap">
-              <BookOpen className="w-4 h-4 mr-2" />
+              <BookOpen className="w-4 h-4" />
               {t("readDocs")}
             </Link>
           </Button>
@@ -252,7 +221,7 @@ export default function Home() {
 
         {/* Bouncing scroll-down chevron */}
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2 animate-bounce">
-          <ChevronDown className="w-5 h-5 text-muted-foreground/50" />
+          <ChevronDown className="w-5 h-5 text-faint" />
         </div>
       </section>
 
@@ -266,19 +235,15 @@ export default function Home() {
       {/* Stats strip — AnimatedNumber primitives                           */}
       {/* ----------------------------------------------------------------- */}
       <section className="scroll-mt-20 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {STATS.map((stat, i) => (
-            <div
+            <StatCard
               key={stat.label}
-              className="card p-6 text-center animate-enter"
-              style={{ animationDelay: `${i * 100}ms` }}
-            >
-              <div className="feature-icon mx-auto mb-4">{stat.icon}</div>
-              <div className="heading-lg mb-1 min-h-10 flex items-center justify-center overflow-hidden">
-                <AnimatedNumber value={stat.value} suffix={stat.suffix} />
-              </div>
-              <div className="text-caption">{stat.label}</div>
-            </div>
+              icon={stat.icon}
+              label={stat.label}
+              value={<AnimatedNumber value={stat.value} suffix={stat.suffix} />}
+              delay={i * 100}
+            />
           ))}
         </div>
       </section>
@@ -288,12 +253,13 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section id="install" className="scroll-mt-20 py-16">
         <SectionHeading
+          className="mb-12"
           badge={t("quickStart.badge")}
           icon={<Terminal className="w-4 h-4" />}
           title={t("quickStart.title")}
           subtitle={t("quickStart.subtitle")}
         />
-        <CodeBlock tabs={codeTabs} code="" showLineNumbers className="shadow-2xl" />
+        <CodeBlock tabs={codeTabs} code="" showLineNumbers />
       </section>
 
       {/* ----------------------------------------------------------------- */}
@@ -301,6 +267,7 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section id="why" className="scroll-mt-20 py-16">
         <SectionHeading
+          className="mb-12"
           badge={t("why.badge")}
           icon={<Sparkles className="w-4 h-4" />}
           title={t("why.title")}
@@ -345,6 +312,7 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section id="used-by" className="scroll-mt-20 py-16">
         <SectionHeading
+          className="mb-12"
           badge={t("usedBy.badge")}
           icon={<Boxes className="w-4 h-4" />}
           title={t("usedBy.title")}
@@ -359,7 +327,6 @@ export default function Home() {
               name: "Yunxin",
               desc: t("usedBy.yunxinDesc"),
               badge: t("usedBy.live"),
-              badgeVariant: "info" as const,
               live: "https://api.yuhuanstudio.com",
               repo: null,
             },
@@ -367,7 +334,6 @@ export default function Home() {
               name: "Yunshu",
               desc: t("usedBy.yunshuDesc"),
               badge: t("usedBy.openSource"),
-              badgeVariant: "success" as const,
               live: null,
               repo: "https://github.com/YuhuanStudio/Yunshu",
             },
@@ -383,7 +349,7 @@ export default function Home() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-lg">{p.name}</span>
-                    <Badge variant={p.badgeVariant}>{p.badge}</Badge>
+                    <Badge>{p.badge}</Badge>
                   </div>
                   <p className="text-caption mt-1">{p.desc}</p>
                 </div>
@@ -426,6 +392,7 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section id="live-preview" className="scroll-mt-20 py-16">
         <SectionHeading
+          className="mb-12"
           badge={t("livePreview.badge")}
           icon={<Palette className="w-4 h-4" />}
           title={t("livePreview.title")}
@@ -436,7 +403,7 @@ export default function Home() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="rounded-2xl border border-border bg-(--bg-elevated) p-6 sm:p-8 space-y-6"
+          className="space-y-6"
         >
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary">Primary</Button>
@@ -473,7 +440,7 @@ export default function Home() {
               </div>
               <Button variant="primary" size="sm" className="mt-1">
                 {t("livePreview.continue")}
-                <ArrowRight className="w-4 h-4 ml-1.5" />
+                <ArrowRight className="w-4 h-4" />
               </Button>
             </Card>
           </div>
@@ -485,6 +452,7 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section id="faq" className="scroll-mt-20 py-16">
         <SectionHeading
+          className="mb-12"
           badge={t("faq.badge")}
           icon={<Plug className="w-4 h-4" />}
           title={t("faq.title")}
@@ -498,13 +466,9 @@ export default function Home() {
       {/* ----------------------------------------------------------------- */}
       <section className="scroll-mt-20 py-16">
         <div className="card p-12 md:p-16 text-center animate-enter">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-subtle) border border-(--accent-muted) mb-6 animate-enter"
-            style={{ animationDelay: "100ms" }}
-          >
-            <Rocket className="w-4 h-4" />
-            <span className="text-xs font-medium">{t("cta.badge")}</span>
-          </div>
+          <Eyebrow icon={<Rocket className="w-4 h-4" />} className="mb-6 animate-enter" style={{ animationDelay: "100ms" }}>
+            {t("cta.badge")}
+          </Eyebrow>
           <h2 className="heading-xl mb-4 animate-enter" style={{ animationDelay: "200ms" }}>
             {t("cta.title")}
           </h2>
@@ -521,12 +485,12 @@ export default function Home() {
             <Button variant="primary" size="lg" asChild>
               <Link href="/showcase" className="group whitespace-nowrap">
                 {t("cta.browseComponents")}
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
             <Button variant="secondary" size="lg" asChild>
               <Link href="/docs" className="group whitespace-nowrap">
-                <Code2 className="w-4 h-4 mr-2" />
+                <Code2 className="w-4 h-4" />
                 {t("cta.readDocs")}
               </Link>
             </Button>

@@ -401,7 +401,7 @@ function ErrorBoundaryDemo() {
 function Stage({ height = 180, children }: { height?: number; children: ReactNode }) {
   return (
     <div
-      className="relative w-full rounded-2xl border border-border overflow-hidden bg-(--bg-elevated)"
+      className="relative w-full rounded-2xl border border-border overflow-hidden"
       style={{ height, transform: "translateZ(0)" }}
     >
       {children}
@@ -624,7 +624,7 @@ function ProviderCardGridDemo() {
           <div className="min-w-0">
             <h3 className="font-semibold truncate">{name}</h3>
             <div className="flex items-center gap-2 text-xs mt-0.5">
-              <span className="flex items-center gap-1 text-success"><CheckCircle2 size={12} />Healthy</span>
+              <Badge variant="success">Healthy</Badge>
               <span className={`flex items-center gap-1 ${latencyClass}`}><Zap size={11} />{latency}</span>
             </div>
           </div>
@@ -733,14 +733,14 @@ function ModelSelectDemo() {
     detail: (
       <>
         <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-          <span className="font-mono bg-muted px-1.5 py-0.5 rounded-md text-2xs">{m.id}</span>
+          <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
           {(m.aliases ?? []).map((a) => (
-            <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-md text-2xs text-muted-foreground">{a}</span>
+            <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-full text-2xs text-muted-foreground">{a}</span>
           ))}
         </div>
         {/* Specs line: context window first, then pricing when toggled on. */}
         <div className="text-2xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-          <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium" title="Context window">{m.context}</span>
+          <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
           {showPricing && m.price && (
             <>
               <span>In: ${m.price.in}/M</span>
@@ -790,9 +790,9 @@ function IconGalleryDemo() {
       {/* Inline gridTemplateColumns (not a Tailwind arbitrary grid-cols-[…]
           class) — Safari mis-parsed the escaped repeat()/minmax() class and
           collapsed the grid to a single centered column. */}
-      <div tabIndex={0} className="grid gap-3 max-h-96 overflow-y-auto pr-1 rounded-lg focus-ring-inset" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(74px, 1fr))" }}>
+      <div tabIndex={0} className="grid gap-3 max-h-96 overflow-y-auto pr-1 rounded-xl focus-ring-inset" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(74px, 1fr))" }}>
         {shown.map((slug) => (
-          <div key={slug} className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-hover transition-colors">
+          <div key={slug} className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-hover transition-colors">
             {/* Subtle inset ring so dark brand tiles (openai/github) keep a visible
                 edge against a dark background instead of blending in. */}
             <div className="rounded-lg ring-1 ring-inset ring-foreground/10">
@@ -843,7 +843,7 @@ function ThemeControls() {
     : undefined;
 
   return (
-    <div className="mt-6 rounded-2xl border border-border bg-(--bg-elevated) p-4 space-y-4">
+    <div className="mt-6 rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <p className="text-sm font-medium">Live theming</p>
@@ -871,11 +871,11 @@ function ThemeControls() {
             }>
             <span className="relative inline-block h-4 w-7 shrink-0">
               <span
-                className="absolute left-0 top-0 h-4 w-4 rounded-full ring-1 ring-(--bg-elevated)"
+                className="absolute left-0 top-0 h-4 w-4 rounded-full ring-1 ring-card"
                 style={{ background: `var(--scheme-${p.brand}-600)` }}
               />
               <span
-                className="absolute left-3 top-0 h-4 w-4 rounded-full ring-1 ring-(--bg-elevated)"
+                className="absolute left-3 top-0 h-4 w-4 rounded-full ring-1 ring-card"
                 style={{ background: `var(--scheme-${p.accent}-600)` }}
               />
             </span>
@@ -887,11 +887,10 @@ function ThemeControls() {
       {/* Token-driven effects — restyle with the active brand/accent. */}
       <div className="flex items-center gap-3 flex-wrap">
         <span className="text-2xl font-bold leading-none text-brand-gradient">Aa</span>
-        <span className="h-7 w-16 rounded-lg bg-brand-gradient" title="bg-brand-gradient" />
-        <span className="h-7 w-16 rounded-lg bg-brand-sheen" title="bg-brand-sheen" />
+        <span className="h-7 w-16 rounded-full bg-brand-gradient" title="bg-brand-gradient" />
+        <span className="h-7 w-16 rounded-full bg-brand-sheen" title="bg-brand-sheen" />
         <span
-          className="h-7 w-16 rounded-lg border border-border glow-brand"
-          style={{ background: "var(--bg-card)" }}
+          className="h-7 w-16 rounded-full border border-border bg-card glow-brand"
           title="glow-brand"
         />
         <span className="text-caption">.text-brand-gradient · .bg-brand-sheen · .glow-brand</span>
@@ -954,7 +953,7 @@ export default function Showcase() {
     <div className="max-w-6xl w-[calc(100%-48px)] mx-auto pb-8">
       {/* Header / intro */}
       <section id="overview" className="scroll-mt-20 mb-12">
-        <span className="badge badge-info mb-4 inline-block">{t("badge")}</span>
+        <Badge className="mb-4">{t("badge")}</Badge>
         <h1 className="heading-xl text-3xl sm:text-4xl leading-[1.1] max-w-3xl">
           {t("title")}
         </h1>
@@ -991,14 +990,14 @@ export default function Showcase() {
             <p className="heading-md">Heading MD</p>
             <p className="text-body">{t("demos.typeScale.body")}</p>
             <p className="text-caption">{t("demos.typeScale.caption")}</p>
-            <p className="text-label">LABEL · UPPERCASE</p>
+            <p className="text-label">{t("demos.typeScale.label")}</p>
             <p className="font-mono text-sm">font-mono · JetBrains Mono 0123456789</p>
           </div>
         </Demo>
         <Demo title={t("demos.surfaces.title")} description=".card · .glass-card · .glass-panel · .stat-card">
           <div className="card p-5 w-44"><p className="font-medium mb-1">.card</p><p className="text-caption">{t("demos.surfaces.baseSurface")}</p></div>
           <div className="glass-card p-5 w-44"><p className="font-medium mb-1">.glass-card</p><p className="text-caption">{t("demos.surfaces.frosted")}</p></div>
-          <div className="glass-panel p-5 w-44"><p className="font-medium mb-1">.glass-panel</p><p className="text-caption">{t("demos.surfaces.elevatedGlass")}</p></div>
+          <div className="glass-panel rounded-2xl p-5 w-44"><p className="font-medium mb-1">.glass-panel</p><p className="text-caption">{t("demos.surfaces.elevatedGlass")}</p></div>
           <div className="stat-card p-5 w-44"><p className="text-label">.stat-card</p><p className="stat-number text-xl font-semibold">128K</p></div>
         </Demo>
         <Demo title={t("demos.radiiShadows.title")}>
@@ -1053,7 +1052,7 @@ export default function Showcase() {
         <PageHeader
           title={t("demos.dashboard.pageTitle")}
           description={t("demos.dashboard.pageDescription")}
-          actions={<Button variant="primary" size="sm"><Plus className="w-4 h-4 mr-1.5" />{t("demos.dashboard.newKey")}</Button>}
+          actions={<Button variant="primary" size="sm"><Plus className="size-3.5" />{t("demos.dashboard.newKey")}</Button>}
         />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard icon={Coins} label={t("demos.dashboard.statBalance")} value={<AnimatedNumber value={1250} />} trend={{ value: 4.2, positive: true }} />
@@ -1061,13 +1060,12 @@ export default function Showcase() {
           <StatCard icon={KeyRound} label={t("demos.dashboard.statApiKeys")} value={<AnimatedNumber value={3} />} />
           <StatCard icon={TrendingUp} label={t("demos.dashboard.statSpend")} value={<AnimatedNumber value={72.4} decimals={2} />} trend={{ value: 3, positive: false }} />
         </div>
-        {/* compact value-first tiles (the StatCard `compact` variant) — the dense
-            admin-grid style with semantic tones. */}
+        {/* The `compact` variant with semantic tones, for dense admin grids. */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard valueFirst compact label={t("demos.dashboard.statBalance")} value="1,284" />
-          <StatCard valueFirst compact tone="emerald" label={t("demos.dashboard.statRequests")} value="952" />
-          <StatCard valueFirst compact tone="amber" label={t("demos.dashboard.statApiKeys")} value="18" />
-          <StatCard valueFirst compact tone="red" label={t("demos.dashboard.statSpend")} value="3" />
+          <StatCard compact label={t("demos.dashboard.statBalance")} value="1,284" />
+          <StatCard compact tone="emerald" label={t("demos.dashboard.statRequests")} value="952" />
+          <StatCard compact tone="amber" label={t("demos.dashboard.statApiKeys")} value="18" />
+          <StatCard compact tone="red" label={t("demos.dashboard.statSpend")} value="3" />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -1402,10 +1400,10 @@ export default function Showcase() {
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuLabel>{t("demos.popoverTooltipDropdown.actions")}</DropdownMenuLabel>
-              <DropdownMenuItem><Plus className="w-4 h-4 mr-2" />{t("demos.popoverTooltipDropdown.new")}</DropdownMenuItem>
-              <DropdownMenuItem><Settings className="w-4 h-4 mr-2" />{t("demos.popoverTooltipDropdown.settings")}</DropdownMenuItem>
+              <DropdownMenuItem><Plus className="size-3.5" />{t("demos.popoverTooltipDropdown.new")}</DropdownMenuItem>
+              <DropdownMenuItem><Settings className="size-3.5" />{t("demos.popoverTooltipDropdown.settings")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem><Trash2 className="w-4 h-4 mr-2" />{t("demos.popoverTooltipDropdown.delete")}</DropdownMenuItem>
+              <DropdownMenuItem><Trash2 className="size-3.5" />{t("demos.popoverTooltipDropdown.delete")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </Demo>
@@ -1573,7 +1571,7 @@ export default function Showcase() {
                 { label: "供應商 / Provider", value: <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ProviderIcon provider="fal" size={18} rounded />fal.ai</span> },
                 { label: "開發者 / Developer", value: <span className="inline-flex items-center gap-2 text-sm"><ProviderIcon provider="flux" size={18} rounded />Black Forest</span> },
                 { label: "類型 / Type", value: <span className="inline-flex items-center gap-2 text-sm"><ModelTypeIcon type="image_generation" size={16} />Image generation</span> },
-                { label: "狀態 / Status", value: <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium badge-warning"><Clock size={12} />Pending</span> },
+                { label: "狀態 / Status", value: <Badge variant="warning" icon={<Clock />}>Pending</Badge> },
                 { label: "上下文 / 解析度", value: <span className="text-sm text-muted-foreground">256–2048 × 256–2048</span> },
                 { label: "最大輸出 TOKEN", value: <span className="text-sm text-muted-foreground">—</span> },
                 { label: "價格（輸入/輸出）", value: <span className="font-mono text-sm text-muted-foreground">25.00 /req</span>, full: true },
@@ -1591,18 +1589,9 @@ export default function Showcase() {
         </Demo>
         <Demo title={t("demos.animatedNumber.title")} description={t("demos.animatedNumber.description")}>
           <div className="flex flex-wrap gap-8">
-            <div className="stat-card p-4 min-w-40">
-              <div className="text-label mb-1">{t("demos.animatedNumber.requests")}</div>
-              <div className="stat-number text-3xl font-semibold"><AnimatedNumber value={48213} /></div>
-            </div>
-            <div className="stat-card p-4 min-w-40">
-              <div className="text-label mb-1">{t("demos.animatedNumber.uptime")}</div>
-              <div className="stat-number text-3xl font-semibold"><AnimatedNumber value={99.98} suffix="%" decimals={2} /></div>
-            </div>
-            <div className="stat-card p-4 min-w-40">
-              <div className="text-label mb-1">{t("demos.animatedNumber.latency")}</div>
-              <div className="stat-number text-3xl font-semibold"><AnimatedNumber value={142} suffix="ms" /></div>
-            </div>
+            <StatCard className="min-w-40" label={t("demos.animatedNumber.requests")} value={<AnimatedNumber value={48213} />} />
+            <StatCard className="min-w-40" label={t("demos.animatedNumber.uptime")} value={<AnimatedNumber value={99.98} suffix="%" decimals={2} />} />
+            <StatCard className="min-w-40" label={t("demos.animatedNumber.latency")} value={<AnimatedNumber value={142} suffix="ms" />} />
           </div>
         </Demo>
         <Demo title={t("demos.tabs.title")}>
@@ -1642,7 +1631,7 @@ export default function Showcase() {
           </Marquee>
         </Demo>
         <Demo title="Accordion" description="Collapsible sections — single or multiple open.">
-          <Accordion type="single" collapsible className="w-full max-w-md space-y-2 text-left">
+          <Accordion type="single" collapsible className="w-full max-w-md text-left">
             <AccordionItem value="a">
               <AccordionTrigger>What is YunUI?</AccordionTrigger>
               <AccordionContent>A versioned React + Tailwind design system — quietly considered, down to the details.</AccordionContent>
@@ -2086,7 +2075,7 @@ export default function Showcase() {
           </div>
         </Demo>
         <Demo title={t("demos.docsActions.title")} description={t("demos.docsActions.description")}>
-          <div className="flex items-center gap-1 rounded-xl border border-border bg-card px-1 py-1">
+          <div className="flex items-center gap-1 rounded-full border border-border bg-card px-1 py-1">
             <LLMCopyButton markdownUrl="/docs/overview.md" />
             <ViewOptions markdownUrl="/docs/overview.md" githubUrl="https://github.com/YuhuanStudio/YunUI" />
           </div>

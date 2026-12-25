@@ -18,8 +18,8 @@ import { cn } from "../lib/cn";
 // =====================================================
 
 const FIELD = {
-    md: "h-9 rounded-xl px-3 text-base md:text-sm",
-    sm: "h-7 rounded-lg px-2.5 text-xs",
+    md: "h-9 rounded-full px-3.5 text-base md:text-sm",
+    sm: "h-7 rounded-full px-3 text-xs",
 } as const;
 const fieldSurface = "border border-border bg-card transition-[border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)";
 
@@ -56,9 +56,9 @@ export const dialogClass = "rounded-2xl border border-border bg-popover text-for
 export const rowHeadingClass = "pb-1 pl-5 pr-2 pt-2 text-2xs font-medium text-muted-foreground";
 
 const ICON_ACTION = {
-    sm: "size-6 rounded-md [&_svg]:size-3.5",
-    md: "size-7 rounded-lg [&_svg]:size-3.5",
-    lg: "size-9 rounded-xl [&_svg]:size-4",
+    sm: "size-6 rounded-full [&_svg]:size-3.5",
+    md: "size-7 rounded-full [&_svg]:size-3.5",
+    lg: "size-9 rounded-full [&_svg]:size-4",
 } as const;
 const TONE = {
     default: "text-muted-foreground hover:bg-hover hover:text-foreground",
@@ -95,7 +95,7 @@ export const TextAction = forwardRef<HTMLButtonElement, Omit<ActionProps, "size"
         <button
             ref={ref}
             type="button"
-            className={cn("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3 focus-ring", size === "sm" ? "h-6 rounded-md px-1.5 text-2xs" : "h-7 rounded-lg px-2 text-xs", TONE[tone], className)}
+            className={cn("inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3 focus-ring", size === "sm" ? "h-6 rounded-full px-2 text-2xs" : "h-7 rounded-full px-2.5 text-xs", TONE[tone], className)}
             {...props}
         >
             {children}
@@ -105,7 +105,7 @@ export const TextAction = forwardRef<HTMLButtonElement, Omit<ActionProps, "size"
 TextAction.displayName = "TextAction";
 
 /** The button that opens a section under itself. Its text and mark go in front of a `Chevron`. */
-export const disclosureClass = "group/disclosure flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-ui transition-colors duration-(--dur-fast) hover:bg-hover disabled:pointer-events-none focus-ring-inset";
+export const disclosureClass = "group/disclosure flex min-h-7 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left text-ui transition-colors duration-(--dur-fast) hover:bg-hover disabled:pointer-events-none focus-ring-inset";
 
 /** Down when closed, up when open. */
 export function Chevron({ open, className }: { open?: boolean; className?: string }) {

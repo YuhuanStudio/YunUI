@@ -67,7 +67,7 @@ export function WorkspaceLayout({
 }
 
 export interface GroupLabelProps {
-    /** The uppercase 11px label above a card. */
+    /** The small label above a card. */
     title: ReactNode;
     /** One-line caption under the title. */
     description?: ReactNode;

@@ -25,14 +25,25 @@ One name for each role. Themes change the values behind them, so a component wri
 
 ## Corners
 
-A box inside a box has the smaller radius.
+The shape says what a thing is.
 
 | Utility | px | For |
 | --- | --- | --- |
-| `rounded-md` | 6 | Marks |
-| `rounded-lg` | 8 | Small controls, rows |
-| `rounded-xl` | 10 | Controls |
-| `rounded-2xl` | 14 | Cards, panels, dialogs |
+| `rounded-full` | capsule | Anything pressed or filled in on one line (button, input, select, chip, tab, icon action), and labels |
+| `rounded-2xl` | 18 | Cards, panels, dialogs, alerts, content blocks, textareas |
+| `rounded-xl` | 12 | A row or a box inside one of those |
+| `rounded-lg` | 8 | The tile behind an icon |
+| `rounded-md` | 6 | Marks: checkbox, key, inline code |
+
+## Status and labels
+
+A status is `<Badge variant="success | warning | error | info">`: a coloured dot (or an icon) and words in ordinary ink, never a tinted box. A plain label is `<Badge>`, a quiet capsule. A category is not a status, so it gets no status colour.
+
+Words are in sentence case. Table heads, `Label`, `.text-label` and sidebar section names use no capitals with tracking.
+
+## Figures and the page
+
+A figure is a `StatCard`: a row with icon and label, the number, a note. `tone` colours the number only. Every page, header and footer stands on one page colour.
 
 ## Type
 
@@ -61,7 +72,7 @@ Build from these before drawing something new. Fields, actions and rows come fro
 
 ## A chosen row has one mark
 
-The line at the left marks a chosen row in menus, lists and sidebars. No check mark and no extra fill. A check means done, copied, correct, or a checkbox. A view has one solid button, no box sits inside a box, and a surface has a border or a shadow, not both. Colour is for status, brand marks and data.
+The line at the left marks a chosen row in menus, lists and sidebars. No check mark and no extra fill. A check means done, copied, correct, or a checkbox. A row about a thing (a person, device, account, message) starts with a 28px tile; a row that goes somewhere or does something starts with a bare 14px glyph. A view has one solid button, no box sits inside a box, and a surface has a border or a shadow, not both. Colour is for status, brand marks and data.
 
 ## Motion
 
@@ -73,4 +84,4 @@ Something moves only because its state changed, for 120-200ms, and never under r
 
 ## Kept on purpose
 
-The line at the left and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider's pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; uppercase `Label`; the layouts of ModelCard, ModelManagerCard and CapabilitySelector.
+The line at the left and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider's pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; the layouts of ModelCard, ModelManagerCard and CapabilitySelector.

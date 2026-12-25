@@ -100,7 +100,7 @@ function getPageRange(page: number, totalPages: number, siblingCount: number): P
 }
 
 const navButton =
-    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg px-2 text-ui tabular-nums text-soft transition-colors duration-(--dur-fast) ease-(--ease-standard) hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
+    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-full px-2 text-ui tabular-nums text-soft transition-colors duration-(--dur-fast) ease-(--ease-standard) hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
 
 /**
  * Controlled pagination control. Renders previous/next arrows plus numbered

@@ -276,7 +276,7 @@ export function GenerationStats({
               <Info aria-hidden />
             </IconAction>
           </TooltipTrigger>
-          <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised">
+          <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-2xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised">
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs leading-4">
               {rows.map(([k, v]) => (
                 <div key={k} className="contents">
@@ -353,7 +353,7 @@ export function GenerationStats({
       <TooltipProvider delayDuration={200}>
         <Tooltip>
           <TooltipTrigger asChild>{row}</TooltipTrigger>
-          <TooltipContent side="bottom" align="start" className="max-w-[min(280px,calc(100vw-24px))] space-y-1 rounded-xl border border-border bg-popover px-3 py-2 text-xs tabular-nums text-foreground">
+          <TooltipContent side="bottom" align="start" className="max-w-[min(280px,calc(100vw-24px))] space-y-1 rounded-2xl border border-border bg-popover px-3 py-2 text-xs tabular-nums text-foreground">
             {details.map((d, i) => (
               <div key={i} className="flex justify-between gap-6">
                 <span className="text-muted-foreground">{d.label}</span>

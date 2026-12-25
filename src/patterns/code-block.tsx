@@ -174,12 +174,9 @@ function highlightCode(code: string, showLineNumbers: boolean): string {
     const lines = code.split('\n');
     return lines.map((line, i) => {
         const rendered = renderLine(line) || '<br />';
-        // Line numbers: --text-tertiary at full opacity on hover, not --text-muted
-    // at 50%. They are meant to be quiet — they only appear on hover at all —
-    // but #52525b is 2.57:1 before the opacity even applies, and half of that
-    // is invisible. Being subtle and being unreadable are different goals.
+    // Always in sight, as in the Shiki block: numbers that only came with the pointer left an empty gutter.
     const lineNumber = showLineNumbers
-        ? `<span class="table-cell select-none text-right pr-3 w-8 text-muted-foreground text-xs opacity-0 group-hover:opacity-100 transition-opacity">${i + 1}</span>`
+        ? `<span class="table-cell select-none text-right pr-3 w-8 text-muted-foreground text-xs">${i + 1}</span>`
         : '';
     return `<div class="table-row group">${lineNumber}<span class="table-cell">${rendered}</span></div>`;
     }).join('');
@@ -349,7 +346,7 @@ export function CodeBlock({
     const copiedText = !legacyCopied || legacyCopied === "copied" || legacyCopied.endsWith(".copied") ? "Copied" : legacyCopied;
 
     return (
-        <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-lg border border-hairline bg-background", className)}>
+        <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-xl border border-hairline bg-background", className)}>
             {/* The header of both code blocks: 36px, what it is, how long, copy. */}
             <div ref={headerRef} className={codeHeaderClass}>
                 <div className="flex min-w-0 flex-1 items-center gap-2">

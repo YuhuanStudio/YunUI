@@ -81,7 +81,7 @@ describe("MemoryList / MemoryItem", () => {
     const row = screen.getByText("EE").closest('[data-yunui="memory-item"]')!;
     expect(row.querySelector("p")!.textContent).toBe("Fact · major");
     // no pill: the kind is plain text
-    expect(row.querySelector(".rounded-full")).toBeNull();
+    expect(row.querySelector("span.rounded-full")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Forget major" }));
     expect(forget).toHaveBeenCalledOnce();
   });

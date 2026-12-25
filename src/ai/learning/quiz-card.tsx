@@ -199,7 +199,7 @@ function Option({ id, chosen, isAnswer, wrongPick, children }: { id: string; cho
     <label
       htmlFor={id}
       data-state={isAnswer ? "answer" : wrongPick ? "wrong" : chosen ? "chosen" : undefined}
-      className="flex min-h-8 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1 text-ui leading-6 transition-colors duration-(--dur-fast) hover:bg-hover has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent"
+      className="flex min-h-8 cursor-pointer items-start gap-2.5 rounded-xl px-2 py-1 text-ui leading-6 transition-colors duration-(--dur-fast) hover:bg-hover has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent"
     >
       {children}
       {isAnswer ? <Check aria-hidden className="mt-1 size-4 shrink-0 text-success" /> : wrongPick ? <X aria-hidden className="mt-1 size-4 shrink-0 text-error" /> : null}

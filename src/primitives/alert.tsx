@@ -49,7 +49,7 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
     return (
         <div
             role={role}
-            className={cn("flex gap-2 rounded-xl border p-3 text-sm text-foreground", styles[variant], className)}
+            className={cn("flex gap-2 rounded-2xl border p-3 text-sm text-foreground", styles[variant], className)}
             {...props}
         >
             {resolvedIcon && (

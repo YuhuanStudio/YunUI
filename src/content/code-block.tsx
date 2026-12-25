@@ -483,7 +483,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "my-3 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-background",
+        "my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background",
         className,
       )}
     >

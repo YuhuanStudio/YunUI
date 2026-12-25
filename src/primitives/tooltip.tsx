@@ -23,7 +23,7 @@ export const TooltipContent = React.forwardRef<
             collisionPadding={collisionPadding}
             className={cn(
                 // Above every overlay (the palette is z-100): a tooltip belongs to whatever is being pointed at.
-                "z-[120] max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden break-words rounded-lg bg-foreground px-2 py-1 text-xs text-background shadow-raised",
+                "z-[120] max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden break-words rounded-xl bg-foreground px-2 py-1 text-xs text-background shadow-raised",
                 "motion-pop",
                 className
             )}

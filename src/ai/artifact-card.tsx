@@ -90,7 +90,7 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, ico
   );
   return (
     <div
-      className={cn("group min-w-0 text-foreground", row ? "rounded-lg transition-colors duration-(--dur-fast) hover:bg-hover" : "overflow-hidden rounded-2xl border border-border bg-card", className)}
+      className={cn("group min-w-0 text-foreground", row ? "rounded-xl transition-colors duration-(--dur-fast) hover:bg-hover" : "overflow-hidden rounded-2xl border border-border bg-card", className)}
       data-yunui="artifact-card"
       data-variant={variant}
     >

@@ -13,6 +13,8 @@ const RULES = [
     ["type off the scale", /(?<![\w-])text-\[[\d.]+(?:px|rem)\]/],
     ["corner off the scale", /(?<![\w-])rounded(?:-[trbl]{1,2})?-\[(?!inherit|1px|1\.5px|2px)/],
     ["blur", /backdrop-blur/],
+    ["capitals with tracking", /(?<![\w-])uppercase tracking-/],
+    ["control that is not a capsule", /(?<![\w-])(?:h-(?:6|7|8|9|11)|size-(?:6|7|8|9)) (?:[^"`']* )?rounded-(?:md|lg|xl)\b(?=[^"`']*(?:focus-ring|hover:bg-))/],
 ];
 const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;
 // Drawings with colours of their own: brand marks, provider artwork, content rendered on a photograph.

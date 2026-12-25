@@ -140,7 +140,7 @@ export function ChartLegend({ items, label, hint, onToggle, onPoint, className }
                         aria-pressed={!item.off}
                         title={hint}
                         data-off={item.off || undefined}
-                        className={cn("inline-flex h-6 max-w-full items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 font-medium text-soft hover:bg-hover hover:text-foreground focus-ring", item.off && "opacity-50")}
+                        className={cn("inline-flex h-6 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2 font-medium text-soft hover:bg-hover hover:text-foreground focus-ring", item.off && "opacity-50")}
                         onClick={(e) => onToggle(item.key, e.shiftKey || e.altKey || e.metaKey)}
                         onPointerEnter={() => onPoint?.(item.key)}
                         onPointerLeave={() => onPoint?.(null)}

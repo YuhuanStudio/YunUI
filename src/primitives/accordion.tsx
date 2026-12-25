@@ -79,8 +79,7 @@ export const AccordionContent = React.forwardRef<
         {...props}
     >
         <div className="overflow-hidden">
-            {/* The hairline keeps the header's hover fill off the text under it. */}
-            <div className="border-t border-hairline px-4 py-3">{children}</div>
+            <div className="px-4 pb-4 leading-relaxed">{children}</div>
         </div>
     </AccordionPrimitive.Content>
 ));

@@ -339,7 +339,7 @@ export function MarkdownRenderer({
       ),
 
       details: ({ children }) => (
-        <details className="my-4 overflow-hidden rounded-xl border border-border bg-card px-3 open:pb-2">
+        <details className="my-4 overflow-hidden rounded-2xl border border-border bg-card px-3 open:pb-2">
           {children}
         </details>
       ),

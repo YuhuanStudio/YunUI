@@ -25,14 +25,25 @@ YunUI 每个组件都遵守的规则。做自己的页面时也适用；本仓�
 
 ## 圆角
 
-框里的框用较小的圆角。
+形状说明它是什么。
 
 | 类名 | px | 用于 |
 | --- | --- | --- |
-| `rounded-md` | 6 | 小标记 |
-| `rounded-lg` | 8 | 小控件、行 |
-| `rounded-xl` | 10 | 控件 |
-| `rounded-2xl` | 14 | 卡片、面板、对话框 |
+| `rounded-full` | 胶囊 | 单行的可点按或可填写控件（按钮、输入框、下拉框、Chip、标签页、图标按钮）和标签 |
+| `rounded-2xl` | 18 | 卡片、面板、对话框、提示框、内容区块、多行输入框 |
+| `rounded-xl` | 12 | 上述容器里的行或小框 |
+| `rounded-lg` | 8 | 图标背后的底块 |
+| `rounded-md` | 6 | 小标记：复选框、按键、行内代码 |
+
+## 状态与标签
+
+状态用 `<Badge variant="success | warning | error | info">`：一个彩色圆点（或图标）加普通颜色的文字，不加淡色底框。一般标签用 `<Badge>`，是一个低调的胶囊。分类不是状态，不要给它状态色。
+
+英文一律只有句首大写。表头、`Label`、`.text-label` 和侧边栏分组名称都不用全大写加宽字距。
+
+## 数据卡片与页面底色
+
+一个数字就用 `StatCard`：图标与名称一行，接着是数值和说明。`tone` 只给数值上色。所有页面、页首和页脚都用同一个页面底色。
 
 ## 字号
 
@@ -61,7 +72,7 @@ YunUI 每个组件都遵守的规则。做自己的页面时也适用；本仓�
 
 ## 选中只有一个记号
 
-菜单、列表和侧边栏里，选中的行只在左侧画线，不打勾，也不另加底色。对勾只表示完成、已复制、答对，或是复选框。一个画面只有一个实心按钮；框里不套框；边框和阴影二选一。颜色只用于状态、品牌标志和数据。
+菜单、列表和侧边栏里，选中的行只在左侧画线，不打勾，也不另加底色。对勾只表示完成、已复制、答对，或是复选框。描述某个对象的行（人、设备、账户、消息）以 28px 图标底块开头；用来跳转或执行操作的行只放一个 14px 图标。一个画面只有一个实心按钮；框里不套框；边框和阴影二选一。颜色只用于状态、品牌标志和数据。
 
 ## 动效
 
@@ -73,4 +84,4 @@ YunUI 每个组件都遵守的规则。做自己的页面时也适用；本仓�
 
 ## 刻意保留
 
-左侧的线和标签页下的横条；滑动高亮（Segmented、Sidebar、NavTabs）；逐位滚动的数字；StepSlider 的像素；FeatureCard 与 BentoCard 上缘的光；按钮扫光；流式文字淡入与光标；TextShimmer；手绘风的 Mermaid；StatusPill；大写的 `Label`；ModelCard、ModelManagerCard、CapabilitySelector 的版式。
+左侧的线和标签页下的横条；滑动高亮（Segmented、Sidebar、NavTabs）；逐位滚动的数字；StepSlider 的像素；FeatureCard 与 BentoCard 上缘的光；按钮扫光；流式文字淡入与光标；TextShimmer；手绘风的 Mermaid；StatusPill；ModelCard、ModelManagerCard、CapabilitySelector 的版式。

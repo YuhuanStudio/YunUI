@@ -52,7 +52,7 @@ export function siteName(domain: string): string {
 export const sourceMarkName = (source: { name: string; domain?: string }) => (source.domain ? siteName(source.domain) : source.name.trim());
 
 /** A short piece of a source beside text or in a card: mark, then name. Put it on the link or button itself. */
-export const sourceChipClass = "inline-flex h-5 min-w-0 max-w-full items-center gap-1 whitespace-nowrap rounded-md border border-hairline bg-muted px-1 text-2xs font-medium text-soft";
+export const sourceChipClass = "inline-flex h-5 min-w-0 max-w-full items-center gap-1 whitespace-nowrap rounded-full border border-hairline bg-muted px-1.5 text-2xs font-medium text-soft";
 /** Added to a chip that does something. */
 export const sourceChipActionClass = "hit-area transition-colors duration-(--dur-fast) hover:bg-selected hover:text-foreground focus-ring";
 
