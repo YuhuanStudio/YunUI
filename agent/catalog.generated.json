@@ -152,7 +152,7 @@
       "name": "Alert",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/alert.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Alert } from \"@yuhuanowo/yunui\";",
       "description": "Inline callout for info / success / warning / error messages.",
@@ -174,21 +174,21 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/alert.tsx"
         },
         {
           "name": "title",
           "required": false,
           "type": "React.ReactNode",
           "description": "Optional bold title above the body.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/alert.tsx"
         },
         {
           "name": "variant",
           "required": false,
           "type": "\"success\" | \"warning\" | \"accent\" | \"info\" | \"error\" | \"neutral\" | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/alert.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -571,7 +571,7 @@
       "name": "Avatar",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/avatar.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Avatar } from \"@yuhuanowo/yunui\";",
       "description": "Circular avatar container. Compose with AvatarImage + AvatarFallback.",
@@ -594,7 +594,7 @@
       "name": "AvatarFallback",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/avatar.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AvatarFallback } from \"@yuhuanowo/yunui\";",
       "description": "Placeholder (e.g. initials) shown when the avatar image is missing or loading.",
@@ -613,7 +613,7 @@
       "name": "AvatarGroup",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/avatar-group.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AvatarGroup } from \"@yuhuanowo/yunui\";",
       "description": "Overlapping row of `Avatar`s with an optional \"+N\" overflow chip.",
@@ -635,7 +635,7 @@
           "required": false,
           "type": "number | undefined",
           "description": "Cap how many avatars render; the remainder collapse into a \"+N\" chip.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/avatar-group.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -645,7 +645,7 @@
       "name": "AvatarImage",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/avatar.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AvatarImage } from \"@yuhuanowo/yunui\";",
       "description": "The avatar's image; falls back to AvatarFallback if it fails to load.",
@@ -664,7 +664,7 @@
       "name": "Badge",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/badge.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Badge } from \"@yuhuanowo/yunui\";",
       "description": "Small inline pill for status/labels, with semantic + structural variants.",
@@ -686,7 +686,7 @@
           "required": false,
           "type": "\"secondary\" | \"outline\" | \"destructive\" | \"default\" | \"success\" | \"warning\" | \"info\" | \"error\" | undefined",
           "description": "Semantic colors: `default` (neutral), `success`, `warning`, `error`, `info`.\nPlus structural variants for shadcn-style call sites: `secondary`,\n`outline`, and `destructive` (alias of `error`).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/badge.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -1267,7 +1267,7 @@
       "name": "Button",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/button.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Button } from \"@yuhuanowo/yunui\";",
       "description": "Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting.",
@@ -1289,28 +1289,28 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/button.tsx"
         },
         {
           "name": "loading",
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a spinner before the children and disable the button while busy.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/button.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "\"icon\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
           "description": "Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 40×40).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/button.tsx"
         },
         {
           "name": "variant",
           "required": false,
           "type": "\"red\" | \"amber\" | \"link\" | \"secondary\" | \"ghost\" | \"outline\" | \"destructive\" | \"default\" | \"accent\" | \"brand\" | \"primary\" | undefined",
           "description": "Visual style. Options: `primary`, `secondary`, `ghost`, `link`, `accent`, `outline`, `amber`, `red`/`destructive`.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/button.tsx",
           "default": "\"default\""
         }
       ],
@@ -1653,7 +1653,7 @@
       "name": "Card",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Card } from \"@yuhuanowo/yunui\";",
       "description": "Surface container rendering the canonical `.card` style.",
@@ -1675,7 +1675,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Add a hover lift (border + shadow transition).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/card.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -1685,7 +1685,7 @@
       "name": "CardContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CardContent } from \"@yuhuanowo/yunui\";",
       "description": "Main content region of a Card.",
@@ -1704,7 +1704,7 @@
       "name": "CardDescription",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CardDescription } from \"@yuhuanowo/yunui\";",
       "description": "Muted supporting text under the title.",
@@ -1723,7 +1723,7 @@
       "name": "CardFooter",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CardFooter } from \"@yuhuanowo/yunui\";",
       "description": "Footer region of a Card (actions, meta).",
@@ -1742,7 +1742,7 @@
       "name": "CardHeader",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CardHeader } from \"@yuhuanowo/yunui\";",
       "description": "Header region of a Card — title + description live here.",
@@ -1761,7 +1761,7 @@
       "name": "CardTitle",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/card.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { CardTitle } from \"@yuhuanowo/yunui\";",
       "description": "Card title (renders an <h3>).",
@@ -1964,7 +1964,7 @@
       "name": "Chip",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/chip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Chip } from \"@yuhuanowo/yunui\";",
       "description": "Interactive pill for filters and toggles. Unlike `Badge` (a static status label) it is a\nbutton with a pressed state; it reuses Badge's `text-xs` size and colour tokens.",
@@ -1986,14 +1986,14 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Render the single child element with the chip styling instead of a <button> (e.g. wrap a trigger).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/chip.tsx"
         },
         {
           "name": "pressed",
           "required": false,
           "type": "boolean | undefined",
           "description": "Pressed (selected) state of a filter chip. Rendered as `aria-pressed`.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/chip.tsx",
           "default": "false"
         }
       ],
@@ -3414,7 +3414,7 @@
       "name": "Dialog",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Dialog } from \"@yuhuanowo/yunui\";",
       "description": "Radix Dialog root — controls open state for a modal dialog. Compose with Dialog* parts.\n\nThe accessible default for dialogs (focus trap, escape, scroll lock, full ARIA).\nFor the prop-driven styled modal use `Modal`; for confirmations use\n`ConfirmModal`/`DeleteConfirmModal`/`RegenerateConfirmModal` — see Modal's doc\nfor the full \"which dialog do I use\" guidance.",
@@ -3437,7 +3437,7 @@
       "name": "DialogClose",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogClose } from \"@yuhuanowo/yunui\";",
       "description": "Element that closes the dialog when activated.",
@@ -3456,7 +3456,7 @@
       "name": "DialogContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogContent } from \"@yuhuanowo/yunui\";",
       "description": "Centered, animated dialog panel (includes the overlay and a built-in close button).",
@@ -3474,7 +3474,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name for the built-in close button. The library ships no\ncopy of its own; the English default only keeps it usable untranslated.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/dialog.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -3484,7 +3484,7 @@
       "name": "DialogDescription",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogDescription } from \"@yuhuanowo/yunui\";",
       "description": "Accessible dialog description (supplementary text under the title).",
@@ -3503,7 +3503,7 @@
       "name": "DialogFooter",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogFooter } from \"@yuhuanowo/yunui\";",
       "description": "Footer layout block (right-aligned action buttons) for the dialog.",
@@ -3522,7 +3522,7 @@
       "name": "DialogHeader",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogHeader } from \"@yuhuanowo/yunui\";",
       "description": "Header layout block for the dialog title/description.",
@@ -3541,7 +3541,7 @@
       "name": "DialogOverlay",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogOverlay } from \"@yuhuanowo/yunui\";",
       "description": "Dimmed, blurred backdrop behind the dialog content.",
@@ -3560,7 +3560,7 @@
       "name": "DialogPortal",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogPortal } from \"@yuhuanowo/yunui\";",
       "description": "Portals dialog content into the document body.",
@@ -3579,7 +3579,7 @@
       "name": "DialogTitle",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogTitle } from \"@yuhuanowo/yunui\";",
       "description": "Accessible dialog title (labels the dialog for screen readers).",
@@ -3598,7 +3598,7 @@
       "name": "DialogTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dialog.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DialogTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Element that opens the dialog when activated.",
@@ -3829,7 +3829,7 @@
       "name": "DropdownMenu",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenu } from \"@yuhuanowo/yunui\";",
       "description": "Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts.",
@@ -3852,7 +3852,7 @@
       "name": "DropdownMenuCheckboxItem",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuCheckboxItem } from \"@yuhuanowo/yunui\";",
       "description": "A toggleable menu item showing a check when `checked`.",
@@ -3871,7 +3871,7 @@
       "name": "DropdownMenuContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuContent } from \"@yuhuanowo/yunui\";",
       "description": "Portalled, animated dropdown menu panel holding the items.",
@@ -3890,7 +3890,7 @@
       "name": "DropdownMenuGroup",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuGroup } from \"@yuhuanowo/yunui\";",
       "description": "Groups related menu items.",
@@ -3909,7 +3909,7 @@
       "name": "DropdownMenuItem",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuItem } from \"@yuhuanowo/yunui\";",
       "description": "A clickable menu action. `inset` adds left padding to align with checkable items.",
@@ -3927,7 +3927,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Indent to align with checkbox/radio items.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/dropdown-menu.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -3937,7 +3937,7 @@
       "name": "DropdownMenuLabel",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuLabel } from \"@yuhuanowo/yunui\";",
       "description": "Non-interactive section heading inside the menu. `inset` indents it to align with items.",
@@ -3955,7 +3955,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Indent to align with checkbox/radio items.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/dropdown-menu.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -3965,7 +3965,7 @@
       "name": "DropdownMenuPortal",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuPortal } from \"@yuhuanowo/yunui\";",
       "description": "Portals menu content into the document body.",
@@ -3984,7 +3984,7 @@
       "name": "DropdownMenuRadioGroup",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuRadioGroup } from \"@yuhuanowo/yunui\";",
       "description": "Groups DropdownMenuRadioItems into a single-choice set.",
@@ -4003,7 +4003,7 @@
       "name": "DropdownMenuRadioItem",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuRadioItem } from \"@yuhuanowo/yunui\";",
       "description": "A single-choice menu item; use inside a DropdownMenuRadioGroup.",
@@ -4022,7 +4022,7 @@
       "name": "DropdownMenuSeparator",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSeparator } from \"@yuhuanowo/yunui\";",
       "description": "Thin divider between groups of menu items.",
@@ -4041,7 +4041,7 @@
       "name": "DropdownMenuShortcut",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuShortcut } from \"@yuhuanowo/yunui\";",
       "description": "Right-aligned keyboard-shortcut hint shown inside a menu item.",
@@ -4060,7 +4060,7 @@
       "name": "DropdownMenuSub",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSub } from \"@yuhuanowo/yunui\";",
       "description": "Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent).",
@@ -4079,7 +4079,7 @@
       "name": "DropdownMenuSubContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSubContent } from \"@yuhuanowo/yunui\";",
       "description": "The panel for a nested submenu.",
@@ -4098,7 +4098,7 @@
       "name": "DropdownMenuSubTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSubTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Item that opens a nested submenu. `inset` adds left padding to align with checkable items.",
@@ -4116,7 +4116,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/dropdown-menu.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -4126,7 +4126,7 @@
       "name": "DropdownMenuTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Element that opens the dropdown menu.",
@@ -4145,7 +4145,7 @@
       "name": "EmptyState",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/empty-state.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { EmptyState } from \"@yuhuanowo/yunui\";",
       "description": "Centered \"nothing here\" placeholder with an icon, title, description, and action.",
@@ -4167,35 +4167,35 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Action slot (e.g. a primary button) below the text.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/empty-state.tsx"
         },
         {
           "name": "className",
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/empty-state.tsx"
         },
         {
           "name": "description",
           "required": false,
           "type": "string | undefined",
           "description": "Supporting text below the title.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/empty-state.tsx"
         },
         {
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
           "description": "Icon/illustration shown above the title.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/empty-state.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "\"inline\" | \"default\" | \"compact\" | undefined",
           "description": "`default` is the full-screen placeholder. `compact` fits a small card (a dashboard\ntile, a widget): the icon sits in a muted tile, left aligned, with tight spacing.\n`inline` is the compact variant for a card or pane that has nothing in it (after\nYunDesign's `YunEmptyState`): a 26px light glyph over a 13px tertiary message, centred,\nat most 260px wide. A card holding one line of grey text reads as a bug; a glyph above\nthe sentence makes the emptiness look deliberate.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/empty-state.tsx",
           "default": "\"default\""
         },
         {
@@ -4203,7 +4203,7 @@
           "required": true,
           "type": "string",
           "description": "Heading text. In the `inline` size this is the message itself.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/empty-state.tsx"
         }
       ]
     },
@@ -5770,7 +5770,7 @@
       "name": "IconButton",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/icon-button.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { IconButton } from \"@yuhuanowo/yunui\";",
       "description": "Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text).",
@@ -5792,28 +5792,28 @@
           "required": true,
           "type": "React.ReactNode",
           "description": "The icon to render inside the button.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/icon-button.tsx"
         },
         {
           "name": "label",
           "required": true,
           "type": "string",
           "description": "Accessible label, also shown as the hover tooltip.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/icon-button.tsx"
         },
         {
           "name": "pressed",
           "required": false,
           "type": "boolean | undefined",
           "description": "Toggle state for buttons that open a panel or switch something on. Sets\n`aria-pressed` and holds the hover surface so the active tool reads at a glance.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/icon-button.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | \"xs\" | undefined",
           "description": "`md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and\ndocs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/icon-button.tsx",
           "default": "\"md\""
         },
         {
@@ -5821,7 +5821,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Show the hover/focus tooltip with `label`. Pass `false` when the label is enough.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/icon-button.tsx",
           "default": "true"
         }
       ],
@@ -5952,7 +5952,7 @@
       "name": "InlineCode",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/inline-code.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { InlineCode } from \"@yuhuanowo/yunui\";",
       "description": "Inline `<code>` styling for code spans in prose or chat. Use `Kbd` for keys.",
@@ -5971,7 +5971,7 @@
       "name": "InlineStatus",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/inline-status.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { InlineStatus } from \"@yuhuanowo/yunui\";",
       "description": "A compact inline async-job status: a (spinning) icon plus a label or percent.\nFor a presence dot use `StatusIndicator`; for an approval pill, `StatusBadge`.",
@@ -5993,35 +5993,35 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/inline-status.tsx"
         },
         {
           "name": "label",
           "required": false,
           "type": "React.ReactNode",
           "description": "The label for this status (host-supplied; no bundled copy).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/inline-status.tsx"
         },
         {
           "name": "progress",
           "required": false,
           "type": "number | undefined",
           "description": "When in-progress and > 0, the percent replaces the label.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/inline-status.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "number | undefined",
           "description": "Icon size in px.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/inline-status.tsx"
         },
         {
           "name": "status",
           "required": true,
           "type": "InlineStatusKind",
           "description": "Job phase — drives the icon, color and whether it spins.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/inline-status.tsx"
         }
       ]
     },
@@ -6030,7 +6030,7 @@
       "name": "InlineStatusKind",
       "kind": "type",
       "typeOnly": true,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/inline-status.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import type { InlineStatusKind } from \"@yuhuanowo/yunui\";",
       "description": "",
@@ -6047,7 +6047,7 @@
       "name": "Input",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/input.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Input } from \"@yuhuanowo/yunui\";",
       "description": "Single-line text input with an optional leading icon and inline error message.",
@@ -6069,14 +6069,14 @@
           "required": false,
           "type": "string | undefined",
           "description": "Error message shown below the field; also switches the border to a red error style.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/input.tsx"
         },
         {
           "name": "icon",
           "required": false,
           "type": "React.ReactNode",
           "description": "Leading icon rendered inside the field on the left.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/input.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -6086,7 +6086,7 @@
       "name": "Kbd",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/kbd.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Kbd } from \"@yuhuanowo/yunui\";",
       "description": "Inline keyboard-key / shortcut display, e.g. `<Kbd>⌘</Kbd><Kbd>K</Kbd>`.",
@@ -6109,7 +6109,7 @@
       "name": "Label",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/label.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Label } from \"@yuhuanowo/yunui\";",
       "description": "Uppercase, muted form-field label.",
@@ -6131,7 +6131,7 @@
           "required": false,
           "type": "\"sm\" | \"xs\" | undefined",
           "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/label.tsx",
           "default": "\"xs\""
         }
       ],
@@ -6142,7 +6142,7 @@
       "name": "LabelProps",
       "kind": "type",
       "typeOnly": true,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/label.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import type { LabelProps } from \"@yuhuanowo/yunui\";",
       "description": "",
@@ -6158,7 +6158,7 @@
           "required": false,
           "type": "\"sm\" | \"xs\" | undefined",
           "description": "`xs` (default) is the compact 11px label; `sm` is 12px, for denser forms\nwhere the label sits directly above a full-height input and 11px reads as\nan afterthought.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/label.tsx",
           "default": "\"xs\""
         }
       ],
@@ -7692,7 +7692,7 @@
       "name": "NumberInput",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/number-input.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { NumberInput } from \"@yuhuanowo/yunui\";",
       "description": "Numeric field with −/+ steppers, min/max clamping, and the Input error API.",
@@ -7714,42 +7714,42 @@
           "required": false,
           "type": "string | undefined",
           "description": "Error message shown below the field; also switches the border to a red error style.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         },
         {
           "name": "labels",
           "required": false,
           "type": "{ increment?: string; decrement?: string; } | undefined",
           "description": "Accessible labels for the steppers (English defaults).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         },
         {
           "name": "max",
           "required": false,
           "type": "number | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         },
         {
           "name": "min",
           "required": false,
           "type": "number | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         },
         {
           "name": "onChange",
           "required": false,
           "type": "((value: number) => void) | undefined",
           "description": "Called with the next clamped value.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         },
         {
           "name": "step",
           "required": false,
           "type": "number | undefined",
           "description": "Increment/decrement step.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/number-input.tsx",
           "default": "1"
         },
         {
@@ -7757,7 +7757,7 @@
           "required": false,
           "type": "number | undefined",
           "description": "Current value (controlled).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/number-input.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -7767,7 +7767,7 @@
       "name": "PageLoader",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/page-loader.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { PageLoader } from \"@yuhuanowo/yunui\";",
       "description": "Full-viewport centered loading screen with a spinner and optional title/subtitle.",
@@ -7789,14 +7789,14 @@
           "required": false,
           "type": "string | undefined",
           "description": "Secondary, lighter message under the title.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/page-loader.tsx"
         },
         {
           "name": "title",
           "required": false,
           "type": "string | undefined",
           "description": "Primary loading message shown under the spinner.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/page-loader.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -8102,7 +8102,7 @@
       "name": "PasswordInput",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/password-input.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { PasswordInput } from \"@yuhuanowo/yunui\";",
       "description": "Password field with a show/hide reveal toggle; same styling + error API as Input.",
@@ -8124,14 +8124,14 @@
           "required": false,
           "type": "string | undefined",
           "description": "Error message shown below the field; also switches the border to a red error style.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/input.tsx"
         },
         {
           "name": "labels",
           "required": false,
           "type": "{ show?: string; hide?: string; } | undefined",
           "description": "Accessible labels for the reveal toggle (English defaults).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/password-input.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -8354,7 +8354,7 @@
       "name": "Pressable",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/pressable.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Pressable } from \"@yuhuanowo/yunui\";",
       "description": "An unstyled button for controls the app draws itself (a record you tap to play, a day dot, a\ndrag handle, a cell in a grid): keyboard and focus behaviour of a real <button>, a visible\nfocus ring, `type=\"button\"` by default, and no look of its own. Reach for Button or IconButton\nfirst; this is for when neither shape fits.",
@@ -8373,7 +8373,7 @@
       "name": "Progress",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/progress.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Progress } from \"@yuhuanowo/yunui\";",
       "description": "Horizontal progress bar; `value` is the percent complete (0–100). Set\n`indeterminate` when the amount of work is unknown (waiting on a queue,\nloading a model): the bar slides, the root drops `aria-valuenow` and gains\n`aria-busy`. Under `prefers-reduced-motion` the slide stops and a static\nhalf-strength bar is shown instead.",
@@ -8395,21 +8395,21 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Unknown duration: animated sliding bar, no percentage announced.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/progress.tsx"
         },
         {
           "name": "label",
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name, e.g. \"Upload progress\". Radix gives the root\n`role=\"progressbar\"`, and a progressbar with no name is announced as\nan unlabelled one — the percentage without any idea what it measures.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/progress.tsx"
         },
         {
           "name": "value",
           "required": false,
           "type": "number | undefined",
           "description": "Percent complete, 0–100. Ignored while `indeterminate`.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/progress.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -8777,7 +8777,7 @@
       "name": "SearchInput",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/search-input.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SearchInput } from \"@yuhuanowo/yunui\";",
       "description": "Canonical search field: a leading magnifier with the right padding so typed\ntext never sits under the icon, plus an optional clear (×) button. `onChange`\nreceives the string directly (ergonomic for filtering), and the clear button\nfires `onChange(\"\")`. Use this instead of hand-rolling `<input> + absolute icon`.",
@@ -8799,14 +8799,14 @@
           "required": false,
           "type": "string | undefined",
           "description": "Accessible label for the clear button (English default).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/search-input.tsx"
         },
         {
           "name": "clearable",
           "required": false,
           "type": "boolean | undefined",
           "description": "Show a clear (×) button while there's a value.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/search-input.tsx",
           "default": "true"
         },
         {
@@ -8814,14 +8814,14 @@
           "required": false,
           "type": "((value: string) => void) | undefined",
           "description": "Called with the new query string — also called with `\"\"` when cleared.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/search-input.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"md\" | undefined",
           "description": "Field size — `sm` for toolbars/dropdowns, `md` standalone.",
-          "source": "src/primitives/index.tsx",
+          "source": "src/primitives/search-input.tsx",
           "default": "\"md\""
         },
         {
@@ -8829,7 +8829,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "Current query (controlled).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/search-input.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -9605,7 +9605,7 @@
       "name": "Select",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Select } from \"@yuhuanowo/yunui\";",
       "description": "Radix Select root — a styled native-feeling single-select. Compose with Select* parts.\n\nChoosing a select (so you never have to guess):\n- `Select` (this, Radix): the accessible default for a fixed, smallish list of\n  options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.\n- `CustomSelect`: data-driven (`options` array) with optional search/icons —\n  reach for it when options come from data or you need a searchable list.\n- `Combobox`: data-driven select with a filterable text input (type-ahead),\n  for longer lists where the user types to narrow.\n- `SegmentedSelect`: a small inline segmented control (2-5 visible choices),\n  not a dropdown.",
@@ -9628,7 +9628,7 @@
       "name": "SelectContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectContent } from \"@yuhuanowo/yunui\";",
       "description": "Portalled, animated dropdown panel holding the SelectItems.",
@@ -9647,7 +9647,7 @@
       "name": "SelectGroup",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectGroup } from \"@yuhuanowo/yunui\";",
       "description": "Groups related SelectItems together.",
@@ -9666,7 +9666,7 @@
       "name": "SelectItem",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectItem } from \"@yuhuanowo/yunui\";",
       "description": "A selectable option in the dropdown (shows a check when selected).",
@@ -9685,7 +9685,7 @@
       "name": "SelectLabel",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectLabel } from \"@yuhuanowo/yunui\";",
       "description": "Non-selectable heading for a group of options.",
@@ -9750,7 +9750,7 @@
       "name": "SelectScrollDownButton",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectScrollDownButton } from \"@yuhuanowo/yunui\";",
       "description": "Auto-scroll affordance shown at the bottom of a long, scrollable list.",
@@ -9769,7 +9769,7 @@
       "name": "SelectScrollUpButton",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectScrollUpButton } from \"@yuhuanowo/yunui\";",
       "description": "Auto-scroll affordance shown at the top of a long, scrollable list.",
@@ -9788,7 +9788,7 @@
       "name": "SelectSeparator",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectSeparator } from \"@yuhuanowo/yunui\";",
       "description": "Divider between option groups.",
@@ -9807,7 +9807,7 @@
       "name": "SelectTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Button that opens the select dropdown and shows the current value.",
@@ -9825,7 +9825,7 @@
           "required": false,
           "type": "\"sm\" | \"md\" | undefined",
           "description": "`md` (default) is the 40 px trigger; `sm` is a 32 px compact trigger for dense toolbars.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/select.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -9835,7 +9835,7 @@
       "name": "SelectValue",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectValue } from \"@yuhuanowo/yunui\";",
       "description": "Renders the selected value (or placeholder) inside the trigger.",
@@ -9854,7 +9854,7 @@
       "name": "Separator",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/separator.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Separator } from \"@yuhuanowo/yunui\";",
       "description": "A thin divider line. Horizontal by default; set `orientation=\"vertical\"` inside a flex row.",
@@ -9876,14 +9876,14 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Purely decorative — no semantic role announced to assistive tech.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/separator.tsx"
         },
         {
           "name": "orientation",
           "required": false,
           "type": "\"horizontal\" | \"vertical\" | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/separator.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -10033,7 +10033,7 @@
       "name": "Skeleton",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/skeleton.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Skeleton } from \"@yuhuanowo/yunui\";",
       "description": "Calm shimmering placeholder block (one low-contrast sweep, linear 1.6 s) for loading states; size it via `className`.",
@@ -10154,7 +10154,7 @@
       "name": "Slider",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/slider.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Slider } from \"@yuhuanowo/yunui\";",
       "description": "Range slider with a track, filled range, and draggable thumb.",
@@ -10176,14 +10176,14 @@
           "required": false,
           "type": "string | undefined",
           "description": "Accessible name for the thumb. Radix gives it `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/slider.tsx"
         },
         {
           "name": "size",
           "required": false,
           "type": "\"sm\" | \"default\" | undefined",
           "description": "`sm` is a thin track with a 12px thumb, for tight surfaces (a media\nscrubber in a card, a widget). The thumb keeps a 28px touch target.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/slider.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -10425,7 +10425,7 @@
       "name": "Spinner",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/spinner.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Spinner } from \"@yuhuanowo/yunui\";",
       "description": "Animated loading spinner with an accessible \"Loading…\" label.",
@@ -10447,7 +10447,7 @@
           "required": false,
           "type": "\"sm\" | \"md\" | \"lg\" | undefined",
           "description": "Size: `sm` (16px), `md` (24px, default), or `lg` (32px).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/spinner.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -10815,7 +10815,7 @@
       "name": "StatusIndicator",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/chip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { StatusIndicator } from \"@yuhuanowo/yunui\";",
       "description": "A small colored status dot with an optional label (e.g. provider online/offline).",
@@ -10837,14 +10837,14 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Add a pulsing halo to signal \"live\".",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/chip.tsx"
         },
         {
           "name": "status",
           "required": false,
           "type": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\" | undefined",
           "description": "",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/chip.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -11008,7 +11008,7 @@
       "name": "Steps",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/steps.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Steps } from \"@yuhuanowo/yunui\";",
       "description": "Vertical progress stepper: completed / active / upcoming states with a connector.",
@@ -11030,14 +11030,14 @@
           "required": false,
           "type": "number | undefined",
           "description": "Zero-based index of the active step; earlier steps render as completed.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/steps.tsx"
         },
         {
           "name": "steps",
           "required": true,
           "type": "Step[]",
           "description": "The milestones, in order, from first to last.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/steps.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -11421,7 +11421,7 @@
       "name": "Tabs",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tabs.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tabs } from \"@yuhuanowo/yunui\";",
       "description": "Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent.",
@@ -11444,7 +11444,7 @@
       "name": "TabsContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tabs.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TabsContent } from \"@yuhuanowo/yunui\";",
       "description": "Panel shown when its matching TabsTrigger is active.",
@@ -11463,7 +11463,7 @@
       "name": "TabsList",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tabs.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TabsList } from \"@yuhuanowo/yunui\";",
       "description": "Horizontal container holding the TabsTriggers.",
@@ -11481,7 +11481,7 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/tabs.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -11491,7 +11491,7 @@
       "name": "TabsTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tabs.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TabsTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Clickable tab that activates its matching TabsContent.",
@@ -11510,7 +11510,7 @@
       "name": "Tag",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tag.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tag } from \"@yuhuanowo/yunui\";",
       "description": "A small label, optionally removable. Use `Badge` for non-interactive status text.",
@@ -11528,14 +11528,14 @@
           "required": false,
           "type": "(() => void) | undefined",
           "description": "Show a remove (×) button and call this when it's pressed.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/tag.tsx"
         },
         {
           "name": "removeLabel",
           "required": false,
           "type": "string | undefined",
           "description": "Accessible label for the remove button (English default).",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/tag.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -11664,7 +11664,7 @@
       "name": "Textarea",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/textarea.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Textarea } from \"@yuhuanowo/yunui\";",
       "description": "Multi-line text input with an inline error message.",
@@ -11686,7 +11686,7 @@
           "required": false,
           "type": "string | undefined",
           "description": "Error message shown below the field; also switches the border to a red error style.",
-          "source": "src/primitives/index.tsx"
+          "source": "src/primitives/textarea.tsx"
         }
       ],
       "inheritsExternalProps": true
@@ -12666,7 +12666,7 @@
       "name": "Tooltip",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tooltip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tooltip } from \"@yuhuanowo/yunui\";",
       "description": "Radix Tooltip root — pairs a trigger with its content.",
@@ -12689,7 +12689,7 @@
       "name": "TooltipContent",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tooltip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TooltipContent } from \"@yuhuanowo/yunui\";",
       "description": "The floating tooltip bubble.",
@@ -12708,7 +12708,7 @@
       "name": "TooltipProvider",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tooltip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TooltipProvider } from \"@yuhuanowo/yunui\";",
       "description": "Wraps tooltips to share open/close timing; place once near the app root.",
@@ -12727,7 +12727,7 @@
       "name": "TooltipTrigger",
       "kind": "component",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/tooltip.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { TooltipTrigger } from \"@yuhuanowo/yunui\";",
       "description": "Element that shows the tooltip on hover/focus.",
@@ -13184,7 +13184,7 @@
       "name": "fadeIn",
       "kind": "constant",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/motion-presets.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { fadeIn } from \"@yuhuanowo/yunui\";",
       "description": "",
@@ -13370,7 +13370,7 @@
       "name": "staggerContainer",
       "kind": "constant",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/motion-presets.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { staggerContainer } from \"@yuhuanowo/yunui\";",
       "description": "",
@@ -13386,7 +13386,7 @@
       "name": "staggerItem",
       "kind": "constant",
       "typeOnly": false,
-      "source": "src/primitives/index.tsx",
+      "source": "src/primitives/motion-presets.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { staggerItem } from \"@yuhuanowo/yunui\";",
       "description": "",

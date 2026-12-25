@@ -7,6 +7,7 @@ import { Search, Pin, X, Sparkles, Check, Filter } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
+import { canWindow, RowBlock, toBlocks, useShownBlocks } from "../lib/windowed-rows";
 import { HScrollRow } from "./h-scroll-row";
 import type { ModelSelectFilter, ModelSelectOption } from "./model-select";
 
@@ -288,8 +289,21 @@ export function PickerShell({
         setActiveFilters((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
     const hasFilters = !!filters && filters.length > 0;
 
+    // A catalogue of thousands: only the rows near the viewport are in the document.
+    const windowed = canWindow(filtered.length);
+    const [shownBlocks, setShownBlock] = useShownBlocks();
+    const position = useMemo(
+        () => (windowed ? new Map(flatOptions.map((o, i) => [o.id, i + 1])) : null),
+        [windowed, flatOptions],
+    );
+    const mountedOptions = windowed
+        ? [...pinnedList, ...Object.values(grouped).flatMap((opts) => toBlocks(opts).filter((b) => shownBlocks.has(b[0].id)).flat())]
+        : flatOptions;
+
     const rowProps = (o: ModelSelectOption, isPinned: boolean) => ({
         domId: rowDomId(o.id),
+        position: position?.get(o.id),
+        total: position ? flatOptions.length : undefined,
         active: o.id === activeId,
         option: o,
         selected: selected.has(o.id),
@@ -375,11 +389,17 @@ export function PickerShell({
                     )}
 
                     {/* List */}
-                    <div ref={listRef} onWheel={onWheel} onMouseMove={clearActiveOnPointer} className="flex-1 min-h-0 max-h-96 overflow-y-auto overscroll-contain">
+                    <div
+                        ref={listRef}
+                        onWheel={onWheel}
+                        onMouseMove={clearActiveOnPointer}
+                        // RowBlock corrects the offset itself; the browser doing it too would correct twice.
+                        style={windowed ? { overflowAnchor: "none" } : undefined}
+                        className="flex-1 min-h-0 max-h-96 overflow-y-auto overscroll-contain">
                         {/* The accessible listbox owns only option nodes. Pin buttons
                             remain outside that composite, although the visual rows share
                             one scroll container. This preserves the existing appearance. */}
-                        <div id={listboxId} role="listbox" aria-multiselectable={multi || undefined} aria-label={L.placeholder} aria-owns={flatOptions.length ? flatOptions.map((option) => rowDomId(option.id)).join(" ") : `${listboxId}-empty`} />
+                        <div id={listboxId} role="listbox" aria-multiselectable={multi || undefined} aria-label={L.placeholder} aria-owns={flatOptions.length ? mountedOptions.map((option) => rowDomId(option.id)).join(" ") : `${listboxId}-empty`} />
                         {pinnedList.length > 0 && (
                             <div role="presentation" className="px-1.5 py-1.5 border-b border-border/40">
                                 <div aria-hidden="true" className="text-[10px] font-medium text-(--text-secondary) uppercase tracking-wide px-2 mb-1 flex items-center gap-1">
@@ -391,7 +411,7 @@ export function PickerShell({
                             </div>
                         )}
                         <div role="presentation" className="px-1.5 py-1.5">
-                            {Object.entries(grouped).map(([g, opts]) => (
+                            {Object.entries(grouped).map(([g, opts], groupIndex) => (
                                 <div key={g} role="presentation" className="mb-3 last:mb-0">
                                     {/* Sticky group header styled as a rounded bar that echoes the
                                         model rows (rounded-xl, same gutter) — a deliberate on-brand
@@ -406,9 +426,20 @@ export function PickerShell({
                                             <span className="ml-auto shrink-0 min-w-5 text-center text-[10px] font-semibold tabular-nums text-(--text-secondary) bg-foreground/10 px-1.5 py-0.5 rounded-md">{opts.length}</span>
                                         </div>
                                     </div>
-                                    {opts.map((o) => (
-                                        <PickerRow key={o.id} {...rowProps(o, false)} />
-                                    ))}
+                                    {windowed
+                                        ? toBlocks(opts).map((block, index) => (
+                                            <RowBlock
+                                                key={block[0].id}
+                                                listRef={listRef}
+                                                count={block.length}
+                                                // The first block of all paints with the panel, before any observer answers.
+                                                keep={(groupIndex === 0 && index === 0) || block.some((o) => o.id === activeId || o.id === firstSelected)}
+                                                onShown={(shown) => setShownBlock(block[0].id, shown)}
+                                            >
+                                                {() => block.map((o) => <PickerRow key={o.id} {...rowProps(o, false)} />)}
+                                            </RowBlock>
+                                        ))
+                                        : opts.map((o) => <PickerRow key={o.id} {...rowProps(o, false)} />)}
                                 </div>
                             ))}
                         </div>
@@ -516,6 +547,9 @@ interface PickerRowProps {
     /** Multi: the selection cap is reached and this row is not selected. */
     blocked: boolean;
     domId?: string;
+    /** Place in the whole list and its length, when only part of the list is in the document. */
+    position?: number;
+    total?: number;
     pinned: boolean;
     isPinnable: boolean;
     onSelect: () => void;
@@ -531,6 +565,8 @@ const PickerRow = memo(function PickerRow({
     active,
     blocked,
     domId,
+    position,
+    total,
     pinned,
     isPinnable,
     onSelect,
@@ -559,6 +595,8 @@ const PickerRow = memo(function PickerRow({
                 id={domId}
                 role="option"
                 aria-selected={selected}
+                aria-posinset={position}
+                aria-setsize={total}
                 aria-description={`${pinned ? `${pinnedLabel}, ` : ""}${option.groupLabel ?? option.group}`}
                 aria-disabled={dead || undefined}
                 className="flex flex-1 min-w-0 items-center gap-3 self-stretch"
