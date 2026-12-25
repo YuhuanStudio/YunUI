@@ -6,6 +6,40 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextAction } from "../primitives/parts";
 
+/** What a row far from the screen is assumed to take until it has been drawn once. */
+const ROW_ESTIMATE = "auto 120px";
+
+/**
+ * Rows far from the screen are neither styled, laid out nor painted (`content-visibility: auto`): a long thread cost
+ * every one of them on every streamed word and every scrolled frame. A row is drawn whole once first, so its height
+ * is remembered and nothing shifts when it is scrolled back to, and a row near the screen is left without any
+ * containment, so what hangs out of it is not clipped. Find in page, selection, focus and readers reach the rest.
+ */
+function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>, hasChildren: boolean) {
+  const observer = useRef<IntersectionObserver | null>(null);
+  const seen = useRef(new WeakSet<Element>());
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    observer.current = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) (target as HTMLElement).style.contentVisibility = isIntersecting ? "" : "auto";
+    }, { root, rootMargin: "100% 0px" });
+    seen.current = new WeakSet();
+    return () => { observer.current?.disconnect(); observer.current = null; };
+  }, [scroller, hasChildren]);
+  // after every render of the list: rows come with its children
+  useEffect(() => {
+    const watch = observer.current;
+    if (!watch) return;
+    for (const row of scroller.current?.querySelectorAll<HTMLElement>('[data-yunui="chat-message"]') ?? []) {
+      if (seen.current.has(row)) continue;
+      seen.current.add(row);
+      row.style.containIntrinsicSize = ROW_ESTIMATE;
+      watch.observe(row);
+    }
+  });
+}
+
 export interface ChatMessageListProps {
   /** The message rows (e.g. <ChatMessage/> elements). */
   children?: React.ReactNode;
@@ -43,6 +77,8 @@ export function ChatMessageList({
   const frameRef = useRef(0);
   const [away, setAway] = useState(false);
   const hasChildren = React.Children.count(children) > 0;
+
+  useSkipFarRows(scrollRef, hasChildren);
 
   const atBottom = useCallback(() => {
     const el = scrollRef.current;

@@ -71,7 +71,7 @@ export function MembershipCard({
             <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)]" />
 
             {/* Light sweep on hover. */}
-            <div aria-hidden className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 translate-x-[-200%] bg-white/10 blur-xl transition-transform duration-[900ms] ease-out group-hover:translate-x-[450%] motion-reduce:hidden" />
+            <div aria-hidden className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 translate-x-[-200%] bg-[rgba(255,255,255,0.10)] blur-xl transition-transform duration-[900ms] ease-out group-hover:translate-x-[450%] motion-reduce:hidden" />
 
             <div className="relative flex min-w-0 flex-col justify-between">
                 {/* everything above the figures; the watermark lives in here, so it can never run behind them */}
@@ -85,7 +85,7 @@ export function MembershipCard({
                 <div className="relative flex items-start justify-between gap-3">
                     <span className="min-w-0 break-words text-sm font-semibold tracking-tight">{brand}</span>
                     {badge != null && (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2 py-0.5 text-2xs font-medium">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(255,255,255,0.15)] bg-[rgba(255,255,255,0.08)] px-2 py-0.5 text-2xs font-medium">
                             {badge.icon}
                             {badge.label}
                         </span>
@@ -94,11 +94,11 @@ export function MembershipCard({
 
                 <div className="relative flex items-end justify-between gap-4">
                     <div className="min-w-0">
-                        {label != null && <div className="mb-1 text-2xs text-white/65">{label}</div>}
+                        {label != null && <div className="mb-1 text-2xs text-[rgba(255,255,255,0.65)]">{label}</div>}
                         {status != null && <div className="break-words text-lg font-medium leading-tight">{status}</div>}
                     </div>
                     {chip && (
-                        <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9 shrink-0 text-white/45" fill="none" stroke="currentColor">
+                        <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9 shrink-0 text-[rgba(255,255,255,0.45)]" fill="none" stroke="currentColor">
                             <rect x="0.5" y="0.5" width="35" height="27" rx="5.5" fill="currentColor" fillOpacity="0.25" />
                             <path d="M0 9.5h11a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H0M36 9.5H25a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h11M14 12.5V0M22 12.5V0M14 15.5V28M22 15.5V28" />
                         </svg>
@@ -108,11 +108,11 @@ export function MembershipCard({
                 </div>
 
                 {stats.length > 0 && (
-                    <div className="mx-5 flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-white/10 pb-5 pt-3 sm:mx-6 sm:pb-6">
+                    <div className="mx-5 flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-[rgba(255,255,255,0.10)] pb-5 pt-3 sm:mx-6 sm:pb-6">
                         {stats.map((stat, i) => (
                             <div key={i}>
                                 <div className="text-base font-semibold leading-none tabular-nums">{stat.value}</div>
-                                <div className="mt-1 text-2xs text-white/65">{stat.label}</div>
+                                <div className="mt-1 text-2xs text-[rgba(255,255,255,0.65)]">{stat.label}</div>
                             </div>
                         ))}
                     </div>

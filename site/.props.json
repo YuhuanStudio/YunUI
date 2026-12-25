@@ -11502,6 +11502,33 @@
       "description": ""
     }
   ],
+  "DropdownMenuSubTrigger": [
+    {
+      "name": "inset",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "DropdownMenuItem": [
+    {
+      "name": "inset",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Indent to align with checkbox/radio items."
+    }
+  ],
+  "DropdownMenuLabel": [
+    {
+      "name": "inset",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Indent to align with checkbox/radio items."
+    }
+  ],
   "EmptyState": [
     {
       "name": "action",
@@ -12315,33 +12342,6 @@
       "required": false,
       "defaultValue": "xs",
       "description": "`xs` (default) is the 12px label; `sm` is 13px, for denser forms\nwhere the label sits directly above a full-height input and 12px reads as\nan afterthought."
-    }
-  ],
-  "DropdownMenuSubTrigger": [
-    {
-      "name": "inset",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": ""
-    }
-  ],
-  "DropdownMenuItem": [
-    {
-      "name": "inset",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Indent to align with checkbox/radio items."
-    }
-  ],
-  "DropdownMenuLabel": [
-    {
-      "name": "inset",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": null,
-      "description": "Indent to align with checkbox/radio items."
     }
   ],
   "AccordionContent": [

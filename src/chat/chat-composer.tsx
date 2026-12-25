@@ -424,18 +424,18 @@ export function ChatComposer({
 
   // Where the browser sizes a textarea to its text (`field-sizing: content`) nothing is measured at all. Elsewhere:
   // one write, one read, with the line height read once.
-  const [sizesItself] = useState(() => typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("field-sizing", "content"));
   const lineHeight = useRef(0);
   const resize = useCallback(() => {
     const el = textareaRef.current;
-    if (!el || sizesItself) return;
+    // asked here, not while rendering: the server would answer differently and the style would not hydrate
+    if (!el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
     lineHeight.current ||= parseFloat(getComputedStyle(el).lineHeight) || 20;
     const max = lineHeight.current * maxRows;
     el.style.height = "auto";
     const height = el.scrollHeight;
     el.style.height = `${Math.min(height, max)}px`;
     el.style.overflowY = height > max ? "auto" : "hidden";
-  }, [maxRows, sizesItself]);
+  }, [maxRows]);
 
   useEffect(() => { resize(); }, [value, resize]);
   // The old object when nothing moved, or every keystroke renders the composer twice.
@@ -765,7 +765,7 @@ export function ChatComposer({
           aria-autocomplete={menu === "sources" || menu === "commands" ? "list" : undefined}
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
-          style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), ...(sizesItself ? { fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)`, overflowY: "auto" } as React.CSSProperties : undefined) }}
+          style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)` } as React.CSSProperties}
           className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")}
         />
       </div>

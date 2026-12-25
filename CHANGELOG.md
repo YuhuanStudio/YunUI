@@ -13,10 +13,21 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- Calendars start the week on the locale's day where Intl gives it (Sunday for `en-US` and `zh-TW`), and write the month heading and weekday initials in the page's language.
+- `SettingRow` decides from its control whether to stack: switches and buttons stay at the right.
+- `AnimatedNumber` groups thousands.
+- `QuotaRow` has a Pause / Resume button where it had a switch.
+- `SessionItem` and `ConnectedAccountRow` say "Sign out" and "Disconnect" in words. In a narrow row the button moves to the third line and the address stays on one line. The current session shows its badge instead of the time.
+- A running row that is not the chosen one has a grey line (`NavItem`, `SessionItem`).
+- `MembershipCard` is a graphite card in every theme, with no chip unless asked.
+- `BarChart` lays up to twelve categories down as rows where their names would not fit, by CSS container width.
+- `DonutChart` slices without a tone use the accent and then neutrals. Charts of values that are never negative start at 0.
+- `MetricBar` has no dot. A failed `MediaGallery` tile shows the reason, Retry and Delete, never Download.
 - The stylesheet no longer sets `html { scroll-behavior: smooth }`: how a page scrolls is the host's choice. To keep it, add `html { scroll-behavior: smooth; }` to your own CSS.
 
 ### Added
 
+- Optional props, today's behaviour by default: `NavItem` `running`, `runningLabel`, `action`; `SettingsShell` `onClose`, `closeLabel`, `footer`; `MediaGallery` `onRetry`; `FeatureLockedState` `action`; `ScrollFade` `axis`; `AnimatedNumber` `prefix`, `fixed`, `group`; `NumberInput` `defaultValue`; `locale` on the calendars; `QuotaRow` limit `unit`, `resumeText`, `resumeLabel`, `pausedText`; `ConnectedAccountRow` `unlinkText`; `NotificationItem` `unreadLabel`; `DetailRow` `labels`.
 - One design language across the library, documented in the new `design-language` page: one set of names (`text-foreground` / `soft` / `muted-foreground` / `faint`, `bg-hover`, `bg-selected`, `bg-muted-soft`, `border-hairline`, `border-edge`, `surface-*`, `focus-ring`, `field-focus`), sizes `text-2xs` / `text-ui`, `shadow-raised` / `shadow-overlay`, and four control heights (24 / 28 / 36 / 44). `scripts/check-design.mjs` checks new code against it.
 - `Picker`: one control for choosing from a list (one value or several, search, server search and paging, custom values, filters, pins, ghost variant).
 - `Segmented`: one on (a sliding tray, or balanced lines with `wrap` / `fill`) or `multiple` (chips).
@@ -92,6 +103,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- Calendar rings no longer overlap. A long `DetailRow` value can be opened. Cut tables, heatmaps and traces fade at the right edge.
+- `CapabilityBadge` shows English, not the key, when a host's messages lack it.
+- A raw `.nav-item.active` draws its line.
+- Heatmap hover redraws only its readout, and its text colour is read once per distinct fill. Timeline lanes and token text redraw only when they change. Media and blog covers load lazily; the status island measures once a frame.
 - `Button asChild` and `asChild` on `Chip` and `ListItem` dropped the child's props (`Button` also its ref).
 - `Modal`, `ConfirmModal`: the closing animation cancelled itself, a backdrop press did not reach `onBackdropClick`, Escape closed stacked modals together or closed a modal under an open popover, and `ConfirmModal` ignored `size`.
 - `CommandPalette` trapped no focus and reset its cursor on every parent render. `DatePicker` opened on a heading button, so arrow keys did nothing. `Navbar`'s mobile menu did not close on an outside press or Escape.

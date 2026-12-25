@@ -2,18 +2,126 @@
 
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
+import { chain, ElementProxy, useKeptRef, useLatch, useOpenState } from "../lib/lazy-overlay";
 import { panelClass, rowHeadingClass } from "./parts";
 
-/** Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts. */
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+type RootProps = React.ComponentProps<typeof DropdownMenuPrimitive.Root>;
+type Menu = {
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    toggle: () => void;
+    trigger: React.RefObject<HTMLButtonElement | null>;
+    triggerId: string;
+    contentId: string;
+    modal: boolean | undefined;
+    dir: RootProps["dir"];
+    /** The trigger has had the focus: the Radix root has to be listening before a key opens the menu. */
+    warm: boolean;
+    warmUp: () => void;
+    /** Set below the Radix root, once it is built: the parts there are Radix's own. */
+    hosted: boolean;
+};
+const MenuContext = React.createContext<Menu | null>(null);
+function useMenuContext(part: string) {
+    const menu = React.useContext(MenuContext);
+    if (!menu) throw new Error(`\`${part}\` must be used within \`DropdownMenu\``);
+    return menu;
+}
+
+/** The root of a contextual actions menu. Compose with DropdownMenu* parts. A shut menu costs no more than its trigger. */
+export function DropdownMenu({ children, open: openProp, defaultOpen, onOpenChange, modal = true, dir }: RootProps) {
+    const [open, setOpen, toggle] = useOpenState(openProp, defaultOpen, onOpenChange);
+    const trigger = React.useRef<HTMLButtonElement>(null);
+    const [warm, setWarm] = React.useState(false);
+    const warmUp = React.useCallback(() => setWarm(true), []);
+    const triggerId = `radix-${React.useId()}`;
+    const contentId = `radix-${React.useId()}`;
+    return (
+        <MenuContext.Provider value={{ open, setOpen, toggle, trigger, triggerId, contentId, modal, dir, warm, warmUp, hosted: false }}>
+            {children}
+        </MenuContext.Provider>
+    );
+}
+
+/** The Radix root, beside the trigger. It starts shut and opens a moment later, so that it is listening when it does. */
+function MenuHost({ menu, children }: { menu: Menu; children: React.ReactNode }) {
+    const [ready, setReady] = React.useState(false);
+    React.useEffect(() => setReady(true), []);
+    return (
+        <DropdownMenuPrimitive.Root open={ready && menu.open} onOpenChange={menu.setOpen} modal={menu.modal} dir={menu.dir}>
+            <DropdownMenuPrimitive.Trigger asChild>
+                <ElementProxy element={menu.trigger} />
+            </DropdownMenuPrimitive.Trigger>
+            <MenuContext.Provider value={{ ...menu, hosted: true }}>{children}</MenuContext.Provider>
+        </DropdownMenuPrimitive.Root>
+    );
+}
+
+/**
+ * Whether this part has to build the Radix root itself, and the menu to build it from. `menu` is null when there is
+ * one already, or none of ours at all (Radix then says what is wrong). Nothing is built until the menu is open, the
+ * trigger has had the focus, or `force`.
+ */
+function useHost(force: boolean | undefined) {
+    const context = React.useContext(MenuContext);
+    const menu = context && !context.hosted ? context : null;
+    const wanted = useLatch(!!menu && (menu.open || menu.warm || !!force));
+    return { context, menu, wanted };
+}
+
 /** Element that opens the dropdown menu. */
-export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuTrigger = React.forwardRef<
+    React.ComponentRef<typeof DropdownMenuPrimitive.Trigger>,
+    React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
+>(({ asChild, disabled = false, ...props }, ref) => {
+    const menu = useMenuContext("DropdownMenuTrigger");
+    const Comp = asChild ? Slot : "button";
+    return (
+        <Comp
+            type="button"
+            id={menu.triggerId}
+            aria-haspopup="menu"
+            aria-expanded={menu.open}
+            aria-controls={menu.open ? menu.contentId : undefined}
+            data-state={menu.open ? "open" : "closed"}
+            data-disabled={disabled ? "" : undefined}
+            disabled={disabled}
+            {...props}
+            ref={useKeptRef(menu.trigger, ref)}
+            onPointerDown={chain(props.onPointerDown, (event: React.PointerEvent) => {
+                if (!disabled && event.button === 0 && event.ctrlKey === false) {
+                    // opening: the trigger does not take the focus, the content does
+                    if (!menu.open) event.preventDefault();
+                    menu.toggle();
+                }
+            })}
+            onKeyDown={chain(props.onKeyDown, (event: React.KeyboardEvent) => {
+                if (disabled) return;
+                if (["Enter", " "].includes(event.key)) menu.toggle();
+                if (event.key === "ArrowDown") menu.setOpen(true);
+                if (["Enter", " ", "ArrowDown"].includes(event.key)) event.preventDefault();
+            })}
+            onFocus={(event: React.FocusEvent<HTMLButtonElement>) => {
+                props.onFocus?.(event);
+                menu.warmUp();
+            }}
+        />
+    );
+});
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
+
 /** Groups related menu items. */
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 /** Portals menu content into the document body. */
-export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+export function DropdownMenuPortal(props: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+    const { menu, wanted } = useHost(props.forceMount);
+    if (menu && !wanted) return null;
+    const portal = <DropdownMenuPrimitive.Portal {...props} />;
+    return menu ? <MenuHost menu={menu}>{portal}</MenuHost> : portal;
+}
 /** Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent). */
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 /** Groups DropdownMenuRadioItems into a single-choice set. */
@@ -62,21 +170,29 @@ DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayNam
 export const DropdownMenuContent = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-    <DropdownMenuPrimitive.Portal>
-        <DropdownMenuPrimitive.Content
-            ref={ref}
-            sideOffset={sideOffset}
-            className={cn(
-                panelClass,
-            "min-w-40 p-1",
-                "motion-pop",
-                className
-            )}
-            {...props}
-        />
-    </DropdownMenuPrimitive.Portal>
-));
+>(({ className, sideOffset = 4, ...props }, ref) => {
+    const { context, menu, wanted } = useHost(props.forceMount);
+    if (menu && !wanted) return null;
+    const content = (
+        <DropdownMenuPrimitive.Portal>
+            <DropdownMenuPrimitive.Content
+                ref={ref}
+                // the trigger is ours, so these two have to say our names
+                id={context?.contentId}
+                aria-labelledby={context?.triggerId}
+                sideOffset={sideOffset}
+                className={cn(
+                    panelClass,
+                    "min-w-40 p-1",
+                    "motion-pop",
+                    className
+                )}
+                {...props}
+            />
+        </DropdownMenuPrimitive.Portal>
+    );
+    return menu ? <MenuHost menu={menu}>{content}</MenuHost> : content;
+});
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 /** A clickable menu action. `inset` adds left padding to line up with rows that have an icon. */

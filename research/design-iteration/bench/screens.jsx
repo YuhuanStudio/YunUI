@@ -16,6 +16,7 @@ function Chat() {
     : { id: `m${i}`, role: "user", content: `Question number ${i}, with a little more text to wrap.` }));
   const [value, setValue] = useState("");
   window.__ops = {
+    prepend: (count) => setMessages((all) => [...Array.from({ length: count }, (_, i) => ({ id: `old${all.length}-${i}`, role: i % 2 ? "assistant" : "user", name: "Model", content: i % 2 ? md(i) : `Older question ${i}` })), ...all]),
     stream: (perSecond, seconds) => new Promise((done) => {
       const id = `live${performance.now()}`;
       setMessages((all) => [...all, { id, role: "assistant", name: "Model", content: "", streaming: true }]);
@@ -65,7 +66,7 @@ function Dashboard() {
   </div>;
 }
 
-// ?v=plain: the same rows as plain elements with the same classes; ?v=nomenu: without the row menu
+// ?v=plain: the same rows as plain elements with the same classes; ?v=nomenu: without the row menu; ?v=button: its trigger alone
 const variant = new URLSearchParams(location.search).get("v");
 function Lists() {
   const rows = useMemo(() => Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Item ${i}`, state: i % 3 ? "Active" : "Paused" })), []);
@@ -88,7 +89,7 @@ function Lists() {
         <Y.TableCell><Y.Badge variant={r.id % 3 ? "success" : "warning"}>{r.state}</Y.Badge></Y.TableCell>
         <Y.TableCell>
           <Y.IconButton size="sm" label="Open" icon={<span>o</span>} />
-          {variant === "nomenu" ? null : <Y.DropdownMenu><Y.DropdownMenuTrigger asChild><Y.Button size="sm" variant="ghost">More</Y.Button></Y.DropdownMenuTrigger><Y.DropdownMenuContent><Y.DropdownMenuItem onSelect={() => {}}>Rename</Y.DropdownMenuItem></Y.DropdownMenuContent></Y.DropdownMenu>}
+          {variant === "nomenu" ? null : variant === "button" ? <Y.Button size="sm" variant="ghost">More</Y.Button> : <Y.DropdownMenu><Y.DropdownMenuTrigger asChild><Y.Button size="sm" variant="ghost">More</Y.Button></Y.DropdownMenuTrigger><Y.DropdownMenuContent><Y.DropdownMenuItem onSelect={() => {}}>Rename</Y.DropdownMenuItem></Y.DropdownMenuContent></Y.DropdownMenu>}
         </Y.TableCell>
       </Y.TableRow>)}</Y.TableBody></Y.Table>
   </div>;
