@@ -225,7 +225,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
                       sm ? "w-7 text-2xs" : "w-8 text-xs",
                       "focus-ring",
                       isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",
-                      !isSel && isToday && "font-semibold text-primary ring-1 ring-primary/50 ring-inset",
+                      !isSel && isToday && "font-semibold text-[color:var(--brand-ink,var(--text-primary))] ring-1 ring-primary/50 ring-inset",
                       !isSel && (out || off) && "font-normal text-muted-foreground",
                       off && "line-through opacity-50",
                     )}

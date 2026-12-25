@@ -33,7 +33,7 @@ export function Steps({ steps, current = 0, className, ...props }: StepsProps) {
                                 className={cn(
                                     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium",
                                     state === "done" && "border-transparent bg-primary text-primary-foreground",
-                                    state === "active" && "border-primary text-primary",
+                                    state === "active" && "border-primary text-[color:var(--brand-ink,var(--text-primary))]",
                                     state === "upcoming" && "border-border text-muted-foreground"
                                 )}
                             >

@@ -15,13 +15,13 @@ const TONES: Record<string, string> = {
     success: "text-success",
     info: "text-info",
     error: "text-error",
-    accent: "text-(--accent)",
+    accent: "text-[color:var(--accent-ink,var(--accent))]",
     // Colour names from before the semantic ones.
     amber: "text-warning",
     emerald: "text-success",
     blue: "text-info",
     red: "text-error",
-    purple: "text-(--accent)",
+    purple: "text-[color:var(--accent-ink,var(--accent))]",
 };
 
 export interface StatCardProps {

@@ -114,6 +114,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- With a brand chosen, a wrapped `Segmented`, a selected `ChoiceCard` and the line beside a highlighted line of code follow it. Brand colour used as text (today in the calendar, the current step, the step slider's name, the accent `Alert`) takes the readable shade on dark pages.
 - `MermaidDiagram` fills its box again when the system asks for less motion: it was drawn small in the corner of a canvas four times too large.
 - Agent and tool rows keep the words of a failed, waiting or warning state on a narrow screen, where only a coloured dot was left; the title is cut instead.
 - Calendar rings no longer overlap. A long `DetailRow` value can be opened. Cut tables, heatmaps and traces fade at the right edge.

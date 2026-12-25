@@ -29,7 +29,7 @@ export const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
             className={cn(
                 "card card-interactive group block h-full w-full overflow-hidden p-0 text-left",
                 "focus-ring",
-                selected && "border-foreground",
+                selected && "border-[color:var(--brand-ink,var(--text-primary))]",
                 className,
             )}
             {...props}
