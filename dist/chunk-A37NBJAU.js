@@ -382,7 +382,7 @@ function CodeBlock({
             }
           ),
           filename && /* @__PURE__ */ jsx("span", { className: "shrink-0 text-2xs text-muted-foreground max-sm:hidden", children: displayLanguage }),
-          /* @__PURE__ */ jsx("span", { className: "shrink-0 text-2xs tabular-nums text-muted-foreground", children: t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount }) }),
+          /* @__PURE__ */ jsx("span", { className: "shrink-0 text-2xs tabular-nums text-muted-foreground max-sm:hidden", children: t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount }) }),
           code.split("\n").some((line) => line.length > 72) && /* @__PURE__ */ jsxs("span", { className: "shrink-0 text-2xs text-muted-foreground max-sm:hidden", children: [
             scrollCueLabel,
             " ",
@@ -475,5 +475,5 @@ function escapeHtml(str) {
 }
 
 export { CodeBlock, InlineCode };
-//# sourceMappingURL=chunk-2EXEXJTQ.js.map
-//# sourceMappingURL=chunk-2EXEXJTQ.js.map
+//# sourceMappingURL=chunk-A37NBJAU.js.map
+//# sourceMappingURL=chunk-A37NBJAU.js.map

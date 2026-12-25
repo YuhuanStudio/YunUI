@@ -537,7 +537,7 @@ function ChatComposer({
                   "aria-label": loading ? stopButtonLabel : sendButtonLabel,
                   className: cn(
                     "flex size-7 items-center justify-center rounded-full focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
-                    loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
+                    loading || canSend ? "bg-primary text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
                   ),
                   children: /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "relative grid h-4 w-4 place-items-center", children: [
                     /* @__PURE__ */ jsx(ArrowUp, { className: cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0") }),
@@ -581,5 +581,5 @@ function ChatComposer({
 }
 
 export { ChatComposer };
-//# sourceMappingURL=chunk-YDDVRAPZ.js.map
-//# sourceMappingURL=chunk-YDDVRAPZ.js.map
+//# sourceMappingURL=chunk-W2D6MQER.js.map
+//# sourceMappingURL=chunk-W2D6MQER.js.map

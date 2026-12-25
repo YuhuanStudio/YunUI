@@ -22,7 +22,7 @@ function Segmented(props) {
           "aria-pressed": on,
           title: opt.desc,
           onClick: () => props.onChange(on ? props.value.filter((v) => v !== opt.value) : [...props.value, opt.value]),
-          className: cn(segment, motion, "h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-foreground text-background" : "bg-hover text-soft hover:bg-selected hover:text-foreground"),
+          className: cn(segment, motion, "h-7 min-w-9 disabled:pointer-events-none disabled:opacity-50", on ? "bg-primary text-primary-foreground" : "bg-hover text-soft hover:bg-selected hover:text-foreground"),
           children: [
             opt.icon && /* @__PURE__ */ jsx(opt.icon, { size: 13, "aria-hidden": true }),
             opt.label
@@ -125,5 +125,5 @@ function BalancedSegments({ options, value, onChange, disabled, fill, className,
 }
 
 export { Segmented };
-//# sourceMappingURL=chunk-UMUDVVUH.js.map
-//# sourceMappingURL=chunk-UMUDVVUH.js.map
+//# sourceMappingURL=chunk-XJE5NAQ3.js.map
+//# sourceMappingURL=chunk-XJE5NAQ3.js.map

@@ -14,6 +14,8 @@ async function open(page: Page, width: number, theme: string) {
 async function clean(page: Page, state: string) {
   // A status word that is rolling away is half transparent for a moment; judge the settled screen.
   await expect(page.locator(".yunui-roll-out")).toHaveCount(0);
+  // The same for a control that is fading in, such as "Jump to latest".
+  await workspace(page).evaluate((root) => Promise.all(root.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
   if (!(await page.evaluate(() => "axe" in window))) await page.addScriptTag({ content: axe.source });
   const found = await page.evaluate(async () => {
     const { axe: run } = window as unknown as { axe: typeof axe };

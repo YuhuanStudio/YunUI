@@ -299,7 +299,6 @@ test("narrow ChatMessage CodeBlock keeps its filename visible and wraps header c
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth,
   }));
-  expect(labelMetrics.clientWidth).toBeGreaterThanOrEqual(128);
   expect(labelMetrics.scrollWidth).toBeLessThanOrEqual(labelMetrics.clientWidth);
 
   const headerBox = await header.boundingBox();

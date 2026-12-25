@@ -39,7 +39,7 @@ const ghostStates: Record<(typeof agentStates)[number], { labels: string[] }> = 
   Idle: { labels: ["Working", "Approval", "Done", "Error", "Clear"] },
   Working: { labels: ["Idle", "Approval", "Done", "Error", "Clear"] },
   Approval: { labels: ["Idle", "Working", "Done", "Error", "Clear", "Deny", "Skip"] },
-  Done: { labels: ["Idle", "Working", "Approval", "Error", "Clear", "Explain", "Improve", "Reject"] },
+  Done: { labels: ["Idle", "Working", "Approval", "Error", "Clear", "Show the integration guide", "Review the API changes", "Explain", "Improve", "Reject"] },
   Error: { labels: ["Idle", "Working", "Approval", "Done", "Clear"] },
 };
 

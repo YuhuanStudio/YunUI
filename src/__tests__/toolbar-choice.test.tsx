@@ -135,6 +135,6 @@ describe("ToolbarItem", () => {
     expect(screen.getByRole("button", { name: "Tasks" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Focus" })).toHaveTextContent("Focus");
     expect(screen.getByRole("button", { name: "Focus" })).not.toHaveAttribute("aria-pressed");
-    expect(screen.getByRole("button", { name: "Start" }).className).toMatch(/bg-foreground/);
+    expect(screen.getByRole("button", { name: "Start" }).className).toMatch(/bg-primary/);
   });
 });
