@@ -30,7 +30,7 @@ A search box appears from nine options (`searchable="auto"`). The chosen row has
 
 ## Several values
 
-`multiple` shows chips in the field and keeps the panel open. `max` caps the choice, `maxChips` (default 3) folds the rest into "+N", and `clearable` adds a clear button to the field.
+`multiple` shows chips in the field and keeps the panel open. `max` caps the choice, `maxChips` (default 3) folds the rest into "+N" (more are folded in a narrow field, where a chip would be under 80px), and `clearable` adds a clear button to the field.
 
 <ComponentPreview title="Several values">
   <PickerMultipleDemo />
@@ -46,7 +46,7 @@ A search box appears from nine options (`searchable="auto"`). The chosen row has
 
 ## Filters and pinned rows
 
-`filters` sit behind the button beside the search box; every active filter must pass. The button is part of the search row, so a short list needs `searchable` for its filters to show. With several groups and more than eight options the groups are listed there too.
+`filters` sit behind the button beside the search box; every active filter must pass. Passing `filters` shows the search row whatever the number of options. With several groups and more than eight options the groups are listed there too.
 
 `pinned` rows come first, under their own heading, on a thin rail where the line at the left would be; the chosen row is where the rail is thick and solid. `onTogglePin` adds a pin button at the far end of each row. It shows while the row is pointed at or the button has focus, and is always shown on touch screens.
 

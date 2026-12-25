@@ -27,11 +27,14 @@ export function Toaster({
     expand = true,
     toastOptions,
     style,
+    icons,
     ...props
 }: ToasterProps) {
     return (
         <SonnerToaster
             {...props}
+            // Sonner draws no mark at all for a loading toast that carries its own `icon`, so it is named here.
+            icons={{ loading: <SpinnerGlyph className="size-4" />, ...icons }}
             // Sonner's own stylesheet outranks a utility class, so its surface is set through its variables:
             // without them a toast stays white on a dark page.
             style={{
@@ -132,9 +135,7 @@ export const toast = {
     },
 
     loading: (message: string) => {
-        return sonnerToast.loading(message, {
-            icon: <SpinnerGlyph className="size-4" />,
-        });
+        return sonnerToast.loading(message);
     },
 
     dismiss: (id?: string | number) => {

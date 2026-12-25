@@ -34,6 +34,8 @@ export interface ChatComposerConnectorLabels {
   connectorsOn?: (count: number) => string;
   /** @defaultValue "Connect" */
   connect?: string;
+  /** For one whose sign-in failed or ran out. @defaultValue "Sign in again" */
+  reconnect?: string;
   /** @defaultValue "Connecting…" */
   connecting?: string;
   /** @defaultValue "Manage connectors" */
@@ -51,6 +53,8 @@ export function ComposerConnectorList({ connectors, labels }: { connectors: Chat
       <ul className="m-0 list-none p-0">
         {connectors.items.map((item) => {
           const status = item.status ?? "connected";
+          // One that failed was set up before: it is not offered as something new.
+          const action = status === "failed" ? labels?.reconnect ?? "Sign in again" : connectLabel;
           return (
             <li key={item.id} data-status={status} className="flex min-h-10 items-center gap-2.5 py-1 pl-(--row-x) pr-(--row-x)">
               <span aria-hidden className="flex size-5 shrink-0 items-center justify-center text-soft [&_svg]:size-4">{item.icon}</span>
@@ -62,7 +66,7 @@ export function ComposerConnectorList({ connectors, labels }: { connectors: Chat
                 ? <Switch label={item.label} checked={!!item.enabled} onCheckedChange={(on) => connectors.onToggle(item.id, on)} />
                 : status === "connecting"
                   ? <span role="status" className="shrink-0 text-xs"><TextShimmer text={labels?.connecting ?? "Connecting…"} /></span>
-                  : <TextAction disabled={!connectors.onConnect} aria-label={`${connectLabel}: ${item.label}`} onClick={() => connectors.onConnect?.(item.id)} className="bg-selected text-foreground hover:bg-hover">{connectLabel}</TextAction>}
+                  : <TextAction disabled={!connectors.onConnect} aria-label={`${action}: ${item.label}`} onClick={() => connectors.onConnect?.(item.id)} className="bg-selected text-foreground hover:bg-hover">{action}</TextAction>}
             </li>
           );
         })}

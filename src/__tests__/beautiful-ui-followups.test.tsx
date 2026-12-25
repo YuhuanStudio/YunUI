@@ -113,10 +113,11 @@ describe("AgentPlan run", () => {
         { id: "b", label: "Write", status: "active" as const },
     ];
 
-    it("shows the step and Stop while it runs, then one line that can be opened", () => {
+    it("says the count once, with Stop, while it runs, then one line that can be opened", () => {
         const onStop = vi.fn();
         const view = render(<AgentPlan items={items} status="running" elapsedMs={4000} onStop={onStop} />);
-        expect(screen.getByText("Step 2 of 2")).toBeInTheDocument();
+        expect(screen.queryByText("Step 2 of 2")).toBeNull();
+        expect(screen.getByRole("button", { name: /Plan 1 of 2/ })).toBeInTheDocument();
         expect(screen.getByText("12 files")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Stop" }));
         expect(onStop).toHaveBeenCalled();

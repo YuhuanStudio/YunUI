@@ -358,7 +358,7 @@ export function AgentWorkspaceDemo() {
             commands: c.commandsLabel, noMatchingCommands: c.noCommands,
             sources: c.sourcesMenu, noMatchingSources: c.noSources, removeSource: c.removeFile,
             attach: c.attach, more: c.more, tools: c.tools, voice: c.voice,
-            connectors: c.connectors, connectorsOn: c.connectorsOn, connect: c.connect, connecting: `${c.connecting}…`,
+            connectors: c.connectors, connectorsOn: c.connectorsOn, connect: c.connect, reconnect: c.reconnect, connecting: `${c.connecting}…`,
             searchModels: c.searchModels, noMatchingModels: c.noModels,
           },
         }}

@@ -15,7 +15,8 @@ import {
  * height covers (then nothing can clamp) or the page changes; the cost is some empty room under a shorter panel until then.
  */
 function scrollParent(el: HTMLElement | null): HTMLElement | null {
-  for (let p = el?.parentElement; p; p = p.parentElement) {
+  // <html> and <body> are the document's own scrolling: its events arrive on the window, not on them.
+  for (let p = el?.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
     const o = getComputedStyle(p).overflowY;
     if (o === "auto" || o === "scroll") return p;
   }
@@ -65,19 +66,19 @@ export function StableHeight({
   useEffect(() => {
     if (!min) return;
     const sp = scrollParent(outer.current);
-    if (!sp) return;
     const check = () => {
       const natural = inner.current;
-      const box = outer.current;
-      if (!natural || !box) return;
-      const bottom =
-        natural.getBoundingClientRect().bottom -
-        sp.getBoundingClientRect().top +
-        sp.scrollTop;
-      if (sp.scrollTop + sp.clientHeight <= bottom) setMin(0);
+      if (!natural) return;
+      const viewBottom = sp
+        ? sp.getBoundingClientRect().top + sp.clientHeight
+        : document.documentElement.clientHeight;
+      if (natural.getBoundingClientRect().bottom >= viewBottom) setMin(0);
     };
-    sp.addEventListener("scroll", check, { passive: true });
-    return () => sp.removeEventListener("scroll", check);
+    // With no scrolling box of its own the page scrolls; capture also hears a <body> that does.
+    const target: HTMLElement | Window = sp ?? window;
+    const options = { passive: true, capture: !sp };
+    target.addEventListener("scroll", check, options);
+    return () => target.removeEventListener("scroll", check, options);
   }, [min]);
   return (
     <div

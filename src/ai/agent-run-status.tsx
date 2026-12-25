@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type HTMLAttributes } from "react";
-import { Check, CircleAlert, Clock3, Sparkles, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextShimmer } from "../primitives/text-shimmer";
+import { stateMark, type AgentRowState } from "./agent-row";
 
 export type AgentRunPhase =
     | "thinking"
@@ -60,12 +60,12 @@ export function AgentRunStatus({
     }, [label]);
 
     const terminal = phase === "completed" || phase === "failed" || phase === "cancelled";
-    const Icon = phase === "completed" ? Check
-        : phase === "failed" ? CircleAlert
-            : phase === "cancelled" ? X
-                : phase === "waiting" ? Clock3
-                    // The shimmer on the label shows the wait; the mark holds still.
-                    : active ? Sparkles : Clock3;
+    // The same mark per state as every row of an agent's work. The shimmer on the label shows the wait.
+    const mark: AgentRowState = phase === "completed" ? "done"
+        : phase === "failed" ? "failed"
+            : phase === "cancelled" ? "cancelled"
+                : phase === "waiting" ? "waiting"
+                    : active ? "running" : "paused";
 
     return (
         <div
@@ -78,11 +78,7 @@ export function AgentRunStatus({
             className={cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-ui text-muted-foreground", className)}
             {...props}
         >
-            <Icon
-                data-run-status-indicator
-                aria-hidden
-                className={cn("size-3.5 shrink-0", phase === "failed" && "text-error")}
-            />
+            <span data-run-status-indicator aria-hidden className="flex shrink-0">{stateMark(mark)}</span>
             <span className="yunui-roll min-w-0 max-w-xl">
                 {leaving ? <span key={leaving.id} aria-hidden className="yunui-roll-out truncate font-medium text-foreground">{leaving.text}</span> : null}
                 <span key={label} className={cn("min-w-0 truncate", rolled && "yunui-roll-in")}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import { ChartLegend, Swatch, TONE_VAR, trackClass } from "./chart-parts";
 import { cn } from "../lib/cn";
 
@@ -61,7 +61,16 @@ export interface SegmentedBarProps {
    * reader there is a picture here and nothing about it.
    */
   label?: string;
+  /**
+   * The bar stands for progress towards `total`: it is a `progressbar` named by `label`, announcing the share
+   * that is filled. Without a legend or marks it is the bar alone, and `className` goes on it.
+   */
+  progressbar?: boolean;
+  /** `progressbar`: the reading in words ("12,000 of 48,000 tokens"). */
+  valueText?: string;
   className?: string;
+  /** @internal Extra attributes of the bar, for `StackedProgress`. */
+  barProps?: HTMLAttributes<HTMLDivElement> & { "data-yunui"?: string };
 }
 
 const markColor = (m: BarMark) =>
@@ -81,36 +90,50 @@ export function SegmentedBar({
   legend = false,
   formatValue,
   label,
+  progressbar = false,
+  valueText,
   className,
+  barProps,
 }: SegmentedBarProps) {
   const sum = segments.reduce((a, s) => a + Math.max(0, s.value), 0);
   const axis = total ?? (sum || 1);
 
-  return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <div className="relative w-full">
+  const bare = progressbar && !legend && !marks?.length;
+  // a progressbar's parts are phrasing, as `StackedProgress` always drew them
+  const Segment = progressbar ? "span" : "div";
+  const bar = (
       <div
-        className={cn("flex w-full overflow-hidden rounded-full", trackClass)}
+        {...barProps}
+        className={cn("flex w-full overflow-hidden rounded-full", trackClass, bare && className)}
         style={{ height }}
-        // Only claim the img role when there is a name for it: an unnamed
-        // `role="img"` is announced as an anonymous image, which is worse than
-        // leaving the bar as decorative markup.
-        role={label ? "img" : undefined}
-        aria-label={label}
+        // Only claim a role when there is a name for it: an unnamed `role="img"` is announced as an anonymous
+        // image, which is worse than leaving the bar as decorative markup.
+        {...(progressbar
+          ? { role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(Math.min(1, sum / axis) * 100), "aria-valuetext": valueText }
+          : { role: label ? "img" : undefined, "aria-label": label })}
       >
         {segments.map((s, i) => {
           const w = (Math.max(0, s.value) / axis) * 100;
           if (w <= 0) return null;
           return (
-            <div
+            <Segment
               key={i}
-              className="yunui-bar-fill h-full transition-[width] duration-(--dur-slow) first:rounded-l-full last:rounded-r-full"
+              data-tone={s.color ? undefined : s.tone}
+              // the track already rounds the left end; rounding it twice shades the corner of a progressbar
+              className={cn("yunui-bar-fill h-full transition-[width] duration-(--dur-slow) last:rounded-r-full", !progressbar && "first:rounded-l-full")}
               style={{ width: `${w}%`, backgroundColor: segColor(s) }}
               title={typeof s.label === "string" ? s.label : undefined}
             />
           );
         })}
       </div>
+  );
+  if (bare) return bar;
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <div className="relative w-full">
+      {bar}
       {(marks ?? []).map((m, i) => {
         if (!Number.isFinite(m.value)) return null;
         const pos = Math.min(100, Math.max(0, (m.value / axis) * 100));

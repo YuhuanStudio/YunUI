@@ -18,7 +18,11 @@ export type HoverRowProps =
     | (HTMLAttributes<HTMLDivElement> & { onClick?: undefined })
     | (ButtonHTMLAttributes<HTMLButtonElement> & { onClick: NonNullable<ButtonHTMLAttributes<HTMLButtonElement>["onClick"]> });
 
-/** A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`. */
+/**
+ * A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`.
+ *
+ * @deprecated Use `ListItem`: a button by default, or `asChild` for a link or another element.
+ */
 export function HoverRow(props: HoverRowProps) {
     if (typeof props.onClick === "function") {
         const { className, type = "button", ...rest } = props as ButtonHTMLAttributes<HTMLButtonElement>;

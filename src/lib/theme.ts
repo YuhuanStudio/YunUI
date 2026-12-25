@@ -24,9 +24,9 @@ export type YunUIPalette =
   | "teal" | "aqua" | "cyan" | "blue" | "indigo" | "violet" | "plum" | "magenta"
   | "fuchsia" | "pink";
 
-/** How solid (filled) surfaces derive their color. */
+/** @deprecated Has no effect: it sets `data-solid`, which no stylesheet reads. */
 export type YunUISolid = "color" | "contrast" | "inverse";
-/** Whether elevated surfaces are opaque or frosted. */
+/** @deprecated Has no effect: it sets `data-surface`, which no stylesheet reads. */
 export type YunUISurface = "filled" | "translucent";
 /** Color scheme — usually managed by your theme manager, exposed here for completeness. */
 export type YunUIColorScheme = "light" | "dark";
@@ -38,7 +38,9 @@ export interface YunUITheme {
   accent?: YunUIPalette;
   /** Neutral/gray palette (typically gray, sand, or slate). */
   neutral?: YunUIPalette;
+  /** @deprecated Has no effect: no stylesheet reads it. */
   solid?: YunUISolid;
+  /** @deprecated Has no effect: no stylesheet reads it. */
   surface?: YunUISurface;
   theme?: YunUIColorScheme;
   /**

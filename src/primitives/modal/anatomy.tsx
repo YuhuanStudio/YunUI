@@ -11,6 +11,8 @@ export const headerClass = "flex shrink-0 items-start gap-2 px-5 pb-1 pt-4";
 export const titleClass = "m-0 break-words text-base font-semibold leading-7";
 export const subtitleClass = "m-0 break-words text-ui leading-5 text-muted-foreground";
 export const headerLineClass = (on: boolean) => (on ? "border-b border-hairline" : "border-b border-transparent");
+/** The body's top padding: with a description in the head, 12px stand between it and the body (the head has 4). */
+export const bodyTopClass = (described: boolean) => (described ? "pt-2" : "pt-1");
 export const footerClass = "flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 pb-5";
 
 const layers: object[] = [];

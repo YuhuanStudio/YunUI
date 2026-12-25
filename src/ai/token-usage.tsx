@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { formatCallCount, formatCostUsd, formatPercent as defaultPercent } from "../lib/format";
+import { formatCallCount, formatCostUsd, formatPercent as defaultPercent, formatTokensShort as defaultTokens } from "../lib/format";
 import { CellColumns, CellField, CellGlyph, cellInk, CellMark, type CellPart } from "../primitives/cells";
 import { TONE_VAR } from "../primitives/chart-parts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../primitives/dialog";
@@ -72,9 +72,6 @@ export interface UsageFormatters {
 }
 
 /** Three digits, no empty decimals: a column of "438.00K" reads slower than "438K". */
-const defaultTokens = (n: number) =>
-  n >= 999_500 ? `${Number((n / 1_000_000).toPrecision(3))}M` : n >= 1_000 ? `${Number((n / 1_000).toPrecision(3))}K` : `${n}`;
-
 const EN: Required<UsageLabels> = {
   context: "Context",
   of: (used, limit) => `${used} of ${limit}`,

@@ -18,7 +18,7 @@ import { AgentAvatar } from "@yuhuanowo/yunui/ai";
 <AgentAvatar seed={agent.id} size={36} state="working" label={`${agent.name}, working`} />
 ```
 
-尺寸为 20、28、36、44、104。`working` 时方格轮流亮起，和加载中相同，离开画面即暂停，减少动态效果时保持静止；`waiting` 时多一个圆点。未传 `label` 时头像仅作装饰；如果别处没有说明状态，请写进 `label`。
+尺寸为 20、28、36、44、104。`working` 时方格轮流亮起，和加载中相同，离开画面即暂停，减少动态效果时保持静止；`waiting` 时多一个圆点。未传 `label` 时标记仅作装饰；如果别处没有说明状态，请写进 `label`。
 
 `tone="color"` 用同一个种子给记号配一个颜色。它用于代理；人用 `Avatar`，模型或供应商的标志用 `ModelIcon` 或 `ProviderIcon`。
 

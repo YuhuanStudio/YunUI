@@ -18,7 +18,7 @@ import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { useCopy } from "../lib/use-copy";
-import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, type AgentRowState } from "./agent-row";
+import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentRowState } from "./agent-row";
 
 /** `warning`: it finished, but not cleanly (a command that ended with a non-zero exit code); say why in `reason`. */
 export type ToolCallStatus = "running" | "success" | "warning" | "error" | "approval" | "denied";
@@ -185,16 +185,18 @@ export function ToolCall({
 
   const detailsId = `${baseId}-details`;
   const state = ROW_STATE[status];
-  const indent = agentIndent(Boolean(mark));
+  // A call with no glyph of its own wears the waiting mark while it waits: it is not left to a dot after a wrapped title.
+  const waitsBare = !mark && status === "approval";
+  const indent = agentIndent(Boolean(mark) || waitsBare);
   return (
     <div data-yunui="tool-call" data-status={status} onKeyDown={status === "approval" ? onAnswerKey : undefined} style={{ ["--i" as string]: index }} className={cn("min-w-0", className)}>
       <AgentRowLine
-        mark={mark ? <span aria-hidden className="flex [&_img]:size-3.5 [&_svg]:size-3.5">{mark}</span> : undefined}
+        mark={mark ? <span aria-hidden className="flex [&_img]:size-3.5 [&_svg]:size-3.5">{mark}</span> : waitsBare ? stateMark("waiting") : undefined}
         title={title}
         live={status === "running"}
         marked={status === "approval"}
-        titleClassName={status === "denied" ? "text-muted-foreground" : undefined}
-        status={<AgentStatus state={state} label={statusText} />}
+        titleClassName={status === "denied" ? "text-muted-foreground" : status === "approval" ? "whitespace-normal! break-words leading-5" : undefined}
+        status={<AgentStatus marked={waitsBare} state={state} label={statusText} />}
         meta={meta}
         open={hasDetails ? isOpen : undefined}
         onClick={toggle}
@@ -287,7 +289,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
   const controlled = open !== undefined;
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? busy);
   const touched = useRef(false);
-  const isOpen = controlled ? open : internalOpen;
+  const isOpen = approval > 0 || (controlled ? open : internalOpen);
   const set = useCallback(
     (next: boolean) => {
       if (!controlled) setInternalOpen(next);
@@ -327,7 +329,8 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
           </>
         ) : null}
         meta={busy ? undefined : duration}
-        open={isOpen}
+        open={approval > 0 ? undefined : isOpen}
+        disabled={approval > 0}
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => {
@@ -336,7 +339,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
         }}
       />
       <AgentDisclosure id={listId} open={isOpen}>
-        <div className="mt-1 border-t border-hairline pt-1">
+        <div className="mt-1 border-t border-hairline pl-[1.375rem] pt-1">
           {calls.map((call, i) => (
             <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
               <Fragment>{call}</Fragment>

@@ -13,7 +13,7 @@ export interface AccountMenuUser {
     name?: string | null;
     /** Shown under the name in the menu header. */
     email?: string | null;
-    /** Avatar image URL; a glyph is shown when absent. */
+    /** Avatar image URL; initials from the name or email are shown when absent. */
     avatarUrl?: string | null;
 }
 
@@ -55,6 +55,13 @@ export interface AccountMenuProps {
         fallbackName?: string;
     };
     className?: string;
+}
+
+/** "Ada Lovelace" → "AL", "ada@example.test" → "A", a name written without spaces → its first character. */
+function initialsOf(text: string) {
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
+    return picked.map((word) => String.fromCodePoint(word.codePointAt(0)!)).join("").toUpperCase();
 }
 
 /**
@@ -108,6 +115,7 @@ export function AccountMenu({
     }
 
     const name = user.name || fallbackName;
+    const initials = initialsOf(user.name || user.email || "");
     const rowClass = "dropdown-item w-full text-left";
     return (
         <div ref={ref} className={cn("relative", className)}>
@@ -124,6 +132,8 @@ export function AccountMenu({
                 {user.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={user.avatarUrl} alt="" width={28} height={28} className="h-7 w-7 rounded-full" />
+                ) : initials ? (
+                    <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-tile text-2xs font-medium text-soft">{initials}</span>
                 ) : (
                     <CircleUserRound className="h-4 w-4 text-muted-foreground" />
                 )}

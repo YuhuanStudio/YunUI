@@ -43,7 +43,7 @@ import { AgentTimeline } from "@yuhuanowo/yunui/ai";
 
 ## 授权提示
 
-`approval` 区块会渲染内嵌的允许／拒绝面板，并以区块 `id` 触发 `onApprove` / `onReject`。决定之后，传入 `decision`（与 `decidedLabel`）即可将其冻结为已解析状态。
+`approval` 区块会渲染内嵌的允许／拒绝面板，并以区块 `id` 触发 `onApprove` / `onReject`。决定之后，传入 `decision`（与 `decidedLabel`）即可将其冻结为已解析状态。没有 `decidedLabel` 时，该行显示 "Approved"、"Rejected" 或 "Expired"，用 `labels.approved`、`labels.rejected` 和 `labels.expired` 替换。审批的标题会换行，不会被截断。
 
 <ComponentPreview title="授权提示">
   <div className="w-full max-w-xl">

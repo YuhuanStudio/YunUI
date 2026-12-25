@@ -21,7 +21,7 @@ export interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * The marketing feature tile: an icon, a title, a line of copy, and
  * — the part that makes it feel considered — a hover that *glows* rather than
  * moves. A hairline catches the light along the top edge and a soft radial
- * bloom fades in at the corner while the card lifts a single pixel.
+ * bloom fades in at the corner while the card lifts 4px.
  *
  * This is the card that Yunxin's landing and Fellows pages repeat; it was
  * hand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard} is

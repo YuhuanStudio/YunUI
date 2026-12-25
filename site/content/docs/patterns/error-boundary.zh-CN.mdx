@@ -23,7 +23,7 @@ import { ErrorBoundary } from "@yuhuanowo/yunui/patterns";
 
 ## 自定义标签
 
-传入 `labels` 翻译回退界面的标题、消息和重试按钮。捕获到的错误若有自己的 `message`，会直接显示它；只有它为空时才用 `labels.message`。要隐藏它请传 `fallback`。
+传入 `labels` 翻译回退界面的标题、消息和重试按钮。捕获到的错误自带的 `message` 不会显示。`labels.message` 用来替换通用的那句话；传函数 `(error) => string` 可以显示你自己挑选的细节。
 
 ```tsx
 <ErrorBoundary

@@ -20,7 +20,7 @@ const SIZE = { sm: "btn-sm", md: "", lg: "btn-lg" } as const;
 /**
  * A button for a step that should not happen by a slip — giving up, ending early, wiping: it acts only after
  * being held (pointer, or Space / Enter) for `duration`, and fills from the left while held; letting go early
- * cancels. Under reduced motion the fill steps instead of sliding, and the hold is still required.
+ * cancels. The fill is the only sign of how long to hold, so it also fills steadily under reduced motion.
  */
 export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     ({ onHold, duration = 3000, variant = "secondary", size = "md", className, children, disabled, onPointerDown, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, onContextMenu, ...props }, ref) => {
@@ -44,6 +44,12 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
             }, duration);
         }, [disabled, duration]);
         React.useEffect(() => stop, [stop]);
+        const fill = React.useRef<HTMLSpanElement>(null);
+        // The fill is a progress reading, not decoration: `!important` keeps a reduced-motion reset
+        // (`transition-duration: 0.01ms !important`) from filling it at once. React's style cannot say that.
+        React.useLayoutEffect(() => {
+            fill.current?.style.setProperty("transition", holding ? `width ${duration}ms linear` : "width 150ms ease-out", "important");
+        }, [holding, duration]);
         // turned off while held: the step must not happen
         React.useEffect(() => {
             if (disabled) stop();
@@ -82,12 +88,10 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
                 {...props}
             >
                 <span
+                    ref={fill}
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-0 left-0 bg-current opacity-15 motion-reduce:transition-none"
-                    style={{
-                        width: holding ? "100%" : "0%",
-                        transition: holding ? `width ${duration}ms linear` : "width 150ms ease-out",
-                    }}
+                    className="pointer-events-none absolute inset-y-0 left-0 bg-current opacity-15"
+                    style={{ width: holding ? "100%" : "0%" }}
                 />
                 <span className="relative inline-flex items-center gap-2">{children}</span>
             </button>

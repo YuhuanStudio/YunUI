@@ -611,7 +611,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Puts a foot under the list with \"Step 2 of 5\" and Stop."
+      "description": "Puts Stop at the end of the header while the plan runs or waits."
     },
     {
       "name": "open",
@@ -626,6 +626,15 @@
       "required": false,
       "defaultValue": null,
       "description": "A status word in the header; `done` also says the plan is complete."
+    }
+  ],
+  "Fit": [
+    {
+      "name": "textClassName",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "AgentStatus": [
@@ -2543,7 +2552,7 @@
       "type": "((n: number) => string)",
       "required": false,
       "defaultValue": null,
-      "description": "Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`)."
+      "description": "Replace the number formatting (default: `formatTokensShort`, `formatCostUsd(usd, 2)`)."
     },
     {
       "name": "icon",
@@ -3041,14 +3050,14 @@
       "name": "formatPercent",
       "type": "((percent: number, digits: number) => string)",
       "required": false,
-      "defaultValue": "(percent: number, digits: number) =>\n  digits > 0 && percent > 0 && percent < 0.05 ? \"<0.1%\" : `${percent.toFixed(digits)}%`",
+      "defaultValue": null,
       "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace."
     },
     {
       "name": "formatTokens",
       "type": "((n: number) => string)",
       "required": false,
-      "defaultValue": "(n: number) =>\n  n >= 999_500 ? `${Number((n / 1_000_000).toPrecision(3))}M` : n >= 1_000 ? `${Number((n / 1_000).toPrecision(3))}K` : `${n}`",
+      "defaultValue": null,
       "description": "Default three digits: \"475K\", \"1.24M\"."
     },
     {
@@ -3164,14 +3173,14 @@
       "name": "formatPercent",
       "type": "((percent: number, digits: number) => string)",
       "required": false,
-      "defaultValue": "(percent: number, digits: number) =>\n  digits > 0 && percent > 0 && percent < 0.05 ? \"<0.1%\" : `${percent.toFixed(digits)}%`",
+      "defaultValue": null,
       "description": "`percent` is 0-100. Default \"43.8%\", or \"<0.1%\" for a trace."
     },
     {
       "name": "formatTokens",
       "type": "((n: number) => string)",
       "required": false,
-      "defaultValue": "(n: number) =>\n  n >= 999_500 ? `${Number((n / 1_000_000).toPrecision(3))}M` : n >= 1_000 ? `${Number((n / 1_000).toPrecision(3))}K` : `${n}`",
+      "defaultValue": null,
       "description": "Default three digits: \"475K\", \"1.24M\"."
     },
     {
@@ -3542,6 +3551,13 @@
       "description": "Optional host-owned command list. Commands never infer insertion text from an id or label."
     },
     {
+      "name": "connectors",
+      "type": "ChatComposerConnectors",
+      "required": false,
+      "defaultValue": null,
+      "description": "Outside services (MCP servers): a button with the marks of those that are on, opening a panel of switches."
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "required": false,
@@ -3553,7 +3569,7 @@
       "type": "ChatComposerEffort",
       "required": false,
       "defaultValue": null,
-      "description": "Reasoning effort, chosen at the foot of the model menu. Needs `modelItems`."
+      "description": "Reasoning effort, beside the model. Leave it out for a model that has none."
     },
     {
       "name": "labels",
@@ -3603,6 +3619,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Optional host-owned model list. Supplying `[]` renders the localized empty state."
+    },
+    {
+      "name": "modes",
+      "type": "ChatComposerModes",
+      "required": false,
+      "defaultValue": null,
+      "description": "How much the assistant may do unasked: a button that names the choice."
     },
     {
       "name": "onChange",
@@ -3749,7 +3772,7 @@
       "type": "readonly ChatComposerTool[]",
       "required": false,
       "defaultValue": null,
-      "description": "Switches beside the attach button. They fold into its menu when the composer is too narrow for one line."
+      "description": "Switches in the \"+\" menu. One that is on is also a chip in the row, which turns it off."
     },
     {
       "name": "value",
@@ -4309,6 +4332,66 @@
       "description": "Optional host-controlled prefix length while streaming."
     }
   ],
+  "ComposerConnectorList": [
+    {
+      "name": "connectors",
+      "type": "ChatComposerConnectors",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatComposerConnectorLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "isConnectorOn": [
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A few words under the name: \"12 tools\", the account, why it failed."
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "On for this conversation. Only a connected one can be."
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "status",
+      "type": "\"connected\" | \"connecting\" | \"disconnected\" | \"failed\"",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "GenerationStats": [
     {
       "name": "cachedTokens",
@@ -4806,7 +4889,7 @@
       "type": "ReactNode | ((item: LightboxItem, index: number) => ReactNode)",
       "required": false,
       "defaultValue": null,
-      "description": "Host buttons in the toolbar; a function gets the item on screen."
+      "description": "Host buttons in the toolbar; a function gets the item on screen.   * They stand on the dark: `<IconButton tone=\"onDark\">` matches the built-in buttons."
     },
     {
       "name": "alt",
@@ -4960,6 +5043,13 @@
       "description": ""
     },
     {
+      "name": "diagramSize",
+      "type": "((chart: string) => { width: number; height: number; })",
+      "required": false,
+      "defaultValue": null,
+      "description": "The size of a Mermaid chart where the host knows it (its SVG `viewBox`), so the diagram's room is held\nbefore it is drawn and nothing under it moves."
+    },
+    {
       "name": "linkOrigin",
       "type": "string",
       "required": false,
@@ -5057,6 +5147,13 @@
       "required": false,
       "defaultValue": "true",
       "description": "Click the diagram to open a full-screen zoomable view."
+    },
+    {
+      "name": "intrinsicSize",
+      "type": "{ width: number; height: number; }",
+      "required": false,
+      "defaultValue": null,
+      "description": "The drawing's own width and height (its SVG `viewBox`), to hold its room before it is first drawn."
     }
   ],
   "FloatingPanel": [
@@ -6230,6 +6327,170 @@
       "description": ""
     }
   ],
+  "useCodeBlock": [
+    {
+      "name": "defaultExpanded",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "drawn",
+      "type": "unknown",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "foldable",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "payload",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "region",
+      "type": "() => HTMLElement | null | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "settled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": ""
+    }
+  ],
+  "CodeHeader": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "The name, or the tabs."
+    },
+    {
+      "name": "headerRef",
+      "type": "Ref<HTMLDivElement>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Beside a filename."
+    },
+    {
+      "name": "lineCount",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "scrollCue",
+      "type": "string | false",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "CodeCopy": [
+    {
+      "name": "buttonRef",
+      "type": "Ref<HTMLButtonElement>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "copied",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ copy: string; copied: string; full: string; done: string; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onCopy",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "CodeFold": [
+    {
+      "name": "buttonRef",
+      "type": "Ref<HTMLButtonElement>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "controls",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onToggle",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "CodeName": [
+    {
+      "name": "filename",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "CodeLines": [
     {
       "name": "lines",
@@ -7186,7 +7447,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Small uppercase caption above the status line."
+      "description": "Small caption above the status line."
     },
     {
       "name": "stats",
@@ -9165,6 +9426,20 @@
   ],
   "Alert": [
     {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Links or buttons at the end; their own line on a phone."
+    },
+    {
+      "name": "dismissLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of the dismiss button."
+    },
+    {
       "name": "icon",
       "type": "ReactNode",
       "required": false,
@@ -9172,11 +9447,32 @@
       "description": "Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide."
     },
     {
+      "name": "meta",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Small print at the end (a timestamp)."
+    },
+    {
+      "name": "onDismiss",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shows a dismiss (✕) button that calls this."
+    },
+    {
       "name": "title",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
       "description": "Optional bold title above the body."
+    },
+    {
+      "name": "titleInline",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The body follows the title on the same line, in muted ink (under it on a phone)."
     },
     {
       "name": "variant",
@@ -9325,6 +9621,27 @@
       "required": false,
       "defaultValue": null,
       "description": "Glyph before the text, drawn at 12px."
+    },
+    {
+      "name": "onRemove",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a remove (×) button and call this when it is pressed."
+    },
+    {
+      "name": "removeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the remove button."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "sm",
+      "description": "`sm` (default) is 20px; `md` is 24px, gives way in a narrow row and cuts its text."
     },
     {
       "name": "variant",
@@ -9860,7 +10177,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Element id.\n\nNOTE: this renders a `<button role=\"checkbox\">`, and `<label>` — whether\nwrapping or via `htmlFor` — only names real form controls. It does\nnothing for a button. Name it with `aria-label`, or point\n`aria-labelledby` at the text beside it."
+      "description": "Element id.\n\nThis renders a `<button role=\"checkbox\">`. A button is a labelable\nelement, so a wrapping `<label>` or a `<label htmlFor={id}>` names it and\ntoggles it. Without a visible label, pass `aria-label`."
     },
     {
       "name": "onCheckedChange",
@@ -10397,6 +10714,29 @@
       "required": false,
       "defaultValue": null,
       "description": "Optional subtitle displayed below title"
+    }
+  ],
+  "CopyAction": [
+    {
+      "name": "copied",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"default\" | \"danger\" | \"onDark\"",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "CustomSelect": [
@@ -11109,6 +11449,13 @@
       "description": "`md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph\nbox with a 24 px hit area (`hit-area`), for inline close buttons."
     },
     {
+      "name": "tone",
+      "type": "\"default\" | \"onDark\"",
+      "required": false,
+      "defaultValue": "default",
+      "description": "`onDark` for a button on a photograph or a dark scrim, such as an `ImageLightbox` action."
+    },
+    {
       "name": "tooltip",
       "type": "boolean",
       "required": false,
@@ -11522,6 +11869,13 @@
       "description": "Unknown duration: animated sliding bar, no percentage announced."
     },
     {
+      "name": "indicatorClassName",
+      "type": "string",
+      "required": false,
+      "defaultValue": "bg-[var(--fill-ink,var(--text-primary))]",
+      "description": "Colour of the filled part, replacing the default ink (`bg-primary` for a proportion in the brand colour)."
+    },
+    {
       "name": "label",
       "type": "string",
       "required": false,
@@ -11604,6 +11958,15 @@
       "required": false,
       "defaultValue": null,
       "description": "Indent to align with checkbox/radio items."
+    }
+  ],
+  "AccordionContent": [
+    {
+      "name": "keepMounted",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Closed content stays in the page (server-rendered, found by crawlers), inert."
     }
   ],
   "Flex": [
@@ -12362,29 +12725,6 @@
       "description": "The headline value. `null`/`undefined` renders an em dash."
     }
   ],
-  "ConfirmCloseDialog": [
-    {
-      "name": "isOpen",
-      "type": "boolean",
-      "required": true,
-      "defaultValue": null,
-      "description": "Whether the dialog is open"
-    },
-    {
-      "name": "onDiscard",
-      "type": "() => void",
-      "required": true,
-      "defaultValue": null,
-      "description": "Called when user chooses to discard changes"
-    },
-    {
-      "name": "onKeepEditing",
-      "type": "() => void",
-      "required": true,
-      "defaultValue": null,
-      "description": "Called when user chooses to keep editing"
-    }
-  ],
   "ModalShell": [
     {
       "name": "children",
@@ -12969,13 +13309,6 @@
       "description": "Several values: chips in the field, and the panel stays open."
     },
     {
-      "name": "note",
-      "type": "string",
-      "required": false,
-      "defaultValue": null,
-      "description": "A few quiet words after the chosen name, in the field: a setting made in `footer`."
-    },
-    {
       "name": "onChange",
       "type": "((value: string) => void) | ((value: string[]) => void)",
       "required": true,
@@ -13104,11 +13437,18 @@
       "description": ""
     },
     {
+      "name": "onPin",
+      "type": "((value: string, source: HTMLButtonElement) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Given, the row has a pin button."
+    },
+    {
       "name": "onSelect",
-      "type": "() => void",
+      "type": "(value: string) => void",
       "required": true,
       "defaultValue": null,
-      "description": ""
+      "description": "Given the row's value, so one function serves every row and an unchanged row is not redrawn."
     },
     {
       "name": "option",
@@ -13118,8 +13458,15 @@
       "description": ""
     },
     {
-      "name": "pin",
-      "type": "{ on: boolean; label: string; toggle: (source: HTMLButtonElement) => void; }",
+      "name": "pinLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of the pin button."
+    },
+    {
+      "name": "pinned",
+      "type": "boolean",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -13236,6 +13583,13 @@
   ],
   "SegmentedBar": [
     {
+      "name": "barProps",
+      "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; })",
+      "required": false,
+      "defaultValue": null,
+      "description": "@internal Extra attributes of the bar, for `StackedProgress`."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -13278,6 +13632,13 @@
       "description": "Markers over the bar (peak, soft/hard limit). Drawn as thin ticks that\nextend slightly past the track; purely decorative for assistive tech, so\nput the meaning in `label` as well."
     },
     {
+      "name": "progressbar",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The bar stands for progress towards `total`: it is a `progressbar` named by `label`, announcing the share\nthat is filled. Without a legend or marks it is the bar alone, and `className` goes on it."
+    },
+    {
       "name": "segments",
       "type": "BarSegment[]",
       "required": true,
@@ -13290,6 +13651,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Axis total. Defaults to the sum of segment values; the remainder shows as track."
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "`progressbar`: the reading in words (\"12,000 of 48,000 tokens\")."
     }
   ],
   "SegmentedSelect": [
@@ -13684,6 +14052,22 @@
       "description": "Intrinsic viewBox width; the SVG still scales to its container."
     }
   ],
+  "SpinnerGlyph": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "StackedProgress": [
     {
       "name": "className",
@@ -13937,8 +14321,8 @@
       "name": "variant",
       "type": "\"icon\" | \"pill\"",
       "required": false,
-      "defaultValue": "icon",
-      "description": "Visual variant: `icon` (default, icon-only) or `pill`."
+      "defaultValue": null,
+      "description": "@deprecated No effect: both are the same round 36px ghost button."
     }
   ],
   "TimeSeriesChart": [

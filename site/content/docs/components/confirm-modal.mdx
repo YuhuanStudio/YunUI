@@ -10,7 +10,7 @@ import { ConfirmModal } from "@yuhuanowo/yunui";
 
 ## Basic
 
-Keep `isOpen` in state, run your action in `onConfirm`, and close via `onClose`. The `variant` (`danger` / `warning` / `info` / `success`, default `warning`) sets the icon and its colour. The confirm button is red for `danger`, amber for `warning` and the solid primary for the others. Focus starts on the confirm button, and nothing closes the dialog while `isLoading`. It shares its header, footer and scrim with `Dialog`, `Modal` and `Sheet`.
+Keep `isOpen` in state, run your action in `onConfirm`, and close via `onClose`. The `variant` (`danger` / `warning` / `info` / `success`, default `warning`) sets the icon and its colour. The confirm button is red for `danger`, amber for `warning` and the solid primary for the others. For `danger` and `warning` the focus starts on Cancel, so a second press of Enter confirms nothing; for `info` and `success` it starts on the confirm button. Nothing closes the dialog while `isLoading`. It shares its header, footer and scrim with `Dialog`, `Modal` and `Sheet`.
 
 <ComponentPreview title="Confirm an action">
   <ConfirmModalDemo />

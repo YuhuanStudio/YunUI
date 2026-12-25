@@ -201,22 +201,20 @@ export function NavItemDemo() {
 export function CheckboxDemo() {
   const [a, setA] = useState(true);
   const [b, setB] = useState(false);
-  // `aria-labelledby`, not a wrapping <label>: Radix renders a
-  // `<button role="checkbox">`, and <label> only names form controls — it does
-  // nothing for a button, so the wrapped version produced an unnamed checkbox.
+  // A button is labelable: <label htmlFor> names the checkbox and a press on the words toggles it.
   return (
     <div className="flex flex-col gap-3">
       <span className="flex items-center gap-2 text-sm">
-        <Checkbox checked={a} onCheckedChange={setA} id="cb-a" aria-labelledby="cb-a-label" />
-        <span id="cb-a-label">Subscribe to updates</span>
+        <Checkbox checked={a} onCheckedChange={setA} id="cb-a" />
+        <label htmlFor="cb-a">Subscribe to updates</label>
       </span>
       <span className="flex items-center gap-2 text-sm">
-        <Checkbox checked={b} onCheckedChange={setB} id="cb-b" aria-labelledby="cb-b-label" />
-        <span id="cb-b-label">Remember this device</span>
+        <Checkbox checked={b} onCheckedChange={setB} id="cb-b" />
+        <label htmlFor="cb-b">Remember this device</label>
       </span>
       <span className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Checkbox checked={false} onCheckedChange={() => {}} disabled id="cb-c" aria-labelledby="cb-c-label" />
-        <span id="cb-c-label">Disabled option</span>
+        <Checkbox checked={false} onCheckedChange={() => {}} disabled id="cb-c" />
+        <label htmlFor="cb-c">Disabled option</label>
       </span>
     </div>
   );
@@ -616,6 +614,21 @@ export function SessionItemDemo() {
     <div className="w-full max-w-md space-y-4">
       {sessions.filter((s) => s.current).map(row)}
       <RowList aria-label="Other sessions">{sessions.filter((s) => !s.current).map(row)}</RowList>
+      <div className="text-ui">
+        {sessions.map(({ id, icon: Icon, name, time, current }) => (
+          <SessionItem
+            key={id}
+            variant="row"
+            icon={<Icon size={14} />}
+            name={name}
+            time={time}
+            current={current}
+            selected={current}
+            labels={{ revoke: "Revoke" }}
+            onRevoke={() => setSessions((prev) => prev.filter((x) => x.id !== id))}
+          />
+        ))}
+      </div>
     </div>
   );
 }

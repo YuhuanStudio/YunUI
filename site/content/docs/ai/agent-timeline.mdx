@@ -43,7 +43,7 @@ Each block is a discriminated union on `kind`. A `reasoning` block collapses its
 
 ## Approval prompts
 
-An `approval` block renders an inline allow/deny panel and fires `onApprove` / `onReject` with the block `id`. Once decided, pass `decision` (and `decidedLabel`) to freeze it into a resolved state.
+An `approval` block renders an inline allow/deny panel and fires `onApprove` / `onReject` with the block `id`. Once decided, pass `decision` (and `decidedLabel`) to freeze it into a resolved state. Without `decidedLabel` the row says "Approved", "Rejected" or "Expired"; replace those with `labels.approved`, `labels.rejected` and `labels.expired`. An approval's title wraps instead of being cut.
 
 <ComponentPreview title="Approval prompts">
   <div className="w-full max-w-xl">

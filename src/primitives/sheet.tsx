@@ -7,7 +7,7 @@ import { useBodyScrollLock, useFocusTrap } from "../lib/hooks";
 import { cn } from "../lib/cn";
 import { ScrollFade } from "./scroll-fade";
 import { dialogClass, IconAction } from "./parts";
-import { footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./modal/anatomy";
+import { bodyTopClass, footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./modal/anatomy";
 
 interface SheetProps {
     /** Whether the sheet is open (controlled). */
@@ -162,7 +162,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             </div>
                         </div>
                         <ScrollFade
-                            className={cn("min-h-0 flex-1 px-5 pb-5", "pt-1")}
+                            className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!description))}
                             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
                         >
                             {children}

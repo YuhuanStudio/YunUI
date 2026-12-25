@@ -18,7 +18,7 @@ import { StableHeight } from "@yuhuanowo/yunui";
 
 只处理布局，没有外观。`className` 决定方块在父层的位置，`panelsClassName` 决定面板间距。
 
-只有当区域位于可滚动元素（`overflow-y: auto` 或 `scroll`）内时，锁定才会提前解除。如果滚动的是整个文档，高度会一直保持，直到组件卸载或再次切换标签页。
+无论滚动的是整个页面，还是包住该区域的元素（`overflow-y: auto` 或 `scroll`），锁定都会解除。
 
 ## 属性
 

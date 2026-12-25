@@ -105,8 +105,17 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Omit<AccordionPrimitive.AccordionContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "Omit<AccordionPrimitive.AccordionContentProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<Omit<AccordionPrimitive.AccordionContentProps & React.RefAttributes<HTMLDivElement>, \"ref\">, \"asChild\" | \"forceMount\"> & { keepMounted?: boolean; } & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<Omit<AccordionPrimitive.AccordionContentProps & React.RefAttributes<HTMLDivElement>, \"ref\">, \"asChild\" | \"forceMount\"> & { keepMounted?: boolean; } & React.RefAttributes<HTMLDivElement>",
+      "propsFields": [
+        {
+          "name": "keepMounted",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Closed content stays in the page (server-rendered, found by crawlers), inert.",
+          "source": "src/primitives/accordion.tsx"
+        }
+      ],
       "inheritsExternalProps": true
     },
     {
@@ -166,9 +175,24 @@
           "route": "/docs/components/alert"
         }
       },
-      "signature": "({ className, variant, title, icon, children, ...props }: AlertProps): React.JSX.Element",
+      "signature": "({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, children, ...props }: AlertProps): React.JSX.Element",
       "props": "AlertProps",
       "propsFields": [
+        {
+          "name": "actions",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Links or buttons at the end; their own line on a phone.",
+          "source": "src/primitives/alert.tsx"
+        },
+        {
+          "name": "dismissLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the dismiss button.",
+          "source": "src/primitives/alert.tsx",
+          "default": "\"Dismiss\""
+        },
         {
           "name": "icon",
           "required": false,
@@ -177,10 +201,31 @@
           "source": "src/primitives/alert.tsx"
         },
         {
+          "name": "meta",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Small print at the end (a timestamp).",
+          "source": "src/primitives/alert.tsx"
+        },
+        {
+          "name": "onDismiss",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Shows a dismiss (✕) button that calls this.",
+          "source": "src/primitives/alert.tsx"
+        },
+        {
           "name": "title",
           "required": false,
           "type": "React.ReactNode",
           "description": "Optional bold title above the body.",
+          "source": "src/primitives/alert.tsx"
+        },
+        {
+          "name": "titleInline",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The body follows the title on the same line, in muted ink (under it on a phone).",
           "source": "src/primitives/alert.tsx"
         },
         {
@@ -678,7 +723,7 @@
           "route": "/docs/components/badge"
         }
       },
-      "signature": "({ className, variant, icon, children, ...props }: BadgeProps): React.JSX.Element",
+      "signature": "({ className, variant, icon, size, onRemove, removeLabel, children, ...props }: BadgeProps): React.JSX.Element",
       "props": "BadgeProps",
       "propsFields": [
         {
@@ -686,6 +731,28 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Glyph before the text, drawn at 12px.",
+          "source": "src/primitives/badge.tsx"
+        },
+        {
+          "name": "onRemove",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Show a remove (×) button and call this when it is pressed.",
+          "source": "src/primitives/badge.tsx"
+        },
+        {
+          "name": "removeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Accessible name of the remove button.",
+          "source": "src/primitives/badge.tsx",
+          "default": "\"Remove\""
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "\"sm\" | \"md\" | undefined",
+          "description": "`sm` (default) is 20px; `md` is 24px, gives way in a narrow row and cuts its text.",
           "source": "src/primitives/badge.tsx"
         },
         {
@@ -1909,7 +1976,7 @@
           "name": "id",
           "required": false,
           "type": "string | undefined",
-          "description": "Element id.\n\nNOTE: this renders a `<button role=\"checkbox\">`, and `<label>` — whether\nwrapping or via `htmlFor` — only names real form controls. It does\nnothing for a button. Name it with `aria-label`, or point\n`aria-labelledby` at the text beside it.",
+          "description": "Element id.\n\nThis renders a `<button role=\"checkbox\">`. A button is a labelable\nelement, so a wrapping `<label>` or a `<label htmlFor={id}>` names it and\ntoggles it. Without a visible label, pass `aria-label`.",
           "source": "src/primitives/checkbox.tsx"
         },
         {
@@ -1963,7 +2030,7 @@
           "name": "id",
           "required": false,
           "type": "string | undefined",
-          "description": "Element id.\n\nNOTE: this renders a `<button role=\"checkbox\">`, and `<label>` — whether\nwrapping or via `htmlFor` — only names real form controls. It does\nnothing for a button. Name it with `aria-label`, or point\n`aria-labelledby` at the text beside it.",
+          "description": "Element id.\n\nThis renders a `<button role=\"checkbox\">`. A button is a labelable\nelement, so a wrapping `<label>` or a `<label htmlFor={id}>` names it and\ntoggles it. Without a visible label, pass `aria-label`.",
           "source": "src/primitives/checkbox.tsx"
         },
         {
@@ -3937,7 +4004,7 @@
       "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuItem } from \"@yuhuanowo/yunui\";",
-      "description": "A clickable menu action. `inset` adds left padding to align with checkable items.",
+      "description": "A clickable menu action. `inset` adds left padding to line up with rows that have an icon.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -3965,7 +4032,7 @@
       "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuLabel } from \"@yuhuanowo/yunui\";",
-      "description": "Non-interactive section heading inside the menu. `inset` indents it to align with items.",
+      "description": "Non-interactive section heading inside the menu. `inset` indents it to line up with rows that have an icon.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -4126,7 +4193,7 @@
       "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenuSubTrigger } from \"@yuhuanowo/yunui\";",
-      "description": "Item that opens a nested submenu. `inset` adds left padding to align with checkable items.",
+      "description": "Item that opens a nested submenu. `inset` adds left padding to line up with rows that have an icon.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -4943,6 +5010,13 @@
           "type": "number | undefined",
           "description": "Exact width (px) when the panel is asked to follow the anchor's width.",
           "source": "src/lib/floating-panel.tsx"
+        },
+        {
+          "name": "zIndex",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it.",
+          "source": "src/lib/floating-panel.tsx"
         }
       ]
     },
@@ -5602,7 +5676,7 @@
       "source": "src/primitives/hold-button.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { HoldButton } from \"@yuhuanowo/yunui\";",
-      "description": "A button for a step that should not happen by a slip — giving up, ending early, wiping: it acts only after\nbeing held (pointer, or Space / Enter) for `duration`, and fills from the left while held; letting go early\ncancels. Under reduced motion the fill steps instead of sliding, and the hold is still required.",
+      "description": "A button for a step that should not happen by a slip — giving up, ending early, wiping: it acts only after\nbeing held (pointer, or Space / Enter) for `duration`, and fills from the left while held; letting go early\ncancels. The fill is the only sign of how long to hold, so it also fills steadily under reduced motion.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -10571,9 +10645,16 @@
           "route": "/docs/components/segmented-bar"
         }
       },
-      "signature": "({ segments, total, marks, height, legend, formatValue, label, className, }: SegmentedBarProps): JSX.Element",
+      "signature": "({ segments, total, marks, height, legend, formatValue, label, progressbar, valueText, className, barProps, }: SegmentedBarProps): JSX.Element",
       "props": "SegmentedBarProps",
       "propsFields": [
+        {
+          "name": "barProps",
+          "required": false,
+          "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; }) | undefined",
+          "description": "",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
         {
           "name": "className",
           "required": false,
@@ -10617,6 +10698,13 @@
           "source": "src/primitives/segmented-bar.tsx"
         },
         {
+          "name": "progressbar",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The bar stands for progress towards `total`: it is a `progressbar` named by `label`, announcing the share\nthat is filled. Without a legend or marks it is the bar alone, and `className` goes on it.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
           "name": "segments",
           "required": true,
           "type": "BarSegment[]",
@@ -10628,6 +10716,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Axis total. Defaults to the sum of segment values; the remainder shows as track.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`progressbar`: the reading in words (\"12,000 of 48,000 tokens\").",
           "source": "src/primitives/segmented-bar.tsx"
         }
       ]
@@ -10649,6 +10744,13 @@
       },
       "propsFields": [
         {
+          "name": "barProps",
+          "required": false,
+          "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; }) | undefined",
+          "description": "",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
           "name": "className",
           "required": false,
           "type": "string | undefined",
@@ -10691,6 +10793,13 @@
           "source": "src/primitives/segmented-bar.tsx"
         },
         {
+          "name": "progressbar",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "The bar stands for progress towards `total`: it is a `progressbar` named by `label`, announcing the share\nthat is filled. Without a legend or marks it is the bar alone, and `className` goes on it.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
           "name": "segments",
           "required": true,
           "type": "BarSegment[]",
@@ -10702,6 +10811,13 @@
           "required": false,
           "type": "number | undefined",
           "description": "Axis total. Defaults to the sum of segment values; the remainder shows as track.",
+          "source": "src/primitives/segmented-bar.tsx"
+        },
+        {
+          "name": "valueText",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`progressbar`: the reading in words (\"12,000 of 48,000 tokens\").",
           "source": "src/primitives/segmented-bar.tsx"
         }
       ]
@@ -11405,7 +11521,7 @@
       "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { SelectItem } from \"@yuhuanowo/yunui\";",
-      "description": "A selectable option in the dropdown (shows a check when selected).",
+      "description": "A selectable option in the dropdown. The line at its left marks the chosen one.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -12388,7 +12504,7 @@
       "source": "src/primitives/stacked-progress.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { StackedProgress } from \"@yuhuanowo/yunui\";",
-      "description": "",
+      "description": "`SegmentedBar` standing for progress: the segments are cut off at the total, and their names are its tooltip.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -13462,14 +13578,14 @@
       "source": "src/primitives/tag.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tag } from \"@yuhuanowo/yunui\";",
-      "description": "A small label, optionally removable. Use `Badge` for non-interactive status text.",
+      "description": "A small label, optionally removable: `Badge` at `size=\"md\"`. Use `Badge` for non-interactive status text.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
           "route": "/docs/components"
         }
       },
-      "signature": "({ className, children, onRemove, removeLabel, ...props }: TagProps): React.JSX.Element",
+      "signature": "(props: TagProps): React.JSX.Element",
       "props": "TagProps",
       "propsFields": [
         {
@@ -13747,7 +13863,7 @@
           "route": "/docs/components/theme-toggle"
         }
       },
-      "signature": "({ variant, align, className }: ThemeToggleProps): React.JSX.Element",
+      "signature": "({ align, className }: ThemeToggleProps): React.JSX.Element",
       "props": "ThemeToggleProps",
       "propsFields": [
         {
@@ -13768,7 +13884,7 @@
           "name": "variant",
           "required": false,
           "type": "\"icon\" | \"pill\" | undefined",
-          "description": "Visual variant: `icon` (default, icon-only) or `pill`.",
+          "description": "",
           "source": "src/primitives/theme-toggle.tsx"
         }
       ]
@@ -14401,7 +14517,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "({ position, visibleToasts, expand, toastOptions, style, ...props }: ToasterProps): JSX.Element",
+      "signature": "({ position, visibleToasts, expand, toastOptions, style, icons, ...props }: ToasterProps): JSX.Element",
       "props": "ToasterProps",
       "inheritsExternalProps": true
     },
@@ -14910,7 +15026,7 @@
       "source": "src/lib/theme.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import type { YunUISolid } from \"@yuhuanowo/yunui\";",
-      "description": "How solid (filled) surfaces derive their color.",
+      "description": "",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -14927,7 +15043,7 @@
       "source": "src/lib/theme.ts",
       "declarationFile": "dist/index.d.ts",
       "import": "import type { YunUISurface } from \"@yuhuanowo/yunui\";",
-      "description": "Whether elevated surfaces are opaque or frosted.",
+      "description": "",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -16125,7 +16241,7 @@
           "name": "avatarUrl",
           "required": false,
           "type": "string | null | undefined",
-          "description": "Avatar image URL; a glyph is shown when absent.",
+          "description": "Avatar image URL; initials from the name or email are shown when absent.",
           "source": "src/ai/account-menu.tsx"
         },
         {
@@ -17364,6 +17480,14 @@
       },
       "propsFields": [
         {
+          "name": "approved",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A decided request, where the block has no `decidedLabel`.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Approved\""
+        },
+        {
           "name": "askAgain",
           "required": false,
           "type": "string | undefined",
@@ -17480,6 +17604,14 @@
           "type": "string | undefined",
           "description": "The status line of a queued job without `statusText`. Default \"Queued\".",
           "source": "src/ai/agent-job-card.tsx"
+        },
+        {
+          "name": "rejected",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Denied\""
         },
         {
           "name": "resume",
@@ -17904,7 +18036,7 @@
           "name": "onStop",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Puts a foot under the list with \"Step 2 of 5\" and Stop.",
+          "description": "Puts Stop at the end of the header while the plan runs or waits.",
           "source": "src/ai/agent-plan.tsx"
         },
         {
@@ -18052,7 +18184,7 @@
           "name": "step",
           "required": false,
           "type": "((current: number, total: number) => string) | undefined",
-          "description": "Default \"Step 2 of 5\".",
+          "description": "",
           "source": "src/ai/agent-plan.tsx"
         },
         {
@@ -18156,7 +18288,7 @@
           "name": "onStop",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Puts a foot under the list with \"Step 2 of 5\" and Stop.",
+          "description": "Puts Stop at the end of the header while the plan runs or waits.",
           "source": "src/ai/agent-plan.tsx"
         },
         {
@@ -19253,6 +19385,14 @@
       },
       "propsFields": [
         {
+          "name": "approved",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A decided request, where the block has no `decidedLabel`.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Approved\""
+        },
+        {
           "name": "askAgain",
           "required": false,
           "type": "string | undefined",
@@ -19341,6 +19481,14 @@
           "description": "",
           "source": "src/ai/agent-timeline.tsx",
           "default": "\"1 of 3\""
+        },
+        {
+          "name": "rejected",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Denied\""
         },
         {
           "name": "running",
@@ -24121,7 +24269,7 @@
       "source": "src/ai/model-usage-row.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { ModelUsageRow } from \"@yuhuanowo/yunui/ai\";",
-      "description": "One model's line in a usage list: its mark and name, what it did, and calls ·\ntokens · cost, formatted the way `GenerationStats` formats them. Presentational;\nthe host sums its own data.",
+      "description": "One model's line in a usage list: its mark and name, what it did, and calls ·\ntokens · cost, in the short form every usage surface shows. Presentational;\nthe host sums its own data.",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -24167,7 +24315,7 @@
           "name": "formatTokens",
           "required": false,
           "type": "((n: number) => string) | undefined",
-          "description": "Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`).",
+          "description": "Replace the number formatting (default: `formatTokensShort`, `formatCostUsd(usd, 2)`).",
           "source": "src/ai/model-usage-row.tsx"
         },
         {
@@ -24241,7 +24389,7 @@
           "name": "tokens",
           "required": false,
           "type": "((n: number) => string) | undefined",
-          "description": "\"3.40K tokens\". Default `${formatTokenCount(n)} tokens`.",
+          "description": "\"3.4K tokens\". Default `${formatTokensShort(n)} tokens`.",
           "source": "src/ai/model-usage-row.tsx"
         }
       ]
@@ -24294,7 +24442,7 @@
           "name": "formatTokens",
           "required": false,
           "type": "((n: number) => string) | undefined",
-          "description": "Replace the number formatting (default: `formatTokenCount`, `formatCostUsd(usd, 2)`).",
+          "description": "Replace the number formatting (default: `formatTokensShort`, `formatCostUsd(usd, 2)`).",
           "source": "src/ai/model-usage-row.tsx"
         },
         {
@@ -28076,6 +28224,14 @@
           "description": "",
           "source": "src/chat/composer-connectors.tsx",
           "default": "\"Manage connectors\""
+        },
+        {
+          "name": "reconnect",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For one whose sign-in failed or ran out.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Sign in again\""
         }
       ]
     },
@@ -28315,6 +28471,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "reconnect",
+          "required": false,
+          "type": "string | undefined",
+          "description": "For one whose sign-in failed or ran out.",
+          "source": "src/chat/composer-connectors.tsx",
+          "default": "\"Sign in again\""
         },
         {
           "name": "recording",
@@ -34356,7 +34520,7 @@
           "route": "/docs/patterns/banner"
         }
       },
-      "signature": "({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, role, className, }: BannerProps): JSX.Element",
+      "signature": "({ tone, title, description, dismissible, onDismiss, role, ...rest }: BannerProps): JSX.Element",
       "props": "BannerProps",
       "propsFields": [
         {
@@ -36235,9 +36399,10 @@
         {
           "name": "message",
           "required": false,
-          "type": "string | undefined",
-          "description": "",
-          "source": "src/patterns/error-boundary.tsx"
+          "type": "string | ((error: Error) => string) | undefined",
+          "description": "The sentence under the title. The error's own message is never shown unless a function returns it.",
+          "source": "src/patterns/error-boundary.tsx",
+          "default": "\"An unexpected error occurred.\""
         },
         {
           "name": "retry",
@@ -36331,7 +36496,7 @@
       "source": "src/patterns/faq.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { FAQ } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "Accordion list of questions where one item expands at a time.",
+      "description": "Accordion list of questions where one item expands at a time. Shut answers stay in the page.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -36433,7 +36598,7 @@
       "source": "src/patterns/feature-card.tsx",
       "declarationFile": "dist/patterns.d.ts",
       "import": "import { FeatureCard } from \"@yuhuanowo/yunui/patterns\";",
-      "description": "The marketing feature tile: an icon, a title, a line of copy, and\n— the part that makes it feel considered — a hover that *glows* rather than\nmoves. A hairline catches the light along the top edge and a soft radial\nbloom fades in at the corner while the card lifts a single pixel.\n\nThis is the card that Yunxin's landing and Fellows pages repeat; it was\nhand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard } is\nthe sibling for asymmetric bento layouts — same hover language, glass surface.",
+      "description": "The marketing feature tile: an icon, a title, a line of copy, and\n— the part that makes it feel considered — a hover that *glows* rather than\nmoves. A hairline catches the light along the top edge and a soft radial\nbloom fades in at the corner while the card lifts 4px.\n\nThis is the card that Yunxin's landing and Fellows pages repeat; it was\nhand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard } is\nthe sibling for asymmetric bento layouts — same hover language, glass surface.",
       "docs": {
         "overview": {
           "path": "site/content/docs/patterns/index.mdx",
@@ -38603,7 +38768,7 @@
           "name": "label",
           "required": false,
           "type": "ReactNode",
-          "description": "Small uppercase caption above the status line.",
+          "description": "Small caption above the status line.",
           "source": "src/patterns/membership-card.tsx"
         },
         {
@@ -38672,7 +38837,7 @@
           "name": "label",
           "required": false,
           "type": "ReactNode",
-          "description": "Small uppercase caption above the status line.",
+          "description": "Small caption above the status line.",
           "source": "src/patterns/membership-card.tsx"
         },
         {

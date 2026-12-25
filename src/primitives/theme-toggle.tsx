@@ -10,7 +10,7 @@ import { cn } from "../lib/cn";
 import { IconAction, panelClass } from "./parts";
 
 interface ThemeToggleProps {
-    /** Visual variant: `icon` (default, icon-only) or `pill`. */
+    /** @deprecated No effect: both are the same round 36px ghost button. */
     variant?: "icon" | "pill";
     /** Dropdown alignment: `left` or `right` (default). */
     align?: "left" | "right";
@@ -19,7 +19,7 @@ interface ThemeToggleProps {
 }
 
 /** Theme switcher dropdown (light / dark / true-black / system) backed by next-themes. */
-export function ThemeToggle({ variant = "icon", align = "right", className = "" }: ThemeToggleProps) {
+export function ThemeToggle({ align = "right", className = "" }: ThemeToggleProps) {
     const { theme, setTheme } = useTheme()
     const t = useYunUI().useT("common.theme")
     const [mounted, setMounted] = React.useState(false)
@@ -39,14 +39,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
     if (!mounted) {
         return (
             <div className={className}>
-                {variant === "pill" ? (
-                    /* Must match the mounted trigger's footprint (h-9, px-3 + one
-                       14px icon ≈ w-10) — a wider skeleton reads as a stray blank
-                       pill strip before hydration. */
-                    <div className="h-9 w-10 rounded-full bg-muted border border-hairline" />
-                ) : (
-                    <div className="size-9" />
-                )}
+                <div className="size-9" />
             </div>
         )
     }
@@ -54,39 +47,18 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
     return (
         <div ref={containerRef} className={`relative ${className}`}>
             {/* Trigger */}
-            {variant === "pill" ? (
-                <button
-                    ref={triggerRef}
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected border border-hairline text-soft hover:text-foreground focus-ring"
-                    aria-label={t("toggle")}
-                    aria-expanded={isOpen}
-                    aria-haspopup="menu"
-                >
-                    {/* Stack both icons in one 14px slot. With the Sun in-flow and
-                        the Moon absolutely positioned against the button, dark mode
-                        showed the Moon off-center next to the invisible Sun's empty
-                        layout slot — a lopsided pill with a blank stretch. */}
-                    <span className="relative flex h-3.5 w-3.5 items-center justify-center">
-                        <Sun size={14} className="rotate-0 scale-100 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0" />
-                        <Moon size={14} className="absolute inset-0 rotate-90 scale-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
-                    </span>
-                </button>
-            ) : (
-                <IconAction
-                    ref={triggerRef}
-                    size="lg"
-                    label={t("toggle")}
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="relative"
-                    aria-expanded={isOpen}
-                    aria-haspopup="menu"
-                >
-                    <Sun className="absolute rotate-0 scale-100 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute rotate-90 scale-0 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
-                </IconAction>
-            )}
+            <IconAction
+                ref={triggerRef}
+                size="lg"
+                label={t("toggle")}
+                onClick={() => setIsOpen(!isOpen)}
+                className="relative"
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
+            >
+                <Sun className="absolute rotate-0 scale-100 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute rotate-90 scale-0 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
+            </IconAction>
 
             {/* Dropdown */}
             {isOpen && (

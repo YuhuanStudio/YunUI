@@ -99,16 +99,4 @@ export interface RegenerateConfirmModalProps
     itemName: string;
 }
 
-/**
- * Confirm Close Dialog Props
- *
- * For unsaved changes confirmation
- */
-export interface ConfirmCloseDialogProps {
-    /** Whether the dialog is open */
-    isOpen: boolean;
-    /** Called when user chooses to discard changes */
-    onDiscard: () => void;
-    /** Called when user chooses to keep editing */
-    onKeepEditing: () => void;
-}
+

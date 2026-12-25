@@ -1,7 +1,6 @@
 "use client";
 
-import { cn } from "../lib/cn";
-import { TONE_VAR, trackClass } from "./chart-parts";
+import { SegmentedBar } from "./segmented-bar";
 
 // =====================================================
 // STACKED PROGRESS
@@ -46,36 +45,23 @@ export function stackedFractions(segments: readonly { value: number }[], total: 
     });
 }
 
+/** `SegmentedBar` standing for progress: the segments are cut off at the total, and their names are its tooltip. */
 export function StackedProgress({ segments, total, label, valueText, height = 4, className }: StackedProgressProps) {
     const fractions = stackedFractions(segments, total);
-    const filled = fractions.reduce((a, b) => a + b, 0);
     const tip = segments
         .filter((s, i) => s.label && fractions[i] > 0)
         .map((s) => s.label)
         .join(" · ");
     return (
-        <div
-            role="progressbar"
-            aria-label={label}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(filled * 100)}
-            aria-valuetext={valueText}
-            title={tip || valueText}
-            data-yunui="stacked-progress"
-            className={cn("flex w-full overflow-hidden rounded-full", trackClass, className)}
-            style={{ height }}
-        >
-            {segments.map((s, i) =>
-                fractions[i] > 0 ? (
-                    <span
-                        key={i}
-                        data-tone={s.tone}
-                        className="h-full last:rounded-r-full"
-                        style={{ width: `${fractions[i] * 100}%`, backgroundColor: TONE_VAR[s.tone] }}
-                    />
-                ) : null
-            )}
-        </div>
+        <SegmentedBar
+            progressbar
+            segments={segments.map((s, i) => ({ value: fractions[i], tone: s.tone }))}
+            total={1}
+            label={label}
+            valueText={valueText}
+            height={height}
+            className={className}
+            barProps={{ title: tip || valueText, "data-yunui": "stacked-progress" }}
+        />
     );
 }

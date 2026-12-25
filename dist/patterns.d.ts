@@ -2,7 +2,7 @@ import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-DlEw48j6.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
-import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
+import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
 export { I as IconTile, a as IconTileProps } from './icon-tile-BcGSQBQp.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
@@ -38,7 +38,7 @@ interface FAQProps {
     /** Which item starts expanded (default: first). Pass null for all collapsed. */
     defaultOpenIndex?: number | null;
 }
-/** Accordion list of questions where one item expands at a time. */
+/** Accordion list of questions where one item expands at a time. Shut answers stay in the page. */
 declare function FAQ({ items, defaultOpenIndex }: FAQProps): React$1.JSX.Element;
 
 interface LLMCopyButtonProps {
@@ -411,7 +411,11 @@ declare function FellowsBanner({ title, description, ctaText, features, href, cl
 
 interface ErrorBoundaryLabels {
     title?: string;
-    message?: string;
+    /**
+     * The sentence under the title. The error's own message is never shown unless a function returns it.
+     * @defaultValue "An unexpected error occurred."
+     */
+    message?: string | ((error: Error) => string);
     retry?: string;
 }
 interface ErrorBoundaryProps {
@@ -726,7 +730,7 @@ interface BannerProps {
     role?: "status" | "alert";
     className?: string;
 }
-declare function Banner({ tone, icon, title, description, meta, actions, dismissible, onDismiss, dismissLabel, role, className, }: BannerProps): React$1.JSX.Element;
+declare function Banner({ tone, title, description, dismissible, onDismiss, role, ...rest }: BannerProps): React$1.JSX.Element;
 
 /** An icon trigger (the bell) carrying an unread-count badge. */
 interface NotificationBellProps {
@@ -986,7 +990,7 @@ interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">
  * The marketing feature tile: an icon, a title, a line of copy, and
  * — the part that makes it feel considered — a hover that *glows* rather than
  * moves. A hairline catches the light along the top edge and a soft radial
- * bloom fades in at the corner while the card lifts a single pixel.
+ * bloom fades in at the corner while the card lifts 4px.
  *
  * This is the card that Yunxin's landing and Fellows pages repeat; it was
  * hand-rolled in both. Prefer it for uniform feature grids. {@link BentoCard} is
@@ -1013,7 +1017,7 @@ interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
      * lucide icon sized `w-48 h-48`; the component positions it.
      */
     watermark?: ReactNode;
-    /** Small uppercase caption above the status line. */
+    /** Small caption above the status line. */
     label?: ReactNode;
     /** The membership's headline state — "Active", "Renews in 12 days". */
     status?: ReactNode;
@@ -1636,7 +1640,11 @@ type HoverRowProps = (HTMLAttributes<HTMLDivElement> & {
 }) | (ButtonHTMLAttributes<HTMLButtonElement> & {
     onClick: NonNullable<ButtonHTMLAttributes<HTMLButtonElement>["onClick"]>;
 });
-/** A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`. */
+/**
+ * A list row with a hover fill. Pass `onClick` to render a real `button`; otherwise a plain `div`.
+ *
+ * @deprecated Use `ListItem`: a button by default, or `asChild` for a link or another element.
+ */
 declare function HoverRow(props: HoverRowProps): React$1.JSX.Element;
 
 interface TraceTrack {

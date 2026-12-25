@@ -49,8 +49,5 @@ describe("Picker without a search box", () => {
 
 describe("brand colour", () => {
   const css = readFileSync("styles/yunui.css", "utf8");
-  it("keeps the solid action in ink under the gray brand", () => {
-    expect(css).toMatch(/\[data-accent-source="brand"\]\[data-brand="gray"\][^{]*\{[^}]*--brand-solid-strong: var\(--text-primary\)/);
-  });
   // Whether each part really takes the brand is measured in a browser: site/visual/brand.spec.ts.
 });

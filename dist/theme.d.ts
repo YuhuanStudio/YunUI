@@ -14,9 +14,9 @@
  *   const [theme, setTheme] = useYunUITheme({ brand: "blue" }); // React, persisted
  */
 type YunUIPalette = "gray" | "sand" | "slate" | "mint" | "rose" | "dusk" | "red" | "orange" | "amber" | "yellow" | "lime" | "moss" | "green" | "emerald" | "teal" | "aqua" | "cyan" | "blue" | "indigo" | "violet" | "plum" | "magenta" | "fuchsia" | "pink";
-/** How solid (filled) surfaces derive their color. */
+/** @deprecated Has no effect: it sets `data-solid`, which no stylesheet reads. */
 type YunUISolid = "color" | "contrast" | "inverse";
-/** Whether elevated surfaces are opaque or frosted. */
+/** @deprecated Has no effect: it sets `data-surface`, which no stylesheet reads. */
 type YunUISurface = "filled" | "translucent";
 /** Color scheme — usually managed by your theme manager, exposed here for completeness. */
 type YunUIColorScheme = "light" | "dark";
@@ -27,7 +27,9 @@ interface YunUITheme {
     accent?: YunUIPalette;
     /** Neutral/gray palette (typically gray, sand, or slate). */
     neutral?: YunUIPalette;
+    /** @deprecated Has no effect: no stylesheet reads it. */
     solid?: YunUISolid;
+    /** @deprecated Has no effect: no stylesheet reads it. */
     surface?: YunUISurface;
     theme?: YunUIColorScheme;
     /**

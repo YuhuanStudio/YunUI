@@ -15,8 +15,8 @@ export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleP
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
-import { S as SegmentTone } from './segmented-bar-Bsr0PZIL.js';
-export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-Bsr0PZIL.js';
+import { S as SegmentTone } from './segmented-bar-DvNw4wp4.js';
+export { B as BarMark, a as BarSegment, b as SegmentedBar, c as SegmentedBarProps } from './segmented-bar-DvNw4wp4.js';
 import { c as SparklineTone } from './sparkline-BhWXaztC.js';
 export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
 export { I as IconTile, a as IconTileProps } from './icon-tile-BcGSQBQp.js';
@@ -187,10 +187,9 @@ interface CheckboxProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "c
     /**
      * Element id.
      *
-     * NOTE: this renders a `<button role="checkbox">`, and `<label>` — whether
-     * wrapping or via `htmlFor` — only names real form controls. It does
-     * nothing for a button. Name it with `aria-label`, or point
-     * `aria-labelledby` at the text beside it.
+     * This renders a `<button role="checkbox">`. A button is a labelable
+     * element, so a wrapping `<label>` or a `<label htmlFor={id}>` names it and
+     * toggles it. Without a visible label, pass `aria-label`.
      */
     id?: string;
 }
@@ -315,12 +314,18 @@ interface BadgeProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     variant?: "default" | "success" | "warning" | "error" | "info" | "secondary" | "outline" | "destructive";
     /** Glyph before the text, drawn at 12px. */
     icon?: React$1.ReactNode;
+    /** `sm` (default) is 20px; `md` is 24px, gives way in a narrow row and cuts its text. */
+    size?: "sm" | "md";
+    /** Show a remove (×) button and call this when it is pressed. */
+    onRemove?: () => void;
+    /** Accessible name of the remove button. @defaultValue "Remove" */
+    removeLabel?: string;
 }
 /**
  * A few words beside something else. `default` and `outline` are a label in a quiet capsule; the status variants are a
  * coloured dot (or the `icon` in its place) and words in ordinary ink, so a column of them reads as words first.
  */
-declare function Badge({ className, variant, icon, children, ...props }: BadgeProps): React$1.JSX.Element;
+declare function Badge({ className, variant, icon, size, onRemove, removeLabel, children, ...props }: BadgeProps): React$1.JSX.Element;
 
 interface SeparatorProps extends React$1.HTMLAttributes<HTMLDivElement> {
     orientation?: "horizontal" | "vertical";
@@ -336,9 +341,19 @@ interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title
     title?: React$1.ReactNode;
     /** Leading icon. Defaults to a variant-appropriate icon; pass `null` to hide. */
     icon?: React$1.ReactNode;
+    /** Small print at the end (a timestamp). */
+    meta?: React$1.ReactNode;
+    /** Links or buttons at the end; their own line on a phone. */
+    actions?: React$1.ReactNode;
+    /** Shows a dismiss (✕) button that calls this. */
+    onDismiss?: () => void;
+    /** Name of the dismiss button. @defaultValue "Dismiss" */
+    dismissLabel?: string;
+    /** The body follows the title on the same line, in muted ink (under it on a phone). */
+    titleInline?: boolean;
 }
 /** Inline callout for info / success / warning / error messages. */
-declare function Alert({ className, variant, title, icon, children, ...props }: AlertProps): React$1.JSX.Element;
+declare function Alert({ className, variant, title, icon, meta, actions, onDismiss, dismissLabel, titleInline, children, ...props }: AlertProps): React$1.JSX.Element;
 
 interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     /** Show a remove (×) button and call this when it's pressed. */
@@ -346,8 +361,8 @@ interface TagProps extends React$1.HTMLAttributes<HTMLSpanElement> {
     /** Accessible label for the remove button (English default). */
     removeLabel?: string;
 }
-/** A small label, optionally removable. Use `Badge` for non-interactive status text. */
-declare function Tag({ className, children, onRemove, removeLabel, ...props }: TagProps): React$1.JSX.Element;
+/** A small label, optionally removable: `Badge` at `size="md"`. Use `Badge` for non-interactive status text. */
+declare function Tag(props: TagProps): React$1.JSX.Element;
 
 interface ChipProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Pressed (selected) state of a filter chip. Rendered as `aria-pressed`. @defaultValue false */
@@ -459,15 +474,23 @@ declare const SelectTrigger: React$1.ForwardRefExoticComponent<Omit<SelectPrimit
 } & React$1.RefAttributes<HTMLButtonElement>>;
 /** Portalled, animated dropdown panel holding the SelectItems. */
 declare const SelectContent: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** A selectable option in the dropdown (shows a check when selected). */
+/** A selectable option in the dropdown. The line at its left marks the chosen one. */
 declare const SelectItem: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Non-selectable heading for a group of options. */
 declare const SelectLabel: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Divider between option groups. */
 declare const SelectSeparator: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Auto-scroll affordance shown at the top of a long, scrollable list. */
+/**
+ * Auto-scroll affordance shown at the top of a long, scrollable list.
+ * @deprecated `SelectContent` scrolls by itself. It puts its children inside the scrolling viewport,
+ * where this button does not work: it has no place to go. Do not use it.
+ */
 declare const SelectScrollUpButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollUpButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Auto-scroll affordance shown at the bottom of a long, scrollable list. */
+/**
+ * Auto-scroll affordance shown at the bottom of a long, scrollable list.
+ * @deprecated `SelectContent` scrolls by itself. It puts its children inside the scrolling viewport,
+ * where this button does not work: it has no place to go. Do not use it.
+ */
 declare const SelectScrollDownButton: React$1.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollDownButtonProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
 /** Range slider with a track, filled range, and draggable thumb. */
@@ -677,7 +700,7 @@ declare const DropdownMenuPortal: React$1.FC<DropdownMenuPrimitive.DropdownMenuP
 declare const DropdownMenuSub: React$1.FC<DropdownMenuPrimitive.DropdownMenuSubProps>;
 /** Groups DropdownMenuRadioItems into a single-choice set. */
 declare const DropdownMenuRadioGroup: React$1.ForwardRefExoticComponent<DropdownMenuPrimitive.DropdownMenuRadioGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-/** Item that opens a nested submenu. `inset` adds left padding to align with checkable items. */
+/** Item that opens a nested submenu. `inset` adds left padding to line up with rows that have an icon. */
 declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubTriggerProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     inset?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
@@ -685,7 +708,7 @@ declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<Dro
 declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Portalled, animated dropdown menu panel holding the items. */
 declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** A clickable menu action. `inset` adds left padding to align with checkable items. */
+/** A clickable menu action. `inset` adds left padding to line up with rows that have an icon. */
 declare const DropdownMenuItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     /** Indent to align with checkbox/radio items. */
     inset?: boolean;
@@ -694,7 +717,7 @@ declare const DropdownMenuItem: React$1.ForwardRefExoticComponent<Omit<DropdownM
 declare const DropdownMenuCheckboxItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuCheckboxItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** A single-choice menu item; use inside a DropdownMenuRadioGroup. */
 declare const DropdownMenuRadioItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuRadioItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Non-interactive section heading inside the menu. `inset` indents it to align with items. */
+/** Non-interactive section heading inside the menu. `inset` indents it to line up with rows that have an icon. */
 declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuLabelProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     /** Indent to align with checkbox/radio items. */
     inset?: boolean;
@@ -771,7 +794,10 @@ declare const AccordionTrigger: React$1.ForwardRefExoticComponent<Omit<Accordion
  * `grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a
  * transition: Radix unmounts the closed content as soon as no animation is running.
  */
-declare const AccordionContent: React$1.ForwardRefExoticComponent<Omit<AccordionPrimitive.AccordionContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const AccordionContent: React$1.ForwardRefExoticComponent<Omit<Omit<AccordionPrimitive.AccordionContentProps & React$1.RefAttributes<HTMLDivElement>, "ref">, "asChild" | "forceMount"> & {
+    /** Closed content stays in the page (server-rendered, found by crawlers), inert. */
+    keepMounted?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
 
 /**
  * Radix RadioGroup root — a single-choice set of {@link RadioGroupItem}s.
@@ -1818,7 +1844,7 @@ interface HoldButtonProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonEl
 /**
  * A button for a step that should not happen by a slip — giving up, ending early, wiping: it acts only after
  * being held (pointer, or Space / Enter) for `duration`, and fills from the left while held; letting go early
- * cancels. Under reduced motion the fill steps instead of sliding, and the hold is still required.
+ * cancels. The fill is the only sign of how long to hold, so it also fills steadily under reduced motion.
  */
 declare const HoldButton: React$1.ForwardRefExoticComponent<HoldButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
 
@@ -1909,7 +1935,7 @@ declare const PopoverClose: React$1.ForwardRefExoticComponent<PopoverPrimitive.P
 declare const PopoverAnchor: React$1.ForwardRefExoticComponent<PopoverPrimitive.PopoverAnchorProps & React$1.RefAttributes<HTMLDivElement>>;
 
 interface ThemeToggleProps {
-    /** Visual variant: `icon` (default, icon-only) or `pill`. */
+    /** @deprecated No effect: both are the same round 36px ghost button. */
     variant?: "icon" | "pill";
     /** Dropdown alignment: `left` or `right` (default). */
     align?: "left" | "right";
@@ -1917,7 +1943,7 @@ interface ThemeToggleProps {
     className?: string;
 }
 /** Theme switcher dropdown (light / dark / true-black / system) backed by next-themes. */
-declare function ThemeToggle({ variant, align, className }: ThemeToggleProps): React$1.JSX.Element;
+declare function ThemeToggle({ align, className }: ThemeToggleProps): React$1.JSX.Element;
 
 /**
  * Styled, cross-browser custom scrollbar around any overflowing content.
@@ -2105,6 +2131,7 @@ interface StackedProgressProps {
 declare function stackedFractions(segments: readonly {
     value: number;
 }[], total: number): number[];
+/** `SegmentedBar` standing for progress: the segments are cut off at the total, and their names are its tooltip. */
 declare function StackedProgress({ segments, total, label, valueText, height, className }: StackedProgressProps): React$1.JSX.Element;
 
 type GaugeTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
@@ -2442,7 +2469,7 @@ declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavaila
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
 declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, rowLabels, readout: showReadout, className, }: HeatmapProps): React$1.JSX.Element;
 
-declare function Toaster({ position, visibleToasts, expand, toastOptions, style, ...props }: ToasterProps): React$1.JSX.Element;
+declare function Toaster({ position, visibleToasts, expand, toastOptions, style, icons, ...props }: ToasterProps): React$1.JSX.Element;
 /** A button inside the toast, e.g. "Undo". The toast closes after `onClick` runs. */
 interface ToastAction {
     label: string;
@@ -2618,6 +2645,8 @@ interface AnchoredPosition {
  * trigger when the usable space below is too small and there's more room above.
  * Measures via untransformed `offset*` / `getBoundingClientRect` so an in-flight
  * scale/translate animation doesn't skew it.
+ *
+ * @deprecated Use `FloatingPanel` (or `useFloatingPosition`): it is portalled, so no ancestor clips the panel.
  */
 declare function useAnchoredPosition(open: boolean, panelRef: React.RefObject<HTMLElement | null>, opts?: {
     gutter?: number;
@@ -2643,6 +2672,8 @@ interface FloatingPosition {
     placement: "top" | "bottom";
     /** The anchor has scrolled out of every box that shows it: hide the panel (it comes back with the anchor). */
     hidden?: boolean;
+    /** Set when the anchor sits in a layer above the panel's own (a confirm dialog at 60): the panel joins it. */
+    zIndex?: number;
 }
 interface FloatingOptions {
     /** Which anchor edge the panel lines up with. `"end"` hangs the panel's right edge

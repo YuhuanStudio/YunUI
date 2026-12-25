@@ -191,6 +191,8 @@ export interface ChatComposerProps {
 }
 
 type MenuKind = "sources" | "commands";
+/** Between a menu and the composer's box. */
+const MENU_GAP = 6;
 /** The composer's buttons carry 14px glyphs. */
 const toolClass = "[&_svg]:size-3.5";
 /** A round 28px button, until it has a word beside its glyph. */
@@ -387,13 +389,17 @@ export function ChatComposer({
     }
     return false;
   }), [menuItems, menu, onSourceToggle, onCommandSelect]);
-  // while a name is being typed the best match is the one Enter and Tab take, as in a terminal
-  const activeItem = selectableItems[activeIndex < 0 && query ? 0 : activeIndex];
+  // In a menu opened by typing, the first row (the best match once a name is typed) is the one Enter and Tab take, as in
+  // a terminal. A menu opened by its button waits for the arrows.
+  const typedMenu = menu !== null && !explicitMenu;
+  const activeItem = selectableItems[activeIndex < 0 && typedMenu ? 0 : activeIndex];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem
     ? `${textListId}-option-${safeId(activeItem.id)}`
     : undefined;
-  const canSend = !disabled && !sendDisabled && (allowSendEmpty || value.trim().length > 0);
+  // The character that only calls a menu is not yet a message.
+  const onlyTrigger = (value.trim() === "@" && sourceItems !== undefined) || (value.trim() === "/" && commandItems !== undefined);
+  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
 
@@ -485,9 +491,12 @@ export function ChatComposer({
     if (menu === "sources" || menu === "commands") {
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && selectableItems.length) {
         e.preventDefault();
-        setActiveIndex((current) => e.key === "ArrowDown"
-          ? ((current < 0 && query ? 0 : current) + 1) % selectableItems.length
-          : (current < 0 ? selectableItems.length - 1 : (current + selectableItems.length - 1) % selectableItems.length));
+        setActiveIndex((current) => {
+          const from = current < 0 && typedMenu ? 0 : current;
+          return e.key === "ArrowDown"
+            ? (from + 1) % selectableItems.length
+            : (from < 0 ? selectableItems.length - 1 : (from + selectableItems.length - 1) % selectableItems.length);
+        });
         return;
       }
       // typed out in full: choosing it would change nothing, so Enter sends
@@ -590,6 +599,19 @@ export function ChatComposer({
   const plusLabel = attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools");
   const connectorsLabel = labels?.connectors ?? "Connectors";
   const modesLabel = modes?.label ?? "Permissions";
+  // Every menu of the row opens above the whole box, not over the words being written: how far the pressed button
+  // sits below the box's top, measured at the press. Where the box is too near the top of the window for that, the
+  // menu keeps to its button and collision handling places it.
+  const [lift, setLift] = useState(MENU_GAP);
+  const [menuLeft, setMenuLeft] = useState(0);
+  const measure = (button: Element | null) => {
+    const box = rootRef.current?.getBoundingClientRect();
+    if (!box || !button) return;
+    const at = button.getBoundingClientRect();
+    setLift(box.top >= 240 ? Math.max(MENU_GAP, at.top - box.top + MENU_GAP) : MENU_GAP);
+    // `@` and `/` line up with their button where the box has the room
+    setMenuLeft(box.width - (at.left - box.left) >= 320 ? at.left - box.left : 0);
+  };
   const [connectorsOpen, setConnectorsOpen] = useState(false);
   const connectorsButton = useRef<HTMLButtonElement>(null);
   const plusButton = useRef<HTMLButtonElement>(null);
@@ -615,11 +637,11 @@ export function ChatComposer({
           <Plus aria-hidden />
         </TextAction>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
+      <DropdownMenuContent side="top" align="start" sideOffset={lift} collisionPadding={8} className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
         {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</DropdownMenuItem>}
-        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => openMenu("sources"); }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
-        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
-        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
+        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("sources"); }; }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
+        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); openMenu("commands"); }; }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
+        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => { measure(plusButton.current); setConnectorsOpen(true); }; }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
         {hasTools && attach && <DropdownMenuSeparator />}
         {tools?.map((tool) => (
           <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
@@ -717,7 +739,7 @@ export function ChatComposer({
         />
       </div>
 
-      <div ref={rowRef} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
+      <div ref={rowRef} onPointerDownCapture={(event) => measure((event.target as Element).closest("button"))} onKeyDownCapture={(event) => { if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") measure((event.target as Element).closest("button")); }} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
         <div ref={leftRef} className={cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0")}>
           {addButton}
           {hasMenuButtons && !menusFolded && sourceItems !== undefined && (
@@ -745,7 +767,7 @@ export function ChatComposer({
                   <span>{mode?.label}</span>
                 </TextAction>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-72">{modeRows(false)}</DropdownMenuContent>
+              <DropdownMenuContent side="top" align="start" sideOffset={lift} collisionPadding={8} className="w-72">{modeRows(false)}</DropdownMenuContent>
             </DropdownMenu>
           )}
           {!toolsFolded && activeTools.map((tool) => (
@@ -760,11 +782,11 @@ export function ChatComposer({
           ))}
           {connectors && (
             <Popover open={connectorsOpen} onOpenChange={setConnectorsOpen}>
-              <PopoverAnchor virtualRef={leftRef as React.RefObject<HTMLDivElement>} />
+              <PopoverAnchor virtualRef={(toolsFolded ? plusButton : connectorsButton) as React.RefObject<HTMLButtonElement>} />
               <PopoverContent
                 side="top"
                 align="start"
-                sideOffset={8}
+                sideOffset={lift}
                 collisionPadding={8}
                 data-yunui="chat-composer-connectors"
                 aria-label={connectorsLabel}
@@ -806,7 +828,7 @@ export function ChatComposer({
                   {!(menusFolded || toolsFolded) && <span>{effortLabel}</span>}
                 </TextAction>
               </PopoverTrigger>
-              <PopoverContent side="top" align="end" sideOffset={8} collisionPadding={8} className="w-64">
+              <PopoverContent side="top" align="end" sideOffset={lift} collisionPadding={8} className="w-64">
                 <StepSlider label={effort.label ?? "Effort"} steps={effort.options} value={effort.value} onValueChange={effort.onChange} />
               </PopoverContent>
             </Popover>
@@ -858,7 +880,7 @@ export function ChatComposer({
       )}
 
       {(menu === "sources" || menu === "commands") && (
-        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute bottom-full left-0 mb-2 max-h-72 w-full max-w-md")}>
+        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute bottom-full left-0 mb-1.5 max-h-72 w-full max-w-md")} style={explicitMenu && menuLeft ? { left: menuLeft, maxWidth: `min(28rem, calc(100% - ${menuLeft}px))` } : undefined}>
           {menuItems.length === 0 ? <StateMessage size="line" title={menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)} /> : menuItems.map((item) => {
             const selected = menu === "sources" && selectedSourceIds.includes(item.id);
             const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined));

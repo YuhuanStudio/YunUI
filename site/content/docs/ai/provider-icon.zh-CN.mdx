@@ -77,7 +77,7 @@ import { ModelIcon, ModelAvatar } from "@yuhuanowo/yunui/model";
 import { getModelIconPath, getDeveloperIdFromBaseModel } from "@yuhuanowo/yunui/model";
 ```
 
-- `getModelIconPath(developer, ...ids)` 按开发者名称和/或 id 返回模型的图标文件：先找模型家族图标，再找开发者的品牌方块（例如 Cloudflare、Liquid AI、BAAI），图库没有对应图标时返回 `null`，由宿主绘制自己的中性方块。开发者匹配规则包括 Z-Image / Tongyi（Qwen 方块）與 Lance / Depth Anything（ByteDance）等。
+- `getModelIconPath(developer, ...ids)` 按开发者名称和/或 id 返回模型的图标文件：先找模型家族图标，再找开发者的品牌方块（例如 Cloudflare、Liquid AI、BAAI），图库没有对应图标时返回 `null`，由宿主绘制自己的中性方块。开发者匹配规则包括 Z-Image / Tongyi（Qwen 方块）与 Lance / Depth Anything（ByteDance）等。
 - `getDeveloperIdFromBaseModel(baseModel)` 读取 Hugging Face 模型卡的 `base_model`（字符串或数组，例如 `"Tongyi-MAI/Z-Image-Turbo"`），返回开发者 id；无法识别所有者时返回空字符串。`mlx-community`、`unsloth` 等转载者不会被视为开发者。
 
 <ComponentPreview

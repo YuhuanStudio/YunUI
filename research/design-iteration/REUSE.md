@@ -72,17 +72,38 @@ notification, session-item, connected-account-row, link-row, setting-row, model-
 is already shared (`rowBoxClass`, `.dropdown-item`). What is left is a title over a note, with different sizes (11/12px),
 wrapping, badges and marks beside it. A shared part needs an option for each and is longer than the lines it replaces.
 
-## 11. Look-alikes, for the owner
-| group | what each is for | can one become an option? | recommendation |
-|---|---|---|---|
-| StatCard / MetricHero / MetricGroup | a figure in a card / one large live reading with sparkline / not a figure at all: it syncs charts | MetricHero could be `StatCard size="hero"` | keep StatCard and MetricHero; rename MetricChartGroup's file (`metric-group.tsx`) so it stops reading as a third one |
-| Gauge / SegmentMeter / Progress / StackedProgress / SegmentedBar / MetricBar | ring / level with headroom / one task / cached+computed / many parts with legend / labelled share | StackedProgress is SegmentedBar with `role="progressbar"` | fold StackedProgress into SegmentedBar (keep the export as a wrapper); keep the rest |
-| Badge / Chip / Tag / StatusIndicator / InlineStatus / StatusBadge | status or label / pressable filter / removable label / presence dot / job in one line / approval words | Tag is `Badge onRemove` (Tag is 24px, Badge 20px) | make Tag an option of Badge; pick one height. Keep Chip. StatusIndicator could be Badge with a status variant |
-| Accordion / FAQ / DisclosureCard / Collapsible | rows that open / marketing Q&A / one card with a summary when shut / bare primitive | FAQ is Accordion plus data; FAQ keeps shut answers in the page (search engines), Accordion unmounts them | give AccordionContent `keepMounted`, then FAQ renders Accordion |
-| Banner / Alert / CalloutBlock | page-header notice with actions and dismiss / form message / Markdown `> [!NOTE]` | Banner is Alert plus meta, actions, dismiss | make Banner render Alert's box (tone table is written twice); leave Callout with content |
-| EmptyState / PageEmptyState / StateMessage / EmptyValue | wrappers of StateMessage; EmptyValue is inline text | already wrappers | keep; document StateMessage as the one |
-| ListItem / HoverRow | selectable row / row with hover only | HoverRow is ListItem with a `div` fallback | deprecate HoverRow |
-| Select / CustomSelect / Combobox / Picker | Radix native-like / Picker wrapper / typed field / the list control | Select could be a Picker | keep Combobox; say in docs "new code uses Picker"; consider deprecating CustomSelect |
+## 11. Look-alikes: decided
+Every export, prop, default and look stays; where two merged, the old name is a thin wrapper.
+
+| group | decision |
+|---|---|
+| Badge / Tag | `Badge` takes `size` (`sm` 20px default, `md` 24px), `onRemove`, `removeLabel`. `Tag` is `Badge size="md"` |
+| Alert / Banner | `Alert` takes `actions`, `meta`, `onDismiss`, `dismissLabel`, `titleInline`, and holds the one tone table. `Banner` wraps it (critical = error, no role unless given, `dismissible`). CalloutBlock stays |
+| Accordion / FAQ | `AccordionContent` takes `keepMounted` (shut content in the page, inert). `FAQ` renders `Accordion` |
+| StackedProgress / SegmentedBar | `SegmentedBar` takes `progressbar` and `valueText`. `StackedProgress` wraps it; `stackedFractions` stays exported |
+| HoverRow, useAnchoredPosition | `@deprecated` for `ListItem` and `FloatingPanel` / `useFloatingPosition`. No runtime warning |
+| CustomSelect | stays, not deprecated: it is `Picker` already, and its comment says new code can use `Picker` |
+| Token counts | every usage surface shows the short form (`formatTokensShort`); `formatTokenCount` keeps two decimals |
+| StatCard, MetricHero, Chip, StatusIndicator, Callout | stay as they are |
+
+## Modal surfaces and floating panels
+`FloatingPanel` stays on `<body>` (a dialog's transform and overflow would displace and clip it). It keeps its own
+focus and wheel events from the surface's focus trap and scroll lock, and takes the layer of a surface above 50.
+Proof: `site/visual/menus-in-dialog.spec.ts` (Dialog, Sheet, ConfirmModal; Chromium and WebKit).
+
+## Guard rules for `scripts/check-design.mjs`
+Add to `RULES` (line rules). Each waits for the edits named, or it fails today.
+
+```js
+["spinner drawn by hand", /\bLoader2\b/],                      // primitives/spinner.tsx exempt; after edit 3
+["copying by hand", /navigator\.clipboard|\bsetCopied\b/],      // lib/clipboard.ts exempt (.ts is not scanned)
+["bar drawn by hand", /(?<![\w-])h-(?:0\.5|1|1\.5)(?![\w.])(?=[^"`']*overflow-hidden)(?=[^"`']*rounded-full)/],
+                                                                // design-ok in progress.tsx, metric-bar.tsx; after edit 3
+["formatter written again", /function (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml)\b/], // after edits 1, 2
+["layout effect helper written again", /\? use(?:Layout)?Effect : use(?:Layout)?Effect/],
+```
+One file rule (not per line): a file with `role="menu"` uses `useMenu` or `DropdownMenu` (`modal/anatomy.tsx` only
+names it in a selector, so match `role="menu"` in JSX attributes: `/<\w+[^>]*\srole="menu"/`).
 
 ## Edits wanted in files owned by others
 1. `content/code-block.tsx`: replace the eight label constants with

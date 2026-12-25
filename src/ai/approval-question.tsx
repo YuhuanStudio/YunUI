@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button, Checkbox, RadioGroup, RadioGroupItem } from "../primitives";
 import { fieldClass, IconAction } from "../primitives/parts";
@@ -92,6 +92,9 @@ const DEFAULT_LABELS: Required<Omit<ApprovalQuestionLabels, "progress" | "page" 
     otherPlaceholder: "Something else…",
 };
 
+/** How long a single choice is seen as chosen before the next question takes its place. */
+const ADVANCE_AFTER_MS = 350;
+
 function domPart(value: string) {
     return Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0").join("-") || "empty";
 }
@@ -122,6 +125,18 @@ export function ApprovalQuestion({
     const generatedId = useId();
     const questionIndex = questions.findIndex((question) => question.id === activeQuestionId);
     const question = questions[questionIndex];
+    const root = useRef<HTMLElement>(null);
+    // The choice just made, shown as chosen until the next question comes.
+    const [confirming, setConfirming] = useState<string>();
+    const advance = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const arrowed = useRef(false);
+    const refocus = useRef(false);
+    useEffect(() => {
+        setConfirming(undefined);
+        if (refocus.current) root.current?.querySelector<HTMLElement>("fieldset [role=radio], fieldset [role=checkbox]")?.focus({ preventScroll: true });
+        refocus.current = false;
+        return () => clearTimeout(advance.current);
+    }, [activeQuestionId]);
     if (!question) return null;
 
     const copy = {
@@ -173,6 +188,20 @@ export function ApprovalQuestion({
 
     const locked = disabled || submitting;
     const single = question.type === "single";
+    // One press answers a plain single choice, so it goes on by itself. Never from the last question (that would send),
+    // and not where there is still something to write.
+    const goesOn = single && !isLast && Boolean(onActiveQuestionChange) && !question.notes;
+    // Pressed (or Space, or Enter), not merely passed over with the arrow keys, which also selects.
+    const choose = (optionId: string) => {
+        clearTimeout(advance.current);
+        setConfirming(undefined);
+        if (!goesOn || locked || arrowed.current || optionId === question.other?.id) return;
+        setConfirming(optionId);
+        advance.current = setTimeout(() => {
+            refocus.current = Boolean(root.current?.contains(document.activeElement));
+            onActiveQuestionChange?.(questions[questionIndex + 1].id);
+        }, ADVANCE_AFTER_MS);
+    };
     // Both kinds read as the same rows; the radio or checkbox is the only mark of a chosen one.
     const rows = [
         ...question.options.map((option) => ({ ...option, other: false })),
@@ -184,10 +213,10 @@ export function ApprovalQuestion({
         const labelId = `${inputId}-label`;
         const placeholder = question.other?.placeholder ?? copy.otherPlaceholder;
         return (
-            <div key={option.id} className={cn("rounded-xl transition-colors", !off && "hover:bg-hover")}>
+            <div key={option.id} data-confirming={confirming === option.id || undefined} className={cn("rounded-xl transition-colors", !off && "hover:bg-hover", confirming === option.id && "bg-selected hover:bg-selected")}>
                 <label htmlFor={inputId} className={cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50")}>
                     {single
-                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" />
+                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" onClick={() => choose(option.id)} onKeyDown={(event) => { if (event.key !== "Enter") return; arrowed.current = false; if (!checked) toggleOption(option.id); choose(option.id); }} />
                         : <Checkbox id={inputId} checked={checked} disabled={off} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />}
                     <span id={labelId} className="min-w-0 flex-1 break-words text-ui text-foreground">
                         <span className="block">{option.label}</span>
@@ -209,6 +238,12 @@ export function ApprovalQuestion({
             </div>
         );
     });
+
+    const showBack = questionIndex > 0 && Boolean(onActiveQuestionChange);
+    const showSkip = Boolean(onSkip);
+    const showSubmitEarly = !confirming && canSubmitAnytime && !isLast && Boolean(onSubmit) && questions.every(complete);
+    // Where choosing goes on by itself, Next is only for an answer that is already there (come back to, or arrowed to).
+    const showNext = !goesOn || (canContinue && !confirming);
 
     // In the place of "Question 1 of 2": it says where you are and takes you elsewhere.
     const marks = pageMarks && questions.length > 1 ? (
@@ -236,7 +271,7 @@ export function ApprovalQuestion({
     ) : null;
 
     return (
-        <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
+        <section ref={root} data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
             <div className="mb-2 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     {marks}
@@ -249,7 +284,12 @@ export function ApprovalQuestion({
                 {onDismiss ? <IconAction label={copy.dismiss} disabled={locked} onClick={onDismiss}><X aria-hidden /></IconAction> : null}
             </div>
 
-            <fieldset className="m-0 -mx-2 min-w-0 border-0 p-0" aria-labelledby={`${generatedId}-title`}>
+            <fieldset
+                className="m-0 -mx-2 min-w-0 border-0 p-0"
+                aria-labelledby={`${generatedId}-title`}
+                onKeyDownCapture={(event) => { arrowed.current = event.key.startsWith("Arrow"); }}
+                onPointerDownCapture={() => { arrowed.current = false; }}
+            >
                 <legend className="sr-only">{question.title}</legend>
                 {single ? (
                     <RadioGroup
@@ -280,25 +320,32 @@ export function ApprovalQuestion({
                 </label>
             ) : null}
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <Button type="button" variant="ghost" size="sm" disabled={locked || questionIndex === 0 || !onActiveQuestionChange} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)}>
-                    {copy.back}
-                </Button>
-                <div className="ml-auto flex items-center gap-1">
-                    <Button type="button" variant="ghost" size="sm" disabled={locked || !onSkip} onClick={() => onSkip?.(question.id)}>
-                        {copy.skip}
-                    </Button>
-                    {canSubmitAnytime && !isLast ? (
-                        <Button type="button" variant="ghost" size="sm" disabled={locked || !onSubmit || !questions.every(complete)} onClick={() => onSubmit?.(answers)}>
+            {showBack || showSkip || showSubmitEarly || showNext ? (
+                // Only what can be used is drawn. Ghost buttons hang out by their padding, so their words keep the column.
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-x-1 gap-y-2">
+                    {showBack ? (
+                        <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)} className="-ml-3.5 mr-auto">
+                            {copy.back}
+                        </Button>
+                    ) : null}
+                    {showSkip ? (
+                        <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onSkip?.(question.id)}>
+                            {copy.skip}
+                        </Button>
+                    ) : null}
+                    {showSubmitEarly ? (
+                        <Button type="button" variant="ghost" size="sm" disabled={locked} onClick={() => onSubmit?.(answers)}>
                             {submitting ? copy.submitting : copy.submit}
                         </Button>
                     ) : null}
-                    <Button type="button" variant="primary" size="sm" disabled={locked || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange)} onClick={continueQuestion}>
-                        {isLast ? (submitting ? copy.submitting : copy.submit) : copy.next}
-                        {!isLast ? <ArrowRight aria-hidden className="size-3.5" /> : null}
-                    </Button>
+                    {showNext ? (
+                        <Button type="button" variant="primary" size="sm" disabled={locked || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange)} onClick={() => { clearTimeout(advance.current); continueQuestion(); }}>
+                            {isLast ? (submitting ? copy.submitting : copy.submit) : copy.next}
+                            {!isLast ? <ArrowRight aria-hidden className="size-3.5" /> : null}
+                        </Button>
+                    ) : null}
                 </div>
-            </div>
+            ) : null}
         </section>
     );
 }

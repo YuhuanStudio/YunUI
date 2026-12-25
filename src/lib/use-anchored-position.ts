@@ -82,6 +82,8 @@ function getClippingBounds(element: HTMLElement): ClippingBounds {
  * trigger when the usable space below is too small and there's more room above.
  * Measures via untransformed `offset*` / `getBoundingClientRect` so an in-flight
  * scale/translate animation doesn't skew it.
+ *
+ * @deprecated Use `FloatingPanel` (or `useFloatingPosition`): it is portalled, so no ancestor clips the panel.
  */
 export function useAnchoredPosition(
     open: boolean,

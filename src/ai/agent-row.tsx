@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
-import { Check, CircleAlert, Clock3, Pause, X } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { Check, CircleAlert, Clock3, Pause, TriangleAlert, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { Button } from "../primitives/button";
@@ -17,20 +17,39 @@ export type AgentRowState = "pending" | "running" | "done" | "warning" | "failed
 /** The one quiet block for arguments, commands and output. */
 export const agentMonoClass = "m-0 max-h-72 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-muted-soft px-2.5 py-2 font-mono text-xs leading-relaxed text-soft focus-ring-inset";
 
-/** The mark of a row that has no glyph of its own (a task, a step): its state. */
+/**
+ * The one mark of each state, everywhere: queued, running, paused, waiting, done, warning, failed, stopped. A row with
+ * no glyph of its own wears it; AgentRunStatus, AgentPlan, AgentJobCard and AgentTimeline take theirs from here.
+ */
 export function stateMark(state: AgentRowState) {
     const common = "size-3.5 shrink-0";
     // The line beside the row already breathes: a dot, not a second thing that moves.
-    if (state === "running") return <span aria-hidden className="flex size-3.5 shrink-0 items-center justify-center"><span className="size-1.5 rounded-full bg-foreground" /></span>;
-    if (state === "done") return <Check aria-hidden className={cn(common, "text-muted-foreground")} />;
-    if (state === "failed") return <CircleAlert aria-hidden className={cn(common, "text-error")} />;
-    if (state === "waiting" || state === "warning") return <CircleAlert aria-hidden className={cn(common, "text-warning")} />;
-    if (state === "paused") return <Pause aria-hidden className={cn(common, "text-muted-foreground")} />;
-    if (state === "cancelled") return <X aria-hidden className={cn(common, "text-muted-foreground")} />;
-    return <Clock3 aria-hidden className={cn(common, "text-muted-foreground")} />;
+    if (state === "running") return <span aria-hidden data-mark="running" className="flex size-3.5 shrink-0 items-center justify-center"><span className="size-1.5 rounded-full bg-foreground" /></span>;
+    if (state === "done") return <Check aria-hidden data-mark="done" className={cn(common, "text-muted-foreground")} />;
+    if (state === "failed") return <CircleAlert aria-hidden data-mark="failed" className={cn(common, "text-error")} />;
+    if (state === "waiting") return <CircleAlert aria-hidden data-mark="waiting" className={cn(common, "text-warning")} />;
+    if (state === "warning") return <TriangleAlert aria-hidden data-mark="warning" className={cn(common, "text-warning")} />;
+    if (state === "paused") return <Pause aria-hidden data-mark="paused" className={cn(common, "text-muted-foreground")} />;
+    if (state === "cancelled") return <X aria-hidden data-mark="stopped" className={cn(common, "text-muted-foreground")} />;
+    return <Clock3 aria-hidden data-mark="queued" className={cn(common, "text-muted-foreground")} />;
 }
 
-/** A row's state after its title. `marked` says the row's own mark already draws done. */
+/**
+ * Words that are drawn whole or not at all: where the line has no room for them they drop to a second line that is not
+ * shown, so nothing is cut mid-letter. `shrink` says how soon they go.
+ */
+export function Fit({ children, className, textClassName, ...props }: HTMLAttributes<HTMLSpanElement> & { textClassName?: string }) {
+    return (
+        <span className={cn("flex h-4 min-w-0 flex-wrap overflow-hidden leading-4", className)} {...props}>
+            <span aria-hidden className="h-4 w-0" />
+            <span className={cn("whitespace-nowrap", textClassName)}>{children}</span>
+        </span>
+    );
+}
+
+const STATUS_DOT: Partial<Record<AgentRowState, string>> = { failed: "bg-(--error)", waiting: "bg-(--warning)", warning: "bg-(--warning)", paused: "bg-muted-foreground", cancelled: "bg-muted-foreground", pending: "bg-muted-foreground" };
+
+/** A row's state after its title: a dot and words. `marked` says the row's own mark already draws it. */
 export function AgentStatus({ state, label, marked }: { state: AgentRowState; label: string; marked?: boolean }) {
     if (state === "done" || state === "running") {
         return (
@@ -40,20 +59,12 @@ export function AgentStatus({ state, label, marked }: { state: AgentRowState; la
             </>
         );
     }
-    // Finished, with something to read: the colour is on the mark, the words stay ordinary.
-    if (state === "warning") {
-        return (
-            <span className="flex shrink-0 items-center gap-1 text-xs text-soft">
-                {marked ? null : <CircleAlert aria-hidden className="size-3 text-warning" />}
-                {label}
-            </span>
-        );
-    }
-    const dot = marked ? undefined : { failed: "bg-(--error)", waiting: "bg-(--warning)" }[state as string];
+    const dot = marked ? undefined : STATUS_DOT[state];
     return (
-        <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-xs", state === "failed" || state === "waiting" ? "text-soft" : "text-muted-foreground")}>
-            {dot && <span aria-hidden className={cn("size-1.5 rounded-full", dot)} />}
-            {label}
+        // On a narrow row the words go before the title does; the mark stays.
+        <span data-status-words className={cn("flex min-w-0 shrink-[100000] items-center text-xs", dot && "min-w-1.5", state === "failed" || state === "waiting" || state === "warning" ? "text-soft" : "text-muted-foreground")}>
+            {dot && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dot)} />}
+            <Fit textClassName={cn(dot && "pl-1.5", state === "failed" || state === "waiting" || state === "warning" ? "text-soft" : "text-muted-foreground")}>{label}</Fit>
         </span>
     );
 }
@@ -86,22 +97,30 @@ export interface AgentRowLineProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 
 export function AgentRowLine({ mark, title, live, titleProps, titleClassName, note, status, meta, metaClassName, metaProps, marked, open, as = "button", className, ...props }: AgentRowLineProps) {
     const hasNote = note != null && note !== "";
-    const titleClass = cn("truncate font-medium text-foreground", hasNote ? "max-w-[70%] shrink-0" : "min-w-0", titleClassName);
+    // The title is the last thing to give way: meta goes first, then the note, then the status words. The shrink factors
+    // are orders of magnitude apart on purpose: a wrapping title breaks a word if it loses even a fraction of a pixel.
+    const titleClass = cn("min-w-0 shrink truncate font-medium text-foreground", titleClassName);
     const text = typeof title === "string" ? title : undefined;
+    const hasMeta = meta != null && meta !== "";
     const content = (
         <>
             <NavStateIndicator active={live || marked} running={live} style={{ left: 0 }} />
             {mark != null ? <span className="flex min-h-4 min-w-3.5 shrink-0 items-center justify-center text-muted-foreground">{mark}</span> : null}
-            <span className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="flex min-w-0 flex-auto items-center gap-2">
                 {live && text !== undefined
                     ? <TextShimmer text={text} title={text} className={titleClass} {...titleProps} />
                     : <span key={text} title={text} className={titleClass} {...titleProps}>{title}</span>}
-                {hasNote ? <span className="min-w-0 truncate text-muted-foreground">{note}</span> : null}
-                {status}
-                {/* Beside the words it opens: at the far end of a wide transcript it belonged to nothing. */}
+                {hasNote ? <span title={typeof note === "string" ? note : undefined} className="flex h-5 min-w-0 shrink-[100000000] flex-wrap overflow-hidden text-muted-foreground"><span aria-hidden className="h-5 w-0" /><span className="min-w-[min(3ch,100%)] flex-[1_1_0%] truncate">{note}</span></span> : null}
+                {/* Beside the words it opens: at the far end of a wide transcript it belonged to nothing. Before the status,
+                    whose box may keep room its dropped words no longer fill. */}
                 {open !== undefined ? <Chevron open={open} /> : null}
+                {status}
             </span>
-            {meta != null && meta !== "" ? <span className={cn("max-w-[45%] shrink-0 truncate text-xs tabular-nums text-muted-foreground", metaClassName)} {...metaProps}>{meta}</span> : null}
+            {hasMeta ? (
+                metaClassName
+                    ? <span className={cn("max-w-[45%] shrink-0 truncate text-xs tabular-nums text-muted-foreground", metaClassName)} {...metaProps}>{meta}</span>
+                    : <Fit className="max-w-[45%] shrink-[1000000] text-xs tabular-nums text-muted-foreground" {...metaProps}>{meta}</Fit>
+            ) : null}
         </>
     );
     const classes = cn(disclosureClass, agentInset, // No fill under the pointer: the line stands at the edge of the row, and a fill cut it in half.

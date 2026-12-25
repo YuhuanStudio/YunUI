@@ -20,10 +20,9 @@ export interface CheckboxProps
     /**
      * Element id.
      *
-     * NOTE: this renders a `<button role="checkbox">`, and `<label>` — whether
-     * wrapping or via `htmlFor` — only names real form controls. It does
-     * nothing for a button. Name it with `aria-label`, or point
-     * `aria-labelledby` at the text beside it.
+     * This renders a `<button role="checkbox">`. A button is a labelable
+     * element, so a wrapping `<label>` or a `<label htmlFor={id}>` names it and
+     * toggles it. Without a visible label, pass `aria-label`.
      */
     id?: string;
 }
@@ -38,9 +37,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 // Spread FIRST so the explicit props below still win, but the
                 // caller's aria-label / aria-labelledby / data-* actually reach
                 // the DOM. They did not before: this component dropped every
-                // prop it did not name, so a YunUI checkbox could not be given
-                // an accessible name at all — `<label>` does not work on a
-                // button, and aria-label was silently discarded.
+                // prop it did not name, so aria-label was silently discarded.
                 {...props}
                 ref={ref}
                 type="button"
