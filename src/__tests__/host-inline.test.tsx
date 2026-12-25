@@ -19,12 +19,10 @@ describe("inline host values", () => {
   it("puts the page back at once when a pinned lock ends", () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     Object.defineProperty(window, "scrollY", { value: 900, configurable: true });
-    const match = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
     const Lock = () => { useBodyScrollLock(true, { pin: true }); return null; };
     render(<Lock />).unmount();
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 900, behavior: "instant" }));
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-    match.mockRestore();
     scrollTo.mockRestore();
   });
 });
