@@ -30,7 +30,9 @@ export function useLayerEscape(open: boolean, onEscape: () => void, panel: RefOb
         layers.push(layer);
         const onKey = (event: KeyboardEvent) => {
             if (event.key !== "Escape" || isComposingKey(event) || layers[layers.length - 1] !== layer) return;
-            const target = event.target instanceof Element ? event.target : null;
+            // in a shadow root `event.target` is the host element; the path starts at what has the focus
+            const from = event.composedPath()[0] ?? event.target;
+            const target = from instanceof Element ? from : null;
             if (target && target !== document.body && target !== document.documentElement) {
                 if (panel.current && !panel.current.contains(target)) return;
                 if (target.closest('[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"], [role="menu"]')) return;

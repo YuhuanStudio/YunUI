@@ -83,6 +83,20 @@ export function useCodeBlock({ payload, foldable, defaultExpanded = false, regio
         });
     }, [expanded, settled, drawn]);
 
+    // Whether there is anything to scroll to is measured: a long line fits a wide block, a short one overflows a phone.
+    const [overflows, setOverflows] = useState(false);
+    useEffect(() => {
+        const code = region();
+        if (!code) return;
+        const measure = () => setOverflows(code.scrollWidth > code.clientWidth + 1);
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(code);
+        return () => observer.disconnect();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `region` is read when the drawn code changes
+    }, [payload, expanded, settled, drawn]);
+
     const toggle = () => {
         scroll.current = captureCodeBlockScroll(disclosureRef.current);
         focusCode.current = !expanded;
@@ -108,7 +122,7 @@ export function useCodeBlock({ payload, foldable, defaultExpanded = false, regio
         if (code.scrollLeft !== before) event.preventDefault();
     };
 
-    return { copyState: state, copy, reset, expanded, toggle, onCodeKey, headerRef, copyRef, disclosureRef };
+    return { copyState: state, copy, reset, expanded, toggle, onCodeKey, overflows, headerRef, copyRef, disclosureRef };
 }
 
 /** One 36px line: what it is, how long, what can be done with it. */

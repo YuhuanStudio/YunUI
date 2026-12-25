@@ -602,6 +602,10 @@ export function ChatComposer({
   // What a button opens stands on that button. `@` and `/` are lists for the text: they stand on the box, at their
   // button where the box has the room.
   const [menuLeft, setMenuLeft] = useState(0);
+  /** React also hands the row what happens in the panels it opened; only its own buttons place a panel. */
+  const measureOwn = (event: React.SyntheticEvent<HTMLElement>) => {
+    if (event.currentTarget.contains(event.target as Node)) measure((event.target as Element).closest("button"));
+  };
   const measure = (button: Element | null) => {
     const box = rootRef.current?.getBoundingClientRect();
     if (!box || !button) return;
@@ -735,7 +739,7 @@ export function ChatComposer({
         />
       </div>
 
-      <div ref={rowRef} onPointerDownCapture={(event) => measure((event.target as Element).closest("button"))} onKeyDownCapture={(event) => { if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") measure((event.target as Element).closest("button")); }} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
+      <div ref={rowRef} onPointerDownCapture={measureOwn} onKeyDownCapture={(event) => { if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") measureOwn(event); }} className={cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap")}>
         <div ref={leftRef} className={cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0")}>
           {addButton}
           {hasMenuButtons && !menusFolded && sourceItems !== undefined && (

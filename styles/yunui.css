@@ -430,6 +430,7 @@
    ===================================================== */
 [data-accent-source="brand"] {
   --accent: var(--brand-solid-strong);
+  --accent-foreground: var(--brand-on-solid-strong);
   --accent-subtle: var(--brand-alpha-weak);
   --accent-muted: var(--brand-alpha-medium);
 

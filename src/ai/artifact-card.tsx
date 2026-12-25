@@ -6,6 +6,7 @@ import {
   Image as ImageIcon, NotebookPen,
 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { CodeLines, type CodeLine } from "../patterns/code-block";
 import { IconTile } from "../primitives/icon-tile";
 
 /** What an assistant produced or used; picks its default mark. A kind the component does not know gets the document mark. */
@@ -46,6 +47,12 @@ export function ArtifactKindTile({ kind, size = 36, className }: { kind: Artifac
   );
 }
 
+/** One file of a change, as lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`). */
+export interface ArtifactChange {
+  name: string;
+  lines: readonly CodeLine[];
+}
+
 export interface ArtifactCardProps {
   title: React.ReactNode;
   /** What it is (document, code, web, data, image…): its default mark. `icon` wins when both are given. */
@@ -56,6 +63,10 @@ export interface ArtifactCardProps {
   meta?: React.ReactNode;
   /** A look inside, under the title: a thumbnail or a few lines. Clipped to a short block; `card` only. */
   preview?: React.ReactNode;
+  /** The changed files, for `kind="diff"`: each with its counts, line numbers and marked lines. `card` only. */
+  changes?: readonly ArtifactChange[];
+  /** What a screen reader hears before a changed line. @defaultValue "Added:" and "Removed:" */
+  changeLabels?: { added?: string; removed?: string };
   /** The leading mark (an icon); a document icon by default. */
   icon?: React.ReactNode;
   /** Host actions (open, export…). */
@@ -66,7 +77,7 @@ export interface ArtifactCardProps {
 }
 
 /** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
-export function ArtifactCard({ title, kind, variant = "card", meta, preview, icon, actions, onOpen, openLabel, className }: ArtifactCardProps) {
+export function ArtifactCard({ title, kind, variant = "card", meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps) {
   const row = variant === "row";
   const name = typeof title === "string" ? title : undefined;
   const words = (
@@ -95,6 +106,28 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, ico
       data-variant={variant}
     >
       {head}
+      {!row && changes && changes.length > 0 && (
+        <div data-yunui="artifact-changes" className="max-h-80 overflow-y-auto border-t border-hairline">
+          {changes.map((file) => {
+            const count = (kind: CodeLine["kind"]) => file.lines.filter((line) => line.kind === kind).length;
+            const [added, removed] = [count("add"), count("remove")];
+            return (
+              <section key={file.name} aria-label={file.name} className="[&+&]:border-t [&+&]:border-hairline">
+                <div className="sticky top-0 z-10 flex h-8 items-center gap-3 bg-card px-3 text-xs">
+                  <span title={file.name} className="min-w-0 flex-1 truncate font-mono text-soft">{file.name}</span>
+                  <span className="flex shrink-0 gap-1.5 tabular-nums">
+                    {added > 0 && <span className="text-success">+{added}</span>}
+                    {removed > 0 && <span className="text-error">−{removed}</span>}
+                  </span>
+                </div>
+                <pre tabIndex={0} aria-label={file.name} className="m-0 overflow-x-auto px-3 pb-2 text-xs leading-5 focus-ring-inset">
+                  <CodeLines lines={file.lines} showLineNumbers marks={{ add: changeLabels?.added ?? "Added:", remove: changeLabels?.removed ?? "Removed:", highlight: "" }} />
+                </pre>
+              </section>
+            );
+          })}
+        </div>
+      )}
       {!row && preview != null && (
         <div data-yunui="artifact-preview" className="max-h-40 overflow-hidden border-t border-hairline p-3 text-xs text-muted-foreground [&_img]:w-full [&_img]:rounded-lg">
           {preview}

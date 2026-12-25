@@ -7,6 +7,7 @@ import {
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
+import { RevealedText } from "../lib/reveal-hidden";
 import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, Fit, stateMark, type AgentAnswer, type AgentRowState } from "./agent-row";
 
 /**
@@ -385,7 +386,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                     title={block.verb}
                     live={block.status === "running" && !pending}
                     marked={pending}
-                    note={summary}
+                    note={summary ? <RevealedText>{summary}</RevealedText> : undefined}
                     status={
                         <>
                             {approval?.decision ? <Decision decision={approval.decision} label={expired ? undefined : approval.decidedLabel} labels={labels} /> : null}
@@ -409,7 +410,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                 <AgentDisclosure id={detailId} open={open}>
                     <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true))}>
                         {approval?.message != null ? <p className="m-0 text-ui text-muted-foreground">{approval.message}</p> : null}
-                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}>{approval.argsText}</pre> : null}
+                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}><RevealedText>{approval.argsText}</RevealedText></pre> : null}
                         {approval?.content}
                         {expired && approval ? <Expired id={approvalId} label={approval.decidedLabel} askedAt={approval.askedAt} labels={labels} onAskAgain={onAskAgain} /> : null}
                         {pending && approval ? (
@@ -530,7 +531,7 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAs
                 title={block.title}
                 titleClassName="whitespace-normal! break-words leading-5"
                 marked={!block.decision}
-                note={block.verb ? <span className="font-mono text-xs">{block.verb}</span> : undefined}
+                note={block.verb ? <span className="font-mono text-xs"><RevealedText>{block.verb}</RevealedText></span> : undefined}
                 status={expired
                     ? null
                     : block.decision
@@ -541,7 +542,7 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAs
             {block.message != null || block.argsText || block.content != null || !block.decision || expired ? (
                 <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2", agentIndent(true))}>
                     {block.message != null ? <p className="m-0 text-ui text-muted-foreground">{block.message}</p> : null}
-                    {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}>{block.argsText}</pre> : null}
+                    {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}><RevealedText>{block.argsText}</RevealedText></pre> : null}
                     {block.content}
                     {expired ? <Expired id={block.id} label={block.decidedLabel} askedAt={block.askedAt} labels={labels ?? {}} onAskAgain={onAskAgain} /> : null}
                     {!block.decision ? (

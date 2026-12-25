@@ -9,6 +9,7 @@ import {
   type ShikiTransformer,
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { revealHidden } from "../lib/reveal-hidden";
 import { cn } from "../lib/cn";
 import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "../patterns/code-block-shell";
 import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block";
@@ -295,7 +296,7 @@ export function CodeBlock({
   );
   const lineCount = lines ? lines.length : codeLineCount(code);
   const foldable = !ready && lineCount > CODE_BLOCK_FOLD_THRESHOLD;
-  const { copyState, copy, expanded, toggle, onCodeKey, headerRef, copyRef, disclosureRef } = useCodeBlock({
+  const { copyState, copy, expanded, toggle, onCodeKey, overflows, headerRef, copyRef, disclosureRef } = useCodeBlock({
     payload: code,
     foldable,
     defaultExpanded,
@@ -306,7 +307,8 @@ export function CodeBlock({
   const copied = copyState === "copied";
   // with `lines` and no string, the text is read off the rows when it is asked for
   const fullCode = () => (ready && children === undefined ? codeLinesText(codeSurfaceRef.current) : code);
-  const shownCode = foldable && !expanded ? previewCode(code) : code;
+  // what is drawn; copying takes the code as it was given
+  const shownCode = revealHidden(foldable && !expanded ? previewCode(code) : code);
 
   const displayLanguage =
     (Object.prototype.hasOwnProperty.call(languageNames, language.toLowerCase())
@@ -411,7 +413,7 @@ export function CodeBlock({
         headerRef={headerRef}
         language={filename ? displayLanguage : undefined}
         lineCount={text.lineCount}
-        scrollCue={!ready && code.split("\n").some((line) => line.length > 72) && text.scrollCue}
+        scrollCue={overflows && text.scrollCue}
         actions={<>
           {onEdit && (
             <TextAction size="md" className="text-soft" onClick={handleEdit} aria-label={editLabel}>
