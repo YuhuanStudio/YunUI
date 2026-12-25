@@ -3,33 +3,79 @@
 # In a host app (the current task)
 
 Bench: `research/design-iteration/bench/` (`node build.mjs <out>`, then `node run.mjs <out> screens|catalog|growth`;
-`THROTTLE=1|4`, `ENGINE=webkit`, `PHONE=1`, `ONLY=chat,lists`, `N=1000`, `VARIANT=plain|nomenu`, `MINUTES=10`).
-It takes the built `dist` and the shipped CSS as the README says, React's profiling build, no StrictMode, and
-writes every prop inline as the owner's apps do. Numbers below: Chromium, CPU 4x, machine at load 20-30, one
-run each unless said (not yet the 3-run medians; counts are exact).
+`THROTTLE=1|4`, `ENGINE=webkit`, `PHONE=1`, `ONLY=chat,lists`, `N=1000`, `VARIANT=plain|nomenu`, `MINUTES=10`;
+`node medians.mjs <out.md> before=<dir> after=<dir>` for three runs each, in turns). It takes the built `dist` and the
+shipped CSS as the README says, no StrictMode, and writes every prop inline as the owner's apps do.
 
-| Case | Before | After |
+**Which React a number comes from matters.** `build.mjs` takes the profiling build (for commit times and component
+counts); `PROFILE=0 node build.mjs` takes what a host ships (for frames, busy time and long tasks). The profiling
+build adds its own timers to every component, about a third of a long commit at 4x. The first table below is all
+**profiling build**: its 668 and 181 dropped frames are not what a host sees (the production build drops about 2 in
+the same 10 s stream at 200 messages). Chromium, CPU 4x, load 20-30, one run each.
+
+| Case (profiling build) | Before | After |
 | --- | --- | --- |
 | Chat, 200 messages, everything inline: stream 80 tok/s for 10 s, commit / dropped frames | 8.9 ms / 668 | 3.2 ms / 181 |
 | same, keystroke: commit / components drawn over 30 keys | 5.2 ms / 62 000 | 1.9 ms / 12 000 |
 | Agent run, 150 tool rows, one data update: commit / components drawn over 10 updates | 6.4 ms / 14 150 | 2.1 ms / 2 260 |
 | IconButton x100: mount / parent rerender (plain button 6 / 1.8) | 74.5 / 40.0 ms | 8.0 / 4.6 ms |
 | Table, 1000 rows: check one row | 248 ms | 146 ms (menu in each row), 37 ms without the menu, 12 ms plain elements |
-| Forms, 60 fields: one keystroke in the parent's state | 10-11 ms commit, 900 components | open |
-| Dashboard: data update | 17 ms commit | open |
+| Dashboard: data update, commit (load 5) | 16.3 ms | 5.6 ms |
 
-Found and not fixed yet, by size:
+### Long transcripts
 
-1. `DropdownMenu` mounted closed costs about 0.1 ms per row on every parent render and one window listener each
-   (1000 rows: 110 of the 146 ms, mount 1133 against 334 ms). It needs the Radix root mounted only while open.
-2. `TextShimmer` animates `background-position`: an agent screen is 31-39% busy at rest (CSS agent has it).
-3. `Table` cells, `Checkbox`, `Badge` redrawn for all rows: 25 ms of the 37 over plain.
-4. Segmented, Slider, AudioPlayer, ContextBreakdown, TimeSeriesChart, MetricChart: far over budget in the
-   catalog (`bench/catalog.md`).
-5. Transcript keeps every message rendered and painted (`chat-message-list.tsx`); MetricChart and TimeSeriesChart
-   redraw on pointer move; HugWidth, LiveSparkline, FloatingPanel forced layouts (`PERF-READ-A.md` in scratch).
+`AgentChat` wraps each message in `.yunui-chat-row`; `ChatMessageList` draws such a row once and then leaves it
+`content-visibility: auto`, so its height is remembered. Production build, 4x, 1000 messages, median of 3 in turns,
+off / on: fast scroll (900 px a frame) dropped 116 / 61 frames; stream of 5 s dropped 1181 / 714; reading scroll
+(120 px a frame) 0 / 2. Checked in Chromium and WebKit at both sizes, same as before: stick to the bottom, walking up
+moves nothing by a pixel, jump to a message, find, selection across rows, prepending.
 
-Not run yet: WebKit, 1x, phone size, 1000 messages, the 10-minute growth run (the scripts are in place).
+Tried and dropped: an `IntersectionObserver` over the rows to un-mark the near ones (its own per-frame cost was more
+than it saved), then finding them by halving on scroll (taking the mark off laid each row out again: fast scroll 179
+dropped against 97 with no mark at all); a row store in place of `AgentChat`'s context (18.0 against 12.6 s of script
+per 5 s of streaming). Windowing was not built.
+
+Differences: what a host draws inside a message is clipped at the row's box grown by the list's padding once the row
+has been drawn, and a `position: fixed` element inside a message (not portaled) is placed against the row. In a
+browser with no scroll anchoring, a row not drawn since the window changed width may shift once when scrolled back to.
+
+### Charts
+
+- `TimeSeriesChart`: one `Intl.NumberFormat` (it made one per value: 155 ms of a 10-update run), time labels spaced
+  from a sample of them, series compared by value, the lines apart from the cursor.
+- `MetricChart`: the pointer snaps to the sample it reads, so moving within one draws nothing (a controlled group's
+  host is told sample times); the live slide writes on the two moving groups, not the chart, in quarter pixels, sleeps
+  between them and stops at the end of the plot.
+- `ColumnChart`: the columns dim as one group. Dimming each by itself restyled all 500 on every frame of the fade, a
+  61 ms recalculation on the first hover; no recalculation now passes 25 elements. The chosen column takes its full
+  strength at once where it used to fade to it.
+- No line is longer than two points a pixel. Dashboard screenshots are byte-identical before and after (Chromium and
+  WebKit, light and dark, with and without a hover).
+
+### Live values, floating panels, loaders
+
+`LiveSparkline` moves in quarter pixels, sleeps for slow windows and stops off screen; `HugWidth` takes its first size
+from the observer's report instead of measuring at each mount; `FloatingPanel` measures its content's natural height
+and finds the clipping ancestors when sizes change, not on each scrolled frame (60 scrolled frames with a panel open:
+179 layouts before, 59 after); `AgentLoading` writes its clock into the element instead of rendering ten times a
+second, and only on screen.
+
+### Over 2x of plain in the catalog, and why
+
+Parent rerender with equal props, 100 instances, profiling build, 4x, ms (plain): TimeSeriesChart 33.7 (1.7),
+AgentChat 18.4 (1.7), MetricChart 17 (2), AgentLoading 8.7 (2.4), ColumnChart 7.8 (1.5), ToolCallGroup 7.7 (1.6),
+ThinkingBlock 7.6 (1), ChatMessageList 7.2 (1.4), AreaChart 6.8 (1.2), AgentTimeline 6 (1.6), ToolCall 5.5 (1.6).
+This is each component's own body running again, 0.05 to 0.34 ms an instance at 4x: React skips it only behind
+`memo`, which never matches for hosts that write data, labels and handlers inline, and these stand one or a few to a
+page (rows of a transcript sit behind `AgentChat`'s own memo). MetricChart's mount (143 ms for 100, plain 56) is its
+size observer, on-screen observer and group context per chart.
+
+Found and not fixed yet:
+
+1. `TextShimmer` animates `background-position` (paint while an agent runs).
+2. `Table` cells, `Checkbox`, `Badge` redrawn for all rows: 25 ms of the 37 over plain.
+3. A thread of 1000 messages still costs React work over every row on each streamed word (not windowed).
+4. Forms, 60 fields: one keystroke in the parent's state redraws 900 components (10-11 ms commit).
 
 ---
 

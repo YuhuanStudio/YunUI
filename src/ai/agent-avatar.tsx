@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
+import { useOffScreen } from "../lib/hooks";
 import { cn } from "../lib/cn";
 
 export type AgentAvatarSize = 20 | 28 | 36 | 44 | 104;
@@ -70,17 +71,10 @@ function mark(seed: string) {
  */
 export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", label, className }: AgentAvatarProps) {
     const ref = useRef<HTMLSpanElement>(null);
-    const [visible, setVisible] = useState(true);
     const working = state === "working";
     const { cells, hue } = useMemo(() => mark(seed), [seed]);
 
-    useEffect(() => {
-        const element = ref.current;
-        if (!working || !element || typeof IntersectionObserver === "undefined") return;
-        const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-        observer.observe(element);
-        return () => observer.disconnect();
-    }, [working]);
+    const offScreen = useOffScreen(ref, working);
 
     // Whole pixels, or the squares blur.
     const cell = size <= 20 ? 4 : Math.round(size * 0.19);
@@ -113,12 +107,12 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", lab
                             key={i}
                             data-off={ink === 1 ? undefined : ""}
                             // Where nothing may move, a working agent keeps its shape rather than fading to the squares' resting ink.
-                            className={cn("bg-current", working && visible && "yunui-pixel-cell motion-reduce:opacity-(--ink)!")}
+                            className={cn("bg-current", working && !offScreen && "yunui-pixel-cell motion-reduce:opacity-(--ink)!")}
                             style={{
                                 width: cell,
                                 height: cell,
                                 borderRadius: Math.max(1, Math.round(cell * 0.25)),
-                                opacity: working && visible ? undefined : ink,
+                                opacity: working && !offScreen ? undefined : ink,
                                 ["--ink" as string]: ink,
                                 ["--yunui-pixel-dur" as string]: "1400ms",
                                 ["--yunui-pixel-delay" as string]: `${i * 100}ms`,

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useClientWidth } from "../lib/hooks";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, AtSign, Brain, Mic, Paperclip, Plug, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -601,7 +602,7 @@ export function ChatComposer({
   const hasControls = activeTools.length > 0 || hasModes || !!connectors;
   const hasMenuButtons = menuButtons && (sourceItems !== undefined || commandItems !== undefined);
   const maxFold = Number(hasControls) + Number(hasMenuButtons);
-  const [rowWidth, setRowWidth] = useState(0);
+  const rowWidth = useClientWidth(rowRef);
   const foldKey = [rowWidth, activeTools.map((tool) => tool.label).join(), hasTools, mode?.label, !!connectors, Math.min(connectorsOn.length, 4), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
   const [folded, setFolded] = useState({ key: "", level: 0 });
   const fold = folded.key === foldKey ? folded.level : 0;
@@ -617,13 +618,6 @@ export function ChatComposer({
     if (left.scrollWidth + right + 8 > row.clientWidth) setFolded({ key: foldKey, level: fold + 1 });
     // Only what can change a width: without the list this forced a layout on every keystroke.
   }, [foldKey, fold, maxFold, meter, onVoice, !!modelItems, !!effort, toolbar]);
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setRowWidth(row.clientWidth));
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, []);
 
   const pickFiles = () => fileRef.current?.click();
   const attachLabel = labels?.attach ?? "Add files";

@@ -96,30 +96,20 @@ carries the reset of the browser's popover styles. It is the surface's last chil
 Proof: `site/visual/menus-in-dialog.spec.ts` (no surface, Dialog, Sheet, ConfirmModal, a second copy of Radix
 Dialog, clipped, animating, shadow roots; div and document roots; Chromium and WebKit).
 
-## Guard rules for `scripts/check-design.mjs`
-Add to `RULES` (line rules). Each waits for the edits named, or it fails today.
+## Guard rules (in place)
+`scripts/check-design.mjs` fails on a second spinner, copy, thin bar, token/cost formatter or `escapeHtml`, layout
+effect helper, or a `role="menu"` without `useMenu` / `DropdownMenu`. It now reads `.ts` files too.
+`scripts/tests/check-design.test.mjs` breaks each rule with a file made for it.
 
-```js
-["spinner drawn by hand", /\bLoader2\b/],                      // primitives/spinner.tsx exempt; after edit 3
-["copying by hand", /navigator\.clipboard|\bsetCopied\b/],      // lib/clipboard.ts exempt (.ts is not scanned)
-["bar drawn by hand", /(?<![\w-])h-(?:0\.5|1|1\.5)(?![\w.])(?=[^"`']*overflow-hidden)(?=[^"`']*rounded-full)/],
-                                                                // design-ok in progress.tsx, metric-bar.tsx; after edit 3
-["formatter written again", /function (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml)\b/], // after edits 1, 2
-["layout effect helper written again", /\? use(?:Layout)?Effect : use(?:Layout)?Effect/],
-```
-One file rule (not per line): a file with `role="menu"` uses `useMenu` or `DropdownMenu` (`modal/anatomy.tsx` only
-names it in a selector, so match `role="menu"` in JSX attributes: `/<\w+[^>]*\srole="menu"/`).
+## Shared since the first pass
+`useClientWidth`, `useOffScreen` (on `live/ticker`'s `onScreen`), `useKeptRef` in toolbar, search-input, scroll-fade and
+marquee, `mirrorKey`.
 
-## Edits wanted in files owned by others
-1. `content/code-block.tsx`: replace the eight label constants with
-   `const L = codeBlockText((k, f, v) => t(\`codeBlock.${k}\`, f, v), displayLanguage, lineCount)` (from
-   `../patterns/code-block-shell`); replace its local `escapeHtml` with the one from `../lib/code-block`.
-2. `chat/generation-stats.tsx`: delete `formatTokenCount` and `formatCostUsd`; add
-   `import { formatTokenCount, formatCostUsd } from "../lib/format"; export { formatTokenCount, formatCostUsd };`.
-3. `chat/chat-attachment.tsx:67,108`: `<Progress value={boundedProgress} label={title} indicatorClassName="bg-primary" className="bg-border" style={{ height: 2 }} />`
-   (the first keeps its `absolute inset-x-2 bottom-0.5`); `:59,127`: `<SpinnerGlyph className="size-3.5 …" />`.
-4. `styles/yunui.css:2680`: `.yunui-progress { height: 4px }` is unlayered and beats `h-0.5`, so the bar in
-   `ai/agent-job-card.tsx:187` is 4px, not 2px. Wrap it in `:where()` inside `@layer components`, or drop it (`h-1` is the default).
+## Still open (files held by others)
+- `primitives/{tabs,segmented,radio-group}.tsx`: use `mirrorKey(key, direction)` from `lib/roving`.
+- `live/ticker.ts`, `primitives/step-slider.tsx`: use `prefersReducedMotion` from `lib/motion-env`.
+- `primitives/distribution-charts.tsx`: its width observer is `useClientWidth`.
+- `styles/yunui.css`: `.yunui-progress { height: 4px }` is unlayered and beats `h-0.5` in `ai/agent-job-card.tsx`.
 
 ## Long lists
 `PickerRow` compares its option by what it holds (plain data and elements; functions by identity), because hosts build

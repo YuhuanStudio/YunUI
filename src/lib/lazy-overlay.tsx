@@ -7,8 +7,7 @@
 // focus to it and treats a press on it as its own trigger. Not exported from the package.
 
 import * as React from "react";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "./motion-env";
 
 /** Controlled or not, as Radix holds it: one call to the host per change. */
 export function useOpenState(prop: boolean | undefined, fallback: boolean | undefined, onChange: ((open: boolean) => void) | undefined) {

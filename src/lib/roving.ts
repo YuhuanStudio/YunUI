@@ -10,3 +10,9 @@ export function rovingIndex(key: string, at: number, count: number, axis: "horiz
     if (along("ArrowLeft", "ArrowUp")) return at <= 0 ? count - 1 : at - 1;
     return null;
 }
+
+/** In a right-to-left line the left arrow goes forward: swap the two, so one reading of the keys serves both. */
+export function mirrorKey(key: string, direction: string | undefined): string {
+    if (direction !== "rtl") return key;
+    return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+}

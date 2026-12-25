@@ -6,7 +6,7 @@ import type * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { useDirection } from "@radix-ui/react-direction";
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { rovingIndex } from "../lib/roving";
+import { mirrorKey, rovingIndex } from "../lib/roving";
 import { Chevron } from "./parts";
 import { Collapsible, CollapsibleBody, CollapsibleTrigger } from "./collapsible";
 import { accordionAnswer, accordionAnswerInk, accordionBox, accordionHeading, accordionRow } from "./accordion-look";
@@ -77,7 +77,7 @@ export const Accordion = React.forwardRef<
                     onKeyDown?.(event);
                     if (event.defaultPrevented) return;
                     let { key } = event;
-                    if (direction === "rtl") key = key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+                    key = mirrorKey(key, direction);
                     if (key !== "Home" && key !== "End" && !key.startsWith("Arrow")) return;
                     const root = event.currentTarget;
                     const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-accordion-trigger]:not(:disabled)")).filter((el) => el.closest("[data-accordion]") === root);

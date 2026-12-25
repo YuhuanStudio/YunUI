@@ -75,7 +75,7 @@
       "source": "src/primitives/accordion.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Accordion } from \"@yuhuanowo/yunui\";",
-      "description": "Radix Accordion root — a vertically stacked set of collapsible sections.\n\nSet `type=\"single\"` for one-at-a-time panels (optionally `collapsible` so the\nopen one can be closed) or `type=\"multiple\"` to allow several open at once.\nFull keyboard a11y (arrow keys, Home/End, Enter/Space) comes from Radix.",
+      "description": "A vertically stacked set of collapsible sections.\n\nSet `type=\"single\"` for one-at-a-time panels (optionally `collapsible` so the\nopen one can be closed) or `type=\"multiple\"` to allow several open at once.\nArrow keys, Home and End move between the headers.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -98,7 +98,7 @@
       "source": "src/primitives/accordion.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { AccordionContent } from \"@yuhuanowo/yunui\";",
-      "description": "Collapsible panel body. Animates its height open/closed with a keyframe on the\n`grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a\ntransition: Radix unmounts the closed content as soon as no animation is running.",
+      "description": "Collapsible panel body. Animates its height open/closed with a keyframe on the\n`grid-template-rows` `0fr` → `1fr` track (`.yunui-rows-motion`). It has to be a keyframe, not a\ntransition: the closed content is unmounted as soon as no animation is running.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -257,21 +257,44 @@
           "route": "/docs/components/animated-number"
         }
       },
-      "signature": "({ value, suffix, decimals, immediate, settleMs, }: AnimatedNumberProps): JSX.Element",
+      "signature": "({ value, suffix, prefix, decimals, fixed, group, immediate, settleMs, }: AnimatedNumberProps): JSX.Element",
       "props": "AnimatedNumberProps",
       "propsFields": [
         {
           "name": "decimals",
           "required": false,
           "type": "number | undefined",
-          "description": "Decimal places; trailing zeros are stripped (100.00 → 100).",
+          "description": "Decimal places; trailing zeros are stripped (100.00 → 100) unless `fixed`.",
           "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "fixed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Keep all the decimal places, as money is written (72.40).",
+          "source": "src/primitives/animated-number.tsx",
+          "default": "false"
+        },
+        {
+          "name": "group",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Group thousands (48,213). Pass `false` for a year or an id.",
+          "source": "src/primitives/animated-number.tsx",
+          "default": "true"
         },
         {
           "name": "immediate",
           "required": false,
           "type": "boolean | undefined",
           "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override.",
+          "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Written before the number (\"$\").",
           "source": "src/primitives/animated-number.tsx"
         },
         {
@@ -317,14 +340,37 @@
           "name": "decimals",
           "required": false,
           "type": "number | undefined",
-          "description": "Decimal places; trailing zeros are stripped (100.00 → 100).",
+          "description": "Decimal places; trailing zeros are stripped (100.00 → 100) unless `fixed`.",
           "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "fixed",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Keep all the decimal places, as money is written (72.40).",
+          "source": "src/primitives/animated-number.tsx",
+          "default": "false"
+        },
+        {
+          "name": "group",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Group thousands (48,213). Pass `false` for a year or an id.",
+          "source": "src/primitives/animated-number.tsx",
+          "default": "true"
         },
         {
           "name": "immediate",
           "required": false,
           "type": "boolean | undefined",
           "description": "Skip the animation and print `value` immediately.\n\nLeft undefined, this turns itself on in the two cases where a spring is\nwrong rather than merely unwanted: when the reader has asked for reduced\nmotion, and under a test runner. In jsdom nothing drives the animation\nframe, so a spring never leaves 0 — a component that counted up would\nassert as `\"0\"` forever, which is why Yunxin's copy of this carried its own\n`NODE_ENV === \"test\"` escape hatch. Pass an explicit boolean to override.",
+          "source": "src/primitives/animated-number.tsx"
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Written before the number (\"$\").",
           "source": "src/primitives/animated-number.tsx"
         },
         {
@@ -2257,8 +2303,8 @@
           "route": "/docs/components/collapsible"
         }
       },
-      "signature": "(props: Primitive.CollapsibleProps & RefAttributes<HTMLDivElement>): ReactNode",
-      "props": "Primitive.CollapsibleProps & RefAttributes<HTMLDivElement>",
+      "signature": "(props: Primitive.CollapsibleProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Primitive.CollapsibleProps & React.RefAttributes<HTMLDivElement>",
       "inheritsExternalProps": true
     },
     {
@@ -2276,8 +2322,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Omit<Primitive.CollapsibleContentProps & RefAttributes<HTMLDivElement>, \"ref\"> & RefAttributes<HTMLDivElement>): ReactNode",
-      "props": "Omit<Primitive.CollapsibleContentProps & RefAttributes<HTMLDivElement>, \"ref\"> & RefAttributes<HTMLDivElement>",
+      "signature": "(props: Primitive.CollapsibleContentProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Primitive.CollapsibleContentProps & React.RefAttributes<HTMLDivElement>",
       "inheritsExternalProps": true
     },
     {
@@ -2329,8 +2375,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: Primitive.CollapsibleTriggerProps & RefAttributes<HTMLButtonElement>): ReactNode",
-      "props": "Primitive.CollapsibleTriggerProps & RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Primitive.CollapsibleTriggerProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Primitive.CollapsibleTriggerProps & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
     },
     {
@@ -3956,7 +4002,7 @@
       "source": "src/primitives/dropdown-menu.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { DropdownMenu } from \"@yuhuanowo/yunui\";",
-      "description": "Radix DropdownMenu root — a contextual actions menu. Compose with DropdownMenu* parts.",
+      "description": "The root of a contextual actions menu. Compose with DropdownMenu* parts. A shut menu costs no more than its trigger.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -3967,7 +4013,7 @@
           "route": "/docs/components/dropdown-menu"
         }
       },
-      "signature": "(props: DropdownMenuPrimitive.DropdownMenuProps): React.ReactNode | Promise<React.ReactNode>",
+      "signature": "({ children, open: openProp, defaultOpen, onOpenChange, modal, dir }: RootProps): React.JSX.Element",
       "props": "DropdownMenuPrimitive.DropdownMenuProps",
       "inheritsExternalProps": true
     },
@@ -4099,7 +4145,7 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: DropdownMenuPrimitive.DropdownMenuPortalProps): React.ReactNode | Promise<React.ReactNode>",
+      "signature": "(props: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>): React.JSX.Element | null",
       "props": "DropdownMenuPrimitive.DropdownMenuPortalProps",
       "inheritsExternalProps": true
     },
@@ -4260,8 +4306,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: DropdownMenuPrimitive.DropdownMenuTriggerProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
-      "props": "DropdownMenuPrimitive.DropdownMenuTriggerProps & React.RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Omit<DropdownMenuPrimitive.DropdownMenuTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<DropdownMenuPrimitive.DropdownMenuTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
     },
     {
@@ -7607,9 +7653,16 @@
           "route": "/docs/components/nav-item"
         }
       },
-      "signature": "({ label, icon, href, onClick, active, expanded, chevron, depth, className }: NavItemProps): JSX.Element",
+      "signature": "({ label, icon, href, onClick, active, expanded, chevron, depth, running, runningLabel, action, className }: NavItemProps): JSX.Element",
       "props": "NavItemProps",
       "propsFields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,\ncomes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.",
+          "source": "src/primitives/nav-item.tsx"
+        },
         {
           "name": "active",
           "required": false,
@@ -7672,6 +7725,21 @@
           "type": "(() => void) | undefined",
           "description": "Button-mode click handler. Ignored when `href` is set.",
           "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Something in this row is still going: the line at the left breathes, and the row is `aria-busy`.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "runningLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to a screen reader while `running`.",
+          "source": "src/primitives/nav-item.tsx",
+          "default": "\"Running\""
         }
       ]
     },
@@ -7692,6 +7760,13 @@
       },
       "propsFields": [
         {
+          "name": "action",
+          "required": false,
+          "type": "ReactNode",
+          "description": "A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,\ncomes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
           "name": "active",
           "required": false,
           "type": "boolean | undefined",
@@ -7753,6 +7828,21 @@
           "type": "(() => void) | undefined",
           "description": "Button-mode click handler. Ignored when `href` is set.",
           "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "running",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Something in this row is still going: the line at the left breathes, and the row is `aria-busy`.",
+          "source": "src/primitives/nav-item.tsx"
+        },
+        {
+          "name": "runningLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to a screen reader while `running`.",
+          "source": "src/primitives/nav-item.tsx",
+          "default": "\"Running\""
         }
       ]
     },
@@ -7876,6 +7966,13 @@
       "signature": "(props: NumberInputProps & React.RefAttributes<HTMLInputElement>): React.ReactNode",
       "props": "NumberInputProps & React.RefAttributes<HTMLInputElement>",
       "propsFields": [
+        {
+          "name": "defaultValue",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Starting value of a field the host does not control; the field then keeps its own.",
+          "source": "src/primitives/number-input.tsx"
+        },
         {
           "name": "error",
           "required": false,
@@ -9673,7 +9770,7 @@
           "route": "/docs/components/popover"
         }
       },
-      "signature": "(props: PopoverPrimitive.PopoverProps): React.ReactNode | Promise<React.ReactNode>",
+      "signature": "({ children, open: openProp, defaultOpen, onOpenChange, modal }: React.ComponentProps<typeof PopoverPrimitive.Root>): React.JSX.Element",
       "props": "PopoverPrimitive.PopoverProps",
       "inheritsExternalProps": true
     },
@@ -9692,8 +9789,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
       "inheritsExternalProps": true
     },
     {
@@ -9711,8 +9808,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: PopoverPrimitive.PopoverCloseProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
-      "props": "PopoverPrimitive.PopoverCloseProps & React.RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Omit<PopoverPrimitive.PopoverCloseProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<PopoverPrimitive.PopoverCloseProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
     },
     {
@@ -9749,8 +9846,8 @@
           "route": "/docs/components"
         }
       },
-      "signature": "(props: PopoverPrimitive.PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
-      "props": "PopoverPrimitive.PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>",
+      "signature": "(props: Omit<PopoverPrimitive.PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>): React.ReactNode",
+      "props": "Omit<PopoverPrimitive.PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>, \"ref\"> & React.RefAttributes<HTMLButtonElement>",
       "inheritsExternalProps": true
     },
     {
@@ -9967,7 +10064,7 @@
       "source": "src/primitives/radio-group.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { RadioGroup } from \"@yuhuanowo/yunui\";",
-      "description": "Radix RadioGroup root — a single-choice set of {@link RadioGroupItem}s.\n\nControlled via `value`/`onValueChange` (or uncontrolled via `defaultValue`).\nArrow keys move and select within the group; the whole group is one tab stop.",
+      "description": "A single-choice set of {@link RadioGroupItem}s.\n\nControlled via `value`/`onValueChange` (or uncontrolled via `defaultValue`).\nArrow keys move and select within the group; the whole group is one tab stop.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -11536,7 +11633,7 @@
       "source": "src/primitives/select.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Select } from \"@yuhuanowo/yunui\";",
-      "description": "Radix Select root — a styled native-feeling single-select. Compose with Select* parts.\n\nChoosing a select (so you never have to guess):\n- `Select` (this, Radix): the accessible default for a fixed, smallish list of\n  options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.\n- `CustomSelect`: data-driven (`options` array) with optional search/icons —\n  reach for it when options come from data or you need a searchable list.\n- `Combobox`: data-driven select with a filterable text input (type-ahead),\n  for longer lists where the user types to narrow.\n- `SegmentedSelect`: a small inline segmented control (2-5 visible choices),\n  not a dropdown.",
+      "description": "Radix Select root — a styled native-feeling single-select. Compose with Select* parts.\n\nChoosing a select (so you never have to guess):\n- `Select` (this, Radix): the accessible default for a fixed, smallish list of\n  options authored as JSX (`<SelectItem>`). Best a11y/keyboard support.\n- `CustomSelect`: data-driven (`options` array) with optional search/icons —\n  reach for it when options come from data or you need a searchable list.\n- `Combobox`: data-driven select with a filterable text input (type-ahead),\n  for longer lists where the user types to narrow.\n- `SegmentedSelect`: a small inline segmented control (2-5 visible choices),\n  not a dropdown.\n\nA shut select nobody is at draws only its chosen option (the label in the trigger). The rest are drawn once the\ntrigger has the focus (for typing on it), in a form (for the native select) and while open.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -11547,8 +11644,8 @@
           "route": "/docs/components/select"
         }
       },
-      "signature": "(props: SelectPrimitive.SelectProps): React.ReactNode | Promise<React.ReactNode>",
-      "props": "SelectPrimitive.SelectProps",
+      "signature": "({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>): React.JSX.Element",
+      "props": "SelectPrimitive.SelectSharedProps & { value?: string; defaultValue?: string; onValueChange?(value: string): void; }",
       "inheritsExternalProps": true
     },
     {
@@ -12111,7 +12208,7 @@
           "name": "label",
           "required": false,
           "type": "string | undefined",
-          "description": "Accessible name for the thumb. Radix gives it `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets.",
+          "description": "Accessible name for the thumb. It has `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets.",
           "source": "src/primitives/slider.tsx"
         },
         {
@@ -13565,7 +13662,7 @@
       "source": "src/primitives/tabs.tsx",
       "declarationFile": "dist/index.d.ts",
       "import": "import { Tabs } from \"@yuhuanowo/yunui\";",
-      "description": "Radix Tabs root — manages the active tab. Compose with TabsList/TabsTrigger/TabsContent.",
+      "description": "Manages the active tab. Compose with TabsList/TabsTrigger/TabsContent.",
       "docs": {
         "overview": {
           "path": "site/content/docs/components/index.mdx",
@@ -13576,8 +13673,8 @@
           "route": "/docs/components/tabs"
         }
       },
-      "signature": "(props: TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>): React.ReactNode",
-      "props": "TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>",
+      "signature": "(props: Omit<TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>): React.ReactNode",
+      "props": "Omit<TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>, \"ref\"> & React.RefAttributes<HTMLDivElement>",
       "inheritsExternalProps": true
     },
     {
@@ -16355,6 +16452,22 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentAnswerAttributes",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-row.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAnswerAttributes } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Attributes a host hangs on an answer's button, for its own styles, tests and analytics.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      }
+    },
+    {
+      "entry": "./ai",
       "name": "AgentAvatar",
       "kind": "component",
       "typeOnly": false,
@@ -16386,7 +16499,7 @@
           "name": "label",
           "required": false,
           "type": "string | undefined",
-          "description": "Names the face for assistive technology. Without it the mark is decoration.",
+          "description": "Names the agent for assistive technology. Without it the mark is decoration.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -16449,7 +16562,7 @@
           "name": "label",
           "required": false,
           "type": "string | undefined",
-          "description": "Names the face for assistive technology. Without it the mark is decoration.",
+          "description": "Names the agent for assistive technology. Without it the mark is decoration.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -16534,7 +16647,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
+      "signature": "({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, renderActions, renderBadges, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, \"data-testid\": testId, }: AgentChatProps): React.JSX.Element",
       "props": "AgentChatProps",
       "propsFields": [
         {
@@ -16643,9 +16756,23 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "renderActions",
+          "required": false,
+          "type": "((id: string) => React.ReactNode) | undefined",
+          "description": "Actions of an assistant row, asked for by the row that draws them, for rows with none of their own.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderBadges",
+          "required": false,
+          "type": "((id: string) => React.ReactNode) | undefined",
+          "description": "The same for the chips after the name.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "renderContent",
           "required": false,
-          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => React.ReactNode) | undefined",
           "description": "",
           "source": "src/ai/agent-chat.tsx"
         },
@@ -16879,6 +17006,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "messageId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The message this reply belongs to; `renderContent` is given it, so one function serves every row.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "name",
           "required": false,
           "type": "React.ReactNode",
@@ -16930,7 +17064,7 @@
         {
           "name": "renderContent",
           "required": false,
-          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => React.ReactNode) | undefined",
           "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
           "source": "src/ai/agent-chat.tsx"
         },
@@ -17128,9 +17262,23 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "renderActions",
+          "required": false,
+          "type": "((id: string) => React.ReactNode) | undefined",
+          "description": "Actions of an assistant row, asked for by the row that draws them, for rows with none of their own.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "renderBadges",
+          "required": false,
+          "type": "((id: string) => React.ReactNode) | undefined",
+          "description": "The same for the chips after the name.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "renderContent",
           "required": false,
-          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => React.ReactNode) | undefined",
           "description": "",
           "source": "src/ai/agent-chat.tsx"
         },
@@ -17412,6 +17560,52 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentExtraAnswer",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-row.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentExtraAnswer } from \"@yuhuanowo/yunui/ai\";",
+      "description": "An answer of the host's own, beside allow, always and deny.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "attributes",
+          "required": false,
+          "type": "AgentAnswerAttributes | undefined",
+          "description": "",
+          "source": "src/ai/agent-row.tsx"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "",
+          "source": "src/ai/agent-row.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "Reported with the request's id; also the button's `data-agent-answer`.",
+          "source": "src/ai/agent-row.tsx"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "string",
+          "description": "",
+          "source": "src/ai/agent-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentJobCard",
       "kind": "component",
       "typeOnly": false,
@@ -17556,6 +17750,14 @@
       },
       "propsFields": [
         {
+          "name": "addedLine",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said before an added line of a file's diff.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Added:\""
+        },
+        {
           "name": "approved",
           "required": false,
           "type": "string | undefined",
@@ -17690,6 +17892,14 @@
           "default": "\"Denied\""
         },
         {
+          "name": "removedLine",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Removed:\""
+        },
+        {
           "name": "resume",
           "required": false,
           "type": "string | undefined",
@@ -17759,6 +17969,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "warning",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A call that finished, but not cleanly.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Done with warnings\""
         }
       ]
     },
@@ -18181,6 +18399,13 @@
           "type": "AgentPlanStatus",
           "description": "",
           "source": "src/ai/agent-plan.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "A long label and note wrap instead of being cut off.",
+          "source": "src/ai/agent-plan.tsx"
         }
       ]
     },
@@ -18432,7 +18657,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ parts, content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element",
+      "signature": "({ parts, content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, messageId, className, }: AgentReplyProps): React.JSX.Element",
       "props": "AgentReplyProps",
       "propsFields": [
         {
@@ -18475,6 +18700,13 @@
           "required": false,
           "type": "React.ReactNode",
           "description": "Anything below the answer: notes, limits.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
+          "name": "messageId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The message this reply belongs to; `renderContent` is given it, so one function serves every row.",
           "source": "src/ai/agent-chat.tsx"
         },
         {
@@ -18522,7 +18754,7 @@
         {
           "name": "renderContent",
           "required": false,
-          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => React.ReactNode) | undefined",
           "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
           "source": "src/ai/agent-chat.tsx"
         },
@@ -18668,6 +18900,13 @@
           "source": "src/ai/agent-chat.tsx"
         },
         {
+          "name": "messageId",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The message this reply belongs to; `renderContent` is given it, so one function serves every row.",
+          "source": "src/ai/agent-chat.tsx"
+        },
+        {
           "name": "onApprove",
           "required": false,
           "type": "((id: string) => void) | undefined",
@@ -18712,7 +18951,7 @@
         {
           "name": "renderContent",
           "required": false,
-          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => React.ReactNode) | undefined",
+          "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => React.ReactNode) | undefined",
           "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default.",
           "source": "src/ai/agent-chat.tsx"
         },
@@ -18997,7 +19236,7 @@
           "route": "/docs/ai/agent-timeline"
         }
       },
-      "signature": "({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): JSX.Element | null",
+      "signature": "({ blocks, renderContent, onApprove: approve, onApproveAlways: approveAlways, onReject: reject, onAnswer: answer, onAskAgain: askAgain, labels, open, defaultOpen, onOpenChange, onToggleRow: toggleRow, onToggleDiff: toggleDiff, active, className, }: AgentTimelineProps): JSX.Element | null",
       "props": "AgentTimelineProps",
       "propsFields": [
         {
@@ -19033,6 +19272,13 @@
           "required": false,
           "type": "AgentTimelineLabels | undefined",
           "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onAnswer",
+          "required": false,
+          "type": "((id: string, answerId: string) => void) | undefined",
+          "description": "One of a request's own `answers` was pressed.",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -19181,6 +19427,13 @@
           "required": false,
           "type": "readonly AgentTimelineToolDetail[] | undefined",
           "description": "Host-supplied structured detail lines and file diffs.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted time the call took (\"1.2s\"), at the end of the row.",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -19461,6 +19714,14 @@
       },
       "propsFields": [
         {
+          "name": "addedLine",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said before an added line of a file's diff.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Added:\""
+        },
+        {
           "name": "approved",
           "required": false,
           "type": "string | undefined",
@@ -19567,6 +19828,14 @@
           "default": "\"Denied\""
         },
         {
+          "name": "removedLine",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Removed:\""
+        },
+        {
           "name": "running",
           "required": false,
           "type": "string | undefined",
@@ -19615,6 +19884,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "warning",
+          "required": false,
+          "type": "string | undefined",
+          "description": "A call that finished, but not cleanly.",
+          "source": "src/ai/agent-timeline.tsx",
+          "default": "\"Done with warnings\""
         }
       ]
     },
@@ -19667,6 +19944,13 @@
           "required": false,
           "type": "AgentTimelineLabels | undefined",
           "description": "",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "onAnswer",
+          "required": false,
+          "type": "((id: string, answerId: string) => void) | undefined",
+          "description": "One of a request's own `answers` was pressed.",
           "source": "src/ai/agent-timeline.tsx"
         },
         {
@@ -19962,6 +20246,20 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "answerAttributes",
+          "required": false,
+          "type": "Partial<Record<AgentAnswer, AgentAnswerAttributes>> | undefined",
+          "description": "`data-*` and `aria-*` attributes of the allow, always and deny buttons.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
+          "name": "answers",
+          "required": false,
+          "type": "readonly AgentExtraAnswer[] | undefined",
+          "description": "Answers of the host's own beside these, reported through `onAnswer`.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
           "name": "argsText",
           "required": false,
           "type": "string | undefined",
@@ -19985,7 +20283,7 @@
         {
           "name": "choice",
           "required": false,
-          "type": "AgentAnswer | undefined",
+          "type": "(string & {}) | AgentAnswer | undefined",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
         },
@@ -20152,6 +20450,13 @@
           "source": "src/ai/agent-timeline.tsx"
         },
         {
+          "name": "duration",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Host-formatted time the call took (\"1.2s\"), at the end of the row.",
+          "source": "src/ai/agent-timeline.tsx"
+        },
+        {
           "name": "files",
           "required": false,
           "type": "readonly AgentTimelineFileChange[] | undefined",
@@ -20217,7 +20522,7 @@
         {
           "name": "status",
           "required": true,
-          "type": "\"cancelled\" | AgentTimelineToolStatus",
+          "type": "AgentTimelineToolEntryStatus",
           "description": "",
           "source": "src/ai/agent-timeline.tsx"
         },
@@ -20236,6 +20541,23 @@
           "source": "src/ai/agent-timeline.tsx"
         }
       ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentTimelineToolEntryStatus",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-timeline.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentTimelineToolEntryStatus } from \"@yuhuanowo/yunui/ai\";",
+      "description": "A tool entry's states: a run's three, plus `cancelled`, `warning` (finished, not cleanly) and `waiting` (for the person).",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
     },
     {
       "entry": "./ai",
@@ -20273,7 +20595,7 @@
           "route": "/docs/ai/approval-question"
         }
       },
-      "signature": "({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, labels, className, }: ApprovalQuestionProps): JSX.Element | null",
+      "signature": "({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, numberKeys, keyHints, footer, labels, className, }: ApprovalQuestionProps): JSX.Element | null",
       "props": "ApprovalQuestionProps",
       "propsFields": [
         {
@@ -20312,11 +20634,34 @@
           "source": "src/ai/approval-question.tsx"
         },
         {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "At the start of the foot, after Back: a link, a note, a control of the host's.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "keyHints",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draws each answer's number (and turns the number keys on).",
+          "source": "src/ai/approval-question.tsx",
+          "default": "false"
+        },
+        {
           "name": "labels",
           "required": false,
           "type": "ApprovalQuestionLabels | undefined",
           "description": "",
           "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "numberKeys",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Keys 1-9 choose the answers, in the order drawn, while focus is in the card and not in a field.",
+          "source": "src/ai/approval-question.tsx",
+          "default": "false"
         },
         {
           "name": "onActiveQuestionChange",
@@ -20737,11 +21082,34 @@
           "source": "src/ai/approval-question.tsx"
         },
         {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "At the start of the foot, after Back: a link, a note, a control of the host's.",
+          "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "keyHints",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Draws each answer's number (and turns the number keys on).",
+          "source": "src/ai/approval-question.tsx",
+          "default": "false"
+        },
+        {
           "name": "labels",
           "required": false,
           "type": "ApprovalQuestionLabels | undefined",
           "description": "",
           "source": "src/ai/approval-question.tsx"
+        },
+        {
+          "name": "numberKeys",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Keys 1-9 choose the answers, in the order drawn, while focus is in the card and not in a field.",
+          "source": "src/ai/approval-question.tsx",
+          "default": "false"
         },
         {
           "name": "onActiveQuestionChange",
@@ -20809,7 +21177,7 @@
       "source": "src/ai/artifact-card.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { ArtifactCard } from \"@yuhuanowo/yunui/ai\";",
-      "description": "A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image.",
+      "description": "",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
@@ -20833,7 +21201,7 @@
         {
           "name": "changeLabels",
           "required": false,
-          "type": "{ added?: string; removed?: string; } | undefined",
+          "type": "{ added?: string; removed?: string; showAll?: (lines: number) => string; } | undefined",
           "description": "What a screen reader hears before a changed line.",
           "source": "src/ai/artifact-card.tsx",
           "default": "\"Added:\" and \"Removed:\""
@@ -20936,7 +21304,7 @@
         {
           "name": "changeLabels",
           "required": false,
-          "type": "{ added?: string; removed?: string; } | undefined",
+          "type": "{ added?: string; removed?: string; showAll?: (lines: number) => string; } | undefined",
           "description": "What a screen reader hears before a changed line.",
           "source": "src/ai/artifact-card.tsx",
           "default": "\"Added:\" and \"Removed:\""
@@ -27919,7 +28287,7 @@
           "route": "/docs/chat/chat-composer"
         }
       },
-      "signature": "({ value, onChange, onSend, onStop, progress, loading, disabled, placeholder, attachments, toolbar, attach, tools, meter, onVoice, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
+      "signature": "({ value, onChange, onSend, onStop, progress, loading, sendWhileLoading, disabled, placeholder, attachments, toolbar, attach, tools, meter, onVoice, recording, effort, connectors, modes, sourceItems, selectedSourceIds, onSourceToggle, commandItems, onCommandSelect, modelItems, selectedModelId, onModelChange, modelFooter, dragging: draggingProp, onDraggingChange, sendDisabled, onFiles, onEditLast, allowSendEmpty, maxRows, minRows, sourceChips, menuButtons, labels, sendLabel, stopLabel, className, }: ChatComposerProps): React.JSX.Element",
       "props": "ChatComposerProps",
       "propsFields": [
         {
@@ -27970,6 +28338,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "dragging",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Shows the drop surface, controlled by a host that watches a larger area (the whole page). Leave out to let the composer manage it.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -28024,6 +28399,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "modelFooter",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "At the foot of the model menu, e.g. an \"All models…\" row (`className=\"dropdown-item w-full\"`). Pressing a button or link in it closes the menu.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "modelItems",
           "required": false,
           "type": "readonly ChatComposerModel[] | undefined",
@@ -28049,6 +28431,13 @@
           "required": false,
           "type": "((item: ChatComposerCommand) => void) | undefined",
           "description": "Host callback for semantic command selection.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onDraggingChange",
+          "required": false,
+          "type": "((dragging: boolean) => void) | undefined",
+          "description": "Files entered or left the composer.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -28148,6 +28537,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "sendWhileLoading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "While `loading`, Enter (and a send button beside Stop) calls `onSend` for a follow-up: the host queues it or steers\nthe run with it.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "false"
         },
         {
           "name": "sourceChips",
@@ -29042,6 +29439,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "dragging",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Shows the drop surface, controlled by a host that watches a larger area (the whole page). Leave out to let the composer manage it.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "effort",
           "required": false,
           "type": "ChatComposerEffort | undefined",
@@ -29093,6 +29497,13 @@
           "source": "src/chat/chat-composer.tsx"
         },
         {
+          "name": "modelFooter",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "At the foot of the model menu, e.g. an \"All models…\" row (`className=\"dropdown-item w-full\"`). Pressing a button or link in it closes the menu.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
           "name": "modelItems",
           "required": false,
           "type": "readonly ChatComposerModel[] | undefined",
@@ -29118,6 +29529,13 @@
           "required": false,
           "type": "((item: ChatComposerCommand) => void) | undefined",
           "description": "Host callback for semantic command selection.",
+          "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "onDraggingChange",
+          "required": false,
+          "type": "((dragging: boolean) => void) | undefined",
+          "description": "Files entered or left the composer.",
           "source": "src/chat/chat-composer.tsx"
         },
         {
@@ -29217,6 +29635,14 @@
           "type": "string | undefined",
           "description": "",
           "source": "src/chat/chat-composer.tsx"
+        },
+        {
+          "name": "sendWhileLoading",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "While `loading`, Enter (and a send button beside Stop) calls `onSend` for a follow-up: the host queues it or steers\nthe run with it.",
+          "source": "src/chat/chat-composer.tsx",
+          "default": "false"
         },
         {
           "name": "sourceChips",
@@ -31293,14 +31719,14 @@
       "source": "src/chat/message-edit.tsx",
       "declarationFile": "dist/chat.d.ts",
       "import": "import { MessageEditor } from \"@yuhuanowo/yunui/chat\";",
-      "description": "An inline editor for a sent message. Cmd/Ctrl+Enter saves, Escape cancels; saving an empty or unchanged text is\ndisabled. It sits where the message was, in the same muted bubble.",
+      "description": "An inline editor for a sent message. Cmd/Ctrl+Enter saves (and Enter alone with `submitOnEnter`), Escape cancels; saving an empty or unchanged text is\ndisabled. It sits where the message was, in the same muted bubble.",
       "docs": {
         "overview": {
           "path": "site/content/docs/chat/index.mdx",
           "route": "/docs/chat"
         }
       },
-      "signature": "({ value, onSubmit, onSaveOnly, onCancel, labels, className }: MessageEditorProps): React.JSX.Element",
+      "signature": "({ value, onSubmit, onSaveOnly, onCancel, submitOnEnter, hint, labels, className }: MessageEditorProps): React.JSX.Element",
       "props": "MessageEditorProps",
       "propsFields": [
         {
@@ -31308,6 +31734,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "hint",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Quiet words or a node beside the buttons, e.g. what Enter does.",
           "source": "src/chat/message-edit.tsx"
         },
         {
@@ -31337,6 +31770,14 @@
           "type": "(text: string) => void",
           "description": "",
           "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "submitOnEnter",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Enter saves and Shift+Enter breaks the line (never while an input method is composing).",
+          "source": "src/chat/message-edit.tsx",
+          "default": "false"
         },
         {
           "name": "value",
@@ -31421,6 +31862,13 @@
           "source": "src/chat/message-edit.tsx"
         },
         {
+          "name": "hint",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Quiet words or a node beside the buttons, e.g. what Enter does.",
+          "source": "src/chat/message-edit.tsx"
+        },
+        {
           "name": "labels",
           "required": false,
           "type": "MessageEditorLabels | undefined",
@@ -31447,6 +31895,14 @@
           "type": "(text: string) => void",
           "description": "",
           "source": "src/chat/message-edit.tsx"
+        },
+        {
+          "name": "submitOnEnter",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Enter saves and Shift+Enter breaks the line (never while an input method is composing).",
+          "source": "src/chat/message-edit.tsx",
+          "default": "false"
         },
         {
           "name": "value",
@@ -32532,7 +32988,7 @@
           "route": "/docs/content/code-block"
         }
       },
-      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, }: CodeBlockProps): React.JSX.Element",
+      "signature": "({ children, language, showLineNumbers, highlightLines, filename, className, defaultExpanded, onEdit, lines, wrap, onCopy, }: CodeBlockProps): React.JSX.Element",
       "props": "CodeBlockProps",
       "propsFields": [
         {
@@ -32586,6 +33042,13 @@
           "source": "src/content/code-block.tsx"
         },
         {
+          "name": "onCopy",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called after a copy that succeeded.",
+          "source": "src/content/code-block.tsx"
+        },
+        {
           "name": "onEdit",
           "required": false,
           "type": "((payload: CodeBlockEditPayload) => void) | undefined",
@@ -32598,6 +33061,14 @@
           "type": "boolean | undefined",
           "description": "",
           "source": "src/content/code-block.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Long lines wrap instead of scrolling sideways.",
+          "source": "src/content/code-block.tsx",
+          "default": "false"
         }
       ]
     },
@@ -32707,6 +33178,13 @@
           "source": "src/content/code-block.tsx"
         },
         {
+          "name": "onCopy",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called after a copy that succeeded.",
+          "source": "src/content/code-block.tsx"
+        },
+        {
           "name": "onEdit",
           "required": false,
           "type": "((payload: CodeBlockEditPayload) => void) | undefined",
@@ -32719,6 +33197,14 @@
           "type": "boolean | undefined",
           "description": "",
           "source": "src/content/code-block.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Long lines wrap instead of scrolling sideways.",
+          "source": "src/content/code-block.tsx",
+          "default": "false"
         }
       ]
     },
@@ -32868,7 +33354,7 @@
           "route": "/docs/content/image-lightbox"
         }
       },
-      "signature": "({ src: ownSrc, alt: ownAlt, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null",
+      "signature": "({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null",
       "props": "ImageLightboxProps",
       "propsFields": [
         {
@@ -32883,6 +33369,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "caption",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown.",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -32987,6 +33480,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
+          "name": "caption",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown.",
           "source": "src/content/image-lightbox.tsx"
         },
         {
@@ -33288,6 +33788,13 @@
           "source": "src/content/image-lightbox.tsx"
         },
         {
+          "name": "caption",
+          "required": false,
+          "type": "React.ReactNode",
+          "description": "Words under this item.",
+          "source": "src/content/image-lightbox.tsx"
+        },
+        {
           "name": "poster",
           "required": false,
           "type": "string | undefined",
@@ -33498,7 +34005,7 @@
           "route": "/docs/content/math-renderer"
         }
       },
-      "signature": "({ math, block, className }: MathRendererProps): React.JSX.Element",
+      "signature": "(props: MathRendererProps): React.JSX.Element",
       "props": "MathRendererProps",
       "propsFields": [
         {
@@ -35614,7 +36121,7 @@
           "route": "/docs/patterns/code-block"
         }
       },
-      "signature": "({ code, language, filename, showLineNumbers, copyable, className, tabs, lines, children, }: CodeBlockProps): JSX.Element",
+      "signature": "({ code, language, filename, showLineNumbers, copyable, className, tabs, lines, children, wrap, onCopy, }: CodeBlockProps): JSX.Element",
       "props": "CodeBlockProps",
       "propsFields": [
         {
@@ -35669,6 +36176,13 @@
           "source": "src/patterns/code-block.tsx"
         },
         {
+          "name": "onCopy",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Called after a copy that succeeded.",
+          "source": "src/patterns/code-block.tsx"
+        },
+        {
           "name": "showLineNumbers",
           "required": false,
           "type": "boolean | undefined",
@@ -35682,6 +36196,14 @@
           "type": "Tab[] | undefined",
           "description": "Render multiple switchable code tabs instead of a single `code` block.",
           "source": "src/patterns/code-block.tsx"
+        },
+        {
+          "name": "wrap",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Long lines wrap instead of scrolling sideways.",
+          "source": "src/patterns/code-block.tsx",
+          "default": "false"
         }
       ]
     },
@@ -38460,10 +38982,24 @@
           "source": "src/patterns/media-gallery.tsx"
         },
         {
+          "name": "expiredShort",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/patterns/media-gallery.tsx"
+        },
+        {
           "name": "failed",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/patterns/media-gallery.tsx"
+        },
+        {
+          "name": "failedShort",
+          "required": false,
+          "type": "string | undefined",
+          "description": "The words on a tile too narrow for `failed` / `expired`.",
           "source": "src/patterns/media-gallery.tsx"
         },
         {
@@ -42317,7 +42853,7 @@
           "route": "/docs/patterns/settings-shell"
         }
       },
-      "signature": "({ header, groups, value, onValueChange, children, navigationLabel, className, sidebarClassName, contentClassName, }: SettingsShellProps): JSX.Element",
+      "signature": "({ header, groups, value, onValueChange, children, navigationLabel, onClose, closeLabel, footer, className, sidebarClassName, contentClassName, }: SettingsShellProps): JSX.Element",
       "props": "SettingsShellProps",
       "propsFields": [
         {
@@ -42335,10 +42871,25 @@
           "source": "src/patterns/settings-shell.tsx"
         },
         {
+          "name": "closeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the close button.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"Close\""
+        },
+        {
           "name": "contentClassName",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Stands under the navigation (version, sign out); at the foot of the screen on a phone.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {
@@ -42360,6 +42911,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "onClose",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {
@@ -42416,10 +42974,25 @@
           "source": "src/patterns/settings-shell.tsx"
         },
         {
+          "name": "closeLabel",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Name of the close button.",
+          "source": "src/patterns/settings-shell.tsx",
+          "default": "\"Close\""
+        },
+        {
           "name": "contentClassName",
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "type": "ReactNode",
+          "description": "Stands under the navigation (version, sign out); at the foot of the screen on a phone.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {
@@ -42441,6 +43014,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/patterns/settings-shell.tsx"
+        },
+        {
+          "name": "onClose",
+          "required": false,
+          "type": "(() => void) | undefined",
+          "description": "Draws a close button beside the heading. In a `Dialog`, hide the dialog's own so there is one.",
           "source": "src/patterns/settings-shell.tsx"
         },
         {

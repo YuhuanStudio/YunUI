@@ -9,7 +9,7 @@ import { Chevron, IconAction, panelClass, TextAction } from "./parts";
 import { SpinnerGlyph } from "./spinner";
 import { isComposingKey } from "../lib/composing";
 import { FloatingPanel } from "../lib/floating-panel";
-import { useDismissOnOutside, useLayerEscape } from "../lib/hooks";
+import { useClientWidth, useDismissOnOutside, useLayerEscape } from "../lib/hooks";
 import { mergeLabels } from "../lib/merge-labels";
 import { canWindow, RowBlock, toBlocks, useShownBlocks } from "../lib/windowed-rows";
 
@@ -489,18 +489,8 @@ export function Picker(props: PickerProps) {
 
     // How many chips the field holds at CHIP_FLOOR or wider; the rest are counted in "+N". 0 width = not measured.
     const chipsRef = useRef<HTMLSpanElement>(null);
-    const [chipRoom, setChipRoom] = useState(0);
     const measured = !!multiple && variant === "field"; // a ghost field is as wide as its chips
-    useLayoutEffect(() => {
-        const el = chipsRef.current;
-        if (!measured || !el) return;
-        const measure = () => setChipRoom(el.clientWidth);
-        measure();
-        if (typeof ResizeObserver === "undefined") return;
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [measured]);
+    const chipRoom = useClientWidth(chipsRef, measured);
     let shownChips = Math.max(0, Math.min(maxChips, values.length));
     const needs = (n: number) => n * CHIP_FLOOR + Math.max(0, n - 1) * CHIP_GAP + (n < values.length ? CHIP_GAP + MORE_ROOM : 0);
     while (chipRoom > 0 && shownChips > 0 && needs(shownChips) > chipRoom) shownChips -= 1;

@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
 import { AgentChat, type AgentChatMessage } from "../ai/agent-chat";
 
 const composer = { value: "", onChange: () => {}, onSend: () => {} };
@@ -40,4 +42,42 @@ test("a message put into a full run, and renderers that change, reach the rows w
   before.forEach((node, i) => expect(after[i < 5 ? i : i + 1]).toBe(node));
   expect(after[1]).toHaveTextContent("two message 1");
   expect(after[40]).toHaveTextContent("two message 39");
+});
+
+test("a render inside act shows streamed words, a sent message and the end of the stream at once", () => {
+  const live = (content: string, streaming: boolean): AgentChatMessage => ({ id: "live", role: "assistant", content, streaming });
+  const chat = (list: AgentChatMessage[]) => <AgentChat messages={list} composer={composer} renderContent={(text) => <p>{text}</p>} />;
+  const view = render(chat([say(0), live("one", true)]));
+  view.rerender(chat([say(0), live("one two", true)]));
+  view.rerender(chat([say(0), live("one two three", false), say(2)]));
+  expect(view.container.textContent).toContain("one two three");
+  expect(view.container.textContent).toContain("message 2");
+});
+
+test("while words stream, a decision that arrives with no click is drawn with the render that brought it", async () => {
+  const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  const was = env.IS_REACT_ACT_ENVIRONMENT;
+  env.IS_REACT_ACT_ENVIRONMENT = false;
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  const chat = (words: string, mark: string, decision?: "approved") => (
+    <AgentChat
+      composer={composer}
+      renderActions={() => <span>{mark}</span>}
+      messages={[{ id: "live", role: "assistant", streaming: true, content: words, tools: [{ kind: "approval", id: "a", title: "Run it", allowLabel: "Allow", denyLabel: "Deny", ...(decision ? { decision } : null) }] }]}
+    />
+  );
+  try {
+    flushSync(() => root.render(chat("one", "first")));
+    // only words and what a host writes inline changed: this waits for the deferred render
+    flushSync(() => root.render(chat("one two", "second")));
+    expect(host.textContent).toContain("first");
+    await vi.waitFor(() => expect(host.textContent).toContain("second"));
+    flushSync(() => root.render(chat("one two three", "third", "approved")));
+    expect(host.textContent).toContain("third");
+  } finally {
+    flushSync(() => root.unmount());
+    host.remove();
+    env.IS_REACT_ACT_ENVIRONMENT = was;
+  }
 });

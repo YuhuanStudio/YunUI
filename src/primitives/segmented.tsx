@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { balancedBreaks } from "../lib/balanced-breaks";
 import { useDirection } from "@radix-ui/react-direction";
-import { rovingIndex } from "../lib/roving";
+import { mirrorKey, rovingIndex } from "../lib/roving";
 import { useSlidingPill } from "../lib/use-sliding-pill";
 import { TabsPill, tabsListClass, tabsTriggerClass } from "./tabs";
 
@@ -147,7 +147,7 @@ function Tray<T>({ options, value, onChange, disabled = false, fillOnPhone, clas
                                 if (event.key === " " || event.key === "Enter") return choose(index);
                                 if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                                 let move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
-                                if (direction === "rtl") move = move === "ArrowLeft" ? "ArrowRight" : move === "ArrowRight" ? "ArrowLeft" : move;
+                                move = mirrorKey(move, direction);
                                 const to = rovingIndex(move, index, options.length, "horizontal");
                                 if (to === null) return;
                                 event.preventDefault();

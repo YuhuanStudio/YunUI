@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { fieldClass, IconAction } from "./parts";
+import { useKeptRef } from "../lib/lazy-overlay";
 
 interface SearchInputProps
     extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type" | "size"> {
@@ -30,14 +31,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         // Internal ref so the clear button can restore focus, while still
         // forwarding the node to a caller-provided ref.
         const innerRef = React.useRef<HTMLInputElement>(null);
-        const setRef = React.useCallback(
-            (node: HTMLInputElement | null) => {
-                innerRef.current = node;
-                if (typeof ref === "function") ref(node);
-                else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
-            },
-            [ref]
-        );
+        const setRef = useKeptRef(innerRef, ref);
         const showClear = clearable && !!value && !disabled;
         const handleClear = () => {
             onChange?.("");

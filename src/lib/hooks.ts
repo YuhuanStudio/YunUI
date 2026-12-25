@@ -7,8 +7,9 @@
  */
 
 import { useEffect, useCallback, useRef, useState, type RefObject, useReducer } from "react";
+import { onScreen } from "../live/ticker";
 import { isComposingKey } from "./composing";
-import { prefersReducedMotion } from "./motion-env";
+import { prefersReducedMotion, useIsomorphicLayoutEffect } from "./motion-env";
 
 /**
  * Hook that calls the callback when Escape key is pressed
@@ -441,4 +442,34 @@ export function usePresence(open: boolean, exitMs = 160): { present: boolean; sh
         return () => window.clearTimeout(id);
     }, [open, exitMs]);
     return { present, shown: shown && open };
+}
+
+/** The width inside `ref`'s border, followed as it changes; 0 until measured, or while not `active`. Not exported from the package. */
+export function useClientWidth(ref: RefObject<HTMLElement | null>, active = true): number {
+    const [width, setWidth] = useState(0);
+    useIsomorphicLayoutEffect(() => {
+        const el = ref.current;
+        if (!active || !el) return;
+        const measure = () => setWidth(el.clientWidth);
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [ref, active]);
+    return width;
+}
+
+/**
+ * True while the element `ref` names (or its parent, with `parent`) is out of view, where nothing in it needs to move.
+ * Watches only while `moving`. Not exported from the package.
+ */
+export function useOffScreen(ref: RefObject<HTMLElement | null>, moving: boolean, parent = false): boolean {
+    const [off, setOff] = useState(false);
+    useEffect(() => {
+        const el = parent ? ref.current?.parentElement : ref.current;
+        if (!moving || !el) return;
+        return onScreen(el, (seen) => setOff(!seen));
+    }, [ref, moving, parent]);
+    return moving && off;
 }

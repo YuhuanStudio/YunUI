@@ -2781,12 +2781,6 @@ body,
   }
 }
 
-/* thin: YunFader's 4pt track, applied to Progress only. The Slider keeps its
-   8px track and 20px thumb (a 12px thumb is too small a target). */
-.yunui-progress {
-  height: 4px;
-}
-
 /* =====================================================
    APP DENSITY (opt-in): data-yunui-density="compact"
    A calm, compact type scale for application consoles, derived from YunDesign

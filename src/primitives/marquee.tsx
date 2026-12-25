@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { cn } from "../lib/cn";
 import { onScreen } from "../live/ticker";
+import { useKeptRef } from "../lib/lazy-overlay";
 
 /** Infinitely scrolling row (or column) that repeats its children; supports reverse direction and pause-on-hover. */
 export function Marquee({
@@ -30,14 +31,7 @@ export function Marquee({
     const [visible, setVisible] = useState(true);
     useEffect(() => (el.current ? onScreen(el.current, setVisible) : undefined), []);
     const forwarded = props.ref as Ref<HTMLDivElement> | undefined;
-    const setRef = useCallback(
-        (node: HTMLDivElement | null) => {
-            el.current = node;
-            if (typeof forwarded === "function") forwarded(node);
-            else if (forwarded) forwarded.current = node;
-        },
-        [forwarded],
-    );
+    const setRef = useKeptRef(el, forwarded);
     return (
         <div
             {...props}

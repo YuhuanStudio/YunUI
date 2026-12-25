@@ -557,6 +557,92 @@ function useRuns(rows: ShellProps[]) {
   return runs;
 }
 
+/** What the transcript is drawn from. */
+type TranscriptProps = Pick<AgentChatProps, "messages" | "renderContent" | "renderReasoning" | "renderActions" | "renderBadges" | "assistantAvatar"> & { editingId: string | null; setEditing: (id: string | null) => void };
+
+function Transcript({ messages, renderContent, renderReasoning, renderActions, renderBadges, assistantAvatar, editingId, setEditing }: TranscriptProps) {
+  const chatRenderers = useSteady({ renderContent, renderReasoning });
+  const runs = useRuns(messages.map(({ className: messageClass, ...message }) => {
+    const assistant = message.role === "assistant";
+    return {
+      ...message,
+      actions: message.actions ?? (assistant ? renderActions?.(message.id) : undefined),
+      badges: message.badges ?? (assistant ? renderBadges?.(message.id) : undefined),
+      messageClass,
+      editing: Boolean(message.edit) && editingId === message.id,
+      setEditing,
+      assistantAvatar,
+    };
+  }));
+  return (
+    <ChatRenderers.Provider value={chatRenderers}>
+      {runs.map((run) => <Run key={run.key} rows={run.rows} />)}
+    </ChatRenderers.Provider>
+  );
+}
+const DrawnTranscript = React.memo(Transcript);
+
+const arriving = (m: AgentChatMessage) => Boolean(m.streaming || m.status?.active || m.reasoning?.streaming || m.parts?.some((part) => "streaming" in part && part.streaming));
+
+/**
+ * Whether two versions of a message differ in nothing but words still arriving (`content`): every other field, however
+ * deep, is the same. All of them, so that a decision, a status or a new step is never one the list here forgot.
+ * A handler is new on every render and counts as the same, and so does an element of the same type and key: a host
+ * writes both inline.
+ */
+function sameShape(a: unknown, b: unknown, depth = 0): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a === "function") return typeof b === "function";
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || depth > 8) return false;
+  if (React.isValidElement(a) || React.isValidElement(b)) return React.isValidElement(a) && React.isValidElement(b) && a.type === b.type && a.key === b.key;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameShape(item, b[i], depth + 1));
+  const proto = Object.getPrototypeOf(a);
+  if (proto !== Object.prototype && proto !== null) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => {
+    const was = (a as Record<string, unknown>)[key], is = (b as Record<string, unknown>)[key];
+    return (key === "content" && typeof was === "string" && typeof is === "string") || (key in b && sameShape(was, is, depth + 1));
+  });
+}
+
+/** How much text has arrived in the messages that are still arriving. */
+function written(messages: readonly AgentChatMessage[]) {
+  let total = 0;
+  for (const m of messages) {
+    if (!arriving(m)) continue;
+    total += (m.content?.length ?? 0) + (m.reasoning?.content.length ?? 0);
+    for (const part of m.parts ?? []) if ("content" in part && typeof part.content === "string") total += part.content.length;
+  }
+  return total;
+}
+
+/** How long after a click or typing in the transcript its changes are drawn at once. A scroll gesture is neither. */
+const HANDLED_MS = 1000;
+
+/**
+ * What the transcript draws now. While words stream in, drawing them may wait for the composer, the scrolling and
+ * the buttons, and a newer word replaces one not yet drawn: a long thread then takes what it can draw instead of
+ * queueing a render a token. Only words wait. A message sent or finished, a step or a status that changed, an edit
+ * opened and whatever follows a click or typing in the transcript are drawn with the render that brought them.
+ */
+function useDrawn(wanted: TranscriptProps) {
+  const later = React.useDeferredValue(wanted);
+  const [kept] = useState(() => ({ drawn: wanted, pressed: -Infinity }));
+  const now = () => (typeof performance === "undefined" ? 0 : performance.now());
+  const wait =
+    later !== wanted &&
+    wanted.messages.some(arriving) &&
+    now() - kept.pressed > HANDLED_MS &&
+    later.editingId === wanted.editingId &&
+    later.messages.length === wanted.messages.length &&
+    wanted.messages.every((m, i) => sameShape(m, later.messages[i])) &&
+    // never back to fewer words than are on screen
+    written(later.messages) >= written(kept.drawn.messages);
+  const shown = wait ? later : wanted;
+  React.useLayoutEffect(() => { kept.drawn = shown; });
+  return { shown, press: () => { kept.pressed = now(); } };
+}
+
 /**
  * A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.
  * It is fully host-driven. The host maps its own stream and state to messages (streamed text, reasoning, tool entries, sources,
@@ -593,19 +679,7 @@ export function AgentChat({
   React.useLayoutEffect(() => { notify.current = onEditingChange; });
   const setEditing = React.useCallback((id: string | null) => { setEditingLocal(id); notify.current?.(id); }, []);
   const hasTurns = messages.length > 0 || Boolean(children);
-  const chatRenderers = useSteady({ renderContent, renderReasoning });
-  const runs = useRuns(messages.map(({ className: messageClass, ...message }) => {
-    const assistant = message.role === "assistant";
-    return {
-      ...message,
-      actions: message.actions ?? (assistant ? renderActions?.(message.id) : undefined),
-      badges: message.badges ?? (assistant ? renderBadges?.(message.id) : undefined),
-      messageClass,
-      editing: Boolean(message.edit) && editingId === message.id,
-      setEditing,
-      assistantAvatar,
-    };
-  }));
+  const { shown, press } = useDrawn({ messages, renderContent, renderReasoning, renderActions, renderBadges, assistantAvatar, editingId, setEditing });
   const emptyNode = isEmptyState(empty) ? (
     <ChatEmptyState
       avatar={empty.icon ?? null}
@@ -629,10 +703,8 @@ export function AgentChat({
             empty={emptyNode ? <div className="w-full max-w-xl px-1 py-6">{emptyNode}</div> : undefined}
           >
             {hasTurns ? (
-              <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
-                <ChatRenderers.Provider value={chatRenderers}>
-                  {runs.map((run) => <Run key={run.key} rows={run.rows} />)}
-                </ChatRenderers.Provider>
+              <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="" onClickCapture={press} onInputCapture={press}>
+                <DrawnTranscript {...shown} />
                 {children}
               </div>
             ) : null}

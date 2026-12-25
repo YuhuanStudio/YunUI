@@ -7,6 +7,7 @@ import { useDirection } from "@radix-ui/react-direction";
 import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { mirrorKey } from "../lib/roving";
 import { useKeptRef } from "../lib/lazy-overlay";
 
 type Group = {
@@ -189,7 +190,7 @@ export const RadioGroupItem = React.forwardRef<
                     if (event.key === "Tab" && event.shiftKey) return group.leave();
                     if (event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                     let { key } = event;
-                    if (group.direction === "rtl") key = key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+                    key = mirrorKey(key, group.direction);
                     if (group.orientation === "vertical" && (key === "ArrowLeft" || key === "ArrowRight")) return;
                     if (group.orientation === "horizontal" && (key === "ArrowUp" || key === "ArrowDown")) return;
                     const back = key === "ArrowLeft" || key === "ArrowUp";

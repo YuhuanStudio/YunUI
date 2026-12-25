@@ -7,6 +7,7 @@ import { Badge } from "../primitives";
 import { HoverTip } from "../primitives/hover-tip";
 import { IconAction } from "../primitives/parts";
 import { formatCostUsd, formatTokenCount } from "../lib/format";
+import { prefersReducedMotion } from "../lib/motion-env";
 
 export interface GenerationStatsDetail {
   label: ReactNode;
@@ -121,14 +122,6 @@ const has = (n: number | null | undefined): n is number =>
 const defaultFormat = (v: number, digits: number) =>
   v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-function reducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
 /** Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen). */
 export const LIVE_READING_INTERVAL_MS = 240;
 
@@ -155,7 +148,7 @@ function LiveReading({ text }: { text: string }) {
   };
   useLayoutEffect(() => {
     const wait = LIVE_READING_INTERVAL_MS - (Date.now() - last.current);
-    if (wait <= 0 || reducedMotion()) {
+    if (wait <= 0 || prefersReducedMotion()) {
       if (timer.current != null) clearTimeout(timer.current);
       timer.current = null;
       draw(text);
@@ -229,7 +222,7 @@ export function GenerationStats({
   const speed = tokensPerSecond === null ? undefined : (tokensPerSecond ?? (out && latencyMs && latencyMs > 0 ? (out / latencyMs) * 1000 : undefined));
   // One rule in every variant: under a second in milliseconds, from a second on in seconds.
   const ms = (v: number, digits = 1) => (formatLatency ? formatLatency(v) : Math.round(v) >= 1000 ? `${formatNumber(v / 1000, digits)} ${labels?.seconds ?? "s"}` : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
-  const usd = (v: number) => (formatCost ? formatCost(v) : `$${v.toFixed(4)}`);
+  const usd = (v: number) => (formatCost ? formatCost(v) : formatCostUsd(v));
 
   if (
     out == null && !has(inputTokens) && speed == null && !has(latencyMs) &&
