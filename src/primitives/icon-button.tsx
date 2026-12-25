@@ -35,7 +35,7 @@ const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, onPointerEnter, onFocus, ...props }, ref) => {
+    ({ className, icon, label, pressed, size = "md", tone = "default", tooltip = true, onPointerEnter, onPointerMove, onPointerDown, onFocus, ...props }, ref) => {
         const { on, tip } = useHoverTip({ content: label });
         const button = (
             <button
@@ -52,6 +52,8 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                 )}
                 {...props}
                 onPointerEnter={tooltip ? (event) => { onPointerEnter?.(event); on.onPointerEnter(event); } : onPointerEnter}
+                onPointerMove={tooltip ? (event) => { onPointerMove?.(event); on.onPointerMove(event); } : onPointerMove}
+                onPointerDown={tooltip ? (event) => { onPointerDown?.(event); on.onPointerDown(); } : onPointerDown}
                 onFocus={tooltip ? (event) => { onFocus?.(event); on.onFocus(event); } : onFocus}
             >
                 <span aria-hidden="true" className="flex">{icon}</span>

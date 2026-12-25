@@ -120,42 +120,19 @@ type PartContext = Pick<AgentReplyProps, "messageId" | "renderContent" | "render
  * They travel past the row by context, so a row's answer, sources and frame stay as they are and these alone redraw,
  * with the latest ones.
  */
-interface Cell<T> { value: T; listeners: Set<() => void> }
-
-/**
- * A row's changing parts, held beside React's tree: the context value never changes, so nothing walks a finished
- * reply looking for readers (with a context that did, every row's whole subtree was walked on every streamed token).
- * Readers drawn in the same pass read the new value; the others are told after it.
- */
-function useCell<T>(value: T): Cell<T> {
-  const [cell] = useState<Cell<T>>(() => ({ value, listeners: new Set() }));
-  cell.value = value;
-  React.useLayoutEffect(() => { cell.listeners.forEach((tell) => tell()); }, [cell, value]);
-  return cell;
-}
-
-function useCellValue<T, V>(context: React.Context<Cell<T>>, pick: (value: T) => V): V {
-  const cell = React.useContext(context);
-  const subscribe = React.useCallback((tell: () => void) => { cell.listeners.add(tell); return () => { cell.listeners.delete(tell); }; }, [cell]);
-  const read = () => pick(cell.value);
-  return React.useSyncExternalStore(subscribe, read, read);
-}
-
-type RowPartsValue = { actions?: React.ReactNode; badges?: React.ReactNode };
-type RowRenderersValue = Pick<AgentReplyProps, "renderContent" | "renderReasoning">;
-const RowParts = React.createContext<Cell<RowPartsValue>>({ value: {}, listeners: new Set() });
-const RowRenderers = React.createContext<Cell<RowRenderersValue>>({ value: {}, listeners: new Set() });
+const RowParts = React.createContext<{ actions?: React.ReactNode; badges?: React.ReactNode }>({});
+const RowRenderers = React.createContext<Pick<AgentReplyProps, "renderContent" | "renderReasoning">>({});
 function RowActions() {
-  return <>{useCellValue(RowParts, (parts) => parts.actions)}</>;
+  return <>{React.useContext(RowParts).actions}</>;
 }
 function RowBadges() {
-  return <>{useCellValue(RowParts, (parts) => parts.badges)}</>;
+  return <>{React.useContext(RowParts).badges}</>;
 }
 
 function Answer({ content, streaming, sources, structured, renderContent, messageId }: { content: string; streaming: boolean; messageId?: string } & Pick<PartContext, "sources" | "structured" | "renderContent">) {
   // Word chunks on a frame clock with catch-up: a burst never trails far behind and the renderer only appends.
   const shown = useStreamReveal(content, { active: streaming && !!content });
-  const render = useCellValue(RowRenderers, (renderers) => renderers.renderContent) ?? renderContent;
+  const render = React.useContext(RowRenderers).renderContent ?? renderContent;
   // A host writes `renderContent` inline and rebuilds the sources on every token of another reply. It is asked
   // again, which is cheap, and what it gives back is drawn again only where it differs from last time.
   const body = useSteady(
@@ -169,7 +146,7 @@ function Answer({ content, streaming, sources, structured, renderContent, messag
 function Reasoning({ reasoning, defaultOpen, renderReasoning }: { reasoning: AgentChatReasoning; defaultOpen: boolean; renderReasoning?: PartContext["renderReasoning"] }) {
   // Open while it is the live thing, folded after; a click wins.
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
-  const render = useCellValue(RowRenderers, (renderers) => renderers.renderReasoning) ?? renderReasoning;
+  const render = React.useContext(RowRenderers).renderReasoning ?? renderReasoning;
   return (
     <ThinkingBlock
       content={reasoning.content}
@@ -526,11 +503,9 @@ function Row({ actions: ownActions, badges: ownBadges, versions, renderActions, 
   // held while they would draw the same, so their readers run only for something new
   const parts = useSteady({ actions: switcher || actions ? <>{switcher}{actions}</> : undefined, badges });
   const renderers = useSteady({ renderContent: renderContent ?? chatContent, renderReasoning: renderReasoning ?? chatReasoning });
-  const partsCell = useCell(parts);
-  const renderersCell = useCell(renderers);
   return (
-    <RowRenderers.Provider value={renderersCell}>
-    <RowParts.Provider value={partsCell}>
+    <RowRenderers.Provider value={renderers}>
+    <RowParts.Provider value={parts}>
       <RowBody {...row} actions={parts.actions ? <RowActions /> : undefined} badges={badges ? <RowBadges /> : undefined} />
     </RowParts.Provider>
     </RowRenderers.Provider>
@@ -598,8 +573,10 @@ export function AgentChat({
             {hasTurns ? (
               <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
                 {messages.map(({ className: messageClass, ...message }) => (
+                  // The box the list stops drawing while it is far away. It reaches out over the list's padding, so
+                  // what hangs out of a row (the lines beside a phone's work rows, focus rings) is not clipped.
+                  <div key={message.id} className="yunui-chat-row -mx-4 px-4 [contain-intrinsic-size:auto_120px] md:-mx-6 md:px-6">
                   <Row
-                    key={message.id}
                     {...message}
                     messageClass={messageClass}
                     editing={Boolean(message.edit) && editingId === message.id}
@@ -610,6 +587,7 @@ export function AgentChat({
                     renderActions={renderActions}
                     renderBadges={renderBadges}
                   />
+                  </div>
                 ))}
                 {children}
               </div>

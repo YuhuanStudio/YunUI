@@ -216,6 +216,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
         return onScreen(root.current, (seen) => {
             const back = seen && !clock.seen;
             clock.seen = seen;
+            root.current?.toggleAttribute("data-offscreen", !seen);
             if (back) run();
         });
     }, [clock, run]);
@@ -308,6 +309,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                 onLostPointerCapture={(e) => grab.current?.id === e.pointerId && drop(false)}
                 onPointerLeave={() => setOver(null)}
             >
+                <span aria-hidden className="yunui-step-glow absolute inset-x-0 h-5 rounded-full" />
                 <span aria-hidden className="yunui-step-track absolute inset-x-0 h-5 overflow-hidden rounded-full">
                     <span className="yunui-step-fill absolute inset-y-0 left-0 rounded-full" />
                     <canvas ref={canvas} className="yunui-step-pixels absolute inset-0 size-full" />

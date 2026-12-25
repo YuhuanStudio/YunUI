@@ -33,6 +33,7 @@ export function MetricBar({ icon, label, value, percentage, color, className }: 
                     <span title={typeof label === "string" ? label : undefined} className="truncate text-ui font-medium">{label}</span>
                     {value != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{value}</span>}
                 </div>
+                {/* design-ok: not `Progress` — a share of a whole, and its test reads the sliver width off the progressbar */}
                 <div className="h-1.5 bg-selected rounded-full overflow-hidden">
                     <div
                         role="progressbar"

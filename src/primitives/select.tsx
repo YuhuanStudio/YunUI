@@ -4,6 +4,8 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useKeptRef, useOpenState } from "../lib/lazy-overlay";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { fieldClass, panelClass, rowHeadingClass } from "./parts";
 
 /**
@@ -18,8 +20,61 @@ import { fieldClass, panelClass, rowHeadingClass } from "./parts";
  *   for longer lists where the user types to narrow.
  * - `SegmentedSelect`: a small inline segmented control (2-5 visible choices),
  *   not a dropdown.
+ *
+ * A shut select nobody is at draws only its chosen option (the label in the trigger). The rest are drawn once the
+ * trigger has the focus (for typing on it), in a form (for the native select) and while open.
  */
-export const Select = SelectPrimitive.Root;
+export function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+    const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+    const [own, setOwn] = React.useState(defaultValue);
+    const [reached, setReached] = React.useState(false);
+    const chosen = value ?? own;
+    const all = open || reached || props.name !== undefined || props.form !== undefined;
+    return (
+        <ReachContext.Provider value={setReached}>
+            <ShutContext.Provider value={all ? null : { value: chosen }}>
+                <SelectPrimitive.Root
+                    {...props}
+                    value={value}
+                    defaultValue={defaultValue}
+                    open={open}
+                    onOpenChange={setOpen}
+                    onValueChange={(next) => {
+                        setOwn(next);
+                        onValueChange?.(next);
+                    }}
+                />
+            </ShutContext.Provider>
+        </ReachContext.Provider>
+    );
+}
+/** Says that every option may be needed now: the trigger has the focus, or stands in a form. */
+const ReachContext = React.createContext<((reached: boolean) => void) | null>(null);
+/** Set while only the chosen option is worth drawing. */
+const ShutContext = React.createContext<{ value: string | undefined } | null>(null);
+
+const UNKNOWN = Symbol("unknown");
+/**
+ * The same tree with the other options left out, each in its place so the chosen one is never remounted. `UNKNOWN` when
+ * it holds anything but these parts: a host's own component may draw any option.
+ */
+function onlyChosen(node: React.ReactNode, value: string | undefined): React.ReactNode | typeof UNKNOWN {
+    if (Array.isArray(node)) {
+        const kept: React.ReactNode[] = [];
+        for (const child of node) {
+            const next = onlyChosen(child, value);
+            if (next === UNKNOWN) return UNKNOWN;
+            kept.push(next);
+        }
+        return kept;
+    }
+    if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(node)) return node;
+    if (node.type === SelectItem) return node.props.value === value ? node : null;
+    if (node.type === SelectLabel || node.type === SelectSeparator) return node;
+    if (node.type !== SelectGroup && node.type !== React.Fragment) return UNKNOWN;
+    const inside = onlyChosen(node.props.children, value);
+    return inside === UNKNOWN ? UNKNOWN : React.cloneElement(node, undefined, inside as React.ReactNode);
+}
 /** Renders the selected value (or placeholder) inside the trigger. */
 export const SelectValue = SelectPrimitive.Value;
 /** Groups related SelectItems together. */
@@ -32,9 +87,24 @@ export const SelectTrigger = React.forwardRef<
         /** `md` (default) is the 36 px trigger; `sm` is a 28 px compact trigger for dense toolbars. */
         size?: "md" | "sm";
     }
->(({ className, children, size = "md", ...props }, ref) => (
+>(({ className, children, size = "md", onFocus, onBlur, ...props }, ref) => {
+    const reach = React.useContext(ReachContext);
+    const node = React.useRef<HTMLButtonElement>(null);
+    // before paint: in a form the native select needs every option from the start
+    useIsomorphicLayoutEffect(() => {
+        if (node.current?.closest("form")) reach?.(true);
+    }, [reach]);
+    return (
     <SelectPrimitive.Trigger
-        ref={ref}
+        ref={useKeptRef(node, ref)}
+        onFocus={(event) => {
+            onFocus?.(event);
+            reach?.(true);
+        }}
+        onBlur={(event) => {
+            onBlur?.(event);
+            if (!event.currentTarget.closest("form")) reach?.(false);
+        }}
         className={cn(
             // one line: a long value is cut with an ellipsis, never wrapped into a taller box; the chevron keeps its size
             fieldClass({ size }),
@@ -48,14 +118,19 @@ export const SelectTrigger = React.forwardRef<
             <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) group-data-[state=open]/select:rotate-180 motion-reduce:transition-none" />
         </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
-));
+    );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 /** Portalled, animated dropdown panel holding the SelectItems. */
 export const SelectContent = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
+>(({ className, children, position = "popper", ...props }, ref) => {
+    const shut = React.useContext(ShutContext);
+    const chosen = shut ? onlyChosen(children, shut.value) : UNKNOWN;
+    const shown = chosen === UNKNOWN ? children : (chosen as React.ReactNode);
+    return (
     <SelectPrimitive.Portal>
         <SelectPrimitive.Content
             ref={ref}
@@ -74,11 +149,12 @@ export const SelectContent = React.forwardRef<
                     position === "popper" && "h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width)"
                 )}
             >
-                {children}
+                {shown}
             </SelectPrimitive.Viewport>
         </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
-));
+    );
+});
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 
 /** A selectable option in the dropdown. The line at its left marks the chosen one. */
