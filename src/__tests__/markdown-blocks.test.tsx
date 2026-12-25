@@ -35,4 +35,53 @@ describe("MarkdownRenderer blocks", () => {
     expect(item.className).not.toMatch(/\bflex\b/);
     expect(item.querySelector("input[type=checkbox]")).toBeChecked();
   });
+
+  it("keeps every element when the host passes its functions inline", () => {
+    const content = "See [one](/a) here.\n\n```ts\nconst a = 1;\n```\n\n![x](/x.png)";
+    const page = (word: string) => (
+      <MarkdownRenderer content={content} onCodeEdit={() => {}} urlTransform={(url) => url} diagramSize={() => undefined} renderLink={({ href }) => <b>{href + word}</b>} />
+    );
+    const { container, rerender } = render(page("1"));
+    const kept = () => [container.querySelector(".leading-relaxed > div"), container.querySelector("pre"), container.querySelector("img")];
+    const before = kept();
+    expect(before).not.toContain(null);
+    rerender(page("2"));
+    expect(kept()).toEqual(before);
+    kept().forEach((node, i) => expect(node).toBe(before[i]));
+    // and a function that answers differently is still heard
+    expect(container.querySelector("b")).toHaveTextContent("/a2");
+  });
+
+  it("parses again when the host rewrites a URL to something else, and only then", () => {
+    const page = (host: string) => <MarkdownRenderer content="![x](/x.png)" urlTransform={(url) => host + url} />;
+    const { container, rerender } = render(page("https://a.com"));
+    rerender(page("https://b.com"));
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://b.com/x.png");
+  });
+
+  it.each([
+    ["a bracket and a tag inside code", "First.\n\n```js\nconst r = /[^a]/;\n<div>\n```\n\nLast", " one."],
+    ["an HTML block that is closed", "First.\n\n<details><summary>S</summary>\n\nin\n\n</details>\n\nLast", " one."],
+    ["a second heading of the same name", "First.\n\n## Example\n\na\n\n## Example\n\nLast", " one."],
+    ["a list of sources at the end", "First.\n\nSee [1].\n\nLast", "\n\n[1]: https://a.com"],
+  ])("does not rebuild the answer for %s", (_, start, more) => {
+    const { container, rerender } = render(<MarkdownRenderer streaming content={start} />);
+    const first = container.querySelector(".leading-relaxed > div")!;
+    const word = first.firstChild;
+    rerender(<MarkdownRenderer streaming content={start + more} />);
+    expect(container.querySelector(".leading-relaxed > div")).toBe(first);
+    expect(first.firstChild).toBe(word);
+  });
+
+  it("shows a diagram as code until its fence is closed", () => {
+    const { container, rerender } = render(<MarkdownRenderer streaming content={"a\n\n```mermaid\ngraph TD; A-->"} />);
+    expect(container.querySelector("pre")).toHaveTextContent("graph TD; A-->");
+    rerender(<MarkdownRenderer streaming content={"a\n\n```mermaid\ngraph TD; A-->B\n```\n\nb"} />);
+    expect(container.querySelector("pre code")).toBeNull();
+  });
+
+  it("numbers repeated anchors as one parse would", () => {
+    const root = html("## Example\n\na\n\n## Example\n\nb\n\n## Example");
+    expect([...root.querySelectorAll("h2")].map((h) => h.id.replace(/^user-content-/, ""))).toEqual(["example", "example-1", "example-2"]);
+  });
 });
