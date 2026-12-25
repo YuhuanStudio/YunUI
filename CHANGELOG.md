@@ -34,7 +34,7 @@ patch = fixes, anything may change between 0.x releases).
 - `UnitValue`: a figure with a smaller, muted unit after it, on tabular digits.
 - `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.
 - `GenerationStats` `variant="inline"`: the reply's numbers as one muted line split by "·" (in, out, tok/s, TTFT, total, think time), with `estimated`, `waitingLabel`, `formatNumber` and new labels (`in`, `out`, `think`, `seconds`). `live` draws streaming numbers at a readable pace (at most every `LIVE_READING_INTERVAL_MS` = 240 ms, ending on the last reported value) in a box that only grows while live. `details` / `detailsNote` / `detailsLabel` add a focusable tooltip with the exact numbers. The chips variant is unchanged.
-- `ChatComposer`: `attach` (a file button), `tools` (switches such as web search), `meter` (a slot for the context gauge), `onVoice` with `recording`, and `effort` (a `StepSlider` in the model menu). On a narrow composer the buttons fold into one menu and the model's name stays whole.
+- `ChatComposer`: `attach` (a file button), `tools` (switches such as web search), `meter` (a slot for the context gauge), `onVoice` with `recording`, and `effort` (a button beside the model that opens a `StepSlider`). On a narrow composer the buttons fold into one menu and the model's name stays whole.
 - `ContextMeter`, `ContextBreakdown` and `UsageDialog` (`/ai`): how full the context is, what fills it, and a window with totals, models, plan limits and history, drawn in squares.
 - `ConnectRequest`, `CredentialSetup`, `AutomationSentence` and `AgentAvatar` (`/ai`): asking for an account to be connected, entering its keys, a schedule written as one editable sentence, and an abstract mark made from a seed.
 - `CodeBlock` (both): `lines` takes code the host has already highlighted, with line numbers and added / removed marks. Earlier lines stay in place while more arrive.
@@ -43,7 +43,7 @@ patch = fixes, anything may change between 0.x releases).
 - `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
 - `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
 - `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
-- `Picker`: `note` (a quiet word after the value) and a `footer` that may be a node, always shown.
+- `Picker`: `footer` may be a node, always shown.
 
 ### Changed
 

@@ -12,7 +12,7 @@ import { AGENT_WORKSPACE_COPY } from "./agent-workspace-copy";
 import { browsing } from "./agent-scenarios/browsing";
 import { coding } from "./agent-scenarios/coding";
 import { learning } from "./agent-scenarios/learning";
-import { DEFAULT_MODEL, modelItems, usageOf } from "./agent-scenarios/models";
+import { canReason, DEFAULT_MODEL, modelItems, usageOf } from "./agent-scenarios/models";
 import { operations } from "./agent-scenarios/operations";
 import { research } from "./agent-scenarios/research";
 import { THINK_MS, type RunState, type Scenario } from "./agent-scenarios/types";
@@ -132,7 +132,7 @@ export function AgentWorkspaceDemo() {
     if (next) setChosen(next.id);
     setTurns((all) => [
       ...all.map((turn) => (finished(turn) ? turn : { ...turn, stopped: true })),
-      { id, scenario: next, prompt, effort: Number(effort), model, ...given, tools, step: 0, state: {}, startedAt: Date.now() },
+      { id, scenario: next, prompt, effort: canReason(model) ? Number(effort) : 0, model, ...given, tools, step: 0, state: {}, startedAt: Date.now() },
     ]);
   };
   const stop = () => { if (last) patch(last.id, () => ({ stopped: true })); };
@@ -309,7 +309,7 @@ export function AgentWorkspaceDemo() {
           modelItems: modelItems(c),
           selectedModelId: model,
           onModelChange: setModel,
-          effort: { value: effort, onChange: setEffort, label: c.effort, options: c.efforts.map((label, i) => ({ value: String(i), label })) },
+          effort: canReason(model) ? { value: effort, onChange: setEffort, label: c.effort, options: c.efforts.map((label, i) => ({ value: String(i), label })) } : undefined,
           recording,
           onVoice: () => (recording ? heard() : setRecording(true)),
           labels: {

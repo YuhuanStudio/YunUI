@@ -84,7 +84,7 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 - `attach` draws a button that opens a file picker and hands the files to `onFiles`. It takes several files unless `multiple: false`.
 - `tools` are switches (web search, research, code): round buttons with `aria-pressed` that show their name while on.
 - `meter` sits before the model trigger; `onVoice` and `recording` draw the microphone. The host does the recording.
-- `effort` is chosen at the foot of the model menu, and the trigger reads "Model · High".
+- `effort` is a button after the model ("High") that opens a slider. Leave it out for a model without reasoning.
 - A model row takes `meta` (context size, price), `description` and `marks` (capability glyphs). From nine models the menu has a search box.
 - The controls stay on one line. When the composer itself is too narrow, the tools, then `@` and `/`, fold into the menu of the attach button. This follows the composer's width, not the viewport's.
 - New strings are in `labels`: `attach`, `more`, `tools`, `voice`, `searchModels`, `noMatchingModels`; the effort heading is `effort.label`.

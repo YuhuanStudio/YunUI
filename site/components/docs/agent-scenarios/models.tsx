@@ -25,6 +25,7 @@ export const DEFAULT_MODEL: string = MODELS[0][0];
 const size = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1000}K`);
 const icon = (provider: string) => <ProviderIcon provider={provider} size={16} rounded />;
 const find = (id: string) => MODELS.find((m) => m[0] === id) ?? MODELS[0];
+export const canReason = (id: string): boolean => (find(id)[6] as readonly Mark[]).includes("reasoning");
 export const contextLimit = (id: string): number => find(id)[4];
 
 export function modelItems(c: AgentWorkspaceCopy): ChatComposerModel[] {
