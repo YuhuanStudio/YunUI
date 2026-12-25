@@ -129,7 +129,7 @@
     },
     {
       "name": "confidence",
-      "type": "Pick<TokenConfidenceProps, \"tokens\" | \"labels\">",
+      "type": "Pick<TokenConfidenceProps, \"labels\" | \"tokens\">",
       "required": false,
       "defaultValue": null,
       "description": "Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover."
@@ -154,6 +154,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Anything below the answer: notes, limits."
+    },
+    {
+      "name": "messageId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The message this reply belongs to; `renderContent` is given it, so one function serves every row."
     },
     {
       "name": "onApprove",
@@ -199,7 +206,7 @@
     },
     {
       "name": "renderContent",
-      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => ReactNode)",
+      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => ReactNode) | undefined",
       "required": false,
       "defaultValue": null,
       "description": "Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default."
@@ -361,8 +368,22 @@
       "description": ""
     },
     {
+      "name": "renderActions",
+      "type": "((id: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Actions of an assistant row, asked for by the row that draws them, for rows with none of their own."
+    },
+    {
+      "name": "renderBadges",
+      "type": "((id: string) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The same for the chips after the name."
+    },
+    {
       "name": "renderContent",
-      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; }) => ReactNode)",
+      "type": "((text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string; }) => ReactNode) | undefined",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -785,6 +806,20 @@
       "description": ""
     },
     {
+      "name": "answers",
+      "type": "readonly AgentExtraAnswer[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "Drawn between the allowing answers and the refusing one."
+    },
+    {
+      "name": "attributes",
+      "type": "Partial<Record<AgentAnswer, AgentAnswerAttributes>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Attributes of the three fixed buttons."
+    },
+    {
       "name": "busy",
       "type": "boolean",
       "required": false,
@@ -800,7 +835,7 @@
     },
     {
       "name": "choice",
-      "type": "\"allow\" | \"always\" | \"deny\"",
+      "type": "(string & {}) | AgentAnswer",
       "required": false,
       "defaultValue": null,
       "description": "The current answer, when the host knows it; otherwise the one last pressed."
@@ -836,6 +871,13 @@
     {
       "name": "onAlways",
       "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onAnswer",
+      "type": "((answerId: string) => void)",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -913,6 +955,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "onAnswer",
+      "type": "((id: string, answerId: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "One of a request's own `answers` was pressed."
     },
     {
       "name": "onApprove",
@@ -1015,11 +1064,32 @@
       "description": "Host-controlled read-only state."
     },
     {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the start of the foot, after Back: a link, a note, a control of the host's."
+    },
+    {
+      "name": "keyHints",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Draws each answer's number (and turns the number keys on)."
+    },
+    {
       "name": "labels",
       "type": "ApprovalQuestionLabels",
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "numberKeys",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Keys 1-9 choose the answers, in the order drawn, while focus is in the card and not in a field."
     },
     {
       "name": "onActiveQuestionChange",
@@ -1120,7 +1190,7 @@
     },
     {
       "name": "changeLabels",
-      "type": "{ added?: string; removed?: string; } | undefined",
+      "type": "{ added?: string; removed?: string; showAll?: ((lines: number) => string) | undefined; } | undefined",
       "required": false,
       "defaultValue": null,
       "description": "What a screen reader hears before a changed line."
@@ -3579,6 +3649,13 @@
       "description": ""
     },
     {
+      "name": "dragging",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Shows the drop surface, controlled by a host that watches a larger area (the whole page). Leave out to let the composer manage it."
+    },
+    {
       "name": "effort",
       "type": "ChatComposerEffort",
       "required": false,
@@ -3628,6 +3705,13 @@
       "description": "Rows the empty textarea shows. Without it the prompt keeps its roomy\nthree-row default; `1` gives a single line that grows as you type."
     },
     {
+      "name": "modelFooter",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the foot of the model menu, e.g. an \"All models…\" row (`className=\"dropdown-item w-full\"`). Pressing a button or link in it closes the menu."
+    },
+    {
       "name": "modelItems",
       "type": "readonly ChatComposerModel[]",
       "required": false,
@@ -3654,6 +3738,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Host callback for semantic command selection."
+    },
+    {
+      "name": "onDraggingChange",
+      "type": "((dragging: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Files entered or left the composer."
     },
     {
       "name": "onEditLast",
@@ -3752,6 +3843,13 @@
       "required": false,
       "defaultValue": null,
       "description": "@deprecated Use labels.send. Retained for 0.2.17 compatibility."
+    },
+    {
+      "name": "sendWhileLoading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "While `loading`, Enter (and a send button beside Stop) calls `onSend` for a follow-up: the host queues it or steers\nthe run with it."
     },
     {
       "name": "sourceChips",
@@ -4636,6 +4734,13 @@
       "description": ""
     },
     {
+      "name": "hint",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Quiet words or a node beside the buttons, e.g. what Enter does."
+    },
+    {
       "name": "labels",
       "type": "MessageEditorLabels",
       "required": false,
@@ -4662,6 +4767,13 @@
       "required": true,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "submitOnEnter",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Enter saves and Shift+Enter breaks the line (never while an input method is composing)."
     },
     {
       "name": "value",
@@ -4858,6 +4970,13 @@
       "description": "Lines the host has already highlighted, instead of `code`. Shown whole, never folded."
     },
     {
+      "name": "onCopy",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Called after a copy that succeeded."
+    },
+    {
       "name": "showLineNumbers",
       "type": "boolean",
       "required": false,
@@ -4870,6 +4989,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Render multiple switchable code tabs instead of a single `code` block."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Long lines wrap instead of scrolling sideways."
     }
   ],
   "InlineCode": [
@@ -4911,6 +5037,13 @@
       "required": false,
       "defaultValue": "",
       "description": ""
+    },
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown."
     },
     {
       "name": "children",
@@ -5233,6 +5366,22 @@
       "required": false,
       "defaultValue": null,
       "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across."
+    }
+  ],
+  "Unchanged": [
+    {
+      "name": "data",
+      "type": "unknown",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "render",
+      "type": "() => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "RowBlock": [
@@ -6543,6 +6692,13 @@
     },
     {
       "name": "showLineNumbers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "wrap",
       "type": "boolean",
       "required": false,
       "defaultValue": null,
@@ -11564,6 +11720,80 @@
       "required": false,
       "defaultValue": "secondary",
       "description": "Visual style, as Button."
+    }
+  ],
+  "useHoverTip": [
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "describes",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The bubble says more than the element's own name: tie it to the element for assistive technology."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "HoverTip": [
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "describes",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The bubble says more than the element's own name: tie it to the element for assistive technology."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "IconButton": [

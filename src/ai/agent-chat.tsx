@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
+import { sameNode, useSteady } from "../lib/unchanged";
 import {
   ChatComposer,
   type ChatComposerProps,
@@ -69,6 +70,8 @@ export type AgentReplyPart = { id: string } & (
 );
 
 export interface AgentReplyProps {
+  /** The message this reply belongs to; `renderContent` is given it, so one function serves every row. */
+  messageId?: string;
   /**
    * The reply in order: say something, run tools, say more, show a file, ask, go on. When given, it is what the body is
    * made of, and `reasoning`, `tools`, `content` and `questions` are not drawn. `confidence`, `footer`, sources and
@@ -103,25 +106,47 @@ export interface AgentReplyProps {
   /** Shown instead of an empty answer once the reply has finished with no text. */
   emptyText?: React.ReactNode;
   /** Render the answer, e.g. with a MarkdownRenderer. Plain pre-wrapped text by default. */
-  renderContent?: (text: string, context: { streaming: boolean; sources?: readonly StreamingSource[] }) => React.ReactNode;
+  renderContent?: (text: string, context: { streaming: boolean; sources?: readonly StreamingSource[]; id?: string }) => React.ReactNode;
   /** Render the reasoning text. Plain by default. */
   renderReasoning?: (text: string) => React.ReactNode;
   className?: string;
 }
 
-type PartContext = Pick<AgentReplyProps, "renderContent" | "renderReasoning" | "sources" | "structured" | "onApprove" | "onReject" | "onApproveAlways">;
+type PartContext = Pick<AgentReplyProps, "messageId" | "renderContent" | "renderReasoning" | "sources" | "structured" | "onApprove" | "onReject" | "onApproveAlways">;
 
-function Answer({ content, streaming, sources, structured, renderContent }: { content: string; streaming: boolean } & Pick<PartContext, "sources" | "structured" | "renderContent">) {
+/**
+ * What a host builds anew on every render and writes handlers into: the renderers, the actions, the chips and the
+ * version switcher.
+ * They travel past the row by context, so a row's answer, sources and frame stay as they are and these alone redraw,
+ * with the latest ones.
+ */
+const RowParts = React.createContext<{ actions?: React.ReactNode; badges?: React.ReactNode }>({});
+const RowRenderers = React.createContext<Pick<AgentReplyProps, "renderContent" | "renderReasoning">>({});
+function RowActions() {
+  return <>{React.useContext(RowParts).actions}</>;
+}
+function RowBadges() {
+  return <>{React.useContext(RowParts).badges}</>;
+}
+
+function Answer({ content, streaming, sources, structured, renderContent, messageId }: { content: string; streaming: boolean; messageId?: string } & Pick<PartContext, "sources" | "structured" | "renderContent">) {
   // Word chunks on a frame clock with catch-up: a burst never trails far behind and the renderer only appends.
   const shown = useStreamReveal(content, { active: streaming && !!content });
-  if (structured && !streaming) return <JsonView value={content} {...structured} />;
-  if (renderContent) return <>{renderContent(shown, { streaming, sources })}</>;
-  return <p className="whitespace-pre-wrap text-sm leading-7">{shown}</p>;
+  const render = React.useContext(RowRenderers).renderContent ?? renderContent;
+  // A host writes `renderContent` inline and rebuilds the sources on every token of another reply. It is asked
+  // again, which is cheap, and what it gives back is drawn again only where it differs from last time.
+  const body = useSteady(
+    structured && !streaming ? <JsonView value={content} {...structured} />
+      : render ? <>{render(shown, { streaming, sources, id: messageId })}</>
+        : <p className="whitespace-pre-wrap text-sm leading-7">{shown}</p>,
+  );
+  return body;
 }
 
 function Reasoning({ reasoning, defaultOpen, renderReasoning }: { reasoning: AgentChatReasoning; defaultOpen: boolean; renderReasoning?: PartContext["renderReasoning"] }) {
   // Open while it is the live thing, folded after; a click wins.
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  const render = React.useContext(RowRenderers).renderReasoning ?? renderReasoning;
   return (
     <ThinkingBlock
       content={reasoning.content}
@@ -129,17 +154,17 @@ function Reasoning({ reasoning, defaultOpen, renderReasoning }: { reasoning: Age
       doneLabel={reasoning.doneLabel}
       steps={reasoning.steps}
       labels={reasoning.labels}
-      renderContent={renderReasoning}
+      renderContent={render}
       open={userOpen ?? defaultOpen}
       onOpenChange={setUserOpen}
     />
   );
 }
 
-function PartView({ part, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { part: AgentReplyPart }) {
+function PartView({ part, messageId, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { part: AgentReplyPart }) {
   switch (part.type) {
     case "text":
-      return <Answer content={part.content} streaming={Boolean(part.streaming)} sources={sources} structured={structured} renderContent={renderContent} />;
+      return <Answer content={part.content} streaming={Boolean(part.streaming)} sources={sources} structured={structured} renderContent={renderContent} messageId={messageId} />;
     case "reasoning":
       return <Reasoning reasoning={part} defaultOpen={Boolean(part.streaming)} renderReasoning={renderReasoning} />;
     case "tools": {
@@ -219,7 +244,7 @@ function useStableHandler(handler: ((id: string) => void) | undefined) {
 /** Rows whose line stands in the margin, so their marks line up with the text. */
 const HANGS = new Set<AgentReplyPart["type"]>(["reasoning", "tools", "plan"]);
 
-function Parts({ parts, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { parts: readonly AgentReplyPart[] }) {
+function Parts({ messageId, parts, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { parts: readonly AgentReplyPart[] }) {
   const approve = useStableHandler(onApprove);
   const reject = useStableHandler(onReject);
   const always = useStableHandler(onApproveAlways);
@@ -235,6 +260,7 @@ function Parts({ parts, renderContent, renderReasoning, sources, structured, onA
           <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : HANGS.has(part.type) && HANGS.has(shown[index - 1].type) ? undefined : "mt-2"), HANGS.has(part.type) && "-ml-3")}>
             <Part
               part={part}
+              messageId={text ? messageId : undefined}
               renderContent={text ? renderContent : undefined}
               sources={text ? sources : undefined}
               structured={text ? structured : undefined}
@@ -274,6 +300,7 @@ export function AgentReply({
   emptyText,
   renderContent,
   renderReasoning,
+  messageId,
   className,
 }: AgentReplyProps) {
   const showText = Boolean(content) || (!streaming && !reasoning && emptyText != null);
@@ -281,7 +308,7 @@ export function AgentReply({
     <div data-yunui="agent-reply" className={cn("min-w-0 space-y-2", className)}>
       {parts ? (
         parts.some(hasSomething) ? (
-          <Parts parts={parts} renderContent={renderContent} renderReasoning={renderReasoning} sources={sources} structured={structured} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
+          <Parts messageId={messageId} parts={parts} renderContent={renderContent} renderReasoning={renderReasoning} sources={sources} structured={structured} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
         ) : !streaming && emptyText != null ? (
           <p className="text-sm text-muted-foreground">{emptyText}</p>
         ) : null
@@ -295,7 +322,7 @@ export function AgentReply({
           ) : null}
           {showText ? (
             content ? (
-              <Answer content={content} streaming={streaming} sources={sources} structured={structured} renderContent={renderContent} />
+              <Answer content={content} streaming={streaming} sources={sources} structured={structured} renderContent={renderContent} messageId={messageId} />
             ) : (
               <p className="text-sm text-muted-foreground">{emptyText}</p>
             )
@@ -379,6 +406,10 @@ export interface AgentChatProps {
   footnote?: React.ReactNode;
   renderContent?: AgentReplyProps["renderContent"];
   renderReasoning?: AgentReplyProps["renderReasoning"];
+  /** Actions of an assistant row, asked for by the row that draws them, for rows with none of their own. */
+  renderActions?: (id: string) => React.ReactNode;
+  /** The same for the chips after the name. */
+  renderBadges?: (id: string) => React.ReactNode;
   /** The assistant's avatar; the default is YunUI's. */
   assistantAvatar?: React.ReactNode;
   jumpToLatestLabel?: string;
@@ -406,16 +437,15 @@ type RowProps = Omit<AgentChatMessage, "className"> & {
 };
 
 /**
- * One transcript row, redrawn only when one of its message's fields (or what it shares with the chat) changes,
- * so a streaming reply or a keystroke in the composer leaves the finished rows alone. The fields are spread as
- * props, not passed as one object, so a host that changes a message in place is still seen.
+ * One transcript row, redrawn only when what it draws changes, so a streaming reply or a keystroke in the composer
+ * leaves the finished rows alone, whatever the host writes inline. Compared field by field, so a host that changes a
+ * message in place is still seen.
  */
-const Row = React.memo(function Row({ id, role, name, avatar, badges, status, attachments, edit, versions, content, messageClass, editing, setEditing, assistantAvatar, chatContent, chatReasoning, ...reply }: RowProps) {
-  const versionsNode = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
+const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, status, attachments, edit, content, messageClass, editing, setEditing, assistantAvatar, actions, ...reply }: Omit<RowProps, "versions" | "chatContent" | "chatReasoning" | "renderContent" | "renderReasoning">) {
   if (role === "user") {
-    const userActions = versionsNode || edit ? (
+    const userActions = actions || edit ? (
       <>
-        {versionsNode}
+        {actions}
         {edit ? <MessageEditButton label={edit.labels?.open ?? "Edit message"} disabled={edit.disabled} onClick={() => setEditing(id)} /> : null}
       </>
     ) : undefined;
@@ -460,10 +490,27 @@ const Row = React.memo(function Row({ id, role, name, avatar, badges, status, at
         ) : undefined
       }
     >
-      <AgentReply {...reply} actions={versionsNode || reply.actions ? <>{versionsNode}{reply.actions}</> : undefined} content={content} renderContent={reply.renderContent ?? chatContent} renderReasoning={reply.renderReasoning ?? chatReasoning} />
+      <AgentReply {...reply} messageId={id} actions={actions} content={content} />
     </ChatMessage>
   );
-});
+}, (before, after) => sameNode(before, after));
+
+function Row({ actions: ownActions, badges: ownBadges, versions, renderActions, renderBadges, chatContent, chatReasoning, renderContent, renderReasoning, ...row }: RowProps & { renderActions?: (id: string) => React.ReactNode; renderBadges?: (id: string) => React.ReactNode }) {
+  const assistant = row.role === "assistant";
+  const actions = ownActions ?? (assistant ? renderActions?.(row.id) : undefined);
+  const badges = ownBadges ?? (assistant ? renderBadges?.(row.id) : undefined);
+  const switcher = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
+  // held while they would draw the same, so their readers run only for something new
+  const parts = useSteady({ actions: switcher || actions ? <>{switcher}{actions}</> : undefined, badges });
+  const renderers = useSteady({ renderContent: renderContent ?? chatContent, renderReasoning: renderReasoning ?? chatReasoning });
+  return (
+    <RowRenderers.Provider value={renderers}>
+    <RowParts.Provider value={parts}>
+      <RowBody {...row} actions={parts.actions ? <RowActions /> : undefined} badges={badges ? <RowBadges /> : undefined} />
+    </RowParts.Provider>
+    </RowRenderers.Provider>
+  );
+}
 
 /**
  * A complete agent chat workspace: header, a smart-scrolling transcript in one centred column, and the composer pinned under it.
@@ -482,6 +529,8 @@ export function AgentChat({
   footnote,
   renderContent,
   renderReasoning,
+  renderActions,
+  renderBadges,
   assistantAvatar,
   jumpToLatestLabel,
   wide = false,
@@ -533,6 +582,8 @@ export function AgentChat({
                     assistantAvatar={assistantAvatar}
                     chatContent={renderContent}
                     chatReasoning={renderReasoning}
+                    renderActions={renderActions}
+                    renderBadges={renderBadges}
                   />
                 ))}
                 {children}

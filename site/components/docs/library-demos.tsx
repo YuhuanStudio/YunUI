@@ -311,6 +311,7 @@ export function ChatEmptyStateDemo() {
 
 export function ChatNudgeBubbleDemo() {
   const [open, setOpen] = useState(false);
+  const [card, setCard] = useState(true);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
@@ -318,7 +319,7 @@ export function ChatNudgeBubbleDemo() {
         <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Bell aria-hidden className="size-3.5" />Show the bubble</Button>
       </span>
       {open && <ChatNudgeBubble anchor={anchor} label="Build finished" text="Two tests failed. Shall I look at them?" action={{ label: "Look now", onClick: () => setOpen(false) }} onDismiss={() => setOpen(false)} autoDismissMs={10_000} />}
-      <ChatNudgeBubble variant="inline" label="Build finished" text="Two tests failed. Shall I look at them?" action={{ label: "Look now", onClick: () => toast.info("The host starts the work.") }} />
+      {card ? <ChatNudgeBubble variant="inline" label="Build finished" text="Two tests failed. Shall I look at them?" action={{ label: "Look now", onClick: () => toast.info("The host starts the work.") }} onDismiss={() => setCard(false)} /> : <Button variant="ghost" size="sm" className="self-center" onClick={() => setCard(true)}>Show the card again</Button>}
     </div>
   );
 }

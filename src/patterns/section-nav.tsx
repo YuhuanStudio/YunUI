@@ -1,5 +1,6 @@
 "use client";
 
+import { glide } from "../lib/glide";
 import { useEffect, useState } from "react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "./nav-state-indicator";
@@ -82,6 +83,7 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
+                onClick={glide}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
                   "nav-item justify-between gap-2",

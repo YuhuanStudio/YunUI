@@ -125,7 +125,9 @@ describe("D3 agent process integrations", () => {
     const summary = screen.getByRole("button", { name: /2 steps · 1 tools/ });
     fireEvent.click(summary);
     expect(onOpenChange).toHaveBeenCalledWith(true);
-    const collapsed = screen.getByText("Write").closest("[aria-hidden]");
+    // closed and never opened: nothing to read or to tab into, only the box the button controls
+    expect(screen.queryByText("Write")).toBeNull();
+    const collapsed = document.getElementById(summary.getAttribute("aria-controls")!);
     expect(collapsed).toHaveAttribute("aria-hidden", "true");
     expect(collapsed).toHaveAttribute("inert");
   });

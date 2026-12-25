@@ -59,6 +59,9 @@ export interface MediaGalleryLabels {
   processing?: string;
   failed?: string;
   expired?: string;
+  /** The words on a tile too narrow for `failed` / `expired`. */
+  failedShort?: string;
+  expiredShort?: string;
   download?: string;
   delete?: string;
   gridView?: string;
@@ -97,6 +100,8 @@ const DEFAULT_LABELS: Required<MediaGalleryLabels> = {
   processing: "Processing…",
   failed: "Generation failed",
   expired: "Media expired",
+  failedShort: "Failed",
+  expiredShort: "Expired",
   download: "Download",
   delete: "Delete",
   gridView: "Grid view",
@@ -174,16 +179,20 @@ function MediaBody({
         </div>
       );
     }
+    const short = failure === labels.expired ? labels.expiredShort : labels.failedShort;
     return (
-      <StateMessage
-        status="error"
-        size="panel"
-        title={failure}
-        description={item.error && <span className="line-clamp-2 break-words" title={item.error}>{item.error}</span>}
-        action={actions}
-        // a narrow tile has room for the words and the buttons, not for the mark as well
-        className="h-full w-full gap-2 bg-muted px-2 py-3 @max-[11rem]:[&>[aria-hidden]]:hidden"
-      />
+      // the reason is in the tooltip, and written out in the list view
+      <div title={item.error ?? failure} className="h-full w-full bg-muted">
+        <StateMessage
+          status="error"
+          size="panel"
+          title={<><span className="@max-[11rem]:hidden">{failure}</span><span className="hidden @max-[11rem]:inline">{short}</span></>}
+          description={item.error && <span className="line-clamp-2 break-words @max-[11rem]:hidden">{item.error}</span>}
+          action={actions}
+          // a narrow tile has room for one word and the buttons, with 12px of air round them
+          className="h-full w-full gap-2 p-3 @max-[11rem]:[&>[aria-hidden]]:hidden"
+        />
+      </div>
     );
   }
 
@@ -201,6 +210,7 @@ function MediaBody({
       <video
         src={item.url}
         controls
+        preload="metadata"
         className="h-full w-full bg-black object-contain"
         onLoadedData={() => setLoading(false)}
         onError={onBroken}
@@ -214,6 +224,9 @@ function MediaBody({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={item.url}
+        // the square it fills is already there, so loading late moves nothing
+        loading="lazy"
+        decoding="async"
         alt={typeof item.prompt === "string" ? item.prompt : ""}
         className={cn("h-full w-full object-cover", loading && "opacity-0")}
         onLoad={() => setLoading(false)}

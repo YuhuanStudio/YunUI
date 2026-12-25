@@ -34,10 +34,18 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
 
 ## A running plan
 
-Pass `elapsedMs`, `status`, an item's `result` and `onStop` to show the run: time, a result at the end of each step, and a foot with the current step and Stop. A complete plan folds to one line; `collapseWhenDone={false}` keeps the list. The component starts no clock: the host counts the time.
+Pass `elapsedMs`, `status`, an item's `result` and `onStop` to show the run: time, a result at the end of each step, and Stop at the end of the header. The header says the count once; while it runs there is no status word. A complete plan folds to one line; `collapseWhenDone={false}` keeps the list. The component starts no clock: the host counts the time.
 
 <ComponentPreview title="A running plan">
   <AgentPlanRunDemo />
+</ComponentPreview>
+
+## Long steps
+
+An item with `wrap: true` wraps its label and note instead of cutting them off.
+
+<ComponentPreview title="Long steps">
+  <AgentPlanWrapDemo />
 </ComponentPreview>
 
 ## Props

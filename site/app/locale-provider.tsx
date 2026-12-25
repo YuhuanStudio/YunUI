@@ -55,6 +55,8 @@ export function LocaleProvider({
         ? ";Secure"
         : "";
     document.cookie = `${COOKIE_NAME}=${next};path=/;max-age=${60 * 60 * 24 * 365};SameSite=lax${secure}`;
+    // Components that write dates read the page's language (calendars), so it changes with the words.
+    document.documentElement.lang = next;
     // Update state so the UI re-renders instantly — no full reload.
     setLocaleState(next);
   }, []);

@@ -97,6 +97,8 @@
   /* Marquee animations — generate the .animate-marquee / .animate-marquee-vertical
      utilities the <Marquee> component relies on. Duration/gap are overridable
      per-instance via the --duration / --gap CSS vars set on the component. */
+  /* endless: marquees move by transform only; `animate-shimmer` repaints (a moved background) and runs only where a
+     host writes it */
   --animate-shimmer: shimmer 3s linear infinite;
   --animate-marquee: marquee var(--duration, 40s) linear infinite;
   --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
@@ -520,221 +522,11 @@
    `@layer utilities`, which comes later in the layer order — and layer order
    beats specificity outright. */
 
-/* True Black - Override hardcoded white colors for reduced eye strain */
-.true-black .text-white {
-  color: #d4d4d8 !important;
-}
-
-.true-black .bg-white {
-  background-color: #d4d4d8 !important;
-}
-
-/* White with opacity - use attribute selector for all opacity variants */
-.true-black [class*="text-white/"] {
-  color: #d4d4d8 !important;
-}
-
-/* Specific opacity variants with alpha channel */
-.true-black .text-white\/90 {
-  color: rgba(212, 212, 216, 0.9) !important;
-}
-
-.true-black .text-white\/80 {
-  color: rgba(212, 212, 216, 0.8) !important;
-}
-
-.true-black .text-white\/70 {
-  color: rgba(212, 212, 216, 0.7) !important;
-}
-
-.true-black .text-white\/60 {
-  color: rgba(212, 212, 216, 0.6) !important;
-}
-
-.true-black .text-white\/50 {
-  color: rgba(212, 212, 216, 0.5) !important;
-}
-
-.true-black .text-white\/40 {
-  color: rgba(212, 212, 216, 0.4) !important;
-}
-
-.true-black .text-white\/30 {
-  color: rgba(212, 212, 216, 0.3) !important;
-}
-
-.true-black .text-white\/20 {
-  color: rgba(212, 212, 216, 0.2) !important;
-}
-
-.true-black .text-white\/10 {
-  color: rgba(212, 212, 216, 0.15) !important;
-}
-
-.true-black .text-white\/5 {
-  color: rgba(212, 212, 216, 0.1) !important;
-}
-
-.true-black [class*="bg-white/"] {
-  background-color: #d4d4d8 !important;
-}
-
-/* Specific bg opacity variants */
-.true-black .bg-white\/90 {
-  background-color: rgba(212, 212, 216, 0.9) !important;
-}
-
-.true-black .bg-white\/50 {
-  background-color: rgba(212, 212, 216, 0.5) !important;
-}
-
-.true-black .bg-white\/10 {
-  background-color: rgba(212, 212, 216, 0.1) !important;
-}
-
-.true-black .bg-white\/5 {
-  background-color: rgba(212, 212, 216, 0.05) !important;
-}
-
-.true-black [class*="border-white/"] {
-  border-color: rgba(212, 212, 216, 0.15) !important;
-}
-
-/* SVG icons with white color */
-.true-black svg.text-white,
-.true-black svg[class*="text-white"] {
-  color: #d4d4d8 !important;
-}
-
-/* Shadow with white */
-.true-black [class*="shadow-white"] {
-  --tw-shadow-color: rgba(212, 212, 216, 0.2) !important;
-}
-
-/* Shimmer effect */
-.true-black .via-white\/20 {
-  --tw-gradient-via: rgba(212, 212, 216, 0.1) !important;
-}
-
-.true-black [class*="via-white"] {
-  --tw-gradient-via: rgba(212, 212, 216, 0.15) !important;
-}
-
-/* System dark mode is handled by .dark class through ThemeProvider */
-
-/* =====================================================
-   Base
-   ===================================================== */
-
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Kill the grey tap-highlight box iOS Safari draws over buttons/links on tap —
-   it read as an ugly box "popping up" when tapping e.g. pagination. We provide
-   our own hover/active feedback, so suppress the native overlay everywhere. */
-a,
-button,
-[role="button"],
-[role="checkbox"],
-[role="tab"],
-.btn,
-label,
-summary {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* Token-based thumb, not rgba(0,0,0,…): a black-alpha thumb is invisible on
-   dark/true-black backgrounds. */
-::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 3px;
-}
-
-@media (hover: hover) {
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
-}
-}
-
-/* =====================================================
-   Glass Components
-   ===================================================== */
-
-.glass {
-  background: var(--bg-glass);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--border-subtle);
-}
-
-.glass-panel {
-  background: var(--bg-elevated);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-sm);
-}
-
-.glass-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
-  transition:
-    background-color var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard),
-    box-shadow var(--dur-base) var(--ease-standard),
-    transform var(--dur-base) var(--ease-standard);
-}
-
-@media (hover: hover) {
-.glass-card:hover {
-  background: var(--bg-glass-hover);
-  border-color: var(--border-default);
-  box-shadow: var(--shadow-md);
-}
-}
-
-/* =====================================================
-   Cards
-   ===================================================== */
-
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
-  transition:
-    background-color var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard),
-    box-shadow var(--dur-base) var(--ease-standard),
-    transform var(--dur-base) var(--ease-standard);
-}
-
-@media (hover: hover) {
-.card:hover {
-  border-color: var(--border-default);
-  box-shadow: var(--shadow-sm);
-}
-}
-
-.card-interactive {
-  cursor: pointer;
-}
-
-.card-interactive:focus-visible {
-  outline: 2px solid var(--border-strong);
-  outline-offset: 2px;
+/* True black dims white for comfort, through the colour every `white` utility reads: opacities and variants stay what
+   they are. (Rules matching `[class*="bg-white/"]` were tried on every element of the host's page and painted an
+   element carrying only `hover:bg-white/20` solid at rest.) `.text-pure-white` stays white. */
+.true-black {
+  --color-white: #d4d4d8;
 }
 
 @media (hover: hover) {
@@ -1439,7 +1231,14 @@ select.input option,
 .nav-state-indicator[data-running="true"] {
   transform: translateY(-50%) translateX(0);
   height: 18px;
+  /* endless: while something is running; opacity only, paused off screen */
   animation: yunui-nav-state-running 1.6s var(--ease-standard) infinite;
+}
+
+/* Running and not chosen: a quiet grey line, told from the chosen row's ink even when it stands still. Both at
+   once is ink that breathes. (Rows where the line only ever means running pass `active` too, and stay ink.) */
+.nav-state-indicator[data-running="true"]:not([data-active="true"]) {
+  background: var(--text-tertiary);
 }
 
 .nav-state-indicator[data-offscreen] {
@@ -1452,9 +1251,9 @@ select.input option,
   height: 18px;
     animation: none;
   }
-  /* still there, and quieter than the chosen row's */
-  .nav-state-indicator[data-running="true"]:not([data-active="true"]) {
-    opacity: 0.55;
+  /* still there: its grey already sets it apart */
+  .nav-state-indicator[data-running="true"] {
+    opacity: 1;
   }
 }
 
@@ -1515,6 +1314,7 @@ select.input option,
 }
 
 .yunui-progress-indeterminate {
+  /* endless: while the length of the work is unknown; transform only */
   animation: yunui-progress-indeterminate 1.4s var(--ease-standard) infinite;
 }
 
@@ -1685,9 +1485,10 @@ select.input option,
   }
 }
 
+/* `backwards`, not `forwards`: a held end state keeps `filter: blur(0)` on the element for ever, which is a layer of
+   its own and a containing block for anything fixed inside it. */
 .animate-enter {
-  opacity: 0;
-  animation: fadeIn var(--dur-base) var(--ease-out) forwards;
+  animation: fadeIn var(--dur-base) var(--ease-out) backwards;
 }
 
 /* ShinyButton: the sheen crosses once when the pointer arrives. It used to run all the time, repainting the
@@ -1961,6 +1762,7 @@ select.input option,
 }
 @media (prefers-reduced-motion: no-preference) {
 .yunui-listening > i {
+  /* endless: while the microphone listens; transform only */
   animation: yunui-listening 0.9s ease-in-out infinite alternate;
 }
 .yunui-listening > i:nth-child(2) {
@@ -2225,14 +2027,6 @@ select.input option,
 }
 
 /* =====================================================
-   Smooth Scroll
-   ===================================================== */
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* =====================================================
    Enhanced Animations
    ===================================================== */
 
@@ -2308,6 +2102,7 @@ html {
 
 /* Legacy single-element marquee utility (kept for backward compatibility). */
 .marquee {
+  /* endless: a marquee; transform only */
   animation: marquee var(--duration, 30s) linear infinite;
 }
 
@@ -2321,8 +2116,8 @@ html {
 
 .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+  transform: none;
+  filter: none;
 }
 
 /* Counter animation */
@@ -2349,6 +2144,7 @@ html {
 }
 
 .streaming-cursor {
+  /* endless: while an answer is arriving; opacity only */
   animation: streaming-cursor 1.2s var(--ease-standard) infinite;
 }
 
@@ -2482,6 +2278,7 @@ html {
   }
 
   .yunui-text-shimmer[data-active="true"] .yunui-text-shimmer__glint {
+    /* endless: the other half of the sweep above; transform only */
     animation: yunui-text-shimmer-back 1.65s linear infinite;
   }
 }
@@ -2508,6 +2305,7 @@ html {
 }
 @media (prefers-reduced-motion: no-preference) {
   .yunui-pixel-cell:not([data-off]) {
+    /* endless: while an agent works; opacity only */
     animation: yunui-pixel-on var(--yunui-pixel-dur, 650ms) ease-in-out var(--yunui-pixel-delay, 0ms) infinite;
   }
 }
@@ -3299,6 +3097,7 @@ body,
     vertical-align: text-bottom;
     border-radius: var(--line-end);
     background: var(--line-ink);
+    /* endless: while an answer is arriving; opacity only */
     animation: streaming-cursor 1.2s var(--ease-standard) infinite;
   }
   /* Streaming text: each newly arrived chunk fades in; the caret breathes. */

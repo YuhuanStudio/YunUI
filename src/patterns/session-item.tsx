@@ -105,7 +105,7 @@ export function SessionItem({
                 // the button keeps its own small margin; a line without one keeps the row's
                 className={cn("group/session relative flex min-w-0 items-center gap-2 pl-(--row-x)", onRevoke ? "pr-1" : "pr-(--row-x)", inactive && "text-muted-foreground", className)}
             >
-                {(selected || running) && <NavStateIndicator active running={running} />}
+                {(selected || running) && <NavStateIndicator active={selected} running={running} />}
                 {icon != null && <span className="flex size-4 shrink-0 items-center justify-center text-foreground">{icon}</span>}
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {running && (labels?.running ?? runningLabel) != null && <span className="sr-only">{labels?.running ?? runningLabel}</span>}
@@ -131,17 +131,20 @@ export function SessionItem({
             </div>
         );
     }
+    const where = ip != null || (time != null && !current);
+    // As in ConnectedAccountRow: under 22rem the button shares the third line, decided by the row's width in CSS.
+    const stacks = Boolean(detail) || where;
     return (
         <div
             data-yunui="session-item"
             data-selected={selected || undefined}
             data-running={running || undefined}
             aria-busy={running || undefined}
-            className={cn("relative flex items-center gap-3 p-3", !inList && rowBoxClass, className)}
+            className={cn("@container relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 p-3", !inList && rowBoxClass, className)}
         >
             {(selected || running) && (
                 <NavStateIndicator
-                    active
+                    active={selected}
                     running={running}
                     data-session-activity-rail
                     // between the edge and the mark, which starts at 12px
@@ -149,23 +152,23 @@ export function SessionItem({
                 />
             )}
             {running && (labels?.running ?? runningLabel) != null && <span className="sr-only">{labels?.running ?? runningLabel}</span>}
-            {icon != null && <IconTile size="sm">{icon}</IconTile>}
-            <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-2">
-                    <span title={typeof name === "string" ? name : undefined} className={cn("min-w-0 flex-1 truncate text-ui font-medium", inactive && "text-muted-foreground")}>{name}</span>
-                    {current && <Badge variant="success">{labels?.current ?? currentLabel ?? "Current"}</Badge>}
-                    {inactive && time == null && <Badge>{labels?.inactive ?? inactiveLabel ?? "Inactive"}</Badge>}
-                </div>
-                {detail && <div className="truncate text-2xs text-muted-foreground">{detail}</div>}
-                {(ip != null || (time != null && !current)) && (
-                    <div className="flex flex-wrap gap-x-2 text-2xs tabular-nums text-muted-foreground">
-                        {ip != null && <span className="min-w-0 break-all">{ip}</span>}
-                        {time != null && !current && <span>{time}</span>}
-                    </div>
-                )}
+            {icon != null && <IconTile size="sm" className="col-start-1 row-span-3 row-start-1">{icon}</IconTile>}
+            <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-2", stacks && "@max-[22rem]:col-span-2")}>
+                <span title={typeof name === "string" ? name : undefined} className={cn("min-w-0 flex-1 truncate text-ui font-medium", inactive && "text-muted-foreground")}>{name}</span>
+                {current && <Badge variant="success">{labels?.current ?? currentLabel ?? "Current"}</Badge>}
+                {inactive && time == null && <Badge>{labels?.inactive ?? inactiveLabel ?? "Inactive"}</Badge>}
             </div>
+            {detail && <div title={typeof detail === "string" ? detail : undefined} className="col-start-2 row-start-2 min-w-0 truncate text-2xs text-muted-foreground @max-[22rem]:col-span-2">{detail}</div>}
+            {where && (
+                <div title={[ip, current ? null : time].filter((x) => typeof x === "string").join(" · ") || undefined} className="col-start-2 row-start-3 flex h-[1lh] min-w-0 flex-wrap gap-x-2 overflow-hidden text-2xs tabular-nums text-muted-foreground">
+                    {/* a time that does not fit beside the address wraps out of sight, whole; the title keeps it */}
+                    {ip != null && <span className="max-w-full truncate">{ip}</span>}
+                    {time != null && !current && <span className="max-w-full truncate">{time}</span>}
+                </div>
+            )}
             {!current && onRevoke && (
-                <TextAction size="md" tone="danger" onClick={onRevoke} disabled={revoking} aria-busy={revoking || undefined} className="-mr-1">
+                <TextAction size="md" tone="danger" onClick={onRevoke} disabled={revoking} aria-busy={revoking || undefined}
+                    className={cn("col-start-3 row-span-3 row-start-1 -mr-1 justify-self-end", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
                     {revoking && <Spinner size="sm" />}
                     {revokeName}
                 </TextAction>

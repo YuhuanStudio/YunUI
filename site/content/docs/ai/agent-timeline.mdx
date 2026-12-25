@@ -104,6 +104,14 @@ An approval takes `content` (anything to read first), `queue` ("1 of 3"), `choic
   <TimelineRequestDemo />
 </ComponentPreview>
 
+## Diffs, more states and your own answers
+
+A file with `lines` is drawn as a diff, like `CodeBlock` (a written `+ ` or `- ` gives way to the mark). A tool entry can also be `warning` or `waiting`, in the words `ToolCall` uses, and takes a `duration`. An approval takes any number of `answers` beside allow, always and deny, reported through `onAnswer`; each, and the fixed three through `answerAttributes`, takes `data-*` and `aria-*` attributes.
+
+<ComponentPreview title="Host controls">
+  <AgentTimelineHostDemo />
+</ComponentPreview>
+
 ## Props
 
 For rendered tool content, the additive `AgentTimelineToolEntryBlock.outputContent`

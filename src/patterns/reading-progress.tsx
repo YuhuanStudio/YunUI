@@ -50,7 +50,8 @@ export function ReadingProgress({
       frame = 0;
       const scrolled = window.scrollY;
       const reach = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(reach > 0 ? Math.min(100, (scrolled / reach) * 100) : 0);
+      // without the ring nothing draws the figure, so it is not kept
+      if (bar) setProgress(reach > 0 ? Math.min(100, (scrolled / reach) * 100) : 0);
       setShow(scrolled > threshold);
     };
     // Coalesced into a frame: scroll fires far more often than the screen
@@ -67,7 +68,7 @@ export function ReadingProgress({
       window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [threshold]);
+  }, [threshold, bar]);
 
   if (!bar && !backToTop) return null;
 

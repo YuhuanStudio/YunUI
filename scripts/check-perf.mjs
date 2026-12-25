@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Guards what YunUI costs a host, without timing anything: gzipped weight of each entry and the main components,
+// selectors every element of the page has to try, `transition: all`, and endless animations without a reason.
+// `node scripts/check-perf.mjs` after a build. `--print` lists today's weights and selectors.
+import { createRequire } from "node:module";
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const require = createRequire(`${repo}package.json`);
+const esbuild = createRequire(require.resolve("tsup"))("esbuild");
+const postcss = createRequire(createRequire(`${repo}site/package.json`).resolve("@tailwindcss/postcss"))("postcss");
+const print = process.argv.includes("--print");
+const failures = [];
+
+/* ---------- weight: KB gzipped, imported alone, React and Next outside ---------- */
+// About 5% over what it weighed when set. Raise one only with the reason in the commit.
+const BUDGET = {
+  // [entry file, export or "*"]: limit
+  "index:Button": 11, "index:Card": 10, "index:Input": 11.5, "index:Badge": 11.5, "index:Picker": 45, "index:Dialog": 4,
+  "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
+  "ai:AgentChat": 99, "chat:ChatComposer": 68, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 74.5,
+  "index:*": 147, "patterns:*": 122, "ai:*": 139, "chat:*": 86, "content:*": 389, "code:*": 75, "charts:*": 28,
+  "pickers:*": 46, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "adapters:*": 2, "theme:*": 1.5,
+};
+
+async function weigh(entry, name) {
+  const from = JSON.stringify(`./dist/${entry}.js`);
+  const contents = name === "*" ? `export * from ${from}` : `export { ${name} } from ${from}`;
+  const result = await esbuild.build({
+    stdin: { contents, resolveDir: repo, loader: "js" }, bundle: true, minify: true, format: "esm", write: false,
+    metafile: true, splitting: true, outdir: "out", logLevel: "silent", platform: "browser",
+    external: ["react", "react-dom", "next"], define: { "process.env.NODE_ENV": '"production"' }, loader: { ".css": "empty" },
+  });
+  // the first load only: what is behind an `import()` arrives when it is needed
+  const outputs = result.metafile.outputs;
+  const seen = new Set();
+  const walk = (key) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    for (const i of outputs[key].imports) if (i.kind === "import-statement" && outputs[i.path]) walk(i.path);
+  };
+  walk(Object.keys(outputs).find((k) => outputs[k].entryPoint === "<stdin>"));
+  return [...seen].reduce((sum, key) => sum + gzipSync(result.outputFiles.find((f) => f.path.endsWith(key)).contents, { level: 9 }).length, 0) / 1024;
+}
+
+for (const [key, limit] of Object.entries(BUDGET)) {
+  const [entry, name] = key.split(":");
+  const kb = await weigh(entry, name);
+  if (print) console.log(`${key.padEnd(24)} ${kb.toFixed(1)}`);
+  else if (kb > limit) failures.push(`${key} weighs ${kb.toFixed(1)} KB gzipped, over its ${limit} KB`);
+}
+
+/* ---------- stylesheets ---------- */
+// Selectors whose last part names no class, id or attribute: the browser tries them on every element of the host's
+// page. These are the ones there are, each on purpose; a new rule needs a class on its last part.
+const ALLOWED = new Set([
+  "*",
+  ".card-col > :where(:has(+ .card-footer))",
+  ".code-block pre",
+  ".code-with-line-numbers code",
+  ".dark ::-webkit-scrollbar-thumb",
+  ".dark ::-webkit-scrollbar-thumb:hover",
+  ".mermaid-container svg",
+  ".motion-collapse > *",
+  ".nav-item > span",
+  ".select option",
+  ".shiki-wrapper code",
+  ".shiki-wrapper pre",
+  ".true-black .shiki:not(.not-fumadocs-codeblock *) code span",
+  ".true-black ::-webkit-scrollbar-thumb",
+  ".true-black ::-webkit-scrollbar-thumb:hover",
+  ".true-black code.shiki:not(.not-fumadocs-code *) span",
+  ".yunui-cells g",
+  ".yunui-cells path",
+  ".yunui-check-draw path",
+  ".yunui-disclosure > *",
+  ".yunui-listening > i",
+  ".yunui-listening > i:nth-child(2)",
+  ".yunui-listening > i:nth-child(3)",
+  ".yunui-listening > i:nth-child(4)",
+  ".yunui-listening > i:nth-child(even)",
+  ".yunui-roll > *",
+  ".yunui-table-responsive td",
+  ".yunui-table-responsive td::before",
+  ".yunui-table-responsive td:not([data-label])::before",
+  ".yunui-table-responsive thead",
+  ".yunui-table-responsive tr",
+  "::after",
+  "::before",
+  "::selection",
+  ":is(.badge-success, .badge-warning, .badge-error, .badge-info) > svg",
+  ":where([role=\"switch\"], [role=\"checkbox\"], [role=\"radio\"], summary):not(.absolute, .fixed, .sticky, .overflow-hidden, [data-no-tap-target])::after",
+  ":where(button, [role=\"button\"], [role=\"tab\"], [role=\"switch\"], [role=\"checkbox\"], [role=\"radio\"], summary):not( .absolute, .fixed, .sticky, .overflow-hidden, [data-no-tap-target], .dropdown-item, .nav-item )",
+  ":where(button, [role=\"button\"], [role=\"tab\"], [role=\"switch\"], [role=\"checkbox\"], [role=\"radio\"], summary):not( .absolute, .fixed, .sticky, .overflow-hidden, [data-no-tap-target], .dropdown-item, .nav-item )::after",
+  "[data-accent-source=\"brand\"] ::selection",
+  "[data-accent-source=\"brand\"] :is(.dark, .true-black)",
+  "[data-yunui-density=\"compact\"] .shiki-wrapper code",
+  "[data-yunui-density=\"compact\"] .yunui-progress > *",
+  "[data-yunui-density=\"compact\"] .yunui-table .yunui-th button",
+  "[data-yunui-density=\"compact\"] .yunui-table-responsive td::before",
+  "body",
+  "html[data-yunui-vt=\"theme\"] *",
+  "html[data-yunui-vt=\"theme\"] *::after",
+  "html[data-yunui-vt=\"theme\"] *::before",
+  "input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"range\"]):not([type=\"color\"]):not([type=\"file\"])",
+  "select",
+  "select.input option",
+  "textarea",
+]);
+
+/** The last compound selector: what an element is checked against first. */
+function subject(selector) {
+  let depth = 0, start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const c = selector[i];
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (!depth && /[\s>+~]/.test(c) && selector[i - 1] !== "\\") start = i + 1;
+  }
+  return selector.slice(start);
+}
+const keyed = (compound) => /(^|[^\\])[.#[]/.test(compound.replace(/:[\w-]+\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""));
+
+const found = new Set();
+for (const file of readdirSync(`${repo}styles`).filter((f) => f.endsWith(".css"))) {
+  const css = readFileSync(`${repo}styles/${file}`, "utf8");
+  const root = postcss.parse(css);
+  root.walkRules((rule) => {
+    for (let p = rule.parent; p; p = p.parent) if (p.type === "atrule" && /keyframes|^utility$|^theme$|custom-variant/.test(p.name)) return;
+    if (rule.parent.type === "rule") return;
+    for (const raw of rule.selectors) {
+      const selector = raw.replace(/\s+/g, " ").trim();
+      if (selector.startsWith("&") || selector.startsWith(":root") || keyed(subject(selector))) continue;
+      found.add(selector);
+      if (!ALLOWED.has(selector)) failures.push(`styles/${file}:${rule.source.start.line} tried on every element: ${selector}`);
+    }
+  });
+  root.walkDecls(/^transition(-property)?$/, (decl) => {
+    if (/(^|[\s,])all([\s,]|$)/.test(decl.value)) failures.push(`styles/${file}:${decl.source.start.line} transition: all`);
+  });
+  // an endless animation says why, in a comment with the word "endless" in its rule or just above it
+  root.walkDecls((decl) => {
+    if (!/\binfinite\b/.test(decl.value)) return;
+    const rule = decl.parent;
+    const lines = css.split("\n").slice(Math.max(0, rule.source.start.line - 6), decl.source.start.line);
+    if (!lines.join("\n").includes("endless")) failures.push(`styles/${file}:${decl.source.start.line} endless animation without an "endless: why" comment`);
+  });
+}
+for (const file of readdirSync(`${repo}src`, { recursive: true }).map(String)) {
+  if (!/\.tsx?$/.test(file) || /__tests__|_deferred/.test(file)) continue;
+  readFileSync(`${repo}src/${file}`, "utf8").split("\n").forEach((line, i) => {
+    if (/(?<![\w-])transition-all(?![\w-])|transition:\s*["'`]?all\b/.test(line) && !/perf-ok:/.test(line)) failures.push(`src/${file}:${i + 1} transition: all`);
+  });
+}
+
+if (print) console.log(JSON.stringify([...found].sort(), null, 1));
+for (const f of failures) console.log(f);
+console.log(failures.length ? `\n${failures.length} things that would cost a host.` : "Performance guards hold.");
+process.exitCode = failures.length && !print ? 1 : 0;

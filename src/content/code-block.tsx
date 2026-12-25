@@ -11,7 +11,7 @@ import {
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { revealHidden } from "../lib/reveal-hidden";
 import { cn } from "../lib/cn";
-import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "../patterns/code-block-shell";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, codeLineClass, useCodeBlock } from "../patterns/code-block-shell";
 import { CodeLines, codeLinesText, type CodeLine } from "../patterns/code-block";
 import { TextAction } from "../primitives/parts";
 import { useContentT } from "./use-content-t";
@@ -241,19 +241,21 @@ async function highlightToHtml(
   code: string,
   options: {
     lang: ShikiLanguage | "plaintext";
-    theme: ShikiTheme;
     transformers?: ShikiTransformer[];
   },
 ) {
   const highlighter = await getContentHighlighter();
-  const language = options.lang as ShikiLanguage | "plaintext";
-  const theme = options.theme as ShikiTheme;
   await Promise.all([
-    ensureLanguage(highlighter, language),
-    ensureTheme(highlighter, theme),
+    ensureLanguage(highlighter, options.lang),
+    ensureTheme(highlighter, "github-light-default"),
+    ensureTheme(highlighter, "github-dark-default"),
   ]);
-  return highlighter.codeToHtml(code, options);
+  // Both colours are written as variables and the class of the page picks one: a theme switch highlights nothing again.
+  return highlighter.codeToHtml(code, { ...options, themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false });
 }
+
+/** A block that grows (an answer arriving) is coloured at most this often, and once more at the end. */
+const HIGHLIGHT_EVERY_MS = 200;
 
 function resolveShikiLanguage(language: string): ShikiLanguage | "plaintext" {
   const normalized = language.trim().toLowerCase();
@@ -345,61 +347,67 @@ export function CodeBlock({
     return () => observer.disconnect();
   }, [ready, near]);
 
+  // What is to be coloured now; a run takes whatever is newest when its turn comes, so tokens arriving faster than
+  // the colouring can neither pile runs up nor put it off for ever.
+  const latest = useRef({ code: "", language: "", showLineNumbers: false, highlightLines, label: "" });
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastRun = useRef(-HIGHLIGHT_EVERY_MS);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      clearTimeout(pending.current);
+      pending.current = undefined;
+    };
+  }, []);
+
+  const highlight = useCallback(async () => {
+    const job = latest.current;
+    await afterPaint();
+    let html: string;
+    try {
+      html = await highlightToHtml(job.code, {
+        lang: resolveShikiLanguage(job.language || "plaintext"),
+        transformers: [
+          {
+            pre(node) {
+              node.properties.tabIndex = 0;
+              node.properties["aria-label"] = job.label;
+              node.properties.class = `${node.properties.class || ""} yunui-code-scroll`.trim();
+            },
+          },
+          {
+            line(node, line) {
+              if (job.showLineNumbers) node.properties["data-line"] = line;
+              if (job.highlightLines.includes(line)) {
+                node.properties["class"] =
+                  `${node.properties["class"] || ""} highlighted-line`;
+              }
+            },
+          },
+        ],
+      });
+    } catch {
+      html = `<pre class="shiki yunui-code-scroll" tabindex="0" aria-label="${escapeHtml(job.label)}"><code>${escapeHtml(job.code)}</code></pre>`;
+    }
+    // a result for text the block has since grown past is still the best there is; one for other text is not
+    if (!alive.current || !latest.current.code.startsWith(job.code)) return;
+    setHighlightedCode(html);
+    setIsLoading(false);
+  }, []);
+
   useEffect(() => {
     if (ready || !near) return;
-    let cancelled = false;
-
-    // the last result stays on screen until the next one is ready, so a block that is still arriving does not blink
-    async function highlight() {
-      try {
-        const theme = isDark ? "github-dark-default" : "github-light-default";
-        const lang = resolveShikiLanguage(language || "plaintext");
-
-        await afterPaint();
-        if (cancelled) return;
-        const html = await highlightToHtml(shownCode, {
-          lang,
-          theme,
-          transformers: [
-            {
-              pre(node) {
-                node.properties.tabIndex = 0;
-                node.properties["aria-label"] = codeRegionLabel;
-                node.properties.class = `${node.properties.class || ""} yunui-code-scroll`.trim();
-              },
-            },
-            {
-              line(node, line) {
-                if (showLineNumbers) node.properties["data-line"] = line;
-                if (highlightLines.includes(line)) {
-                  node.properties["class"] =
-                    `${node.properties["class"] || ""} highlighted-line`;
-                }
-              },
-            },
-          ],
-        });
-
-        if (!cancelled) {
-          setHighlightedCode(html);
-          setIsLoading(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setHighlightedCode(
-            `<pre class="shiki yunui-code-scroll" tabindex="0" aria-label="${escapeHtml(codeRegionLabel)}"><code>${escapeHtml(shownCode)}</code></pre>`,
-          );
-          setIsLoading(false);
-        }
-      }
-    }
-
-    highlight();
-    return () => {
-      cancelled = true;
-    };
+    latest.current = { code: shownCode, language, showLineNumbers, highlightLines, label: codeRegionLabel };
+    if (pending.current !== undefined) return;
+    pending.current = setTimeout(() => {
+      pending.current = undefined;
+      lastRun.current = performance.now();
+      void highlight();
+    }, Math.max(0, lastRun.current + HIGHLIGHT_EVERY_MS - performance.now()));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
-  }, [ready, near, shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
+  }, [ready, near, shownCode, language, showLineNumbers, highlightKey, codeRegionLabel, highlight]);
 
   const handleCopy = async () => {
     if (await copy(fullCode())) onCopy?.();
@@ -439,12 +447,12 @@ export function CodeBlock({
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
         onKeyDownCapture={handleCodeKeyDown}
-        className={cn("min-w-0", wrap && "[&_pre]:whitespace-pre-wrap! [&_pre]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers")}
+        className={cn("min-w-0", codeLineClass, wrap && "[&_pre]:whitespace-pre-wrap! [&_pre]:[overflow-wrap:anywhere]", showLineNumbers && !ready && "code-with-line-numbers")}
       >
         {/* the padding is on the scrolling <pre>, so code lines up with the header and the rail of a
             highlighted line, drawn left of the code, is not clipped */}
         {lines ? (
-          <pre className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm leading-6! focus-ring-inset" tabIndex={0} aria-label={codeRegionLabel}>
+          <pre className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm focus-ring-inset" tabIndex={0} aria-label={codeRegionLabel}>
             <CodeLines
               lines={lines}
               showLineNumbers={showLineNumbers}
@@ -454,7 +462,7 @@ export function CodeBlock({
           </pre>
         ) : isLoading ? (
           <pre
-            className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm leading-6! focus-ring-inset"
+            className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm focus-ring-inset"
             tabIndex={0}
             aria-label={codeRegionLabel}
           >
@@ -463,7 +471,7 @@ export function CodeBlock({
         ) : (
           <div
             // the second class opts out of the padding Fumadocs gives every highlighted line
-            className="shiki-wrapper not-fumadocs-codeblock text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!"
+            className={cn("shiki-wrapper not-fumadocs-codeblock text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!", isDark ? "[&_pre]:text-(--shiki-dark) [&_span]:text-(--shiki-dark) [&_span]:[font-style:var(--shiki-dark-font-style)]" : "[&_pre]:text-(--shiki-light) [&_span]:text-(--shiki-light) [&_span]:[font-style:var(--shiki-light-font-style)]")}
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
           />
         )}

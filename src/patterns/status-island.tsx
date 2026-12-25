@@ -101,13 +101,22 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
     // Placement is measured before paint so the card never flashes in the wrong spot.
     useLayoutEffect(() => {
         if (!open) return;
-        const update = () => setPlace(measure(anchorRef.current, width));
+        // Scrolls anywhere arrive here: measure once per frame, and keep the old place when nothing moved.
+        const update = () => setPlace((before) => {
+            const next = measure(anchorRef.current, width);
+            return JSON.stringify(next) === JSON.stringify(before) ? before : next;
+        });
+        let frame = 0;
+        const later = () => {
+            if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
+        };
         update();
-        window.addEventListener("resize", update);
-        window.addEventListener("scroll", update, true);
+        window.addEventListener("resize", later);
+        window.addEventListener("scroll", later, true);
         return () => {
-            window.removeEventListener("resize", update);
-            window.removeEventListener("scroll", update, true);
+            if (frame) cancelAnimationFrame(frame);
+            window.removeEventListener("resize", later);
+            window.removeEventListener("scroll", later, true);
         };
     }, [open, anchorRef, width]);
 

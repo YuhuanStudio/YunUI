@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
     Brain, FileText, Globe, Image as ImageIcon, Pencil, Search, Terminal, Wrench,
 } from "lucide-react";
@@ -8,6 +8,7 @@ import { cn } from "../lib/cn";
 import { Button } from "../primitives/button";
 import { TextAction } from "../primitives/parts";
 import { RevealedText } from "../lib/reveal-hidden";
+import { Unchanged } from "../lib/unchanged";
 import { CodeLines, type CodeLine } from "../patterns/code-block";
 import { agentIndent, agentMonoClass, onAnswerKey, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, Fit, stateMark, type AgentAnswer, type AgentAnswerAttributes, type AgentExtraAnswer, type AgentRowState } from "./agent-row";
 
@@ -611,24 +612,53 @@ function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, onAn
     );
 }
 
+/** A handler with one identity for the life of the timeline that calls the latest one, so a host's inline function redraws no row. */
+function useLatest<A extends unknown[]>(handler: ((...args: A) => void) | undefined) {
+    const latest = useRef(handler);
+    useLayoutEffect(() => { latest.current = handler; });
+    const stable = useCallback((...args: A) => latest.current?.(...args), []);
+    return handler ? stable : undefined;
+}
+
+/** What the label functions say for one block: all a row takes from them. */
+function said(block: AgentTimelineEntry, labels: AgentTimelineLabels | undefined) {
+    if (!labels) return null;
+    const request = block.kind === "approval" ? block : block.kind === "tool" && "approval" in block ? block.approval : undefined;
+    return [
+        block.kind === "tool" ? labels.toolOutput?.(block.verb) : null,
+        block.kind === "tool" ? block.files?.map((file) => labels.showDiff?.(file.file)) : null,
+        request?.queue ? labels.queue?.(request.queue.current, request.queue.total) : null,
+        request?.askedAt ? labels.askedAt?.(request.askedAt) : null,
+    ];
+}
+
 export function AgentTimeline({
     blocks,
     renderContent,
-    onApprove,
-    onApproveAlways,
-    onReject,
-    onAnswer,
-    onAskAgain,
+    onApprove: approve,
+    onApproveAlways: approveAlways,
+    onReject: reject,
+    onAnswer: answer,
+    onAskAgain: askAgain,
     labels,
     open,
     defaultOpen = true,
     onOpenChange,
-    onToggleRow,
-    onToggleDiff,
+    onToggleRow: toggleRow,
+    onToggleDiff: toggleDiff,
     active = false,
     className,
 }: AgentTimelineProps) {
     const contentId = `${useId()}-timeline-content`;
+    const onApprove = useLatest(approve);
+    const onApproveAlways = useLatest(approveAlways);
+    const onReject = useLatest(reject);
+    const onAnswer = useLatest(answer);
+    const onAskAgain = useLatest(askAgain);
+    const onToggleRow = useLatest(toggleRow);
+    const onToggleDiff = useLatest(toggleDiff);
+    // which handlers are given changes what a row offers
+    const offered = [approve, approveAlways, reject, answer, askAgain, toggleRow, toggleDiff].map(Boolean);
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
     const controlled = open !== undefined;
     const waits = blocks.some((block) => block.kind === "approval" ? !block.decision : block.kind === "tool" && "approval" in block && Boolean(block.approval && !block.approval.decision));
@@ -647,6 +677,9 @@ export function AgentTimeline({
     };
     const summary = labels?.summary?.(counts) ?? labels?.stepCount?.(counts.steps) ??
         (counts.steps ? `${counts.steps} ${counts.steps === 1 ? "step" : "steps"}` : labels?.process ?? "Process");
+    // the labels that are plain words; the ones that are functions count by what they say for a row, so a host that
+    // writes them inline redraws nothing and one that changes what they say redraws what says it
+    const words = Object.fromEntries(Object.entries(labels ?? {}).filter(([, label]) => typeof label !== "function"));
     const requestOpen = () => {
         if (!canToggle) return;
         const next = !isOpen;
@@ -672,10 +705,15 @@ export function AgentTimeline({
                 {/* One pitch for every row; what belongs to the summary stands a mark's width in from it. */}
                 <div className={cn("flex min-w-0 flex-col", showSummary && "pl-[1.375rem]")}>
                     {visible.map((block, index) => {
-                        if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
-                        if (block.kind === "tool") return <ToolRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} />;
-                        if (block.kind === "task") return <TaskRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
-                        return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} labels={labels} />;
+                        const isLast = block.kind === "approval" && index === visible.length - 1;
+                        const row = () => {
+                            if (block.kind === "reasoning") return <ReasoningRow block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
+                            if (block.kind === "tool") return <ToolRow block={block} labels={labels ?? {}} onToggleRow={onToggleRow} onToggleDiff={onToggleDiff} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} />;
+                            if (block.kind === "task") return <TaskRow block={block} labels={labels ?? {}} onToggleRow={onToggleRow} />;
+                            return <ApprovalRow block={block} isLast={isLast} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} onAnswer={onAnswer} onAskAgain={onAskAgain} labels={labels} />;
+                        };
+                        // one row redraws for one changed block, though the host may rebuild all of them
+                        return <Unchanged key={block.id} data={[block, isLast, block.kind === "reasoning" ? renderContent : null, offered, words, said(block, labels)]} render={row} />;
                     })}
                 </div>
             </AgentDisclosure>

@@ -101,9 +101,12 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
   const copied = state === "copied";
   const [version, setVersion] = useState(0);
   const [depth, setDepth] = useState(defaultDepth);
-  const text = parsed.ok ? (JSON.stringify(parsed.data, null, 2) ?? "") : parsed.text;
+  // Written out only when it is copied: a large value was stringified on every render.
   // A host writer that throws tells the reader itself.
-  const doCopy = () => copyText(onCopy ? () => onCopy(text) : text);
+  const doCopy = () => {
+    const text = parsed.ok ? (JSON.stringify(parsed.data, null, 2) ?? "") : parsed.text;
+    return copyText(onCopy ? () => onCopy(text) : text);
+  };
   return (
     <section data-yunui="json-view" className={cn("min-w-0 rounded-2xl border border-border bg-card px-3 py-2", className)}>
       <div className="mb-1 flex flex-wrap items-center justify-end gap-1">

@@ -104,6 +104,14 @@ const modelItems: ChatComposerModel[] = [
 
 `minRows={1}` 让输入框从一行开始、输入时才变高。`sourceChips={false}` 在 host 用自己的控件汇总已选来源时隐藏来源 chip；`menuButtons={false}` 隐藏「来源／命令」按钮，输入 `@` 或 `/` 仍会打开菜单。
 
+## 追问、模型菜单与拖放
+
+开启 `sendWhileLoading` 后，回复进行中按 Enter（或停止键旁的发送键）会调用 `onSend`；默认关闭。`modelFooter` 在模型菜单底部放你自己的行，按下后菜单关闭。`dragging` 与 `onDraggingChange` 让监听更大范围的页面控制放置提示。
+
+<ComponentPreview title="追问、模型菜单与拖放">
+  <ChatComposerHostDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

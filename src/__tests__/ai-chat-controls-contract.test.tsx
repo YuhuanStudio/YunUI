@@ -60,13 +60,14 @@ describe("AI/chat control contracts", () => {
     const { container } = render(<AgentTimeline blocks={[
       { kind: "tool", id: "run", verb: "Run", status: "done", output: "result" },
     ]} />);
-    expect(screen.queryByRole("region", { name: "Run output" })).not.toBeInTheDocument();
-    const region = container.querySelector<HTMLElement>('[role="region"][aria-label="Run output"]')!;
-    expect(region.closest("[aria-hidden='true'][inert]")).not.toBeNull();
+    expect(container.querySelector('[role="region"][aria-label="Run output"]')).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Run/ }));
-    expect(screen.getByRole("region", { name: "Run output" })).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: "Run output" });
     expect(region.closest("[aria-hidden='false']:not([inert])")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Run/ }));
+    // folded again it stays built, out of sight of assistive technology and the tab order
+    expect(region.closest("[aria-hidden='true'][inert]")).not.toBeNull();
   });
 
   it("does not expose pending approval buttons without host callbacks", () => {

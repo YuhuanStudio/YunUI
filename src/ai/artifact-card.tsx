@@ -8,6 +8,7 @@ import {
 import { cn } from "../lib/cn";
 import { CodeLines, type CodeLine } from "../patterns/code-block";
 import { IconTile } from "../primitives/icon-tile";
+import { TextAction } from "../primitives/parts";
 
 /** What an assistant produced or used; picks its default mark. A kind the component does not know gets the document mark. */
 export type ArtifactKind =
@@ -66,7 +67,7 @@ export interface ArtifactCardProps {
   /** The changed files, for `kind="diff"`: each with its counts, line numbers and marked lines. `card` only. */
   changes?: readonly ArtifactChange[];
   /** What a screen reader hears before a changed line. @defaultValue "Added:" and "Removed:" */
-  changeLabels?: { added?: string; removed?: string };
+  changeLabels?: { added?: string; removed?: string; showAll?: (lines: number) => string };
   /** The leading mark (an icon); a document icon by default. */
   icon?: React.ReactNode;
   /** Host actions (open, export…). */
@@ -77,8 +78,14 @@ export interface ArtifactCardProps {
 }
 
 /** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
+/** Lines of a change drawn before "Show all": a generated file can bring thousands. */
+const LINES_SHOWN = 200;
+
 export function ArtifactCard({ title, kind, variant = "card", meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps) {
   const row = variant === "row";
+  const [all, setAll] = React.useState(false);
+  const total = changes?.reduce((sum, file) => sum + file.lines.length, 0) ?? 0;
+  let room = all ? Infinity : LINES_SHOWN;
   const name = typeof title === "string" ? title : undefined;
   const words = (
     <>
@@ -109,8 +116,15 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, cha
       {!row && changes && changes.length > 0 && (
         <div data-yunui="artifact-changes" className="max-h-80 overflow-y-auto border-t border-hairline">
           {changes.map((file) => {
-            const count = (kind: CodeLine["kind"]) => file.lines.filter((line) => line.kind === kind).length;
-            const [added, removed] = [count("add"), count("remove")];
+            // counts are the whole file's, the lines drawn are what is left of the card's share
+            let added = 0;
+            let removed = 0;
+            for (const line of file.lines) {
+              if (line.kind === "add") added += 1;
+              else if (line.kind === "remove") removed += 1;
+            }
+            const shown = file.lines.length <= room ? file.lines : file.lines.slice(0, room);
+            room -= shown.length;
             return (
               <section key={file.name} aria-label={file.name} className="[&+&]:border-t [&+&]:border-hairline">
                 <div className="sticky top-0 z-10 flex h-8 items-center gap-3 bg-card px-3 text-xs">
@@ -121,11 +135,16 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, cha
                   </span>
                 </div>
                 <pre tabIndex={0} aria-label={file.name} className="m-0 overflow-x-auto px-3 pb-2 text-xs leading-5 focus-ring-inset">
-                  <CodeLines lines={file.lines} showLineNumbers marks={{ add: changeLabels?.added ?? "Added:", remove: changeLabels?.removed ?? "Removed:", highlight: "" }} />
+                  <CodeLines lines={shown} showLineNumbers marks={{ add: changeLabels?.added ?? "Added:", remove: changeLabels?.removed ?? "Removed:", highlight: "" }} />
                 </pre>
               </section>
             );
           })}
+          {!all && total > LINES_SHOWN ? (
+            <div className="border-t border-hairline px-3 py-1">
+              <TextAction onClick={() => setAll(true)}>{changeLabels?.showAll?.(total) ?? `Show all ${total} lines`}</TextAction>
+            </div>
+          ) : null}
         </div>
       )}
       {!row && preview != null && (

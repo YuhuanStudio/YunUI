@@ -7,10 +7,11 @@ import { MarkdownRenderer } from "../../../dist/content.js";
 
 // Props are passed as the hosts pass them: arrays and handlers made in render.
 const md = (i) => `Answer ${i} with **bold**, a [link](https://a.example) and a list:\n\n- first point about the thing\n- second point, \`inline code\`\n\n${i % 3 === 0 ? "```ts\nexport const add = (a: number, b: number) => a + b;\nconsole.log(add(1, 2));\n```\n\n" : ""}${i % 5 === 0 ? "| name | value |\n| --- | --- |\n| alpha | 1 |\n| beta | 2 |\n" : ""}`;
-const renderContent = (text, { streaming }) => <MarkdownRenderer content={text} streaming={streaming} />;
+// Everything is written inline, as the owner's apps write it: a new function and new elements on every render.
+const COUNT = Number(new URLSearchParams(location.search).get("n") ?? 200);
 
 function Chat() {
-  const [messages, setMessages] = useState(() => Array.from({ length: 200 }, (_, i) => i % 2
+  const [messages, setMessages] = useState(() => Array.from({ length: COUNT }, (_, i) => i % 2
     ? { id: `m${i}`, role: "assistant", name: "Model", content: md(i), ...(i % 10 === 1 ? { tools: [{ kind: "tool", id: `t${i}`, verb: "Search", summary: "the docs", status: "done", icon: "search" }] } : null) }
     : { id: `m${i}`, role: "user", content: `Question number ${i}, with a little more text to wrap.` }));
   const [value, setValue] = useState("");
@@ -30,7 +31,7 @@ function Chat() {
     }),
   };
   return <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
-    <A.AgentChat messages={messages} renderContent={renderContent} composer={{ value, onChange: setValue, onSend: () => setValue(""), placeholder: "Type here" }} />
+    <A.AgentChat messages={messages.map((m) => (m.role === "assistant" ? { ...m, actions: <button type="button" onClick={() => setValue(m.id)}>Copy</button>, sources: [{ id: "s", name: "Docs", href: "https://a.example" }] } : m))} renderContent={(text, { streaming }) => <MarkdownRenderer content={text} streaming={streaming} onCodeEdit={undefined} />} composer={{ value, onChange: setValue, onSend: () => setValue(""), placeholder: "Type here" }} />
   </div>;
 }
 
@@ -41,7 +42,7 @@ function Agent() {
   return <div className="mx-auto max-w-2xl space-y-4 p-4">
     <A.AgentPlan items={Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, label: `Step ${i}`, status: i < 8 ? "done" : i === 8 ? "running" : "pending" }))} elapsedMs={42000 + tick * 1000} />
     <A.AgentJobCard title="Index the archive" status="running" done={3 + (tick % 5)} total={10} statusText={`Reading ${tick}`} onCancel={() => {}} />
-    <A.AgentTimeline blocks={blocks} />
+    <A.AgentTimeline blocks={blocks} labels={{ summary: ({ steps }) => `${steps} steps`, toolOutput: (verb) => `${verb} output` }} onToggleRow={() => {}} />
   </div>;
 }
 

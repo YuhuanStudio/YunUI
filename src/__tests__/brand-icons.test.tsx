@@ -32,7 +32,8 @@ describe("brand icons", () => {
     render(<ConnectedAccountRow icon={<svg />} name="Apple Music" detail="Paste a link to play it in the official player. Controlling it needs an Apple developer account" />);
     const detail = screen.getByText(/Paste a link/);
     expect(detail.className).toContain("line-clamp-2");
-    expect(detail.className).not.toContain("truncate");
+    // only a narrow row cuts it to one line (container query)
+    expect(detail.className.split(" ")).not.toContain("truncate");
   });
 
   it("ConnectedAccountRow shows a glyph in a rounded square, not a circle", () => {

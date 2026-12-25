@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -99,7 +99,20 @@ const SWATCH: Record<ConfidenceBand, string> = {
 };
 
 export function TokenConfidence({ tokens, labels, maxTokens = 4000, className }: TokenConfidenceProps) {
-    const shown = tokens.slice(0, maxTokens);
+    const { describe } = labels;
+    // Thousands of spans: redrawn when the reply or its wording changes, not with every parent render.
+    const paragraph = useMemo(
+        () =>
+            tokens.slice(0, maxTokens).map((t, i) => {
+                const band = confidenceBand(t.logprob);
+                return (
+                    <span key={i} data-band={band} title={describe(t, probability(t.logprob))} className={cn("rounded-sm", BAND_STYLE[band])}>
+                        {t.token}
+                    </span>
+                );
+            }),
+        [tokens, maxTokens, describe],
+    );
     return (
         <section data-yunui="token-confidence" className={cn("rounded-2xl border border-border bg-card p-4", className)}>
             <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -107,20 +120,7 @@ export function TokenConfidence({ tokens, labels, maxTokens = 4000, className }:
                 <p className="m-0 text-2xs tabular-nums text-muted-foreground">{labels.summary}</p>
             </header>
             <p className="m-0 whitespace-pre-wrap break-words text-ui leading-7" data-testid="token-confidence-text">
-                {shown.map((t, i) => {
-                    const band = confidenceBand(t.logprob);
-                    const p = probability(t.logprob);
-                    return (
-                        <span
-                            key={i}
-                            data-band={band}
-                            title={labels.describe(t, p)}
-                            className={cn("rounded-sm", BAND_STYLE[band])}
-                        >
-                            {t.token}
-                        </span>
-                    );
-                })}
+                {paragraph}
             </p>
             <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 border-t border-hairline p-0 pt-2 text-2xs text-muted-foreground">
                 {(["high", "medium", "low", "veryLow"] as const).map((band) => (

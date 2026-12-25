@@ -75,6 +75,14 @@ const [questionOpen, setQuestionOpen] = useState(true);
   <ApprovalQuestionPagesDemo />
 </ComponentPreview>
 
+## 數字鍵與卡片底部
+
+`numberKeys` 讓焦點在卡片內（且不在輸入框）時用 1–9 選答案；`keyHints` 畫出數字（同時啟用按鍵）。`footer` 在底部開頭放連結、說明或控制項。單選題選好會自動到下一題；最後一題一定要按下才送出。
+
+<ComponentPreview title="數字鍵與卡片底部">
+  <ApprovalKeysDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="ApprovalQuestion" />

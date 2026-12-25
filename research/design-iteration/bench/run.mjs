@@ -1,4 +1,5 @@
-// node research/design-iteration/bench/run.mjs <built dir> [catalog|screens] ; CPU throttled 4x in Chromium.
+// node research/design-iteration/bench/run.mjs <built dir> [screens|catalog|growth]
+// THROTTLE=1|4 (Chromium), ENGINE=webkit, PHONE=1, ONLY=chat,lists, MINUTES=10 (growth).
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -19,9 +20,9 @@ const base = `http://localhost:${server.address().port}/`;
 const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
 const browser = await engine.launch();
 async function open(query) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await browser.newPage(process.env.PHONE ? { viewport: { width: 390, height: 844 }, isMobile: engine === chromium, hasTouch: true, deviceScaleFactor: 3 } : { viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (e) => console.log("  pageerror", e.message.slice(0, 200)));
-  if (engine === chromium) { const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await cdp.send("Performance.enable"); page.cdp = cdp; }
+  if (engine === chromium) { const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE ?? 4) }); await cdp.send("Performance.enable"); page.cdp = cdp; }
   await page.goto(base + query);
   await page.waitForFunction(() => window.__ready, null, { timeout: 180000 });
   return page;
@@ -52,10 +53,31 @@ if (what === "catalog") {
   }
   writeFileSync(`${dir}/catalog.json`, JSON.stringify(rows, null, 1));
   console.log("measured", rows.filter((r) => !r.error).length, "failed", rows.filter((r) => r.error).length);
+} else if (what === "growth") {
+  // the same things over and over: the heap, the listeners and the nodes must come back to where they were
+  const page = await open("?s=shell");
+  await page.cdp?.send("HeapProfiler.enable");
+  const read = async () => { await page.cdp?.send("HeapProfiler.collectGarbage"); const m = await metrics(page); return `heap ${((m.JSHeapUsedSize ?? 0) / 1e6).toFixed(1)} MB nodes ${m.Nodes ?? "?"} listeners ${m.JSEventListeners ?? "?"} window-listeners ${await page.evaluate(() => window.__c.listeners)}`; };
+  const minutes = Number(process.env.MINUTES ?? 10);
+  let rounds = 0;
+  const start = Date.now();
+  let next = 0;
+  while (Date.now() - start <= minutes * 60000) {
+    if (Date.now() - start >= next) { console.log(`  minute ${Math.round((Date.now() - start) / 60000)} round ${rounds}: ${await read()}`); next += 120000; }
+    for (const w of ["dialog", "sheet", "palette"]) {
+      await page.getByRole("button", { name: `Open ${w}` }).click();
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
+    }
+    await page.getByRole("button", { name: "Open dialog" }).hover();
+    await page.evaluate(() => { window.__ops.theme(); window.__ops.brand(); });
+    rounds += 1;
+  }
+  console.log(`  end round ${rounds}: ${await read()}`);
 } else {
   const screens = (process.env.ONLY ?? "chat,agent,dashboard,lists,forms,shell").split(",");
   for (const s of screens) {
-    const page = await open(`?s=${s}${process.env.VARIANT ? `&v=${process.env.VARIANT}` : ""}`);
+    const page = await open(`?s=${s}${process.env.VARIANT ? `&v=${process.env.VARIANT}` : ""}${process.env.N ? `&n=${process.env.N}` : ""}`);
     console.log(s, await page.evaluate(() => `mount=${window.__mount.toFixed(0)}ms nodes=${document.getElementsByTagName("*").length} listeners=${window.__c.listeners} observers=${window.__c.observers} intervals=${window.__c.intervals.size}`));
     await page.waitForTimeout(1500);
     await measure(page, "idle 5 s", () => page.waitForTimeout(5000));
@@ -63,6 +85,8 @@ if (what === "catalog") {
       await measure(page, "type 30 keys", () => page.locator("textarea").first().pressSequentially("typing into the composer here ", { delay: 40 }));
       await measure(page, "stream 80/s for 10 s", () => page.evaluate(() => window.__ops.stream(80, 10)));
       await measure(page, "stream + typing", () => Promise.all([page.evaluate(() => window.__ops.stream(80, 6)), page.locator("textarea").first().pressSequentially("meanwhile typing text ", { delay: 100 })]));
+      await measure(page, "fast scroll 200 messages", () => page.evaluate(() => new Promise((done) => { const box = document.querySelector("[data-scroll-container]"); let i = 0; const step = () => { box.scrollTop += i < 60 ? -900 : 900; (i += 1) < 120 ? window.__raf0(step) : done(); }; window.__raf0(step); })));
+      await measure(page, "hidden tab while streaming", async () => { const run = page.evaluate(() => window.__ops.stream(80, 4)); const other = await browser.newPage(); await other.bringToFront(); await other.waitForTimeout(2500); await page.bringToFront(); await run; await other.close(); });
       await measure(page, "scroll up and back", async () => { await page.mouse.move(640, 300); for (let i = 0; i < 20; i++) await page.mouse.wheel(0, -600); for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 600); await page.waitForTimeout(500); });
     }
     if (s === "agent" || s === "dashboard") {
@@ -75,6 +99,10 @@ if (what === "catalog") {
       await page.getByLabel("filter").fill("");
       await measure(page, "select all", () => page.evaluate(() => window.__ops.all()));
       await measure(page, "check one row", () => page.getByRole("checkbox", { name: "Item 3", exact: true }).click());
+      await measure(page, "hover sweep over rows", async () => { for (let y = 80; y < 860; y += 13) await page.mouse.move(200 + (y % 5) * 150, y); });
+      await measure(page, "fast scroll", () => page.evaluate(() => new Promise((done) => { let i = 0; const step = () => { scrollBy(0, i < 60 ? 600 : -600); (i += 1) < 120 ? window.__raf0(step) : done(); }; window.__raf0(step); })));
+      await measure(page, "open a row menu", async () => { await page.getByRole("button", { name: "More" }).nth(4).click(); await page.waitForTimeout(300); });
+      await page.keyboard.press("Escape");
     }
     if (s === "forms") {
       await measure(page, "type 10 keys", () => page.getByLabel("f0", { exact: true }).pressSequentially("abcdefghij", { delay: 80 }));
