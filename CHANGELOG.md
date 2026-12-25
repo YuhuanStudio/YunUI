@@ -34,6 +34,16 @@ patch = fixes, anything may change between 0.x releases).
 - `UnitValue`: a figure with a smaller, muted unit after it, on tabular digits.
 - `SettingRow` (stacked): the control is capped at 60% of the row from `sm` up and its child may shrink, so a wide input no longer squeezes the title.
 - `GenerationStats` `variant="inline"`: the reply's numbers as one muted line split by "·" (in, out, tok/s, TTFT, total, think time), with `estimated`, `waitingLabel`, `formatNumber` and new labels (`in`, `out`, `think`, `seconds`). `live` draws streaming numbers at a readable pace (at most every `LIVE_READING_INTERVAL_MS` = 240 ms, ending on the last reported value) in a box that only grows while live. `details` / `detailsNote` / `detailsLabel` add a focusable tooltip with the exact numbers. The chips variant is unchanged.
+- `ChatComposer`: `attach` (a file button), `tools` (switches such as web search), `meter` (a slot for the context gauge), `onVoice` with `recording`, and `effort` (a `StepSlider` in the model menu). On a narrow composer the buttons fold into one menu and the model's name stays whole.
+- `ContextMeter`, `ContextBreakdown` and `UsageDialog` (`/ai`): how full the context is, what fills it, and a window with totals, models, plan limits and history, drawn in squares.
+- `ConnectRequest`, `CredentialSetup`, `AutomationSentence` and `AgentAvatar` (`/ai`): asking for an account to be connected, entering its keys, a schedule written as one editable sentence, and an abstract mark made from a seed.
+- `CodeBlock` (both): `lines` takes code the host has already highlighted, with line numbers and added / removed marks. Earlier lines stay in place while more arrive.
+- `ImageLightbox`: `items` pages through images and videos (buttons, arrow keys, "2 of 5"), with `index` / `onIndexChange` and host `actions`.
+- `AgentTimeline`: tasks can `wrap` and be `"paused"`; an approval takes `content`, `choice`, `queue` and `keyHints` (number keys answer).
+- `ApprovalQuestion`: `pageMarks` to jump between questions, `notes`, and `canSubmitAnytime`.
+- `ToolCall` status `"warning"` (done, with something to check) and `AgentJobCard` status `"stopping"`.
+- `ChatAttachment`: `size="lg"` for a larger thumbnail, and `onOpen`. `MessageEditor` and `edit` on a chat row: `onSaveOnly`, "Save" without resending.
+- `Picker`: `note` (a quiet word after the value) and a `footer` that may be a node, always shown.
 
 ### Changed
 
@@ -59,6 +69,10 @@ patch = fixes, anything may change between 0.x releases).
 - `ChatNudgeBubble` is opaque, like every other YunUI panel.
 - `ModelSelect` / `ModelMultiSelect`: from 200 models on, only the rows near the viewport are in the document. Looks, keyboard, selection and shorter lists are unchanged.
 - **Pages download only the components they use.** Each source module is now a chunk of its own (the core barrel is one file per component), so Next.js no longer loads every select, menu and chart for a page that shows one button: 45 to 60 KB less JavaScript (gzipped) on each page of Yunxin. Built files are also marked so that other bundlers drop unused components: `import { Button }` went from 68 KB to 10 KB with its dependencies. No import path, export or type changed.
+- **Colour themes reach the components.** With a brand set, buttons, links, active rows and tabs follow it, and the neutral palettes tint the greys. A brand's solid fill in light mode is now its 500 step.
+- A pinned `Picker` row hangs on a thin rail where the line at the left would be; the pin button is at the far end of the row.
+- The model menu in `ChatComposer` is a `Picker`: the trigger's name is "Select a model: …", options are found by `role="option"`, and focus stays in the search field. Tests that focused an option need updating.
+- `Toolbar`, `StepSlider` and `ShinyButton` are smaller. `ShinyButton` has `size`.
 
 ### Fixed
 
@@ -87,6 +101,9 @@ Global classes and keyframes in `styles/yunui.css` that no YunUI component used.
 - Surfaces, text and states: `.bg-surface`, `.bg-surface-elevated` / `-hover` / `-active`, `.bg-overlay`, `.text-default`, `.text-subtle`, `.text-inverted`, `.hover-surface`, `.hover-surface-strong`, `.divide-hairline`, `.scrollbar-hide`, `.modal-backdrop`, `.modal-content`, `.tab-active`, `.tab-inactive`, `.table-row-hover`, `.toggle-track`, `.toggle-thumb`, `.empty-icon`, the `.syntax-*` colours, and the true-black overrides of `ring-offset-white`, `from-gray-900`, `to-gray-800`.
 - `MetricChart` internals: `.yunui-metric-head`, `-empty`, `-key`, `-legend*`, `-tip*`, `-tool*`.
 - Keyframes: `blink`, `countUp`, `fadeInScale`, `fadeInUp`, `gradientShift`, `scaleIn`, `slideIn`, `twinkle`, `typewriter-fade-in`, `yunui-sheen`.
+- Menus and popovers inside a shadow root closed on a press inside themselves.
+- `CommandPalette` lost its place when the results changed under the cursor.
+- White text on brand buttons, and quiet text on filled boxes, now reach 4.5:1 in all twelve theme presets, light and dark.
 
 ## [0.2.21] - 2026-12-22
 
