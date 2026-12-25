@@ -68,6 +68,15 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
   attach={{ accept: "image/*,.pdf" }}
   onFiles={addFiles}
   tools={[{ id: "web", label: "Web search", icon: <Globe />, active: web, onToggle: toggleWeb }]}
+  connectors={{
+    items: [
+      { id: "github", label: "GitHub", description: "26 tools", icon: <GitHubMark />, enabled: true },
+      { id: "db", label: "Postgres", icon: <Database />, status: "disconnected" },
+    ],
+    onToggle: setConnector,
+    onConnect: startSignIn,
+  }}
+  modes={{ value: mode, onChange: setMode, options: [{ value: "ask", label: "Ask first" }, { value: "full", label: "Full access", caution: true }] }}
   meter={<ContextMeter {...context} />}
   modelItems={models}
   selectedModelId={model}
@@ -82,12 +91,14 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 ```
 
 - `attach` draws a button that opens a file picker and hands the files to `onFiles`. It takes several files unless `multiple: false`.
-- `tools` are switches (web search, research, code): round buttons with `aria-pressed` that show their name while on.
+- `tools` are switches in the "+" menu; one that is on is also a chip in the row, and pressing the chip turns it off.
+- `connectors` lists outside services (MCP servers): a switch for each connected one, "Connect" for the others (`status`: `connected`, `connecting`, `disconnected`, `failed`), and `onManage` for a row that leads to your settings. The button shows the marks of those that are on.
+- `modes` is how much the assistant may do unasked, such as "Ask first" or "Full access". `caution` colours the icon. The host enforces it.
 - `meter` sits before the model trigger; `onVoice` and `recording` draw the microphone. The host does the recording.
 - `effort` is a button after the model ("High") that opens a slider. Leave it out for a model without reasoning.
 - A model row takes `meta` (context size, price), `description` and `marks` (capability glyphs). From nine models the menu has a search box.
-- The controls stay on one line. When the composer itself is too narrow, the tools, then `@` and `/`, fold into the menu of the attach button. This follows the composer's width, not the viewport's.
-- New strings are in `labels`: `attach`, `more`, `tools`, `voice`, `searchModels`, `noMatchingModels`; the effort heading is `effort.label`.
+- The controls stay on one line. When the composer itself is too narrow, connectors, modes and tool chips, then `@` and `/`, fold into the "+" menu. This follows the composer's width, not the viewport's.
+- New strings are in `labels`: `attach`, `more`, `tools`, `voice`, `searchModels`, `noMatchingModels`, `connectors`, `connectorsOn`, `connect`, `connecting`, `manageConnectors`; the effort heading is `effort.label`.
 
 ## Compact layout
 

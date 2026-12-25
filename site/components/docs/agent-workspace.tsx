@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, Code2, Copy, FileCode2, FileText, Globe, HardDrive, RotateCcw, SquarePen, Telescope, X } from "lucide-react";
+import { Bot, Copy, Database, FileCode2, FileText, Globe, Hand, HardDrive, RotateCcw, Server, ShieldAlert, ShieldCheck, SquarePen, Telescope, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, toast } from "yunui";
 import { AgentChat, AgentLoading, ContextMeter, UsageDialog, type AgentChatMessage, type AgentReplyPart, type AgentReplyProps } from "yunui/ai";
-import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
+import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand, type ChatComposerConnector } from "yunui/chat";
 import { InlineCitation, MarkdownRenderer } from "yunui/content";
 import { BRAND_ICONS, IconTile } from "yunui/patterns";
 import { useLocale } from "@/app/locale-provider";
@@ -30,11 +30,22 @@ const SOURCE_ICONS: Record<string, ReactNode> = {
 /** The first one is what the page shows; learning is one small case, so it is last. */
 const SCENARIOS = [coding, research, operations, browsing, learning] as unknown as Scenario[];
 
-type ToolId = "web" | "research" | "code";
+type ToolId = "web" | "research";
 /** What each scripted run is called after "/". */
 const COMMAND_NAMES: Record<string, string> = { coding: "fix", research: "research", operations: "triage", browsing: "book", learning: "study" };
-const TOOL_ICONS = { web: Globe, research: Telescope, code: Code2 };
+const TOOL_ICONS = { web: Globe, research: Telescope };
 const TOOL_IDS = Object.keys(TOOL_ICONS) as ToolId[];
+const CONNECTOR_ICONS: Record<string, ReactNode> = { github: SOURCE_ICONS.github, drive: SOURCE_ICONS.drive, calendar: SOURCE_ICONS.calendar, database: <Database />, internal: <Server /> };
+const CONNECTORS: Pick<ChatComposerConnector, "id" | "status" | "enabled">[] = [
+  { id: "github", status: "connected", enabled: true },
+  { id: "drive", status: "connected", enabled: true },
+  { id: "calendar", status: "connected", enabled: false },
+  { id: "database", status: "disconnected" },
+  { id: "internal", status: "failed" },
+];
+const MODE_ICONS = { ask: <Hand />, auto: <ShieldCheck />, full: <ShieldAlert /> };
+/** Runs that stop for a permission, not for an answer only the user has. */
+const ASKS_PERMISSION = ["coding", "operations"];
 
 interface DemoFile {
   id: number;
@@ -77,6 +88,8 @@ export function AgentWorkspaceDemo() {
   const [files, setFiles] = useState<DemoFile[]>([]);
   const [sources, setSources] = useState<string[]>([]);
   const [tools, setTools] = useState<ToolId[]>([]);
+  const [connectors, setConnectors] = useState(CONNECTORS);
+  const [mode, setMode] = useState("auto");
   const [recording, setRecording] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
   const [artifact, setArtifact] = useState<{ title: string; markdown?: string; image?: string } | null>(null);
@@ -94,7 +107,8 @@ export function AgentWorkspaceDemo() {
   // Only the last turn can still be moving: starting another one stops the rest.
   const last = turns[turns.length - 1];
   const beat = last && !last.stopped && !finished(last) ? last.scenario!.beats[last.step] : undefined;
-  const running = beat !== undefined && beat !== "wait";
+  const granted = beat === "wait" && mode === "full" && ASKS_PERMISSION.includes(last!.scenario!.id);
+  const running = beat !== undefined && (beat !== "wait" || granted);
   const delay = beat === "think" ? THINK_MS[last!.effort] : typeof beat === "number" ? beat : undefined;
   const paused = last?.state.paused;
   useEffect(() => {
@@ -102,6 +116,21 @@ export function AgentWorkspaceDemo() {
     const timer = setTimeout(() => patch(last.id, (turn) => ({ step: turn.step + 1 })), delay);
     return () => clearTimeout(timer);
   }, [last?.id, last?.step, delay, paused, patch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // With full access the script's permission is given for the user.
+  useEffect(() => {
+    if (!granted || !last) return;
+    const timer = setTimeout(() => patch(last.id, (turn) => ({ state: { ...turn.state, decision: "approved" }, step: turn.step + 1 })), 500);
+    return () => clearTimeout(timer);
+  }, [granted, last?.id, patch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A simulated sign-in.
+  const connecting = connectors.find((item) => item.status === "connecting")?.id;
+  useEffect(() => {
+    if (!connecting) return;
+    const timer = setTimeout(() => setConnectors((all) => all.map((item) => (item.status === "connecting" ? { ...item, status: "connected", enabled: true } : item))), 1400);
+    return () => clearTimeout(timer);
+  }, [connecting]);
 
   // A quiz with a mistake is followed, a moment later, by one offer to go over it.
   const missed = last?.state.results?.some((r) => !r.correct);
@@ -185,7 +214,7 @@ export function AgentWorkspaceDemo() {
   /** What the turn was given: the tools that were on, and what was attached or named. */
   const contextPart = (turn: Turn): AgentReplyPart[] => {
     const read = [...turn.files.map((f) => f.name), ...turn.sources.map((id) => c.sources.find((s) => s[0] === id)?.[1] ?? id)];
-    const did = { web: [c.did.web, c.did.webWhat, "globe"], research: [c.did.research, c.did.researchWhat, "search"], code: [c.did.code, c.did.codeWhat, "terminal"] } as const;
+    const did = { web: [c.did.web, c.did.webWhat, "globe"], research: [c.did.research, c.did.researchWhat, "search"] } as const;
     const entries = [
       ...turn.tools.map((id) => ({ kind: "tool" as const, id, verb: did[id][0], summary: did[id][1], icon: did[id][2], status: "done" as const })),
       ...(read.length ? [{ kind: "tool" as const, id: "read", verb: c.did.read, summary: read.join(", "), icon: "file" as const, status: "done" as const }] : []),
@@ -249,7 +278,12 @@ export function AgentWorkspaceDemo() {
     const Icon = TOOL_ICONS[id];
     return { id, label: c.toolNames[id], icon: <Icon />, active: tools.includes(id), onToggle: () => setTools((on) => (on.includes(id) ? on.filter((t) => t !== id) : [...on, id])) };
   });
-  const usage = usageOf(c, turns, model, toolItems.filter((tool) => tool.active));
+  const connectorItems = connectors.map((item): ChatComposerConnector => {
+    const [label, note] = c.connectorList[item.id];
+    const joined = item.status === "connected" && CONNECTORS.find((was) => was.id === item.id)?.status !== "connected";
+    return { ...item, label, description: item.status === "connecting" ? undefined : joined ? c.connectedNote : note, icon: CONNECTOR_ICONS[item.id] };
+  });
+  const usage = usageOf(c, turns, model, [...toolItems.filter((tool) => tool.active), ...connectorItems.filter((item) => item.enabled)]);
 
   const header = (
     <div className="border-b border-border">
@@ -306,6 +340,12 @@ export function AgentWorkspaceDemo() {
           onSourceToggle: (id, on) => setSources((all) => (on ? [...all.filter((s) => s !== id), id] : all.filter((s) => s !== id))),
           commandItems: commands,
           tools: toolItems,
+          connectors: {
+            items: connectorItems,
+            onToggle: (id, enabled) => setConnectors((all) => all.map((item) => (item.id === id ? { ...item, enabled } : item))),
+            onConnect: (id) => setConnectors((all) => all.map((item) => (item.id === id ? { ...item, status: "connecting" } : item))),
+          },
+          modes: { value: mode, onChange: setMode, label: c.permissions, options: (["ask", "auto", "full"] as const).map((id) => ({ value: id, label: c.modes[id][0], description: c.modes[id][1], icon: MODE_ICONS[id], caution: id === "full" })) },
           meter: <ContextMeter {...usage.context} labels={c.usageLabels} onOpenDetails={() => setUsageOpen(true)} />,
           modelItems: modelItems(c),
           selectedModelId: model,
@@ -318,6 +358,7 @@ export function AgentWorkspaceDemo() {
             commands: c.commandsLabel, noMatchingCommands: c.noCommands,
             sources: c.sourcesMenu, noMatchingSources: c.noSources, removeSource: c.removeFile,
             attach: c.attach, more: c.more, tools: c.tools, voice: c.voice,
+            connectors: c.connectors, connectorsOn: c.connectorsOn, connect: c.connect, connecting: `${c.connecting}…`,
             searchModels: c.searchModels, noMatchingModels: c.noModels,
           },
         }}

@@ -2,16 +2,17 @@
 
 import * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Brain, AtSign, ArrowUp, Mic, Plus, Square, SquareSlash, X } from "lucide-react";
+import { ArrowUp, AtSign, Brain, Mic, Paperclip, Plug, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, panelClass, TextAction } from "../primitives/parts";
 import { Picker } from "../primitives/picker";
 import { StateMessage } from "../primitives/state-message";
-import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { StepSlider } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
+import { ComposerConnectorList, isConnectorOn, type ChatComposerConnectorLabels, type ChatComposerConnectors } from "./composer-connectors";
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -39,16 +40,31 @@ export interface ChatComposerModel extends ChatComposerMenuItem {
   marks?: React.ReactNode;
 }
 
-/** A switch beside the attach button: web search, research, code. */
+/** Something the user turns on for a message, in the "+" menu: web search, research. While on it is a chip in the row. */
 export interface ChatComposerTool {
   id: string;
-  /** Accessible name and tooltip; also shown beside the glyph while on. */
   label: string;
   icon: React.ReactNode;
   active?: boolean;
   /** Without it the tool is disabled. */
   onToggle?: () => void;
   disabled?: boolean;
+}
+
+/** How much the assistant may do without asking. */
+export interface ChatComposerModes {
+  value: string;
+  options: readonly {
+    value: string;
+    label: string;
+    description?: React.ReactNode;
+    icon?: React.ReactNode;
+    /** Colours the icon: this one lets the assistant act unasked. */
+    caution?: boolean;
+  }[];
+  onChange: (value: string) => void;
+  /** @defaultValue "Permissions" */
+  label?: string;
 }
 
 /** How hard the model should think: a button of its own after the model, which opens a slider. */
@@ -77,7 +93,7 @@ export interface ChatComposerMenuLabels {
   removeSource?: (label: string) => string;
 }
 
-export interface ChatComposerLabels extends ChatComposerMenuLabels {
+export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposerConnectorLabels {
   /** Send button. @defaultValue "Send" */
   send?: string;
   /** Stop-generating button. @defaultValue "Stop" */
@@ -86,7 +102,7 @@ export interface ChatComposerLabels extends ChatComposerMenuLabels {
   drop?: string;
   /** Attach button, and the first row of the folded menu. @defaultValue "Add files" */
   attach?: string;
-  /** The same button once tools are folded into it. @defaultValue "Add files and tools" */
+  /** The same button when it opens a menu. @defaultValue "Add files and tools" */
   more?: string;
   /** That button when there is no attach. @defaultValue "Tools" */
   tools?: string;
@@ -114,8 +130,12 @@ export interface ChatComposerProps {
   toolbar?: React.ReactNode;
   /** Draws an attach button that opens a file picker and hands the files to `onFiles`. `multiple` defaults to true. */
   attach?: boolean | { accept?: string; multiple?: boolean };
-  /** Switches beside the attach button. They fold into its menu when the composer is too narrow for one line. */
+  /** Switches in the "+" menu. One that is on is also a chip in the row, which turns it off. */
   tools?: readonly ChatComposerTool[];
+  /** Outside services (MCP servers): a button with the marks of those that are on, opening a panel of switches. */
+  connectors?: ChatComposerConnectors;
+  /** How much the assistant may do unasked: a button that names the choice. */
+  modes?: ChatComposerModes;
   /** Drawn before the model trigger, e.g. a context usage ring. */
   meter?: React.ReactNode;
   /** Draws a microphone button. */
@@ -293,6 +313,8 @@ export function ChatComposer({
   onVoice,
   recording = false,
   effort,
+  connectors,
+  modes,
   sourceItems,
   selectedSourceIds = [],
   onSourceToggle,
@@ -530,16 +552,21 @@ export function ChatComposer({
     setActiveIndex(-1);
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
-  // The row stays on one line: tools fold into the attach menu first, then `@` and `/`.
+  // The row stays on one line: connectors, modes and chips fold into the "+" menu first, then `@` and `/`.
   const hasTools = !!tools?.length;
+  const activeTools = tools?.filter((tool) => tool.active) ?? [];
+  const hasModes = !!modes && modes.options.length > 1;
+  const mode = modes?.options.find((option) => option.value === modes.value);
+  const connectorsOn = connectors?.items.filter(isConnectorOn) ?? [];
+  const hasControls = activeTools.length > 0 || hasModes || !!connectors;
   const hasMenuButtons = menuButtons && (sourceItems !== undefined || commandItems !== undefined);
-  const maxFold = Number(hasTools) + Number(hasMenuButtons);
+  const maxFold = Number(hasControls) + Number(hasMenuButtons);
   const [rowWidth, setRowWidth] = useState(0);
-  const foldKey = [rowWidth, tools?.map((tool) => `${tool.id}:${tool.label}:${!!tool.active}`).join(), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
+  const foldKey = [rowWidth, activeTools.map((tool) => tool.label).join(), hasTools, mode?.label, !!connectors, Math.min(connectorsOn.length, 4), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
   const [folded, setFolded] = useState({ key: "", level: 0 });
   const fold = folded.key === foldKey ? folded.level : 0;
-  const toolsFolded = hasTools && fold >= 1;
-  const menusFolded = hasMenuButtons && fold >= 1 + Number(hasTools);
+  const toolsFolded = hasControls && fold >= 1;
+  const menusFolded = hasMenuButtons && fold >= 1 + Number(hasControls);
   // Only a host toolbar may take a second line: its width is its own. Otherwise the model name truncates.
   const mayWrap = !!toolbar && fold >= maxFold;
   useLayoutEffect(() => {
@@ -560,25 +587,46 @@ export function ChatComposer({
 
   const pickFiles = () => fileRef.current?.click();
   const attachLabel = labels?.attach ?? "Add files";
-  // A menu row that opens `@` or `/` hands focus to the prompt, not back to the button.
-  const keepPromptFocus = useRef(false);
-  const addClass = cn(roundClass, toolsFolded && tools?.some((tool) => tool.active) && "bg-selected text-foreground");
-  const addButton = toolsFolded || menusFolded ? (
+  const plusLabel = attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools");
+  const connectorsLabel = labels?.connectors ?? "Connectors";
+  const modesLabel = modes?.label ?? "Permissions";
+  const [connectorsOpen, setConnectorsOpen] = useState(false);
+  const connectorsButton = useRef<HTMLButtonElement>(null);
+  const plusButton = useRef<HTMLButtonElement>(null);
+  // A menu row that opens something else says what, and it opens once the menu is gone: focus then goes there.
+  const afterMenu = useRef<(() => void) | null>(null);
+  const modeRows = (compact: boolean) => modes && (
+    <DropdownMenuRadioGroup value={modes.value} onValueChange={modes.onChange} aria-label={modesLabel}>
+      {modes.options.map((option) => (
+        <DropdownMenuRadioItem key={option.value} value={option.value} data-lines={!compact && option.description != null ? 2 : undefined} className="gap-2 [&_svg]:size-3.5">
+          {option.icon && <span aria-hidden className={cn("flex shrink-0", option.caution && "text-warning")}>{option.icon}</span>}
+          <span className="flex min-w-0 flex-col">
+            <span>{option.label}</span>
+            {!compact && option.description != null && <span className="whitespace-normal text-2xs font-normal text-muted-foreground">{option.description}</span>}
+          </span>
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
+  const addButton = hasTools || toolsFolded || menusFolded ? (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <TextAction size="md" disabled={disabled} aria-label={attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools")} title={attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools")} className={addClass}>
+        <TextAction ref={plusButton} size="md" disabled={disabled} aria-label={plusLabel} title={plusLabel} className={cn(roundClass, "data-[state=open]:bg-selected data-[state=open]:text-foreground", toolsFolded && activeTools.length > 0 && "bg-selected text-foreground")}>
           <Plus aria-hidden />
         </TextAction>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="min-w-48" onCloseAutoFocus={(event) => { if (keepPromptFocus.current) event.preventDefault(); keepPromptFocus.current = false; }}>
-        {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Plus aria-hidden />{attachLabel}</DropdownMenuItem>}
-        {toolsFolded && tools!.map((tool) => (
+      <DropdownMenuContent side="top" align="start" className="min-w-48" onCloseAutoFocus={(event) => { const next = afterMenu.current; afterMenu.current = null; if (next) { event.preventDefault(); next(); } }}>
+        {attach && <DropdownMenuItem disabled={!onFiles} onSelect={pickFiles} className="gap-2 [&_svg]:size-3.5"><Paperclip aria-hidden />{attachLabel}</DropdownMenuItem>}
+        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => openMenu("sources"); }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
+        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { afterMenu.current = () => openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
+        {toolsFolded && connectors && <DropdownMenuItem onSelect={() => { afterMenu.current = () => setConnectorsOpen(true); }} className="gap-2 [&_svg]:size-3.5"><Plug aria-hidden /><span className="flex-1">{connectorsLabel}</span>{connectorsOn.length > 0 && <span className="text-2xs tabular-nums text-muted-foreground">{connectorsOn.length}</span>}</DropdownMenuItem>}
+        {hasTools && attach && <DropdownMenuSeparator />}
+        {tools?.map((tool) => (
           <DropdownMenuCheckboxItem key={tool.id} checked={!!tool.active} disabled={tool.disabled || !tool.onToggle} onCheckedChange={() => tool.onToggle?.()} className={cn("gap-2 [&_svg]:size-3.5", tool.active && "active")}>
             {tool.icon}{tool.label}
           </DropdownMenuCheckboxItem>
         ))}
-        {menusFolded && sourceItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("sources"); }} className="gap-2 [&_svg]:size-3.5"><AtSign aria-hidden />{menuLabels.sources}</DropdownMenuItem>}
-        {menusFolded && commandItems !== undefined && <DropdownMenuItem onSelect={() => { keepPromptFocus.current = true; openMenu("commands"); }} className="gap-2 [&_svg]:size-3.5"><SquareSlash aria-hidden />{menuLabels.commands}</DropdownMenuItem>}
+        {toolsFolded && hasModes && <><DropdownMenuSeparator /><DropdownMenuLabel>{modesLabel}</DropdownMenuLabel>{modeRows(true)}</>}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : attach ? (
@@ -682,12 +730,53 @@ export function ChatComposer({
               <SquareSlash aria-hidden />
             </TextAction>
           )}
-          {!toolsFolded && tools?.map((tool) => (
-            <TextAction key={tool.id} size="md" disabled={disabled || tool.disabled || !tool.onToggle} aria-pressed={!!tool.active} aria-label={tool.label} title={tool.label} onClick={tool.onToggle} className={tool.active ? cn(toolClass, "bg-selected text-foreground") : roundClass}>
-              <span aria-hidden className="contents">{tool.icon}</span>
-              {tool.active && <span>{tool.label}</span>}
+          {!toolsFolded && connectors && (
+            <TextAction ref={connectorsButton} size="md" disabled={disabled} data-yunui="chat-composer-connectors-trigger" aria-haspopup="dialog" aria-expanded={connectorsOpen} aria-label={connectorsOn.length ? `${connectorsLabel}: ${labels?.connectorsOn?.(connectorsOn.length) ?? `${connectorsOn.length} on`}` : connectorsLabel} title={connectorsLabel} onClick={() => setConnectorsOpen((open) => !open)} className={cn(connectorsOn.length ? cn(toolClass, "gap-1 bg-muted-soft px-2") : roundClass, connectorsOpen && "bg-selected text-foreground")}>
+              {connectorsOn.length === 0 && <Plug aria-hidden />}
+              {connectorsOn.slice(0, 3).map((item) => <span key={item.id} aria-hidden className="flex size-3.5 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full">{item.icon ?? <Plug />}</span>)}
+              {connectorsOn.length > 3 && <span aria-hidden className="text-2xs tabular-nums">+{connectorsOn.length - 3}</span>}
+            </TextAction>
+          )}
+          {!toolsFolded && hasModes && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <TextAction size="md" disabled={disabled} data-yunui="chat-composer-modes" aria-label={`${modesLabel}: ${mode?.label ?? ""}`} title={modesLabel} className={cn(toolClass, "gap-1.5 px-2 data-[state=open]:bg-selected data-[state=open]:text-foreground")}>
+                  {mode?.icon && <span aria-hidden className={cn("flex", mode.caution && "text-warning")}>{mode.icon}</span>}
+                  <span>{mode?.label}</span>
+                </TextAction>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-72">{modeRows(false)}</DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {!toolsFolded && activeTools.map((tool) => (
+            <TextAction key={tool.id} size="md" disabled={disabled || tool.disabled || !tool.onToggle} aria-pressed aria-label={tool.label} title={tool.label} onClick={tool.onToggle} className={cn("group/tool gap-1.5 bg-selected px-2 text-foreground", toolClass)}>
+              {/* pointed at, the glyph says what a press does */}
+              <span aria-hidden className="grid [&>*]:[grid-area:1/1]">
+                <span className="flex transition-opacity group-hover/tool:opacity-0">{tool.icon}</span>
+                <X className="opacity-0 transition-opacity group-hover/tool:opacity-100" />
+              </span>
+              <span>{tool.label}</span>
             </TextAction>
           ))}
+          {connectors && (
+            <Popover open={connectorsOpen} onOpenChange={setConnectorsOpen}>
+              <PopoverAnchor virtualRef={leftRef as React.RefObject<HTMLDivElement>} />
+              <PopoverContent
+                side="top"
+                align="start"
+                sideOffset={8}
+                collisionPadding={8}
+                data-yunui="chat-composer-connectors"
+                aria-label={connectorsLabel}
+                className="w-72 p-1"
+                // its own button closes it with the press that follows
+                onInteractOutside={(event) => { if (connectorsButton.current?.contains(event.target as Node)) event.preventDefault(); }}
+                onCloseAutoFocus={(event) => { event.preventDefault(); (connectorsButton.current ?? plusButton.current)?.focus(); }}
+              >
+                <ComposerConnectorList connectors={connectors} labels={labels} />
+              </PopoverContent>
+            </Popover>
+          )}
           {toolbar}
         </div>
         <div className="ml-auto flex min-w-0 max-w-full items-center gap-1">
