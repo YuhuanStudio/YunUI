@@ -60,11 +60,22 @@ export function AgentStatus({ state, label, marked }: { state: AgentRowState; la
         );
     }
     const dot = marked ? undefined : STATUS_DOT[state];
+    const urgent = state === "failed" || state === "waiting" || state === "warning";
+    const ink = urgent ? "text-soft" : "text-muted-foreground";
+    // A dot alone is only a colour: what went wrong or waits keeps its words, and the title is cut instead.
+    if (dot && urgent) {
+        return (
+            <span data-status-words className={cn("flex max-w-[70%] shrink-0 items-center gap-1.5 text-xs", ink)}>
+                <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dot)} />
+                <span className={cn("min-w-0 truncate", ink)}>{label}</span>
+            </span>
+        );
+    }
     return (
         // On a narrow row the words go before the title does; the mark stays.
-        <span data-status-words className={cn("flex min-w-0 shrink-[100000] items-center text-xs", dot && "min-w-1.5", state === "failed" || state === "waiting" || state === "warning" ? "text-soft" : "text-muted-foreground")}>
+        <span data-status-words className={cn("flex min-w-0 shrink-[100000] items-center text-xs", dot && "min-w-1.5", ink)}>
             {dot && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dot)} />}
-            <Fit textClassName={cn(dot && "pl-1.5", state === "failed" || state === "waiting" || state === "warning" ? "text-soft" : "text-muted-foreground")}>{label}</Fit>
+            <Fit textClassName={cn(dot && "pl-1.5", ink)}>{label}</Fit>
         </span>
     );
 }

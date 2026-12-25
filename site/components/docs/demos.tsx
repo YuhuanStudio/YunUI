@@ -450,8 +450,11 @@ export function StatCardVariantsDemo() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
       <StatCard icon={Coins} label="Pending" value="12" tone="warning" />
-      <StatCard compact label="Approved" value="248" tone="success" />
+      <StatCard label="Approved" value="248" tone="success" />
       <StatCard label="Rejected" value="3" subtext="Last 24h" tone="error" />
+      <StatCard compact label="Compact" value="12" />
+      <StatCard compact label="Compact" value="248" />
+      <StatCard compact label="Compact" value="3" />
     </div>
   );
 }

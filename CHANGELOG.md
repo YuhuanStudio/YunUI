@@ -114,6 +114,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `MermaidDiagram` fills its box again when the system asks for less motion: it was drawn small in the corner of a canvas four times too large.
+- Agent and tool rows keep the words of a failed, waiting or warning state on a narrow screen, where only a coloured dot was left; the title is cut instead.
 - Calendar rings no longer overlap. A long `DetailRow` value can be opened. Cut tables, heatmaps and traces fade at the right edge.
 - `CapabilityBadge` shows English, not the key, when a host's messages lack it.
 - A raw `.nav-item.active` draws its line.

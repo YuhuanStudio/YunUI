@@ -2532,6 +2532,11 @@ select.input option,
     transition-property: transform, translate, scale, rotate, opacity, width, height, max-height, grid-template-rows !important;
     scroll-behavior: auto !important;
   }
+  /* Mermaid moves shapes and measures them in the same task, in a box it adds to the page: with a transition, however
+     short, it measured where they had been, and drew the diagram in a corner of a canvas four times too large. */
+  [id^="dyunui-mermaid-"] * {
+    transition: none !important;
+  }
   /* The motion utilities keep a short opacity change (<= 120 ms): the tokens
      zero their offset, blur and scale under this media query. */
   .motion-enter,

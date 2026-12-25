@@ -348,3 +348,12 @@ test("MarkdownRenderer removes hostile raw HTML and unsafe links before browser 
   ])).toEqual([false, false, false]);
   expect(requests).toEqual([]);
 });
+
+test("a diagram fills its canvas when the system asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/content/markdown-renderer");
+  const svg = page.locator(".mermaid-container svg").first();
+  await expect(svg).toBeVisible();
+  const share = await svg.evaluate((el: SVGSVGElement) => el.getBBox().width / el.viewBox.baseVal.width);
+  expect(share).toBeGreaterThan(0.8);
+});
