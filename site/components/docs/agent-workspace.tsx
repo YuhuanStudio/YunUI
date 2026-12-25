@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, Copy, Database, FileCode2, FileText, Globe, Hand, HardDrive, RotateCcw, Server, ShieldAlert, ShieldCheck, SquarePen, Telescope, X } from "lucide-react";
+import { Bot, Copy, Database, FileCode2, FileText, Globe, Hand, HardDrive, RotateCw, Server, ShieldAlert, ShieldCheck, SquarePen, Telescope, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, toast } from "yunui";
 import { AgentChat, AgentLoading, ContextMeter, UsageDialog, type AgentChatMessage, type AgentReplyPart, type AgentReplyProps } from "yunui/ai";
 import { ChatAttachment, ChatAttachmentList, ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand, type ChatComposerConnector } from "yunui/chat";
@@ -261,7 +261,7 @@ export function AgentWorkspaceDemo() {
       actions: finished(turn) ? (
         <>
           <IconButton size="sm" label={c.copy} icon={<Copy className="size-3.5" />} onClick={() => { void navigator.clipboard?.writeText(text).then(() => toast.success(c.copied)); }} />
-          <IconButton size="sm" label={c.retry} icon={<RotateCcw className="size-3.5" />} onClick={() => { if (!running) start(run, turn.prompt, turn); }} />
+          <IconButton size="sm" label={c.retry} icon={<RotateCw className="size-3.5" />} onClick={() => { if (!running) start(run, turn.prompt, turn); }} />
         </>
       ) : undefined,
     };

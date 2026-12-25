@@ -3,15 +3,36 @@ import { describe, expect, it } from "vitest";
 import { SettingRow } from "../patterns/setting-row";
 
 describe("SettingRow", () => {
-  it("stacks the control under the title below sm by default", () => {
+  it("lets the control decide by default: only a wide one goes under the title below sm", () => {
     render(<SettingRow title="Token" description="Sent as a bearer token" control={<input aria-label="token" />} />);
+    const row = screen.getByText("Token").closest("[data-stack]")!;
+    expect(row.getAttribute("data-stack")).toBe("auto");
+    // side by side unless the selector for wide controls matches
+    expect(row.className.split(" ")).not.toContain("flex-col");
+    const wide = row.className.split(" ").find((c) => c.startsWith("max-sm:has-") && c.endsWith(":flex-col"))!;
+    const selector = wide.slice("max-sm:has-[".length, -"]:flex-col".length).replaceAll("_", " ");
+    expect(row.matches(`:has(${selector})`)).toBe(true);
+  });
+
+  it("keeps a switch or a button at the right without being told", () => {
+    const { container } = render(
+      <>
+        <SettingRow title="A" control={<button type="button" role="switch" aria-checked="true">on</button>} />
+        <SettingRow title="B" control={<input type="checkbox" aria-label="b" />} />
+      </>,
+    );
+    for (const row of container.querySelectorAll("[data-stack]")) {
+      const wide = row.className.split(" ").find((c) => c.startsWith("max-sm:has-") && c.endsWith(":flex-col"))!;
+      expect(row.matches(`:has(${wide.slice("max-sm:has-[".length, -"]:flex-col".length).replaceAll("_", " ")})`)).toBe(false);
+    }
+  });
+
+  it("stacks whatever the control with stack={true}", () => {
+    render(<SettingRow stack title="Token" control={<button type="button">Change</button>} />);
     const row = screen.getByText("Token").closest("[data-stack]")!;
     expect(row.getAttribute("data-stack")).toBe("sm");
     expect(row.className).toContain("flex-col");
     expect(row.className).toContain("sm:flex-row");
-    // The control may shrink on a phone and keeps its natural width from sm up.
-    expect(screen.getByLabelText("token").parentElement!.className).toContain("min-w-0");
-    expect(screen.getByLabelText("token").parentElement!.className).toContain("sm:shrink-0");
   });
 
   it("caps a stacked control at 60% of the row from sm up and lets its child shrink", () => {

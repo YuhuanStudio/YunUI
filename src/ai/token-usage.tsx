@@ -237,6 +237,9 @@ export function ContextMeter({ onOpenDetails, className, ...breakdown }: Context
       </PopoverTrigger>
       <PopoverContent
         aria-label={text.context}
+        // It opens from a composer's foot: above its button, below only where there is no room.
+        side="top"
+        sideOffset={6}
         align="end"
         collisionPadding={12}
         className="w-80 min-w-0 max-w-[calc(100vw-24px)] p-4"

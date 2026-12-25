@@ -24,6 +24,10 @@ import { FloatingPanel, useFloatingPosition } from "@yuhuanowo/yunui";
 
 只在打开时挂载。它在 DOM 中位于触发元素之外，请通过 `extraRefs` 把它的 ref 传给 `useDismissOnOutside`。`useFloatingPosition` 只提供位置计算。
 
+## 在对话框与抽屉中
+
+面板仍挂在 `<body>` 上，不会被裁切。打开时它会暂停对话框的焦点陷阱，在滚动锁定下仍可滚动，并叠在层级高于 50 的界面之上。焦点与失焦事件照常传给你的处理函数。
+
 ## 属性
 
 <PropsTable name="FloatingPanel" />

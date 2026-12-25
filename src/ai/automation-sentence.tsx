@@ -47,8 +47,8 @@ export interface AutomationSentenceProps {
     className?: string;
 }
 
-/** Roughly how many `ch` a value needs; wide scripts take two. */
-const width = (text: string) => Array.from(text).reduce((sum, c) => sum + (c.codePointAt(0)! > 0x2e7f ? 2 : 1), 0);
+/** Punctuation that belongs to what stands before it: it may not start a line or float off its capsule. */
+const CLOSING = /^[,.;:!?…，。、；：！？）)」』】]+/u;
 
 const spoken = (part: AutomationPart) => {
     if (typeof part === "string") return part;
@@ -63,48 +63,76 @@ const VALUE = "[&_button]:border-transparent [&_button]:bg-hover [&_button]:text
  * A rule written as a sentence: its variable parts are capsules to pick or type in, with on/off and the last run below.
  * Presentational: the host owns the values. Adapts Beautiful UI's `AutomationSentence.tsx` (commit d89776f, MIT).
  */
-export function AutomationSentence({ parts, onChange, title, enabled = false, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps) {
+export function AutomationSentence({ parts, onChange, title, enabled, onEnabledChange, lastRun, disabled, labels, className }: AutomationSentenceProps) {
     const L = mergeLabels(LABELS, labels);
     const sentenceId = useId();
     const off = disabled || !onChange;
+    // Switched off, the rule reads as not in force.
+    const muted = enabled === false;
+    const slot = (part: Exclude<AutomationPart, string>) => {
+        if ("options" in part) {
+            // The part's glyph says what the slot is, so it stands on the slot; on every row of the list it would say nothing.
+            const own = part.options.find((option) => option.value === part.value)?.icon;
+            const glyph = part.icon != null && own == null;
+            return (
+                <span className="relative min-w-0 max-w-full">
+                    {glyph ? <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 z-10 flex -translate-y-1/2 text-muted-foreground [&_svg]:size-3.5">{part.icon}</span> : null}
+                    <Picker
+                        size="sm"
+                        panelWidth="auto"
+                        aria-label={part.label}
+                        disabled={off}
+                        options={part.options}
+                        value={part.value}
+                        onChange={(value: string) => onChange?.(part.id, value)}
+                        labels={{ placeholder: part.label }}
+                        className={cn("inline-block w-fit max-w-full align-middle", VALUE, glyph && "[&_button]:pl-8", muted && "[&_button]:text-muted-foreground")}
+                    />
+                </span>
+            );
+        }
+        const time = part.kind === "time";
+        const placeholder = time ? undefined : (part as { placeholder?: string }).placeholder || part.label;
+        // 16px below `md`, or iOS zooms on focus.
+        const type = "text-base font-medium md:text-sm";
+        return (
+            <span className={cn(fieldBoxClass({ size: "sm", disabled: off }), "inline-flex w-fit min-w-0 max-w-full gap-1.5 border-transparent bg-hover px-3")}>
+                {part.icon != null ? <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">{part.icon}</span> : null}
+                {/* The words themselves, unseen, give a typed slot exactly its width in any script. */}
+                <span className="inline-grid min-w-0 max-w-full">
+                    {time ? null : <span aria-hidden className={cn(type, "invisible min-w-[3ch] overflow-hidden whitespace-pre [grid-area:1/1]")}>{part.value || placeholder}</span>}
+                    <input
+                        type={time ? "time" : "text"}
+                        size={time ? undefined : 1}
+                        aria-label={part.label}
+                        value={part.value}
+                        disabled={off}
+                        placeholder={placeholder}
+                        onChange={(event) => onChange?.(part.id, event.target.value)}
+                        className={cn(type, "w-full min-w-0 bg-transparent outline-none [grid-area:1/1] [&::-webkit-calendar-picker-indicator]:hidden", muted && "text-muted-foreground")}
+                    />
+                </span>
+            </span>
+        );
+    };
     return (
         <div data-yunui="automation-sentence" className={cn("w-full min-w-0 max-w-lg rounded-2xl border border-border bg-card", className)}>
             {title != null ? <div className="px-4 pt-3 text-xs font-medium text-muted-foreground">{title}</div> : null}
             {/* The group is named by the whole sentence, so it is heard in one piece before its controls. */}
             <span id={sentenceId} hidden>{parts.map(spoken).join("")}</span>
-            <div role="group" aria-labelledby={sentenceId} className="min-w-0 break-words px-4 py-2 text-base leading-10 text-foreground md:text-sm">
+            <div role="group" aria-labelledby={sentenceId} className={cn("min-w-0 break-words px-4 py-2 text-base leading-10 md:text-sm", muted ? "text-muted-foreground" : "text-foreground")}>
                 {parts.map((part, index) => {
-                    if (typeof part === "string") return <Fragment key={index}>{part}</Fragment>;
-                    if ("options" in part) {
-                        return (
-                            <Picker
-                                key={part.id}
-                                size="sm"
-                                panelWidth="auto"
-                                aria-label={part.label}
-                                disabled={off}
-                                options={part.icon ? part.options.map((option) => ({ ...option, icon: option.icon ?? part.icon })) : part.options}
-                                value={part.value}
-                                onChange={(value: string) => onChange?.(part.id, value)}
-                                className={cn("mx-0.5 inline-block w-fit max-w-full align-middle leading-5", VALUE)}
-                            />
-                        );
+                    // What closes a clause goes with the slot before it.
+                    if (typeof part === "string") {
+                        const taken = index > 0 && typeof parts[index - 1] !== "string" ? CLOSING.exec(part)?.[0].length ?? 0 : 0;
+                        return <Fragment key={index}>{part.slice(taken)}</Fragment>;
                     }
-                    const time = part.kind === "time";
+                    const next = parts[index + 1];
+                    const punctuation = typeof next === "string" ? CLOSING.exec(next)?.[0] : undefined;
                     return (
-                        <span key={part.id} className={cn(fieldBoxClass({ size: "sm", disabled: off }), "mx-0.5 inline-flex w-fit max-w-full gap-1.5 border-transparent bg-hover px-3 align-middle leading-5")}>
-                            {part.icon != null ? <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">{part.icon}</span> : null}
-                            <input
-                                type={time ? "time" : "text"}
-                                aria-label={part.label}
-                                value={part.value}
-                                disabled={off}
-                                placeholder={time ? undefined : (part as { placeholder?: string }).placeholder}
-                                onChange={(event) => onChange?.(part.id, event.target.value)}
-                                // 16px below `md`, or iOS zooms on focus.
-                                className="min-w-0 max-w-full bg-transparent text-base font-medium outline-none md:text-sm [&::-webkit-calendar-picker-indicator]:hidden"
-                                style={time ? undefined : { width: `${Math.max(6, width(part.value || (part as { placeholder?: string }).placeholder || "")) + 1}ch` }}
-                            />
+                        <span key={part.id} className={cn("ml-0.5 inline-flex max-w-full items-center whitespace-nowrap align-middle leading-5", punctuation ? undefined : "mr-0.5")}>
+                            {slot(part)}
+                            {punctuation ? <span className="shrink-0 pl-px">{punctuation}</span> : null}
                         </span>
                     );
                 })}
@@ -113,7 +141,7 @@ export function AutomationSentence({ parts, onChange, title, enabled = false, on
                 <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-hairline px-4 py-2">
                     {onEnabledChange ? (
                         <span className="flex items-center gap-2 text-xs font-medium text-soft">
-                            <Switch checked={enabled} onCheckedChange={onEnabledChange} disabled={disabled} label={L.toggle} />
+                            <Switch checked={enabled ?? false} onCheckedChange={onEnabledChange} disabled={disabled} label={L.toggle} />
                             {enabled ? L.on : L.off}
                         </span>
                     ) : <span />}

@@ -2547,6 +2547,10 @@ html {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
 }
+.scroll-fade[data-axis="x"][data-more="true"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+}
 
 /* =====================================================
    Default look, from YunDesign: window tier, flat cards, solid switch,

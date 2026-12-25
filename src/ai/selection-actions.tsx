@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUp, Check, ChevronRight, CircleHelp, RefreshCw, Scissors, Sparkles, ThumbsUp, Type, X } from "lucide-react";
+import { ArrowUp, Check, ChevronRight, CircleHelp, RotateCw, Scissors, Sparkles, ThumbsUp, Type, X } from "lucide-react";
 import { Button } from "../primitives";
 import { IconAction } from "../primitives/parts";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
@@ -69,7 +69,7 @@ const DEFAULT_LABELS: Required<SelectionActionsLabels> = {
   working: "Working",
   error: "The edit request failed. Original text is unchanged.",
   cancelled: "Edit request cancelled. Original text is unchanged.",
-  retry: "Try again",
+  retry: "Retry",
   showMoreActions: "Show more actions",
   showFewerActions: "Show fewer actions",
   result: "Suggested edit",
@@ -253,7 +253,7 @@ export function SelectionActions({
                 </Button>
                 {onDismiss ? <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
                 <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-                {onRetry ? <IconAction size="md" label={copy.retry} disabled={disabled} onClick={onRetry}><RefreshCw aria-hidden="true" /></IconAction> : null}
+                {onRetry ? <IconAction size="md" label={labels?.retry ?? "Regenerate"} disabled={disabled} onClick={onRetry}><RotateCw aria-hidden="true" /></IconAction> : null}
               </>
             ) : null}
 
@@ -261,7 +261,7 @@ export function SelectionActions({
               <>
                 <span role="status" className={cn("min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-xs", state === "error" ? "text-error" : "text-soft")}>{state === "error" ? labels?.error ?? DEFAULT_LABELS.error : labels?.cancelled ?? DEFAULT_LABELS.cancelled}</span>
                 {onDismiss ? <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled} onClick={onDismiss}>{copy.discard}</Button> : null}
-                {onRetry ? <IconAction size="md" label={copy.retry} disabled={disabled} onClick={onRetry}><RefreshCw aria-hidden="true" /></IconAction> : null}
+                {onRetry ? <IconAction size="md" label={copy.retry} disabled={disabled} onClick={onRetry}><RotateCw aria-hidden="true" /></IconAction> : null}
               </>
             ) : null}
 

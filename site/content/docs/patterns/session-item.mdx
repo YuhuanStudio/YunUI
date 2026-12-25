@@ -1,6 +1,6 @@
 import { SessionItem } from "yunui/patterns";
 
-One row in an **active sessions or signed-in devices** list: a device icon, the name with current or inactive badges, a `browser · OS` detail line, IP and last-seen underneath and a revoke button. Presentation only: the host maps the device type to an icon, formats the time and owns revoking. Put several in a [`RowList`](/docs/patterns/row-list).
+One row in an **active sessions or signed-in devices** list: a device icon, the name with current or inactive badges, a `browser · OS` detail line, IP and last-seen underneath and a "Sign out" button. Presentation only: the host maps the device type to an icon, formats the time and owns revoking. Put several in a [`RowList`](/docs/patterns/row-list).
 
 ## Import
 
@@ -10,7 +10,7 @@ import { SessionItem } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-`current` shows a badge and hides the revoke button; `inactive` mutes the name and adds a badge. `selected` and `running` draw the line at the left. `variant="row"` is a one-line form for a session list in a sidebar: icon, name, time and a revoke button that comes with the pointer (always there on touch).
+`current` shows a badge in place of the time and hides the button; `inactive` mutes the name, with a badge only when there is no `time` to say so. `selected` and `running` draw the line at the left. `variant="row"` is a one-line form for a session list in a sidebar: icon, name, time and a sign-out glyph that comes with the pointer (always there on touch).
 
 <ComponentPreview
   title="SessionItem"
@@ -21,7 +21,7 @@ import { Monitor, Smartphone } from "lucide-react";
   <SessionItem icon={<Monitor size={16} />} name="MacBook Pro" detail="Chrome on macOS"
     ip="203.0.113.7" time="Active now" current labels={{ current: "Current" }} />
   <SessionItem icon={<Smartphone size={16} />} name="iPhone 15" detail="Safari on iOS"
-    ip="198.51.100.22" time="3h ago" labels={{ revoke: "Revoke" }} onRevoke={() => {}} />
+    ip="198.51.100.22" time="3h ago" labels={{ revoke: "Sign out" }} onRevoke={() => {}} />
 </>`}
 >
   <SessionItemDemo />

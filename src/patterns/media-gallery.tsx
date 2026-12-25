@@ -9,7 +9,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { cn } from "../lib/cn";
-import { IconAction } from "../primitives/parts";
+import { Button } from "../primitives/button";
+import { IconAction, TextAction } from "../primitives/parts";
 import { Spinner } from "../primitives/spinner";
 import { Progress } from "../primitives/progress";
 import { StateMessage } from "../primitives/state-message";
@@ -64,6 +65,7 @@ export interface MediaGalleryLabels {
   listView?: string;
   /** Name of the button over a completed image. */
   preview?: string;
+  retry?: string;
 }
 
 export interface MediaGalleryProps {
@@ -77,6 +79,8 @@ export interface MediaGalleryProps {
   onDownload?: (item: MediaResult) => void;
   /** Show a delete control per item. */
   onDelete?: (item: MediaResult) => void;
+  /** Show a retry control on a failed or expired item. */
+  onRetry?: (item: MediaResult) => void;
   /** Make completed items clickable (e.g. open a lightbox). */
   onPreview?: (item: MediaResult) => void;
   /** Optional heading rendered above the gallery. */
@@ -98,7 +102,10 @@ const DEFAULT_LABELS: Required<MediaGalleryLabels> = {
   gridView: "Grid view",
   listView: "List view",
   preview: "Preview",
+  retry: "Retry",
 };
+
+const dot = <span aria-hidden className="absolute left-1">&middot;</span>;
 
 /** True when a signed URL's `Expires` query param is in the past (60s skew). */
 function isUrlExpired(url: string): boolean {
@@ -119,24 +126,26 @@ function MediaBody({
   item,
   labels,
   small,
+  failure,
+  onBroken,
+  actions,
 }: {
   item: MediaResult;
   labels: Required<MediaGalleryLabels>;
   /** The 64px thumbnail of the list view: the state is a mark, its words are read out. */
   small?: boolean;
+  /** What went wrong, in a few words. The tile then shows that and nothing else. */
+  failure?: string;
+  /** The file itself did not load. */
+  onBroken: () => void;
+  /** Retry and Delete, inside the failed tile where they cover nothing. */
+  actions?: ReactNode;
 }) {
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
   const kind = item.kind ?? "image";
   const status = item.status ?? "completed";
 
-  const isExpired = useMemo(() => {
-    if (!item.url || item.url.startsWith("data:") || item.url.startsWith("blob:")) return false;
-    return isUrlExpired(item.url);
-  }, [item.url]);
-
   const isProcessing = status === "pending" || status === "processing";
-  const showError = isExpired || loadFailed || status === "failed";
 
   if (isProcessing) {
     const text = status === "pending" ? labels.starting : labels.processing;
@@ -157,13 +166,11 @@ function MediaBody({
     );
   }
 
-  if (showError) {
-    const text = status === "failed" ? labels.failed : labels.expired;
+  if (failure) {
     if (small) {
       return (
-        <div title={item.error ?? text} className="flex h-full w-full items-center justify-center bg-muted text-error">
+        <div title={item.error ?? failure} className="flex h-full w-full items-center justify-center bg-muted text-error">
           <AlertCircle size={16} aria-hidden />
-          <span className="sr-only">{text}</span>
         </div>
       );
     }
@@ -171,9 +178,11 @@ function MediaBody({
       <StateMessage
         status="error"
         size="panel"
-        title={text}
-        description={item.error && <span className="line-clamp-2" title={item.error}>{item.error}</span>}
-        className="h-full w-full gap-2 bg-muted px-3 py-2"
+        title={failure}
+        description={item.error && <span className="line-clamp-2 break-words" title={item.error}>{item.error}</span>}
+        action={actions}
+        // a narrow tile has room for the words and the buttons, not for the mark as well
+        className="h-full w-full gap-2 bg-muted px-2 py-3 @max-[11rem]:[&>[aria-hidden]]:hidden"
       />
     );
   }
@@ -194,10 +203,7 @@ function MediaBody({
         controls
         className="h-full w-full bg-black object-contain"
         onLoadedData={() => setLoading(false)}
-        onError={() => {
-          setLoading(false);
-          setLoadFailed(true);
-        }}
+        onError={onBroken}
       />
     );
   }
@@ -211,10 +217,7 @@ function MediaBody({
         alt={typeof item.prompt === "string" ? item.prompt : ""}
         className={cn("h-full w-full object-cover", loading && "opacity-0")}
         onLoad={() => setLoading(false)}
-        onError={() => {
-          setLoading(false);
-          setLoadFailed(true);
-        }}
+        onError={onBroken}
       />
     </>
   );
@@ -226,6 +229,7 @@ function MediaCard({
   view,
   onDownload,
   onDelete,
+  onRetry,
   onPreview,
   labels,
 }: {
@@ -234,13 +238,24 @@ function MediaCard({
   view: "grid" | "list";
   onDownload?: (item: MediaResult) => void;
   onDelete?: (item: MediaResult) => void;
+  onRetry?: (item: MediaResult) => void;
   onPreview?: (item: MediaResult) => void;
   labels: Required<MediaGalleryLabels>;
 }) {
   const status = item.status ?? "completed";
   const kind = item.kind ?? "image";
   const isProcessing = status === "pending" || status === "processing";
-  const isDone = status === "completed";
+  // Which source did not load: a new url gets its own try.
+  const [brokenUrl, setBrokenUrl] = useState<string>();
+  const isExpired = useMemo(() => {
+    if (!item.url || item.url.startsWith("data:") || item.url.startsWith("blob:")) return false;
+    return isUrlExpired(item.url);
+  }, [item.url]);
+  const failure =
+    status === "failed" ? labels.failed
+    : !isProcessing && (isExpired || brokenUrl === item.url) ? labels.expired
+    : undefined;
+  const isDone = status === "completed" && !failure;
   // Audio/video have their own transport controls, so a click-to-preview
   // overlay only makes sense for images.
   const canPreview = Boolean(onPreview) && isDone && kind === "image";
@@ -252,24 +267,40 @@ function MediaCard({
         <div className="line-clamp-2 break-words text-ui">{item.prompt}</div>
       )}
       {(modelShort || item.meta) && (
-        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
-          {modelShort && <span className="truncate" title={item.model}>{modelShort}</span>}
-          {modelShort && item.meta && <span aria-hidden>&middot;</span>}
-          {item.meta}
+        // Each part carries the dot before it, hung in its padding; the row is pulled left by as much, so a
+        // part that starts a line has its dot cut off. No line ends or begins with one.
+        <div className="mt-1 overflow-hidden text-2xs text-muted-foreground">
+          <div className="-ml-3 flex min-w-0 flex-wrap items-center">
+            {modelShort && <span className="relative min-w-0 truncate pl-3" title={item.model}>{dot}{modelShort}</span>}
+            {item.meta && <span className="relative min-w-0 pl-3">{dot}{item.meta}</span>}
+          </div>
         </div>
       )}
     </>
   );
-  const caption = <div className={view === "list" ? "min-w-0 flex-1" : "p-3"}>{text}</div>;
+  const caption = (
+    <div className={view === "list" ? "min-w-0 flex-1" : "p-3"}>
+      {text}
+      {/* the 64px thumbnail only has room for the mark */}
+      {view === "list" && failure && (
+        // Retry sits with the words, so a narrow row keeps its width for them.
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="m-0 min-w-0 break-words text-2xs text-error">{item.error ? `${failure}: ${item.error}` : failure}</p>
+          {onRetry && (
+            <TextAction onClick={() => onRetry(item)} className="-mx-2 text-foreground">{labels.retry}</TextAction>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   const buttons = (onDark: boolean) => (
     <>
-      {onDownload && (
+      {onDownload && isDone && (
         <IconAction
           label={labels.download}
           size="md"
           tone={onDark ? "onDark" : "default"}
-          disabled={!isDone}
           onClick={(e) => {
             e.stopPropagation();
             onDownload(item);
@@ -294,9 +325,16 @@ function MediaCard({
     </>
   );
 
+  const retry = failure && onRetry && (
+    <Button type="button" variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onRetry(item); }}>
+      {labels.retry}
+    </Button>
+  );
+  const hasButtons = Boolean((onDownload && isDone) || onDelete);
+
   // In the grid the actions sit on the picture, on their own dark chip so they read over any photo. A pointer
   // that can hover brings them in; on touch they are simply there.
-  const actions = (onDownload || onDelete) &&
+  const actions = (hasButtons || retry) &&
     (view === "grid" ? (
       <div className="absolute right-2 top-2 flex gap-1 rounded-full bg-black/55 p-0.5 transition-opacity duration-(--dur-fast) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 motion-reduce:transition-none">
         {buttons(true)}
@@ -308,17 +346,16 @@ function MediaCard({
   // Audio has no visual thumbnail — always render as a full-width player row
   // (a 16×16 thumbnail box would squish the AudioPlayer), in both grid and list.
   if (kind === "audio") {
-    const showError = status === "failed";
     return (
       <div className="card space-y-2 p-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">{text}</div>
-          {(onDownload || onDelete) && <div className="flex shrink-0 items-center gap-1">{buttons(false)}</div>}
+          {hasButtons && <div className="flex shrink-0 items-center gap-1">{buttons(false)}</div>}
         </div>
         {isProcessing ? (
           <StateMessage status="loading" size="line" title={status === "pending" ? labels.starting : labels.processing} />
-        ) : showError ? (
-          <StateMessage status="error" size="line" title={item.error ? `${labels.failed}: ${item.error}` : labels.failed} />
+        ) : failure ? (
+          <StateMessage status="error" size="line" title={item.error ? `${failure}: ${item.error}` : failure} action={retry || undefined} />
         ) : (
           <AudioPlayer src={item.url} className="w-full" />
         )}
@@ -330,7 +367,7 @@ function MediaCard({
     return (
       <div className="card flex items-center gap-3 p-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
-          <MediaBody key={item.url} item={item} labels={labels} small />
+          <MediaBody key={item.url} item={item} labels={labels} failure={failure} onBroken={() => setBrokenUrl(item.url)} small />
         </div>
         {caption}
         {actions}
@@ -348,8 +385,20 @@ function MediaCard({
       onClick={() => canPreview && onPreview?.(item)}
     >
       {/* audio is handled above; image/video use a square media area */}
-      <div className="relative aspect-square">
-        <MediaBody key={item.url} item={item} labels={labels} />
+      <div className="@container relative aspect-square">
+        <MediaBody
+          key={item.url}
+          item={item}
+          labels={labels}
+          failure={failure}
+          onBroken={() => setBrokenUrl(item.url)}
+          actions={(retry || onDelete) && (
+            <>
+              {retry}
+              {onDelete && buttons(false)}
+            </>
+          )}
+        />
         {/* the keyboard's way to what a click on the card does */}
         {canPreview && (
           <button
@@ -362,7 +411,7 @@ function MediaCard({
             }}
           />
         )}
-        {!isProcessing && actions}
+        {!isProcessing && !failure && actions}
       </div>
       {caption}
     </div>
@@ -380,6 +429,7 @@ export function MediaGallery({
   onViewModeChange,
   onDownload,
   onDelete,
+  onRetry,
   onPreview,
   title,
   empty,
@@ -438,6 +488,7 @@ export function MediaGallery({
                   view="grid"
                   onDownload={onDownload}
                   onDelete={onDelete}
+                  onRetry={onRetry}
                   onPreview={handlePreview}
                   labels={l}
                 />
@@ -454,6 +505,7 @@ export function MediaGallery({
                   view="list"
                   onDownload={onDownload}
                   onDelete={onDelete}
+                  onRetry={onRetry}
                   onPreview={handlePreview}
                   labels={l}
                 />

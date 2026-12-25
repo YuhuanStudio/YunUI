@@ -69,8 +69,6 @@ export interface SegmentedBarProps {
   /** `progressbar`: the reading in words ("12,000 of 48,000 tokens"). */
   valueText?: string;
   className?: string;
-  /** @internal Extra attributes of the bar, for `StackedProgress`. */
-  barProps?: HTMLAttributes<HTMLDivElement> & { "data-yunui"?: string };
 }
 
 const markColor = (m: BarMark) =>
@@ -93,8 +91,10 @@ export function SegmentedBar({
   progressbar = false,
   valueText,
   className,
-  barProps,
+  ...internal
 }: SegmentedBarProps) {
+  // extra attributes of the bar, for `StackedProgress`; kept off the public props
+  const { barProps } = internal as { barProps?: HTMLAttributes<HTMLDivElement> & { "data-yunui"?: string } };
   const sum = segments.reduce((a, s) => a + Math.max(0, s.value), 0);
   const axis = total ?? (sum || 1);
 

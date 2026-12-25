@@ -147,6 +147,8 @@ interface PickerBaseProps {
     triggerMark?: string;
     /** @internal Keeps the panel inside this element sideways. */
     boundaryRef?: RefObject<HTMLElement | null>;
+    /** @internal The side the panel takes while it has the room for it. Below by default. */
+    side?: "top";
 }
 
 export interface PickerSingleProps extends PickerBaseProps {
@@ -203,6 +205,7 @@ export function Picker(props: PickerProps) {
         dataYunui = "picker-panel",
         triggerMark,
         boundaryRef,
+        side,
         multiple,
         max,
         maxChips = 3,
@@ -559,6 +562,7 @@ export function Picker(props: PickerProps) {
                     anchorRef={rootRef}
                     align={align}
                     boundaryRef={boundaryRef}
+                    side={side}
                     matchWidth={panelWidth === "anchor"}
                     tabExits={panelWidth === "anchor"}
                     maxHeightLimit="min(26rem, calc(100dvh - 5rem))"

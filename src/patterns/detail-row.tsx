@@ -1,14 +1,15 @@
 "use client";
 
-import { type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { TextAction } from "../primitives/parts";
 
 // =====================================================
 // DETAIL ROW / DETAIL LIST / FIGURE
 // Ported in spirit from YunDesign's `YunDetailRow` and YunAudio's `figure(...)`. A row is a
-// quiet caption on the left and a right-aligned mono value; the value is bounded to a few
-// lines with tail truncation and its full text stays available in the tooltip. A figure is
-// the same idea stacked: caption above, value with a baseline-aligned unit.
+// quiet caption on the left and a mono value on the right. A value too long for that goes
+// under the caption, left-aligned, bounded to a few lines with "Show all" to open it. A
+// figure is the same idea stacked: caption above, value with a baseline-aligned unit.
 // =====================================================
 
 export type DetailTone = "neutral" | "success" | "warning" | "error";
@@ -30,7 +31,7 @@ const clampStyle = (lines: number): CSSProperties => ({
 export interface DetailRowProps {
     /** Caption on the left. Never shrinks and stays on one line. */
     label: ReactNode;
-    /** Value on the right, right-aligned. */
+    /** Value on the right; one that does not fit beside the caption goes under it, left-aligned. */
     value: ReactNode;
     /** Colors the value; neutral uses the primary text color. Hue stays reserved for status. */
     tone?: DetailTone;
@@ -40,25 +41,52 @@ export interface DetailRowProps {
     maxLines?: number;
     /** Tooltip with the full text. Defaults to the value when it is a string or number. */
     title?: string;
+    /** The words of the button that opens a cut value. @defaultValue "Show all" / "Show less" */
+    labels?: { showAll?: string; showLess?: string };
     className?: string;
 }
 
+/** Whether the clamp is hiding something. Measured when the value or its width changes, never at rest. */
+function useClamped(open: boolean, value: ReactNode) {
+    const ref = useRef<HTMLElement>(null);
+    const [clamped, setClamped] = useState(false);
+    useEffect(() => {
+        const node = ref.current;
+        if (!node || open) return;
+        const measure = () => setClamped(node.scrollHeight - node.clientHeight > 1);
+        measure();
+        if (typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [open, value]);
+    return [ref, clamped] as const;
+}
+
 /** One caption/value line. Use inside `DetailList`. */
-export function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, className }: DetailRowProps) {
+export function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, labels, className }: DetailRowProps) {
     const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
+    const [open, setOpen] = useState(false);
+    const [ref, clamped] = useClamped(open, value);
     return (
-        <div data-yunui="detail-row" data-tone={tone} className={cn("flex items-baseline gap-3", className)}>
+        // Wrapping is what moves a long value under its caption: beside it, it is pushed to the right.
+        <div data-yunui="detail-row" data-tone={tone} className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-0.5", className)}>
             <dt title={typeof label === "string" ? label : undefined} className="max-w-[60%] shrink-0 truncate text-ui leading-snug text-muted-foreground">{label}</dt>
             <dd
+                ref={ref}
                 title={fullText}
-                className={cn(
-                    "yunui-fine-print m-0 min-w-0 flex-1 [overflow-wrap:anywhere] text-right text-2xs leading-snug text-foreground",
-                    mono && "font-mono font-medium tabular-nums"
-                )}
-                style={{ ...clampStyle(maxLines), color: TONE_COLOR[tone] }}
+                className={cn("yunui-fine-print m-0 ml-auto min-w-0 max-w-full [overflow-wrap:anywhere] text-2xs leading-snug text-foreground", mono && "font-mono font-medium tabular-nums")}
+                style={{ ...(open ? { display: "block" } : clampStyle(maxLines)), color: TONE_COLOR[tone] }}
             >
                 {value}
             </dd>
+            {(clamped || open) && (
+                <dd className="m-0 basis-full">
+                    <TextAction aria-expanded={open} onClick={() => setOpen(!open)} className="-ml-2 text-foreground">
+                        {open ? (labels?.showLess ?? "Show less") : (labels?.showAll ?? "Show all")}
+                    </TextAction>
+                </dd>
+            )}
         </div>
     );
 }

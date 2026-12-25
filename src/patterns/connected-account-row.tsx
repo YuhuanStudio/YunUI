@@ -1,11 +1,10 @@
 "use client";
 
 import { isValidElement, type ReactNode } from "react";
-import { Clock, X } from "lucide-react";
 import { SpinnerGlyph } from "../primitives/spinner";
 import { cn } from "../lib/cn";
 import { IconTile } from "../primitives/icon-tile";
-import { IconAction } from "../primitives/parts";
+import { TextAction } from "../primitives/parts";
 import { rowBoxClass, useInRowList } from "./row-list";
 
 // =====================================================
@@ -13,7 +12,7 @@ import { rowBoxClass, useInRowList } from "./row-list";
 // A row in a "connected accounts / integrations" list: a provider avatar (image
 // or a glyph in a ring) with a small provider badge overlay, the account name +
 // an optional sub-name, a detail line (username / email), a connected-time
-// footer, and an unlink button. Presentation only — the host owns the unlink.
+// footer, and a disconnect button. Presentation only — the host owns the unlink.
 // =====================================================
 
 export interface ConnectedAccountRowProps {
@@ -28,12 +27,14 @@ export interface ConnectedAccountRowProps {
     subname?: ReactNode;
     /** Detail line — e.g. @username or an email. */
     detail?: ReactNode;
-    /** Host-formatted connected time (rendered after a clock glyph). */
+    /** Host-formatted connected time, on the third line. */
     time?: ReactNode;
     onUnlink?: () => void;
     unlinking?: boolean;
-    /** Name of the unlink button. @defaultValue "Unlink" */
+    /** Name of the button. Also its words when `unlinkText` is left out. @defaultValue "Disconnect" */
     unlinkLabel?: string;
+    /** The words on the button, when `unlinkLabel` says more ("Disconnect GitHub"). */
+    unlinkText?: string;
     className?: string;
 }
 
@@ -48,6 +49,7 @@ export function ConnectedAccountRow({
     onUnlink,
     unlinking,
     unlinkLabel,
+    unlinkText,
     className,
 }: ConnectedAccountRowProps) {
     const listed = useInRowList();
@@ -70,21 +72,17 @@ export function ConnectedAccountRow({
             </div>
             <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                    <span title={typeof name === "string" ? name : undefined} className="min-w-0 truncate text-ui font-medium capitalize text-foreground">{name}</span>
+                    <span title={typeof name === "string" ? name : undefined} className="min-w-0 max-w-full shrink-0 truncate text-ui font-medium capitalize text-foreground">{name}</span>
                     {subname != null && <span className="min-w-0 truncate text-2xs text-muted-foreground">· {subname}</span>}
                 </div>
                 {detail != null && <div className="line-clamp-2 break-words text-2xs text-muted-foreground">{detail}</div>}
-                {time != null && (
-                    <div className="flex items-center gap-1 text-2xs text-muted-foreground">
-                        <Clock size={12} aria-hidden />
-                        {time}
-                    </div>
-                )}
+                {time != null && <div className="text-2xs tabular-nums text-muted-foreground">{time}</div>}
             </div>
             {onUnlink && (
-                <IconAction size="md" tone="danger" label={unlinkLabel ?? "Unlink"} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}>
-                    {unlinking ? <SpinnerGlyph /> : <X />}
-                </IconAction>
+                <TextAction size="md" tone="danger" aria-label={unlinkText ? unlinkLabel : undefined} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined} className="-mr-1">
+                    {unlinking && <SpinnerGlyph />}
+                    {unlinkText ?? unlinkLabel ?? "Disconnect"}
+                </TextAction>
             )}
         </div>
     );

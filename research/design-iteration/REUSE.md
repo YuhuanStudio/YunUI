@@ -79,7 +79,7 @@ Every export, prop, default and look stays; where two merged, the old name is a 
 |---|---|
 | Badge / Tag | `Badge` takes `size` (`sm` 20px default, `md` 24px), `onRemove`, `removeLabel`. `Tag` is `Badge size="md"` |
 | Alert / Banner | `Alert` takes `actions`, `meta`, `onDismiss`, `dismissLabel`, `titleInline`, and holds the one tone table. `Banner` wraps it (critical = error, no role unless given, `dismissible`). CalloutBlock stays |
-| Accordion / FAQ | `AccordionContent` takes `keepMounted` (shut content in the page, inert). `FAQ` renders `Accordion` |
+| Accordion / FAQ | `AccordionContent` takes `keepMounted` (shut content in the page, inert). `FAQ` keeps its own light opening (no Radix: +8.6 KB gzip for the FAQ alone) and shares only the look, `primitives/accordion-look.ts` |
 | StackedProgress / SegmentedBar | `SegmentedBar` takes `progressbar` and `valueText`. `StackedProgress` wraps it; `stackedFractions` stays exported |
 | HoverRow, useAnchoredPosition | `@deprecated` for `ListItem` and `FloatingPanel` / `useFloatingPosition`. No runtime warning |
 | CustomSelect | stays, not deprecated: it is `Picker` already, and its comment says new code can use `Picker` |
@@ -87,9 +87,14 @@ Every export, prop, default and look stays; where two merged, the old name is a 
 | StatCard, MetricHero, Chip, StatusIndicator, Callout | stay as they are |
 
 ## Modal surfaces and floating panels
-`FloatingPanel` stays on `<body>` (a dialog's transform and overflow would displace and clip it). It keeps its own
-focus and wheel events from the surface's focus trap and scroll lock, and takes the layer of a surface above 50.
-Proof: `site/visual/menus-in-dialog.spec.ts` (Dialog, Sheet, ConfirmModal; Chromium and WebKit).
+`FloatingPanel` portals to `<body>`. When its anchor is inside `[role=dialog]`, `[role=alertdialog]` or
+`[aria-modal=true]` (found through shadow roots) it portals into that element and shows itself with the popover API
+(`popover="manual"`), in the top layer: not clipped or displaced, and "inside" for any library's focus trap, scroll
+lock and outside press. Without `showPopover` it stays on `<body>` as before (keyboard then does not reach it in a
+Radix dialog). The wrapper in the surface is `display: contents`, gives the panel the page's type and colour, and
+carries the reset of the browser's popover styles. It is the surface's last child while open (`:last-child` rules).
+Proof: `site/visual/menus-in-dialog.spec.ts` (no surface, Dialog, Sheet, ConfirmModal, a second copy of Radix
+Dialog, clipped, animating, shadow roots; div and document roots; Chromium and WebKit).
 
 ## Guard rules for `scripts/check-design.mjs`
 Add to `RULES` (line rules). Each waits for the edits named, or it fails today.

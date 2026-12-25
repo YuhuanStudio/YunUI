@@ -88,11 +88,11 @@ describe("BarChart layout", () => {
     expect(container.textContent).not.toMatch(/^0/);
   });
 
-  it("draws the value axis by default (maximum repeated at the left edge)", () => {
+  it("draws no axis figures when every bar carries its own", () => {
     render(
       <BarChart ariaLabel="Minutes" data={[{ id: "a", label: "Mon", value: 75 }, { id: "b", label: "Tue", value: 50 }]} formatValue={(v) => `${v} min`} />,
     );
-    expect(screen.getAllByText("75 min")).toHaveLength(2);
+    expect(screen.getAllByText("75 min")).toHaveLength(1);
   });
 
   it("never truncates compact axis labels (a narrow column spills into the gap)", () => {

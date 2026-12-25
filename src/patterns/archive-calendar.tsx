@@ -2,6 +2,7 @@
 
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
+import { monthHeading, useCalendarLocale, weekdayInitials, weekStart, type WeekStart } from "../primitives/calendar-locale";
 
 export interface ArchiveCalendarProps {
   /** Dates that have an issue, as YYYY-MM-DD. Order does not matter. */
@@ -14,14 +15,18 @@ export interface ArchiveCalendarProps {
    * empty.
    */
   maxMonths?: number;
-  /** Weekday initials, Sunday first. @defaultValue ["S","M","T","W","T","F","S"] */
+  /** Weekday initials, Sunday first. @defaultValue the locale's initials */
   weekdays?: readonly string[];
-  /** Format a month heading. @defaultValue `${year}-${month}` */
+  /** Format a month heading. @defaultValue the month and year as the locale writes them */
   formatMonth?: (year: number, month: number) => string;
   /** Label the per-month count, e.g. `(n) => `${n} issues``. Omit to hide it. */
   formatCount?: (count: number) => string;
   /** Accessible label for a filled day. @defaultValue the ISO date */
   formatDayLabel?: (date: string) => string;
+  /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
+  weekStartsOn?: WeekStart;
+  /** For the month headings, weekday initials and first column. @defaultValue the page's `lang` */
+  locale?: string;
   className?: string;
 }
 
@@ -44,10 +49,6 @@ export interface ArchiveCalendarProps {
  * only — on the same basis as SectionNav, so it can go upstream to YunUI, which
  * has no calendar of any kind.
  */
-
-// Sunday-first, matching the grid below. Overridable because the letters and
-// the week's starting day are both locale decisions.
-const DEFAULT_WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 
 /** Local-time parts of a YYYY-MM-DD, without going through Date's timezone. */
 function parts(date: string): { y: number; m: number; d: number } | null {
@@ -73,13 +74,20 @@ export function ArchiveCalendar({
   dates,
   href,
   maxMonths = 24,
-  weekdays = DEFAULT_WEEKDAYS,
-  formatMonth = (year, month) => `${year}-${String(month).padStart(2, "0")}`,
+  weekdays: weekdaysProp,
+  formatMonth: formatMonthProp,
+  weekStartsOn: weekStartsOnProp,
+  locale: localeProp,
   formatCount,
   formatDayLabel = (date) => date,
   className = "",
 }: ArchiveCalendarProps) {
   const { Link } = useYunUI();
+  const locale = useCalendarLocale(localeProp);
+  const start = weekStartsOnProp ?? weekStart(locale);
+  const weekdays = weekdaysProp ?? weekdayInitials(locale);
+  const heads = [...weekdays.slice(start), ...weekdays.slice(0, start)];
+  const formatMonth = formatMonthProp ?? ((year: number, month: number) => monthHeading(locale, year, month));
   const have = new Set(dates);
   const sorted = dates.filter((date) => parts(date)).sort();
   const newest = parts(sorted.at(-1) ?? "");
@@ -102,11 +110,12 @@ export function ArchiveCalendar({
   }
 
   return (
-    <div className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${className}`}>
+    // Columns by the room there is, not by the window: a month is never squeezed under 15rem.
+    <div className={cn("grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-6", className)}>
       {grid.map(({ year, month }) => {
         const { days, firstDay } = monthShape(year, month);
         const cells = [
-          ...Array.from({ length: firstDay }, () => null),
+          ...Array.from({ length: (firstDay - start + 7) % 7 }, () => null),
           ...Array.from({ length: days }, (_, i) => i + 1),
         ];
         const filled = cells.filter(
@@ -114,7 +123,7 @@ export function ArchiveCalendar({
         ).length;
 
         return (
-          <div key={`${year}-${month}`}>
+          <div key={`${year}-${month}`} className="w-full max-w-70">
             <div className="mb-2 flex items-baseline justify-between">
               <h3 className="text-sm font-semibold tabular-nums">
                 {formatMonth(year, month)}
@@ -124,7 +133,7 @@ export function ArchiveCalendar({
               )}
             </div>
             <div className="grid grid-cols-7 justify-items-center gap-1" role="presentation">
-              {weekdays.map((label, i) => (
+              {heads.map((label, i) => (
                 <div
                   key={`${label}-${i}`}
                   aria-hidden
@@ -150,7 +159,7 @@ export function ArchiveCalendar({
                       // caught by npm run a11y. What separates a day with an
                       // issue from one without is the border and the weight, not
                       // how faint the number is.
-                      className="grid size-7 place-items-center text-xs tabular-nums text-muted-foreground"
+                      className="grid aspect-square w-full max-w-7 place-items-center text-xs tabular-nums text-muted-foreground"
                     >
                       {day}
                     </div>
@@ -160,8 +169,8 @@ export function ArchiveCalendar({
                   <Link
                     key={date}
                     href={href(date)}
-                    // The day of `Calendar`: 32px, over the WCAG 2.2 minimum of 24.
-                    className="grid size-7 place-items-center rounded-full border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
+                    // The day of `Calendar`, never wider than its column so two rings cannot cross.
+                    className="grid aspect-square w-full max-w-7 place-items-center rounded-full border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
                     aria-label={formatDayLabel(date)}
                   >
                     {day}

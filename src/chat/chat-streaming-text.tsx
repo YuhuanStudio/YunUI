@@ -38,6 +38,7 @@ export interface StreamingTextLabels {
   followUps?: string;
   actions?: string;
   copyAnswer?: string;
+  /** The retry action. @defaultValue "Regenerate", or "Retry" after a failed or stopped answer */
   retryAnswer?: string;
   positiveFeedback?: string;
   negativeFeedback?: string;
@@ -100,7 +101,7 @@ const DEFAULT_LABELS: Required<StreamingTextLabels> = {
   followUps: "Follow-ups",
   actions: "Answer actions",
   copyAnswer: "Copy answer",
-  retryAnswer: "Retry answer",
+  retryAnswer: "Regenerate",
   positiveFeedback: "Helpful",
   negativeFeedback: "Not helpful",
   streaming: "Answer is streaming",
@@ -144,7 +145,8 @@ export function StreamingText({
   const baseId = useId();
   const { Link } = useYunUI();
   const sourceUnit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
-  const label = mergeLabels(DEFAULT_LABELS, { ...labels, sources: sourceUnit });
+  // the same action everywhere: "Regenerate", and "Retry" only when there was a failure to retry
+  const label = mergeLabels(DEFAULT_LABELS, { ...labels, retryAnswer: labels?.retryAnswer ?? (state === "error" || state === "cancelled" ? "Retry" : undefined), sources: sourceUnit });
   const isComplete = state === "complete";
   const count = state === "error" || state === "cancelled"
     ? content.length

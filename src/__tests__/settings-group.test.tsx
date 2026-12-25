@@ -27,9 +27,9 @@ describe("SettingsGroup", () => {
 });
 
 describe("SettingRow stack", () => {
-  it("stacks the control under the text on narrow screens unless stack={false}", () => {
+  it("leaves it to the control unless stack says", () => {
     const { container, rerender } = render(<SettingRow title="Scene" description="Pick one" control={<button type="button">Open</button>} />);
-    expect((container.firstChild as HTMLElement).getAttribute("data-stack")).toBe("sm");
+    expect((container.firstChild as HTMLElement).getAttribute("data-stack")).toBe("auto");
     rerender(<SettingRow stack={false} title="Scene" description="Pick one" control={<button type="button">Open</button>} />);
     expect((container.firstChild as HTMLElement).getAttribute("data-stack")).toBe("never");
   });

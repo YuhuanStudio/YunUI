@@ -36,7 +36,7 @@ function useLater() {
 }
 
 const REQUESTS: ConnectRequestItem[] = [
-  { id: "drive", service: "Drive", icon: <Cloud />, title: "Let the assistant read shared files", reason: "Twelve file links were posted this week, and none can be opened yet.", evidence: <><div>roadmap.pdf</div><div>budget-2027.xlsx</div><div className="mt-1 font-medium text-soft">12 links, 8 files</div></> },
+  { id: "drive", service: "Drive", icon: <Cloud />, error: "The account’s administrator has not allowed this app. Ask them to approve it, or use another account.", title: "Let the assistant read shared files", reason: "Twelve file links were posted this week, and none can be opened yet.", evidence: "roadmap.pdf and 7 more" },
   { id: "mail", service: "Mail", icon: <Mail />, title: "Let the assistant draft replies", reason: "Three questions have waited more than a day." },
   { id: "db", service: "Postgres", icon: <Database />, title: "Let the assistant check the numbers", reason: "The weekly report asks for figures it cannot see." },
 ];
@@ -44,12 +44,14 @@ const REQUESTS: ConnectRequestItem[] = [
 export function ConnectRequestDemo() {
   const [requests, setRequests] = useState(REQUESTS);
   const later = useLater();
+  // The first try fails, so the failure can be seen; the next one connects.
+  const tried = useRef(false);
   const set = (id: string, state: ConnectRequestState) => setRequests((list) => list.map((item) => (item.id === id ? { ...item, state } : item)));
   if (!requests.length) return <Button size="sm" variant="secondary" onClick={() => setRequests(REQUESTS)}>Show again</Button>;
   return (
     <ConnectRequest
       requests={requests}
-      onConnect={(id) => { set(id, "connecting"); later(() => set(id, "connected")); }}
+      onConnect={(id) => { set(id, "connecting"); const state = tried.current ? "connected" : "failed"; tried.current = true; later(() => set(id, state)); }}
       onDismiss={(id) => setRequests((list) => list.filter((item) => item.id !== id))}
     />
   );
@@ -111,7 +113,7 @@ export function CredentialSetupDemo() {
       description="The keys are sent once and are not kept by this form."
       icon={<Cloud />}
       fields={[
-        { id: "key", env: "STORAGE_KEY_ID", label: "Access key ID", hint: "Under Settings, then Access keys.", href: "https://example.com/keys" },
+        { id: "key", env: "STORAGE_KEY_ID", secret: false, label: "Access key ID", hint: "Under Settings, then Access keys.", href: "https://example.com/keys" },
         { id: "secret", env: "STORAGE_SECRET", label: "Secret access key", hint: "Shown only when the key is created. Type “wrong” to see a failure." },
       ]}
       status={status}

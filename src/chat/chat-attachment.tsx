@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, FileText, Loader2 } from "lucide-react";
+import { AlertCircle, FileText } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Progress } from "../primitives/progress";
+import { SpinnerGlyph } from "../primitives/spinner";
 
 export type ChatAttachmentStatus = "idle" | "loading" | "error";
 
@@ -45,18 +47,26 @@ export function ChatAttachment({
   const openName = openLabel ?? `Open ${title ?? ""}`.trim();
   const boundedProgress =
     typeof progress === "number" && Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : undefined;
+  // A second line that only says the extension again ("notes.pdf" over "PDF") says nothing.
+  const repeats = typeof meta === "string" && title !== undefined && title.toLowerCase().endsWith(`.${meta.trim().toLowerCase()}`);
+  const note = repeats ? null : meta;
+
+  // A failed file wears the red mark in the place of its file glyph; a picture keeps its preview under it.
+  const mark = status === "error"
+    ? <AlertCircle aria-hidden className="h-4 w-4 text-error" />
+    : preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />;
 
   if (size === "lg") {
     return (
       <div data-size="lg" title={title} className={cn("group relative size-16 shrink-0 text-foreground", className)} {...props}>
-        <div className={cn("flex size-full items-center justify-center overflow-hidden rounded-xl border text-muted-foreground [&>img]:size-full [&>img]:object-cover", status === "error" ? "surface-error" : "border-border bg-muted")}>
+        <div className="flex size-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-muted-foreground [&>img]:size-full [&>img]:object-cover">
           {preview ?? icon ?? <FileText aria-hidden className="size-5" />}
         </div>
-        <span className="sr-only">{name}{meta != null && <>, {meta}</>}</span>
+        <span className="sr-only">{name}{note != null && <>, {note}</>}</span>
         {onOpen ? <button type="button" aria-label={openName} onClick={onOpen} className="absolute inset-0 rounded-xl focus-ring" /> : null}
         {status === "loading" ? (
           <span className="pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover">
-            <Loader2 aria-hidden className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none" />
+            <SpinnerGlyph className="size-3.5 text-muted-foreground" />
           </span>
         ) : status === "error" ? (
           <span className="pointer-events-none absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-popover">
@@ -64,9 +74,7 @@ export function ChatAttachment({
           </span>
         ) : null}
         {status === "loading" && boundedProgress !== undefined ? (
-          <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={boundedProgress} className="absolute inset-x-2 bottom-0.5 h-0.5 overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)" style={{ width: `${boundedProgress}%` }} />
-          </div>
+          <Progress value={boundedProgress} label={title} indicatorClassName="bg-primary" className="absolute inset-x-2 bottom-0.5 w-auto bg-border" style={{ height: 2 }} />
         ) : null}
         {actions ? (
           // On the picture, so it needs a ground of its own.
@@ -80,54 +88,37 @@ export function ChatAttachment({
     <div
       className={cn(
         "group relative flex min-h-8 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-foreground",
-        // Was a bare `error` colour name with an alpha modifier, which emits
-        // nothing: `error` is a CSS custom property, not a registered Tailwind
-        // palette colour, so the tint was invisible. The `-soft` helpers are real.
-        status === "error" ? "surface-error" : "border-border bg-card",
+        // An error is an ordinary box: the mark is red and the words say what happened.
+        "border-border bg-card",
         className,
       )}
       {...props}
     >
       {onOpen ? (
         <button type="button" aria-label={openName} onClick={onOpen} className="hit-area flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground focus-ring">
-          {preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />}
+          {mark}
         </button>
       ) : (
         <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md text-muted-foreground">
-          {preview ?? icon ?? <FileText aria-hidden className="h-4 w-4" />}
+          {mark}
         </div>
       )}
 
       <div className="min-w-0 flex-1">
         <div title={typeof name === "string" ? name : undefined} className="truncate text-xs font-medium leading-4 text-foreground">{name}</div>
-        {meta != null ? (
-          <div className={cn("truncate text-2xs leading-4 text-muted-foreground", status === "error" && "text-error")}>
-            {meta}
+        {note != null ? (
+          <div className={cn("truncate text-2xs leading-4", status === "error" ? "text-soft" : "text-muted-foreground")}>
+            {note}
           </div>
         ) : null}
         {status === "loading" && boundedProgress !== undefined ? (
-          <div
-            className="mt-1 h-0.5 overflow-hidden rounded-full bg-border"
-            role="progressbar"
-            aria-label={typeof name === "string" ? name : undefined}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={boundedProgress}
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-(--dur-fast)"
-              style={{ width: `${boundedProgress}%` }}
-            />
-          </div>
+          <Progress value={boundedProgress} label={title} indicatorClassName="bg-primary" className="mt-1 bg-border" style={{ height: 2 }} />
         ) : null}
       </div>
 
       {/* the bar already shows the wait when there is a figure for it */}
       {status === "loading" && boundedProgress === undefined ? (
-        <Loader2 aria-hidden className="size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" />
-      ) : null}
-      {status === "error" ? (
-        <AlertCircle aria-hidden className="size-3.5 shrink-0 text-error" />
+        <SpinnerGlyph className="size-3.5 shrink-0 text-muted-foreground" />
       ) : null}
       {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
     </div>

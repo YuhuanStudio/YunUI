@@ -320,7 +320,8 @@ export function TimeSeriesChart({
   const dataMaxY = hasPlottableValues ? finiteValues.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
   const rawMaxY = yMax !== undefined && Number.isFinite(yMax) ? Math.max(yMax, dataMaxY) : dataMaxY;
   const yPadding = rawMinY === rawMaxY ? Math.max(Math.abs(rawMinY) * 0.05, 1) : 0;
-  const minY = rawMinY - yPadding;
+  // A quantity that is never negative is not drawn below zero: a flat line at 0 lies on the floor.
+  const minY = dataMinY >= 0 ? Math.max(0, rawMinY - yPadding) : rawMinY - yPadding;
   const maxY = rawMaxY + yPadding;
   const integerOnly = finiteValues.every(Number.isInteger);
   const yTicks = useMemo(() => {

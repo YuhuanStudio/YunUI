@@ -4,6 +4,7 @@ import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { cn } from "../lib/cn";
 import { Chevron } from "./parts";
+import { accordionAnswer, accordionAnswerInk, accordionBox, accordionHeading, accordionRow } from "./accordion-look";
 
 /**
  * Radix Accordion root — a vertically stacked set of collapsible sections.
@@ -18,7 +19,7 @@ export const Accordion = React.forwardRef<
 >(({ className, ...props }, ref) => (
     // One surface with hairlines, as `FAQ` and every other list of rows. The rows were separate cards once, so hosts
     // still pass `space-y-*`, which would now push the first line of each row down.
-    <AccordionPrimitive.Root ref={ref} className={cn("divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card *:mt-0!", className)} {...props} />
+    <AccordionPrimitive.Root ref={ref} className={cn(accordionBox, className)} {...props} />
 ));
 Accordion.displayName = AccordionPrimitive.Root.displayName;
 
@@ -40,17 +41,10 @@ export const AccordionTrigger = React.forwardRef<
     React.ComponentRef<typeof AccordionPrimitive.Trigger>,
     React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
-    <AccordionPrimitive.Header className="m-0 flex">
+    <AccordionPrimitive.Header className={accordionHeading}>
         <AccordionPrimitive.Trigger
             ref={ref}
-            className={cn(
-                "flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium [&>*]:min-w-0",
-                "[&>svg]:transition-[color,transform] hover:[&>svg]:text-foreground",
-                "focus-ring-inset",
-                "disabled:cursor-not-allowed disabled:opacity-50",
-                "[&[data-state=open]>svg]:rotate-180",
-                className
-            )}
+            className={cn(accordionRow, className)}
             {...props}
         >
             {children}
@@ -80,14 +74,15 @@ export const AccordionContent = React.forwardRef<
 >(({ className, children, keepMounted = false, ...props }, ref) => {
     const body = (
         <div className="overflow-hidden">
-            <div className="px-4 pb-4 leading-relaxed">{children}</div>
+            <div className={accordionAnswer}>{children}</div>
         </div>
     );
     return (
         <AccordionPrimitive.Content
             ref={ref}
             className={cn(
-                "grid text-sm text-muted-foreground",
+                "grid",
+                accordionAnswerInk,
                 "yunui-rows-motion",
                 "data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
                 // Kept in the page there is no unmount to clip it: hold the closed track shut and unseen.

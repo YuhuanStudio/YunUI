@@ -95,7 +95,7 @@ describe("TraceTimeline", () => {
       />,
     );
     const marks = container.querySelectorAll<HTMLElement>('[data-trace-marker="ttft"]');
-    expect(marks.length).toBe(2); // full-height: drawn on each track
+    expect(marks.length).toBe(1); // one line over all the lanes
     expect(marks[0].style.left).toBe("25%");
     expect(screen.getByText("First token")).toBeInTheDocument();
   });

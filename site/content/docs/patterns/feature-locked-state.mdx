@@ -1,6 +1,6 @@
 import { FeatureLockedState } from "yunui/patterns";
 
-The centered "this feature isn't available to you" screen: an icon, a title, a description and an optional dashed note card. Render it as the fallback when a feature flag is off; the host owns the flag check.
+The centered "this feature isn't available to you" screen: an icon, a title, one sentence and one action. Render it as the fallback when a feature flag is off; the host owns the flag check.
 
 ## Import
 
@@ -10,17 +10,17 @@ import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-The `description` is a slot, so the host can emphasize the feature name. Pass `noteTitle` / `noteText` to show the dashed restricted-note card.
+Say why in `title` and `description`, and give the one thing to do in `action`. The older `noteTitle` / `noteText` still draw a quiet line under it.
 
 <ComponentPreview
   title="FeatureLockedState"
-  code={`import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
+  code={`import { Button } from "@yuhuanowo/yunui";
+import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
 
 <FeatureLockedState
-  title="Coming soon"
-  description={<><strong>Video generation</strong> isn't on your plan yet.</>}
-  noteTitle="Access restricted"
-  noteText="This feature is limited to higher tiers — contact your admin to enable it."
+  title="Video generation is not on your plan"
+  description="Upgrade your plan, or ask a workspace admin to turn it on."
+  action={<Button size="sm">See plans</Button>}
 />`}
 >
   <FeatureLockedStateDemo />
@@ -36,9 +36,8 @@ function Guarded({ enabled, children }) {
     return (
       <FeatureLockedState
         title={t("locked.title")}
-        description={<><strong>{name}</strong> {t("locked.suffix")}</>}
-        noteTitle={t("locked.restricted")}
-        noteText={t("locked.message")}
+        description={t("locked.description", { name })}
+        action={<Button onClick={upgrade}>{t("locked.upgrade")}</Button>}
       />
     );
   }

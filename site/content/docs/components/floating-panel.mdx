@@ -24,6 +24,10 @@ import { FloatingPanel, useFloatingPosition } from "@yuhuanowo/yunui";
 
 Mount it only while it is open. It is outside the trigger in the DOM, so pass its ref to `useDismissOnOutside` through `extraRefs`. `useFloatingPosition` gives the position alone.
 
+## In dialogs and drawers
+
+The panel stays on `<body>`, so nothing clips it. It pauses a dialog's focus trap while it is open, scrolls under its scroll lock, and stacks above a surface higher than 50. Focus and blur events reach your handlers as usual.
+
 ## Props
 
 <PropsTable name="FloatingPanel" />

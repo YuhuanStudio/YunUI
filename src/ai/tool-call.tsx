@@ -12,7 +12,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Check, Copy, RotateCcw } from "lucide-react";
+import { Check, Copy, RotateCw } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { Button } from "../primitives/button";
@@ -209,7 +209,7 @@ export function ToolCall({
           {reason ? <p className="m-0 min-w-0 break-words text-xs text-muted-foreground">{reason}</p> : null}
           {status === "error" && onRetry ? (
             <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-              <RotateCcw aria-hidden className="size-3.5" />
+              <RotateCw aria-hidden className="size-3.5" />
               {copy.retry}
             </Button>
           ) : null}

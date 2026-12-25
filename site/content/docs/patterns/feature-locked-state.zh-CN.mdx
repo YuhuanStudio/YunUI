@@ -1,6 +1,6 @@
 import { FeatureLockedState } from "yunui/patterns";
 
-居中的「此功能对你不可用」界面：图标、标题、描述和可选的虚线提示卡。功能开关关闭时把它作为回退渲染；开关判断由宿主负责。
+居中显示的"此功能对你不可用"界面：图标、标题、一句说明和一个操作。在功能开关关闭时作为后备界面渲染；开关判断由宿主负责。
 
 ## 导入
 
@@ -10,17 +10,17 @@ import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
 
 ## 示例
 
-`description` 是插槽，宿主可以强调功能名称。传入 `noteTitle` / `noteText` 可显示虚线受限提示卡。
+在 `title` 和 `description` 里说明原因，在 `action` 里给出唯一要做的事。旧的 `noteTitle` / `noteText` 仍会在其下方显示一行次要说明。
 
 <ComponentPreview
   title="FeatureLockedState"
-  code={`import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
+  code={`import { Button } from "@yuhuanowo/yunui";
+import { FeatureLockedState } from "@yuhuanowo/yunui/patterns";
 
 <FeatureLockedState
-  title="即将推出"
-  description={<><strong>Video generation</strong> isn't on your plan yet.</>}
-  noteTitle="Access restricted"
-  noteText="This feature is limited to higher tiers — contact your admin to enable it."
+  title="你的方案不包含视频生成"
+  description="升级方案，或请工作区管理员开启。"
+  action={<Button size="sm">查看方案</Button>}
 />`}
 >
   <FeatureLockedStateDemo />
@@ -36,9 +36,8 @@ function Guarded({ enabled, children }) {
     return (
       <FeatureLockedState
         title={t("locked.title")}
-        description={<><strong>{name}</strong> {t("locked.suffix")}</>}
-        noteTitle={t("locked.restricted")}
-        noteText={t("locked.message")}
+        description={t("locked.description", { name })}
+        action={<Button onClick={upgrade}>{t("locked.upgrade")}</Button>}
       />
     );
   }

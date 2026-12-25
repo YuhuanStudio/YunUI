@@ -31,7 +31,7 @@ jobs:
         run: |
           pnpm --filter yunui-site start -p 3000 &
           npx --yes wait-on http://localhost:3000/docs --timeout 90000
-          PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test content.spec.ts search.spec.ts chat.spec.ts agent-chat.spec.ts model-select.spec.ts conversation-units.spec.ts agent-workspace.spec.ts
+          PLAYWRIGHT_REUSE_SERVER=1 VISUAL_PORT=3000 pnpm --filter yunui-site exec playwright test content.spec.ts search.spec.ts chat.spec.ts agent-chat.spec.ts model-select.spec.ts conversation-units.spec.ts agent-workspace.spec.ts performance.spec.ts layout-shift.spec.ts lightbox-video.spec.ts gray-brand.spec.ts brand.spec.ts
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4

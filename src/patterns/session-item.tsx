@@ -1,11 +1,11 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { Globe, Clock, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Badge } from "../primitives/badge";
 import { IconTile } from "../primitives/icon-tile";
-import { IconAction } from "../primitives/parts";
+import { IconAction, TextAction } from "../primitives/parts";
 import { Spinner } from "../primitives/spinner";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { rowBoxClass, useInRowList } from "./row-list";
@@ -25,13 +25,13 @@ export interface SessionItemProps {
     name: ReactNode;
     /** Secondary detail line, e.g. "Chrome on macOS". */
     detail?: ReactNode;
-    /** IP address (rendered after a globe glyph). */
+    /** IP address, on the third line. */
     ip?: ReactNode;
-    /** Host-formatted relative time (rendered after a clock glyph). */
+    /** Host-formatted relative time. Not shown in a `card` for the current session, which the badge already says. */
     time?: ReactNode;
-    /** Marks the current session — shows a badge and hides the revoke button. */
+    /** Marks the current session — shows a badge and hides the sign-out button. */
     current?: boolean;
-    /** Dims the row and shows an "inactive" badge. */
+    /** Quiets the row; with no `time` to say so, an "inactive" badge. */
     inactive?: boolean;
     /** Marks the row selected without adding a badge. */
     selected?: boolean;
@@ -57,7 +57,7 @@ export interface SessionItemProps {
         inactive?: ReactNode;
         /** Announced to screen readers while `running`. */
         running?: ReactNode;
-        /** Accessible name of the revoke button. */
+        /** The words of the sign-out button. */
         revoke?: string;
     };
     /**
@@ -94,7 +94,7 @@ export function SessionItem({
     className,
 }: SessionItemProps) {
     const inList = useInRowList();
-    const revokeName = labels?.revoke ?? revokeLabel ?? "Revoke";
+    const revokeName = labels?.revoke ?? revokeLabel ?? "Sign out";
     if (variant === "row") {
         return (
             <div
@@ -102,13 +102,16 @@ export function SessionItem({
                 data-selected={selected || undefined}
                 data-running={running || undefined}
                 aria-busy={running || undefined}
-                className={cn("group/session relative flex min-w-0 items-center gap-2 pl-(--row-x)", inactive && "text-muted-foreground", className)}
+                // the button keeps its own small margin; a line without one keeps the row's
+                className={cn("group/session relative flex min-w-0 items-center gap-2 pl-(--row-x)", onRevoke ? "pr-1" : "pr-(--row-x)", inactive && "text-muted-foreground", className)}
             >
                 {(selected || running) && <NavStateIndicator active running={running} />}
                 {icon != null && <span className="flex size-4 shrink-0 items-center justify-center text-foreground">{icon}</span>}
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {running && (labels?.running ?? runningLabel) != null && <span className="sr-only">{labels?.running ?? runningLabel}</span>}
                 {time != null && <span className="shrink-0 text-2xs text-muted-foreground">{time}</span>}
+                {/* the current session cannot be signed out here: its place is kept so the times stay in a column */}
+                {current && onRevoke && <span aria-hidden className="size-6 shrink-0" />}
                 {!current && onRevoke && (
                     <IconAction
                         label={revokeName}
@@ -151,30 +154,21 @@ export function SessionItem({
                 <div className="flex min-w-0 items-center gap-2">
                     <span title={typeof name === "string" ? name : undefined} className={cn("min-w-0 flex-1 truncate text-ui font-medium", inactive && "text-muted-foreground")}>{name}</span>
                     {current && <Badge variant="success">{labels?.current ?? currentLabel ?? "Current"}</Badge>}
-                    {inactive && <Badge>{labels?.inactive ?? inactiveLabel ?? "Inactive"}</Badge>}
+                    {inactive && time == null && <Badge>{labels?.inactive ?? inactiveLabel ?? "Inactive"}</Badge>}
                 </div>
                 {detail && <div className="truncate text-2xs text-muted-foreground">{detail}</div>}
-                {(ip != null || time != null) && (
+                {(ip != null || (time != null && !current)) && (
                     <div className="flex flex-wrap gap-x-2 text-2xs tabular-nums text-muted-foreground">
-                        {ip != null && (
-                            <span className="flex min-w-0 items-center gap-1">
-                                <Globe size={12} aria-hidden />
-                                {ip}
-                            </span>
-                        )}
-                        {time != null && (
-                            <span className="flex items-center gap-1">
-                                <Clock size={12} aria-hidden />
-                                {time}
-                            </span>
-                        )}
+                        {ip != null && <span className="min-w-0 break-all">{ip}</span>}
+                        {time != null && !current && <span>{time}</span>}
                     </div>
                 )}
             </div>
             {!current && onRevoke && (
-                <IconAction label={revokeName} tone="danger" size="md" onClick={onRevoke} disabled={revoking}>
-                    {revoking ? <Spinner size="sm" className="[&_svg]:size-3.5" /> : <LogOut aria-hidden />}
-                </IconAction>
+                <TextAction size="md" tone="danger" onClick={onRevoke} disabled={revoking} aria-busy={revoking || undefined} className="-mr-1">
+                    {revoking && <Spinner size="sm" />}
+                    {revokeName}
+                </TextAction>
             )}
         </div>
     );

@@ -1,6 +1,6 @@
 import { ConnectedAccountRow } from "yunui/patterns";
 
-**已連結帳戶 / 整合** 清單中的一列：供應商頭像（圖片，或圖示底塊裡的圖示）帶小型供應商徽章疊加、帳戶名 + 可選副名、詳情列（使用者名稱 / 信箱）、連結時間頁尾與解除綁定按鈕。僅負責呈現——解除綁定操作由主端擁有。
+**已連結帳戶 / 整合** 清單中的一列：供應商頭像（圖片，或圖示底塊裡的圖示）帶小型供應商徽章疊加、帳戶名 + 可選副名、詳情列（使用者名稱 / 信箱）、連結時間頁尾與「解除連結」按鈕。僅負責呈現——解除綁定操作由主端擁有。
 
 ## 匯入
 
@@ -19,7 +19,7 @@ import { Github } from "lucide-react";
 
 <ConnectedAccountRow icon={<Github size={18} />} badge={<Github size={11} />}
   name="GitHub" subname="primary" detail="@octocat"
-  time="Connected 3 months ago" unlinkLabel="Unlink" onUnlink={() => {}} />`}
+  time="Connected 3 months ago" unlinkLabel="解除連結" onUnlink={() => {}} />`}
 >
   <ConnectedAccountRowDemo />
 </ComponentPreview>

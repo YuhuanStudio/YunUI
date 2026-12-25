@@ -3,29 +3,28 @@ import { describe, expect, it } from "vitest";
 import { StreamingText, siteName } from "../chat/chat-streaming-text";
 
 describe("StreamingText sources", () => {
-  it("stacks at most three readable tiles: the site name's initial on a rounded square, one per site", () => {
-    const sources = [
-      { id: "1", name: "链式法则 - 维基百科", domain: "zh.wikipedia.org" },
-      { id: "2", name: "偏导数", domain: "en.wikipedia.org" },
-      { id: "3", name: "拉格朗日乘数", domain: "khanacademy.org" },
-      { id: "4", name: "稱伴", domain: "example.com" },
-      { id: "5", name: "魅", domain: "math.stackexchange.com" },
-    ];
-    render(<StreamingText content={[{ text: "答案" }]} state="complete" sources={sources} />);
+  const domains = [
+    { id: "1", name: "链式法则 - 维基百科", domain: "zh.wikipedia.org" },
+    { id: "2", name: "偏导数", domain: "en.wikipedia.org" },
+    { id: "3", name: "拉格朗日乘数", domain: "khanacademy.org" },
+    { id: "4", name: "稱伴", domain: "example.com" },
+    { id: "5", name: "魅", domain: "math.stackexchange.com" },
+  ];
+
+  it("closed, shows one globe without favicons: letters are kept for the opened list", () => {
+    render(<StreamingText content={[{ text: "答案" }]} state="complete" sources={domains} />);
     const toggle = screen.getByRole("button", { name: "5 sources" });
     const tiles = toggle.querySelectorAll("span[aria-hidden]");
-    expect(tiles.length).toBe(3);
-    expect([...tiles].map((t) => t.textContent)).toEqual(["W", "K", "E"]);
+    expect(tiles.length).toBe(1);
+    expect(tiles[0].textContent).toBe("");
+    expect(tiles[0].querySelector("svg.lucide-globe")).not.toBeNull();
     expect(tiles[0].className).toMatch(/rounded-sm/);
-    expect(tiles[0].className).not.toMatch(/rounded-full/);
-    expect(tiles[0].className).toMatch(/text-2xs/);
   });
 
-  it("shows one tile per site, so five pages from one site are one tile", () => {
-    const sources = [1, 2, 3, 4, 5].map((i) => ({ id: String(i), name: `頁 ${i}`, domain: "zh.wikipedia.org" }));
+  it("stacks at most three favicons, one per site", () => {
+    const sources = [...domains, ...domains.map((source) => ({ ...source, id: `again-${source.id}` }))].map((source) => ({ ...source, image: `https://${source.domain}/favicon.ico` }));
     render(<StreamingText content={[{ text: "答案" }]} state="complete" sources={sources} />);
-    const tiles = screen.getByRole("button", { name: "5 sources" }).querySelectorAll("span[aria-hidden]");
-    expect([...tiles].map((t) => t.textContent)).toEqual(["W"]);
+    expect(screen.getByRole("button", { name: "10 sources" }).querySelectorAll("img").length).toBe(3);
   });
 
   it("names the site, not the host's first label", () => {

@@ -1,6 +1,6 @@
 import { ConnectedAccountRow } from "yunui/patterns";
 
-A row in a **connected-accounts / integrations** list: a provider avatar (an image, or a glyph in a tile) with a small provider badge overlaid, the account name + an optional sub-name, a detail line (username / email), a connected-time footer, and an unlink button. Presentation only — the host owns the unlink action.
+A row in a **connected-accounts / integrations** list: a provider avatar (an image, or a glyph in a tile) with a small provider badge overlaid, the account name + an optional sub-name, a detail line (username / email), a connected-time line, and a "Disconnect" button. Presentation only — the host owns the unlink action.
 
 ## Import
 
@@ -19,7 +19,7 @@ import { Github } from "lucide-react";
 
 <ConnectedAccountRow icon={<Github size={18} />} badge={<Github size={11} />}
   name="GitHub" subname="primary" detail="@octocat"
-  time="Connected 3 months ago" unlinkLabel="Unlink" onUnlink={() => {}} />`}
+  time="Connected 3 months ago" unlinkLabel="Disconnect" onUnlink={() => {}} />`}
 >
   <ConnectedAccountRowDemo />
 </ComponentPreview>

@@ -53,8 +53,10 @@ export interface NotificationItemProps {
     body?: ReactNode;
     /** Host-formatted relative time (e.g. "2h"). */
     time?: ReactNode;
-    /** Unread rows read bolder; read rows are muted. */
+    /** An unread row has an ink dot by its time and a darker title; read rows are muted. */
     unread?: boolean;
+    /** What the dot says to a screen reader. @defaultValue "Unread" */
+    unreadLabel?: string;
     /** Optional target — when set the row is an adapter `<Link>`. */
     href?: string;
     /** Fires on row activation (also use to close the panel). */
@@ -74,6 +76,7 @@ export function NotificationItem({
     body,
     time,
     unread,
+    unreadLabel = "Unread",
     href,
     onSelect,
     dismissible,
@@ -97,7 +100,17 @@ export function NotificationItem({
                     under 2.5:1 — measured 2.42:1 on a 12px line. */}
                 {body && <p className="m-0 line-clamp-1 text-xs text-muted-foreground">{body}</p>}
             </div>
-            {time != null && <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{time}</span>}
+            {(unread || time != null) && (
+                <span className="flex shrink-0 items-center gap-1.5 text-2xs tabular-nums text-muted-foreground">
+                    {unread && (
+                        <>
+                            <span aria-hidden data-unread-dot="" className="size-1.5 rounded-full bg-(--fill-ink,var(--color-foreground))" />
+                            <span className="sr-only">{unreadLabel}</span>
+                        </>
+                    )}
+                    {time}
+                </span>
+            )}
         </>
     );
 

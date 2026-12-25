@@ -63,7 +63,7 @@ describe("QuotaRow", () => {
     fireEvent.change(input, { target: { value: "" } });
     fireEvent.blur(input);
     expect(commit).toHaveBeenLastCalledWith(null);
-    fireEvent.click(screen.getByRole("switch", { name: "Pause Ann" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause Ann" }));
     expect(block).toHaveBeenCalledWith(true);
     expect(screen.getByText("暫停")).toBeInTheDocument();
   });

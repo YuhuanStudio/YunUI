@@ -1201,7 +1201,7 @@
       "name": "enabled",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
+      "defaultValue": null,
       "description": ""
     },
     {
@@ -4092,7 +4092,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "What it noticed (\"Focus session ended\"): a small line above the words, or a badge inline."
+      "description": "What it noticed (\"Focus session ended\"): a small line of plain words above what is said."
     },
     {
       "name": "labels",
@@ -4106,7 +4106,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Close it. Shown as a close button on the bubble."
+      "description": "Close it. Shown as a close button on the bubble and on the inline card."
     },
     {
       "name": "onReply",
@@ -4468,7 +4468,7 @@
       "type": "((latencyMs: number) => string)",
       "required": false,
       "defaultValue": null,
-      "description": "Format the latency (and first-token) chip yourself (e.g. `8.8 s`). Replaces `${ms} ${labels.latency}`."
+      "description": "Format the latency (and first-token) chip yourself. By default: milliseconds under a second, then seconds."
     },
     {
       "name": "formatNumber",
@@ -5207,6 +5207,13 @@
       "description": ""
     },
     {
+      "name": "side",
+      "type": "\"top\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "See `FloatingOptions.side`."
+    },
+    {
       "name": "tabExits",
       "type": "boolean",
       "required": false,
@@ -5652,7 +5659,7 @@
       "name": "formatMonth",
       "type": "((year: number, month: number) => string)",
       "required": false,
-      "defaultValue": "(year, month) => `${year}-${String(month).padStart(2, \"0\")}`",
+      "defaultValue": null,
       "description": "Format a month heading."
     },
     {
@@ -5661,6 +5668,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Where a date links to."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "For the month headings, weekday initials and first column."
     },
     {
       "name": "maxMonths",
@@ -5673,8 +5687,15 @@
       "name": "weekdays",
       "type": "readonly string[]",
       "required": false,
-      "defaultValue": "[\"S\", \"M\", \"T\", \"W\", \"T\", \"F\", \"S\"] as const",
+      "defaultValue": null,
       "description": "Weekday initials, Sunday first."
+    },
+    {
+      "name": "weekStartsOn",
+      "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+      "required": false,
+      "defaultValue": null,
+      "description": "First column, 0 is Sunday."
     }
   ],
   "AudioPlayer": [
@@ -6620,7 +6641,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Host-formatted connected time (rendered after a clock glyph)."
+      "description": "Host-formatted connected time, on the third line."
     },
     {
       "name": "unlinking",
@@ -6634,7 +6655,14 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Name of the unlink button."
+      "description": "Name of the button. Also its words when `unlinkText` is left out."
+    },
+    {
+      "name": "unlinkText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words on the button, when `unlinkLabel` says more (\"Disconnect GitHub\")."
     }
   ],
   "CTASection": [
@@ -6747,6 +6775,13 @@
       "description": "Caption on the left. Never shrinks and stays on one line."
     },
     {
+      "name": "labels",
+      "type": "{ showAll?: string; showLess?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words of the button that opens a cut value."
+    },
+    {
       "name": "maxLines",
       "type": "number",
       "required": false,
@@ -6779,7 +6814,7 @@
       "type": "ReactNode",
       "required": true,
       "defaultValue": null,
-      "description": "Value on the right, right-aligned."
+      "description": "Value on the right; one that does not fit beside the caption goes under it, left-aligned."
     }
   ],
   "DetailList": [
@@ -6996,6 +7031,13 @@
   ],
   "FeatureLockedState": [
     {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The one thing to do about it, usually a `Button`."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -7021,14 +7063,14 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Body of the dashed note card."
+      "description": "A second, quieter line under the action."
     },
     {
       "name": "noteTitle",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Heading of the dashed note card; the card shows when this or `noteText` is set."
+      "description": "A second, quieter heading. Prefer saying it all in `description`."
     },
     {
       "name": "title",
@@ -7235,6 +7277,13 @@
       "description": "Make completed items clickable (e.g. open a lightbox)."
     },
     {
+      "name": "onRetry",
+      "type": "((item: MediaResult) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a retry control on a failed or expired item."
+    },
+    {
       "name": "onViewModeChange",
       "type": "((mode: \"grid\" | \"list\") => void)",
       "required": false,
@@ -7439,8 +7488,8 @@
       "name": "chip",
       "type": "boolean",
       "required": false,
-      "defaultValue": "true",
-      "description": "The little contactless-chip rectangle beside the status."
+      "defaultValue": "false",
+      "description": "A chip drawn beside the status."
     },
     {
       "name": "label",
@@ -7484,14 +7533,14 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "CSS color for the bar fill (and the dot when there's no icon). Default: the primary color."
+      "description": "CSS color for the bar fill. Default: the primary color."
     },
     {
       "name": "icon",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Leading icon; when omitted a small color dot (using `color`) is shown; `false` shows nothing."
+      "description": "Leading icon. The bar carries the colour, so without one nothing leads the row (`false` means the same)."
     },
     {
       "name": "label",
@@ -7658,7 +7707,14 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Unread rows read bolder; read rows are muted."
+      "description": "An unread row has an ink dot by its time and a darker title; read rows are muted."
+    },
+    {
+      "name": "unreadLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Unread",
+      "description": "What the dot says to a screen reader."
     }
   ],
   "NotificationPanel": [
@@ -8030,14 +8086,14 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Accessible name of the switch. Default \"Pause\"."
+      "description": "Accessible name of the button while the person is not paused. Default: its words."
     },
     {
       "name": "blockText",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "The word beside the switch. Default \"Pause\"."
+      "description": "The button's words while the person is not paused. Default \"Pause\"."
     },
     {
       "name": "className",
@@ -8065,7 +8121,28 @@
       "type": "((blocked: boolean) => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Pause / resume. The switch shows only when given."
+      "description": "Pause / resume. The button shows only when given."
+    },
+    {
+      "name": "pausedText",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The mark beside the name of a paused person. Default \"Paused\"."
+    },
+    {
+      "name": "resumeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the button while the person is paused. Default: its words."
+    },
+    {
+      "name": "resumeText",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The button's words while the person is paused. Default \"Resume\"."
     },
     {
       "name": "subtitle",
@@ -8275,7 +8352,7 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Marks the current session — shows a badge and hides the revoke button."
+      "description": "Marks the current session — shows a badge and hides the sign-out button."
     },
     {
       "name": "currentLabel",
@@ -8303,7 +8380,7 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Dims the row and shows an \"inactive\" badge."
+      "description": "Quiets the row; with no `time` to say so, an \"inactive\" badge."
     },
     {
       "name": "inactiveLabel",
@@ -8317,7 +8394,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "IP address (rendered after a globe glyph)."
+      "description": "IP address, on the third line."
     },
     {
       "name": "labels",
@@ -8380,7 +8457,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Host-formatted relative time (rendered after a clock glyph)."
+      "description": "Host-formatted relative time. Not shown in a `card` for the current session, which the badge already says."
     },
     {
       "name": "variant",
@@ -8423,8 +8500,8 @@
       "name": "stack",
       "type": "boolean",
       "required": false,
-      "defaultValue": "true",
-      "description": "Below `sm` the control drops under the title and spans the row, so a wide\ncontrol (an input, a select) never squeezes the label to one character per\nline. Pass `false` for a small inline control such as a `<Switch>` that\nshould stay beside its label on a phone."
+      "defaultValue": null,
+      "description": "Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox\nor button stays at the right at every width, and only a wide one (an input, a select, a slider, a\nsegmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself."
     },
     {
       "name": "title",
@@ -9414,7 +9491,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "One-line caption under the title."
+      "description": "One-line caption beside the title."
     },
     {
       "name": "title",
@@ -9789,6 +9866,13 @@
       "description": "Every string the control announces."
     },
     {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "For the month heading, weekday initials and first column."
+    },
+    {
       "name": "marks",
       "type": "Readonly<Record<string, readonly string[]>>",
       "required": false,
@@ -9853,10 +9937,10 @@
     },
     {
       "name": "weekStartsOn",
-      "type": "0 | 1",
+      "type": "0 | 1 | 4 | 2 | 3 | 5 | 6",
       "required": false,
-      "defaultValue": "1",
-      "description": "First column."
+      "defaultValue": null,
+      "description": "First column, 0 is Sunday."
     }
   ],
   "Card": [
@@ -10865,7 +10949,7 @@
       "name": "formatValue",
       "type": "((day: string) => string)",
       "required": false,
-      "defaultValue": "(day: CalendarDay) => calendarDay.parse(day).toLocaleDateString(undefined, { year: \"numeric\", month: \"short\", day: \"numeric\", weekday: \"short\" })",
+      "defaultValue": null,
       "description": "How the picked day reads in the field."
     },
     {
@@ -10881,6 +10965,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "For the field, the month heading and the calendar."
     },
     {
       "name": "max",
@@ -10933,10 +11024,10 @@
     },
     {
       "name": "weekStartsOn",
-      "type": "0 | 1",
+      "type": "0 | 1 | 4 | 2 | 3 | 5 | 6",
       "required": false,
-      "defaultValue": "1",
-      "description": "First column."
+      "defaultValue": null,
+      "description": "First column, 0 is Sunday."
     }
   ],
   "DialogContent": [
@@ -13379,6 +13470,13 @@
       "description": ""
     },
     {
+      "name": "side",
+      "type": "\"top\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "@internal The side the panel takes while it has the room for it. Below by default."
+    },
+    {
       "name": "size",
       "type": "\"sm\" | \"md\"",
       "required": false,
@@ -13495,6 +13593,13 @@
   ],
   "ScrollFade": [
     {
+      "name": "axis",
+      "type": "\"x\" | \"y\"",
+      "required": false,
+      "defaultValue": "y",
+      "description": "`x` scrolls sideways and fades the right edge while more is past it (tables, charts)."
+    },
+    {
       "name": "depth",
       "type": "number",
       "required": false,
@@ -13582,13 +13687,6 @@
     }
   ],
   "SegmentedBar": [
-    {
-      "name": "barProps",
-      "type": "(HTMLAttributes<HTMLDivElement> & { \"data-yunui\"?: string; })",
-      "required": false,
-      "defaultValue": null,
-      "description": "@internal Extra attributes of the bar, for `StackedProgress`."
-    },
     {
       "name": "className",
       "type": "string",

@@ -9,6 +9,8 @@ import { Button } from "../primitives/button";
 import { IconTile } from "../primitives/icon-tile";
 import { FieldError } from "../primitives/parts";
 import { PasswordInput } from "../primitives/password-input";
+import { Input } from "../primitives/input";
+import { Label } from "../primitives/label";
 import { TextShimmer } from "../primitives/text-shimmer";
 
 export type CredentialSetupStatus = "idle" | "connecting" | "connected" | "failed";
@@ -26,6 +28,8 @@ export interface CredentialField {
     /** The host's complaint about this value. */
     error?: string;
     optional?: boolean;
+    /** `false` for a value that is not secret (an id, a region, an address): a plain field that shows what was typed. @defaultValue true */
+    secret?: boolean;
     /** The variable's name in a pasted `.env` block ("SERVICE_API_KEY"); `id` also matches. */
     env?: string;
     /** Recognises this secret by its shape, so one pasted into the wrong field moves here. */
@@ -166,13 +170,27 @@ export function CredentialSetup({ title, description, icon, fields, status = "id
                         const id = `${uid}-${field.id}`;
                         const error = field.error ?? (missing.includes(field.id) ? L.required : undefined);
                         const note = moved === field.id;
+                        const shared = {
+                            id,
+                            value: values[field.id] ?? "",
+                            placeholder: field.placeholder,
+                            error,
+                            readOnly: connecting,
+                            required: !field.optional,
+                            autoComplete: "off",
+                            spellCheck: false,
+                            autoCapitalize: "off",
+                            "aria-describedby": field.hint != null || note ? `${id}-hint` : undefined,
+                            onPaste: (event: ClipboardEvent<HTMLInputElement>) => paste(field, event),
+                            onChange: (event: { target: { value: string } }) => { setMoved(undefined); write({ [field.id]: event.target.value }); },
+                        };
                         return (
                             <div key={field.id} className="min-w-0">
-                                <div className="mb-1 flex min-w-0 items-baseline justify-between gap-2 text-xs">
-                                    <label htmlFor={id} className="min-w-0 break-words font-medium text-foreground">
+                                <div className="mb-1.5 flex min-w-0 items-baseline justify-between gap-2 text-xs">
+                                    <Label htmlFor={id} className="mb-0 min-w-0 break-words">
                                         {field.label}
-                                        {field.optional ? <span className="font-normal text-muted-foreground"> · {L.optional}</span> : null}
-                                    </label>
+                                        {field.optional ? <span className="font-normal"> · {L.optional}</span> : null}
+                                    </Label>
                                     {field.href ? (
                                         <a href={field.href} target="_blank" rel="noreferrer" className="hit-area relative inline-flex shrink-0 items-center gap-0.5 rounded-md text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-ring">
                                             {field.linkLabel ?? L.getKey}
@@ -180,21 +198,9 @@ export function CredentialSetup({ title, description, icon, fields, status = "id
                                         </a>
                                     ) : null}
                                 </div>
-                                <PasswordInput
-                                    id={id}
-                                    value={values[field.id] ?? ""}
-                                    placeholder={field.placeholder}
-                                    error={error}
-                                    readOnly={connecting}
-                                    required={!field.optional}
-                                    autoComplete="off"
-                                    spellCheck={false}
-                                    autoCapitalize="off"
-                                    aria-describedby={field.hint != null || note ? `${id}-hint` : undefined}
-                                    labels={{ show: L.show(field.label), hide: L.hide(field.label) }}
-                                    onPaste={(event) => paste(field, event)}
-                                    onChange={(event) => { setMoved(undefined); write({ [field.id]: event.target.value }); }}
-                                />
+                                {field.secret === false
+                                    ? <Input {...shared} />
+                                    : <PasswordInput {...shared} labels={{ show: L.show(field.label), hide: L.hide(field.label) }} />}
                                 {field.hint != null || note ? (
                                     <p id={`${id}-hint`} aria-live="polite" className="m-0 mt-1 break-words text-xs text-muted-foreground">{note ? L.moved(field.label) : field.hint}</p>
                                 ) : null}

@@ -26,25 +26,20 @@ export interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
     status?: ReactNode;
     /** Up to three figures along the bottom. */
     stats?: MembershipCardStat[];
-    /** The little contactless-chip rectangle beside the status. @defaultValue true */
+    /** A chip drawn beside the status. @defaultValue false */
     chip?: boolean;
 }
 
 /**
- * A physical-feeling membership card: an inverted, lit surface with ambient
- * glows, a bled-off watermark, a light sweep on hover, and a row of figures.
+ * A membership card as an object: a graphite face with an edge that catches the light, a watermark bled off
+ * the corner, a light sweep on hover and a row of figures.
  *
- * Extracted class for class from Yunxin's Fellows landing page, where it is the
- * tangible centrepiece of the pitch. **Yunxin is the original and stays the
- * reference** — a page that adopts this renders exactly what its local copy did.
+ * It is the same card in every theme, as a card in the hand is: dark enough to stand on a white page, and
+ * lifted and edged enough to stand on a black one.
  *
- * It is theme-adaptive rather than a fixed dark card: the surface is
- * 80% of the foreground with `text-background`, so it inverts with the theme and
- * stays striking in light *and* dark, matching the system's solid buttons.
- *
- * The outer element is `block` with `mx-auto`, not a flex child, so the
- * `aspect-[1.586/1]` box (the real credit-card ratio) cannot be stretched or
- * collapsed by a flex parent.
+ * The outer element is a `grid` with `mx-auto`, not a flex child, so the `aspect-[1.586/1]` box (the real
+ * credit-card ratio) cannot be stretched or collapsed by a flex parent, and its content fills it in every
+ * engine even where `min-h` makes it taller than the ratio.
  */
 export function MembershipCard({
     brand,
@@ -53,43 +48,42 @@ export function MembershipCard({
     label,
     status,
     stats = [],
-    chip = true,
+    chip = false,
     className,
     ...props
 }: MembershipCardProps) {
     return (
         <div
+            data-yunui="membership-card"
             className={cn(
-                "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-2xl",
-                // The 80% ink of the original, mixed into the page instead of blurred through it.
-                "bg-[color-mix(in_srgb,var(--color-foreground)_80%,var(--color-background))] border border-background/15 text-background",
-                "shadow-raised overflow-hidden select-none animate-enter",
+                "group relative mx-auto grid w-full max-w-md min-h-52 aspect-[1.586/1] rounded-2xl lg:mx-0",
+                "bg-[linear-gradient(135deg,#33333b_0%,#1c1c21_42%,#17171b_70%,#25252c_100%)] text-white",
+                // the hairline all round, the brighter top edge, and the shadow of a thing lying on the page
+                "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.3),0_16px_32px_-16px_rgba(0,0,0,0.45)]",
+                "overflow-hidden select-none animate-enter",
                 "transition-transform duration-(--dur-slow) hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
                 className,
             )}
             {...props}
         >
-            {/* Soft ambient glows — a lit, dimensional surface rather than a
-                panel with lines drawn on it. */}
-            <div className="absolute -top-1/3 -left-1/4 w-2/3 h-2/3 rounded-full bg-background/15 blur-3xl" />
-            <div className="absolute -bottom-1/3 -right-1/4 w-1/2 h-2/3 rounded-full bg-background/8 blur-3xl" />
+            {/* light falling across the face, and along its top edge */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(255,255,255,0.10),transparent_55%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)]" />
 
             {watermark != null && (
-                <div aria-hidden className="absolute -right-8 -bottom-9 opacity-[0.06]">
+                <div aria-hidden className="pointer-events-none absolute -bottom-9 -right-8 opacity-[0.07]">
                     {watermark}
                 </div>
             )}
 
             {/* Light sweep on hover. */}
-            <div className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 bg-background/15 blur-xl translate-x-[-200%] group-hover:translate-x-[450%] transition-transform duration-[900ms] ease-out motion-reduce:hidden" />
+            <div aria-hidden className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 translate-x-[-200%] bg-white/10 blur-xl transition-transform duration-[900ms] ease-out group-hover:translate-x-[450%] motion-reduce:hidden" />
 
-            <div className="relative h-full flex flex-col justify-between p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                    {brand != null && (
-                        <span className="text-sm font-semibold tracking-tight">{brand}</span>
-                    )}
+            <div className="relative flex min-w-0 flex-col justify-between gap-4 p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-words text-sm font-semibold tracking-tight">{brand}</span>
                     {badge != null && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/15 text-2xs font-medium">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2 py-0.5 text-2xs font-medium">
                             {badge.icon}
                             {badge.label}
                         </span>
@@ -97,29 +91,24 @@ export function MembershipCard({
                 </div>
 
                 <div className="flex items-end justify-between gap-4">
-                    <div>
-                        {label != null && (
-                            <div className="text-2xs opacity-80 mb-1">
-                                {label}
-                            </div>
-                        )}
-                        {status != null && (
-                            <div className="text-lg font-medium leading-tight">{status}</div>
-                        )}
+                    <div className="min-w-0">
+                        {label != null && <div className="mb-1 text-2xs text-white/65">{label}</div>}
+                        {status != null && <div className="break-words text-lg font-medium leading-tight">{status}</div>}
                     </div>
                     {chip && (
-                        <div className="hidden sm:block w-9 h-7 rounded-md bg-background/15 border border-background/10 shrink-0" />
+                        <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9 shrink-0 text-white/45" fill="none" stroke="currentColor">
+                            <rect x="0.5" y="0.5" width="35" height="27" rx="5.5" fill="currentColor" fillOpacity="0.25" />
+                            <path d="M0 9.5h11a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H0M36 9.5H25a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h11M14 12.5V0M22 12.5V0M14 15.5V28M22 15.5V28" />
+                        </svg>
                     )}
                 </div>
 
                 {stats.length > 0 && (
-                    <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+                    <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-white/10 pt-3">
                         {stats.map((stat, i) => (
                             <div key={i}>
-                                <div className="text-base font-semibold tabular-nums leading-none">
-                                    {stat.value}
-                                </div>
-                                <div className="text-2xs opacity-80 mt-1">{stat.label}</div>
+                                <div className="text-base font-semibold leading-none tabular-nums">{stat.value}</div>
+                                <div className="mt-1 text-2xs text-white/65">{stat.label}</div>
                             </div>
                         ))}
                     </div>

@@ -74,5 +74,6 @@ import {
     { name: "onValueChange", type: "(value) => void", description: "展开项变化时触发。" },
     { name: "AccordionItem.value", type: "string", required: true, description: "该区块的唯一标识符。" },
     { name: "disabled", type: "boolean", description: "禁用单个项或整个组。" },
+    { name: "AccordionContent.keepMounted", type: "boolean", defaultValue: "false", description: "收起的内容仍留在页面中（服务端渲染），且为 inert。" },
   ]}
 />

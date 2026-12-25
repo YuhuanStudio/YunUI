@@ -57,6 +57,14 @@ import { Badge } from "@yuhuanowo/yunui";
   </span>
 </ComponentPreview>
 
+## 尺寸与移除
+
+`size="md"` 高 24px，在窄行中会收缩并截断长文字。`onRemove` 会加上移除按钮，用 `removeLabel` 为它命名。`Tag` 就是 `Badge size="md"`。
+
+<ComponentPreview title="可移除">
+  <BadgeRemoveDemo tags={["设计", "文档", "发布"]} removeLabel="移除" resetLabel="重置" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="Badge" />

@@ -35,6 +35,14 @@ import { Alert } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## Actions, meta and dismiss
+
+`meta` and `actions` sit at the end, and `onDismiss` adds a dismiss button (name it with `dismissLabel`). `titleInline` puts the body on the title's line, under it on a phone.
+
+<ComponentPreview title="With actions">
+  <AlertActionsDemo title="Update ready" body="Version 1.4 is out." meta="2 h ago" action="View" dismissLabel="Dismiss" resetLabel="Show again" />
+</ComponentPreview>
+
 ## Props
 
 `Alert` also forwards any `<div>` HTML attributes.

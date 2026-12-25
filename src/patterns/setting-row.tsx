@@ -16,10 +16,9 @@ export interface SettingRowProps {
     /** The trailing control (e.g. a `<Switch>`). */
     control?: ReactNode;
     /**
-     * Below `sm` the control drops under the title and spans the row, so a wide
-     * control (an input, a select) never squeezes the label to one character per
-     * line. Pass `false` for a small inline control such as a `<Switch>` that
-     * should stay beside its label on a phone. @defaultValue true
+     * Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox
+     * or button stays at the right at every width, and only a wide one (an input, a select, a slider, a
+     * segmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself.
      */
     stack?: boolean;
     /**
@@ -30,14 +29,19 @@ export interface SettingRowProps {
     className?: string;
 }
 
-export function SettingRow({ title, description, control, stack = true, divider = true, className }: SettingRowProps) {
+// A row is "wide" when its control holds something that needs a line to itself. The class names are written out
+// in full so that Tailwind can read them.
+const WIDE_CONTROL = "max-sm:has-[>[data-setting-control]_:is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox],[aria-haspopup=listbox],[role=radiogroup],[role=tablist],[role=slider])]:flex-col max-sm:has-[>[data-setting-control]_:is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox],[aria-haspopup=listbox],[role=radiogroup],[role=tablist],[role=slider])]:items-stretch max-sm:has-[>[data-setting-control]_:is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox],[aria-haspopup=listbox],[role=radiogroup],[role=tablist],[role=slider])]:gap-2";
+
+export function SettingRow({ title, description, control, stack, divider = true, className }: SettingRowProps) {
     return (
         <div
-            data-stack={stack ? "sm" : "never"}
+            data-stack={stack === undefined ? "auto" : stack ? "sm" : "never"}
             className={cn(
                 "flex min-h-11 gap-4 py-3",
                 divider && "border-b border-hairline last:border-0",
                 stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
+                stack === undefined && WIDE_CONTROL,
                 className,
             )}
         >
@@ -49,7 +53,7 @@ export function SettingRow({ title, description, control, stack = true, divider 
                     </div>
                 )}
             </div>
-            {control != null && <div className={cn(stack ? "min-w-0 sm:max-w-[60%] sm:shrink-0 [&>*]:max-w-full" : "shrink-0")}>{control}</div>}
+            {control != null && <div data-setting-control="" className={cn(stack === false ? "shrink-0" : "min-w-0 sm:max-w-[60%] sm:shrink-0 [&>*]:max-w-full", stack === undefined && "shrink-0")}>{control}</div>}
         </div>
     );
 }

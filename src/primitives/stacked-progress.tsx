@@ -61,7 +61,7 @@ export function StackedProgress({ segments, total, label, valueText, height = 4,
             valueText={valueText}
             height={height}
             className={className}
-            barProps={{ title: tip || valueText, "data-yunui": "stacked-progress" }}
+            {...{ barProps: { title: tip || valueText, "data-yunui": "stacked-progress" } }}
         />
     );
 }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import axe from "axe-core";
 
 /** The showcase's scripted agent: every scenario played through, then the other two views. */
@@ -187,3 +187,73 @@ test("full access answers the permission by itself", async ({ page }) => {
   await ws.getByRole("button", { name: /drops the last day/ }).click();
   await expect(ws.getByRole("button", { name: "Copy the reply" })).toBeVisible({ timeout: 30_000 });
 });
+
+/* What a composer button opens stands on that button: a small gap above it, the edges in line. */
+async function openLow(page: Page, width: number, theme: string) {
+  await page.setViewportSize({ width, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+  await page.goto("/showcase");
+  const ws = page.getByTestId("agent-workspace");
+  await ws.scrollIntoViewIfNeeded();
+  await expect.poll(() => ws.locator("button").first().evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps"))), { timeout: 30_000 }).toBe(true);
+  await page.waitForFunction(() => {
+    const seen = window as unknown as { height?: number; since?: number };
+    const height = document.documentElement.scrollHeight;
+    if (seen.height !== height) Object.assign(seen, { height, since: performance.now() });
+    return document.querySelector(".mermaid-container svg") && performance.now() - seen.since! > 600;
+  });
+  // The composer low in the window, as on a chat page: every panel has room above.
+  await ws.locator("[data-yunui=chat-composer]").evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 24));
+  return ws;
+}
+
+async function stands(page: Page, button: Locator, panel: Locator, edge: "start" | "end", name: string) {
+  await expect(panel).toBeVisible();
+  await expect.poll(async () => {
+    const [b, p] = await Promise.all([button.boundingBox(), panel.boundingBox()]);
+    const gap = b!.y - (p!.y + p!.height);
+    const off = edge === "start" ? p!.x - b!.x : p!.x + p!.width - (b!.x + b!.width);
+    // Shifted only where there is no room: then it keeps to the window's side.
+    const view = page.viewportSize()!.width;
+    const pushed = p!.x <= 13 || p!.x + p!.width >= view - 13;
+    return gap >= 4 && gap <= 10 && (Math.abs(off) <= 2 || pushed) ? "stands" : `gap ${gap.toFixed(1)}, ${edge} edge off by ${off.toFixed(1)}`;
+  }, { message: name }).toBe("stands");
+}
+
+for (const width of [1440, 390]) {
+  for (const theme of ["light", "dark"]) {
+    test(`composer menus stand on their buttons ${width}px ${theme}`, async ({ page }, testInfo) => {
+      test.setTimeout(120_000);
+      const ws = await openLow(page, width, theme);
+      const composer = ws.locator("[data-yunui=chat-composer]");
+      // the popover that is open (the context card, the effort slider)
+      const popper = page.locator("[data-radix-popper-content-wrapper] > *");
+      const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`) });
+      const check = async (name: string, button: Locator, panel: Locator, edge: "start" | "end", press = () => button.click()) => {
+        await press();
+        await stands(page, button, panel, edge, name);
+        await shot(name);
+        await page.keyboard.press("Escape");
+        await expect(panel).toBeHidden();
+      };
+      const plus = composer.getByRole("button", { name: "Add files and tools" });
+      await check("plus", plus, page.getByRole("menu"), "start");
+
+      const connectors = composer.locator("[data-yunui=chat-composer-connectors-trigger]");
+      const panel = page.locator("[data-yunui=chat-composer-connectors]");
+      if (await connectors.count()) {
+        await check("connectors", connectors, panel, "start");
+        await check("permissions", composer.locator("[data-yunui=chat-composer-modes]"), page.getByRole("menu"), "start");
+      } else {
+        await check("connectors-folded", plus, panel, "start", async () => {
+          await plus.click();
+          await page.getByRole("menuitem", { name: /Connectors/ }).click();
+        });
+      }
+      await check("context", composer.locator("[data-yunui=context-meter]"), popper, "end");
+      await check("model", composer.getByRole("button", { name: /^Select a model/ }), page.locator('[data-yunui="chat-composer-models"]'), "end");
+      await check("effort", composer.locator("[data-yunui=chat-composer-effort]"), popper, "end");
+    });
+  }
+}

@@ -44,6 +44,10 @@ const DOT: Record<StreamState, string> = {
 };
 
 export function StreamHealth({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps) {
+    // The source most rows share is said once, by the note or beside the state; a row names its own only where it differs.
+    const counts = new Map<ReactNode, number>();
+    for (const row of rows) if (row.source != null) counts.set(row.source, (counts.get(row.source) ?? 0) + 1);
+    const [common] = [...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1])[0] ?? [];
     return (
         <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl border border-border bg-card p-4", className)}>
             <header className="mb-2 flex items-center justify-between gap-3">
@@ -52,6 +56,7 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
                     <p className="m-0 flex items-center gap-1.5 text-2xs text-muted-foreground">
                         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: DOT[state] }} />
                         {stateLabel}
+                        {common != null && note == null && <span>· {common}</span>}
                     </p>
                 </div>
                 {action != null && <div className="shrink-0">{action}</div>}
@@ -61,7 +66,7 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
                     <div key={i} className="flex min-h-8 items-center justify-between gap-3 text-ui">
                         <dt className="min-w-0 truncate text-muted-foreground">
                             {r.label}
-                            {r.source != null && <span className="ml-1.5 text-2xs">{r.source}</span>}
+                            {r.source != null && r.source !== common && <span className="ml-1.5 text-2xs">{r.source}</span>}
                         </dt>
                         <dd className="m-0 shrink-0 text-right tabular-nums" title={r.value == null ? r.unknownTitle : undefined}>
                             {r.value == null ? "—" : r.value}

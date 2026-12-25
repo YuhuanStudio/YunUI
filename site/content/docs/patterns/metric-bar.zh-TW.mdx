@@ -1,6 +1,6 @@
 import { MetricBar } from "yunui/patterns";
 
-帶細橫向**比例條**的標籤列——用於「Top N」分解，例如按供應商的花費、按分類的用量、按儲存桶的容量。一個前導圖示（或色點）、一個標籤、一個右對齊的數值，以及一條彩色比例條。顏色與圖示由宿主提供。
+帶細橫向**比例條**的標籤列——用於「Top N」分解，例如按供應商的花費、按分類的用量、按儲存桶的容量。一個可選的前導圖示、一個標籤、一個右對齊的數值，以及一條彩色比例條。顏色與圖示由宿主提供。
 
 ## 匯入
 
@@ -10,7 +10,7 @@ import { MetricBar } from "@yuhuanowo/yunui/patterns";
 
 ## 範例
 
-`percentage`（0–100）填滿比例條。`color` 為比例條和色點上色；不傳則兩者都用主色。`icon` 取代色點，`icon={false}` 兩者都不顯示。`value` 靠右對齊。
+`percentage`（0–100）填滿比例條。`color` 為比例條上色；不傳則用主色。傳了 `icon` 才會在列首顯示圖示。`value` 靠右對齊。
 
 <ComponentPreview
   title="MetricBar"

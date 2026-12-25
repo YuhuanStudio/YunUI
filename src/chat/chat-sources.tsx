@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { Chevron, TextAction } from "../primitives/parts";
-import { getSafeChatHref, SourceMark, sourceMarkName } from "./source-parts";
+import { getSafeChatHref, getSafeChatImage, SourceMark, sourceMarkName } from "./source-parts";
 import type { StreamingSource } from "./chat-streaming-text";
 
 export interface SourceFaviconProps {
@@ -68,8 +68,9 @@ export function ChatSources({
   const canChange = !controlled || Boolean(onOpenChange);
   const unit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
   const summary = labels?.summary ?? `${sources.length} ${unit}`;
-  // one tile per site (a favicon, or the site's initial), up to three; the count says how many sources
-  const stack = sources.filter((source, i, all) => all.findIndex((other) => siteKey(other) === siteKey(source)) === i).slice(0, 3);
+  // One favicon per site, up to three. Without any it is one globe: letters in a row read as a word ("DAN 3 sources"),
+  // so they are kept for the opened list.
+  const stack = sources.filter((source, i, all) => getSafeChatImage(source.image) && all.findIndex((other) => siteKey(other) === siteKey(source)) === i).slice(0, 3);
   const toggleId = `${baseId}-toggle`;
   const listId = `${baseId}-list`;
   const toggle = () => {
@@ -85,7 +86,9 @@ export function ChatSources({
         {leading}
         <TextAction id={toggleId} size="md" aria-expanded={isOpen} aria-controls={listId} disabled={!canChange} onClick={toggle} className="gap-1.5">
           <span className="flex -space-x-1">
-            {stack.map((source) => <SourceMark key={source.id} src={source.image} name={sourceMarkName(source)} className="ring-1 ring-background" />)}
+            {stack.length
+              ? stack.map((source) => <SourceMark key={source.id} src={source.image} className="ring-1 ring-background" />)
+              : <SourceMark />}
           </span>
           <span className="tabular-nums">{summary}</span>
           <Chevron open={isOpen} />

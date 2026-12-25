@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { ChartEmpty, Swatch, TONE_VAR } from "./chart-parts";
+import { ScrollFade } from "./scroll-fade";
+import { linearTicks, niceMax } from "../lib/chart-math";
 
 /** Semantic roles used by the distribution charts. */
 export type ChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
@@ -104,6 +106,13 @@ const monoColor = (index: number) =>
 const valueText = (value: number, formatValue?: (value: number) => string) =>
   formatValue ? formatValue(value) : String(value);
 
+/**
+ * A slice with no tone of its own: the accent first, then neutral steps. Status colours are left to data that
+ * states one.
+ */
+const sliceColor = (datum: ChartDatum, index: number) =>
+  datum.color ?? (datum.tone ? TONE_COLOR[datum.tone] : index === 0 ? TONE_COLOR.accent : monoColor(index - 1));
+
 /** Cuts the middle 64% out of the donut. */
 const HOLE = "radial-gradient(closest-side, transparent calc(64% - 0.5px), black calc(64% + 0.5px))";
 
@@ -114,10 +123,13 @@ const BAR_GUTTER_PX = 56;
 /** `compact` slots are narrower. */
 const BAR_SLOT_COMPACT_PX = 28;
 
+/** A label's width at 11px, near enough to choose a layout by: a Han or kana character is a full em. */
+const textWidth = (text: string) => [...text].reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2e7f ? 11 : 6), 0);
+
 /**
- * A vertical comparison of nonnegative values. When the bars do not fit at 56px each, they
- * shrink to the container (no sideways scroll) and only every n-th bar prints its value and label;
- * every bar keeps its aria-label and title.
+ * A comparison of nonnegative values. Up to twelve categories whose names would not fit are drawn as rows
+ * with the name in full; a longer series shrinks to the container (no sideways scroll) and only every n-th
+ * bar prints its value and label. Every bar keeps its aria-label and title.
  */
 export function BarChart({
   data,
@@ -153,31 +165,93 @@ export function BarChart({
   const room = width > 0 ? Math.max(1, width - (showAxis ? BAR_GUTTER_PX : 0)) : Number.POSITIVE_INFINITY;
   const fits = data.length * slot <= room;
   const every = fits ? 1 : Math.max(1, Math.ceil((data.length * slot) / room));
+  // A handful of named categories whose names would be cut or dropped lies down instead: one row each, the
+  // name in full. A long series (days, buckets) stays upright and labels every n-th.
+  const columnWidth = width > 0 ? room / Math.max(1, data.length) - 12 : Number.POSITIVE_INFINITY;
+  const rows = !compact && data.length <= 12 && (!fits || data.some((datum) => textWidth(datum.label) > columnWidth * 2));
 
   if (data.length === 0) {
     return <div role="img" aria-label={ariaLabel} className={className} style={{ height }}><ChartEmpty>{emptyLabel}</ChartEmpty></div>;
+  }
+
+  // The axis is there to read a bar that carries no figure of its own.
+  const figured = every === 1;
+  const top = figured ? max : niceMax(max);
+  const bar = (datum: ChartDatum, index: number) => {
+    const value = values[index];
+    const unavailable = value === null;
+    const text = unavailable ? unavailableLabel : valueText(value, formatValue);
+    return {
+      value,
+      unavailable,
+      percent: value === null ? 0 : top > 0 ? (value / top) * 100 : 0,
+      color: datum.color ?? TONE_COLOR[datum.tone ?? "accent"],
+      text,
+      props: {
+        role: onSelect ? "button" : "img",
+        "aria-label": `${datum.label}: ${text}`,
+        "aria-disabled": onSelect ? unavailable || undefined : undefined,
+        tabIndex: 0,
+        title: `${datum.label}: ${text}`,
+        onClick: (event: MouseEvent<HTMLDivElement>) => {
+          if (unavailable) return;
+          event.currentTarget.focus({ preventScroll: true });
+          onSelect?.(datum);
+        },
+        onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+          if (onSelect && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            if (!unavailable) onSelect(datum);
+          }
+        },
+      },
+    };
+  };
+
+  if (rows) {
+    return (
+      <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
+        <div ref={scroller} data-fit="true" data-layout="rows" className="flex min-w-0 flex-col gap-2.5">
+          {data.map((datum, index) => {
+            const { unavailable, percent, color, text, props } = bar(datum, index);
+            return (
+              <div key={`${datum.id}:${index}`} className="min-w-0">
+                <div className="flex items-baseline justify-between gap-3 pb-1 text-xs">
+                  <span className="min-w-0 break-words text-soft">{datum.label}</span>
+                  <span className="shrink-0 tabular-nums text-foreground">{text}</span>
+                </div>
+                <div
+                  {...props}
+                  className={cn("relative h-2 w-full rounded-full bg-selected focus-ring", onSelect && !unavailable && "hit-area cursor-pointer hover:opacity-80", onSelect && unavailable && "cursor-not-allowed")}
+                >
+                  {!unavailable && percent > 0 && <span aria-hidden className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(percent, 1)}%`, backgroundColor: color }} />}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
       <div ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
         {/* the plot runs from 24px under the top to 24px above the bottom: the maximum and zero lines sit on it */}
-        {showAxis && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 top-6 text-2xs tabular-nums text-muted-foreground">
-            <span className="absolute inset-x-0 top-0 border-t border-hairline" />
-            <span className="absolute left-0 top-0 -translate-y-1/2 pr-1">{valueText(max, formatValue)}</span>
+        {showAxis && !figured && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-9 top-6 text-2xs tabular-nums text-muted-foreground">
+            {linearTicks(0, top, 2).filter((tick) => tick > 0).map((tick) => (
+              <span key={tick} className="absolute inset-x-0 border-t border-hairline" style={{ bottom: `${(tick / top) * 100}%` }}>
+                <span className="absolute left-0 top-0 -translate-y-1/2 pr-1">{valueText(tick, formatValue)}</span>
+              </span>
+            ))}
             <span className="absolute bottom-0 left-0 translate-y-1/2 pr-1">0</span>
           </div>
         )}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-6 border-t border-border" />
-        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && "pl-10", fits ? "gap-3" : "gap-1"))}>
+        <span aria-hidden="true" className={cn("absolute inset-x-0 border-t border-border", compact ? "bottom-6" : "bottom-9")} />
+        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && !figured && "pl-10", fits ? "gap-3" : "gap-1"))}>
         {data.map((datum, index) => {
-          const value = values[index];
-          const unavailable = value === null;
-          const percent = value === null ? 0 : max > 0 ? (value / max) * 100 : 0;
-          const color = datum.color ?? TONE_COLOR[datum.tone ?? "accent"];
-          const text = unavailable ? unavailableLabel : valueText(value, formatValue);
-          const label = `${datum.label}: ${text}`;
+          const { value, unavailable, percent, color, text, props } = bar(datum, index);
           return (
             <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0" : fits ? "min-w-14" : "min-w-0")}>
               <div className="relative mt-6 flex min-h-0 w-full flex-1 items-end justify-center">
@@ -189,21 +263,7 @@ export function BarChart({
                   {text}
                 </span>
                 <div
-                  role={onSelect ? "button" : "img"}
-                  aria-label={label}
-                  aria-disabled={onSelect ? unavailable || undefined : undefined}
-                  tabIndex={0}
-                  onClick={(event) => {
-                    if (unavailable) return;
-                    event.currentTarget.focus({ preventScroll: true });
-                    onSelect?.(datum);
-                  }}
-                  onKeyDown={(event) => {
-                    if (onSelect && (event.key === "Enter" || event.key === " ")) {
-                      event.preventDefault();
-                      if (!unavailable) onSelect(datum);
-                    }
-                  }}
+                  {...props}
                   className={cn(
                     "relative flex w-full max-w-12 justify-center rounded-t-md transition-[height,opacity] focus-ring",
                     unavailable ? "min-h-1 border border-dashed border-border bg-muted" : value === 0 ? "h-px" : "",
@@ -211,11 +271,10 @@ export function BarChart({
                     onSelect && unavailable && "cursor-not-allowed",
                   )}
                   style={unavailable ? { height: "5%" } : { height: value === 0 ? "1px" : `${Math.max(percent, 2)}%`, backgroundColor: color }}
-                  title={label}
                 />
               </div>
               {/* compact columns can be narrower than a three-letter weekday ("Wed"): the label may spill into the gap instead of being cut to "W…" */}
-              <span className={cn("h-6 pt-1.5 text-center text-2xs leading-4 tabular-nums text-muted-foreground", compact ? "whitespace-nowrap" : "max-w-28 truncate", index % every !== 0 && "invisible")}>{datum.label}</span>
+              <span className={cn("text-center text-2xs leading-4 tabular-nums text-muted-foreground", compact ? "h-6 whitespace-nowrap pt-1.5" : "h-9 max-w-28 line-clamp-2 break-words pt-1", index % every !== 0 && "invisible")}>{datum.label}</span>
             </div>
           );
         })}
@@ -252,7 +311,7 @@ export function DonutChart({
     const start = (cursor / total) * 100;
     cursor += value;
     const end = (cursor / total) * 100;
-    return [`${datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"])} ${start}% ${end}%`];
+    return [`${monochrome ? datum.color ?? monoColor(index) : sliceColor(datum, index)} ${start}% ${end}%`];
   });
   const ring = total > 0
     ? `conic-gradient(${stops.join(", ")})`
@@ -273,7 +332,7 @@ export function DonutChart({
           const available = value !== null;
           const percent = available && total > 0 ? (value / total) * 100 : null;
           const content = <>
-            <Swatch shape="square" color={available ? datum.color ?? (monochrome ? monoColor(index) : TONE_COLOR[datum.tone ?? "accent"]) : "var(--color-border)"} />
+            <Swatch shape="square" color={!available ? "var(--color-border)" : monochrome ? datum.color ?? monoColor(index) : sliceColor(datum, index)} />
             <span className="min-w-0 flex-1 truncate">{datum.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{available ? valueText(value, formatValue) : unavailableLabel}</span>
             <span className={cn("shrink-0 text-right text-muted-foreground tabular-nums", compact ? "w-8" : "w-12")}>{percent === null ? "—" : `${percent.toFixed(compact ? 0 : 1)}%`}</span>
@@ -398,7 +457,8 @@ export function Heatmap({
     <div className={cn("min-w-0", className)}>
       {/* one grid for the whole table (rows are display:contents), so every column
           lines up — separate per-row grids sized their 1fr tracks independently */}
-      <div className={cn("max-w-full overflow-x-auto overflow-y-hidden", !compact && "rounded-2xl border border-border bg-card")}>
+      <div className={cn("max-w-full", !compact && "overflow-hidden rounded-2xl border border-border bg-card")}>
+       <ScrollFade axis="x" depth={32} className="max-w-full overflow-y-hidden">
         <div
           ref={gridRef}
           role="grid"
@@ -463,6 +523,7 @@ export function Heatmap({
             })}
           </div>)}
         </div>
+       </ScrollFade>
       </div>
       {showReadout && (() => {
         const row = rows[readout.row];

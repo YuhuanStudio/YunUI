@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge, Button } from "../primitives";
+import { Button } from "../primitives";
 import { IconAction } from "../primitives/parts";
 import { ChatMessage } from "./chat-message";
 
@@ -17,7 +17,7 @@ export interface ChatNudgeAction {
 export type ChatNudgeAnchor = HTMLElement | DOMRect | { x: number; y: number } | null | undefined;
 
 export interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "style" | "onReset"> {
-  /** What it noticed ("Focus session ended"): a small line above the words, or a badge inline. */
+  /** What it noticed ("Focus session ended"): a small line of plain words above what is said. */
   label?: React.ReactNode;
   /** What the assistant says. */
   text: React.ReactNode;
@@ -25,7 +25,7 @@ export interface ChatNudgeBubbleProps extends Omit<React.HTMLAttributes<HTMLDivE
   action?: ChatNudgeAction;
   /** Reply: shown as a button, and the text itself is tappable (bubble). Omit to hide both. */
   onReply?: () => void;
-  /** Close it. Shown as a close button on the bubble. */
+  /** Close it. Shown as a close button on the bubble and on the inline card. */
   onDismiss?: () => void;
   /**
    * `bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a
@@ -108,7 +108,13 @@ export function ChatNudgeBubble({ label, text, action, onReply, onDismiss, varia
         role="system"
         variant="note"
         className={className}
-        badges={label ? <Badge variant="outline">{label}</Badge> : undefined}
+        // plain words: a capsule read as a second button
+        badges={label ? <span className="min-w-0 truncate font-medium">{label}</span> : undefined}
+        timestamp={onDismiss ? (
+          <IconAction label={labels?.dismiss ?? "Dismiss"} onClick={onDismiss} className="-m-1">
+            <X aria-hidden />
+          </IconAction>
+        ) : undefined}
         actions={
           actionButton || onReply ? (
             <>

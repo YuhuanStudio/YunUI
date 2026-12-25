@@ -29,14 +29,17 @@ export function hasMoreBelow(
 export interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
     /** Fade depth in pixels. Default 22; keep it a constant, not a percentage. */
     depth?: number;
+    /** `x` scrolls sideways and fades the right edge while more is past it (tables, charts). @defaultValue "y" */
+    axis?: "x" | "y";
 }
 
 /**
- * A vertically scrolling region that fades its bottom edge only while more content is below.
+ * A scrolling region that fades its far edge only while more content is past it: the bottom, or with
+ * `axis="x"` the right.
  * Give it a bounded height (`max-h-*` or a flex/grid parent); scrollbars are untouched.
  */
 export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function ScrollFade(
-    { depth = SCROLL_FADE_DEPTH, className, style, onScroll, children, ...rest },
+    { depth = SCROLL_FADE_DEPTH, axis = "y", className, style, onScroll, children, ...rest },
     forwarded
 ) {
     const innerRef = useRef<HTMLDivElement | null>(null);
@@ -46,8 +49,8 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
     const update = useCallback(() => {
         const el = innerRef.current;
         if (!el) return;
-        el.dataset.more = hasMoreBelow(el) ? "true" : "false";
-    }, []);
+        el.dataset.more = (axis === "x" ? el.scrollWidth - el.scrollLeft - el.clientWidth > 1 : hasMoreBelow(el)) ? "true" : "false";
+    }, [axis]);
 
     const setRef = useCallback(
         (node: HTMLDivElement | null) => {
@@ -64,22 +67,25 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
         if (!el || typeof ResizeObserver === "undefined") return;
         const observer = new ResizeObserver(update);
         observer.observe(el);
+        // Sideways the content is one wide child, whose size is enough to watch: a live table costs nothing more.
+        if (axis === "x" && el.firstElementChild) observer.observe(el.firstElementChild);
         // Content growth changes scrollHeight without resizing the scroller.
-        const mutations = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
+        const mutations = axis === "y" && typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
         mutations?.observe(el, { childList: true, subtree: true, characterData: true });
         return () => {
             observer.disconnect();
             mutations?.disconnect();
         };
-    }, [update]);
+    }, [update, axis]);
 
     return (
         <div
             ref={setRef}
             data-yunui="scroll-fade"
             data-more="false"
+            data-axis={axis}
             tabIndex={tabIndex}
-            className={cn("scroll-fade overflow-y-auto focus-ring-inset", className)}
+            className={cn("scroll-fade focus-ring-inset", axis === "x" ? "overflow-x-auto" : "overflow-y-auto", className)}
             style={{ "--scroll-fade-depth": `${depth}px`, ...style } as CSSProperties}
             onScroll={(event) => {
                 update();

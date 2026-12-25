@@ -57,8 +57,8 @@ export interface CommandPaletteProps {
     /** Rendered before anything is typed — recents, shortcuts, tips. */
     initial?: ReactNode;
     /**
-     * A hint bar under the list — result counts, keyboard legends. Omit it and
-     * the bar is not rendered at all.
+     * A hint bar under the list, usually a keyboard legend. Omit it and
+     * the bar is not rendered at all. A bar with key caps (`Kbd`) is hidden on touch.
      */
     footer?: ReactNode;
     /** Every string this renders. */
@@ -306,7 +306,8 @@ export function CommandPalette({
                 </ScrollFade>
 
                 {footer != null && (
-                    <div className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-2 text-xs text-muted-foreground">
+                    // A legend of keys is no use without a keyboard, and takes room from the list.
+                    <div className="flex items-center justify-between gap-3 [@media(hover:none)]:has-[kbd]:hidden border-t border-hairline px-4 py-2 text-xs text-muted-foreground">
                         {footer}
                     </div>
                 )}

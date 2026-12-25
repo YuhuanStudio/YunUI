@@ -8,8 +8,9 @@
 import * as React from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useScrollableTabStop } from "../lib/hooks";
 import { TextAction } from "./parts";
+import { ScrollFade } from "./scroll-fade";
+import { useScrollableTabStop } from "../lib/hooks";
 
 /**
  * Table root — wraps a `<table>` in an overflow container so wide tables scroll
@@ -36,19 +37,17 @@ export const Table = React.forwardRef<
         responsive?: boolean;
     }
 >(({ className, containerClassName, responsive, scrollLabel, ...props }, ref) => {
+    // The wrapper fades its right edge while columns are past it, and is a tab stop only then: Safari and
+    // Firefox do not focus scroll containers on their own, and a permanent tabIndex would be a dead stop.
     const scrollRef = React.useRef<HTMLDivElement>(null);
-    // Focusable ONLY while the table really overflows: Safari and Firefox do
-    // not focus scroll containers on their own, so without this the columns
-    // past the right edge are unreachable by keyboard — and a permanent
-    // tabIndex would put a dead stop on every table that fits.
-    const tabIndex = useScrollableTabStop(scrollRef);
+    const scrolls = useScrollableTabStop(scrollRef) === 0;
     return (
-    <div
+    <ScrollFade
+        axis="x"
         ref={scrollRef}
-        tabIndex={tabIndex}
-        role={tabIndex === 0 && scrollLabel ? "region" : undefined}
-        aria-label={tabIndex === 0 ? scrollLabel : undefined}
-        className={cn("relative w-full overflow-x-auto rounded-lg focus-ring", containerClassName)}
+        role={scrolls && scrollLabel ? "region" : undefined}
+        aria-label={scrolls ? scrollLabel : undefined}
+        className={cn("relative w-full rounded-lg", containerClassName)}
     >
         <table
             ref={ref}
@@ -59,7 +58,7 @@ export const Table = React.forwardRef<
             )}
             {...props}
         />
-    </div>
+    </ScrollFade>
     );
 });
 Table.displayName = "Table";
