@@ -7,7 +7,7 @@ import { useDirection } from "@radix-ui/react-direction";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/cn";
 import { useKeptRef } from "../lib/lazy-overlay";
-import { rovingIndex } from "../lib/roving";
+import { mirrorKey, rovingIndex } from "../lib/roving";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { useSlidingPill } from "../lib/use-sliding-pill";
 
@@ -199,7 +199,7 @@ export const TabsTrigger = React.forwardRef<
                 if (event.key === "Tab" && event.shiftKey) return list.leave();
                 if (event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                 let key = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
-                if (tabs.direction === "rtl") key = key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+                key = mirrorKey(key, tabs.direction);
                 const owner = event.currentTarget.closest('[role="tablist"]');
                 if (!owner) return;
                 const items = enabledTabs(owner);

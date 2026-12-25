@@ -19,7 +19,7 @@ const RULES = [
     ["copying by hand (useCopy, copyToClipboard)", /navigator\.clipboard|\bsetCopied\b/],
     ["bar drawn by hand (Progress)", /(?<![\w-])h-(?:0\.5|1|1\.5)(?![\w.])(?=[^"`']*overflow-hidden)(?=[^"`']*rounded-full)/],
     ["formatter written again (lib/format, lib/code-block)", /function (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml)\b|const (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml) =/],
-    ["layout effect helper written again (lib/motion-env)", /\? use(?:Layout)?Effect : use(?:Layout)?Effect/],
+    ["layout effect helper written again (lib/motion-env)", /\? (?:React\.)?use(?:Layout)?Effect : (?:React\.)?use(?:Layout)?Effect/],
     ["control that is not a capsule", /(?<![\w-])(?:h-(?:6|7|8|9|11)|size-(?:6|7|8|9)) (?:[^"`']* )?rounded-(?:md|lg|xl)\b(?=[^"`']*(?:focus-ring|hover:bg-))/],
 ];
 const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|tabsTriggerClass|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;

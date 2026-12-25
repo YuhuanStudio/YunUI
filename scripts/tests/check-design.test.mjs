@@ -28,6 +28,7 @@ const BROKEN = [
     ["bar drawn by hand", "src/x.tsx", 'export const X = () => <div className="h-1 overflow-hidden rounded-full" />;', "src/primitives/progress.tsx"],
     ["formatter written again", "src/x.ts", "function formatTokenCount(n) { return `${n}`; }", "src/lib/format.ts"],
     ["layout effect helper written again", "src/x.ts", 'const use = typeof window === "undefined" ? useEffect : useLayoutEffect;', "src/lib/motion-env.ts"],
+    ["layout effect helper written again", "src/x.tsx", "const use = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;", "src/lib/motion-env.ts"],
     ["menu with keys of its own", "src/x.tsx", 'export const X = () => <div role="menu" onKeyDown={move} />;', null],
     ["button without a shared focus or part", "src/x.tsx", 'export const X = () => <button type="button" className="h-6">x</button>;', null],
 ];

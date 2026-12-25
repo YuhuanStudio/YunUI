@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useOffScreen } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
 
@@ -39,21 +40,6 @@ export interface NavItemProps {
     className?: string;
 }
 
-/** True while the line is out of view, where it has no reason to move. Watches only while something runs. */
-function useOffScreen(running: boolean) {
-    const ref = useRef<HTMLSpanElement>(null);
-    const [off, setOff] = useState(false);
-    useEffect(() => {
-        const node = ref.current;
-        if (!running || !node || typeof IntersectionObserver === "undefined") return;
-        const observer = new IntersectionObserver(([entry]) => setOff(!entry.isIntersecting));
-        // the row, not the line: the line waits beside its place with a transform
-        observer.observe(node.parentElement ?? node);
-        return () => observer.disconnect();
-    }, [running]);
-    return [ref, running && off] as const;
-}
-
 /**
  * A sidebar navigation row built on the `.nav-item` class. It is a button (in-page action or
  * disclosure toggle, with `expanded`) or a Link (when `href` is set), with the same hover, focus
@@ -61,7 +47,9 @@ function useOffScreen(running: boolean) {
  */
 export function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className }: NavItemProps) {
     const { Link } = useYunUI();
-    const [line, offScreen] = useOffScreen(running);
+    const line = useRef<HTMLSpanElement>(null);
+    // the row, not the line: the line waits beside its place with a transform
+    const offScreen = useOffScreen(line, running, true);
     const cls = cn("nav-item w-full text-left", active && "active", className);
     const style = depth > 0 ? ({ "--nav-depth": depth } as CSSProperties) : undefined;
     const content = (

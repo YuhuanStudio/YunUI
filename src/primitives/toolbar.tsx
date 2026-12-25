@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
 import { rovingIndex } from "../lib/roving";
+import { useKeptRef } from "../lib/lazy-overlay";
 
 const controls = (root: HTMLElement | null) =>
     Array.from(root?.querySelectorAll<HTMLElement>("button:not([disabled]), [role=button]:not([aria-disabled=true]), a[href]") ?? []);
@@ -28,14 +29,7 @@ export interface ToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
     ({ label, variant = "floating", orientation = "horizontal", className, onKeyDown, onFocus, children, ...props }, ref) => {
         const inner = React.useRef<HTMLDivElement | null>(null);
-        const setRef = React.useCallback(
-            (node: HTMLDivElement | null) => {
-                inner.current = node;
-                if (typeof ref === "function") ref(node);
-                else if (ref) ref.current = node;
-            },
-            [ref],
-        );
+        const setRef = useKeptRef(inner, ref);
         // One Tab stop: the control last focused (else the first) stays in the tab order, the rest leave it.
         const stop = (current?: HTMLElement) => {
             const items = controls(inner.current);

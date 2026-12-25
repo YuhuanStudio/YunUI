@@ -5,6 +5,7 @@
 import type * as Primitive from '@radix-ui/react-collapsible';
 import { Slot } from '@radix-ui/react-slot';
 import * as React from 'react';
+import { useIsomorphicLayoutEffect } from '../lib/motion-env';
 import { cn } from '../lib/cn';
 import { chain, useKeptRef, useOpenState } from '../lib/lazy-overlay';
 
@@ -53,7 +54,6 @@ const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTrigge
 });
 CollapsibleTrigger.displayName = 'CollapsibleTrigger';
 
-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 /**
  * The body without a look of its own: `Accordion` animates its own way. `animation` is named only once the section has

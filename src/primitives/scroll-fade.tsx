@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useRef, type HTMLAttributes, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
 import { useScrollableTabStop } from "../lib/hooks";
+import { useKeptRef } from "../lib/lazy-overlay";
 
 // =====================================================
 // SCROLL FADE
@@ -52,14 +53,7 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
         el.dataset.more = (axis === "x" ? el.scrollWidth - el.scrollLeft - el.clientWidth > 1 : hasMoreBelow(el)) ? "true" : "false";
     }, [axis]);
 
-    const setRef = useCallback(
-        (node: HTMLDivElement | null) => {
-            innerRef.current = node;
-            if (typeof forwarded === "function") forwarded(node);
-            else if (forwarded) forwarded.current = node;
-        },
-        [forwarded]
-    );
+    const setRef = useKeptRef(innerRef, forwarded);
 
     useEffect(() => {
         update();
