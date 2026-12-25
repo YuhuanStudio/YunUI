@@ -503,7 +503,10 @@ function ProviderIconStateful({
 
     return (
         <svg
-            className={className}
+            className={`shrink-0 ${className}`}
+            role={provider ? "img" : undefined}
+            aria-label={provider || undefined}
+            aria-hidden={provider ? undefined : true}
             width={size}
             height={size}
             viewBox="0 0 24 24"

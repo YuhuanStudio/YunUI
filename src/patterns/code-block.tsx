@@ -4,7 +4,9 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { Check as CheckIcon, Copy as CopyIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
+import { codeHeaderClass } from "./code-block-header";
 import { copyToClipboard } from "../lib/clipboard";
+import { Chevron, TextAction, disclosureClass } from "../primitives/parts";
 import {
     CODE_BLOCK_FOLD_THRESHOLD,
     captureCodeBlockScroll,
@@ -51,6 +53,8 @@ interface Token {
     value: string;
 }
 
+const KEYWORD = /^\b(import|from|const|let|var|return|print|def|class|function|if|else|for|while|async|await)\b/;
+
 function tokenizeLine(line: string): Token[] {
     const tokens: Token[] = [];
     let remaining = line;
@@ -81,8 +85,7 @@ function tokenizeLine(line: string): Token[] {
             break;
         }
 
-        const keywords = ['import', 'from', 'const', 'let', 'var', 'return', 'print', 'def', 'class', 'function', 'if', 'else', 'for', 'while', 'async', 'await'];
-        const keywordMatch = remaining.match(new RegExp(`^\\b(${keywords.join('|')})\\b`));
+        const keywordMatch = remaining.match(KEYWORD);
         if (keywordMatch) {
             tokens.push({ type: 'keyword', value: keywordMatch[0] });
             pos += keywordMatch[0].length;
@@ -176,7 +179,7 @@ function highlightCode(code: string, showLineNumbers: boolean): string {
     // but #52525b is 2.57:1 before the opacity even applies, and half of that
     // is invisible. Being subtle and being unreadable are different goals.
     const lineNumber = showLineNumbers
-        ? `<span class="table-cell select-none text-right pr-4 w-8 text-muted-foreground text-xs opacity-0 group-hover:opacity-100 transition-opacity">${i + 1}</span>`
+        ? `<span class="table-cell select-none text-right pr-3 w-8 text-muted-foreground text-xs opacity-0 group-hover:opacity-100 transition-opacity">${i + 1}</span>`
         : '';
     return `<div class="table-row group">${lineNumber}<span class="table-cell">${rendered}</span></div>`;
     }).join('');
@@ -347,67 +350,57 @@ export function CodeBlock({
 
     return (
         <div className={cn("my-3 w-full min-w-0 overflow-hidden rounded-lg border border-hairline bg-background", className)}>
-            <div ref={headerRef} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-hairline bg-muted px-2 py-1.5">
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+            {/* The header of both code blocks: 36px, what it is, how long, copy. */}
+            <div ref={headerRef} className={codeHeaderClass}>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
                     {hasTabs ? (
-                        <div role="group" aria-label={tabGroupLabel} className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                        <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
                             {tabs!.map((tab) => (
-                                <button
-                                    type="button"
+                                <TextAction
                                     key={tab.id}
                                     aria-pressed={activeTabData?.id === tab.id}
                                     onClick={() => handleTabChange(tab.id)}
-                                    className={cn(
-                                        "min-h-6 min-w-0 max-w-full break-words rounded-md px-2 py-1 text-left text-xs font-medium leading-tight transition-colors focus-ring",
-                                        activeTabData?.id === tab.id
-                                            ? "bg-(--accent-subtle) text-foreground"
-                                            : "text-soft hover:bg-selected",
-                                    )}
+                                    className={cn("focus-ring-inset", activeTabData?.id === tab.id ? "bg-selected text-foreground" : "hover:bg-selected")}
                                 >
                                     {tab.label}
-                                </button>
+                                </TextAction>
                             ))}
                         </div>
                     ) : (
-                        <span className={cn("min-w-0 flex-1 truncate font-mono text-xs font-medium text-soft", !filename && "font-sans")} title={filename || currentLanguage}>
+                        <span className={cn("min-w-0 truncate text-xs font-medium text-soft", filename && "font-mono")} title={filename || currentLanguage}>
                             {filename || currentLanguage}
                         </span>
                     )}
-                    {filename && !hasTabs && (
-                        <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-2xs text-soft">
-                            {currentLanguage}
-                        </span>
-                    )}
-                    <span className="shrink-0 text-2xs text-soft">
+                    {filename && !hasTabs && <span className="shrink-0 text-2xs text-muted-foreground">{currentLanguage}</span>}
+                    <span className={cn("shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground", hasTabs && "max-sm:hidden")}>
                         {translateCodeBlockLabel(translate, "lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
                     </span>
                     {currentCode.split("\n").some((line) => line.length > 72) && (
-                        <span className="shrink-0 text-2xs text-soft">
+                        <span className="min-w-0 truncate text-2xs text-muted-foreground max-sm:hidden">
                             {scrollCueLabel} <span aria-hidden="true">→</span>
                         </span>
                     )}
                 </div>
                 {copyable && (
-                    <button
+                    <TextAction
                         ref={copyButtonRef}
-                        type="button"
                         aria-label={copied ? copiedText : copyFullLabel}
                         onClick={handleCopy}
-                        className="ml-auto inline-flex min-h-6 shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-soft transition-colors hover:bg-selected focus-ring"
+                        className={cn("hover:bg-selected", copied && "text-success hover:text-success")}
                     >
-                        {copied ? <CheckIcon className="h-3.5 w-3.5 text-(--success)" /> : <CopyIcon className="h-3.5 w-3.5" />}
-                        <span className={copied ? "text-(--success)" : "text-soft"}>{copied ? copiedText : copyText}</span>
-                    </button>
+                        {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+                        {copied ? copiedText : copyText}
+                    </TextAction>
                 )}
             </div>
-            {copyError && <p role="alert" className="border-b border-hairline px-2 py-1 text-xs text-soft">{copyErrorLabel}</p>}
+            {copyError && <p role="alert" className="border-b border-hairline px-3 py-1 text-xs text-error">{copyErrorLabel}</p>}
             <pre
                 ref={codeRegionRef}
                 id={`${codeBlockId}-code`}
                 tabIndex={0}
                 aria-label={codeRegionLabel}
                 onKeyDown={handleCodeKeyDown}
-                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-2 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && "code-with-line-numbers")}
+                className={cn("m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-background px-3 py-2 font-mono text-sm leading-[1.5] focus-ring-inset", showLineNumbers && "code-with-line-numbers")}
             >
                 <code className="block font-mono text-foreground" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
             </pre>
@@ -418,9 +411,10 @@ export function CodeBlock({
                     aria-expanded={expanded}
                     aria-controls={`${codeBlockId}-code`}
                     onClick={toggleExpanded}
-                    className="flex min-h-7 w-full items-center border-t border-hairline px-2 py-1 text-left text-xs text-soft transition-colors hover:bg-hover focus-ring-inset"
+                    className={cn(disclosureClass, "rounded-none border-t border-hairline px-3 text-xs text-soft")}
                 >
                     {expanded ? showLessLabel : showAllLabel}
+                    <Chevron open={expanded} />
                 </button>
             )}
         </div>

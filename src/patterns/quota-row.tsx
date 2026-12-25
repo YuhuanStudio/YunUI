@@ -39,24 +39,26 @@ export interface QuotaRowProps {
 /** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
 export function QuotaRow({ name, subtitle, badges, limits = [], blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps) {
   return (
-    <div data-yunui="quota-row" data-blocked={blocked || undefined} className={cn("flex flex-wrap items-center gap-3 py-2.5", blocked && "opacity-80", className)}>
+    <div data-yunui="quota-row" data-blocked={blocked || undefined} className={cn("flex min-h-11 flex-wrap items-center gap-3 border-b border-hairline py-2 last:border-0", className)}>
       <div className="min-w-0 flex-1 basis-48">
-        <p className="flex items-center gap-2 truncate text-sm font-medium">
-          <span className="truncate">{name}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          {/* A paused person is still read: muted ink, never a dimmed row. */}
+          <span title={typeof name === "string" ? name : undefined} className={cn("min-w-0 truncate text-ui font-medium", blocked && "text-muted-foreground")}>{name}</span>
           {badges}
-        </p>
-        {subtitle != null && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+        {subtitle != null && <p className="m-0 truncate text-2xs text-muted-foreground">{subtitle}</p>}
       </div>
       {limits.map((l) => (
         <Input
-          key={l.id}
+          // uncontrolled: a new value from the host remounts the field so it does not show the old one
+          key={`${l.id}:${l.value ?? ""}`}
           type="number"
           min={l.min ?? 0}
           step={l.step}
           defaultValue={l.value ?? ""}
           placeholder={l.placeholder}
           aria-label={l.ariaLabel}
-          className="h-8 w-20"
+          className="h-7 w-20 rounded-lg px-2.5 tabular-nums md:text-xs"
           onBlur={(e) => l.onCommit(e.target.value === "" ? null : Number(e.target.value))}
         />
       ))}

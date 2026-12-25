@@ -27,7 +27,7 @@ export function SkeletonSwap({ ready, skeleton, children, className }: SkeletonS
     }
     if (!hadSkeleton.current) return <>{children}</>;
     return (
-        <div data-yunui="skeleton-swap" data-swap={ready ? "ready" : "loading"} className={cn("grid", className)}>
+        <div data-yunui="skeleton-swap" data-swap={ready ? "ready" : "loading"} aria-busy={!ready || undefined} className={cn("grid", className)}>
             {!skeletonGone && (
                 <div
                     aria-hidden="true"

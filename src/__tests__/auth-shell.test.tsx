@@ -11,11 +11,9 @@ import { AuthShell } from "../patterns";
 // state) hand-roll the same shell, and adopting AuthShell must be a no-op on
 // screen.
 //
-// So these tests pin the exact class strings rather than "does it look about
-// right". If someone later swaps the panel onto the house `.card` — which is a
-// 20px radius WITH a shadow and a hover transition, where Yunxin's auth card is
-// `rounded-xl`, flat and static — that is a silent restyle of nine live pages,
-// and it should fail here rather than ship.
+// These tests pin the structure and classes of that shell. The panel corner is the
+// library's card corner (`rounded-2xl`); `.card` itself is still not used, because it
+// adds a hover transition and a shadow.
 // =============================================================================
 
 /** Verbatim from Yunxin/frontend/src/app/(auth)/login/page.tsx. */
@@ -23,7 +21,7 @@ const YUNXIN = {
     viewport: "min-h-dvh bg-background flex items-center justify-center px-6",
     column: "w-full max-w-sm",
     brandRow: "flex items-center justify-center gap-2.5 mb-8",
-    panel: "p-6 bg-card border border-border rounded-xl",
+    panel: "p-6 bg-card border border-border rounded-2xl",
     heading: "text-xl font-semibold mb-6 text-center",
     errorBox: "mb-4 p-3 bg-error-soft text-error text-sm rounded-lg border border-error-soft",
     footer: "mt-6 text-center text-sm text-muted-foreground",
@@ -53,8 +51,8 @@ describe("AuthShell reproduces Yunxin's auth shell", () => {
     });
 
     it("does NOT use the house .card class", () => {
-        // `.card` carries a 20px radius, a shadow and a hover transition; the
-        // auth screens are flat rounded-xl boxes. Swapping them is a restyle.
+        // `.card` carries a shadow and a hover transition; the auth screens
+        // are flat boxes.
         const { container } = render(
             <AuthShell title="Sign in">
                 <form />

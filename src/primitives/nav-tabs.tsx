@@ -44,15 +44,17 @@ export function NavTabs({ tabs, activeKey, onChange, className = "", ariaLabel }
                 <span ref={pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-underline" data-ready="false" />
                 {tabs.map((tab) => {
                     const active = tab.key === activeKey;
-                    const cls = `nav-tab ${active ? "active" : ""}`;
+                    // 36px like Tabs. No touch ::after: it would take over the one that draws the tab's bar.
+                    const cls = `nav-tab h-9 shrink-0 rounded-xl ${active ? "active" : ""}`;
                     return tab.href ? (
-                        <Link key={tab.key} href={tab.href} className={cls} aria-current={active ? "page" : undefined}>
+                        <Link key={tab.key} href={tab.href} className={cls} data-no-tap-target="" aria-current={active ? "page" : undefined}>
                             {tab.label}
                         </Link>
                     ) : (
                         <button
                             key={tab.key}
                             type="button"
+                            data-no-tap-target=""
                             onClick={() => onChange?.(tab.key)}
                             className={cls}
                             aria-current={active ? "true" : undefined}

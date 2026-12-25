@@ -12,6 +12,7 @@ import {
 import { cn } from "../lib/cn";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../primitives/table";
 import type { SegmentTone } from "../primitives/segmented-bar";
+import { Segmented } from "../primitives/segmented";
 
 // =====================================================
 // TRACE TIMELINE
@@ -94,6 +95,10 @@ export interface TraceTimelineProps {
   formatTime?: (t: number) => string;
   /** Accessible name of the whole timeline, e.g. "Request 8f2c timeline". */
   label: string;
+  /** Visible heading. Omit when the page already has one. */
+  title?: ReactNode;
+  /** `"card"` draws a box around the timeline; leave `"plain"` inside one. @defaultValue "plain" */
+  surface?: "plain" | "card";
   labels?: TraceTimelineLabels;
   /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
   expanded?: string[];
@@ -125,6 +130,8 @@ export function TraceTimeline({
   duration,
   formatTime = defaultFormat,
   label,
+  title,
+  surface = "plain",
   labels,
   expanded: expandedProp,
   defaultExpanded,
@@ -242,24 +249,16 @@ export function TraceTimeline({
   const rowLabel = (id: string) => tracks.find((t) => t.id === id)?.label;
 
   return (
-    <div className={cn("flex flex-col gap-2", className)} role="group" aria-label={label}>
-      <div className="flex items-center justify-end">
-        <div role="group" aria-label={L.view} className="inline-flex rounded-lg bg-muted p-0.5 text-xs">
-          {(["timeline", "table"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={cn(
-                "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors focus-ring",
-                view === v && "bg-background text-foreground shadow-sm",
-              )}
-            >
-              {L[v]}
-            </button>
-          ))}
-        </div>
+    <div className={cn("flex flex-col gap-2", surface === "card" && "rounded-2xl border border-border bg-card p-4", className)} role="group" aria-label={label}>
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        {title != null ? <h3 className="m-0 min-w-0 truncate text-sm font-semibold">{title}</h3> : <span />}
+        <Segmented
+          aria-label={L.view}
+          options={[{ value: "timeline" as const, label: L.timeline }, { value: "table" as const, label: L.table }]}
+          value={view}
+          onChange={setView}
+          className="shrink-0"
+        />
       </div>
 
       {view === "table" ? (
@@ -312,11 +311,9 @@ export function TraceTimeline({
                 {Array.from({ length: TICKS + 1 }, (_, i) => (
                   <span
                     key={i}
-                    className={cn(
-                      "absolute top-0 whitespace-nowrap",
-                      i === 0 ? "" : i === TICKS ? "-translate-x-full" : "-translate-x-1/2",
-                    )}
-                    style={{ left: `${(i / TICKS) * 100}%` }}
+                    className={cn("absolute top-0 whitespace-nowrap", i > 0 && i < TICKS && "-translate-x-1/2")}
+                    // anchored on the right, the last label has room for its width and cannot wrap
+                    style={i === TICKS ? { right: 0 } : { left: `${(i / TICKS) * 100}%` }}
                   >
                     {formatTime((axis * i) / TICKS)}
                   </span>
@@ -334,7 +331,9 @@ export function TraceTimeline({
                       <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
                         {t.label}
                       </div>
-                      <div className="relative h-7 flex-1 rounded-md bg-muted-soft">
+                      {/* the lane above the bars holds the marker heads; their lines pass behind the bars, never over a name */}
+                      <div className="relative h-8 flex-1">
+                        <div className="absolute inset-x-0 bottom-0 h-6 rounded-md bg-muted-soft" />
                         {markers
                           .filter((m) => finite(m.at) && (!m.track || m.track === t.id))
                           .map((m) => (
@@ -342,12 +341,12 @@ export function TraceTimeline({
                               key={m.id}
                               data-trace-marker={m.id}
                               title={`${m.label} · ${formatTime(m.at)}`}
-                              className="pointer-events-auto absolute inset-y-0 z-10 w-px"
+                              className="pointer-events-auto absolute inset-y-0 w-px"
                               style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}
                             >
                               <span
                                 aria-hidden
-                                className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45"
+                                className="absolute top-px left-1/2 size-1.5 -translate-x-1/2 rotate-45"
                                 style={{ backgroundColor: markerColor(m) }}
                               />
                             </span>
@@ -381,7 +380,7 @@ export function TraceTimeline({
                               onClick={() => toggle(s)}
                               onKeyDown={(e) => onKeyDown(e, s)}
                               className={cn(
-                                "yunui-fine-print absolute inset-y-0.5 flex min-w-0 items-center overflow-hidden rounded-md border-l-2 px-1.5 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                "yunui-fine-print @container absolute bottom-0 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
                               )}
@@ -389,10 +388,12 @@ export function TraceTimeline({
                                 left: `${left}%`,
                                 width: `${width}%`,
                                 borderColor: c,
-                                backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 34 : 20}%, transparent)`,
+                                // opaque, so the text keeps one contrast and marker lines stay behind it
+                                backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 26 : 14}%, var(--color-card))`,
                               }}
                             >
-                              <span className="truncate">{s.label}</span>
+                              {/* too narrow for a word: the name stays in the label and tooltip */}
+                              <span className="truncate px-1.5 @max-[2.5rem]:hidden">{s.label}</span>
                             </button>
                           );
                         })}
@@ -404,7 +405,7 @@ export function TraceTimeline({
                         id={`${uid}-${s.id}`}
                         role="region"
                         aria-label={s.label}
-                        className="mt-1.5 ml-27 rounded-lg border border-border bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
+                        className="mt-1 ml-27 rounded-lg bg-muted-soft px-3 py-2 text-xs text-muted-foreground"
                       >
                         <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
                           <span

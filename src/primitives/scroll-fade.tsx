@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useRef, type HTMLAttributes, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { useScrollableTabStop } from "../lib/hooks";
 
 // =====================================================
 // SCROLL FADE
@@ -40,6 +41,8 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
 ) {
     const innerRef = useRef<HTMLDivElement | null>(null);
 
+    const tabIndex = useScrollableTabStop(innerRef);
+
     const update = useCallback(() => {
         const el = innerRef.current;
         if (!el) return;
@@ -75,7 +78,8 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(function S
             ref={setRef}
             data-yunui="scroll-fade"
             data-more="false"
-            className={cn("scroll-fade overflow-y-auto", className)}
+            tabIndex={tabIndex}
+            className={cn("scroll-fade overflow-y-auto focus-ring-inset", className)}
             style={{ "--scroll-fade-depth": `${depth}px`, ...style } as CSSProperties}
             onScroll={(event) => {
                 update();

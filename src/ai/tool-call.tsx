@@ -12,11 +12,12 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Check, ChevronDown, CircleAlert, Copy, Loader2, RotateCcw, ShieldQuestion, Ban } from "lucide-react";
+import { Check, Copy, RotateCcw } from "lucide-react";
 import { cn } from "../lib/cn";
-import { NavStateIndicator } from "../patterns/nav-state-indicator";
 import { mergeLabels } from "../lib/merge-labels";
-import { TextShimmer } from "../primitives/text-shimmer";
+import { Button } from "../primitives/button";
+import { TextAction } from "../primitives/parts";
+import { agentIndent, agentMonoClass, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, type AgentRowState } from "./agent-row";
 
 export type ToolCallStatus = "running" | "success" | "error" | "approval" | "denied";
 
@@ -61,7 +62,7 @@ export interface ToolCallProps {
   /** The call in plain words ("Searched issues in repo"). Shimmers while running. */
   title: string;
   status: ToolCallStatus;
-  /** The tool's mark: an icon or logo, 16px. */
+  /** The tool's mark: an icon or logo, drawn at 14px. */
   mark?: ReactNode;
   /** Quiet meta beside the status ("4 results"). */
   summary?: string;
@@ -87,22 +88,7 @@ export interface ToolCallProps {
   className?: string;
 }
 
-function StatusIcon({ status }: { status: ToolCallStatus }) {
-  const common = "h-4 w-4 shrink-0";
-  // Keyed so each state change replays the quick swap.
-  switch (status) {
-    case "running":
-      return <span key="running" className="yunui-icon-swap"><Loader2 aria-hidden className={cn(common, "text-muted-foreground motion-safe:animate-spin")} /></span>;
-    case "success":
-      return <span key="success" className="yunui-icon-swap yunui-check-draw"><Check aria-hidden className={cn(common, "text-(--success)")} /></span>;
-    case "error":
-      return <span key="error" className="yunui-icon-swap"><CircleAlert aria-hidden className={cn(common, "text-(--error)")} /></span>;
-    case "approval":
-      return <span key="approval" className="yunui-icon-swap"><ShieldQuestion aria-hidden className={cn(common, "text-primary")} /></span>;
-    default:
-      return <span key="denied" className="yunui-icon-swap"><Ban aria-hidden className={cn(common, "text-muted-foreground")} /></span>;
-  }
-}
+const ROW_STATE: Record<ToolCallStatus, AgentRowState> = { running: "running", success: "done", error: "failed", approval: "waiting", denied: "cancelled" };
 
 function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; label: string; copiedLabel: string; failedLabel: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -121,13 +107,13 @@ function CopyButton({ text, label, copiedLabel, failedLabel }: { text: string; l
   const shown = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : label;
   return (
     // Fixed-width slot: the label swaps in place so the row never changes width.
-    <button type="button" onClick={onClick} className="inline-flex h-6 min-w-[4.5rem] items-center justify-center gap-1 rounded-md px-1.5 text-2xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">
+    <TextAction onClick={onClick} className="min-w-[4.5rem]">
       <span key={state} className="yunui-swap-in inline-flex items-center gap-1">
-        {state === "copied" ? <Check aria-hidden className="h-3 w-3 text-(--success)" /> : <Copy aria-hidden className="h-3 w-3" />}
+        {state === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
         {shown}
       </span>
       <span role="status" className="sr-only">{state === "idle" ? "" : shown}</span>
-    </button>
+    </TextAction>
   );
 }
 
@@ -142,11 +128,11 @@ function Block({ title, text, maxLines, labels }: { title: string; text: string;
         <span className="text-2xs font-medium text-muted-foreground">{title}</span>
         <CopyButton text={text} label={labels.copy} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
       </div>
-      <pre tabIndex={0} className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted px-2.5 py-2 font-mono text-xs leading-relaxed text-foreground focus-ring">{shown}</pre>
+      <pre tabIndex={0} className={cn(agentMonoClass, "mt-1")}>{shown}</pre>
       {long ? (
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1 text-2xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+        <TextAction aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="mt-1">
           {expanded ? labels.showLess : labels.showMore}
-        </button>
+        </TextAction>
       ) : null}
     </div>
   );
@@ -206,52 +192,47 @@ export function ToolCall({
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const detailsId = `${baseId}-details`;
+  const state = ROW_STATE[status];
+  const indent = agentIndent(Boolean(mark));
   return (
-    <div data-yunui="tool-call" data-status={status} style={{ ["--i" as string]: index }} className={cn("relative min-w-0 rounded-xl", status === "approval" && "ring-1 ring-border", className)}>
-      <div className="relative flex min-h-9 items-center gap-2 py-1 pl-5 pr-2">
-        {/* The line breathes beside the call that is running, and stands still beside the one that waits for you. */}
-        <NavStateIndicator active={status === "running" || status === "approval"} running={status === "running"} />
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={hasDetails ? isOpen : undefined}
-          aria-controls={hasDetails ? detailsId : undefined}
-          disabled={!hasDetails}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-ui disabled:cursor-default focus-ring"
-        >
-          {mark ? <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground" aria-hidden>{mark}</span> : null}
-          {status === "running" ? (
-            <TextShimmer text={title} className="min-w-0 truncate text-foreground" />
-          ) : (
-            <span className={cn("min-w-0 truncate", status === "success" ? "text-foreground" : status === "denied" ? "text-muted-foreground line-through decoration-muted-foreground/40" : "text-foreground")}>{title}</span>
-          )}
-          {meta ? <span className="ml-auto shrink-0 pl-2 text-xs tabular-nums text-muted-foreground">{meta}</span> : null}
-        </button>
-        {status === "approval" ? (
-          <span className="flex shrink-0 items-center gap-1">
-            <button type="button" disabled={!onDeny} onClick={onDeny} className="h-7 rounded-lg px-2.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:opacity-50 focus-ring">{copy.deny}</button>
-            <button type="button" disabled={!onApprove} onClick={onApprove} className="h-7 rounded-lg bg-foreground px-2.5 text-xs text-background transition-opacity hover:opacity-90 disabled:opacity-50 focus-ring">{copy.allow}</button>
-          </span>
-        ) : null}
-        {status === "error" && onRetry ? (
-          <button type="button" onClick={onRetry} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-xs text-foreground transition-colors hover:bg-hover focus-ring">
-            <RotateCcw aria-hidden className="h-3 w-3" />
-            {copy.retry}
-          </button>
-        ) : null}
-        <StatusIcon status={status} />
-        {hasDetails ? <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--ease-spring)", isOpen && "rotate-180")} /> : null}
-      </div>
-      {reason ? <p className="px-2 pb-1.5 pl-11 text-xs leading-snug text-muted-foreground">{reason}</p> : null}
-      {hasDetails ? (
-        <div id={detailsId} data-open={isOpen} inert={!isOpen} aria-hidden={!isOpen} className="yunui-disclosure">
-          <div>
-            <div className="flex flex-col gap-2.5 pb-2.5 pl-5 pr-2 pt-1">
-              {input ? <Block title={copy.input} text={input} maxLines={maxLines} labels={copy} /> : null}
-              {output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null}
-            </div>
-          </div>
+    <div data-yunui="tool-call" data-status={status} style={{ ["--i" as string]: index }} className={cn("min-w-0", className)}>
+      <AgentRowLine
+        mark={mark ? <span aria-hidden className="flex [&_img]:size-3.5 [&_svg]:size-3.5">{mark}</span> : undefined}
+        title={title}
+        live={status === "running"}
+        marked={status === "approval"}
+        titleClassName={status === "denied" ? "text-muted-foreground" : undefined}
+        status={<AgentStatus state={state} label={statusText} />}
+        meta={meta}
+        open={hasDetails ? isOpen : undefined}
+        onClick={toggle}
+        disabled={!hasDetails}
+        aria-expanded={hasDetails ? isOpen : undefined}
+        aria-controls={hasDetails ? detailsId : undefined}
+      />
+      {reason || (status === "error" && onRetry) ? (
+        <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 pb-1 pr-2", indent)}>
+          {reason ? <p className="m-0 min-w-0 break-words text-xs text-muted-foreground">{reason}</p> : null}
+          {status === "error" && onRetry ? (
+            <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+              <RotateCcw aria-hidden className="size-3.5" />
+              {copy.retry}
+            </Button>
+          ) : null}
         </div>
+      ) : null}
+      {status === "approval" ? (
+        <div className={cn("pb-1.5 pr-2 pt-0.5", indent)}>
+          <AgentDecision allowLabel={copy.allow} denyLabel={copy.deny} onAllow={onApprove} onDeny={onDeny} />
+        </div>
+      ) : null}
+      {hasDetails ? (
+        <AgentDisclosure id={detailsId} open={isOpen}>
+          <div className={cn("flex flex-col gap-2 pb-2 pr-2 pt-1", indent)}>
+            {input ? <Block title={copy.input} text={input} maxLines={maxLines} labels={copy} /> : null}
+            {output ? <Block title={copy.output} text={output} maxLines={maxLines} labels={copy} /> : null}
+          </div>
+        </AgentDisclosure>
       ) : null}
       <span role="status" aria-live="polite" className="sr-only">{announce}</span>
     </div>
@@ -336,36 +317,32 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
   const headline = approval > 0 ? copy.waiting : running > 0 ? copy.using(calls.length) : copy.used(calls.length);
   const listId = `${baseId}-list`;
   return (
-    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card", className)}>
-      <button
-        type="button"
+    <div data-yunui="tool-call-group" data-busy={busy || undefined} className={cn("min-w-0 rounded-2xl border border-border bg-card p-1", className)}>
+      <AgentRowLine
+        mark={marks ? <span className="flex -space-x-1.5 [&_svg]:size-3.5" aria-hidden>{marks}</span> : undefined}
+        title={headline}
+        live={busy && approval === 0}
+        marked={approval > 0}
+        titleClassName={busy ? undefined : "yunui-swap-in"}
+        status={failed > 0 ? <AgentStatus state="failed" label={copy.failed(failed)} /> : null}
+        meta={busy ? undefined : duration}
+        open={isOpen}
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => {
           touched.current = true;
           set(!isOpen);
         }}
-        className="flex min-h-10 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-ui focus-ring"
-      >
-        {marks ? <span className="flex -space-x-1.5 text-muted-foreground" aria-hidden>{marks}</span> : null}
-        {busy ? <TextShimmer text={headline} className="min-w-0 truncate text-foreground" /> : <span key="done" className="yunui-swap-in min-w-0 truncate text-foreground">{headline}</span>}
-        <span className="ml-auto flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground">
-          {failed > 0 ? <span className="text-(--error)">{copy.failed(failed)}</span> : null}
-          {duration && !busy ? <span>{duration}</span> : null}
-        </span>
-        <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--ease-spring)", isOpen && "rotate-180")} />
-      </button>
-      <div id={listId} data-open={isOpen} inert={!isOpen} aria-hidden={!isOpen} className="yunui-disclosure">
-        <div>
-          <div className="border-t border-hairline py-1">
-            {calls.map((call, i) => (
-              <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
-                <Fragment>{call}</Fragment>
-              </div>
-            ))}
-          </div>
+      />
+      <AgentDisclosure id={listId} open={isOpen}>
+        <div className="mt-1 border-t border-hairline pt-1">
+          {calls.map((call, i) => (
+            <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
+              <Fragment>{call}</Fragment>
+            </div>
+          ))}
         </div>
-      </div>
+      </AgentDisclosure>
     </div>
   );
 }

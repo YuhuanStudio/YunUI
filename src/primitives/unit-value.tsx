@@ -17,7 +17,7 @@ export interface UnitValueProps extends HTMLAttributes<HTMLSpanElement> {
  */
 export function UnitValue({ value, unit, className, ...rest }: UnitValueProps) {
     return (
-        <span data-yunui="unit-value" className={cn("tabular-nums", className)} {...rest}>
+        <span data-yunui="unit-value" className={cn("whitespace-nowrap tabular-nums", className)} {...rest}>
             {value}
             {unit ? <span className="text-xs font-normal text-muted-foreground">{" "}{unit}</span> : null}
         </span>

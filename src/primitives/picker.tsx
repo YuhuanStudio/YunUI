@@ -4,7 +4,7 @@ import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Loader2, Pin, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Chevron, panelClass } from "./parts";
+import { Chevron, IconAction, panelClass, TextAction } from "./parts";
 import { isComposingKey } from "../lib/composing";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
@@ -460,7 +460,7 @@ export function Picker(props: PickerProps) {
     return (
         <div ref={rootRef} className={cn("relative", variant === "ghost" ? "w-fit max-w-full" : "w-full", className)} onKeyDown={onKeyDown}>
             {multiple ? (
-                <div data-yunui="picker-field" onClick={toggle} className={cn(field, "cursor-pointer gap-1 pr-1.5", values.length > 0 && "pl-1.5", "focus-within:ring-2 focus-within:ring-ring/40")}>
+                <div data-yunui="picker-field" onClick={toggle} className={cn(field, "cursor-pointer gap-1 pr-1.5", values.length > 0 && "pl-1.5", "field-focus-within")}>
                     <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
                         {values.length === 0 && <span className="truncate text-muted-foreground">{L.placeholder}</span>}
                         {values.slice(0, Math.max(0, maxChips)).map((value) => {
@@ -470,9 +470,9 @@ export function Picker(props: PickerProps) {
                                 <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-0 shrink items-center gap-1 rounded-md bg-hover pl-1.5 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
                                     {o?.icon && <Mark>{o.icon}</Mark>}
                                     <span className="min-w-0 max-w-36 truncate">{label}</span>
-                                    <button type="button" disabled={disabled} aria-label={L.removeChip(label)} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn(miniButton, size === "sm" && "size-5")}>
+                                    <IconAction label={L.removeChip(label)} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn("[&_svg]:size-3", size === "sm" && "size-5")}>
                                         <X size={11} aria-hidden />
-                                    </button>
+                                    </IconAction>
                                 </span>
                             );
                         })}
@@ -483,9 +483,9 @@ export function Picker(props: PickerProps) {
                         )}
                     </span>
                     {clearable && values.length > 0 && (
-                        <button type="button" disabled={disabled} title={L.clearAll} aria-label={L.clearAll} onClick={(e) => { e.stopPropagation(); emit([]); }} className={miniButton}>
+                        <IconAction label={L.clearAll} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit([]); }}>
                             <X size={13} aria-hidden />
-                        </button>
+                        </IconAction>
                     )}
                     <button
                         ref={triggerRef}
@@ -508,9 +508,9 @@ export function Picker(props: PickerProps) {
                         {!(clearable && single) && chevron}
                     </button>
                     {clearable && single && !disabled && (
-                        <button type="button" aria-label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className={cn(miniButton, "absolute right-1.5 top-1/2 -translate-y-1/2")}>
+                        <IconAction label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
                             <X size={13} aria-hidden />
-                        </button>
+                        </IconAction>
                     )}
                 </>
             )}
@@ -549,9 +549,9 @@ export function Picker(props: PickerProps) {
                             {loading
                                 ? <span className="inline-flex size-6 items-center justify-center text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></span>
                                 : query && (
-                                    <button type="button" title={L.clearSearch} aria-label={L.clearSearch} onClick={() => { setQuery(""); inputRef.current?.focus(); }} className={miniButton}>
+                                    <IconAction label={L.clearSearch} onClick={() => { setQuery(""); inputRef.current?.focus(); }}>
                                         <X size={13} aria-hidden />
-                                    </button>
+                                    </IconAction>
                                 )}
                             {filterable && (
                                 <FilterMenu
@@ -603,7 +603,7 @@ export function Picker(props: PickerProps) {
                             </Section>
                         ))}
                         {custom && (
-                            <button type="button" role="option" aria-selected="false" id={`${uid}-custom`} onClick={() => pick(typed)} className={cn("dropdown-item min-h-8 w-full gap-2 text-left", focusRing)}>
+                            <button type="button" role="option" aria-selected="false" id={`${uid}-custom`} onClick={() => pick(typed)} className={cn("dropdown-item min-h-8 w-full gap-2 text-left", "focus-ring-inset")}>
                                 <Mark><Plus size={14} aria-hidden /></Mark>
                                 <span className="min-w-0 flex-1 truncate">{L.create(typed)}</span>
                             </button>
@@ -623,7 +623,7 @@ export function Picker(props: PickerProps) {
                             <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>
                             {atMax && <span className="truncate">{L.maxReached}</span>}
                             {values.length > 0 && (
-                                <button type="button" onClick={() => emit([])} className={cn("ml-auto h-6 rounded-md px-2 transition-colors hover:bg-hover hover:text-foreground", focusRing)}>{L.clear}</button>
+                                <TextAction onClick={() => emit([])} className="ml-auto">{L.clear}</TextAction>
                             )}
                         </div>
                     )}
@@ -749,7 +749,7 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
 }) {
     const count = active.length + (group ? 1 : 0);
     const item = (key: string, on: boolean, toggle: () => void, text: ReactNode, mark?: ReactNode, trailing?: ReactNode) => (
-        <button key={key} type="button" aria-pressed={on} onClick={toggle} className={cn("dropdown-item h-8 w-full gap-2 text-left", on && "active", focusRing)}>
+        <button key={key} type="button" aria-pressed={on} onClick={toggle} className={cn("dropdown-item h-8 w-full gap-2 text-left", on && "active", "focus-ring-inset")}>
             {mark && <span aria-hidden className="flex size-4 shrink-0 items-center justify-center overflow-hidden [&_*]:text-current">{mark}</span>}
             <span className="min-w-0 flex-1 truncate [&_svg]:text-current">{text}</span>
             {trailing}
@@ -758,9 +758,9 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
     return (
         <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger asChild>
-                <button type="button" title={L.filters} aria-label={count ? `${L.filters} (${count})` : L.filters} className={cn(miniButton, "relative size-7", count > 0 && "bg-selected text-foreground")}>
+                <IconAction size="md" label={count ? `${L.filters} (${count})` : L.filters} className={cn(count > 0 && "bg-selected text-foreground")}>
                     <ListFilter size={14} aria-hidden />
-                </button>
+                </IconAction>
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
                 <PopoverPrimitive.Content ref={menuRef} align="end" sideOffset={6} collisionPadding={8} data-yunui="picker-filter-menu" className={cn(pickerPanelClass, "max-h-(--radix-popover-content-available-height) w-56 origin-(--radix-popover-content-transform-origin) outline-none")}>

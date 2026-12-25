@@ -6,6 +6,8 @@ import { useTheme } from "next-themes"
 import { useYunUI } from "../adapters/context"
 import { FloatingPanel } from "../lib/floating-panel"
 import { useDismissOnOutside } from "../lib/hooks";
+import { cn } from "../lib/cn";
+import { IconAction, panelClass } from "./parts";
 
 interface ThemeToggleProps {
     /** Visual variant: `icon` (default, icon-only) or `pill`. */
@@ -33,6 +35,27 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
 
     // Escape is handled separately below (it also restores focus to the trigger).
     useDismissOnOutside(isOpen, () => setIsOpen(false), containerRef, { escape: false, extraRefs: insideRefs })
+
+    // Focus moves into the menu, on the current theme, so the arrows work at once.
+    React.useEffect(() => {
+        if (!isOpen) return
+        const timer = setTimeout(() => {
+            const rows = panelRef.current
+            rows?.querySelector<HTMLElement>('[aria-checked="true"], [role="menuitemradio"]')?.focus()
+        }, 0)
+        return () => clearTimeout(timer)
+    }, [isOpen])
+
+    const onMenuKey = (e: React.KeyboardEvent) => {
+        const rows = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])
+        const at = rows.indexOf(document.activeElement as HTMLElement)
+        const to =
+            e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1 : null
+        if (e.key === "Tab") return setIsOpen(false)
+        if (to === null || rows.length === 0) return
+        e.preventDefault()
+        rows[(to + rows.length) % rows.length].focus()
+    }
 
     // Close on Escape + restore focus to the trigger. Document-level (not a
     // container onKeyDown): WebKit/Safari on macOS doesn't focus a <button> on
@@ -65,7 +88,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                        pill strip before hydration. */
                     <div className="h-9 w-10 rounded-full bg-muted border border-hairline" />
                 ) : (
-                    <div className="w-9 h-9 rounded-lg" />
+                    <div className="size-9" />
                 )}
             </div>
         )
@@ -77,11 +100,12 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
             {variant === "pill" ? (
                 <button
                     ref={triggerRef}
+                    type="button"
                     onClick={() => setIsOpen(!isOpen)}
                     className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected border border-hairline text-soft hover:text-foreground focus-ring"
                     aria-label={t("toggle")}
                     aria-expanded={isOpen}
-                    aria-haspopup="listbox"
+                    aria-haspopup="menu"
                 >
                     {/* Stack both icons in one 14px slot. With the Sun in-flow and
                         the Moon absolutely positioned against the button, dark mode
@@ -93,18 +117,18 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     </span>
                 </button>
             ) : (
-                <button
+                <IconAction
                     ref={triggerRef}
+                    size="lg"
+                    label={t("toggle")}
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-hover transition-colors focus-ring"
-                    aria-label={t("toggle")}
+                    className="relative"
                     aria-expanded={isOpen}
-                    aria-haspopup="listbox"
+                    aria-haspopup="menu"
                 >
-                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0 absolute" />
-                    <Moon className="h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
-                    <span className="sr-only">{t("toggle")}</span>
-                </button>
+                    <Sun className="absolute rotate-0 scale-100 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:-rotate-90 dark:scale-0" />
+                    <Moon className="absolute rotate-90 scale-0 transition-[rotate,scale] duration-(--dur-fast) ease-(--ease-standard) dark:rotate-0 dark:scale-100" />
+                </IconAction>
             )}
 
             {/* Dropdown */}
@@ -113,19 +137,24 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     ref={panelRef}
                     anchorRef={containerRef}
                     align={align === "left" ? "start" : "end"}
-                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised motion-pop"
+                    className={cn(panelClass, "flex flex-col motion-pop")}
                 >
-                    <div className="p-1 flex-1 min-h-0 overflow-y-auto">
+                    <div role="menu" aria-label={t("toggle")} onKeyDown={onMenuKey} className="min-h-0 min-w-36 flex-1 overflow-y-auto p-1">
                         {themes.map((themeItem) => (
                             <button
                                 key={themeItem.value}
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={theme === themeItem.value}
+                                tabIndex={-1}
+                                // rows touch each other: the phone's enlarged target would only make the menu scroll
+                                data-no-tap-target=""
                                 onClick={() => {
                                     setTheme(themeItem.value)
                                     setIsOpen(false)
+                                    triggerRef.current?.focus()
                                 }}
-                                className={`dropdown-item w-full text-left ${
-                                    theme === themeItem.value ? "active" : ""
-                                }`}
+                                className={cn("dropdown-item min-h-8 w-full text-left [&_svg]:shrink-0", theme === themeItem.value && "active")}
                             >
                                 {themeItem.icon}
                                 <span className="flex-1">{themeItem.label}</span>

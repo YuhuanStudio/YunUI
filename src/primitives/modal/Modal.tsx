@@ -29,20 +29,38 @@
 
 "use client";
 
-import { useRef, useCallback, useEffect, useState } from "react";
+import { useRef, useCallback, useEffect, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { Button } from "../index";
-import { useEscapeKey, useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
+import { Badge } from "../badge";
+import { IconAction } from "../parts";
+import { useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
 import { cn } from "../../lib/cn";
+import { dialogClass } from "../parts";
 import { SIZE_CLASSES, Z_INDEX, ANIMATION_DURATION, DEFAULT_MAX_HEIGHT } from "./constants";
+import { footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./anatomy";
 import type { ModalProps } from "./types";
 import { useYunUI } from "../../adapters/context";
 
-// Unique ID counter for timeout tracking
-let closeIdCounter = 0;
+/** What the confirmations built on Modal need beyond its public props. */
+export interface ModalShellProps extends ModalProps {
+    /** `${idBase}-title` and, with `described`, `${idBase}-description`. @defaultValue "modal" */
+    idBase?: string;
+    described?: boolean;
+    zIndex?: number;
+    /** A mark before the title. */
+    mark?: ReactNode;
+    /** Takes focus on open instead of the first control. */
+    initialFocusRef?: RefObject<HTMLElement | null>;
+    /** Replaces the animated close for Escape, the backdrop and the close button. */
+    onRequestClose?: () => void;
+}
 
-export function Modal({
+export function Modal(props: ModalProps) {
+    return <ModalShell {...props} />;
+}
+
+export function ModalShell({
     isOpen,
     onClose,
     title,
@@ -57,13 +75,19 @@ export function Modal({
     showUnsavedBadge = false,
     maxHeight = DEFAULT_MAX_HEIGHT,
     onBackdropClick,
-}: ModalProps) {
+    idBase = "modal",
+    described = false,
+    zIndex = Z_INDEX.MODAL,
+    mark,
+    initialFocusRef,
+    onRequestClose,
+}: ModalShellProps) {
     const t = useYunUI().useT('components.modal');
     const modalRef = useRef<HTMLDivElement>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const closeIdRef = useRef<number>(0);
     const [internalIsClosing, setInternalIsClosing] = useState(false);
     const [mounted, setMounted] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
 
     // Use external state if provided, otherwise use internal state
     const isClosing = externalIsClosing ?? internalIsClosing;
@@ -74,98 +98,55 @@ export function Modal({
         return () => setMounted(false);
     }, []);
 
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-                timeoutRef.current = null;
-            }
-        };
+    useEffect(() => () => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
     }, []);
 
-    // Use refs to avoid stale closure issues
-    const isClosingRef = useRef(isClosing);
-    isClosingRef.current = isClosing;
+    const latest = useRef({ isClosing, onClose, externalSetIsClosing });
+    latest.current = { isClosing, onClose, externalSetIsClosing };
 
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
-
-    const externalSetIsClosingRef = useRef(externalSetIsClosing);
-    externalSetIsClosingRef.current = externalSetIsClosing;
-
-    // Handle close with animation - no dependencies to avoid recreation
-    const handleClose = useCallback(() => {
-        // Prevent double-close using ref (always current)
-        if (isClosingRef.current) return;
-
-        // Clear any existing timeout
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
+    const animatedClose = useCallback(() => {
+        const { isClosing: closing, externalSetIsClosing: external } = latest.current;
+        if (closing) return;
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        const setClosing = external ?? setInternalIsClosing;
+        setClosing(true);
+        timeoutRef.current = setTimeout(() => {
+            latest.current.onClose();
+            setClosing(false);
             timeoutRef.current = null;
-        }
+        }, ANIMATION_DURATION);
+    }, []);
+    const handleClose = onRequestClose ?? animatedClose;
 
-        // Generate unique ID for this close operation
-        const currentCloseId = ++closeIdCounter;
-        closeIdRef.current = currentCloseId;
-
-        const executeClose = () => {
-            // Only execute if this is still the current close operation
-            if (closeIdRef.current === currentCloseId) {
-                onCloseRef.current();
-                if (externalSetIsClosingRef.current) {
-                    externalSetIsClosingRef.current(false);
-                } else {
-                    setInternalIsClosing(false);
-                }
-                timeoutRef.current = null;
-            }
-        };
-
-        if (externalSetIsClosingRef.current) {
-            externalSetIsClosingRef.current(true);
-            timeoutRef.current = setTimeout(executeClose, ANIMATION_DURATION);
-        } else {
-            setInternalIsClosing(true);
-            timeoutRef.current = setTimeout(executeClose, ANIMATION_DURATION);
-        }
-    }, []); // No dependencies - uses refs
-
-    // Handle Escape key (enabled state checked inside useEscapeKey via ref)
-    useEscapeKey(handleClose, isOpen);
-
-    // Body scroll lock
+    useLayerEscape(isOpen, handleClose, modalRef);
     useBodyScrollLock(isOpen);
 
     // Focus management — move focus into the dialog on open, trap Tab/Shift+Tab
     // inside it, and restore focus to the opener on close (a11y: no focus escape).
     // `&& mounted` matters: the portal renders null until `mounted` is set, so
     // without it the trap is asked to install itself against a node that does
-    // not exist yet. Sheet, ConfirmModal and ConfirmCloseDialog all pass it;
-    // this was the one that did not, and its focus trap never armed.
+    // not exist yet.
     useFocusTrap(modalRef, isOpen && mounted);
-
-    // Reset closing state when modal reopens
+    // After the trap, so this wins the first focus.
     useEffect(() => {
-        if (isOpen && internalIsClosing) {
-            setInternalIsClosing(false);
-        }
-    }, [isOpen, internalIsClosing]);
+        if (isOpen && mounted) initialFocusRef?.current?.focus();
+    }, [isOpen, mounted, initialFocusRef]);
 
-    const handleBackdropClick = useCallback((e: React.MouseEvent) => {
-        if (e.target === e.currentTarget) {
-            if (onBackdropClick) {
-                onBackdropClick();
-            } else {
-                handleClose();
-            }
-        }
-    }, [onBackdropClick, handleClose]);
+    // A reopened modal starts over. Keyed on `isOpen` alone: watching the closing flag too would cancel the exit.
+    useEffect(() => {
+        if (!isOpen) return;
+        setInternalIsClosing(false);
+        setScrolled(false);
+    }, [isOpen]);
+
+    const backdrop = onBackdropClick ?? handleClose;
 
     // Don't render if not open or not mounted (SSR)
     if (!isOpen || !mounted) return null;
 
     const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.lg;
+    const lined = !!footer || scrolled;
 
     const modalContent = (
         <div
@@ -173,28 +154,20 @@ export function Modal({
                 "fixed inset-0 pointer-events-auto flex items-center justify-center p-4 transition-opacity",
                 isClosing ? "opacity-0 pointer-events-none" : "opacity-100"
             )}
-            style={{ zIndex: Z_INDEX.MODAL }}
-            onClick={handleBackdropClick}
+            style={{ zIndex }}
+            onClick={(e) => { if (e.target === e.currentTarget) backdrop(); }}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="modal-title"
+            aria-labelledby={`${idBase}-title`}
+            aria-describedby={described ? `${idBase}-description` : undefined}
         >
-            {/* Backdrop */}
-            <div
-                className={cn(
-                    "absolute inset-0 bg-black/40 transition-opacity",
-                    isClosing ? "opacity-0" : "opacity-100"
-                )}
-                onClick={handleClose}
-                aria-hidden="true"
-            />
+            <div className={cn("absolute inset-0", scrimClass)} onClick={backdrop} aria-hidden="true" />
 
-            {/* Modal */}
             <div
                 ref={modalRef}
                 className={cn(
-                    // Glassy surface (not the solid .card) to match Sheet/Dialog/navbar.
-                    "relative w-full rounded-2xl border border-border bg-popover shadow-overlay flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)",
+                    dialogClass,
+                    "relative flex w-full flex-col overflow-hidden transition-[opacity,transform] duration-(--dur-fast) ease-(--ease-standard) motion-reduce:transition-none",
                     sizeClass,
                     isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100",
                     className
@@ -203,47 +176,33 @@ export function Modal({
                 onClick={(e) => e.stopPropagation()}
                 tabIndex={-1}
             >
-                {/* Header */}
-                <div className="flex items-center justify-between px-5 py-3 border-b border-hairline shrink-0">
-                    <div className="space-y-1 min-w-0">
+                <div className={cn(headerClass, headerLineClass(lined))}>
+                    {mark}
+                    <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                            <h2 id="modal-title" className="text-base font-semibold truncate">
+                            <h2 id={`${idBase}-title`} className={cn(titleClass, "truncate")} title={title}>
                                 {title}
                             </h2>
-                            {showUnsavedBadge && (
-                                <span className="badge-warning shrink-0">
-                                    {t('unsaved')}
-                                </span>
-                            )}
+                            {showUnsavedBadge && <Badge variant="warning">{t('unsaved')}</Badge>}
                         </div>
-                        {subtitle && (
-                            <p className="text-sm text-muted-foreground truncate">{subtitle}</p>
-                        )}
+                        {subtitle && <p className={cn(subtitleClass, "truncate")} title={subtitle}>{subtitle}</p>}
                     </div>
                     {showCloseButton && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleClose}
-                            className="p-2 shrink-0"
-                            aria-label={t('close')}
-                        >
-                            <X size={20} />
-                        </Button>
+                        <IconAction size="md" label={t('close')} onClick={handleClose} className="-mr-1.5">
+                            <X aria-hidden />
+                        </IconAction>
                     )}
                 </div>
 
-                {/* Content */}
-                <div className="flex-1 overflow-y-auto p-5">
+                <div
+                    className={cn("min-h-0 flex-1 overflow-y-auto px-5 pb-5", footer ? "pt-5" : "pt-2")}
+                    onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+                >
                     {children}
                 </div>
 
-                {/* Footer */}
-                {footer && (
-                    <div className="px-5 py-3 border-t border-hairline shrink-0">
-                        {footer}
-                    </div>
-                )}
+                {/* A host's own wrapper keeps the full width it had; loose buttons sit at the right. */}
+                {footer && <div className={cn(footerClass, "[&>div:only-child]:flex-1")}>{footer}</div>}
             </div>
         </div>
     );

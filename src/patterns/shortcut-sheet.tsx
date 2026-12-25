@@ -37,15 +37,15 @@ export function ShortcutSheet({ open, onOpenChange, title, description, closeLab
       <DialogContent closeLabel={closeLabel} className={className} data-yunui="shortcut-sheet">
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
-        <div className={cn("grid mt-3 gap-x-8 gap-y-5 text-ui sm:grid-cols-2")}>
+        <div className={cn("mt-3 grid gap-x-8 gap-y-4 text-ui sm:grid-cols-2")}>
           {groups.map((group, g) => (
-            <section key={g} className="space-y-2">
-              <h3 className="text-xs font-medium text-muted-foreground">{group.title}</h3>
-              <dl className="space-y-2">
+            <section key={g} className="min-w-0">
+              <h3 className="m-0 pb-1 text-2xs font-medium text-muted-foreground">{group.title}</h3>
+              <dl className="m-0 divide-y divide-hairline">
                 {group.items.map((item, i) => (
-                  <div key={i} className="flex items-center justify-between gap-3">
-                    <dt className="text-foreground">{item.label}</dt>
-                    <dd className="flex shrink-0 gap-1">
+                  <div key={i} className="flex min-h-8 items-center justify-between gap-3 py-1">
+                    <dt className="min-w-0 text-foreground">{item.label}</dt>
+                    <dd className="m-0 flex shrink-0 gap-1">
                       {item.keys.map((key, k) => (
                         <Kbd key={k}>{key}</Kbd>
                       ))}

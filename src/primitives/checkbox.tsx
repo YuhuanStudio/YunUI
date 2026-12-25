@@ -49,17 +49,17 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 id={id}
                 onClick={() => !disabled && onCheckedChange?.(checked !== true)}
                 disabled={disabled}
-                // a finger needs more than 18px: on touch the pressable area reaches past the box
+                // the box is 18px: the pressable area reaches 24px, and further for a finger
                 className={`
-                    relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
+                    relative after:absolute after:-inset-[5px] after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     size-[18px] shrink-0 rounded-md border-2 flex items-center justify-center
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
-                    outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
+                    focus-ring
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"
-                        : "border-edge bg-transparent hover:border-primary/50"
+                        : "border-edge bg-transparent enabled:hover:border-primary"
                     }
-                    ${disabled ? (filled ? "opacity-60" : "bg-muted opacity-70") + " cursor-not-allowed" : "cursor-pointer"}
+                    ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${className}
                 `}
             >

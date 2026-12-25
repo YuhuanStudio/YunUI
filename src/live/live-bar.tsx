@@ -1,20 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { TONE_VAR, trackClass } from "../primitives/chart-parts";
 import { cn } from "../lib/cn";
 import { BarModel } from "./bar-core";
 import { reducedMotion, ticker } from "./ticker";
 import type { SegmentTone } from "../primitives/segmented-bar";
-
-/** Same semantic roles as `SegmentedBar`. */
-const TONE_VAR: Record<SegmentTone, string> = {
-    accent: "var(--color-accent)",
-    success: "var(--success)",
-    warning: "var(--warning)",
-    error: "var(--error)",
-    info: "var(--info)",
-    neutral: "var(--color-muted-foreground)",
-};
 
 export interface LiveBarFixedSegment {
     /** Share of the whole, 0..1. */
@@ -61,7 +52,8 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
 
     useLayoutEffect(() => {
         const paint = (frac: number) => {
-            if (fill.current) fill.current.style.transform = `translateX(${offset * 100}%) scaleX(${frac})`;
+            // moved, not scaled, so its round end stays round; the fixed segments are drawn over its start
+            if (fill.current) fill.current.style.transform = `translateX(${(offset + frac - 1) * 100}%)`;
         };
         const stop = () => {
             off.current?.();
@@ -111,9 +103,15 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
             aria-valuetext={valueText}
             title={tip || valueText}
             data-yunui="live-bar"
-            className={cn("relative w-full overflow-hidden rounded-full bg-muted", className)}
+            className={cn("relative w-full overflow-hidden rounded-full", trackClass, className)}
             style={{ height }}
         >
+            <span
+                ref={fill}
+                data-tone={tone}
+                className="absolute inset-0 rounded-full will-change-transform"
+                style={{ backgroundColor: TONE_VAR[tone], transform: "translateX(-100%)" }}
+            />
             {fixed.map((f, i) => {
                 const w = Math.min(1 - at, Math.max(0, f.fraction));
                 const left = at;
@@ -127,12 +125,6 @@ export function LiveBar({ fixed = [], live, tone = "accent", resetKey, label, li
                     />
                 ) : null;
             })}
-            <span
-                ref={fill}
-                data-tone={tone}
-                className="absolute inset-y-0 left-0 w-full origin-left will-change-transform"
-                style={{ backgroundColor: TONE_VAR[tone], transform: "scaleX(0)" }}
-            />
         </div>
     );
 }

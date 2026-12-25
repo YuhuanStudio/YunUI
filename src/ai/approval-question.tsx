@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Button, Checkbox, RadioGroup, RadioGroupItem } from "../primitives";
+import { fieldClass, IconAction } from "../primitives/parts";
 import { cn } from "../lib/cn";
 
 /** A stable-id answer choice in a host-owned questionnaire. */
@@ -153,123 +154,86 @@ export function ApprovalQuestion({
         if (onActiveQuestionChange) onActiveQuestionChange(questions[questionIndex + 1].id);
     };
 
+    const locked = disabled || submitting;
+    const single = question.type === "single";
+    // Both kinds read as the same rows; the radio or checkbox is the only mark of a chosen one.
+    const rows = [
+        ...question.options.map((option) => ({ ...option, other: false })),
+        ...(question.other ? [{ id: question.other.id, label: question.other.label, detail: undefined, disabled: false, other: true }] : []),
+    ].map((option) => {
+        const checked = answer.optionIds.includes(option.id);
+        const off = locked || option.disabled;
+        const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
+        const labelId = `${inputId}-label`;
+        const placeholder = question.other?.placeholder ?? copy.otherPlaceholder;
+        return (
+            <div key={option.id} className={cn("rounded-lg transition-colors", !off && "hover:bg-hover")}>
+                <label htmlFor={inputId} className={cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50")}>
+                    {single
+                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" />
+                        : <Checkbox id={inputId} checked={checked} disabled={off} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />}
+                    <span id={labelId} className="min-w-0 flex-1 break-words text-ui text-foreground">
+                        <span className="block">{option.label}</span>
+                        {option.detail != null ? <span className="block text-xs text-muted-foreground">{option.detail}</span> : null}
+                    </span>
+                </label>
+                {option.other && checked ? (
+                    <div className="pb-1.5 pl-8 pr-2">
+                        <input
+                            value={answer.otherText ?? ""}
+                            disabled={locked}
+                            onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
+                            placeholder={placeholder}
+                            aria-label={placeholder}
+                            className={fieldClass({ size: "sm" })}
+                        />
+                    </div>
+                ) : null}
+            </div>
+        );
+    });
+
     return (
-        <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-xl border border-hairline bg-card p-3.5 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
-            <div className="mb-2.5 flex items-start justify-between gap-3">
+        <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
+            <div className="mb-2 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <div aria-live="polite" aria-atomic="true">
-                        <p className="mb-1 text-xs text-muted-foreground">{labels?.progress?.(questionIndex + 1, questions.length) ?? `Question ${questionIndex + 1} of ${questions.length}`}</p>
-                        <h3 id={`${generatedId}-title`} className="text-sm font-semibold text-foreground">{question.title}</h3>
+                        <p className="m-0 mb-1 text-xs tabular-nums text-muted-foreground">{labels?.progress?.(questionIndex + 1, questions.length) ?? `Question ${questionIndex + 1} of ${questions.length}`}</p>
+                        <h3 id={`${generatedId}-title`} className="m-0 break-words text-sm font-semibold text-foreground">{question.title}</h3>
                     </div>
                     {question.message != null ? <div className="mt-1 text-xs text-muted-foreground">{question.message}</div> : null}
                 </div>
-                {onDismiss ? <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground active:text-foreground" disabled={disabled || submitting} onClick={onDismiss} aria-label={copy.dismiss}><X aria-hidden className="h-3.5 w-3.5" /></Button> : null}
+                {onDismiss ? <IconAction label={copy.dismiss} disabled={locked} onClick={onDismiss}><X aria-hidden /></IconAction> : null}
             </div>
 
-            <fieldset className="min-w-0" aria-labelledby={`${generatedId}-title`}>
+            <fieldset className="m-0 -mx-2 min-w-0 border-0 p-0" aria-labelledby={`${generatedId}-title`}>
                 <legend className="sr-only">{question.title}</legend>
-                {question.type === "single" ? (
+                {single ? (
                     <RadioGroup
                         value={answer.optionIds.find((id) => id === question.other?.id || question.options.some((option) => option.id === id)) ?? ""}
                         onValueChange={toggleOption}
-                        disabled={disabled || submitting}
+                        disabled={locked}
                         orientation="vertical"
                         className="gap-0"
                     >
-                        {question.options.map((option) => {
-                            const checked = answer.optionIds.includes(option.id);
-                            const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
-                            const labelId = `${inputId}-label`;
-                            return (
-                                <div key={option.id} className={cn("transition-colors", checked && "bg-muted", !option.disabled && !disabled && !submitting && "hover:bg-hover")}>
-                                    <label htmlFor={inputId} className={cn("flex min-h-9 cursor-pointer items-start gap-2.5 px-2 py-1.5", (option.disabled || disabled || submitting) && "cursor-not-allowed opacity-50")}>
-                                        <RadioGroupItem id={inputId} value={option.id} disabled={disabled || submitting || option.disabled} aria-labelledby={labelId} className="mt-0.5" />
-                                        <span id={labelId} className="min-w-0 flex-1 text-sm text-foreground">
-                                            <span className="block">{option.label}</span>
-                                            {option.detail != null ? <span className="mt-0.5 block text-xs text-muted-foreground">{option.detail}</span> : null}
-                                        </span>
-                                    </label>
-                                </div>
-                            );
-                        })}
-                        {question.other ? (() => {
-                            const otherSelected = answer.optionIds.includes(question.other!.id);
-                            const otherId = `${generatedId}-${domPart(question.id)}-${domPart(question.other!.id)}`;
-                            const otherLabelId = `${otherId}-label`;
-                            return (
-                                <div key={question.other.id} className={cn("transition-colors", otherSelected && "bg-muted", !disabled && !submitting && "hover:bg-hover")}>
-                                    <label htmlFor={otherId} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-sm text-foreground", (disabled || submitting) && "cursor-not-allowed opacity-50")}>
-                                        <RadioGroupItem id={otherId} value={question.other.id} disabled={disabled || submitting} aria-labelledby={otherLabelId} />
-                                        <span id={otherLabelId}>{question.other.label}</span>
-                                    </label>
-                                    {otherSelected ? (
-                                        <input
-                                            value={answer.otherText ?? ""}
-                                            disabled={disabled || submitting}
-                                            onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
-                                            placeholder={question.other.placeholder ?? copy.otherPlaceholder}
-                                            aria-label={question.other.placeholder ?? copy.otherPlaceholder}
-                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus-ring"
-                                        />
-                                    ) : null}
-                                </div>
-                            );
-                        })() : null}
+                        {rows}
                     </RadioGroup>
                 ) : (
-                    <div className="flex flex-col gap-0">
-                        {question.options.map((option) => {
-                            const checked = answer.optionIds.includes(option.id);
-                            const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
-                            const labelId = `${inputId}-label`;
-                            return (
-                                <label key={option.id} htmlFor={inputId} className={cn("flex min-h-9 cursor-pointer items-start gap-2.5 px-2 py-1.5 transition-colors", checked && "bg-muted", !option.disabled && !disabled && !submitting && "hover:bg-hover", (option.disabled || disabled || submitting) && "cursor-not-allowed opacity-50")}>
-                                    <Checkbox id={inputId} checked={checked} disabled={disabled || submitting || option.disabled} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />
-                                    <span id={labelId} className="min-w-0 flex-1 text-sm text-foreground">
-                                        <span className="block">{option.label}</span>
-                                        {option.detail != null ? <span className="mt-0.5 block text-xs text-muted-foreground">{option.detail}</span> : null}
-                                    </span>
-                                </label>
-                            );
-                        })}
-                        {question.other ? (() => {
-                            const otherSelected = answer.optionIds.includes(question.other!.id);
-                            const otherId = `${generatedId}-${domPart(question.id)}-${domPart(question.other!.id)}`;
-                            const otherLabelId = `${otherId}-label`;
-                            return (
-                                <div className={cn("transition-colors", otherSelected && "bg-muted")}>
-                                    <label htmlFor={otherId} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-sm text-foreground transition-colors", !disabled && !submitting && "hover:bg-hover", (disabled || submitting) && "cursor-not-allowed opacity-50")}>
-                                        <Checkbox id={otherId} checked={otherSelected} disabled={disabled || submitting} onCheckedChange={() => toggleOption(question.other!.id)} aria-labelledby={otherLabelId} />
-                                        <span id={otherLabelId}>{question.other.label}</span>
-                                    </label>
-                                    {otherSelected ? (
-                                        <input
-                                            value={answer.otherText ?? ""}
-                                            disabled={disabled || submitting}
-                                            onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
-                                            placeholder={question.other.placeholder ?? copy.otherPlaceholder}
-                                            aria-label={question.other.placeholder ?? copy.otherPlaceholder}
-                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus-ring"
-                                        />
-                                    ) : null}
-                                </div>
-                            );
-                        })() : null}
-                    </div>
+                    <div className="flex flex-col">{rows}</div>
                 )}
             </fieldset>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-                <Button type="button" variant="ghost" size="sm" disabled={disabled || submitting || questionIndex === 0 || !onActiveQuestionChange} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)}>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <Button type="button" variant="ghost" size="sm" disabled={locked || questionIndex === 0 || !onActiveQuestionChange} onClick={() => onActiveQuestionChange?.(questions[questionIndex - 1].id)}>
                     {copy.back}
                 </Button>
-                <div className="flex items-center gap-2">
-                    <Button type="button" variant="ghost" size="sm" disabled={disabled || submitting || !onSkip} onClick={() => onSkip?.(question.id)}>
+                <div className="ml-auto flex items-center gap-1">
+                    <Button type="button" variant="ghost" size="sm" disabled={locked || !onSkip} onClick={() => onSkip?.(question.id)}>
                         {copy.skip}
                     </Button>
-                    <Button type="button" variant="primary" size="sm" disabled={disabled || submitting || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange)} onClick={continueQuestion}>
+                    <Button type="button" variant="primary" size="sm" disabled={locked || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange)} onClick={continueQuestion}>
                         {isLast ? (submitting ? copy.submitting : copy.submit) : copy.next}
-                        {!isLast ? <ArrowRight aria-hidden className="ml-1 h-3.5 w-3.5" /> : null}
+                        {!isLast ? <ArrowRight aria-hidden className="size-3.5" /> : null}
                     </Button>
                 </div>
             </div>

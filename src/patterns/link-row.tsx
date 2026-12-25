@@ -4,6 +4,7 @@ import { type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
+import { rowBoxClass, useInRowList } from "./row-list";
 
 // =====================================================
 // LINK ROW
@@ -26,22 +27,20 @@ export interface LinkRowProps {
 
 export function LinkRow({ icon, title, description, href, external, className }: LinkRowProps) {
     const { Link } = useYunUI();
+    const listed = useInRowList();
 
     const inner = (
         <>
-            {icon != null && <span className="text-muted-foreground shrink-0">{icon}</span>}
-            <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium truncate">{title}</div>
-                {description && <div className="text-xs text-muted-foreground truncate">{description}</div>}
-            </div>
-            <ChevronRight size={16} className="text-muted-foreground shrink-0" />
+            {icon != null && <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-4">{icon}</span>}
+            <span className="flex min-w-0 flex-1 flex-col">
+                <span title={typeof title === "string" ? title : undefined} className="truncate text-ui font-medium text-foreground">{title}</span>
+                {description && <span title={typeof description === "string" ? description : undefined} className="truncate text-2xs text-muted-foreground">{description}</span>}
+            </span>
+            <ChevronRight size={14} aria-hidden className="shrink-0 text-muted-foreground" />
         </>
     );
 
-    const cls = cn(
-        "flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-hover transition-colors",
-        className,
-    );
+    const cls = cn(!listed && rowBoxClass, "flex min-h-11 items-center gap-2 px-3 py-2 transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset", className);
 
     if (external) {
         return (

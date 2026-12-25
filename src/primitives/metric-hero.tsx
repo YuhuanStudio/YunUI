@@ -22,8 +22,7 @@ export interface MetricHeroProps {
   /** Caption above the number, e.g. "Decode speed". Also the accessible name. */
   label: string;
   /**
-   * `live` — the value is updating now (green pulse dot, pulse stops under
-   * reduced motion); `held` — the last value kept after the source stopped;
+   * `live` — the value is updating now (green dot); `held` — the last value kept after the source stopped;
    * `idle` — no state indicator (default).
    */
   state?: MetricHeroState;
@@ -84,13 +83,13 @@ export function MetricHero({
       className={cn("flex items-end justify-between gap-4", className)}
     >
       <div className="min-w-0">
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-muted-foreground">
           <span>{label}</span>
           {stateText && (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span
                 aria-hidden
-                className={cn("h-1.5 w-1.5 rounded-full", state === "live" && "motion-safe:animate-pulse")}
+                className="size-1.5 rounded-full"
                 style={{
                   backgroundColor: state === "live" ? "var(--success)" : "var(--color-muted-foreground)",
                 }}
@@ -100,11 +99,11 @@ export function MetricHero({
           )}
         </div>
         <div className="mt-1 flex items-baseline gap-1.5">
-          <span aria-hidden className={cn("text-4xl font-semibold leading-none tabular-nums", hasValue ? "text-foreground" : "text-muted-foreground")}>
+          <span aria-hidden className={cn("text-3xl leading-none tabular-nums", hasValue ? "font-semibold text-foreground" : "font-normal text-muted-foreground")}>
             {hasValue ? <AnimatedNumber value={value} decimals={decimals} immediate={animate ? undefined : true} /> : "—"}
           </span>
           {unit != null && (
-            <span aria-hidden className="text-sm font-medium text-muted-foreground">
+            <span aria-hidden className="text-ui font-medium text-muted-foreground">
               {unit}
             </span>
           )}

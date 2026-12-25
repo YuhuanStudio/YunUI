@@ -77,17 +77,17 @@ export function ModelEntity({
                 className={cn(
                     "inline-flex shrink-0 items-center justify-center overflow-hidden",
                     ICON_BOX[size],
-                    !hasIcon && "bg-muted text-muted-foreground border border-border",
+                    !hasIcon && "bg-tile text-muted-foreground",
                 )}
             >
                 {hasIcon ? icon : (fallbackIcon ?? <Box size={FALLBACK_GLYPH[size]} aria-hidden="true" />)}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 {size === "header" && eyebrow != null && eyebrow !== false && (
-                    <div className="text-xs leading-4 text-soft truncate">{eyebrow}</div>
+                    <div className="text-xs leading-4 text-muted-foreground truncate">{eyebrow}</div>
                 )}
                 <div className="flex min-w-0 items-center gap-1.5">
-                    <Name className={cn("m-0 min-w-0", NAME_CLASS[size], clip ? "truncate" : "break-words")}>{name}</Name>
+                    <Name title={clip && typeof name === "string" ? name : undefined} className={cn("m-0 min-w-0", NAME_CLASS[size], clip ? "truncate" : "break-words")}>{name}</Name>
                     {badges != null && badges !== false && <span className="inline-flex shrink-0 items-center gap-1">{badges}</span>}
                 </div>
                 {id && (

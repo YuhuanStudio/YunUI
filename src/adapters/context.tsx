@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { englishUseT } from "./default-messages";
 
 /**
  * Adapter layer — lets framework-coupled primitives (routing, images, i18n)
@@ -108,18 +109,11 @@ function defaultUseRouter(): YunUIRouter {
   };
 }
 
-/** Identity translator: returns the key. Consumers inject real i18n. */
-// Stable identity translator. Returning a fresh function per render would make
-// it an unstable value in consumers' effect deps (e.g. the content stack),
-// which can loop ("Maximum update depth"). Keep one shared reference.
-const identityTranslate: TranslateFn = (key) => key;
-const defaultUseT: TranslateFactory = () => identityTranslate;
-
 export const DEFAULT_ADAPTERS: YunUIAdapters = {
   Link: DefaultLink,
   Image: DefaultImage,
   useRouter: defaultUseRouter,
-  useT: defaultUseT,
+  useT: englishUseT,
   // Bundled icons via jsDelivr — zero-setup default. Override to self-host/extend.
   // Pinned to the 0.2.x line (jsDelivr resolves @0.2 to the latest 0.2.x); bump
   // this when the major/minor moves (see CLAUDE.md versioning policy).

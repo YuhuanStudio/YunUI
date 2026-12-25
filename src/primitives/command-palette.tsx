@@ -14,9 +14,12 @@ import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import { ScrollFade } from "./scroll-fade";
 import { cn } from "../lib/cn";
-import { usePresence } from "../lib/hooks";
+import { useBodyScrollLock, useFocusTrap, usePresence } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
-import { Spinner } from "./index";
+import { Spinner } from "./spinner";
+import { StateMessage } from "./state-message";
+import { dialogClass, IconAction, rowHeadingClass } from "./parts";
+import { scrimClass, useLayerEscape } from "./modal/anatomy";
 
 export interface CommandPaletteItem {
     id: string;
@@ -98,24 +101,23 @@ export function CommandPalette({
     useEffect(() => setMounted(true), []);
 
     // A new result set invalidates the old cursor — keeping it would leave the
-    // highlight on a row that is no longer there.
-    useEffect(() => setCursor(0), [items]);
+    // highlight on a row that is no longer there. By id, so a host that rebuilds the
+    // same array on each render does not throw the cursor back to the top.
+    const resultKey = items.map((item) => item.id).join("\n");
+    useEffect(() => setCursor(0), [resultKey]);
 
     const { present, shown } = usePresence(open);
+    const panelRef = useRef<HTMLDivElement>(null);
+    // Keeps Tab inside and gives focus back to the opener. Before the input's own focus, so that one wins.
+    useFocusTrap(panelRef, open && present && mounted);
     useEffect(() => {
         // the input exists once the panel is present (one render after `open` turns true)
         if (open && present && mounted) inputRef.current?.focus();
     }, [open, present, mounted]);
 
     // The page behind must not scroll while the palette owns the screen.
-    useEffect(() => {
-        if (!open) return;
-        const previous = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.body.style.overflow = previous;
-        };
-    }, [open]);
+    useBodyScrollLock(open);
+    useLayerEscape(open, onClose, panelRef);
 
     const select = useCallback(
         (item: CommandPaletteItem | undefined) => {
@@ -128,23 +130,13 @@ export function CommandPalette({
 
     const onKeyDown = (event: React.KeyboardEvent) => {
         if (isComposingKey(event)) return;
-        if (event.key === "Escape") {
-            event.preventDefault();
-            onClose();
-            return;
-        }
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             if (items.length === 0) return;
-            setCursor((c) => {
-                const next = event.key === "ArrowDown" ? c + 1 : c - 1;
-                // Wrap, so holding one arrow key still reaches every row.
-                const wrapped = (next + items.length) % items.length;
-                listRef.current
-                    ?.querySelectorAll("[data-command-item]")
-                    [wrapped]?.scrollIntoView({ block: "nearest" });
-                return wrapped;
-            });
+            // Wrap, so holding one arrow key still reaches every row.
+            const to = (cursor + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+            setCursor(to);
+            listRef.current?.querySelectorAll("[data-command-item]")[to]?.scrollIntoView({ block: "nearest" });
             return;
         }
         if (event.key === "Enter") {
@@ -184,7 +176,8 @@ export function CommandPalette({
             aria-label={labels?.title ?? "Search"}
             data-state={shown ? "open" : "closed"}
             className={cn(
-                "fixed inset-0 z-100 flex items-start justify-center bg-black/40 px-4 pt-[12vh] transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
+                "fixed inset-0 z-100 flex items-start justify-center px-4 pt-[12vh] transition-opacity duration-(--dur-fast) ease-out motion-reduce:transition-none",
+                scrimClass,
                 shown ? "opacity-100" : "opacity-0",
             )}
             onMouseDown={(e) => {
@@ -192,39 +185,38 @@ export function CommandPalette({
             }}
         >
             <div
+                ref={panelRef}
                 onKeyDown={onKeyDown}
                 className={cn(
-                    "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-overlay transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
+                    dialogClass,
+                    "w-full max-w-xl overflow-hidden transition-[opacity,transform] duration-(--dur-fast) ease-out motion-reduce:transition-none",
                     shown ? "translate-y-0 scale-100 opacity-100" : "-translate-y-1 scale-[0.98] opacity-0",
                     className,
                 )}
             >
-                <div className="flex items-center gap-2.5 border-b border-border px-4">
-                    <Search aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+                {/* The picker's search box: 40px, no border of its own, a hairline under it. */}
+                <div className="flex h-10 items-center gap-2 border-b border-hairline pl-4 pr-2">
+                    <Search aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                     <input
                         ref={inputRef}
                         value={query}
                         onChange={(e) => onQueryChange(e.target.value)}
                         placeholder={labels?.placeholder ?? "Search…"}
-                        // 16px: anything smaller and iOS Safari zooms the page in
+                        // 16px on touch: anything smaller and iOS Safari zooms the page in
                         // when the field takes focus.
-                        className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                        className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui"
                         autoComplete="off"
                         spellCheck={false}
                         role="combobox"
+                        aria-label={labels?.title ?? "Search"}
                         aria-expanded={items.length > 0}
                         aria-controls={listId}
                         aria-activedescendant={items.length ? `${listId}-${cursor}` : undefined}
                     />
-                    {loading && <Spinner className="h-4 w-4 shrink-0" />}
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label={labels?.close ?? "Close"}
-                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
-                    >
-                        <X className="h-4 w-4" />
-                    </button>
+                    {loading && items.length > 0 && <Spinner size="sm" />}
+                    <IconAction size="md" label={labels?.close ?? "Close"} onClick={onClose}>
+                        <X aria-hidden />
+                    </IconAction>
                 </div>
 
                 <ScrollFade
@@ -232,20 +224,20 @@ export function CommandPalette({
                     id={listId}
                     role="listbox"
                     aria-label={labels?.title ?? "Search"}
-                    className="max-h-[55vh] p-1.5"
+                    className="max-h-[55vh] p-1"
                     tabIndex={-1}
                 >
                     {loading && items.length === 0 ? (
-                        <div className="p-8 text-center text-sm text-muted-foreground">…</div>
+                        <StateMessage status="loading" size="panel" />
                     ) : items.length === 0 ? (
-                        <div className="p-6 text-center text-sm text-muted-foreground">
+                        <div className="px-3 py-5 text-center text-ui text-muted-foreground">
                             {query ? empty : initial}
                         </div>
                     ) : (
                         grouped.map((section, s) => (
                             <div key={section.group ?? s}>
                                 {section.group && (
-                                    <div className="pb-1 pl-5 pr-3 pt-2 text-2xs font-medium text-muted-foreground">
+                                    <div className={rowHeadingClass}>
                                         {section.group}
                                     </div>
                                 )}
@@ -253,20 +245,18 @@ export function CommandPalette({
                                     index += 1;
                                     const active = index === cursor;
                                     const myIndex = index;
-                                    const rowClass = cn(
-                                        "dropdown-item w-full items-start text-left outline-none",
-                                    );
+                                    const detail = !!item.description;
                                     const body = (
                                         <>
                                             {item.icon && (
-                                                <span className="mt-0.5 shrink-0 text-muted-foreground">
+                                                <span aria-hidden className="flex size-5 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5">
                                                     {item.icon}
                                                 </span>
                                             )}
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate">{item.title}</span>
-                                                {item.description && (
-                                                    <span className="text-caption block truncate">
+                                                {detail && (
+                                                    <span className="block truncate text-2xs font-normal text-muted-foreground">
                                                         {item.description}
                                                     </span>
                                                 )}
@@ -278,8 +268,15 @@ export function CommandPalette({
                                         role: "option" as const,
                                         "aria-selected": active,
                                         "data-command-item": true,
-                                        onMouseEnter: () => setCursor(myIndex),
-                                        className: rowClass,
+                                        // Focus stays in the input; the rows are chosen with the arrows.
+                                        tabIndex: -1,
+                                        // Rows touch each other: the phone's enlarged target would only add a scrollbar.
+                                        "data-no-tap-target": "",
+                                        "data-highlighted": active ? "" : undefined,
+                                        "data-lines": detail ? 2 : undefined,
+                                        // Move, not enter: a list scrolling under a resting pointer keeps the keyboard's row.
+                                        onMouseMove: () => setCursor(myIndex),
+                                        className: cn("dropdown-item w-full gap-2 text-left", detail ? "min-h-11 py-1" : "min-h-8 py-1.5"),
                                     };
                                     return item.href ? (
                                         <Link
@@ -310,7 +307,7 @@ export function CommandPalette({
                 </ScrollFade>
 
                 {footer != null && (
-                    <div className="text-caption flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
+                    <div className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-2 text-xs text-muted-foreground">
                         {footer}
                     </div>
                 )}

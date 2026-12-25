@@ -90,13 +90,21 @@ export interface TokenConfidenceProps {
     className?: string;
 }
 
+/** The legend's sample. The medium band is an underline on text, which an empty box cannot show. */
+const SWATCH: Record<ConfidenceBand, string> = {
+    high: "border border-border",
+    medium: "border-b-2 border-dotted border-edge",
+    low: cn("border border-border", BAND_STYLE.low),
+    veryLow: cn("border border-border", BAND_STYLE.veryLow),
+};
+
 export function TokenConfidence({ tokens, labels, maxTokens = 4000, className }: TokenConfidenceProps) {
     const shown = tokens.slice(0, maxTokens);
     return (
-        <section data-yunui="token-confidence" className={cn("rounded-2xl border border-border bg-card px-4 py-3", className)}>
+        <section data-yunui="token-confidence" className={cn("rounded-2xl border border-border bg-card p-4", className)}>
             <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="m-0 text-base font-semibold">{labels.title}</h3>
-                <p className="m-0 text-xs tabular-nums text-muted-foreground">{labels.summary}</p>
+                <h3 className="m-0 text-sm font-semibold">{labels.title}</h3>
+                <p className="m-0 text-2xs tabular-nums text-muted-foreground">{labels.summary}</p>
             </header>
             <p className="m-0 whitespace-pre-wrap break-words text-ui leading-7" data-testid="token-confidence-text">
                 {shown.map((t, i) => {
@@ -114,15 +122,15 @@ export function TokenConfidence({ tokens, labels, maxTokens = 4000, className }:
                     );
                 })}
             </p>
-            <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+            <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 border-t border-hairline p-0 pt-2 text-2xs text-muted-foreground">
                 {(["high", "medium", "low", "veryLow"] as const).map((band) => (
                     <li key={band} className="inline-flex items-center gap-1.5">
-                        <span aria-hidden className={cn("inline-block size-3 rounded-sm border border-border", BAND_STYLE[band])} />
+                        <span aria-hidden className={cn("inline-block size-3 rounded-sm", SWATCH[band])} />
                         {labels.legend[band]}
                     </li>
                 ))}
             </ul>
-            {labels.note != null && <p className="m-0 mt-2 text-xs text-muted-foreground">{labels.note}</p>}
+            {labels.note != null && <p className="m-0 mt-1 text-2xs text-muted-foreground">{labels.note}</p>}
         </section>
     );
 }

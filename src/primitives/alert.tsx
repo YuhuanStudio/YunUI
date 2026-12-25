@@ -36,12 +36,12 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
         neutral: "text-foreground",
     };
     const defaultIcon = {
-        info: <Info className="h-4 w-4" />,
-        success: <CheckCircle2 className="h-4 w-4" />,
-        warning: <AlertTriangle className="h-4 w-4" />,
-        error: <AlertCircle className="h-4 w-4" />,
-        accent: <AlertCircle className="h-4 w-4" />,
-        neutral: <Info className="h-4 w-4 text-muted-foreground" />,
+        info: <Info className="size-4" />,
+        success: <CheckCircle2 className="size-4" />,
+        warning: <AlertTriangle className="size-4" />,
+        error: <AlertCircle className="size-4" />,
+        accent: <AlertCircle className="size-4" />,
+        neutral: <Info className="size-4 text-muted-foreground" />,
     };
     const resolvedIcon = icon === undefined ? defaultIcon[variant] : icon;
     // Urgent variants assert; info/success are polite status messages.
@@ -49,7 +49,7 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
     return (
         <div
             role={role}
-            className={cn("flex gap-3 rounded-xl border p-3 text-sm text-foreground", styles[variant], className)}
+            className={cn("flex gap-2 rounded-xl border p-3 text-sm text-foreground", styles[variant], className)}
             {...props}
         >
             {resolvedIcon && (
@@ -57,9 +57,9 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
                     {resolvedIcon}
                 </span>
             )}
-            <div className="min-w-0 flex-1">
-                {title && <p className={cn("font-medium", signal[variant])}>{title}</p>}
-                {children && <div className={cn(title && "mt-0.5", "opacity-90")}>{children}</div>}
+            <div className="min-w-0 flex-1 break-words">
+                {title && <p className={cn("m-0 font-medium", signal[variant])}>{title}</p>}
+                {children && <div className={cn(title && "mt-0.5")}>{children}</div>}
             </div>
         </div>
     );

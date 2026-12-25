@@ -4,12 +4,15 @@ import * as React from "react";
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, Copy } from "lucide-react";
 import { cn } from "../lib/cn";
+import { TextAction } from "../primitives/parts";
 
 export interface JsonViewLabels {
   copy?: string;
   copied?: string;
   expandAll?: string;
   collapseAll?: string;
+  /** The count on a closed object or array. */
+  items?: (count: number) => string;
 }
 
 export interface JsonViewProps {
@@ -30,6 +33,7 @@ const DEFAULT_LABELS: Required<JsonViewLabels> = {
   copied: "Copied",
   expandAll: "Expand all",
   collapseAll: "Collapse all",
+  items: (n) => `${n} ${n === 1 ? "item" : "items"}`,
 };
 
 function parse(value: unknown): { ok: true; data: unknown } | { ok: false; text: string } {
@@ -50,7 +54,7 @@ function Scalar({ value }: { value: unknown }) {
   return <span className="text-muted-foreground">null</span>;
 }
 
-function Node({ name, value, depth, open }: { name?: string; value: unknown; depth: number; open: number }) {
+function Node({ name, value, depth, open, items }: { name?: string; value: unknown; depth: number; open: number; items: (count: number) => string }) {
   const [isOpen, setOpen] = useState(depth < open);
   const label = name !== undefined ? <span className="text-foreground">{JSON.stringify(name)}<span className="text-muted-foreground">: </span></span> : null;
   if (!isBranch(value)) {
@@ -58,14 +62,14 @@ function Node({ name, value, depth, open }: { name?: string; value: unknown; dep
   }
   const entries: [string, unknown][] = Array.isArray(value) ? value.map((v, i) => [String(i), v]) : Object.entries(value);
   const [openMark, closeMark] = Array.isArray(value) ? ["[", "]"] : ["{", "}"];
-  const summary = `${entries.length} ${entries.length === 1 ? "item" : "items"}`;
+  const summary = items(entries.length);
   return (
     <div className="pl-4">
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="-ml-4 inline-flex items-center gap-0.5 rounded-sm text-left hover:bg-hover focus-ring"
+        className="-ml-4 inline-flex min-h-6 items-center gap-1 rounded-md pr-1 text-left hover:bg-hover focus-ring-inset"
       >
         <ChevronRight aria-hidden className={cn("size-3 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
         {label}
@@ -74,7 +78,7 @@ function Node({ name, value, depth, open }: { name?: string; value: unknown; dep
       {isOpen ? (
         <>
           {entries.map(([key, child]) => (
-            <Node key={key} name={Array.isArray(value) ? undefined : key} value={child} depth={depth + 1} open={open} />
+            <Node key={key} name={Array.isArray(value) ? undefined : key} value={child} depth={depth + 1} open={open} items={items} />
           ))}
           <div className="text-muted-foreground">{closeMark}</div>
         </>
@@ -94,7 +98,7 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
   const [copied, setCopied] = useState(false);
   const [version, setVersion] = useState(0);
   const [depth, setDepth] = useState(defaultDepth);
-  const text = parsed.ok ? JSON.stringify(parsed.data, null, 2) : parsed.text;
+  const text = parsed.ok ? (JSON.stringify(parsed.data, null, 2) ?? "") : parsed.text;
   const doCopy = async () => {
     try {
       if (onCopy) await onCopy(text);
@@ -106,22 +110,22 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
     }
   };
   return (
-    <section data-yunui="json-view" className={cn("min-w-0 rounded-xl border border-border bg-card px-3 py-2", className)}>
-      <div className="mb-1 flex items-center justify-end gap-1 text-xs text-muted-foreground">
+    <section data-yunui="json-view" className={cn("min-w-0 rounded-2xl border border-border bg-card px-3 py-2", className)}>
+      <div className="mb-1 flex flex-wrap items-center justify-end gap-1">
         {parsed.ok ? (
           <>
-            <button type="button" onClick={() => { setDepth(99); setVersion((v) => v + 1); }} className="hit-area rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">{copy.expandAll}</button>
-            <button type="button" onClick={() => { setDepth(0); setVersion((v) => v + 1); }} className="hit-area rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">{copy.collapseAll}</button>
+            <TextAction onClick={() => { setDepth(99); setVersion((v) => v + 1); }}>{copy.expandAll}</TextAction>
+            <TextAction onClick={() => { setDepth(0); setVersion((v) => v + 1); }}>{copy.collapseAll}</TextAction>
           </>
         ) : null}
-        <button type="button" onClick={doCopy} className="hit-area inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">
-          {copied ? <Check aria-hidden className="size-3" /> : <Copy aria-hidden className="size-3" />}
+        <TextAction onClick={doCopy}>
+          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           {copied ? copy.copied : copy.copy}
-        </button>
+        </TextAction>
       </div>
       {parsed.ok ? (
-        <div className="-ml-4 overflow-x-auto font-mono text-xs leading-5" key={version}>
-          <Node value={parsed.data} depth={0} open={depth} />
+        <div className="overflow-x-auto font-mono text-xs leading-6" key={version}>
+          <Node value={parsed.data} depth={0} open={depth} items={copy.items} />
         </div>
       ) : (
         <>

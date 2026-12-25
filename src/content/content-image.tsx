@@ -4,6 +4,7 @@ import * as React from "react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "../lib/cn";
 import { useContentT } from "./use-content-t";
+import { ImageOff } from "lucide-react";
 import { ImageLightbox } from "./image-lightbox";
 
 export interface ContentImageProps
@@ -160,12 +161,13 @@ export const ContentImage = React.memo(function ContentImage({
     >
       {!loaded && !failed && (
         <span className="absolute inset-0 flex items-center justify-center bg-muted rounded-xl" aria-hidden="true">
-          <span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin block" />
+          <span className="block size-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent motion-reduce:animate-none" />
         </span>
       )}
       {failed && (
-        <span className="inline-flex items-center justify-center bg-error-soft px-3 py-2 rounded-xl border border-error-soft text-center">
-          <span className="text-error text-sm">🖼️ {t("imageLoadingFailed", "Image failed to load")}</span>
+        <span className="inline-flex max-w-full items-center gap-2 rounded-lg border surface-error px-3 py-2 text-left">
+          <ImageOff aria-hidden className="size-3.5 shrink-0 text-error" />
+          <span className="min-w-0 text-xs text-error">{t("imageLoadingFailed", "Image failed to load")}</span>
         </span>
       )}
       {/* Keep the image itself as the trigger: wrapping a Markdown image in a
@@ -178,7 +180,7 @@ export const ContentImage = React.memo(function ContentImage({
         src={requestedGeneration === generation ? srcString : undefined}
         srcSet={requestedGeneration === generation ? srcSetString : undefined}
         className={cn(
-          "max-w-full h-auto rounded-xl shadow-sm border border-hairline transition-opacity duration-(--dur-slow)",
+          "max-w-full h-auto rounded-xl border border-border transition-opacity duration-(--dur-slow) motion-reduce:transition-none",
           loaded ? "opacity-100" : "opacity-0",
           canZoom && "cursor-zoom-in",
           canZoom && "focus-ring-inset",

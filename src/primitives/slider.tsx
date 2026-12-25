@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { cn } from "../lib/cn";
+import { trackClass } from "./chart-parts";
 
 /** Range slider with a track, filled range, and draggable thumb. */
 export const Slider = React.forwardRef<
@@ -29,10 +30,10 @@ export const Slider = React.forwardRef<
             // the horizontal padding is half the thumb: it stays inside the Root box at
             // both extremes instead of clipping past the track ends — very visible in
             // narrow containers like the chat settings drawer.
-            className={cn("relative flex w-full touch-none select-none items-center", sm ? "px-1.5 py-1" : "px-2.5", className)}
+            className={cn("relative flex w-full touch-none select-none items-center data-[disabled]:opacity-50", sm ? "px-1.5 py-1" : "px-2.5", className)}
             {...props}
         >
-            <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full bg-border", sm ? "h-1" : "h-2")}>
+            <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full", trackClass, sm ? "h-1" : "h-1.5")}>
                 <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
             </SliderPrimitive.Track>
             {/* One thumb per value: a range drew its second value with no handle to move it. */}
@@ -40,7 +41,7 @@ export const Slider = React.forwardRef<
                 key={index}
                 aria-label={all.length > 1 && label ? `${label} (${index + 1}/${all.length})` : label}
                 className={cn(
-                    "relative block rounded-full bg-background shadow transition-colors disabled:pointer-events-none disabled:opacity-50 yunui-accent-border focus-ring",
+                    "relative block rounded-full bg-background shadow transition-colors data-[disabled]:pointer-events-none yunui-accent-border focus-ring",
                     sm ? "size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground before:absolute before:-inset-1 before:content-['']",
                 )}
             />)}

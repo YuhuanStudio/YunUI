@@ -40,9 +40,11 @@ describe("DisclosureCard", () => {
         rerender(<DisclosureCard title="t" summary="s" open={false}>b</DisclosureCard>);
         expect(screen.getByText("s")).toBeTruthy();
     });
-    it("rotates the chevron when closed", () => {
+    it("turns the chevron over when open", () => {
         const { container } = render(<DisclosureCard title="t" defaultOpen={false}>b</DisclosureCard>);
-        expect(container.querySelector("svg")!.getAttribute("class")).toContain("-rotate-90");
+        expect(container.querySelector("svg")!.getAttribute("class")).not.toContain("rotate-180");
+        fireEvent.click(screen.getByRole("button"));
+        expect(container.querySelector("svg")!.getAttribute("class")).toContain("rotate-180");
     });
 });
 

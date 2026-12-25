@@ -37,7 +37,7 @@ export function Steps({ steps, current = 0, className, ...props }: StepsProps) {
                                     state === "upcoming" && "border-border text-muted-foreground"
                                 )}
                             >
-                                {state === "done" ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                                {state === "done" ? <Check className="size-3.5" /> : i + 1}
                             </span>
                             {!isLast && (
                                 <span
@@ -46,13 +46,13 @@ export function Steps({ steps, current = 0, className, ...props }: StepsProps) {
                                 />
                             )}
                         </div>
-                        <div className={cn("pb-6", isLast && "pb-0")}>
+                        <div className={cn("min-w-0 break-words pb-6", isLast && "pb-0")}>
                             <p
+                                aria-current={state === "active" ? "step" : undefined}
                                 className={cn(
                                     "text-sm font-medium leading-6",
                                     state === "upcoming" ? "text-muted-foreground" : "text-foreground"
                                 )}
-                                aria-current={state === "active" ? "step" : undefined}
                             >
                                 {step.title}
                             </p>

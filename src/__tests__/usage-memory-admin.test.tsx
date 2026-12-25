@@ -88,7 +88,7 @@ describe("MemoryList / MemoryItem", () => {
   it("the forget button is small, and revealed on hover only for pointer devices", () => {
     render(<MemoryItem title="t" value="v" onForget={() => {}} />);
     const b = screen.getByRole("button", { name: "Forget" });
-    expect(b.className).toContain("size-8");
+    expect(b.className).toContain("size-7");
     expect(b.className).toContain("[@media(hover:hover)]:opacity-0");
     expect(b.className).toContain("group-focus-within/memory:opacity-100");
   });

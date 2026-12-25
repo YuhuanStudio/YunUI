@@ -10,6 +10,7 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { cn } from "../lib/cn";
+import { Chevron, disclosureClass, TextAction } from "../primitives/parts";
 import { copyToClipboard } from "../lib/clipboard";
 import { useContentT } from "./use-content-t";
 import { useContentDarkMode } from "./use-content-dark-mode";
@@ -293,6 +294,8 @@ export function CodeBlock({
   const restoreDisclosureFocus = useRef(false);
   const disclosureScroll = useRef<CodeBlockScrollSnapshot | null>(null);
   const codeBlockId = useId();
+  // a host passes a new array on every render; only its contents should highlight again
+  const highlightKey = highlightLines.join(",");
 
   const code = useMemo(
     () => (typeof children === "string" ? children : String(children)),
@@ -350,8 +353,8 @@ export function CodeBlock({
   useEffect(() => {
     let cancelled = false;
 
+    // the last result stays on screen until the next one is ready, so a block that is still arriving does not blink
     async function highlight() {
-      setIsLoading(true);
       try {
         const theme = isDark ? "github-dark-default" : "github-light-default";
         const lang = resolveShikiLanguage(language || "plaintext");
@@ -397,7 +400,8 @@ export function CodeBlock({
     return () => {
       cancelled = true;
     };
-  }, [shownCode, language, isDark, showLineNumbers, highlightLines, codeRegionLabel]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- highlightKey stands for highlightLines
+  }, [shownCode, language, isDark, showLineNumbers, highlightKey, codeRegionLabel]);
 
   const handleCopy = async () => {
     const requestId = ++copyRequestRef.current;
@@ -475,82 +479,66 @@ export function CodeBlock({
     if (region.scrollLeft !== before) event.preventDefault();
   }, [expanded, foldable]);
 
-  const btnBase =
-    "inline-flex min-h-6 shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-soft transition-colors hover:bg-hover focus-ring";
-
   return (
     <div
       className={cn(
-        "my-3 w-full min-w-0 overflow-hidden rounded-lg border border-hairline bg-background",
+        "my-3 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-background",
         className,
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-hairline bg-muted px-2 py-1.5">
+      <div className="flex h-9 min-w-0 items-center gap-2 border-b border-hairline bg-muted-soft pl-3 pr-1">
         <span
           className={cn(
-            "min-w-0 flex-1 truncate font-mono text-xs font-medium text-soft",
-            filename && "min-w-32",
-            !filename && "font-sans",
+            "min-w-0 flex-1 truncate text-xs font-medium text-soft",
+            filename && "font-mono",
           )}
           title={filename || displayLanguage}
         >
           {filename || displayLanguage}
         </span>
         {filename && (
-          <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-2xs text-muted-foreground">
+          <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">
             {displayLanguage}
           </span>
         )}
-        <span className="shrink-0 text-2xs text-soft">
+        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
           {t("codeBlock.lineCount", codeLineCountLabel(lineCount), { count: lineCount })}
         </span>
         {code.split("\n").some((line) => line.length > 72) && (
-          <span className="shrink-0 text-2xs text-soft">
+          <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">
             {scrollCueLabel} <span aria-hidden="true">→</span>
           </span>
         )}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {onEdit && (
-            <button
-              type="button"
-              onClick={handleEdit}
-              className={btnBase}
-              aria-label={editLabel}
-            >
-              <Edit3 className="w-3.5 h-3.5" />
+            <TextAction size="md" className="text-soft" onClick={handleEdit} aria-label={editLabel}>
+              <Edit3 aria-hidden />
               {editLabel}
-            </button>
+            </TextAction>
           )}
-          <button
+          <TextAction
             ref={copyButtonRef}
-            type="button"
+            size="md"
             onClick={handleCopy}
-            className={btnBase}
+            className={copied ? "text-success hover:text-success" : "text-soft"}
             aria-label={copied ? t("codeBlock.copied", t("copied", "Copied")) : copyFullLabel}
           >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-(--success)" />
-                <span className="text-(--success)">{t("copied", "Copied")}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 text-soft" />
-                <span className="text-soft">{t("copy", "Copy")}</span>
-              </>
-            )}
-          </button>
+            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+            {copied ? t("copied", "Copied") : t("copy", "Copy")}
+          </TextAction>
         </div>
       </div>
       <div
         ref={codeSurfaceRef}
         id={`${codeBlockId}-code`}
         onKeyDownCapture={handleCodeKeyDown}
-        className={cn("min-w-0 px-2 py-2", showLineNumbers && "code-with-line-numbers")}
+        className={cn("min-w-0", showLineNumbers && "code-with-line-numbers")}
       >
+        {/* the padding is on the scrolling <pre>, so code lines up with the header and the rail of a
+            highlighted line, drawn left of the code, is not clipped */}
         {isLoading ? (
           <pre
-            className="yunui-code-scroll text-sm font-mono"
+            className="yunui-code-scroll m-0 px-3 py-2 font-mono text-sm leading-6! focus-ring-inset"
             tabIndex={0}
             aria-label={codeRegionLabel}
           >
@@ -558,12 +546,12 @@ export function CodeBlock({
           </pre>
         ) : (
           <div
-            className="shiki-wrapper text-sm [&_pre]:bg-transparent! [&_code]:bg-transparent!"
+            className="shiki-wrapper text-sm [&_code]:bg-transparent! [&_pre]:bg-transparent! [&_pre]:px-3! [&_pre]:py-2!"
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
           />
         )}
       </div>
-      {copyError && <p role="alert" className="border-t border-hairline px-2 py-1 text-xs text-soft">{copyErrorLabel}</p>}
+      {copyError && <p role="alert" className="border-t border-hairline px-3 py-1.5 text-xs text-error">{copyErrorLabel}</p>}
       {foldable && (
         <button
           ref={disclosureRef}
@@ -571,9 +559,10 @@ export function CodeBlock({
           aria-expanded={expanded}
           aria-controls={`${codeBlockId}-code`}
           onClick={toggleExpanded}
-          className="flex min-h-7 w-full items-center border-t border-hairline px-2 py-1 text-left text-xs text-soft transition-colors hover:bg-hover focus-ring-inset"
+          className={cn(disclosureClass, "rounded-none border-t border-hairline px-3 text-xs text-soft")}
         >
-          {expanded ? showLessLabel : showAllLabel}
+          <span className="min-w-0 flex-1 truncate">{expanded ? showLessLabel : showAllLabel}</span>
+          <Chevron open={expanded} />
         </button>
       )}
     </div>

@@ -1,9 +1,11 @@
 "use client";
 
 import { type ElementType, type ReactNode } from "react";
-import { RefreshCw, AlertCircle } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { StateMessage } from "../primitives/state-message";
-import { Button } from "../index";
+import { Alert } from "../primitives/alert";
+import { Button } from "../primitives/button";
+import { PageHeader } from "./page-header";
 import { useYunUI } from "../adapters/context";
 
 interface MediaPageHeaderProps {
@@ -27,29 +29,24 @@ export function MediaPageHeader({ title, description, isSyncing, syncError, onSy
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                    <h1 className="heading-xl">{title}</h1>
-                    <p className="text-body mt-1">{description}</p>
-                </div>
-                <Button variant="ghost" size="sm" onClick={onSync} disabled={isSyncing} className="text-muted-foreground hover:text-foreground active:text-foreground shrink-0 self-start sm:self-auto">
-                    <RefreshCw size={14} className={isSyncing ? "animate-spin" : ""} />
-                    {isSyncing ? t("syncing") : t("sync")}
-                </Button>
-            </div>
+            <PageHeader
+                title={title}
+                description={description}
+                actions={
+                    <Button variant="secondary" size="sm" onClick={onSync} disabled={isSyncing}>
+                        <RefreshCw size={14} aria-hidden className={isSyncing ? "animate-spin motion-reduce:animate-none" : undefined} />
+                        {isSyncing ? t("syncing") : t("sync")}
+                    </Button>
+                }
+            />
 
-            {syncError && (
-                <div className="flex items-center gap-2 rounded-xl p-3 surface-error text-ui text-error">
-                    <AlertCircle size={16} />
-                    <span>{syncError}</span>
-                </div>
-            )}
+            {syncError && <Alert variant="error" className="text-ui">{syncError}</Alert>}
 
             {stats && stats.length > 0 && (
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-ui text-muted-foreground">
                     {stats.map((stat, index) => (
                         <div key={index} className="flex items-center gap-1">
-                            <span className="font-medium text-foreground">{stat.value}</span>
+                            <span className="font-medium tabular-nums text-foreground">{stat.value}</span>
                             <span>{stat.label}</span>
                         </div>
                     ))}

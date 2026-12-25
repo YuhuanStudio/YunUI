@@ -33,13 +33,13 @@ export function IDBadge({
         <button
             type="button"
             onClick={handleCopy}
-            className={`group/badge relative inline-flex items-center rounded-md bg-hover hover:bg-selected cursor-pointer transition-colors duration-(--dur-base) overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring ${truncate ? "max-w-full min-w-0" : ""}`}
+            className={`group/badge hit-area relative inline-flex items-center rounded-md bg-hover hover:bg-selected cursor-pointer transition-colors duration-(--dur-fast) focus-ring ${truncate ? "max-w-full min-w-0" : ""}`}
             title={t("clickToCopy", { text })}
             aria-label={t("clickToCopy", { text })}
         >
-            <span className={`font-mono block ${sm ? "px-1.5 py-0 text-2xs leading-[18px] text-muted-foreground" : "px-2 py-0.5 text-xs"} ${truncate ? "truncate max-w-full min-w-0" : "whitespace-nowrap"}`}>{text}</span>
-            <span className={`opacity-0 group-hover/badge:opacity-100 absolute right-0 inset-y-0 flex items-center justify-center rounded-r-md bg-muted backdrop-blur-sm transition-opacity duration-(--dur-base) ${sm ? "w-4" : "w-5"}`}>
-                {copied ? <Check size={sm ? 9 : 10} /> : <Copy size={sm ? 9 : 10} />}
+            <span className={`font-mono block ${sm ? "px-1.5 py-0 text-2xs leading-[18px] text-muted-foreground" : "px-2 py-0.5 text-xs text-soft"} ${truncate ? "truncate max-w-full min-w-0" : "whitespace-nowrap"}`}>{text}</span>
+            <span aria-hidden className={`${copied ? "opacity-100" : "opacity-0"} group-hover/badge:opacity-100 group-focus-visible/badge:opacity-100 absolute right-0 inset-y-0 flex w-5 items-center justify-center rounded-r-md bg-muted transition-opacity duration-(--dur-fast)`}>
+                {copied ? <Check size={12} /> : <Copy size={12} />}
             </span>
         </button>
     );

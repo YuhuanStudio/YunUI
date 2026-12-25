@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type HTMLAttributes } from "react";
-import { Check, CircleAlert, Clock3, Loader2, Sparkles, X } from "lucide-react";
+import { Check, CircleAlert, Clock3, Sparkles, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextShimmer } from "../primitives/text-shimmer";
 
@@ -64,8 +64,8 @@ export function AgentRunStatus({
         : phase === "failed" ? CircleAlert
             : phase === "cancelled" ? X
                 : phase === "waiting" ? Clock3
-                    : phase === "thinking" && active ? Sparkles
-                        : active ? Loader2 : Clock3;
+                    // The shimmer on the label shows the wait; the mark holds still.
+                    : active ? Sparkles : Clock3;
 
     return (
         <div
@@ -81,13 +81,7 @@ export function AgentRunStatus({
             <Icon
                 data-run-status-indicator
                 aria-hidden
-                className={cn(
-                    "h-3.5 w-3.5 shrink-0",
-                    active && !terminal && phase === "thinking" ? "text-primary" : "",
-                    active && !terminal && phase !== "thinking" ? "motion-safe:animate-spin text-primary" : "",
-                    phase === "completed" ? "text-(--success)" : "",
-                    phase === "failed" ? "text-(--error)" : "",
-                )}
+                className={cn("size-3.5 shrink-0", phase === "failed" && "text-error")}
             />
             <span className="yunui-roll min-w-0 max-w-xl">
                 {leaving ? <span key={leaving.id} aria-hidden className="yunui-roll-out truncate font-medium text-foreground">{leaving.text}</span> : null}

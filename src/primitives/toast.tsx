@@ -5,6 +5,7 @@ import {
     toast as sonnerToast,
     type ToasterProps,
 } from "sonner";
+import type { CSSProperties } from "react";
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, Loader2 } from "lucide-react";
 
 // =====================================================
@@ -12,11 +13,11 @@ import { CheckCircle2, AlertCircle, Info, AlertTriangle, Loader2 } from "lucide-
 // =====================================================
 
 const defaultClassNames = {
-    toast: "bg-card border border-border rounded-xl shadow-raised p-4",
-    title: "text-sm font-medium",
-    description: "text-xs text-muted-foreground",
-    actionButton: "bg-foreground text-background text-xs px-3 py-1.5 rounded-lg",
-    cancelButton: "text-muted-foreground text-xs px-3 py-1.5 rounded-lg hover:bg-hover",
+    toast: "bg-popover border border-border rounded-2xl shadow-raised p-3",
+    title: "text-ui font-medium",
+    description: "text-xs !text-muted-foreground",
+    actionButton: "h-7 rounded-lg bg-foreground px-2.5 text-xs font-medium text-background",
+    cancelButton: "h-7 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-hover",
 };
 
 export function Toaster({
@@ -24,11 +25,21 @@ export function Toaster({
     visibleToasts = 1,
     expand = true,
     toastOptions,
+    style,
     ...props
 }: ToasterProps) {
     return (
         <SonnerToaster
             {...props}
+            // Sonner's own stylesheet outranks a utility class, so its surface is set through its variables:
+            // without them a toast stays white on a dark page.
+            style={{
+                "--normal-bg": "var(--color-popover)",
+                "--normal-border": "var(--color-border)",
+                "--normal-text": "var(--color-foreground)",
+                "--border-radius": "14px",
+                ...style,
+            } as CSSProperties}
             position={position}
             // Sonner intentionally hides the content of collapsed back cards.
             // In application shells that looks like a broken, empty toast.
@@ -79,7 +90,7 @@ export const toast = {
         sonnerToast.success(message, {
             description,
             ...extras(options),
-            icon: <CheckCircle2 className="w-5 h-5 text-success" />,
+            icon: <CheckCircle2 className="size-4 text-success" />,
         });
     },
 
@@ -87,7 +98,7 @@ export const toast = {
         sonnerToast.error(message, {
             description,
             ...extras(options),
-            icon: <AlertCircle className="w-5 h-5 text-error" />,
+            icon: <AlertCircle className="size-4 text-error" />,
         });
     },
 
@@ -95,7 +106,7 @@ export const toast = {
         sonnerToast.info(message, {
             description,
             ...extras(options),
-            icon: <Info className="w-5 h-5 text-info" />,
+            icon: <Info className="size-4 text-info" />,
         });
     },
 
@@ -103,7 +114,7 @@ export const toast = {
         sonnerToast.warning(message, {
             description,
             ...extras(options),
-            icon: <AlertTriangle className="w-5 h-5 text-warning" />,
+            icon: <AlertTriangle className="size-4 text-warning" />,
         });
     },
 
@@ -121,7 +132,7 @@ export const toast = {
 
     loading: (message: string) => {
         return sonnerToast.loading(message, {
-            icon: <Loader2 className="w-5 h-5 animate-spin" />,
+            icon: <Loader2 className="size-4 animate-spin" />,
         });
     },
 

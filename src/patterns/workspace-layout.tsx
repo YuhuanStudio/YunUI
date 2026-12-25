@@ -84,7 +84,7 @@ export function GroupLabel({ title, description, action, as: Title = "h3", class
         <div data-yunui="group-label" className={cn("flex items-end justify-between gap-3 px-1 pb-2", className)}>
             <div className="min-w-0">
                 <Title className="text-label m-0">{title}</Title>
-                {description != null ? <p className="m-0 mt-0.5 text-ui leading-snug text-muted-foreground">{description}</p> : null}
+                {description != null ? <p className="m-0 text-xs text-muted-foreground">{description}</p> : null}
             </div>
             {action != null ? <div className="shrink-0">{action}</div> : null}
         </div>

@@ -84,8 +84,8 @@ describe("SessionItem row variant", () => {
 describe("ModelUsageRow narrow layout", () => {
   it("puts the detail in a block on narrow widths", () => {
     const { container } = render(<ModelUsageRow name="m" detail="chat, jobs" calls={1} />);
-    expect(container.innerHTML).toContain("max-sm:block");
-    expect(screen.getByText("chat, jobs")).toBeInTheDocument();
+    // Its own line under the name, at every width.
+    expect(container.querySelector("div.truncate:last-child")).toHaveTextContent("chat, jobs");
   });
 });
 

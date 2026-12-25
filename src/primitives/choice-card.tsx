@@ -27,7 +27,7 @@ export const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
             type={type ?? "button"}
             aria-pressed={selected}
             className={cn(
-                "card card-interactive group block h-full w-full overflow-hidden p-0 text-left outline-none",
+                "card card-interactive group block h-full w-full overflow-hidden p-0 text-left",
                 "focus-ring",
                 selected && "border-foreground",
                 className,

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "../primitives";
+import { StateMessage } from "../primitives/state-message";
 import { cn } from "../lib/cn";
 
 /** Host-provided row in a proposed data change. */
@@ -39,6 +40,8 @@ export interface DiffTableLabels {
   cancelled?: ReactNode;
   disabled?: ReactNode;
   includeRow?: (label: string) => string;
+  /** When there are no rows. */
+  empty?: ReactNode;
 }
 
 export interface DiffTableProps {
@@ -69,12 +72,9 @@ function IncludedMark({ included, tone }: { included: boolean; tone: "error" | "
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-[18px] shrink-0 items-center justify-center rounded-md transition-[background-color,color,transform] duration-(--dur-fast)",
-        included
-          ? tone === "error" ? "bg-(--error) text-[var(--bg-base)]" : "bg-(--success) text-[var(--bg-base)]"
-          : "bg-muted text-muted-foreground shadow-[0_0_0_1px_var(--border-default)]",
+        "flex size-4 shrink-0 items-center justify-center rounded-md border border-border bg-card transition-colors duration-(--dur-fast)",
+        included && (tone === "error" ? "text-error" : "text-success"),
       )}
-      style={{ transform: included ? "scale(1)" : "scale(0.92)" }}
     >
       {included ? <Check aria-hidden="true" className="size-3" strokeWidth={3} /> : null}
     </span>
@@ -135,7 +135,6 @@ export function DiffTable({
     const removed = row.change === "remove";
     const interactive = changed && !row.disabled && !locked && Boolean(onSelectionChange);
     const tint = included ? (removed ? "bg-error-soft" : "bg-success-soft") : "";
-    const cellTone = included ? (removed ? "text-error" : "text-success") : "";
     const accessibleLabel = row.accessibleLabel ?? row.primary;
 
     return (
@@ -153,26 +152,22 @@ export function DiffTable({
           }
         } : undefined}
         className={cn(
-          "border-b border-border transition-[background-color,filter,opacity] duration-(--dur-fast) last:border-0 focus-ring-inset",
+          "border-b border-hairline transition-colors duration-(--dur-fast) last:border-0 focus-ring-inset",
           tint,
-          interactive && "cursor-pointer hover:brightness-[0.985]",
+          interactive && "cursor-pointer",
+          interactive && !included && "hover:bg-hover",
         )}
       >
-        <td className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-ui font-medium tabular-nums text-foreground transition-colors duration-(--dur-base)", cellTone)}>
-          {row.primary}
-        </td>
-        <td className="px-3 @max-[320px]/diff:px-2 py-2.5">
-          <span className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-full bg-muted px-2 @max-[320px]/diff:px-1.5 text-xs font-medium shadow-[0_0_0_1px_var(--border-default)]">
+        <td className="break-words px-3 py-2 text-ui font-medium tabular-nums text-foreground @max-[320px]/diff:px-2">{row.primary}</td>
+        <td className="px-3 py-2 @max-[320px]/diff:px-2">
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-soft">
             {row.categoryTone ? <span className={cn("size-1.5 shrink-0 rounded-full", CATEGORY_TONE[row.categoryTone])} aria-hidden="true" /> : null}
-            <span className="min-w-0 truncate text-soft">{row.category}</span>
+            <span className="min-w-0 truncate" title={typeof row.category === "string" ? row.category : undefined}>{row.category}</span>
           </span>
         </td>
-        <td
-          className={cn("px-3 @max-[320px]/diff:px-2 py-2.5 text-ui text-soft transition-colors duration-(--dur-base)", cellTone, included && removed && "line-through")}
-          style={included && removed ? { textDecorationColor: "color-mix(in srgb, var(--error) 50%, transparent)" } : undefined}
-        >
+        <td className="px-3 py-2 text-ui text-soft @max-[320px]/diff:px-2">
           <span className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate">{row.secondary}</span>
+            <span className={cn("min-w-0 truncate", included && removed && "line-through")} title={typeof row.secondary === "string" ? row.secondary : undefined}>{row.secondary}</span>
             {changed ? <IncludedMark included={included} tone={removed ? "error" : "success"} /> : null}
           </span>
         </td>
@@ -182,41 +177,44 @@ export function DiffTable({
 
   return (
     <div className={cn("@container/diff w-full max-w-[380px]", className)} data-yunui="diff-table" data-diff-state={state}>
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5">
-          <span className="min-w-0 text-ui font-medium text-foreground">{labels?.title ?? "Proposed changes"}</span>
-          {state === "idle" && changeCount > 0 ? <span className="shrink-0 text-2xs text-soft">{labels?.hint ?? "Select the changes to apply"}</span> : null}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-hairline px-3 py-2">
+          <span className="min-w-0 text-ui font-semibold text-foreground">{labels?.title ?? "Proposed changes"}</span>
+          {state === "idle" && changeCount > 0 ? <span className="text-2xs text-muted-foreground">{labels?.hint ?? "Select the changes to apply"}</span> : null}
         </div>
 
-        <table className="w-full table-fixed border-collapse text-left">
-          <colgroup>
-            <col className="w-[34%] @max-[320px]/diff:w-[40%]" />
-            <col className="w-[30%] @max-[320px]/diff:w-[28%]" />
-            <col className="w-[36%] @max-[320px]/diff:w-[32%]" />
-          </colgroup>
-          <thead>
-            <tr className="border-b border-border">
-              {[labels?.primaryColumn ?? "Item", labels?.categoryColumn ?? "Category", labels?.secondaryColumn ?? "Details"].map((heading, index) => (
-                <th key={index} scope="col" className="px-3 @max-[320px]/diff:px-2 py-2.5 whitespace-nowrap text-xs font-medium text-soft">{heading}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>{rows.map(renderRow)}</tbody>
-        </table>
+        {rows.length === 0 ? (
+          <StateMessage size="line" title={labels?.empty ?? "No changes"} />
+        ) : (
+          <table className="w-full table-fixed border-collapse text-left">
+            <colgroup>
+              <col className="w-[34%] @max-[320px]/diff:w-[40%]" />
+              <col className="w-[30%] @max-[320px]/diff:w-[28%]" />
+              <col className="w-[36%] @max-[320px]/diff:w-[32%]" />
+            </colgroup>
+            <thead>
+              <tr className="border-b border-hairline">
+                {[labels?.primaryColumn ?? "Item", labels?.categoryColumn ?? "Category", labels?.secondaryColumn ?? "Details"].map((heading, index) => (
+                  <th key={index} scope="col" className="truncate px-3 py-1.5 text-2xs font-medium text-muted-foreground @max-[320px]/diff:px-2">{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>{rows.map(renderRow)}</tbody>
+          </table>
+        )}
 
-        <div className="flex min-h-11 items-center justify-between gap-3 @max-[320px]/diff:flex-wrap border-t border-border px-2.5 py-2">
+        <div className="flex min-h-11 items-center justify-between gap-3 border-t border-hairline px-3 py-2 @max-[320px]/diff:flex-wrap">
           {state === "idle" ? (
             <>
-              <span className="min-w-0 @max-[320px]/diff:w-full text-xs tabular-nums text-soft" aria-live="polite">
+              <span className="min-w-0 text-xs tabular-nums text-muted-foreground @max-[320px]/diff:w-full" aria-live="polite">
                 {labels?.selectionSummary?.(removals, additions) ?? `${removals} ${removals === 1 ? "removal" : "removals"} · ${additions} ${additions === 1 ? "addition" : "additions"}`}
               </span>
-              <span className="flex shrink-0 items-center gap-1.5 @max-[320px]/diff:ml-auto">
-                {onReject ? <Button type="button" variant="ghost" size="sm" className="h-7 rounded-full px-2.5 text-xs" onClick={() => onReject(selectedValues)}>{labels?.reject ?? "Reject"}</Button> : null}
+              <span className="flex shrink-0 items-center gap-1 @max-[320px]/diff:ml-auto">
+                {onReject ? <Button type="button" variant="ghost" size="sm" onClick={() => onReject(selectedValues)}>{labels?.reject ?? "Reject"}</Button> : null}
                 <Button
                   type="button"
                   variant="primary"
                   size="sm"
-                  className="h-7 rounded-full px-3 text-xs"
                   disabled={!onApply || changeCount === 0}
                   onClick={() => { if (onApply && changeCount > 0) onApply(selectedValues); }}
                 >
@@ -225,7 +223,7 @@ export function DiffTable({
               </span>
             </>
           ) : (
-            <span role="status" aria-live="polite" className="min-w-0 text-xs text-soft">
+            <span role="status" aria-live="polite" className={cn("min-w-0 text-xs", state === "error" ? "text-error" : "text-muted-foreground")}>
               {statusMessage ?? requestStatus}
             </span>
           )}

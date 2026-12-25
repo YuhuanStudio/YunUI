@@ -41,10 +41,10 @@ export function AgentCompare({ columns, children, className, "data-testid": test
           <Card key={column.id} className="min-w-0 space-y-3 p-4" data-testid={column["data-testid"]}>
             <div className="flex flex-wrap items-center gap-2">
               {column.tag != null ? <span className="text-xs font-medium text-muted-foreground">{column.tag}</span> : null}
-              <span className="min-w-0 truncate text-sm font-medium">{column.title}</span>
+              <span className="min-w-0 truncate text-sm font-semibold" title={typeof column.title === "string" ? column.title : undefined}>{column.title}</span>
               {column.meta}
             </div>
-            {column.reply ? <AgentReply {...column.reply} /> : <p className="text-xs text-muted-foreground">{column.placeholder}</p>}
+            {column.reply ? <AgentReply {...column.reply} /> : <p className="m-0 text-ui text-muted-foreground">{column.placeholder}</p>}
           </Card>
         ))}
       </div>

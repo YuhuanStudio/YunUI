@@ -2,7 +2,7 @@
 
 import { type ElementType, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { X, PanelLeftClose } from "lucide-react";
-import { IconButton } from "../index";
+import { IconAction } from "../primitives/parts";
 import { useYunUI } from "../adapters/context";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { cn } from "../lib/cn";
@@ -127,37 +127,49 @@ export function Sidebar({
     const Inner = (role === "navigation" ? "div" : "nav") as "nav";
 
     const renderItem = (item: SidebarNavItem) => {
-                                const active =
-                                    strongestMatch >= 0 &&
-                                    matchStrength(item, currentPath, homeHref) === strongestMatch;
-                                const Icon = item.icon;
-                                const content = (
-                                    <>
-                                        <NavStateIndicator active={active} />
-                                        {Icon && <Icon size={18} strokeWidth={1.75} className="shrink-0" />}
-                                        <span className="flex-1 min-w-0 truncate">{item.label}</span>
-                                    </>
-                                );
-                                const className = `nav-item ${active ? "active" : ""}`;
-                                return onNavigate ? (
-                                    <a
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            onNavigate(item.href);
-                                            onClose?.();
-                                        }}
-                                        className={className}
-                                    >
-                                        {content}
-                                    </a>
-                                ) : (
-                                    <Link key={item.href} href={item.href} onClick={() => onClose?.()} className={className}>
-                                        {content}
-                                    </Link>
-                                );
+        const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
+        const Icon = item.icon;
+        const content = (
+            <>
+                <NavStateIndicator active={active} />
+                {Icon && <Icon size={14} aria-hidden className="shrink-0" />}
+                <span className="flex-1 min-w-0 truncate" title={item.label}>{item.label}</span>
+            </>
+        );
+        const itemClass = cn("nav-item", active && "active");
+        const current = active ? ("page" as const) : undefined;
+        return onNavigate ? (
+            <a
+                key={item.href}
+                href={item.href}
+                aria-current={current}
+                onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(item.href);
+                    onClose?.();
+                }}
+                className={itemClass}
+            >
+                {content}
+            </a>
+        ) : (
+            <Link key={item.href} href={item.href} aria-current={current} onClick={() => onClose?.()} className={itemClass}>
+                {content}
+            </Link>
+        );
     };
+
+    // The open drawer is the top layer: Escape closes it, unless something above it has taken the key.
+    useEffect(() => {
+        if (!isOpen || !onClose || layout !== "fixed") return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape" || e.defaultPrevented) return;
+            e.preventDefault();
+            onClose();
+        };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [isOpen, onClose, layout]);
 
     // The whole nav decides together: only the item with the longest matching prefix lights up,
     // so a section root does not stay highlighted alongside the child page you are actually on.
@@ -211,39 +223,36 @@ export function Sidebar({
                 className={cn(
                     "min-w-64 w-64 bg-(--bg-window) border-r border-hairline flex flex-col",
                     layout === "fixed"
-                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)"
+                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-[translate,visibility] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none"
                         : "relative z-0 h-full min-w-0 w-full",
                     layout === "fixed" && (
                         isOpen
                             ? "translate-x-0"
+                            // off canvas is also out of the tab order
                             : collapsed
-                                ? "-translate-x-full"
-                                : "-translate-x-full lg:translate-x-0"
+                                ? "-translate-x-full invisible"
+                                : "-translate-x-full max-lg:invisible lg:translate-x-0"
                     ),
                     className,
                 )}
             >
                 {/* Logo */}
-                {header !== undefined ? header : <div className="py-3 px-3 shrink-0">
-                    <div className="flex items-center py-2 pl-0 pr-1 gap-2">
-                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-hover transition-colors duration-(--dur-base)">
-                            <Image src={logoSrc} alt={appName} width={36} height={36} className="shrink-0" />
-                            <span className="font-semibold text-lg truncate">{appName}</span>
+                {header !== undefined ? header : <div className="shrink-0 p-3">
+                    <div className="flex items-center gap-1">
+                        {/* pl-5: the logo starts where the rows' icons do */}
+                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-lg pl-5 pr-2 hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
+                            <Image src={logoSrc} alt="" width={28} height={28} className="shrink-0" />
+                            <span className="truncate text-base font-semibold" title={appName}>{appName}</span>
                         </Link>
                         {onToggleCollapse && (
-                            <>
-                                <div className="h-4 w-px bg-hairline shrink-0" />
-                                <button
-                                    onClick={onToggleCollapse}
-                                    className="hidden lg:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-hover transition-colors"
-                                    aria-label={closeLabel}
-                                >
-                                    <PanelLeftClose size={18} />
-                                </button>
-                            </>
+                            <IconAction label={closeLabel} size="lg" onClick={onToggleCollapse} className="max-lg:hidden">
+                                <PanelLeftClose />
+                            </IconAction>
                         )}
                         {onClose && (
-                            <IconButton icon={<X size={20} />} label={closeLabel} onClick={onClose} className="lg:hidden" />
+                            <IconAction label={closeLabel} size="lg" onClick={onClose} className="lg:hidden">
+                                <X />
+                            </IconAction>
                         )}
                     </div>
                 </div>}
@@ -267,8 +276,9 @@ export function Sidebar({
                         </div>
                     ) : (
                     sections.map((section, i) => (
-                        <div key={i} className={i > 0 ? "mt-4" : ""}>
-                            {section.title && <div className="nav-section">{section.title}</div>}
+                        <div key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-2")}>
+                            {/* the heading starts where the rows' text does */}
+                            {section.title && <div className="nav-section pl-5! pt-2! pb-1!">{section.title}</div>}
                             {section.items.map(renderItem)}
                         </div>
                     )))}
@@ -276,7 +286,7 @@ export function Sidebar({
 
                 {/* Footer slot */}
                 {footerItems && footerItems.length > 0 && !loading && children == null && (
-                    <div ref={footerPill.containerRef} className="relative shrink-0 px-3 pb-1">
+                    <div ref={footerPill.containerRef} className="relative flex shrink-0 flex-col gap-0.5 px-3 pb-1">
                         <span ref={footerPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                         {footerItems.map(renderItem)}
                     </div>

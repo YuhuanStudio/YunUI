@@ -66,14 +66,15 @@ describe("ChatEmptyState", () => {
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
   });
 
-  it("draws suggestions as YunUI's small secondary buttons, like StreamingText follow-ups", () => {
+  it("draws suggestions as YunUI's small buttons: pills when centred, quiet lines as StreamingText follow-ups", () => {
     render(
       <>
         <ChatEmptyState title="Hi" suggestions={["A"]} />
         <StreamingText content={[{ text: "x" }]} followUps={["B"]} />
       </>,
     );
-    for (const name of ["A", "B"]) expect(screen.getByRole("button", { name })).toHaveClass("btn", "btn-secondary", "btn-sm");
+    expect(screen.getByRole("button", { name: "A" })).toHaveClass("btn", "btn-outline", "btn-sm");
+    expect(screen.getByRole("button", { name: "B" })).toHaveClass("btn", "btn-ghost", "btn-sm");
   });
 });
 

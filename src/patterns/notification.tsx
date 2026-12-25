@@ -4,6 +4,8 @@ import { type ReactNode } from "react";
 import { Bell, Trash2 } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
+import { IconAction } from "../primitives/parts";
+import { StateMessage } from "../primitives/state-message";
 
 // =====================================================
 // NOTIFICATION
@@ -19,7 +21,7 @@ export interface NotificationBellProps {
     count?: number;
     /** Cap the displayed number — above it shows `{max}+`. */
     max?: number;
-    /** Accessible label for the trigger. */
+    /** Accessible label for the trigger. @defaultValue "Notifications" */
     label?: string;
     /** Override the bell glyph. */
     icon?: ReactNode;
@@ -27,29 +29,21 @@ export interface NotificationBellProps {
     className?: string;
 }
 
-export function NotificationBell({ count = 0, max = 99, label, icon, onClick, className }: NotificationBellProps) {
+export function NotificationBell({ count = 0, max = 99, label = "Notifications", icon, onClick, className }: NotificationBellProps) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-label={label}
-            className={cn(
-                "relative flex items-center justify-center rounded-lg px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-hover transition-colors focus-ring",
-                className,
-            )}
-        >
-            {icon ?? <Bell size={18} />}
+        <IconAction label={label} size="lg" onClick={onClick} aria-description={count > 0 ? String(count) : undefined} className={cn("relative", className)}>
+            {icon ?? <Bell />}
             {count > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--error) text-2xs font-bold text-pure-white px-1">
+                <span aria-hidden className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--error) px-1 text-2xs font-semibold tabular-nums text-pure-white">
                     {count > max ? `${max}+` : count}
                 </span>
             )}
-        </button>
+        </IconAction>
     );
 }
 
 /** A single notification row: type glyph · title + body · time, optionally a
- *  link (adapter Link) and a hover dismiss button. */
+ *  link (adapter Link) and a dismiss button (on hover or focus; always there on touch). */
 export interface NotificationItemProps {
     /** Type glyph — the host renders it (e.g. an icon for the notification type). */
     icon?: ReactNode;
@@ -65,9 +59,10 @@ export interface NotificationItemProps {
     href?: string;
     /** Fires on row activation (also use to close the panel). */
     onSelect?: () => void;
-    /** Show a hover dismiss (trash) button. */
+    /** Show a dismiss (trash) button. */
     dismissible?: boolean;
     onDismiss?: () => void;
+    /** @defaultValue "Dismiss" */
     dismissLabel?: string;
     className?: string;
 }
@@ -83,7 +78,7 @@ export function NotificationItem({
     onSelect,
     dismissible,
     onDismiss,
-    dismissLabel,
+    dismissLabel = "Dismiss",
     className,
 }: NotificationItemProps) {
     const { Link } = useYunUI();
@@ -91,47 +86,47 @@ export function NotificationItem({
     const inner = (
         <>
             {icon != null && (
-                <div className={cn("shrink-0 rounded-lg p-1.5", iconClassName ?? "bg-tile")}>{icon}</div>
+                <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg [&_svg]:size-3.5", iconClassName ?? "bg-tile")}>{icon}</div>
             )}
             <div className="flex-1 min-w-0">
-                <p className={cn("text-sm leading-snug truncate", unread ? "font-medium" : "text-muted-foreground")}>
+                <p className={cn("m-0 truncate text-ui", unread ? "font-medium" : "text-muted-foreground")}>
                     {title}
                 </p>
                 {/* No alpha on the muted ink: `text-muted-foreground` is already the
                     faintest step in the ramp, and fading it further put small text
                     under 2.5:1 — measured 2.42:1 on a 12px line. */}
-                {body && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{body}</p>}
+                {body && <p className="m-0 line-clamp-1 text-xs text-muted-foreground">{body}</p>}
             </div>
-            {time != null && <span className="shrink-0 self-center text-2xs text-muted-foreground">{time}</span>}
+            {time != null && <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{time}</span>}
         </>
     );
 
-    const rowClass = cn("flex items-center gap-2.5 px-3 py-2.5", dismissible ? "pr-9" : "pr-3");
+    const rowClass = cn("flex min-h-11 items-center gap-2 rounded-lg py-2 pl-3 focus-ring-inset", dismissible ? "pr-10 [@media(hover:hover)]:pr-3 [@media(hover:hover)]:group-hover/notif:pr-10 [@media(hover:hover)]:group-focus-within/notif:pr-10" : "pr-3");
 
     return (
-        <div className={cn("group/notif relative rounded-xl hover:bg-hover transition-colors", className)}>
+        <div className={cn("group/notif relative rounded-lg transition-colors hover:bg-hover", className)}>
             {href ? (
                 <Link href={href} onClick={onSelect} className={rowClass}>
                     {inner}
                 </Link>
             ) : (
-                <button type="button" onClick={onSelect} className={cn(rowClass, "w-full text-left rounded-xl focus-ring-inset")}>
+                <button type="button" onClick={onSelect} className={cn(rowClass, "w-full text-left")}>
                     {inner}
                 </button>
             )}
             {dismissible && (
-                <button
-                    type="button"
-                    aria-label={dismissLabel}
+                <IconAction
+                    label={dismissLabel}
+                    tone="danger"
                     onClick={(e) => {
                         e.stopPropagation();
                         e.preventDefault();
                         onDismiss?.();
                     }}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-hover transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) focus-visible:opacity-100 focus-ring"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 focus-visible:opacity-100 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 [@media(hover:hover)]:opacity-0"
                 >
-                    <Trash2 size={12} className="text-faint hover:text-error" />
-                </button>
+                    <Trash2 aria-hidden />
+                </IconAction>
             )}
         </div>
     );
@@ -185,35 +180,32 @@ export function NotificationPanel({
     return (
         <div
             className={cn(
-                "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-raised",
+                "w-80 max-w-[calc(100vw-1rem)] sm:w-[400px] rounded-2xl border border-border bg-popover shadow-raised",
                 className,
             )}
         >
-            <div className="flex items-center justify-between px-4 py-3">
-                <h3 className="text-sm font-semibold">{title}</h3>
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <h3 className="m-0 min-w-0 truncate text-sm font-semibold">{title}</h3>
                 {unreadCount > 0 && (
-                    <span className="text-2xs font-medium text-primary">
+                    <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
                         {unreadCount}
                         {(labels?.unread ?? unreadLabel) ? <> {labels?.unread ?? unreadLabel}</> : null}
                     </span>
                 )}
             </div>
 
-            <div className="max-h-[400px] overflow-y-auto px-2 pb-2 flex flex-col gap-1">
+            <div className="flex max-h-[min(25rem,60dvh)] flex-col gap-0.5 overflow-y-auto px-2 pb-2">
                 {loading ? (
-                    <div className="p-4 text-center text-sm text-muted-foreground">{labels?.loading ?? loadingLabel}</div>
+                    <StateMessage status="loading" size="panel" title={labels?.loading ?? loadingLabel ?? "Loading…"} />
                 ) : empty ? (
-                    <div className="p-6 text-center">
-                        <Bell size={24} className="mx-auto mb-2 text-faint" />
-                        <p className="text-sm text-muted-foreground">{labels?.empty ?? emptyLabel}</p>
-                    </div>
+                    <StateMessage size="panel" icon={<Bell />} title={labels?.empty ?? emptyLabel ?? "No notifications"} />
                 ) : (
                     children
                 )}
             </div>
 
             {footer && (
-                <div className="text-center text-xs text-muted-foreground hover:text-foreground transition-colors [&>a]:block [&>a]:py-2.5">
+                <div className="border-t border-hairline text-center text-xs text-muted-foreground transition-colors hover:text-foreground [&>a]:block [&>a]:py-2">
                     {footer}
                 </div>
             )}

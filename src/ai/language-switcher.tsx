@@ -4,6 +4,8 @@ import { Globe } from "lucide-react";
 import { useState, useRef, useEffect, useId, useMemo } from "react";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
+import { cn } from "../lib/cn";
+import { panelClass } from "../primitives/parts";
 
 export interface LanguageOption {
     /** Locale code (e.g. "en", "zh-TW"). */
@@ -59,7 +61,31 @@ export function LanguageSwitcher({
     // On window, capturing: a dialog around it listens on the document, and would close first.
     useEffect(() => {
         if (!isOpen) return;
+        const options = () => Array.from(panelRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+        const frame = requestAnimationFrame(() => {
+            const all = options();
+            (all.find((option) => option.getAttribute("aria-pressed") === "true") ?? all[0])?.focus();
+        });
         const onKey = (e: KeyboardEvent) => {
+            const all = options();
+            const at = all.indexOf(document.activeElement as HTMLButtonElement);
+            const next = e.key === "ArrowDown" ? (at + 1) % all.length
+                : e.key === "ArrowUp" ? (at <= 0 ? all.length : at) - 1
+                    : e.key === "Home" ? 0
+                        : e.key === "End" ? all.length - 1
+                            : undefined;
+            if (at >= 0 && next !== undefined) {
+                e.preventDefault();
+                e.stopPropagation();
+                all[next]?.focus();
+                return;
+            }
+            // The panel is portalled: from the trigger, Tab goes on to what follows it.
+            if (e.key === "Tab" && at >= 0) {
+                triggerRef.current?.focus();
+                setIsOpen(false);
+                return;
+            }
             if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();
@@ -68,11 +94,15 @@ export function LanguageSwitcher({
             }
         };
         window.addEventListener("keydown", onKey, true);
-        return () => window.removeEventListener("keydown", onKey, true);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("keydown", onKey, true);
+        };
     }, [isOpen]);
 
     const handleLocaleChange = (newLocale: string) => {
         if (pending) return;
+        triggerRef.current?.focus();
         setIsOpen(false);
         if (newLocale === currentLocale) return;
         onChange(newLocale);
@@ -104,13 +134,13 @@ export function LanguageSwitcher({
                     ref={triggerRef}
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-hover transition-colors disabled:opacity-50 focus-ring"
+                    className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-hover transition-colors disabled:opacity-50 focus-ring"
                     disabled={pending}
                     aria-label={`${label}: ${currentLabel}`}
                     aria-expanded={isOpen}
                     aria-controls={isOpen ? panelId : undefined}
                 >
-                    <Globe className="h-[1.2rem] w-[1.2rem]" />
+                    <Globe className="size-4" />
                 </button>
             )}
 
@@ -124,7 +154,7 @@ export function LanguageSwitcher({
                     role="group"
                     aria-label={label}
                     aria-busy={pending || undefined}
-                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised motion-pop"
+                    className={cn(panelClass, "flex min-w-36 flex-col motion-pop")}
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {locales.map((lang) => (
@@ -134,12 +164,9 @@ export function LanguageSwitcher({
                                 disabled={pending}
                                 aria-pressed={currentLocale === lang.value}
                                 onClick={() => handleLocaleChange(lang.value)}
-                                className={`dropdown-item w-full text-left !text-soft ${
-                                    currentLocale === lang.value ? "active" : ""
-                                }`}
-                                style={currentLocale === lang.value ? { color: "var(--text-primary)" } : undefined}
+                                className={cn("dropdown-item w-full text-left disabled:opacity-50", currentLocale === lang.value && "active")}
                             >
-                                <span className="flex-1">{lang.label}</span>
+                                <span className="min-w-0 flex-1 truncate">{lang.label}</span>
                             </button>
                         ))}
                     </div>

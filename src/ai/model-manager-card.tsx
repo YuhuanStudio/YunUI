@@ -88,7 +88,7 @@ export function ModelManagerCard({
     return (
         <div
             className={cn(
-                "card p-5 transition-shadow hover:shadow-raised",
+                "card p-4 transition-shadow hover:shadow-raised",
                 selected && "ring-2 ring-primary/40 bg-muted-soft",
                 className,
             )}
@@ -112,7 +112,7 @@ export function ModelManagerCard({
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-x-2 gap-y-1 flex-wrap min-w-0">
-                            <span className="font-semibold leading-tight min-w-0 break-words">{name}</span>
+                            <span className="min-w-0 break-words text-sm font-semibold leading-5">{name}</span>
                             {nameBadges}
                         </div>
                         {!selectSlot && actions && (
@@ -125,7 +125,7 @@ export function ModelManagerCard({
 
             {/* Specs grid (provider/developer/type/status/context/max-output/price…) */}
             {fields && fields.length > 0 && (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 mt-4 text-sm">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 mt-4 text-ui">
                     {fields.map((f, i) => (
                         <div key={i} className={cn("min-w-0", f.full && "col-span-2")}>
                             <dt className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{f.label}</dt>
@@ -137,7 +137,7 @@ export function ModelManagerCard({
 
             {/* Capabilities */}
             {capabilities && (
-                <div className="mt-4">
+                <div className="mt-3">
                     {capabilities.label && (
                         <div className="text-2xs font-medium uppercase tracking-wide text-muted-foreground mb-1.5">{capabilities.label}</div>
                     )}

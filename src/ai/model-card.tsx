@@ -16,6 +16,7 @@ import {
 import { useYunUI } from "../adapters/context";
 import { IDBadge } from "./id-badge";
 import { capabilityIconColor } from "./capability-colors";
+import { Badge } from "../primitives/badge";
 
 const CAPABILITY_ICONS: Record<string, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string }> = {
   streaming: { color: capabilityIconColor("streaming"), icon: Waves },
@@ -128,7 +129,7 @@ export function ModelCard({
             const { icon: Icon, color } = CAPABILITY_ICONS[cap]!;
             return (
               <div key={cap} className="p-1 rounded-md bg-muted" title={cap}>
-                <Icon size={11} className={color} />
+                <Icon size={12} className={color} />
               </div>
             );
           })}
@@ -137,19 +138,10 @@ export function ModelCard({
 
       {/* Name + status badges */}
       <div className="mb-2">
-        <div className="font-medium text-sm group-hover:text-foreground flex items-center gap-1.5">
-          <span className="truncate">{name}</span>
-          {nonofficial && (
-            <span className="shrink-0 text-2xs px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
-              {labels?.nonofficial ?? "Unofficial"}
-            </span>
-          )}
-          {suspended && (
-            <span className="shrink-0 inline-flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
-              <PauseCircle size={10} />
-              {labels?.suspended ?? "Suspended"}
-            </span>
-          )}
+        <div className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="truncate" title={name}>{name}</span>
+          {nonofficial && <Badge variant="warning">{labels?.nonofficial ?? "Unofficial"}</Badge>}
+          {suspended && <Badge variant="warning" icon={<PauseCircle aria-hidden />}>{labels?.suspended ?? "Suspended"}</Badge>}
         </div>
       </div>
 
@@ -164,23 +156,23 @@ export function ModelCard({
 
       {/* Description */}
       <div className="text-xs text-muted-foreground line-clamp-2 mb-3 min-h-[2.5em]">
-        {description ?? <span className="opacity-40">{labels?.noDescription ?? "No description"}</span>}
+        {description ?? <span>{labels?.noDescription ?? "No description"}</span>}
       </div>
 
       {/* Footer: developer + context/tier/price */}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-2xs text-muted-foreground pt-3 border-t border-border">
         <span className="flex items-center gap-1.5 min-w-0">
           {developer?.iconUrl && (
-            <div className="rounded-md overflow-hidden bg-muted" style={{ width: 12, height: 12 }}>
+            <span className="shrink-0 overflow-hidden rounded-md bg-muted" style={{ width: 12, height: 12 }}>
               <Image src={developer.iconUrl} alt={developer.label} width={12} height={12} className="object-cover" />
-            </div>
+            </span>
           )}
           {developer?.label && <span className="truncate min-w-0">{developer.label}</span>}
         </span>
         <div className="flex items-center gap-2">
-          {context && <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium">{context}</span>}
+          {context && <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium">{context}</span>}
           {tier && tier !== "free" && (
-            <span className="bg-warning-soft text-warning px-1.5 py-0.5 rounded-sm font-medium">
+            <span className="bg-warning-soft text-warning px-1.5 py-0.5 rounded-md font-medium">
               {tier}
             </span>
           )}

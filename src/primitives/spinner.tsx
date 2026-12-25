@@ -7,6 +7,8 @@ import { cn } from "../lib/cn";
 interface SpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
     size?: "sm" | "md" | "lg";
+    /** What is being waited for, read by assistive technology. @defaultValue "Loading..." */
+    label?: string;
 }
 
 const spinnerSizes = {
@@ -16,11 +18,11 @@ const spinnerSizes = {
 };
 
 /** Animated loading spinner with an accessible "Loading…" label. */
-export function Spinner({ size = "md", className, ...props }: SpinnerProps) {
+export function Spinner({ size = "md", label = "Loading...", className, ...props }: SpinnerProps) {
     return (
         <div role="status" className={cn("inline-flex", className)} {...props}>
-            <Loader2 className={cn("animate-spin text-muted-foreground", spinnerSizes[size])} />
-            <span className="sr-only">Loading...</span>
+            <Loader2 aria-hidden="true" className={cn("animate-spin text-muted-foreground motion-reduce:animate-none", spinnerSizes[size])} />
+            <span className="sr-only">{label}</span>
         </div>
     );
 }

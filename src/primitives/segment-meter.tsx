@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "../lib/cn";
+import { TONE_VAR, TRACK_VAR } from "./chart-parts";
 
 // =====================================================
 // SEGMENT METER
@@ -22,15 +23,6 @@ export type SegmentMeterTone = "accent" | "info" | "success" | "warning" | "erro
  *   below take the other half, as in YunDesign's level meter.
  */
 export type SegmentMeterCurve = "linear" | "log" | "broadcast";
-
-const TONE_COLOR: Record<SegmentMeterTone, string> = {
-    accent: "var(--color-accent)",
-    info: "var(--info)",
-    success: "var(--success)",
-    warning: "var(--warning)",
-    error: "var(--error)",
-    neutral: "var(--color-muted-foreground)",
-};
 
 function clamp01(value: number): number {
     return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
@@ -83,14 +75,14 @@ export interface SegmentMeterProps {
     label: string;
     /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
     valueText?: string;
-    /** Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface. */
+    /** Color of unlit segments. Default: the track colour every bar shares. */
     trackColor?: string;
     className?: string;
 }
 
 /**
  * Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.
- * Unlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.
+ * Unlit segments use the shared track colour; lit segments use the tone, the top segments `--warning` and `--error`.
  */
 export function SegmentMeter({
     value,
@@ -102,7 +94,7 @@ export function SegmentMeter({
     tone = "accent",
     label,
     valueText,
-    trackColor = "var(--bg-elevated)",
+    trackColor = TRACK_VAR,
     className,
 }: SegmentMeterProps) {
     const count = Math.max(1, Math.floor(segments));
@@ -113,7 +105,7 @@ export function SegmentMeter({
     const cells = [];
     for (let index = 0; index < count; index += 1) {
         const band = segmentBand(index, count, warnAt, dangerAt);
-        const color = band === "danger" ? "var(--error)" : band === "warning" ? "var(--warning)" : TONE_COLOR[tone];
+        const color = band === "danger" ? "var(--error)" : band === "warning" ? "var(--warning)" : TONE_VAR[tone];
         const lit = index < filled;
         const held = !lit && index === holdIndex && holdIndex > 0;
         cells.push(
@@ -122,7 +114,7 @@ export function SegmentMeter({
                 data-lit={lit ? "true" : undefined}
                 data-hold={held ? "true" : undefined}
                 data-band={band}
-                className="h-full rounded-[1.5px]"
+                className="h-full rounded-[1.5px] first:rounded-l-full last:rounded-r-full"
                 style={{
                     backgroundColor: lit || held ? color : trackColor,
                     opacity: held ? 0.45 : undefined,

@@ -24,7 +24,7 @@ export {
     type ThinkingBlockStep,
     type ThinkingStepStatus,
 } from "./thinking-block";
-export { AgentJobCard, type AgentJobCardProps, type AgentJobCardLabels, type AgentJobStatus } from "./agent-job-card";
+export { AgentJobCard, type AgentJobCardProps, type AgentJobCardLabels, type AgentJobStatus, type AgentSubJob } from "./agent-job-card";
 export {
     AgentTimeline,
     type AgentTimelineProps,
@@ -66,6 +66,7 @@ export {
     type AgentChatEmptyState,
     type AgentChatEdit,
     type AgentReplyProps,
+    type AgentReplyPart,
 } from "./agent-chat";
 export { AgentCompare, type AgentCompareProps, type AgentCompareColumn } from "./agent-compare";
 export { JsonView, type JsonViewProps, type JsonViewLabels } from "./json-view";
@@ -133,7 +134,10 @@ export {
     type AccountMenuUser,
     type AccountMenuItem,
 } from "./account-menu";
-export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, MistakeCard, QuizCard, type ArtifactCardProps, type ArtifactKind, type MistakeCardProps, type MistakeCardLabels, type QuizAnswer, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem } from "./quiz-card";
+export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactKind } from "./artifact-card";
+export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanLabels } from "./agent-plan";
+// Learning components: for hosts that teach. Nothing general depends on them.
+export { MistakeCard, QuizCard, type MistakeCardProps, type MistakeCardLabels, type QuizAnswer, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem } from "./quiz-card";
 
 export { ModelUsageRow, type ModelUsageRowProps, type ModelUsageRowLabels } from "./model-usage-row";
 export { MemoryGroup, MemoryItem, MemoryList, type MemoryGroupProps, type MemoryItemProps, type MemoryListProps } from "./memory-list";

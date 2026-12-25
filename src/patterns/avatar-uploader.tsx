@@ -7,7 +7,7 @@ import { cn } from "../lib/cn";
 // =====================================================
 // AVATAR UPLOADER
 // A clickable avatar that opens a file picker: shows the image (or an initials
-// fallback), a camera overlay on hover, and a spinner while uploading. The host
+// fallback), a camera scrim on hover (a corner badge on touch), and a spinner while uploading. The host
 // owns the upload — `onSelectFile` hands back the chosen File.
 // =====================================================
 
@@ -22,7 +22,7 @@ export interface AvatarUploaderProps {
     uploading?: boolean;
     /** Called with the picked file. */
     onSelectFile?: (file: File) => void;
-    /** Accessible label for the control. */
+    /** Accessible label for the control. @defaultValue "Change avatar" */
     label?: string;
     className?: string;
 }
@@ -37,13 +37,18 @@ export function AvatarUploader({
     className,
 }: AvatarUploaderProps) {
     const inputRef = useRef<HTMLInputElement>(null);
+    // Initials take a step of the type scale, not a fraction of the diameter.
+    const initials = size < 36 ? "text-2xs" : size < 48 ? "text-xs" : size < 64 ? "text-sm" : size < 80 ? "text-base" : "text-2xl";
+    const glyph = size < 48 ? 14 : size < 80 ? 16 : 20;
 
     return (
         <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            aria-label={label}
-            className={cn("relative group cursor-pointer shrink-0 rounded-full focus-ring", className)}
+            disabled={uploading}
+            aria-busy={uploading || undefined}
+            aria-label={label ?? "Change avatar"}
+            className={cn("hit-area group shrink-0 cursor-pointer rounded-full disabled:cursor-default focus-ring", className)}
             style={{ width: size, height: size }}
         >
             <input
@@ -59,19 +64,26 @@ export function AvatarUploader({
             />
             {src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt="" className="w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" />
+                <img src={src} alt="" className="size-full rounded-full object-cover ring-1 ring-border transition-shadow duration-(--dur-fast) group-hover:ring-edge" />
             ) : (
-                <div className="w-full h-full rounded-full bg-linear-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-semibold ring-2 ring-border group-hover:ring-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)" style={{ fontSize: size * 0.36 }}>
+                <span className={cn("flex size-full items-center justify-center rounded-full bg-tile font-semibold text-foreground", initials)}>
                     {fallback}
-                </div>
+                </span>
             )}
-            <div className="absolute inset-0 rounded-full bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center">
-                {uploading ? (
-                    <Loader2 size={Math.round(size / 3)} className="text-pure-white animate-spin" />
-                ) : (
-                    <Camera size={Math.round(size / 3)} className="text-pure-white" />
+            <span
+                className={cn(
+                    "absolute inset-0 flex items-center justify-center rounded-full bg-black/50 transition-opacity duration-(--dur-fast)",
+                    uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                 )}
-            </div>
+            >
+                {uploading ? <Loader2 size={glyph} className="animate-spin text-pure-white" /> : <Camera size={glyph} className="text-pure-white" />}
+            </span>
+            {/* Touch has no hover: a corner mark says the picture can be changed without covering it. */}
+            {!uploading && (
+                <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground [@media(hover:hover)]:hidden">
+                    <Camera size={12} />
+                </span>
+            )}
         </button>
     );
 }

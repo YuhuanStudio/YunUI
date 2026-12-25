@@ -79,28 +79,27 @@ export function ReadingProgress({
         ? {
             type: "button" as const,
             "aria-label": backToTopLabel,
-            onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+            onClick: () => window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
           }
         : { "aria-hidden": true })}
       className={
-        // The canonical YunUI elevated-overlay surface (same recipe as menus &
-        // dropdowns): translucent popover + backdrop blur, hairline border, the
-        // house shadow and focus ring. House colour classes bridge to the token
-        // system through @theme.
-        "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full " +
-        "border border-border bg-popover text-muted-foreground " +
-        "shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " +
+        // The floating-overlay surface: popover, hairline, the house shadow. With the ring, its track is the
+        // hairline; a border as well drew two circles.
+        "fixed bottom-6 right-6 z-50 grid size-11 place-items-center rounded-full " +
+        "bg-popover text-muted-foreground " +
+        (bar ? "" : "border border-border ") +
+        "shadow-raised transition-[color,background-color,border-color,opacity,transform,visibility] duration-(--dur-fast) ease-(--ease-standard) motion-reduce:transition-none " +
         (interactive
-          ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-raised " +
-            "focus-ring "
+          ? "hover:text-foreground focus-ring "
           : "pointer-events-none ") +
-        (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") +
+        (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none invisible translate-y-3 scale-90 opacity-0 ") +
         className
       }
     >
       {bar && (
         <svg
-          viewBox="0 0 48 48"
+          // cropped so the ring runs along the button's edge
+          viewBox="1.5 1.5 45 45"
           className="absolute inset-0 h-full w-full -rotate-90"
           aria-hidden="true"
         >
@@ -113,7 +112,7 @@ export function ReadingProgress({
             r={RING_RADIUS}
             fill="none"
             strokeWidth="2"
-            style={{ stroke: "var(--border)" }}
+            style={{ stroke: "var(--color-border)" }}
           />
           {/* Progress arc, in the accent token — scaleX/width would jump; a dash
               offset animates the stroke smoothly and is cheap on a 48px ring. */}
@@ -132,7 +131,7 @@ export function ReadingProgress({
         </svg>
       )}
       {backToTop && (
-        <ArrowUp size={17} strokeWidth={2} className="relative transition-transform duration-(--dur-base) group-hover:-translate-y-0.5" />
+        <ArrowUp size={16} aria-hidden className="relative" />
       )}
     </Tag>
   );

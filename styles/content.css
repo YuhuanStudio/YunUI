@@ -32,7 +32,7 @@
   width: 1.5rem;
   margin-right: 0.875rem;
   text-align: right;
-  color: color-mix(in oklab, currentColor 45%, transparent);
+  color: var(--text-tertiary);
   font-size: 0.75rem;
 }
 
@@ -88,27 +88,27 @@
 .shiki-wrapper .line {
   display: block;
   white-space: pre;
-  min-height: 1.5rem;
+  min-height: 1.5em;
 }
 
 /* Diff decorations */
 .shiki-wrapper .line.diff.add {
-  background-color: rgba(46, 160, 67, 0.15);
+  background-color: color-mix(in srgb, var(--success) 12%, transparent);
 }
 
 .shiki-wrapper .line.diff.remove {
-  background-color: rgba(248, 81, 73, 0.15);
+  background-color: color-mix(in srgb, var(--error) 12%, transparent);
 }
 
 .shiki-wrapper .line.diff.add::before {
   content: "+";
-  color: rgb(46, 160, 67);
+  color: var(--success);
   margin-right: 0.5rem;
 }
 
 .shiki-wrapper .line.diff.remove::before {
   content: "-";
-  color: rgb(248, 81, 73);
+  color: var(--error);
   margin-right: 0.5rem;
 }
 

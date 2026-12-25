@@ -3,16 +3,16 @@
 import * as React from "react";
 import { Trash2 } from "lucide-react";
 import { cn } from "../lib/cn";
-import { IconButton } from "../primitives";
+import { IconAction, rowHeadingClass } from "../primitives/parts";
 
 export interface MemoryItemProps {
   /** The remembered sentence: the row's primary text. */
   value: React.ReactNode;
-  /** A short label for what it is about ("Study needs"): first part of the quiet line under the sentence. */
+  /** A short label for what it is about ("Deploys"): first part of the quiet line under the sentence. */
   title?: React.ReactNode;
   /** What kind of memory, as plain text in the quiet line. Prefer grouping rows with `MemoryGroup`. */
   kind?: React.ReactNode;
-  /** More for the quiet line (a date, progress). */
+  /** More for the quiet line (a date, a source). */
   meta?: React.ReactNode;
   /** Forget it. The button shows only when given. */
   onForget?: () => void;
@@ -28,11 +28,11 @@ export interface MemoryItemProps {
 export function MemoryItem({ value, title, kind, meta, onForget, forgetLabel, className }: MemoryItemProps) {
   const quiet = [kind, title, meta].filter((x) => x != null && x !== "" && x !== false);
   return (
-    <div data-yunui="memory-item" className={cn("group/memory flex items-center gap-3 py-3 text-sm", className)}>
+    <div data-yunui="memory-item" className={cn("group/memory flex min-h-11 items-center gap-2 py-1.5", className)}>
       <div className="min-w-0 flex-1">
-        <div className="leading-6 break-words">{value}</div>
+        <div className="break-words text-ui">{value}</div>
         {quiet.length > 0 && (
-          <p className="mt-0.5 text-xs leading-5 text-muted-foreground break-words">
+          <p className="m-0 break-words text-2xs text-muted-foreground">
             {quiet.map((x, i) => (
               <React.Fragment key={i}>
                 {i > 0 && <span aria-hidden> · </span>}
@@ -43,13 +43,16 @@ export function MemoryItem({ value, title, kind, meta, onForget, forgetLabel, cl
         )}
       </div>
       {onForget && (
-        <IconButton
+        <IconAction
+          size="md"
+          tone="danger"
           label={forgetLabel ?? "Forget"}
-          icon={<Trash2 className="size-4" />}
           onClick={onForget}
           // hover:-capable pointers see it on hover/focus; touch screens always do
-          className="size-8 shrink-0 p-0 grid place-items-center text-muted-foreground hover:bg-error-soft hover:text-error [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/memory:opacity-100 [@media(hover:hover)]:group-focus-within/memory:opacity-100 focus-visible:opacity-100"
-        />
+          className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/memory:opacity-100 [@media(hover:hover)]:group-focus-within/memory:opacity-100 focus-visible:opacity-100"
+        >
+          <Trash2 aria-hidden />
+        </IconAction>
       )}
     </div>
   );
@@ -67,9 +70,9 @@ export interface MemoryListProps {
 /** A divided list of `MemoryItem`s, with an empty line. */
 export function MemoryList({ children, empty, ariaLabel, className }: MemoryListProps) {
   const items = React.Children.toArray(children);
-  if (!items.length) return empty != null ? <div data-yunui="memory-list-empty" className="py-3 text-sm text-muted-foreground">{empty}</div> : null;
+  if (!items.length) return empty != null ? <div data-yunui="memory-list-empty" className="py-3 text-ui text-muted-foreground">{empty}</div> : null;
   return (
-    <ul data-yunui="memory-list" aria-label={ariaLabel} className={cn("divide-y divide-border", className)}>
+    <ul data-yunui="memory-list" aria-label={ariaLabel} className={cn("m-0 list-none divide-y divide-hairline p-0", className)}>
       {items.map((c, i) => (
         <li key={React.isValidElement(c) && c.key != null ? c.key : i}>{c}</li>
       ))}
@@ -88,8 +91,8 @@ export interface MemoryGroupProps {
 export function MemoryGroup({ label, children, className }: MemoryGroupProps) {
   const id = React.useId();
   return (
-    <section data-yunui="memory-group" aria-labelledby={id} className={cn("pt-4 first:pt-3.5", className)}>
-      <h3 id={id} className="text-xs font-medium text-muted-foreground">
+    <section data-yunui="memory-group" aria-labelledby={id} className={cn("pt-3", className)}>
+      <h3 id={id} className={cn("m-0", rowHeadingClass, "px-0 pt-0")}>
         {label}
       </h3>
       <MemoryList>{children}</MemoryList>

@@ -42,21 +42,23 @@ export function ModelUsageRow({ icon, name, detail, calls, tokens, usd, share, f
     usd !== undefined ? (formatCost ?? ((v: number | null) => formatCostUsd(v, 2)))(usd) : null,
   ].filter((x): x is string => x != null);
   return (
-    <div data-yunui="model-usage-row" className={cn("min-w-0", className)}>
-      <div className="flex items-center gap-2.5 text-sm">
-        {icon != null && <span className="shrink-0">{icon}</span>}
-        {/* wide: name and detail share one truncated line; narrow: the detail drops to a second line instead of being cut off */}
-        <span className="min-w-0 flex-1 truncate max-sm:whitespace-normal">
-          <span className="max-sm:block max-sm:truncate">{name}</span>
-          {detail != null && <span className="ml-1.5 text-xs text-muted-foreground max-sm:ml-0 max-sm:block max-sm:leading-4">{detail}</span>}
-        </span>
-        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{parts.join(" · ")}</span>
-      </div>
-      {share != null && (
-        <div className={cn("mt-1 h-1 overflow-hidden rounded-full bg-muted", icon != null && "ml-[calc(1.25rem+0.625rem)]")}>
-          <div role="presentation" className="h-full rounded-full bg-primary/60" style={{ width: `${Math.max(0, Math.min(100, share))}%` }} />
+    <div data-yunui="model-usage-row" className={cn("min-w-0 py-1", className)}>
+      {/* A picker row's anatomy: mark, name with the numbers at its end, a second line under the name. */}
+      <div className="flex min-h-8 items-center gap-2">
+        {icon != null && <span className="flex min-w-5 shrink-0 items-center justify-center">{icon}</span>}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="min-w-24 flex-1 truncate text-ui font-medium" title={typeof name === "string" ? name : undefined}>{name}</span>
+            {parts.length > 0 && <span className="ml-auto text-right text-2xs tabular-nums text-muted-foreground">{parts.join(" · ")}</span>}
+          </div>
+          {detail != null && <div className="truncate text-2xs text-muted-foreground" title={typeof detail === "string" ? detail : undefined}>{detail}</div>}
+          {share != null && (
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
+              <div role="presentation" className="h-full rounded-full bg-soft" style={{ width: `${Math.max(0, Math.min(100, share))}%` }} />
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

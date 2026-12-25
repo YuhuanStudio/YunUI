@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { IconTile } from "../primitives/icon-tile";
 
 export interface FeatureCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
     /** Glyph shown in the tinted icon tile above the title. */
@@ -40,8 +41,8 @@ export function FeatureCard({
     return (
         <div
             className={cn(
-                "group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-sm backdrop-blur-xl",
-                "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:shadow-raised",
+                "group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-5",
+                "transition-[border-color,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-1 hover:border-edge motion-reduce:transform-none motion-reduce:transition-none",
                 delay != null && "animate-enter",
                 className,
             )}
@@ -60,13 +61,13 @@ export function FeatureCard({
             />
             <div className="relative">
                 {icon && (
-                    <div className="feature-icon mb-5 transition-transform duration-(--dur-base) group-hover:scale-105">
+                    <IconTile size={36} className="mb-4 text-foreground transition-transform duration-(--dur-base) group-hover:scale-105 motion-reduce:transform-none">
                         {icon}
-                    </div>
+                    </IconTile>
                 )}
-                <h3 className="heading-md mb-3">{title}</h3>
+                <h3 className="mb-1 break-words text-sm font-semibold">{title}</h3>
                 {description != null && (
-                    <p className="text-body leading-relaxed">{description}</p>
+                    <p className="text-ui leading-relaxed text-muted-foreground">{description}</p>
                 )}
                 {children}
             </div>

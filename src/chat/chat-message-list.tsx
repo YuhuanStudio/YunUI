@@ -4,6 +4,7 @@ import * as React from "react";
 import { useEffect, useRef, useCallback, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { cn } from "../lib/cn";
+import { TextAction } from "../primitives/parts";
 
 export interface ChatMessageListProps {
   /** The message rows (e.g. <ChatMessage/> elements). */
@@ -105,9 +106,11 @@ export function ChatMessageList({
     };
   }, [autoScroll, hasChildren, follow]);
 
-  const jumpToLatest = () => {
+  const jumpToLatest = (event: React.MouseEvent<HTMLButtonElement>) => {
     const el = scrollRef.current;
     if (!el) return;
+    // the pill is about to hide: a keyboard user's focus goes to the list, not to nothing
+    if (document.activeElement === event.currentTarget) el.focus({ preventScroll: true });
     stickRef.current = true;
     setAway(false);
     follow();
@@ -118,8 +121,9 @@ export function ChatMessageList({
       <div
         ref={scrollRef}
         data-scroll-container="true"
+        tabIndex={-1}
         onScroll={handleScroll}
-        className={cn("relative flex-1 overflow-y-auto", className)}
+        className={cn("relative flex-1 overflow-y-auto focus-ring-inset", className)}
       >
         {hasChildren ? (
           <div>{children}</div>
@@ -130,18 +134,18 @@ export function ChatMessageList({
         )}
       </div>
       {autoScroll && hasChildren ? (
-        <button
-          type="button"
+        <TextAction
+          size="md"
           onClick={jumpToLatest}
           tabIndex={away ? 0 : -1}
           aria-hidden={!away}
           data-yunui="jump-to-latest"
           data-visible={away}
-          className="absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-popover px-3 text-xs text-foreground shadow-raised transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 focus-ring"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 gap-1.5 rounded-full border border-border bg-popover px-3 text-foreground shadow-raised transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) [&_svg]:size-3.5 data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none"
         >
-          <ArrowDown aria-hidden className="h-3.5 w-3.5" />
+          <ArrowDown aria-hidden />
           {jumpToLatestLabel}
-        </button>
+        </TextAction>
       ) : null}
     </div>
   );

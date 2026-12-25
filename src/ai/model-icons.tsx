@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { cloneElement, type ReactElement } from "react";
 import {
     MessageSquare, FileText, Hash, Palette, Music,
     Volume2, Mic, Video, Box, Bot, Shuffle, Shield,
@@ -22,7 +22,7 @@ export function ProviderIconImg({ provider, size = 16 }: { provider: string; siz
  * the surface — and on white, -500 lands under that for the bright hues
  * (cyan-500 is 2.4:1). Same reasoning as ai/capability-colors.ts.
  */
-const MODEL_TYPE_ICONS: Record<string, ReactNode> = {
+const MODEL_TYPE_ICONS: Record<string, ReactElement<{ size?: number }>> = {
     chat: <MessageSquare size={16} className="text-blue-600" />,
     completion: <FileText size={16} className="text-gray-600" />,
     embedding: <Hash size={16} className="text-purple-600" />,
@@ -43,7 +43,8 @@ const MODEL_TYPE_ICONS: Record<string, ReactNode> = {
 export function ModelTypeIcon({ type, size = 16 }: { type: string; size?: number }) {
     const icon = MODEL_TYPE_ICONS[type.toLowerCase()];
     if (icon) {
-        return <span className="inline-flex" style={{ transform: size !== 16 ? `scale(${size / 16})` : undefined }}>{icon}</span>;
+        // Sized, not scaled: a scale would keep the 16px box in the layout.
+        return <span className="inline-flex shrink-0">{cloneElement(icon, { size })}</span>;
     }
     return <Bot size={size} className="text-muted-foreground" />;
 }

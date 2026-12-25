@@ -746,6 +746,16 @@
       "loading": "Loading...",
       "error": "Error",
       "retry": "Retry"
+    },
+    "modal": {
+      "close": "Close",
+      "unsaved": "Unsaved"
+    },
+    "confirmCloseDialog": {
+      "title": "Discard changes?",
+      "message": "Your changes have not been saved.",
+      "keepEditing": "Keep editing",
+      "discardChanges": "Discard"
     }
   },
   "changelog": {

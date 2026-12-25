@@ -3,6 +3,8 @@
 import { type ReactNode, useEffect } from "react";
 import { Button } from "../primitives/button";
 import { useYunUI } from "../adapters/context";
+import { IconTile } from "../primitives/icon-tile";
+import { AuthShell } from "./auth-shell";
 
 /**
  * Card for terminal "your account is locked" auth screens (banned / suspended).
@@ -46,34 +48,25 @@ export function AccountLockedCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="min-h-dvh bg-background flex items-center justify-center px-6">
-      <div className="w-full max-w-sm">
-        <div className="flex items-center justify-center gap-2.5 mb-8">
-          <Image src={logoSrc} alt={appName} width={32} height={32} />
-          <span className="font-semibold text-sm">{appName}</span>
-        </div>
+    <AuthShell
+      brand={
+        <>
+          <Image src={logoSrc} alt="" width={32} height={32} />
+          <span className="text-sm font-semibold">{appName}</span>
+        </>
+      }
+      icon={<IconTile size={40} aria-hidden="true" className="bg-error-soft text-error">{icon}</IconTile>}
+      title={title}
+      subtitle={subtitle}
+      centered
+    >
+      {children}
 
-        <div className="p-6 bg-card border border-border rounded-2xl">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-error-soft">
-            {icon}
-          </div>
-          <h1 className="text-xl font-semibold mb-2 text-center">{title}</h1>
-          <p className="text-sm text-muted-foreground mb-5 text-center">{subtitle}</p>
+      <p className="mb-6 text-center text-sm text-muted-foreground">{appeal}</p>
 
-          {children}
-
-          <p className="text-sm text-muted-foreground mb-6 text-center">{appeal}</p>
-
-          <Button
-            type="button"
-            onClick={onBack}
-            disabled={loading}
-            className="w-full"
-          >
-            {backLabel}
-          </Button>
-        </div>
-      </div>
-    </div>
+      <Button type="button" onClick={onBack} loading={loading} className="w-full">
+        {backLabel}
+      </Button>
+    </AuthShell>
   );
 }

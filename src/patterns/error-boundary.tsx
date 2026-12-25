@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
-import { Button } from "../index";
+import { StateMessage } from "../primitives/state-message";
 
 export interface ErrorBoundaryLabels {
   title?: string;
@@ -34,19 +33,14 @@ function ErrorFallback({
   labels?: ErrorBoundaryLabels;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-100 p-8">
-      <div className="w-16 h-16 rounded-full bg-error-soft flex items-center justify-center mb-4">
-        <AlertCircle size={32} className="text-error" />
-      </div>
-      <h2 className="text-xl font-semibold mb-2">{labels?.title ?? "Something went wrong"}</h2>
-      <p className="text-muted-foreground text-center mb-4 max-w-md">
-        {error?.message || labels?.message || "An unexpected error occurred."}
-      </p>
-      <Button variant="secondary" onClick={onRetry} className="whitespace-nowrap">
-        <RefreshCw size={16} />
-        {labels?.retry ?? "Try again"}
-      </Button>
-    </div>
+    <StateMessage
+      status="error"
+      as="h2"
+      title={labels?.title ?? "Something went wrong"}
+      description={error?.message || labels?.message || "An unexpected error occurred."}
+      onRetry={onRetry}
+      retryLabel={labels?.retry ?? "Try again"}
+    />
   );
 }
 

@@ -32,7 +32,9 @@ function snippets(baseUrl: string, model: string, apiKey: string, prompt: string
     // string literals — a prompt with a quote in it would otherwise break the
     // snippet it is printed into.
     const j = (s: string) => JSON.stringify(s);
-    const sq = (s: string) => `'${s.replace(/'/g, "\\'")}'`;
+    const sq = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+    // The cURL body sits in single quotes, which the shell only leaves by closing them.
+    const sh = (s: string) => s.replace(/'/g, "'\\''");
 
     return {
         python: `import openai
@@ -67,8 +69,8 @@ console.log(response.choices[0].message.content);`,
   -H "Authorization: Bearer ${apiKey}" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": ${j(model)},
-    "messages": [{"role": "user", "content": ${j(prompt)}}]
+    "model": ${sh(j(model))},
+    "messages": [{"role": "user", "content": ${sh(j(prompt))}}]
   }'`,
     };
 }

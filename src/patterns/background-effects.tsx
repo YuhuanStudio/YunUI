@@ -1,10 +1,10 @@
 export function BackgroundEffects() {
     return (
-        <div className="absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-background">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-background">
             <div
-                className="absolute inset-0 h-full w-full"
+                className="absolute inset-0 h-full w-full text-soft"
                 style={{
-                    backgroundImage: `radial-gradient(var(--text-secondary) 1px, transparent 1px)`,
+                    backgroundImage: `radial-gradient(currentColor 1px, transparent 1px)`,
                     backgroundSize: '32px 32px',
                     opacity: 0.12,
                     maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',

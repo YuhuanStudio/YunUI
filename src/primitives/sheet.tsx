@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { useModalBehavior, useFocusTrap } from "../lib/hooks";
+import { useBodyScrollLock, useFocusTrap } from "../lib/hooks";
 import { cn } from "../lib/cn";
 import { ScrollFade } from "./scroll-fade";
+import { dialogClass, IconAction } from "./parts";
+import { footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./modal/anatomy";
 
 interface SheetProps {
     /** Whether the sheet is open (controlled). */
@@ -68,7 +70,9 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
         return () => setMounted(false);
     }, []);
 
-    useModalBehavior(open, onClose);
+    const [scrolled, setScrolled] = useState(false);
+    useLayerEscape(open, onClose, panelRef);
+    useBodyScrollLock(open);
     // a11y: trap Tab inside the drawer and restore focus to the opener on close.
     // `mounted` is part of the flag so the effect (re-)runs after the portal
     // renders and the panel ref is actually attached.
@@ -81,6 +85,7 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
     useEffect(() => {
         if (open) {
             setPresent(true);
+            setScrolled(false);
             const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
             return () => cancelAnimationFrame(id);
         }
@@ -99,7 +104,8 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                     <div
                         data-state={shown && open ? "open" : "closed"}
                         className={cn(
-                            "fixed inset-0 bg-black/30 transition-opacity motion-reduce:transition-none",
+                            "fixed inset-0 transition-opacity motion-reduce:transition-none",
+                            scrimClass,
                             shown && open ? "duration-(--dur-slow) ease-(--ease-out)" : "duration-(--dur-base) ease-(--ease-in)",
                             shown && open ? "opacity-100" : "opacity-0",
                             mobileOnly && "lg:hidden",
@@ -116,12 +122,13 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                         aria-modal="true"
                         aria-labelledby={title ? titleId : undefined}
                         tabIndex={-1}
-                        /* A floating, glassy, fully-rounded drawer (inset from the
-                           edges) — matches YunUI's navbar/modal surface treatment
+                        /* A floating, fully-rounded drawer (inset from the
+                           edges) — the dialog surface
                            instead of a flat edge-to-edge white slab. */
                         className={cn(
                             "fixed inset-x-2 bottom-2 max-h-[85dvh] sm:inset-x-auto sm:inset-y-3 sm:right-3 sm:max-h-none sm:w-[24rem] sm:max-w-[calc(100vw-1.5rem)]",
-                            "bg-background shadow-overlay flex flex-col overflow-hidden rounded-2xl border border-border outline-none",
+                            dialogClass,
+                            "flex flex-col overflow-hidden outline-none",
                             "transition-[transform,opacity] motion-reduce:transition-none",
                             shown && open
                                 ? "translate-y-0 opacity-100 duration-(--dur-slow) ease-(--ease-out) sm:translate-x-0"
@@ -143,26 +150,24 @@ export function Sheet({ open, onClose, children, title, description, footer, clo
                             <div className="sm:hidden flex justify-center pt-2" aria-hidden="true" data-sheet-grabber>
                                 <span className="h-1 w-9 rounded-full bg-border" />
                             </div>
-                            <div className="flex min-h-12 items-center gap-3 border-b border-hairline px-5 py-2">
+                            <div className={cn(headerClass, headerLineClass(scrolled || !!footer))}>
                                 <div className="min-w-0 flex-1">
-                                    {title && <h2 id={titleId} className="text-sm font-semibold tracking-tight leading-5">{title}</h2>}
-                                    {description && <p className="mt-0.5 text-xs text-muted-foreground leading-4">{description}</p>}
+                                    {title && <h2 id={titleId} className={titleClass}>{title}</h2>}
+                                    {description && <p className={subtitleClass}>{description}</p>}
                                 </div>
-                                <button
-                                    onClick={onClose}
-                                    className="-mr-1.5 grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground active:bg-muted transition-colors duration-(--dur-fast) ease-out focus-ring"
-                                    aria-label={closeLabel ?? "Close"}
-                                >
-                                    <X size={16} />
-                                </button>
+                                <IconAction size="md" label={closeLabel ?? "Close"} onClick={onClose} className="-mr-1.5">
+                                    <X aria-hidden />
+                                </IconAction>
                             </div>
                         </div>
-                        {/* Body — px-5 matches the header. Without default padding
-                            every consumer's content sat flush against the panel
-                            edges (e.g. settings drawers). */}
-                        <ScrollFade className="min-h-0 flex-1 px-5 py-4">{children}</ScrollFade>
+                        <ScrollFade
+                            className={cn("min-h-0 flex-1 px-5 pb-5", footer ? "pt-5" : "pt-2")}
+                            onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+                        >
+                            {children}
+                        </ScrollFade>
                         {footer && (
-                            <div data-sheet-footer className="shrink-0 flex items-center justify-end gap-2 border-t border-hairline bg-background px-5 py-3">
+                            <div data-sheet-footer className={footerClass}>
                                 {footer}
                             </div>
                         )}

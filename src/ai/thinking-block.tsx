@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert, Clock3, Loader2, Sparkles, X } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
-import { TextShimmer } from "../primitives/text-shimmer";
+import { agentIndent, AgentDisclosure, AgentRowLine, AgentStatus, stateMark } from "./agent-row";
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
 export type ThinkingStepStatus = "pending" | "running" | "done" | "failed" | "cancelled";
@@ -53,7 +53,7 @@ export interface ThinkingBlockProps {
  * Compact, host-fed reasoning disclosure based on Beautiful UI's
  * `components/primitives/ThinkingState.tsx` at commit
  * `44a274e598395ab61e7c96c26fda2758780253b7` (MIT). It adopts the source's
- * sparkle header, plain status row and indented trace geometry, while the host
+ * sparkle header and indented trace, drawn as the shared agent row, while the host
  * remains the only source of content and step state. It contains no run timer.
  */
 export function ThinkingBlock({
@@ -116,88 +116,57 @@ export function ThinkingBlock({
         failed: copy.failed,
         cancelled: copy.cancelled,
     })[status];
-    const statusIcon = (status: ThinkingStepStatus) => {
-        const common = "h-3.5 w-3.5 shrink-0";
-        switch (status) {
-            case "running": return <Loader2 aria-hidden className={cn(common, "motion-safe:animate-spin text-primary")} />;
-            case "done": return <Check aria-hidden className={cn(common, "text-(--success)")} />;
-            case "failed": return <CircleAlert aria-hidden className={cn(common, "text-(--error)")} />;
-            case "cancelled": return <X aria-hidden className={cn(common, "text-muted-foreground")} />;
-            default: return <Clock3 aria-hidden className={cn(common, "text-muted-foreground")} />;
-        }
-    };
 
     return (
         <section className="@container/think my-2 w-full min-w-0" data-yunui="thinking-block">
-            <button
-                type="button"
+            <AgentRowLine
+                mark={<Sparkles aria-hidden className="size-3.5" />}
+                title={isStreaming ? copy.title : (doneLabel ?? copy.title)}
+                live={isStreaming}
+                titleProps={isStreaming ? { role: "status" } : undefined}
+                titleClassName={!isStreaming && justFinished ? "yunui-swap-in" : undefined}
+                open={isOpen}
                 onClick={requestOpen}
                 disabled={!canToggle}
                 aria-expanded={isOpen}
                 aria-controls={contentId}
                 aria-label={doneLabel && !isStreaming ? `${copy.title}: ${doneLabel}` : undefined}
-                className="group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-ui text-muted-foreground transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
-            >
-                <Sparkles aria-hidden className={cn("h-3.5 w-3.5 shrink-0", isStreaming ? "text-primary" : "text-muted-foreground")} />
-                {isStreaming ? (
-                    <TextShimmer text={copy.title} role="status" className="min-w-0 truncate font-medium text-foreground" />
-                ) : (
-                    <span key={doneLabel ?? copy.title} className={cn("min-w-0 truncate font-medium text-foreground", justFinished && "yunui-swap-in")}>{doneLabel ?? copy.title}</span>
-                )}
-                {isStreaming ? <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse" /> : null}
-                <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} />
-            </button>
+            />
 
-            <div
-                id={contentId}
-                aria-hidden={!isOpen}
-                inert={!isOpen}
-                data-open={isOpen}
-                className="yunui-disclosure min-w-0"
-            >
-                <div className="min-h-0 overflow-hidden">
-                    {steps.length ? (
-                        <ol aria-label={copy.title} className="ml-2 mt-1 flex min-w-0 flex-col gap-0.5 border-l border-hairline py-1 pl-3">
-                            {steps.map((step) => {
-                                const contentNode = (
-                                    <>
-                                        {statusIcon(step.status)}
-                                        <span className={cn("min-w-0 text-left text-ui text-foreground", step.mono && "font-mono text-xs")}>
-                                            {step.label}
-                                        </span>
-                                        {step.meta != null ? <span data-yunui="thinking-block-step-meta" className="col-start-2 min-w-0 break-words text-2xs tabular-nums text-muted-foreground @min-[360px]/think:col-start-3 @min-[360px]/think:max-w-[10rem] @min-[360px]/think:text-right">{step.meta}</span> : null}
-                                        <span className="sr-only">{statusLabel(step.status)}</span>
-                                    </>
-                                );
-                                return (
-                                    <li key={step.id} data-yunui="thinking-block-step" className="min-w-0">
-                                        {onStepSelect ? (
-                                            <button
-                                                type="button"
-                                                aria-pressed={selectedStepId === step.id}
-                                                onClick={() => onStepSelect(step.id)}
-                                                className={cn("grid min-h-8 w-full min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 rounded-sm px-1.5 text-left transition-colors hover:bg-hover @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto] focus-ring", selectedStepId === step.id && "bg-muted")}
-                                            >
-                                                {contentNode}
-                                            </button>
-                                        ) : (
-                                            <div className="grid min-h-8 min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 px-1.5 @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto]">{contentNode}</div>
-                                        )}
-                                        {step.detail != null ? <div data-yunui="thinking-block-step-detail" className="ml-5 border-l border-hairline py-1 pl-2.5 text-xs leading-relaxed text-muted-foreground">{step.detail}</div> : null}
-                                    </li>
-                                );
-                            })}
-                        </ol>
-                    ) : content ? (
-                        <div className="ml-2 mt-1 border-l border-hairline py-1 pl-3 pr-2 text-ui leading-relaxed text-muted-foreground">
-                            {renderContent ? renderContent(content) : <div className="whitespace-pre-wrap">{content}</div>}
-                            {isStreaming ? <span aria-hidden className="ml-1 inline-block h-3 w-1 animate-pulse bg-muted-foreground/70 align-middle motion-reduce:animate-none" /> : null}
-                        </div>
-                    ) : isStreaming ? (
-                        <p className="ml-2 mt-1 border-l border-hairline py-1 pl-3 text-xs text-muted-foreground">{copy.inProgress}</p>
-                    ) : null}
-                </div>
-            </div>
+            <AgentDisclosure id={contentId} open={isOpen}>
+                {steps.length ? (
+                    <ol aria-label={copy.title} className="m-0 ml-[1.375rem] flex min-w-0 list-none flex-col p-0">
+                        {steps.map((step) => (
+                            <li key={step.id} data-yunui="thinking-block-step" className="min-w-0">
+                                <AgentRowLine
+                                    as={onStepSelect ? "button" : "div"}
+                                    mark={stateMark(step.status)}
+                                    title={step.label}
+                                    live={step.status === "running"}
+                                    marked={onStepSelect ? selectedStepId === step.id : false}
+                                    titleClassName={cn("font-normal", step.mono && "font-mono text-xs")}
+                                    status={<AgentStatus marked state={step.status} label={statusLabel(step.status)} />}
+                                    meta={step.meta}
+                                    // A narrow column puts the meta under the label.
+                                    metaClassName="col-start-2 max-w-full whitespace-normal break-words @min-[360px]/think:col-start-3 @min-[360px]/think:max-w-[10rem] @min-[360px]/think:text-right"
+                                    metaProps={{ "data-yunui": "thinking-block-step-meta" }}
+                                    className="grid grid-cols-[0.875rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto]"
+                                    aria-pressed={onStepSelect ? selectedStepId === step.id : undefined}
+                                    onClick={onStepSelect ? () => onStepSelect(step.id) : undefined}
+                                />
+                                {step.detail != null ? <div data-yunui="thinking-block-step-detail" className={cn("pb-1 pr-2 text-xs leading-relaxed text-muted-foreground", agentIndent(true))}>{step.detail}</div> : null}
+                            </li>
+                        ))}
+                    </ol>
+                ) : content ? (
+                    <div className={cn("py-1 pr-2 text-ui leading-relaxed text-muted-foreground", agentIndent(true))}>
+                        {renderContent ? renderContent(content) : <div className="whitespace-pre-wrap">{content}</div>}
+                        {isStreaming ? <span aria-hidden className="ml-1 inline-block h-3 w-1 animate-pulse bg-muted-foreground align-middle motion-reduce:animate-none" /> : null}
+                    </div>
+                ) : isStreaming ? (
+                    <p className={cn("m-0 py-1 text-xs text-muted-foreground", agentIndent(true))}>{copy.inProgress}</p>
+                ) : null}
+            </AgentDisclosure>
         </section>
     );
 }

@@ -53,11 +53,13 @@ export function PaletteSwatches({ value, onChange, palettes = YUNUI_PALETTES, la
                         onKeyDown={(e) => {
                             if (e.key === "ArrowRight" || e.key === "ArrowDown") (e.preventDefault(), move(i + 1));
                             if (e.key === "ArrowLeft" || e.key === "ArrowUp") (e.preventDefault(), move(i - 1));
+                            if (e.key === "Home") (e.preventDefault(), move(0));
+                            if (e.key === "End") (e.preventDefault(), move(-1));
                         }}
                         className={cn(
-                            "shrink-0 rounded-full border-2 transition-transform duration-(--dur-fast) ease-(--ease-standard) outline-none hover:scale-110",
+                            "shrink-0 rounded-full border-2 transition-transform duration-(--dur-fast) ease-(--ease-standard) hover:scale-110",
                             "focus-ring",
-                            size === "sm" ? "size-5" : "size-6",
+                            size === "sm" ? "hit-area size-5" : "size-6",
                             on ? "scale-110 border-foreground" : "border-border",
                         )}
                         style={{ background: `var(--scheme-${p}-600)` }}

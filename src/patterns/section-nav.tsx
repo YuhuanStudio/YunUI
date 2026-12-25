@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "../lib/cn";
 import { NavStateIndicator } from "./nav-state-indicator";
+import { useSlidingPill } from "../lib/use-sliding-pill";
 
 export interface SectionNavItem {
   /** Element id to scroll to; also the observed target. */
@@ -37,8 +38,12 @@ export interface SectionNavProps {
 export function SectionNav({ items, offset = 112, label = "Sections", className }: SectionNavProps) {
   const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
 
+  const pill = useSlidingPill<HTMLUListElement, HTMLLIElement>(".nav-item.active", [active, items.length]);
+  // Hosts pass the list inline; observe again only when the ids change.
+  const ids = items.map((item) => item.id).join("\n");
+
   useEffect(() => {
-    if (items.length === 0) return;
+    if (!ids) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -58,18 +63,19 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
       }
     );
 
-    for (const item of items) {
-      const el = document.getElementById(item.id);
+    for (const id of ids.split("\n")) {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, [items, offset]);
+  }, [ids, offset]);
 
   if (items.length === 0) return null;
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="space-y-0.5">
+      <ul ref={pill.containerRef} className="relative m-0 flex list-none flex-col gap-0.5 p-0">
+        <li ref={pill.pillRef} aria-hidden="true" role="presentation" className="yunui-slider-pill is-nav-bg" data-ready="false" />
         {items.map((item) => {
           const isActive = item.id === active;
           return (
@@ -83,14 +89,14 @@ export function SectionNav({ items, offset = 112, label = "Sections", className 
                 )}
               >
                 <NavStateIndicator active={isActive} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate" title={item.label}>{item.label}</span>
                 {item.count !== undefined && (
                   <span
                     // No opacity modifier. --text-tertiary passes AA on its own; the
                     // same colour at 60% is 2.31:1, which does not. Selected vs not is
                     // carried by weight and the rail, which cost no contrast.
                     className={cn(
-                      "shrink-0 text-xs tabular-nums",
+                      "shrink-0 text-2xs tabular-nums",
                       isActive ? "text-foreground" : "text-muted-foreground",
                     )}
                   >

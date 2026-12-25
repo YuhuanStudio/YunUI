@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { TONE_VAR, TRACK_VAR } from "./chart-parts";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -10,16 +11,6 @@ import { cn } from "../lib/cn";
 // `label`). Semantic `tone` colors the arc from the design tokens; a raw
 // `color` overrides it.
 // =====================================================
-
-/** Semantic color role → design-token CSS variable. */
-const TONE_VAR: Record<GaugeTone, string> = {
-  accent: "var(--color-accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  info: "var(--info)",
-  neutral: "var(--color-muted-foreground)",
-};
 
 export type GaugeTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -37,8 +28,8 @@ export interface GaugeProps {
   /** Center content. Defaults to the rounded percentage; pass `null` to hide. */
   label?: ReactNode;
   /**
-   * Accessible name, when `label` is a node rather than a string. Radix aside,
-   * a `role="progressbar"` with no name announces a bare percentage.
+   * Accessible name, when `label` is a node rather than a string. A `role="progressbar"` with no name
+   * announces a bare percentage. @defaultValue "Progress"
    */
   ariaLabel?: string;
   /** Start the arc from the top and sweep clockwise (default) or counter-clockwise. */
@@ -72,7 +63,7 @@ export function Gauge({
       className={cn("relative inline-flex items-center justify-center", className)}
       style={{ width: size, height: size }}
       role="progressbar"
-      aria-label={typeof label === "string" ? label : ariaLabel}
+      aria-label={typeof label === "string" ? label : (ariaLabel ?? "Progress")}
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -83,10 +74,12 @@ export function Gauge({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--color-border)"
+          stroke={TRACK_VAR}
           strokeWidth={thickness}
         />
+        {/* a round cap on an empty dash is still a dot */}
         <circle
+          opacity={pct > 0 ? 1 : 0}
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -95,12 +88,12 @@ export function Gauge({
           strokeWidth={thickness}
           strokeLinecap="round"
           strokeDasharray={`${dash} ${c}`}
-          className="transition-[stroke-dasharray] duration-(--dur-slow) ease-out"
+          className="transition-[stroke-dasharray] duration-(--dur-slow) ease-out motion-reduce:transition-none"
           transform={counterClockwise ? `scale(1,-1) translate(0,${-size})` : undefined}
         />
       </svg>
       {label !== null && (
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+        <span className={cn("absolute inset-0 flex items-center justify-center text-center font-semibold tabular-nums", size < 56 ? "text-2xs" : size < 72 ? "text-xs" : "text-sm")}>
           {label ?? `${Math.round(pct)}%`}
         </span>
       )}

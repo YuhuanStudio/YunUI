@@ -38,12 +38,11 @@ export function ChatAttachment({
   return (
     <div
       className={cn(
-        "group relative flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-foreground",
-        "transition-colors hover:bg-hover",
+        "group relative flex min-h-8 min-w-0 items-center gap-2 rounded-lg border px-2 py-1 text-foreground",
         // Was a bare `error` colour name with an alpha modifier, which emits
         // nothing: `error` is a CSS custom property, not a registered Tailwind
         // palette colour, so the tint was invisible. The `-soft` helpers are real.
-        status === "error" && "surface-error",
+        status === "error" ? "surface-error" : "border-border bg-card",
         className,
       )}
       {...props}
@@ -53,7 +52,7 @@ export function ChatAttachment({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="truncate text-xs font-medium leading-4 text-foreground">{name}</div>
+        <div title={typeof name === "string" ? name : undefined} className="truncate text-xs font-medium leading-4 text-foreground">{name}</div>
         {meta != null ? (
           <div className={cn("truncate text-2xs leading-4 text-muted-foreground", status === "error" && "text-error")}>
             {meta}
@@ -61,7 +60,7 @@ export function ChatAttachment({
         ) : null}
         {status === "loading" && boundedProgress !== undefined ? (
           <div
-            className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-border"
+            className="mt-1 h-0.5 overflow-hidden rounded-full bg-border"
             role="progressbar"
             aria-label={typeof name === "string" ? name : undefined}
             aria-valuemin={0}
@@ -76,11 +75,12 @@ export function ChatAttachment({
         ) : null}
       </div>
 
-      {status === "loading" ? (
-        <Loader2 aria-hidden className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+      {/* the bar already shows the wait when there is a figure for it */}
+      {status === "loading" && boundedProgress === undefined ? (
+        <Loader2 aria-hidden className="size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" />
       ) : null}
       {status === "error" ? (
-        <AlertCircle aria-hidden className="h-4 w-4 shrink-0 text-error" />
+        <AlertCircle aria-hidden className="size-3.5 shrink-0 text-error" />
       ) : null}
       {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
     </div>

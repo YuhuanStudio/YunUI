@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Globe } from "lucide-react";
+import { Copy, RotateCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { useYunUI } from "../adapters/context";
 import { SuggestionList } from "./suggestion-list";
-import { encodeChatId, getSafeChatHref, getSafeChatImage, siteName } from "./chat-context-cards";
+import { encodeChatId } from "./chat-context-cards";
+import { ChatSources } from "./chat-sources";
+import { IconAction } from "../primitives/parts";
+import { getSafeChatHref, siteName, sourceChipActionClass, sourceChipClass, SourceMark, sourceMarkName } from "./source-parts";
 
 /** A host-supplied piece of answer text. Text is rendered verbatim, including whitespace. */
 export interface StreamingToken {
@@ -106,12 +109,12 @@ const DEFAULT_LABELS: Required<StreamingTextLabels> = {
   empty: "No answer was returned.",
 };
 
-const ACTIONS: ReadonlyArray<{ action: StreamingAction; label: keyof StreamingTextLabels; path: React.ReactNode }> = [
-  { action: "copy", label: "copyAnswer", path: <><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></> },
-  { action: "retry", label: "retryAnswer", path: <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/> },
-  { action: "positive", label: "positiveFeedback", path: <path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/> },
-  { action: "negative", label: "negativeFeedback", path: <path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z"/> },
-];
+const ACTIONS = [
+  { action: "copy", label: "copyAnswer", Icon: Copy },
+  { action: "retry", label: "retryAnswer", Icon: RotateCw },
+  { action: "positive", label: "positiveFeedback", Icon: ThumbsUp },
+  { action: "negative", label: "negativeFeedback", Icon: ThumbsDown },
+] as const;
 
 /**
  * Host-controlled adaptation of Beautiful UI's `StreamingText` primitive
@@ -139,15 +142,9 @@ export function StreamingText({
   className,
 }: StreamingTextProps) {
   const baseId = useId();
-  const sourceToggleId = `${baseId}-sources-toggle`;
-  const { Image, Link } = useYunUI();
-  const sourceListId = `${baseId}-sources`;
-  const [internalSourcesOpen, setInternalSourcesOpen] = useState(defaultSourcesOpen);
+  const { Link } = useYunUI();
   const sourceUnit = labels?.sources ?? (sources.length === 1 ? "source" : "sources");
   const label = mergeLabels(DEFAULT_LABELS, { ...labels, sources: sourceUnit });
-  const controlledOpen = sourcesOpen !== undefined;
-  const isSourcesOpen = controlledOpen ? sourcesOpen : internalSourcesOpen;
-  const canChangeSourcesOpen = !controlledOpen || Boolean(onSourcesOpenChange);
   const isComplete = state === "complete";
   const count = state === "error" || state === "cancelled"
     ? content.length
@@ -162,17 +159,18 @@ export function StreamingText({
   });
   const fadeFrom = state === "streaming" ? settled : Number.POSITIVE_INFINITY;
   const sourceById = new Map(sources.map((source) => [source.id, source]));
-  const hasSourceDisclosure = isComplete && sources.length > 0;
-  const showSourceList = hasSourceDisclosure && isSourcesOpen;
-
-  const setSourcesOpen = (next: boolean) => {
-    if (!canChangeSourcesOpen) return;
-    if (!controlledOpen) setInternalSourcesOpen(next);
-    onSourcesOpenChange?.(next);
-  };
-
   const stateMessage = state === "error" ? label.error : state === "cancelled" ? label.cancelled : undefined;
   const isEmpty = state === "empty" && visibleContent.length === 0;
+  const actions = (
+    <div className={cn("flex items-center gap-0.5", revealActions === "hover" && "opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease-standard) focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100")} data-reveal={revealActions} role="group" aria-label={label.actions}>
+      {ACTIONS.map(({ action, label: labelKey, Icon }) => (
+        <IconAction key={action} label={label[labelKey]} disabled={!onAction} onClick={() => onAction?.(action)}>
+          <Icon aria-hidden />
+        </IconAction>
+      ))}
+      {extraActions}
+    </div>
+  );
 
   return (
     <div data-yunui="streaming-text" data-state={state} className={cn("w-full", className)}>
@@ -191,12 +189,12 @@ export function StreamingText({
               if (!source) return token.text ? <span key={tokenKey}>{token.text}</span> : null;
               const safeHref = getSafeChatHref(source.href);
               const sourceLabel = source.domain || source.name;
-              const chip = <><SourceImage Image={Image} source={source}/><span>{sourceLabel}</span></>;
-              const citationContent = <>{token.text ? <span>{token.text}</span> : null}{chip}</>;
+              const mark = <SourceMark src={source.image} name={sourceMarkName(source)} />;
+              const chipClass = cn(sourceChipClass, "mx-1 align-middle");
               return safeHref ? (
-                <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted px-1 align-middle font-mono text-2xs text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">{citationContent}</Link>
+                <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className={cn(chipClass, sourceChipActionClass)}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="max-w-40 truncate">{sourceLabel}</span></Link>
               ) : (
-                <span key={tokenKey} className="mx-1 inline-flex translate-y-[-1px] items-center gap-1 rounded-md border border-border bg-muted px-1 align-middle font-mono text-2xs text-muted-foreground">{token.text ? <span>{token.text}</span> : null}<SourceImage Image={Image} source={source}/><span className="sr-only">{source.name}</span><span>{sourceLabel}</span></span>
+                <span key={tokenKey} className={chipClass}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="sr-only">{source.name}</span><span className="max-w-40 truncate">{sourceLabel}</span></span>
               );
             }
             return <span key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`} className={index >= fadeFrom ? "yunui-chunk-in" : undefined}>{token.text}</span>;
@@ -210,39 +208,22 @@ export function StreamingText({
 
       {isComplete ? (
         <>
-          <div className={cn("mt-2 flex items-center gap-0.5", revealActions === "hover" && "opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease-standard) focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100")} data-reveal={revealActions} role="group" aria-label={label.actions}>
-            {ACTIONS.map(({ action, label: labelKey, path }) => (
-              <button key={action} type="button" aria-label={label[labelKey] as string} disabled={!onAction} onClick={() => onAction?.(action)} className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
-              </button>
-            ))}
-            {extraActions}
-            {hasSourceDisclosure ? (
-              <button id={sourceToggleId} type="button" aria-expanded={isSourcesOpen} aria-controls={sourceListId} aria-label={`${sources.length} ${label.sources}`} disabled={!canChangeSourcesOpen} onClick={() => setSourcesOpen(!isSourcesOpen)} className="ml-1 flex min-h-7 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
-                {/* one rounded-square tile per site (a favicon, or the site's initial), up to three; the count says how many sources */}
-                <span className="flex -space-x-1">{sources.filter((s, i, all) => all.findIndex((o) => sourceKey(o) === sourceKey(s)) === i).slice(0, 3).map((source) => <SourceImage key={source.id} Image={Image} source={source} compact/>)}</span>
-                <span className="whitespace-nowrap">{sources.length} {label.sources}</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("transition-transform", isSourcesOpen && "rotate-180")}><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-            ) : null}
-          </div>
-
-          {hasSourceDisclosure ? (
-            <div id={sourceListId} role="region" aria-labelledby={sourceToggleId} aria-hidden={!showSourceList} inert={!showSourceList} className="grid transition-[grid-template-rows,opacity] duration-(--dur-slow)" style={{ gridTemplateRows: showSourceList ? "1fr" : "0fr", opacity: showSourceList ? 1 : 0, transitionTimingFunction: "var(--ease-standard)" }}>
-              <div className="overflow-hidden"><div className="mt-1.5 flex flex-col rounded-lg border border-border bg-muted-soft p-1">
-                {sources.map((source) => {
-                  const safeHref = getSafeChatHref(source.href);
-                  const row = <><SourceImage Image={Image} source={source}/><span className="min-w-0 truncate">{source.name}</span><span className="ml-auto min-w-0 truncate font-mono text-2xs text-muted-foreground">{source.domain}</span></>;
-                  return safeHref ? <Link key={source.id} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground">{row}</Link> : <div key={source.id} className="flex min-h-8 items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground">{row}</div>;
-                })}
-              </div></div>
-            </div>
-          ) : null}
+          {sources.length > 0 ? (
+            <ChatSources
+              className="mt-2"
+              sources={sources}
+              open={sourcesOpen}
+              defaultOpen={defaultSourcesOpen}
+              onOpenChange={onSourcesOpenChange}
+              labels={{ sources: sourceUnit }}
+              leading={actions}
+            />
+          ) : <div className="mt-2 flex items-center">{actions}</div>}
 
           {followUps.length > 0 ? (
-            <div className="mt-2.5">
+            <div className="mt-3">
               <p className="text-xs font-medium text-muted-foreground">{label.followUps}</p>
-              <SuggestionList className="mt-1.5" items={followUps} onPick={onFollowUp} idBase={`${baseId}-follow-up`} />
+              <SuggestionList className="mt-1" items={followUps} onPick={onFollowUp} idBase={`${baseId}-follow-up`} />
             </div>
           ) : null}
         </>
@@ -251,21 +232,4 @@ export function StreamingText({
   );
 }
 
-function SourceImage({ Image, source, compact = false }: { Image: ReturnType<typeof useYunUI>["Image"]; source: StreamingSource; compact?: boolean }) {
-  const [failedImage, setFailedImage] = useState<string>();
-  const image = getSafeChatImage(source.image);
-  // a rounded-square tile like every other mark in YunUI; in the stack each tile is ringed with the
-  // surface colour so overlapping tiles stay distinct
-  const className = cn("shrink-0 rounded-sm bg-tile", compact ? "size-[18px] ring-2 ring-background" : "size-4");
-  const size = compact ? 18 : 16;
-  // the site's own name (wikipedia → W), not the host's first label (zh.wikipedia.org → Z), nor the title;
-  // an address with no name (an IP, localhost) gets a globe
-  const name = source.domain ? siteName(source.domain) : source.name.trim();
-  const tile = cn("inline-flex items-center justify-center font-semibold leading-none text-muted-foreground", className, compact ? "text-2xs" : "text-2xs");
-  if (image && failedImage !== image) return <Image src={image} alt="" width={size} height={size} className={cn("source-avatar object-cover", className)} onError={() => setFailedImage(image)} />;
-  if (!name) return <span aria-hidden="true" className={tile}><Globe className={compact ? "size-3" : "size-2.5"} /></span>;
-  return <span aria-hidden="true" className={tile}>{(Array.from(name)[0] ?? "").toUpperCase()}</span>;
-}
-
 export { siteName };
-const sourceKey = (s: StreamingSource) => (s.domain ? siteName(s.domain) || s.domain : s.name);

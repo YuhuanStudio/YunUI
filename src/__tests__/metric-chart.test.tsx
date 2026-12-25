@@ -30,7 +30,7 @@ describe("MetricChart", () => {
     fireEvent.pointerMove(overlay(), { clientX: 200, clientY: 40 });
     const tip = container.querySelector('[data-yunui="metric-tooltip"]')!;
     expect(tip).not.toBeNull();
-    const rows = [...tip.querySelectorAll(".yunui-metric-tip-row")].map((r) => r.textContent);
+    const rows = [...tip.querySelectorAll("[data-chart-tip-row]")].map((r) => r.textContent);
     expect(rows[0]).toContain("Prefill");
     expect(rows[0]).toContain("50 t/s");
     expect(rows[1]).toContain("Decode");

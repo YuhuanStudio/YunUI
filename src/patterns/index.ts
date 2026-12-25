@@ -98,6 +98,7 @@ export {
   type SettingsNavItem,
 } from "./settings-shell";
 export { LinkRow, type LinkRowProps } from "./link-row";
+export { RowList, useInRowList, type RowListProps } from "./row-list";
 export { ConnectedAccountRow, type ConnectedAccountRowProps } from "./connected-account-row";
 
 // Avatar uploader — clickable avatar with file picker + upload spinner.

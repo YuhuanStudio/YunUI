@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { cn } from "../lib/cn";
+import { useScrollableTabStop } from "../lib/hooks";
 
 /**
  * Styled, cross-browser custom scrollbar around any overflowing content.
@@ -11,19 +12,24 @@ import { cn } from "../lib/cn";
 export const ScrollArea = React.forwardRef<
   React.ComponentRef<typeof ScrollAreaPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => {
+  const viewport = React.useRef<HTMLDivElement>(null);
+  // Safari does not focus a scroller by itself; a stop only while there is something to scroll.
+  const tabIndex = useScrollableTabStop(viewport);
+  return (
   <ScrollAreaPrimitive.Root
     ref={ref}
     className={cn("relative overflow-hidden", className)}
     {...props}
   >
-    <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
+    <ScrollAreaPrimitive.Viewport ref={viewport} tabIndex={tabIndex} className="h-full w-full rounded-[inherit] focus-ring-inset">
       {children}
     </ScrollAreaPrimitive.Viewport>
     <ScrollBar />
     <ScrollAreaPrimitive.Corner />
   </ScrollAreaPrimitive.Root>
-));
+  );
+});
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
 
 /** The draggable scrollbar thumb + track. Use `orientation="horizontal"` for an x-axis bar. */

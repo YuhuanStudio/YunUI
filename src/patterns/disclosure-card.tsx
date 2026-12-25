@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Chevron, disclosureClass } from "../primitives/parts";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../primitives/collapsible";
 
 // =====================================================
@@ -29,7 +29,7 @@ export interface DisclosureCardProps {
     children?: ReactNode;
 }
 
-/** Collapsible card with a header summary visible only when closed. Uses the `.card`-style surface without hover lift. */
+/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as its header. */
 export function DisclosureCard({
     title,
     summary,
@@ -51,34 +51,23 @@ export function DisclosureCard({
             onOpenChange={setOpen}
             data-yunui="disclosure-card"
             data-state={isOpen ? "open" : "closed"}
-            className={cn("rounded-2xl border border-border bg-card p-3", className)}
+            className={cn("rounded-2xl border border-border bg-card p-1.5", className)}
         >
             <CollapsibleTrigger asChild>
-                <button
-                    type="button"
-                    className="hit-area flex w-full cursor-pointer items-center gap-2 rounded-md text-left focus-ring"
-                >
-                    <span className="shrink-0 text-ui font-medium text-foreground">{title}</span>
+                <button type="button" className={cn(disclosureClass, "cursor-pointer")}>
+                    <span title={typeof title === "string" ? title : undefined} className="max-w-[70%] shrink-0 truncate font-medium text-foreground">{title}</span>
                     {!isOpen && summary != null ? (
-                        <span data-slot="summary" className="min-w-0 flex-1 truncate text-ui leading-snug text-muted-foreground">
+                        <span data-slot="summary" className="min-w-0 flex-1 truncate leading-snug text-muted-foreground">
                             {summary}
                         </span>
                     ) : (
                         <span className="flex-1" />
                     )}
-                    <ChevronDown
-                        aria-hidden="true"
-                        size={10}
-                        strokeWidth={2.5}
-                        className={cn(
-                            "shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
-                            !isOpen && "-rotate-90"
-                        )}
-                    />
+                    <Chevron open={isOpen} />
                 </button>
             </CollapsibleTrigger>
-            <CollapsibleContent>
-                <div className="pt-3">{children}</div>
+            <CollapsibleContent className="motion-reduce:animate-none">
+                <div className="px-2 pb-1.5 pt-2">{children}</div>
             </CollapsibleContent>
         </Collapsible>
     );

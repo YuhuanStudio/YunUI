@@ -16,8 +16,8 @@ import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
 import { S as SegmentTone } from './icon-tile-NGXFOCKP.js';
 export { B as BarMark, b as BarSegment, I as IconTile, a as IconTileProps, c as SegmentedBar, d as SegmentedBarProps } from './icon-tile-NGXFOCKP.js';
-import { c as SparklineTone } from './sparkline-CTznokYG.js';
-export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-CTznokYG.js';
+import { c as SparklineTone } from './sparkline-BhWXaztC.js';
+export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as SparklineProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
@@ -252,9 +252,9 @@ interface RegenerateConfirmModalProps extends Omit<ConfirmModalProps, "variant" 
     itemName: string;
 }
 
-declare function Modal({ isOpen, onClose, title, subtitle, children, footer, size, className, showCloseButton, isClosing: externalIsClosing, setIsClosing: externalSetIsClosing, showUnsavedBadge, maxHeight, onBackdropClick, }: ModalProps): React$1.ReactPortal | null;
+declare function Modal(props: ModalProps): React$1.JSX.Element;
 
-declare function ConfirmModal({ isOpen, title, subtitle, message, variant, confirmText, cancelText, isLoading, onConfirm, onClose, className, icon, }: ConfirmModalProps): React$1.ReactPortal | null;
+declare function ConfirmModal({ isOpen, title, subtitle, message, variant, confirmText, cancelText, isLoading, onConfirm, onClose, className, icon, size, }: ConfirmModalProps): React$1.JSX.Element;
 /**
  * Quick confirm dialog for delete actions
  */
@@ -487,7 +487,7 @@ declare function StatusIndicator({ status, pulse, className, children, ...props 
 
 type InlineStatusKind = "pending" | "processing" | "completed" | "failed";
 interface InlineStatusProps {
-    /** Job phase — drives the icon, color and whether it spins. */
+    /** Job phase: drives the icon and color; only `processing` spins. */
     status: InlineStatusKind;
     /** The label for this status (host-supplied; no bundled copy). */
     label?: React$1.ReactNode;
@@ -534,7 +534,7 @@ declare const DialogTrigger: React$1.ForwardRefExoticComponent<DialogPrimitive.D
 declare const DialogPortal: React$1.FC<DialogPrimitive.DialogPortalProps>;
 /** Element that closes the dialog when activated. */
 declare const DialogClose: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React$1.RefAttributes<HTMLButtonElement>>;
-/** Dimmed, blurred backdrop behind the dialog content. */
+/** Dimmed backdrop behind the dialog content. */
 declare const DialogOverlay: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogOverlayProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Centered, animated dialog panel (includes the overlay and a built-in close button). */
 declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
@@ -667,9 +667,11 @@ declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDi
 interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
     /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
     size?: "sm" | "md" | "lg";
+    /** What is being waited for, read by assistive technology. @defaultValue "Loading..." */
+    label?: string;
 }
 /** Animated loading spinner with an accessible "Loading…" label. */
-declare function Spinner({ size, className, ...props }: SpinnerProps): React$1.JSX.Element;
+declare function Spinner({ size, label, className, ...props }: SpinnerProps): React$1.JSX.Element;
 
 interface PageLoaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
     /** Primary loading message shown under the spinner. */
@@ -745,8 +747,8 @@ interface IconButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement
      */
     pressed?: boolean;
     /**
-     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
-     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
+     * `md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
+     * box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md";
@@ -1081,7 +1083,10 @@ declare const BreadcrumbSeparator: {
  * Ellipsis placeholder for collapsed middle items in a long trail.
  */
 declare const BreadcrumbEllipsis: {
-    ({ className, ...props }: React$1.ComponentPropsWithoutRef<"span">): React$1.JSX.Element;
+    ({ className, label, ...props }: React$1.ComponentPropsWithoutRef<"span"> & {
+        /** What a screen reader hears for the collapsed items. @defaultValue "More" */
+        label?: string;
+    }): React$1.JSX.Element;
     displayName: string;
 };
 
@@ -1220,7 +1225,7 @@ interface DatePickerProps {
     weekStartsOn?: 0 | 1;
     /** A small ✕ in the field empties it. */
     clearable?: boolean;
-    /** `sm` is 32 px tall (cards, widgets, toolbars); `md` 40 px like Input. @defaultValue "md" */
+    /** `sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input. @defaultValue "md" */
     size?: "sm" | "md";
     disabled?: boolean;
     id?: string;
@@ -1355,8 +1360,8 @@ interface ToolbarProps extends React$1.HTMLAttributes<HTMLDivElement> {
     /** Accessible name for the group of controls (required: a toolbar is a landmark-like group). */
     label: string;
     /**
-     * `floating` (default) is the Navbar surface — translucent background, blur,
-     * hairline border, full-round pill — for controls that sit over media or a
+     * `floating` (default) is the Navbar surface — popover surface,
+     * border, full-round pill — for controls that sit over media or a
      * canvas. `inline` drops the surface for toolbars inside a card or header.
      */
     variant?: "floating" | "inline";
@@ -1371,7 +1376,7 @@ interface ToolbarProps extends React$1.HTMLAttributes<HTMLDivElement> {
 declare const Toolbar: React$1.ForwardRefExoticComponent<ToolbarProps & React$1.RefAttributes<HTMLDivElement>>;
 
 interface ToolbarItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
-    /** Leading icon (16–18px Lucide icons fit). */
+    /** Leading icon, drawn at 16px. */
     icon?: React$1.ReactNode;
     /** Accessible name; shown as text when `showLabel`, otherwise as a tooltip. */
     label: string;
@@ -1985,7 +1990,7 @@ declare const BentoGrid: ({ className, children, }: {
     className?: string;
     children?: ReactNode;
 }) => React$1.JSX.Element;
-/** A glass card tile for use inside a BentoGrid, with a header slot, icon, title, and description. */
+/** A card tile for use inside a BentoGrid, with a header slot, icon, title, and description. */
 declare const BentoCard: ({ className, title, description, header, icon, }: {
     className?: string;
     /** Card title. */
@@ -2152,8 +2157,7 @@ interface MetricHeroProps {
     /** Caption above the number, e.g. "Decode speed". Also the accessible name. */
     label: string;
     /**
-     * `live` — the value is updating now (green pulse dot, pulse stops under
-     * reduced motion); `held` — the last value kept after the source stopped;
+     * `live` — the value is updating now (green dot); `held` — the last value kept after the source stopped;
      * `idle` — no state indicator (default).
      */
     state?: MetricHeroState;
@@ -2225,8 +2229,8 @@ interface GaugeProps {
     /** Center content. Defaults to the rounded percentage; pass `null` to hide. */
     label?: ReactNode;
     /**
-     * Accessible name, when `label` is a node rather than a string. Radix aside,
-     * a `role="progressbar"` with no name announces a bare percentage.
+     * Accessible name, when `label` is a node rather than a string. A `role="progressbar"` with no name
+     * announces a bare percentage. @defaultValue "Progress"
      */
     ariaLabel?: string;
     /** Start the arc from the top and sweep clockwise (default) or counter-clockwise. */
@@ -2278,13 +2282,13 @@ interface SegmentMeterProps {
     label: string;
     /** Human-readable reading for assistive tech ("18.2 / 64 GB"). Default: a percentage. */
     valueText?: string;
-    /** Color of unlit segments. Default `--bg-elevated`; pass a stronger one when the meter sits on an elevated surface. */
+    /** Color of unlit segments. Default: the track colour every bar shares. */
     trackColor?: string;
     className?: string;
 }
 /**
  * Segmented level meter with a warning/danger headroom band and an optional peak-hold marker.
- * Unlit segments use `--bg-elevated`; lit segments use the tone, the top segments `--warning` and `--error`.
+ * Unlit segments use the shared track colour; lit segments use the tone, the top segments `--warning` and `--error`.
  */
 declare function SegmentMeter({ value, hold, segments, curve, warnAt, dangerAt, tone, label, valueText, trackColor, className, }: SegmentMeterProps): React$1.JSX.Element;
 
@@ -2367,7 +2371,7 @@ interface AreaChartProps {
     height?: number;
     /** Format a value for the tooltip (e.g. `(v) => "$" + v.toFixed(2)`). */
     formatValue?: (value: number) => ReactNode;
-    /** Draw the dashed horizontal grid. */
+    /** Draw the horizontal grid. */
     showGrid?: boolean;
     /** Enable the hover guide line + value tooltip. */
     showTooltip?: boolean;
@@ -2382,8 +2386,8 @@ interface AreaChartProps {
     className?: string;
 }
 /**
- * A container-width interactive area chart. Hover to reveal a guide line and a
- * tooltip with the point's label + formatted value.
+ * A container-width interactive area chart. Hover (or focus and use the arrow keys) to reveal a guide
+ * line and a tooltip with the point's label + formatted value.
  */
 declare function AreaChart({ data, tone, color, height, formatValue, showGrid, showTooltip, showXAxis, strokeWidth, ariaLabel, noDataLabel, className, }: AreaChartProps): React$1.JSX.Element;
 
@@ -2545,7 +2549,7 @@ declare function DonutChart({ data, ariaLabel, formatValue, emptyLabel, unavaila
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
 declare function Heatmap({ rows, columns, data, ariaLabel, formatValue, emptyLabel, unavailableLabel, tone, onSelect, density, rowLabels, readout: showReadout, className, }: HeatmapProps): React$1.JSX.Element;
 
-declare function Toaster({ position, visibleToasts, expand, toastOptions, ...props }: ToasterProps): React$1.JSX.Element;
+declare function Toaster({ position, visibleToasts, expand, toastOptions, style, ...props }: ToasterProps): React$1.JSX.Element;
 /** A button inside the toast, e.g. "Undo". The toast closes after `onClick` runs. */
 interface ToastAction {
     label: string;

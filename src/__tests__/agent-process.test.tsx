@@ -99,7 +99,8 @@ describe("D3 agent process integrations", () => {
     expect(screen.getByText("Thinking")).toBeInTheDocument();
     expect(screen.getByText("Run")).toBeInTheDocument();
     rerender(<AgentTimeline blocks={entries} />);
-    expect(screen.getByText("Index sources")).toBeInTheDocument();
+    // A running title is shimmered (painted twice, read once), so it is found by the row's name.
+    expect(screen.getByRole("button", { name: /Index sources/ })).toBeInTheDocument();
     expect(screen.getByText("Search")).toBeInTheDocument();
   });
 

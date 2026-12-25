@@ -13,8 +13,8 @@ import { cn } from "../lib/cn";
 
 export type DetailTone = "neutral" | "success" | "warning" | "error";
 
-const TONE_COLOR: Record<DetailTone, string> = {
-    neutral: "var(--text-primary)",
+const TONE_COLOR: Record<DetailTone, string | undefined> = {
+    neutral: undefined,
     success: "var(--success)",
     warning: "var(--warning)",
     error: "var(--error)",
@@ -48,11 +48,11 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
     const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
     return (
         <div data-yunui="detail-row" data-tone={tone} className={cn("flex items-baseline gap-3", className)}>
-            <dt className="shrink-0 whitespace-nowrap text-ui leading-snug text-muted-foreground">{label}</dt>
+            <dt title={typeof label === "string" ? label : undefined} className="max-w-[60%] shrink-0 truncate text-ui leading-snug text-muted-foreground">{label}</dt>
             <dd
                 title={fullText}
                 className={cn(
-                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-2xs leading-snug",
+                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-2xs leading-snug text-foreground",
                     mono && "font-mono font-medium tabular-nums"
                 )}
                 style={{ ...clampStyle(maxLines), color: TONE_COLOR[tone] }}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ChartTooltip, consumeKey, TONE_VAR } from "./chart-parts";
 import { cn } from "../lib/cn";
 import { monotonePath } from "../lib/monotone-path";
 
@@ -12,16 +13,6 @@ import { monotonePath } from "../lib/monotone-path";
 // to fit. Semantic `tone` picks the stroke color from the design tokens; a raw
 // `color` overrides it.
 // =====================================================
-
-/** Semantic color role → design-token CSS variable. */
-const TONE_VAR: Record<SparklineTone, string> = {
-  accent: "var(--color-accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  info: "var(--info)",
-  neutral: "var(--color-muted-foreground)",
-};
 
 export type SparklineTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -143,7 +134,7 @@ export interface SparklineTipProps extends SparklineProps {
  * A sparkline you can read: the pointer (or focus + arrow keys) snaps to the nearest sample, ringed
  * in the surface color, and a small tooltip carries the value. Same geometry as {@link Sparkline}.
  */
-export function SparklineTip({ readout, className, data, width = 100, height = 28, strokeWidth = 1.25, min, max, tone = "accent", color, ...rest }: SparklineTipProps) {
+export function SparklineTip({ readout, className, label, data, width = 100, height = 28, strokeWidth = 1.25, min, max, tone = "accent", color, ...rest }: SparklineTipProps) {
   const [active, setActive] = useState<number | null>(null);
   const ok = Array.isArray(data) && data.length >= 2;
   const lo = ok ? (min ?? (Math.min(...data) >= 0 ? 0 : Math.min(...data))) : 0;
@@ -158,7 +149,9 @@ export function SparklineTip({ readout, className, data, width = 100, height = 2
   };
   return (
     <div
-      className={cn("relative", className)}
+      className={cn("relative rounded-md focus-ring", className)}
+      role={label ? "group" : undefined}
+      aria-label={label}
       data-yunui="sparkline-tip"
       tabIndex={ok ? 0 : undefined}
       onPointerMove={(e) => ok && setActive(pick(e.clientX, e.currentTarget))}
@@ -169,24 +162,33 @@ export function SparklineTip({ readout, className, data, width = 100, height = 2
         const cur = active ?? data.length;
         if (e.key === "ArrowLeft") setActive(Math.max(0, cur - 1));
         else if (e.key === "ArrowRight") setActive(Math.min(data.length - 1, cur + 1));
-        else if (e.key === "Escape") setActive(null);
+        else if (e.key === "Escape" && active != null) {
+          consumeKey(e);
+          setActive(null);
+          return;
+        }
         else return;
         e.preventDefault();
       }}
-      style={{ outline: "none" }}
     >
-      <Sparkline data={data} width={width} height={height} strokeWidth={strokeWidth} min={min} max={max} tone={tone} color={color} {...rest} className="h-full w-full" />
+      <Sparkline data={data} width={width} height={height} strokeWidth={strokeWidth} min={min} max={max} tone={tone} color={color} {...rest} label={label} className="h-full w-full" />
       {ok && active != null && (
-        <>
-          <span
-            aria-hidden
-            style={{ position: "absolute", width: 8, height: 8, marginLeft: -4, marginTop: -4, borderRadius: 4, background: stroke, boxShadow: "0 0 0 2px var(--chart-surface, var(--bg-card, #fff))", pointerEvents: "none", ...at(active) }}
-          />
-          <span className="yunui-metric-tip" role="presentation" style={{ top: -30, left: `clamp(0px, ${at(active).left}, 100%)`, transform: "translateX(-50%)", minWidth: 0, padding: "3px 7px", whiteSpace: "nowrap", fontWeight: 600 }}>
-            {readout(data[active]!, active)}
-          </span>
-        </>
+        <span
+          aria-hidden
+          style={{ position: "absolute", width: 8, height: 8, marginLeft: -4, marginTop: -4, borderRadius: 4, background: stroke, boxShadow: "0 0 0 2px var(--chart-surface, var(--bg-card, #fff))", pointerEvents: "none", ...at(active) }}
+        />
       )}
+      {/* there before its content, so the reading is announced */}
+      <span aria-live="polite">
+        {ok && active != null && (
+          // left and translate by the same share, so it stays inside the box at both ends
+          <ChartTooltip
+            rows={[{ key: "v", value: readout(data[active]!, active) }]}
+            className="bottom-full mb-1 whitespace-nowrap"
+            style={{ left: at(active).left, transform: `translateX(-${at(active).left})` }}
+          />
+        )}
+      </span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import * as React from 'react';
-export { M as MetricChartGroup, a as MetricChartGroupProps, S as SparklineTip, b as SparklineTipProps, u as useMetricGroup } from './sparkline-CTznokYG.js';
+export { M as MetricChartGroup, a as MetricChartGroupProps, S as SparklineTip, b as SparklineTipProps, u as useMetricGroup } from './sparkline-BhWXaztC.js';
 
 interface MetricPoint {
     /** Numeric x (epoch milliseconds for time charts). */
@@ -124,10 +124,12 @@ interface ColumnChartProps {
     /** CSS color of the columns (default slot 1). */
     color?: string;
     markers?: readonly ColumnMarker[];
+    /** Shown when `data` is empty. @defaultValue "No data" */
+    emptyLabel?: string;
     className?: string;
 }
 /** Thin columns with a hover tooltip (see the file header). */
-declare function ColumnChart({ data, ariaLabel, height, formatValue, unit, color, markers, className }: ColumnChartProps): React.JSX.Element;
+declare function ColumnChart({ data, ariaLabel, height, formatValue, unit, color, markers, emptyLabel, className }: ColumnChartProps): React.JSX.Element;
 
 /**
  * Exponential moving average, the way Weights & Biases smooths a noisy run: `smoothing` in [0, 1)

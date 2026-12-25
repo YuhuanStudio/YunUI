@@ -11,7 +11,7 @@ import { TextShimmer } from "../primitives/text-shimmer";
  * commit 44a274e598395ab61e7c96c26fda2758780253b7 (MIT): the Drive / Dots /
  * Orbit grids and the label + mono timer layout. The Surfer video variant is
  * left out. It sits in the same row geometry as `AgentRunStatus` (13px label,
- * 14px indicator box, primary-tinted activity, muted meta) so the two can
+ * 14px indicator box, monochrome activity, muted meta) so the two can
  * replace each other in place. Elapsed time counts from the host's
  * `startedAt`, so remounting does not reset it.
  */
@@ -68,7 +68,7 @@ export function AgentLoading({ label, variant = "drive", startedAt, showElapsed 
                     <span
                         key={i}
                         data-off={delay === null ? "" : undefined}
-                        className={cn("yunui-pixel-cell size-1 bg-primary", round ? "rounded-full" : "rounded-[1px]")}
+                        className={cn("yunui-pixel-cell size-1 bg-soft", round ? "rounded-full" : "rounded-[1px]")}
                         style={delay === null ? undefined : ({ "--yunui-pixel-delay": `${delay}ms`, "--yunui-pixel-dur": `${duration}ms` } as CSSProperties)}
                     />
                 ))}

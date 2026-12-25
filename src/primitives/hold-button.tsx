@@ -23,7 +23,7 @@ const SIZE = { sm: "btn-sm", md: "", lg: "btn-lg" } as const;
  * cancels. Under reduced motion the fill steps instead of sliding, and the hold is still required.
  */
 export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
-    ({ onHold, duration = 3000, variant = "secondary", size = "md", className, children, disabled, ...props }, ref) => {
+    ({ onHold, duration = 3000, variant = "secondary", size = "md", className, children, disabled, onPointerDown, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, onContextMenu, ...props }, ref) => {
         const [holding, setHolding] = React.useState(false);
         const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
         const fire = React.useRef(onHold);
@@ -44,6 +44,10 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
             }, duration);
         }, [disabled, duration]);
         React.useEffect(() => stop, [stop]);
+        // turned off while held: the step must not happen
+        React.useEffect(() => {
+            if (disabled) stop();
+        }, [disabled, stop]);
 
         return (
             <button
@@ -52,23 +56,29 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
                 disabled={disabled}
                 data-holding={holding || undefined}
                 className={cn("btn relative overflow-hidden select-none touch-none", VARIANT[variant], SIZE[size], className)}
+                // the host's handlers run too: passing one must not switch off the cancel
                 onPointerDown={(e) => {
+                    onPointerDown?.(e);
                     if (e.button !== 0) return;
                     e.currentTarget.setPointerCapture?.(e.pointerId);
                     start();
                 }}
-                onPointerUp={stop}
-                onPointerCancel={stop}
-                onLostPointerCapture={stop}
+                onPointerUp={(e) => (onPointerUp?.(e), stop())}
+                onPointerCancel={(e) => (onPointerCancel?.(e), stop())}
+                onLostPointerCapture={(e) => (onLostPointerCapture?.(e), stop())}
                 onKeyDown={(e) => {
+                    onKeyDown?.(e);
                     if ((e.key === " " || e.key === "Enter") && !e.repeat) {
                         e.preventDefault();
                         start();
                     }
                 }}
-                onKeyUp={(e) => (e.key === " " || e.key === "Enter") && stop()}
-                onBlur={stop}
-                onContextMenu={(e) => e.preventDefault()}
+                onKeyUp={(e) => {
+                    onKeyUp?.(e);
+                    if (e.key === " " || e.key === "Enter") stop();
+                }}
+                onBlur={(e) => (onBlur?.(e), stop())}
+                onContextMenu={(e) => (onContextMenu?.(e), e.preventDefault())}
                 {...props}
             >
                 <span
