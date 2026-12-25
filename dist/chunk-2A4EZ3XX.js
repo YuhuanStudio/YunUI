@@ -7,7 +7,7 @@ import * as React from 'react';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-var Table = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, containerClassName, responsive, scrollLabel, ...props }, ref) => {
+var Table = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, containerClassName, responsive, scrollLabel, ...props }, ref) => {
   const scrollRef = React.useRef(null);
   const scrolls = useScrollableTabStop(scrollRef) === 0;
   return /* @__PURE__ */ jsx(
@@ -32,27 +32,27 @@ var Table = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
       )
     }
   );
-}); c.displayName = "Table"; return c; })();
+}); yunuiPart.displayName = "Table"; return yunuiPart; })();
 
-var TableHeader = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableHeader = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "thead",
   {
     ref,
     className: cn("[&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent", className),
     ...props
   }
-)); c.displayName = "TableHeader"; return c; })();
+)); yunuiPart.displayName = "TableHeader"; return yunuiPart; })();
 
-var TableBody = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableBody = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "tbody",
   {
     ref,
     className: cn("[&_tr:last-child]:border-0", className),
     ...props
   }
-)); c.displayName = "TableBody"; return c; })();
+)); yunuiPart.displayName = "TableBody"; return yunuiPart; })();
 
-var TableFooter = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableFooter = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "tfoot",
   {
     ref,
@@ -62,9 +62,9 @@ var TableFooter = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
     ),
     ...props
   }
-)); c.displayName = "TableFooter"; return c; })();
+)); yunuiPart.displayName = "TableFooter"; return yunuiPart; })();
 
-var TableRow = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableRow = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "tr",
   {
     ref,
@@ -74,9 +74,9 @@ var TableRow = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardR
     ),
     ...props
   }
-)); c.displayName = "TableRow"; return c; })();
+)); yunuiPart.displayName = "TableRow"; return yunuiPart; })();
 
-var TableHead = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, onSort, sortDirection, align = "left", uppercase = false, children, ...props }, ref) => {
+var TableHead = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, onSort, sortDirection, align = "left", uppercase = false, children, ...props }, ref) => {
   const alignClass = align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
   const caseClass = uppercase ? "text-2xs font-medium uppercase tracking-wider" : "text-xs font-medium normal-case tracking-normal";
   const head = cn(
@@ -115,9 +115,9 @@ var TableHead = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forward
       )
     }
   );
-}); c.displayName = "TableHead"; return c; })();
+}); yunuiPart.displayName = "TableHead"; return yunuiPart; })();
 
-var TableCell = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, label, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableCell = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, label, ...props }, ref) => /* @__PURE__ */ jsx(
   "td",
   {
     ref,
@@ -125,16 +125,16 @@ var TableCell = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forward
     className: cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className),
     ...props
   }
-)); c.displayName = "TableCell"; return c; })();
+)); yunuiPart.displayName = "TableCell"; return yunuiPart; })();
 
-var TableCaption = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TableCaption = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "caption",
   {
     ref,
     className: cn("mt-3 text-xs text-muted-foreground", className),
     ...props
   }
-)); c.displayName = "TableCaption"; return c; })();
+)); yunuiPart.displayName = "TableCaption"; return yunuiPart; })();
 
 
 export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };

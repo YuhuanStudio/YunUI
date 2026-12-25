@@ -5,9 +5,9 @@ import * as React from 'react';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-var Breadcrumb = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ "aria-label": ariaLabel = "Breadcrumb", ...props }, ref) => /* @__PURE__ */ jsx("nav", { ref, "aria-label": ariaLabel, ...props })); c.displayName = "Breadcrumb"; return c; })();
+var Breadcrumb = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ "aria-label": ariaLabel = "Breadcrumb", ...props }, ref) => /* @__PURE__ */ jsx("nav", { ref, "aria-label": ariaLabel, ...props })); yunuiPart.displayName = "Breadcrumb"; return yunuiPart; })();
 
-var BreadcrumbList = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var BreadcrumbList = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "ol",
   {
     ref,
@@ -17,16 +17,16 @@ var BreadcrumbList = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.fo
     ),
     ...props
   }
-)); c.displayName = "BreadcrumbList"; return c; })();
+)); yunuiPart.displayName = "BreadcrumbList"; return yunuiPart; })();
 
-var BreadcrumbItem = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var BreadcrumbItem = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "li",
   {
     ref,
     className: cn("inline-flex min-w-0 items-center gap-1.5 break-words", className),
     ...props
   }
-)); c.displayName = "BreadcrumbItem"; return c; })();
+)); yunuiPart.displayName = "BreadcrumbItem"; return yunuiPart; })();
 
 function BreadcrumbLink({
   className,
@@ -44,7 +44,7 @@ function BreadcrumbLink({
   );
 }
 
-var BreadcrumbPage = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var BreadcrumbPage = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "span",
   {
     ref,
@@ -52,9 +52,9 @@ var BreadcrumbPage = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.fo
     className: cn("min-w-0 break-words font-medium text-foreground", className),
     ...props
   }
-)); c.displayName = "BreadcrumbPage"; return c; })();
+)); yunuiPart.displayName = "BreadcrumbPage"; return yunuiPart; })();
 
-var BreadcrumbSeparator = /* @__PURE__ */ (() => { const c = ({
+var BreadcrumbSeparator = /* @__PURE__ */ (() => { const yunuiPart = ({
   children,
   className,
   ...props
@@ -67,9 +67,9 @@ var BreadcrumbSeparator = /* @__PURE__ */ (() => { const c = ({
     ...props,
     children: children ?? /* @__PURE__ */ jsx(ChevronRight, {})
   }
-); c.displayName = "BreadcrumbSeparator"; return c; })();
+); yunuiPart.displayName = "BreadcrumbSeparator"; return yunuiPart; })();
 
-var BreadcrumbEllipsis = /* @__PURE__ */ (() => { const c = ({
+var BreadcrumbEllipsis = /* @__PURE__ */ (() => { const yunuiPart = ({
   className,
   label = "More",
   ...props
@@ -84,7 +84,7 @@ var BreadcrumbEllipsis = /* @__PURE__ */ (() => { const c = ({
       /* @__PURE__ */ jsx("span", { className: "sr-only", children: label })
     ]
   }
-); c.displayName = "BreadcrumbEllipsis"; return c; })();
+); yunuiPart.displayName = "BreadcrumbEllipsis"; return yunuiPart; })();
 
 
 export { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator };

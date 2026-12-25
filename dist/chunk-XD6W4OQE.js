@@ -4,7 +4,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var Input = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Input = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, icon, error, id, "aria-describedby": describedBy, ...props }, ref) => {
     const reactId = React.useId();
     const fieldId = id ?? reactId;
@@ -32,7 +32,7 @@ var Input = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
       error && /* @__PURE__ */ jsx(FieldError, { id: errorId, children: error })
     ] });
   }
-); c.displayName = "Input"; return c; })();
+); yunuiPart.displayName = "Input"; return yunuiPart; })();
 
 
 export { Input };

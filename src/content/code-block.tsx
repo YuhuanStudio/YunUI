@@ -3,12 +3,7 @@
 import * as React from "react";
 import { useState, useEffect, useMemo, useCallback, useRef, useId } from "react";
 import { Edit3 } from "lucide-react";
-import {
-  createHighlighterCore,
-  type HighlighterGeneric,
-  type ShikiTransformer,
-} from "shiki/core";
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import type { HighlighterGeneric, ShikiTransformer } from "shiki/core";
 import { revealHidden } from "../lib/reveal-hidden";
 import { cn } from "../lib/cn";
 import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, codeLineClass, useCodeBlock } from "../patterns/code-block-shell";
@@ -20,7 +15,6 @@ import { afterPaint } from "./after-paint";
 import {
   CODE_BLOCK_FOLD_THRESHOLD,
   codeLineCount,
-  escapeHtml,
   previewCode,
 } from "../lib/code-block";
 
@@ -198,11 +192,12 @@ const languageLoadPromises = new Map<ShikiLanguage, Promise<void>>();
 const themeLoadPromises = new Map<ShikiTheme, Promise<void>>();
 
 function getContentHighlighter(): Promise<ContentHighlighter> {
-  contentHighlighterPromise ??= createHighlighterCore({
-    // The JavaScript regex engine avoids a WASM payload and is sufficient for
-    // browser-side highlighting of the curated grammar set above.
-    engine: createJavaScriptRegexEngine(),
-  }) as Promise<ContentHighlighter>;
+  // Shiki itself is fetched with the first block that is coloured, not with the component. The JavaScript regex
+  // engine avoids a WASM payload and is sufficient for the curated grammar set above.
+  contentHighlighterPromise ??= Promise.all([import("shiki/core"), import("shiki/engine/javascript")])
+    .then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }]) => createHighlighterCore({ engine: createJavaScriptRegexEngine() })) as Promise<ContentHighlighter>;
+  // a chunk that failed to arrive is asked for again by the next block
+  contentHighlighterPromise.catch(() => { contentHighlighterPromise = undefined; });
   return contentHighlighterPromise;
 }
 
@@ -220,6 +215,7 @@ async function ensureLanguage(
       await highlighter.loadLanguage(registration);
     })();
     languageLoadPromises.set(language, pending);
+    pending.catch(() => languageLoadPromises.delete(language));
   }
   await pending;
 }
@@ -233,6 +229,7 @@ async function ensureTheme(highlighter: ContentHighlighter, theme: ShikiTheme) {
       await highlighter.loadTheme(registration);
     })();
     themeLoadPromises.set(theme, pending);
+    pending.catch(() => themeLoadPromises.delete(theme));
   }
   await pending;
 }
@@ -392,7 +389,9 @@ export function CodeBlock({
         ],
       });
     } catch {
-      html = `<pre class="shiki yunui-code-scroll" tabindex="0" aria-label="${escapeHtml(job.label)}"><code>${escapeHtml(job.code)}</code></pre>`;
+      // the plain block stays: readable, current and the same height
+      if (alive.current) setIsLoading(true);
+      return;
     }
     // a result for text the block has since grown past is still the best there is; one for other text is not
     if (!alive.current || !latest.current.code.startsWith(job.code)) return;

@@ -4,7 +4,9 @@ import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } 
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { balancedBreaks } from "../lib/balanced-breaks";
-import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { rovingIndex } from "../lib/roving";
+import { useSlidingPill } from "../lib/use-sliding-pill";
+import { TabsPill, tabsListClass, tabsTriggerClass } from "./tabs";
 
 export interface SegmentedItem<T = string> {
     /** Reported to `onChange`. */
@@ -83,37 +85,78 @@ export function Segmented<T = string>(props: SegmentedProps<T>) {
         );
     }
     if (props.wrap || props.fill) return <BalancedSegments {...props} />;
-    const at = options.findIndex((o) => o.value === props.value);
+    return <Tray {...props} />;
+}
+
+/**
+ * One value in one tray: a tab list of its own, with the markup, keys and focus of Radix Tabs (arrows choose as they
+ * go, Tab enters on the chosen one) and none of its thirty components per tray. There are no panels, so no
+ * `aria-controls`.
+ */
+function Tray<T>({ options, value, onChange, disabled = false, fillOnPhone, className, "aria-label": label }: SegmentedSingleProps<T>) {
+    const at = options.findIndex((o) => o.value === value);
+    const { containerRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>('[data-state="active"]', [at, options.map((o) => o.label).join("\u0001")]);
+    const choose = (index: number) => {
+        if (index !== at) onChange(options[index].value);
+    };
     return (
-        <Tabs value={String(at)} onValueChange={(index) => props.onChange(options[Number(index)].value)} className={cn("w-fit max-w-full", props.fillOnPhone && "max-sm:w-full", className)}>
-            <TabsList
-                indicator
-                aria-label={props["aria-label"]}
-                data-yunui="segmented"
+        <div dir="ltr" data-orientation="horizontal" className={cn("w-fit max-w-full", fillOnPhone && "max-sm:w-full", className)}>
+            <div
+                ref={containerRef}
+                role="tablist"
+                aria-orientation="horizontal"
                 // Height follows the content, so a row that wraps grows its tray instead of spilling out of it.
-                className={cn(track, "h-auto max-w-full flex-wrap justify-start gap-0.5 overflow-visible", props.fillOnPhone && "max-sm:w-full")}
+                className={tabsListClass(true, cn(track, "h-auto max-w-full flex-wrap justify-start gap-0.5 overflow-visible", fillOnPhone && "max-sm:w-full"))}
+                aria-label={label}
+                data-yunui="segmented"
+                data-orientation="horizontal"
             >
-                {options.map(({ value, label, icon: Icon, desc }, index) => (
-                    <TabsTrigger
-                        key={String(value)}
-                        value={String(index)}
-                        disabled={disabled}
-                        title={desc}
-                        // No tab panels are rendered: Radix would point aria-controls at a panel that does not exist.
-                        aria-controls={undefined}
-                        className={cn(
-                            segment,
-                            "max-sm:h-8",
-                            props.fillOnPhone && "max-sm:flex-1",
-                            "data-[state=active]:bg-transparent data-[state=active]:text-[color:var(--brand-ink,var(--text-primary))] data-[state=active]:shadow-none data-[state=inactive]:text-soft",
-                        )}
-                    >
-                        {Icon && <Icon size={13} aria-hidden />}
-                        {label}
-                    </TabsTrigger>
-                ))}
-            </TabsList>
-        </Tabs>
+                <TabsPill ref={pillRef} />
+                {options.map(({ value: key, label: text, icon: Icon, desc }, index) => {
+                    const on = index === at;
+                    return (
+                        <button
+                            key={String(key)}
+                            type="button"
+                            role="tab"
+                            aria-selected={on}
+                            data-state={on ? "active" : "inactive"}
+                            data-disabled={disabled ? "" : undefined}
+                            disabled={disabled}
+                            className={tabsTriggerClass(
+                                cn(
+                                    segment,
+                                    "max-sm:h-8",
+                                    fillOnPhone && "max-sm:flex-1",
+                                    "data-[state=active]:bg-transparent data-[state=active]:text-[color:var(--brand-ink,var(--text-primary))] data-[state=active]:shadow-none data-[state=inactive]:text-soft",
+                                ),
+                            )}
+                            title={desc}
+                            data-orientation="horizontal"
+                            // one stop for Tab: the chosen segment, or the first when none is
+                            tabIndex={index === Math.max(at, 0) ? 0 : -1}
+                            onMouseDown={(event) => {
+                                if (event.button === 0 && !event.ctrlKey) choose(index);
+                                else event.preventDefault();
+                            }}
+                            onFocus={() => choose(index)}
+                            onKeyDown={(event) => {
+                                if (event.key === " " || event.key === "Enter") return choose(index);
+                                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                                const move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
+                                const to = rovingIndex(move, index, options.length, "horizontal");
+                                if (to === null) return;
+                                event.preventDefault();
+                                (event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[to])?.focus();
+                            }}
+                        >
+                            {Icon && <Icon size={13} aria-hidden />}
+                            {text}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
     );
 }
 

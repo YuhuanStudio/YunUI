@@ -3,7 +3,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-var Chip = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Chip = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, pressed = false, asChild, children, ...props }, ref) => {
     const classes = cn(
       "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors [&>svg]:size-3.5 [&>svg]:shrink-0",
@@ -23,7 +23,7 @@ var Chip = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
     }
     return /* @__PURE__ */ jsx("button", { ref, type: "button", "aria-pressed": pressed, className: classes, ...props, children });
   }
-); c.displayName = "Chip"; return c; })();
+); yunuiPart.displayName = "Chip"; return yunuiPart; })();
 
 function StatusIndicator({
   status = "neutral",

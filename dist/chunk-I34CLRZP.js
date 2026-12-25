@@ -5,7 +5,7 @@ import * as React from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var ScrollArea = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => {
+var ScrollArea = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, children, ...props }, ref) => {
   const viewport = React.useRef(null);
   const tabIndex = useScrollableTabStop(viewport);
   return /* @__PURE__ */ jsxs(
@@ -21,9 +21,9 @@ var ScrollArea = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
       ]
     }
   );
-}); c.displayName = ScrollAreaPrimitive.Root.displayName; return c; })();
+}); yunuiPart.displayName = ScrollAreaPrimitive.Root.displayName; return yunuiPart; })();
 
-var ScrollBar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
+var ScrollBar = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(({ className, orientation = "vertical", ...props }, ref) => /* @__PURE__ */ jsx(
   ScrollAreaPrimitive.ScrollAreaScrollbar,
   {
     ref,
@@ -37,7 +37,7 @@ var ScrollBar = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forward
     ...props,
     children: /* @__PURE__ */ jsx(ScrollAreaPrimitive.ScrollAreaThumb, { className: "relative flex-1 rounded-full bg-border" })
   }
-)); c.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName; return c; })();
+)); yunuiPart.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName; return yunuiPart; })();
 
 
 export { ScrollArea, ScrollBar };

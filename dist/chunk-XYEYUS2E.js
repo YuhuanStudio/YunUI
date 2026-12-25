@@ -41,7 +41,7 @@ var TONE = {
   danger: "text-muted-foreground hover:bg-error-soft hover:text-error",
   onDark: onDarkClass
 };
-var IconAction = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
+var IconAction = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ forwardRef(
   ({ label, size = "sm", tone = "default", className, children, ...props }, ref) => /* @__PURE__ */ jsx(
     "button",
     {
@@ -54,9 +54,9 @@ var IconAction = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
       children
     }
   )
-); c.displayName = "IconAction"; return c; })();
+); yunuiPart.displayName = "IconAction"; return yunuiPart; })();
 
-var TextAction = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
+var TextAction = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ forwardRef(
   ({ size = "sm", tone = "default", className, children, ...props }, ref) => /* @__PURE__ */ jsx(
     "button",
     {
@@ -67,7 +67,7 @@ var TextAction = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ forwardRef(
       children
     }
   )
-); c.displayName = "TextAction"; return c; })();
+); yunuiPart.displayName = "TextAction"; return yunuiPart; })();
 
 var disclosureClass = "group/disclosure flex min-h-7 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left text-ui transition-colors duration-(--dur-fast) hover:bg-hover disabled:pointer-events-none focus-ring-inset";
 function Chevron({ open, className }) {

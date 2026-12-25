@@ -57,7 +57,8 @@ function collectClasses(dir) {
         continue;
       }
       if (!/\.(tsx?|jsx?)$/.test(e.name) || /\.test\./.test(e.name)) continue;
-      const src = fs.readFileSync(p, "utf8");
+      // a `className="…"` written as an example in a comment is not one the library draws
+      const src = fs.readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
       // Only literal className strings. Template literals and conditionals are
       // skipped on purpose: a half-interpolated token is not a real class, and
       // guessing produces noise that makes the check ignorable.

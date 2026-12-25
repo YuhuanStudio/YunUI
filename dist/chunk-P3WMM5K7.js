@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Search, X } from 'lucide-react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var SearchInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var SearchInput = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, value, onChange, clearable = true, clearLabel, disabled, size = "md", ...props }, ref) => {
     const innerRef = React.useRef(null);
     const setRef = React.useCallback(
@@ -55,7 +55,7 @@ var SearchInput = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwa
       showClear && /* @__PURE__ */ jsx(IconAction, { label: clearLabel ?? "Clear search", onClick: handleClear, className: cn("absolute top-1/2 -translate-y-1/2", sm ? "right-0.5" : "right-1.5"), children: /* @__PURE__ */ jsx(X, { "aria-hidden": true }) })
     ] });
   }
-); c.displayName = "SearchInput"; return c; })();
+); yunuiPart.displayName = "SearchInput"; return yunuiPart; })();
 
 
 export { SearchInput };

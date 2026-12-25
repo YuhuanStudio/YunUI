@@ -31,7 +31,7 @@ function getPageRange(page, totalPages, siblingCount) {
   return tokens;
 }
 var navButton = "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-full px-2 text-ui tabular-nums text-soft transition-colors duration-(--dur-fast) ease-(--ease-standard) hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
-var Pagination = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Pagination = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({
     page,
     totalPages,
@@ -82,7 +82,7 @@ var Pagination = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
       ] })
     ] });
   }
-); c.displayName = "Pagination"; return c; })();
+); yunuiPart.displayName = "Pagination"; return yunuiPart; })();
 
 
 export { Pagination };

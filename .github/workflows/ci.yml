@@ -86,6 +86,9 @@ jobs:
       # consumer gets stale components while the source looks correct.
       - name: dist/ reproduces from src/
         run: node scripts/check-generated.mjs
+      # Sizes of the main imports, selectors tried on every element of a host page, endless animations.
+      - name: Performance guards
+        run: node scripts/check-perf.mjs
       - name: Build site
         run: pnpm --filter yunui-site build
       # Catches the class of bug that reading source cannot: a className that

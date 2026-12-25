@@ -21,3 +21,10 @@ test("a name that repeats the function's own is dropped, another is kept", () =>
   assert.equal(markPure('function A() {}\nA.displayName = "A";').trim(), "function A() {}");
   assert.match(markPure('function A() {}\nA.displayName = "B";'), /A\.displayName = "B"/);
 });
+
+test("the wrapper does not hide a name the initialiser reads", () => {
+  // A compiled component calls React's memo cache through an import that may be named `c`.
+  const out = markPure('var c = () => 1;\nvar A = make({ read: () => c() });\nA.displayName = "Alpha";');
+  assert.equal(run(out, "A").read(), 1);
+  assert.equal(run(markPure('var yunuiPart = 2;\nvar A = make({ read: () => yunuiPart });\nA.displayName = "Alpha";'), "A").read(), 2);
+});

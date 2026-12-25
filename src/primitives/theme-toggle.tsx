@@ -5,6 +5,7 @@ import { Moon, Sun, Monitor, Droplet } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useYunUI } from "../adapters/context"
 import { FloatingPanel } from "../lib/floating-panel"
+import { holdTransitions } from "../lib/theme"
 import { useMenu } from "../lib/use-menu";
 import { cn } from "../lib/cn";
 import { IconAction, panelClass } from "./parts";
@@ -79,6 +80,7 @@ export function ThemeToggle({ align = "right", className = "" }: ThemeToggleProp
                                 // rows touch each other: the phone's enlarged target would only make the menu scroll
                                 data-no-tap-target=""
                                 onClick={() => {
+                                    holdTransitions()
                                     setTheme(themeItem.value)
                                     close()
                                 }}

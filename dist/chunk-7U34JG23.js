@@ -3,7 +3,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var ChoiceCard = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var ChoiceCard = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ selected = false, media, title, description, className, type, ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -26,7 +26,7 @@ var ChoiceCard = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwar
       ]
     }
   )
-); c.displayName = "ChoiceCard"; return c; })();
+); yunuiPart.displayName = "ChoiceCard"; return yunuiPart; })();
 
 
 export { ChoiceCard };

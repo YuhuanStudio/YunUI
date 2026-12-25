@@ -68,7 +68,7 @@ export function ChatMessage({
 
   if (!isUser && variant === "inline") {
     return (
-      <div data-yunui="chat-message" data-role={role} data-variant="inline" className={cn("mx-auto flex w-full max-w-[820px] items-center gap-1.5 py-1 pl-10 text-xs text-muted-foreground", className)}>
+      <div data-yunui="chat-message" data-role={role} data-variant="inline" className={cn("yunui-chat-row mx-auto flex w-full max-w-[820px] items-center gap-1.5 py-1 pl-10 text-xs text-muted-foreground", className)}>
         {avatar !== null && <span className="flex shrink-0 items-center">{avatar ?? <Icon aria-hidden className="size-3.5" />}</span>}
         <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
       </div>
@@ -76,7 +76,7 @@ export function ChatMessage({
   }
   if (!isUser && variant === "note") {
     return (
-      <div data-yunui="chat-message" data-role={role} data-variant="note" className={cn("mx-auto my-2 flex w-full max-w-[820px] flex-col gap-2 rounded-2xl border border-border bg-muted-soft p-3 text-ui", className)}>
+      <div data-yunui="chat-message" data-role={role} data-variant="note" className={cn("yunui-chat-row mx-auto my-2 flex w-full max-w-[820px] flex-col gap-2 rounded-2xl border border-border bg-muted-soft p-3 text-ui", className)}>
         {(avatar !== null || badges || timestamp != null) && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {avatar !== null && <span className="flex shrink-0 items-center">{avatar ?? <Icon aria-hidden className="size-3.5" />}</span>}
@@ -96,7 +96,7 @@ export function ChatMessage({
       data-yunui="chat-message"
       data-role={role}
       className={cn(
-        "group min-w-0",
+        "yunui-chat-row group min-w-0",
         isUser
           ? density === "compact" ? "mx-auto flex w-full max-w-[820px] justify-end py-1.5" : "mx-auto flex w-full max-w-[820px] justify-end py-2.5"
           : density === "compact" ? "mx-auto flex w-full max-w-[820px] gap-2.5 py-3" : "mx-auto flex w-full max-w-[820px] gap-3 py-5",

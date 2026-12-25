@@ -4,7 +4,7 @@ import { cn } from './chunk-B6TUHL4I.js';
 import * as React from 'react';
 import { jsxs, jsx } from 'react/jsx-runtime';
 
-var Textarea = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardRef(
+var Textarea = /* @__PURE__ */ (() => { const yunuiPart = /* @__PURE__ */ React.forwardRef(
   ({ className, error, id, "aria-describedby": describedBy, ...props }, ref) => {
     const reactId = React.useId();
     const fieldId = id ?? reactId;
@@ -29,7 +29,7 @@ var Textarea = /* @__PURE__ */ (() => { const c = /* @__PURE__ */ React.forwardR
       error && /* @__PURE__ */ jsx(FieldError, { id: errorId, children: error })
     ] });
   }
-); c.displayName = "Textarea"; return c; })();
+); yunuiPart.displayName = "Textarea"; return yunuiPart; })();
 
 
 export { Textarea };
