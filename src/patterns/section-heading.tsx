@@ -85,7 +85,7 @@ export function SectionHeading({
                 two-line title from stranding one word, and the subcopy from
                 leaving a widow. Carried over from Yunxin verbatim. */}
             <h2
-                className={cn("heading-xl mb-4 text-balance", enter)}
+                className={cn("heading-xl m-0 text-balance", enter)}
                 style={animate ? { animationDelay: "100ms" } : undefined}
             >
                 {title}
@@ -93,7 +93,7 @@ export function SectionHeading({
             {subtitle != null && (
                 <p
                     className={cn(
-                        "text-body text-lg text-pretty",
+                        "m-0 mt-3 text-base text-muted-foreground text-pretty",
                         align === "center" && "mx-auto max-w-2xl",
                         enter,
                     )}

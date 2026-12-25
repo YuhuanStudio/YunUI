@@ -1,7 +1,8 @@
 "use client";
 
-import { Card, Badge } from "../index";
-import { Calendar, Clock, User } from "lucide-react";
+import { Card } from "../primitives/card";
+import { Badge } from "../primitives/badge";
+import { Calendar, Clock, Newspaper, User } from "lucide-react";
 import { formatDate } from "../lib/format-date";
 import { useYunUI } from "../adapters/context";
 
@@ -18,7 +19,7 @@ interface BlogCardProps {
     avatar?: string;
     url?: string;
   };
-  /** Category label shown as an info badge. */
+  /** Category label shown as a badge. */
   category?: string;
   /** Tag list (first 3 rendered as clickable chips). */
   tags?: string[];
@@ -32,7 +33,18 @@ interface BlogCardProps {
   variant?: "default" | "featured";
   /** Locale for the date; defaults to a stable "en-US" (SSR-safe). */
   locale?: string;
+  /** Replaces the English words the card writes. */
+  labels?: BlogLabels;
 }
+
+export interface BlogLabels {
+  /** @defaultValue `${minutes} min read` */
+  readingTime?: (minutes: number) => string;
+}
+
+/** A tag that goes somewhere: 24px, quiet. Shared with `BlogPostHeader`. */
+export const blogTagClass =
+  "inline-flex h-6 max-w-full items-center truncate rounded-md bg-hover px-2 text-xs text-soft transition-colors hover:bg-selected hover:text-foreground focus-ring";
 
 /** Blog post preview card with cover image, category, meta (date/reading time/author), and tags. */
 export function BlogCard({
@@ -47,6 +59,7 @@ export function BlogCard({
   url,
   variant = "default",
   locale,
+  labels,
 }: BlogCardProps) {
   const { Link } = useYunUI();
   const formattedDate = date
@@ -62,38 +75,36 @@ export function BlogCard({
           elements (the tag chips below sit above it via z-10). */}
       <Link href={url} aria-label={title} className="absolute inset-0 z-0 rounded-[inherit] focus-ring" />
         {/* Cover Image - always render with fixed aspect ratio */}
-        <div className="aspect-video w-full overflow-hidden bg-muted flex-shrink-0">
+        <div className="aspect-video w-full shrink-0 overflow-hidden bg-muted">
           {coverImage ? (
             <img
               src={coverImage}
-              alt={title}
-              className="w-full h-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105"
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-faint">
-              <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-              </svg>
+            <div className="flex h-full w-full items-center justify-center text-faint">
+              <Newspaper size={32} aria-hidden />
             </div>
           )}
         </div>
 
-        <div className="p-5 flex flex-col flex-grow">
+        <div className="flex flex-grow flex-col p-4">
           {/* Category */}
           {category && (
-            <Badge variant="info" className="mb-3 self-start">
+            <Badge className="mb-2 self-start">
               {category}
             </Badge>
           )}
 
           {/* Title */}
-          <h2 className="font-semibold text-lg mb-2 line-clamp-2">{title}</h2>
+          <h2 title={title} className="mb-1 line-clamp-2 break-words text-base font-semibold">{title}</h2>
 
           {/* Description */}
-          {description && <p className="text-sm text-muted-foreground mb-4 line-clamp-2 flex-grow">{description}</p>}
+          {description && <p className="mb-3 line-clamp-2 text-ui text-muted-foreground">{description}</p>}
 
           {/* Meta */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground mt-auto">
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {formattedDate && (
               <span className="flex items-center gap-1">
                 <Calendar size={12} />
@@ -101,10 +112,10 @@ export function BlogCard({
               </span>
             )}
 
-            {readingTime && (
+            {!!readingTime && (
               <span className="flex items-center gap-1">
                 <Clock size={12} />
-                {readingTime} min read
+                {labels?.readingTime?.(readingTime) ?? `${readingTime} min read`}
               </span>
             )}
 
@@ -123,8 +134,8 @@ export function BlogCard({
               {tags.slice(0, 3).map((tag) => (
                 <Link
                   key={tag}
-                  href={`/blog?tag=${tag}`}
-                  className="text-xs bg-muted px-2 py-0.5 rounded hover:bg-selected transition-colors cursor-pointer focus-ring"
+                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  className={blogTagClass}
                 >
                   #{tag}
                 </Link>

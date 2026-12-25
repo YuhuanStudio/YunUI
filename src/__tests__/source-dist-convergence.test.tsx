@@ -46,7 +46,7 @@ describe("source and package regression contracts", () => {
             </Dialog>,
         );
 
-        expect(screen.getByRole("dialog")).toHaveClass("bg-background");
+        expect(screen.getByRole("dialog")).toHaveClass("bg-popover");
         expect(screen.getByRole("dialog")).not.toHaveClass("bg-background/95");
         expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     });

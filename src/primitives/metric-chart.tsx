@@ -17,6 +17,9 @@ import { compact, ema, isNum, linearTicks, lineRuns, logTicks, lowerBound, makeY
 import { monotonePath } from "../lib/monotone-path";
 import { Modal } from "./modal/Modal";
 import { useMetricGroup } from "./metric-group";
+import { onScreen } from "../live/ticker";
+import { axisText, ChartEmpty, ChartLegend, ChartTooltip, consumeKey, GridLine, Swatch, tooltipSide, useWidth } from "./chart-parts";
+import { IconAction, TextAction } from "./parts";
 
 // =====================================================
 // METRIC CHART
@@ -153,12 +156,6 @@ const colorOf = (s: MetricSeries, i: number) => s.color ?? (s.muted ? "var(--cha
 const BAND_COLOR: Record<MetricBand["tone"], string> = { warning: "var(--warning)", error: "var(--error)", info: "var(--info)" };
 const MIN_ZOOM_PX = 8;
 
-/** The short line swatch that keys a series in the legend and the tooltip (a dash pattern for a dashed series). */
-const keyStyle = (color: string, dashed?: boolean, muted?: boolean) => ({
-  height: muted ? 2 : 3,
-  background: dashed ? `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 7px)` : color,
-});
-
 const defaultFormat = (v: number) => compact(v);
 
 /** Hold `value` still while `frozen` (so a tooltip never reads numbers that move under the pointer). */
@@ -166,24 +163,6 @@ function useFrozen<T>(value: T, frozen: boolean): T {
   const held = useRef(value);
   if (!frozen) held.current = value;
   return held.current;
-}
-
-function useWidth(ref: React.RefObject<HTMLElement | null>): number {
-  const [w, setW] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const next = Math.floor(el.getBoundingClientRect().width);
-      if (next > 0) setW((c) => (c === next ? c : next));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return w;
 }
 
 const reduced = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -255,7 +234,9 @@ function MetricChartBody({
   const uid = useId().replace(/:/g, "");
   const group = useMetricGroup();
   const boxRef = useRef<HTMLDivElement>(null);
-  const width = useWidth(boxRef) || 640;
+  const width = useWidth(boxRef, 640);
+  const [seen, setSeen] = useState(true);
+  useEffect(() => (boxRef.current ? onScreen(boxRef.current, setSeen) : undefined), []);
 
   const [ownHover, setOwnHover] = useState<number | null>(null);
   const [ownZoom, setOwnZoom] = useState<readonly [number, number] | null>(null);
@@ -391,7 +372,7 @@ function MetricChartBody({
       slideNow.current = px;
       root.style.setProperty("--live-shift", px.toFixed(2));
     };
-    if (!sliding || frozen || reduced() || !newestAt) {
+    if (!sliding || frozen || !seen || reduced() || !newestAt) {
       if (!frozen) apply(0);
       return;
     }
@@ -403,7 +384,7 @@ function MetricChartBody({
     };
     frame();
     return () => cancelAnimationFrame(id);
-  }, [sliding, frozen, newestAt, span, plotW]);
+  }, [sliding, frozen, seen, newestAt, span, plotW]);
 
   // ---- geometry of the static layer
   const toXY = useCallback((x: number, y: number): XY => ({ x: xPx(x), y: yScale(y) }), [x0, span, plotW, plotH, useLog, yMin, yTop]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -573,7 +554,8 @@ function MetricChartBody({
     else if (e.key === "ArrowRight") next = Math.min(xs.length - 1, cur + 1);
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = xs.length - 1;
-    else if (e.key === "Escape") {
+    else if (e.key === "Escape" && hoverX != null) {
+      consumeKey(e);
       setHoverX(null);
       return;
     } else return;
@@ -606,71 +588,54 @@ function MetricChartBody({
   return (
     <div className={cn("yunui-metric", className)} data-yunui="metric-chart" data-live={sliding || undefined} ref={boxRef}>
       {(hasLegend || hasTools) && (
-        <div className="yunui-metric-head">
+        <div className="mb-1.5 flex min-h-6 items-center justify-between gap-2">
           {hasLegend ? (
-            <ul className="yunui-metric-legend" aria-label={labels.legend}>
-              {defs.map((s, i) => {
-                const off = isolated ? isolated !== s.key : hidden.has(s.key);
-                return (
-                  <li key={s.key}>
-                    <button
-                      type="button"
-                      className="yunui-metric-legend-item"
-                      aria-pressed={!off}
-                      title={labels.isolateHint}
-                      data-off={off || undefined}
-                      onPointerEnter={() => setLegendHover(s.key)}
-                      onPointerLeave={() => setLegendHover(null)}
-                      onFocus={() => setLegendHover(s.key)}
-                      onBlur={() => setLegendHover(null)}
-                      onClick={(e) => toggleLegend(s.key, e.shiftKey || e.altKey || e.metaKey)}
-                    >
-                      <span className="yunui-metric-key" style={keyStyle(colorOf(s, i), s.dashed, s.muted)} aria-hidden />
-                      {s.label}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <ChartLegend
+              label={labels.legend}
+              hint={labels.isolateHint}
+              onToggle={toggleLegend}
+              onPoint={setLegendHover}
+              items={defs.map((s, i) => ({
+                key: s.key,
+                label: s.label,
+                mark: <Swatch color={colorOf(s, i)} dashed={s.dashed} muted={s.muted} />,
+                off: isolated ? isolated !== s.key : hidden.has(s.key),
+              }))}
+            />
           ) : (
             <span />
           )}
           {hasTools && (
-            <div className="yunui-metric-tools" role="toolbar" aria-label={ariaLabel}>
-              {zoomed && (
-                <button type="button" className="yunui-metric-tool yunui-metric-tool-text" onClick={() => setZoom(null)}>
-                  {labels.reset}
-                </button>
-              )}
+            <div className="ml-auto flex shrink-0 items-center gap-0.5" role="toolbar" aria-label={ariaLabel}>
+              {zoomed && <TextAction onClick={() => setZoom(null)}>{labels.reset}</TextAction>}
               {tools?.smooth && (
-                <button type="button" className="yunui-metric-tool" aria-pressed={smoothOn} aria-label={labels.smooth} title={labels.smooth} onClick={() => setSmoothOn((v) => !v)}>
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                <IconAction label={labels.smooth} aria-pressed={smoothOn} className="aria-pressed:bg-selected aria-pressed:text-foreground" onClick={() => setSmoothOn((v) => !v)}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
                     <path d="M1.5 9c1.2-3 2.3 1 3.5-2s2.3 1 3.5-2 2.3 1 3.5-1 1.5 0 2.5-1" opacity=".4" />
                     <path d="M1.5 11c3-4 5.5 0 7-3s4 1 6-3" />
                   </svg>
-                </button>
+                </IconAction>
               )}
               {tools?.log && (
-                <button
-                  type="button"
-                  className="yunui-metric-tool yunui-metric-tool-text"
+                <TextAction
                   aria-pressed={scaleKind === "log"}
                   aria-label={scaleKind === "log" ? labels.linearScale : labels.logScale}
                   title={scaleKind === "log" ? labels.linearScale : labels.logScale}
+                  className="aria-pressed:bg-selected aria-pressed:text-foreground"
                   onClick={() => {
                     const next = scaleKind === "log" ? "linear" : "log";
                     onScaleChange ? onScaleChange(next) : setOwnScale(next);
                   }}
                 >
                   log
-                </button>
+                </TextAction>
               )}
               {onExpand && (
-                <button type="button" className="yunui-metric-tool" aria-label={labels.expand} title={labels.expand} onClick={onExpand}>
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <IconAction label={labels.expand} onClick={onExpand}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5 7 9" />
                   </svg>
-                </button>
+                </IconAction>
               )}
             </div>
           )}
@@ -690,7 +655,7 @@ function MetricChartBody({
         <svg ref={svgRef} width={width} height={height} role="img" aria-label={ariaLabel} style={{ display: "block", overflow: "visible" }}>
           <defs>
             <clipPath id={`${uid}-c`}>
-              <rect x={0} y={-5} width={plotW + 6} height={plotH + 10} />
+              <rect x={-6} y={-6} width={plotW + 12} height={plotH + 12} />
             </clipPath>
             <clipPath id={`${uid}-cx`}>
               <rect x={0} y={plotH} width={plotW} height={M.bottom} />
@@ -711,7 +676,7 @@ function MetricChartBody({
                 <g key={i} data-band={b.tone}>
                   <rect x={0} y={ya} width={plotW} height={yb - ya} fill={BAND_COLOR[b.tone]} opacity={0.09} />
                   {b.label && yb - ya > 12 && (
-                    <text x={plotW - 4} y={ya + 11} textAnchor="end" fontSize={10} fill="var(--chart-ink)" opacity={0.8}>
+                    <text {...axisText} x={plotW - 4} y={ya + 11} textAnchor="end">
                       {b.label}
                     </text>
                   )}
@@ -720,8 +685,8 @@ function MetricChartBody({
             })}
             {yTicks.map((t, i) => (
               <g key={t}>
-                <line x1={0} x2={plotW} y1={yScale(t)} y2={yScale(t)} stroke={i === 0 ? "var(--chart-axis)" : "var(--chart-grid)"} strokeWidth={1} shapeRendering="crispEdges" />
-                <text x={-8} y={yScale(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--chart-ink)" style={{ fontVariantNumeric: "tabular-nums" }} data-axis="y">
+                <GridLine x2={plotW} y={yScale(t)} base={i === 0} />
+                <text {...axisText} x={-8} y={yScale(t)} textAnchor="end" dominantBaseline="middle" data-axis="y">
                   {yLabels[i]}
                 </text>
               </g>
@@ -729,7 +694,7 @@ function MetricChartBody({
             <g clipPath={`url(#${uid}-cx)`}>
               <g data-live-axis>
                 {ticks.map((t) => (
-                  <text key={t} x={xPx(t)} y={plotH + 15} textAnchor="middle" fontSize={11} fill="var(--chart-ink)" style={{ fontVariantNumeric: "tabular-nums" }} data-axis="x">
+                  <text {...axisText} key={t} x={xPx(t)} y={plotH + 15} textAnchor="middle" data-axis="x">
                     {formatX(t)}
                   </text>
                 ))}
@@ -808,33 +773,26 @@ function MetricChartBody({
             />
           </g>
         </svg>
-        {empty && (
-          <div className="yunui-metric-empty" style={{ left: M.left, right: M.right, top: M.top, height: plotH }}>
-            <span>{labels.empty}</span>
-          </div>
-        )}
-        {!empty && collecting && (
-          <div className="yunui-metric-empty" style={{ left: M.left, right: M.right, top: M.top, height: plotH }}>
-            <span>{labels.collecting(pts.filter((p) => shown.some((s) => isNum(p.values[s.key]))).length, minSamples)}</span>
+        {(empty || collecting) && (
+          <div className="pointer-events-none absolute" style={{ left: M.left, right: M.right, top: M.top, height: plotH }}>
+            <ChartEmpty>{empty ? labels.empty : labels.collecting(pts.filter((p) => shown.some((s) => isNum(p.values[s.key]))).length, minSamples)}</ChartEmpty>
           </div>
         )}
         {hx != null && (
-          <div className="yunui-metric-tip" role="presentation" style={{ top: M.top + 4, [flip ? "right" : "left"]: flip ? width - (M.left + hx) + 12 : M.left + hx + 12 }} data-yunui="metric-tooltip">
-            <div className="yunui-metric-tip-head">{fmtFull(xs[hoverIdx]!)}</div>
-            {rows.map((r) => (
-              <div key={r.key} className="yunui-metric-tip-row" data-focus={focusKey === r.key || undefined}>
-                <span className="yunui-metric-key" style={keyStyle(r.color, r.dashed, r.muted)} aria-hidden />
-                <span className="yunui-metric-tip-value">{r.value == null ? labels.missing : formatY(r.value)}</span>
-                <span className="yunui-metric-tip-label">{r.label}</span>
-                {smoothW > 0 && r.raw != null && r.value != null && Math.abs(r.raw - r.value) > 1e-9 && (
-                  <span className="yunui-metric-tip-raw">
-                    {labels.raw} {formatY(r.raw)}
-                  </span>
-                )}
-              </div>
-            ))}
-            {nearestMarker && <div className="yunui-metric-tip-marker">{nearestMarker.label}</div>}
-          </div>
+          <ChartTooltip
+            data-yunui="metric-tooltip"
+            style={{ top: M.top + 4, ...tooltipSide(M.left + hx, width) }}
+            head={fmtFull(xs[hoverIdx]!)}
+            rows={rows.map((r) => ({
+              key: r.key,
+              mark: <Swatch color={r.color} dashed={r.dashed} muted={r.muted} />,
+              label: r.label,
+              value: r.value == null ? labels.missing : formatY(r.value),
+              note: smoothW > 0 && r.raw != null && r.value != null && Math.abs(r.raw - r.value) > 1e-9 ? `${labels.raw} ${formatY(r.raw)}` : undefined,
+              focus: focusKey === r.key,
+            }))}
+            foot={nearestMarker?.label}
+          />
         )}
       </div>
       <p id={`${uid}-hint`} className="yunui-metric-sr">

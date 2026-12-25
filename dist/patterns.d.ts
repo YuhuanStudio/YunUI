@@ -107,7 +107,7 @@ interface BlogCardProps {
         avatar?: string;
         url?: string;
     };
-    /** Category label shown as an info badge. */
+    /** Category label shown as a badge. */
     category?: string;
     /** Tag list (first 3 rendered as clickable chips). */
     tags?: string[];
@@ -121,9 +121,15 @@ interface BlogCardProps {
     variant?: "default" | "featured";
     /** Locale for the date; defaults to a stable "en-US" (SSR-safe). */
     locale?: string;
+    /** Replaces the English words the card writes. */
+    labels?: BlogLabels;
+}
+interface BlogLabels {
+    /** @defaultValue `${minutes} min read` */
+    readingTime?: (minutes: number) => string;
 }
 /** Blog post preview card with cover image, category, meta (date/reading time/author), and tags. */
-declare function BlogCard({ title, description, date, author, category, tags, readingTime, coverImage, url, variant, locale, }: BlogCardProps): React$1.JSX.Element;
+declare function BlogCard({ title, description, date, author, category, tags, readingTime, coverImage, url, variant, locale, labels, }: BlogCardProps): React$1.JSX.Element;
 
 interface BlogPostHeaderProps {
     title: string;
@@ -138,8 +144,12 @@ interface BlogPostHeaderProps {
     tags?: string[];
     readingTime?: number;
     coverImage?: string;
+    /** Locale for the date; defaults to a stable "en-US" (SSR-safe). */
+    locale?: string;
+    /** Replaces the English words the header writes. */
+    labels?: BlogLabels;
 }
-declare function BlogPostHeader({ title, description, date, author, category, tags, readingTime, coverImage, }: BlogPostHeaderProps): React$1.JSX.Element;
+declare function BlogPostHeader({ title, description, date, author, category, tags, readingTime, coverImage, locale, labels, }: BlogPostHeaderProps): React$1.JSX.Element;
 
 interface BlogPaginationProps {
     currentPage: number;
@@ -382,8 +392,7 @@ interface StatCardProps {
     inline?: boolean;
     /** Value-first layout: big number on top, label beneath (analytics / admin stats style). */
     valueFirst?: boolean;
-    /** Compact surface: the lighter `card p-4` tile instead of `stat-card p-5`
-     *  (matches dense admin stat grids). */
+    /** Dense tile: 12px of padding instead of 16 (admin stat grids). */
     compact?: boolean;
     className?: string;
 }
@@ -595,8 +604,9 @@ interface SessionItemProps {
         revoke?: string;
     };
     /**
-     * `card` (default) is the device card. `row` is one lean line for a list or menu: an optional mark
-     * (a check when `selected`), the name, `time` at the end, and the action button on hover or focus.
+     * `card` (default) is the full device entry: a box of its own when it stands alone, a plain row
+     * inside a `RowList`. `row` is one lean line for a list or menu: an optional mark
+     * (the line at the left when `selected`), the name, `time` at the end, and the action button on hover or focus.
      * `detail`, `ip` and the badges are not shown in a row.
      */
     variant?: "card" | "row";
@@ -635,6 +645,8 @@ interface AudioPlayerLabels {
     pause?: string;
     seek?: string;
     download?: string;
+    /** Shown when the source cannot be loaded. */
+    error?: string;
 }
 interface AudioPlayerProps {
     /** Audio source URL or object URL. */
@@ -686,6 +698,8 @@ interface MediaGalleryLabels {
     delete?: string;
     gridView?: string;
     listView?: string;
+    /** Name of the button over a completed image. */
+    preview?: string;
 }
 interface MediaGalleryProps {
     /** The results to display, newest-first is conventional. */
@@ -717,7 +731,7 @@ declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, o
 
 type BannerTone = "info" | "warning" | "critical" | "success" | "neutral";
 interface BannerProps {
-    /** Tone — drives the gradient, border, text and icon color. */
+    /** Tone — drives the surface, border, title and icon color. */
     tone?: BannerTone;
     /** Leading icon; defaults to a tone-appropriate glyph (pass `null` to omit). */
     icon?: ReactNode;
@@ -732,6 +746,7 @@ interface BannerProps {
     /** Show a dismiss (✕) button. */
     dismissible?: boolean;
     onDismiss?: () => void;
+    /** Name of the dismiss button. @defaultValue "Dismiss" */
     dismissLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";
@@ -745,7 +760,7 @@ interface NotificationBellProps {
     count?: number;
     /** Cap the displayed number — above it shows `{max}+`. */
     max?: number;
-    /** Accessible label for the trigger. */
+    /** Accessible label for the trigger. @defaultValue "Notifications" */
     label?: string;
     /** Override the bell glyph. */
     icon?: ReactNode;
@@ -754,7 +769,7 @@ interface NotificationBellProps {
 }
 declare function NotificationBell({ count, max, label, icon, onClick, className }: NotificationBellProps): React$1.JSX.Element;
 /** A single notification row: type glyph · title + body · time, optionally a
- *  link (adapter Link) and a hover dismiss button. */
+ *  link (adapter Link) and a dismiss button (on hover or focus; always there on touch). */
 interface NotificationItemProps {
     /** Type glyph — the host renders it (e.g. an icon for the notification type). */
     icon?: ReactNode;
@@ -770,9 +785,10 @@ interface NotificationItemProps {
     href?: string;
     /** Fires on row activation (also use to close the panel). */
     onSelect?: () => void;
-    /** Show a hover dismiss (trash) button. */
+    /** Show a dismiss (trash) button. */
     dismissible?: boolean;
     onDismiss?: () => void;
+    /** @defaultValue "Dismiss" */
     dismissLabel?: string;
     className?: string;
 }
@@ -883,10 +899,22 @@ interface LinkRowProps {
 }
 declare function LinkRow({ icon, title, description, href, external, className }: LinkRowProps): React$1.JSX.Element;
 
+/** For a row component: `true` means no border, corner or background of its own. */
+declare const useInRowList: () => boolean;
+interface RowListProps {
+    /** Rows: `LinkRow`, `ConnectedAccountRow`, or anything that reads `useInRowList`. */
+    children?: ReactNode;
+    /** Names the group for assistive tech. */
+    "aria-label"?: string;
+    className?: string;
+}
+/** Several rows on one surface, divided by hairlines. */
+declare function RowList({ children, className, "aria-label": label }: RowListProps): React$1.JSX.Element;
+
 interface ConnectedAccountRowProps {
     /** Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image. */
     icon?: ReactNode;
-    /** Small provider badge overlaid bottom-right. */
+    /** Small provider badge overlaid bottom-right. Left out when it would only repeat `icon`. */
     badge?: ReactNode;
     /** Avatar image URL; falls back to `icon` in a ring. */
     avatarUrl?: string;
@@ -899,6 +927,7 @@ interface ConnectedAccountRowProps {
     time?: ReactNode;
     onUnlink?: () => void;
     unlinking?: boolean;
+    /** Name of the unlink button. @defaultValue "Unlink" */
     unlinkLabel?: string;
     className?: string;
 }
@@ -915,7 +944,7 @@ interface AvatarUploaderProps {
     uploading?: boolean;
     /** Called with the picked file. */
     onSelectFile?: (file: File) => void;
-    /** Accessible label for the control. */
+    /** Accessible label for the control. @defaultValue "Change avatar" */
     label?: string;
     className?: string;
 }
@@ -1028,7 +1057,7 @@ interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
  * reference** — a page that adopts this renders exactly what its local copy did.
  *
  * It is theme-adaptive rather than a fixed dark card: the surface is
- * `bg-foreground/80` with `text-background`, so it inverts with the theme and
+ * 80% of the foreground with `text-background`, so it inverts with the theme and
  * stays striking in light *and* dark, matching the system's solid buttons.
  *
  * The outer element is `block` with `mx-auto`, not a flex child, so the
@@ -1098,7 +1127,7 @@ interface MarketingHeroProps extends Omit<HTMLAttributes<HTMLElement>, "title"> 
 /**
  * The full-bleed landing hero: a soft radial wash, a pill badge, a large
  * two-tone headline, subcopy, the actions, a row of reassurance chips, and a
- * bouncing scroll-down chevron.
+ * scroll-down chevron.
  *
  * Extracted from Yunxin, where the landing page and the Fellows page each
  * hand-rolled the identical block. Everything is a slot — YunUI owns the
@@ -1185,15 +1214,12 @@ interface AuthShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
  *
  * Yunxin hand-rolls this shell **nine times** — each copy re-deriving the
  * viewport centring, the column width, the brand row spacing and the card
- * chrome. This is a straight extraction of that markup, class for class:
- * Yunxin is the original and stays the reference, so a screen that adopts
- * `AuthShell` renders identically to the copy it replaces.
+ * chrome. This is an extraction of that markup.
  *
- * That is why the panel is `p-6 bg-card border border-border rounded-xl` and
- * NOT the house `.card` class — `.card` is a 20px radius with a shadow and a
- * hover transition, so swapping it in would have quietly restyled all nine
- * screens. Only the parts that are identical in every copy live here; whatever
- * varies (medallions, spinners, per-screen copy) stays in `children`.
+ * The panel takes the house card corner (`rounded-2xl`) but NOT the `.card`
+ * class, which adds a hover transition and a shadow that a form has no use for.
+ * Only the parts that are identical in every copy live here; whatever varies
+ * (medallions, spinners, per-screen copy) stays in `children`.
  */
 declare function AuthShell({ brand, homeHref, title, subtitle, error, icon, children, footer, centered, width, className, cardClassName, ...props }: AuthShellProps): React$1.JSX.Element;
 
@@ -1201,7 +1227,7 @@ interface OAuthProvider {
     id: string;
     /** Provider name, used for the button's accessible name and tooltip. */
     name: string;
-    /** Brand mark, ~20px. */
+    /** Brand mark, drawn at 16px. */
     icon: ReactNode;
     /** Shown but not clickable (e.g. not configured on this deployment). */
     disabled?: boolean;
@@ -1480,7 +1506,7 @@ interface StatusIslandCardProps {
     className?: string;
     "data-testid"?: string;
 }
-/** A grouped card: an elevated rounded surface, the unit of the island's layout. */
+/** A section of the island under a hairline: the unit of its layout. */
 declare function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps): React$1.JSX.Element;
 interface StatusIslandMetricProps {
     label: ReactNode;
@@ -1494,7 +1520,7 @@ interface StatusIslandMetricProps {
 }
 /** One label/value line inside a card, tabular digits so a changing reading never moves its neighbours. */
 declare function StatusIslandMetric({ label, value, unit, title, className }: StatusIslandMetricProps): React$1.JSX.Element;
-/** Several nav rows as ONE card with hairline separators (the iOS Settings list). */
+/** Several nav rows as one section, under a single hairline. */
 declare function StatusIslandNavGroup({ children, className }: {
     children?: ReactNode;
     className?: string;
@@ -1507,7 +1533,7 @@ interface StatusIslandNavRowProps {
     onClick?: () => void;
     className?: string;
 }
-/** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
+/** A row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
 declare function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps): React$1.JSX.Element;
 
 interface DisclosureCardProps {
@@ -1524,7 +1550,7 @@ interface DisclosureCardProps {
     /** The section body, rendered while open. */
     children?: ReactNode;
 }
-/** Collapsible card with a header summary visible only when closed. Uses the `.card`-style surface without hover lift. */
+/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as its header. */
 declare function DisclosureCard({ title, summary, defaultOpen, open, onOpenChange, className, children, }: DisclosureCardProps): React$1.JSX.Element;
 
 type DetailTone = "neutral" | "success" | "warning" | "error";
@@ -1697,6 +1723,10 @@ interface TraceTimelineProps {
     formatTime?: (t: number) => string;
     /** Accessible name of the whole timeline, e.g. "Request 8f2c timeline". */
     label: string;
+    /** Visible heading. Omit when the page already has one. */
+    title?: ReactNode;
+    /** `"card"` draws a box around the timeline; leave `"plain"` inside one. @defaultValue "plain" */
+    surface?: "plain" | "card";
     labels?: TraceTimelineLabels;
     /** Controlled set of expanded span ids; pair with `onExpandedChange`. */
     expanded?: string[];
@@ -1713,7 +1743,7 @@ interface TraceTimelineProps {
  * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
  * Space to expand) and a real `<table>` fallback view.
  */
-declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
+declare function TraceTimeline({ tracks, spans, markers, duration, formatTime, label, title, surface, labels, expanded: expandedProp, defaultExpanded, onExpandedChange, view: viewProp, defaultView, onViewChange, className, }: TraceTimelineProps): React$1.JSX.Element;
 
 interface MediaBox {
     id: string;
@@ -1819,4 +1849,4 @@ interface QuotaRowProps {
 /** One person's quota line: who they are, their per-day limits (blank = the default) and a pause switch. */
 declare function QuotaRow({ name, subtitle, badges, limits, blocked, onBlockedChange, blockLabel, blockText, className }: QuotaRowProps): React$1.JSX.Element;
 
-export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage };
+export { AccountLockedCard, type AccountLockedCardProps, ActiveBadge, ArchiveCalendar, type ArchiveCalendarProps, AudioPlayer, type AudioPlayerProps, AuthShell, type AuthShellProps, AvatarUploader, type AvatarUploaderProps, BRAND_ICONS, BackLink, type BackLinkProps, BackgroundEffects, Banner, type BannerProps, type BannerTone, BlogCard, BlogPagination, BlogPostHeader, type BoundedMessage, BoundedText, type BoundedTextProps, type BrandIcon, type BrandId, BrandTile, CTASection, type CTASectionProps, CapabilityBadge, CategoryFilter, CodeBlock, CodeDemo, ConnectedAccountRow, type ConnectedAccountRowProps, DashboardPage, type DashboardPageProps, DeprecatedBadge, DetailList, type DetailListProps, DetailRow, type DetailRowProps, type DetailTone, DisclosureCard, type DisclosureCardProps, ErrorBoundary, type ErrorBoundaryLabels, Eyebrow, type EyebrowProps, FAQ, type FAQItem, type FAQProps, FeatureCard, type FeatureCardProps, FeatureLockedState, type FeatureLockedStateProps, FellowBadge, FellowsBanner, type FellowsBannerProps, Figure, type FigureProps, GroupLabel, type GroupLabelProps, HeroAccent, HoverRow, type HoverRowProps, LLMCopyButton, LinkRow, type LinkRowProps, MarketingHero, type MarketingHeroProps, type MediaBox, MediaEmptyState, MediaErrorState, MediaGallery, type MediaGalleryLabels, type MediaGalleryProps, MediaInspector, type MediaInspectorProps, MediaLoadingState, MediaPageHeader, type MediaResult, type MediaStatus, MembershipCard, type MembershipCardProps, type MembershipCardStat, MetricBar, type MetricBarProps, NavStateIndicator, type NavStateIndicatorProps, NotificationBell, type NotificationBellProps, NotificationItem, type NotificationItemProps, NotificationPanel, type NotificationPanelProps, OAUTH_ICONS, OAuthButtons, type OAuthButtonsProps, type OAuthProvider, PageEmptyState, PageErrorState, PageHeader, PageLayout, type PageLayoutProps, PageLoadingState, ProseArticle, type ProseArticleProps, PullQuote, type PullQuoteProps, type QuotaLimit, QuotaRow, type QuotaRowProps, RankedList, type RankedListItem, type RankedListProps, ReadingProgress, RowList, type RowListProps, SectionHeading, type SectionHeadingProps, SectionNav, type SectionNavItem, type SectionNavProps, SectionRow, type SectionRowProps, SessionItem, type SessionItemProps, SettingRow, type SettingRowProps, SettingsGroup, type SettingsGroupProps, type SettingsNavGroup, type SettingsNavItem, SettingsShell, type SettingsShellProps, type ShortcutGroup, type ShortcutItem, ShortcutSheet, type ShortcutSheetProps, Sidebar, type SidebarNavItem, type SidebarProps, type SidebarSection, SimplePagination, SourceBadge, StatCard, StatGrid, type StatGridProps, StatusBadge, StatusIsland, StatusIslandCard, type StatusIslandCardProps, StatusIslandHeader, type StatusIslandHeaderProps, StatusIslandMetric, type StatusIslandMetricProps, StatusIslandNavGroup, StatusIslandNavRow, type StatusIslandNavRowProps, type StatusIslandProps, StatusPill, StatusPillBar, type StatusPillBarProps, type StatusPillProps, type StatusPillTone, StreamHealth, type StreamHealthProps, type StreamHealthRow, type StreamState, TableState, type TableStateProps, type TraceMarker, type TraceSpan, TraceTimeline, type TraceTimelineLabels, type TraceTimelineProps, type TraceTrack, ViewOptions, WorkspaceLayout, type WorkspaceLayoutProps, boundedMessage, collapseRepeatedMessage, useInRowList };

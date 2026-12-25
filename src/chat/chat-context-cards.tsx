@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Globe } from "lucide-react";
 import { useId } from "react";
+import { AlignLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { useYunUI } from "../adapters/context";
+import { TextAction } from "../primitives/parts";
+import { StateMessage } from "../primitives/state-message";
+import { getSafeChatHref, siteName, sourceChipActionClass, sourceChipClass, SourceMark } from "./source-parts";
+
+export { getSafeChatHref, getSafeChatImage, siteName } from "./source-parts";
 
 /** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
 export interface ContextChunk {
@@ -64,49 +69,10 @@ const BADGE_TONE: Record<NonNullable<ContextChunk["badgeTone"]>, string> = {
   destructive: "bg-error-soft text-error",
 };
 
-/** The registrable name of a host: "zh.wikipedia.org" → "wikipedia", "m.youtube.com" → "youtube",
- * "www.ntu.edu.tw" → "ntu"; an IP address or a single-label host (localhost) has none. */
-export function siteName(domain: string): string {
-  const host = domain.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split(/[/:?#]/)[0].replace(/\.$/, "");
-  if (!host || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes("[") || !host.includes(".")) return "";
-  const labels = host.split(".");
-  // a two-part public suffix such as co.uk, com.tw, edu.tw, ac.jp
-  const twoPart = labels.length >= 3 && labels.at(-1)!.length === 2 && /^(co|com|edu|ac|gov|org|net|or|ne|go)$/.test(labels.at(-2)!);
-  return labels[labels.length - (twoPart ? 3 : 2)] ?? "";
-}
-
-const SAFE_CHAT_BASE = "https://yunui.invalid";
-
 /** Injective code-point encoding for host IDs used in DOM IDs. */
 export function encodeChatId(value: string): string {
   const points = Array.from(value, (character) => character.codePointAt(0)!.toString(16));
   return points.length ? points.join("-") : "empty";
-}
-
-/** Shared, conservative URL validation for chat source links and preview images. */
-export function getSafeChatHref(value?: string): { href: string; external: boolean } | undefined {
-  if (!value || /[\u0000-\u001f\u007f]/.test(value) || !value.trim()) return undefined;
-  const href = value.trim();
-  try {
-    const parsed = new URL(href, SAFE_CHAT_BASE);
-    if (!["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol)) return undefined;
-    const external = (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.origin !== SAFE_CHAT_BASE;
-    return { href, external };
-  } catch {
-    return undefined;
-  }
-}
-
-/** Images use the same parser but only permit web and same-origin relative URLs. */
-export function getSafeChatImage(value?: string): string | undefined {
-  if (!value || /[\u0000-\u001f\u007f]/.test(value) || !value.trim()) return undefined;
-  const image = value.trim();
-  try {
-    const parsed = new URL(image, SAFE_CHAT_BASE);
-    return parsed.protocol === "http:" || parsed.protocol === "https:" ? image : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -134,43 +100,49 @@ export function ContextCards({
   return (
     <div data-yunui="context-cards" className={cn("flex w-full max-w-[380px] flex-col gap-2", className)} {...props}>
       {showHeader ? (
-        <div className="flex items-center gap-2 px-0.5">
-          <h3 className="text-ui font-semibold text-foreground">{copy.header}</h3>
-          <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground shadow-sm tabular-nums">{count}</span>
+        <div className="flex items-baseline gap-2">
+          <h3 className="min-w-0 truncate text-ui font-semibold text-foreground">{copy.header}</h3>
+          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count}</span>
         </div>
       ) : null}
 
       {chunks.length === 0 ? (
-        <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">{copy.empty}</p>
+        <StateMessage size="line" title={copy.empty} />
       ) : chunks.map((chunk) => {
         const titleId = `${baseId}-chunk-${encodeChatId(chunk.id)}`;
         const safeHref = getSafeChatHref(chunk.href);
         const badgeTone = BADGE_TONE[chunk.badgeTone ?? "neutral"];
-        const siteInitial = chunk.domain ? (Array.from(siteName(chunk.domain))[0] ?? "").toUpperCase() : "";
-        const mark = chunk.badge ? <span aria-hidden="true" className={cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-0.5 text-[7px] font-bold", badgeTone)}>{chunk.badge}</span>
-          : chunk.domain ? <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm bg-tile text-2xs font-semibold leading-none text-muted-foreground">{siteInitial || <Globe className="size-2.5" />}</span> : null;
-        const sourceContent = <><span className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-selected")}>{mark}<span className="max-w-[220px] truncate">{chunk.source}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></span></>;
+        const mark = chunk.badge ? <span aria-hidden="true" className={cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-0.5 text-2xs font-semibold leading-none", badgeTone)}>{chunk.badge}</span>
+          : chunk.domain ? <SourceMark name={siteName(chunk.domain)} /> : null;
+        const chip = <>{mark}<span className="max-w-[220px] truncate">{chunk.source}</span></>;
+        const opens = Boolean(safeHref || onSourceOpen);
+        const chipClass = cn(sourceChipClass, opens && sourceChipActionClass);
+        const content = <>{chip}{opens ? <ArrowUpRight aria-hidden className="size-3 shrink-0 text-muted-foreground" /> : null}</>;
 
         return (
-          <article key={chunk.id} aria-labelledby={titleId} data-selected={chunk.selected ? "true" : undefined} className={cn("overflow-hidden rounded-xl border border-hairline bg-card shadow-sm", chunk.selected && "ring-1 ring-ring")}>
-            <div className={cn("flex items-center gap-2.5 px-3", compact ? "min-h-9 pt-2" : "min-h-10 border-b border-border py-2")}>
-              <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-lg bg-tile text-muted-foreground [&_svg]:size-3.5", compact ? "size-6" : "size-7")}>{chunk.icon ?? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>}</span>
-              <span id={titleId} className="min-w-0 truncate text-ui font-medium text-foreground">{chunk.title}</span>
-              {chunk.chars != null ? <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{chunk.chars}</span> : null}
+          <article key={chunk.id} aria-labelledby={titleId} data-selected={chunk.selected ? "true" : undefined} className={cn("flex min-w-0 flex-col rounded-2xl border border-border bg-card", compact ? "gap-1.5 p-3" : "gap-2 p-4", chunk.selected && "border-ring")}>
+            <div className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-tile text-muted-foreground [&_svg]:size-3.5">{chunk.icon ?? <AlignLeft />}</span>
+              <span id={titleId} title={chunk.title} className="min-w-0 truncate text-ui font-medium text-foreground">{chunk.title}</span>
+              {chunk.chars != null ? <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">{chunk.chars}</span> : null}
             </div>
-            <div className={cn("px-3 text-ui leading-relaxed text-muted-foreground", compact ? "pt-0.5 pb-1 " : "pt-2 pb-1")}>{compact ? <div className="line-clamp-2">{chunk.body}</div> : chunk.body}</div>
-            <div className={cn("flex min-w-0 items-center gap-2 px-3", compact ? "pb-2" : "pb-3")}>
+            <div className="min-w-0 break-words text-ui leading-relaxed text-muted-foreground">{compact ? <div className="line-clamp-2">{chunk.body}</div> : chunk.body}</div>
+            <div className="flex min-h-6 min-w-0 items-center gap-2">
               {safeHref ? (
-                <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} onClick={() => onSourceOpen?.(chunk)} aria-label={copy.openSource(chunk.source)} className="inline-flex min-w-0 rounded-full focus-ring">{sourceContent}</Link>
+                <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} onClick={() => onSourceOpen?.(chunk)} aria-label={copy.openSource(chunk.source)} className={chipClass}>{content}</Link>
               ) : onSourceOpen ? (
-                <button type="button" aria-label={copy.openSource(chunk.source)} onClick={() => onSourceOpen(chunk)} className="inline-flex min-w-0 rounded-full text-left focus-ring">{sourceContent}</button>
+                <button type="button" aria-label={copy.openSource(chunk.source)} onClick={() => onSourceOpen(chunk)} className={chipClass}>{content}</button>
               ) : (
-                <span className="inline-flex min-w-0">{sourceContent}</span>
+                <span className={chipClass}>{content}</span>
               )}
-              {onSelectionChange ? (
-                <button type="button" aria-pressed={Boolean(chunk.selected)} aria-label={`${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`} onClick={() => onSelectionChange(chunk.id, !chunk.selected)} className="ml-auto min-h-7 shrink-0 rounded-md px-2 py-1 text-2xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">{chunk.selected ? copy.exclude : copy.include}</button>
+              {onSelectionChange || chunk.actions ? (
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  {onSelectionChange ? (
+                    <TextAction aria-pressed={Boolean(chunk.selected)} aria-label={`${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`} onClick={() => onSelectionChange(chunk.id, !chunk.selected)}>{chunk.selected ? copy.exclude : copy.include}</TextAction>
+                  ) : null}
+                  {chunk.actions}
+                </div>
               ) : null}
-              {chunk.actions ? <div className="ml-auto flex shrink-0 items-center gap-0.5">{chunk.actions}</div> : null}
             </div>
           </article>
         );

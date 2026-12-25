@@ -61,20 +61,25 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
         // asChild: merge styling onto the provided child (e.g. a routing <Link>)
         // instead of rendering our own <button>.
+        // The button's own props go with it, so an `onClick` or `aria-label` given to <Button asChild> is not lost.
         if (asChild && React.isValidElement<{ className?: string }>(children)) {
             return React.cloneElement(children, {
+                ...props,
+                ...(ref ? { ref } : {}),
+                ...(disabled || loading ? { "aria-disabled": true } : {}),
                 className: cn(classes, children.props.className),
-            });
+            } as React.HTMLAttributes<HTMLElement>);
         }
 
         return (
             <button
                 ref={ref}
                 disabled={disabled || loading}
+                aria-busy={loading || undefined}
                 className={classes}
                 {...props}
             >
-                {loading && <Loader2 aria-hidden className="size-4 animate-spin" />}
+                {loading && <Loader2 aria-hidden className={cn("animate-spin", size === "xs" ? "size-3" : size === "sm" ? "size-3.5" : "size-4")} />}
                 {children}
             </button>
         );

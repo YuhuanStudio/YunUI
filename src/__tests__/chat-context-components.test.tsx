@@ -224,13 +224,15 @@ describe("ChatSources", () => {
 });
 
 describe("ChatSources row and favicon", () => {
-  it("puts the host actions on the same row as the control and falls back to a globe tile", async () => {
+  it("puts the host actions on the same row as the control; a site without an icon shows its initial, an address without a name a globe", async () => {
     const { ChatSources } = await import("../chat/chat-sources");
     const { container } = render(<ChatSources sources={[{ id: "x", name: "中央氣象署", domain: "cwa.gov.tw", href: "https://cwa.gov.tw" }]} leading={<button type="button">Copy</button>} />);
     const copy = screen.getByRole("button", { name: "Copy" });
     const toggle = screen.getByRole("button", { name: /1 source/ });
     expect(copy.parentElement).toBe(toggle.parentElement);
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector("svg.lucide-globe")).not.toBeNull();
+    expect(toggle.querySelector("span[aria-hidden]")).toHaveTextContent("C");
+    const { container: local } = render(<ChatSources sources={[{ id: "y", name: "Local page", domain: "127.0.0.1" }]} />);
+    expect(local.querySelector("svg.lucide-globe")).not.toBeNull();
   });
 });

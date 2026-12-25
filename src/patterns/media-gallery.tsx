@@ -9,7 +9,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Button, Spinner } from "../primitives";
+import { IconAction } from "../primitives/parts";
+import { Spinner } from "../primitives/spinner";
+import { StateMessage } from "../primitives/state-message";
 import { ImageLightbox } from "../content/image-lightbox";
 import { AudioPlayer } from "./audio-player";
 
@@ -59,6 +61,8 @@ export interface MediaGalleryLabels {
   delete?: string;
   gridView?: string;
   listView?: string;
+  /** Name of the button over a completed image. */
+  preview?: string;
 }
 
 export interface MediaGalleryProps {
@@ -92,6 +96,7 @@ const DEFAULT_LABELS: Required<MediaGalleryLabels> = {
   delete: "Delete",
   gridView: "Grid view",
   listView: "List view",
+  preview: "Preview",
 };
 
 /** True when a signed URL's `Expires` query param is in the past (60s skew). */
@@ -112,9 +117,12 @@ function isUrlExpired(url: string): boolean {
 function MediaBody({
   item,
   labels,
+  small,
 }: {
   item: MediaResult;
   labels: Required<MediaGalleryLabels>;
+  /** The 64px thumbnail of the list view: the state is a mark, its words are read out. */
+  small?: boolean;
 }) {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -130,35 +138,47 @@ function MediaBody({
   const showError = isExpired || loadFailed || status === "failed";
 
   if (isProcessing) {
+    const text = status === "pending" ? labels.starting : labels.processing;
+    if (small) {
+      return (
+        <div title={text} className="flex h-full w-full items-center justify-center bg-muted">
+          <Spinner size="sm" />
+          <span className="sr-only">{text}</span>
+        </div>
+      );
+    }
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted">
-        <Spinner size="lg" />
-        <span className="text-xs text-muted-foreground">
-          {status === "pending" ? labels.starting : labels.processing}
-        </span>
+      <StateMessage status="loading" size="panel" title={text} className="h-full w-full gap-2 bg-muted">
         {item.progress !== undefined && item.progress > 0 && (
-          <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted-foreground/20">
+          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-selected">
             <div
               className="h-full bg-primary transition-[width] duration-(--dur-slow) ease-(--ease-standard)"
               style={{ width: `${Math.min(item.progress, 95)}%` }}
             />
           </div>
         )}
-      </div>
+      </StateMessage>
     );
   }
 
   if (showError) {
+    const text = status === "failed" ? labels.failed : labels.expired;
+    if (small) {
+      return (
+        <div title={item.error ?? text} className="flex h-full w-full items-center justify-center bg-muted text-error">
+          <AlertCircle size={16} aria-hidden />
+          <span className="sr-only">{text}</span>
+        </div>
+      );
+    }
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-muted px-3 text-center">
-        <AlertCircle size={22} className="text-error" />
-        <span className="text-xs text-error">
-          {status === "failed" ? labels.failed : labels.expired}
-        </span>
-        {item.error && (
-          <span className="mt-0.5 max-w-[85%] truncate text-xs text-error">{item.error}</span>
-        )}
-      </div>
+      <StateMessage
+        status="error"
+        size="panel"
+        title={text}
+        description={item.error && <span className="line-clamp-2" title={item.error}>{item.error}</span>}
+        className="h-full w-full gap-2 bg-muted px-3 py-2"
+      />
     );
   }
 
@@ -188,7 +208,7 @@ function MediaBody({
 
   return (
     <>
-      {loading && <div className="absolute inset-0 animate-pulse bg-muted" />}
+      {loading && <div className="skeleton absolute inset-0" />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={item.url}
@@ -230,89 +250,63 @@ function MediaCard({
   const canPreview = Boolean(onPreview) && isDone && kind === "image";
   const modelShort = item.model?.split("/").pop();
 
-  const caption = (
-    <div className={cn(view === "list" ? "min-w-0 flex-1" : "p-3")}>
+  const text = (
+    <>
       {item.prompt !== undefined && (
-        <div className="line-clamp-2 text-sm">{item.prompt}</div>
+        <div className="line-clamp-2 break-words text-ui">{item.prompt}</div>
       )}
       {(modelShort || item.meta) && (
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {modelShort && <span className="truncate">{modelShort}</span>}
-          {modelShort && item.meta && <span className="text-muted-foreground">&middot;</span>}
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
+          {modelShort && <span className="truncate" title={item.model}>{modelShort}</span>}
+          {modelShort && item.meta && <span aria-hidden>&middot;</span>}
           {item.meta}
         </div>
       )}
-    </div>
+    </>
+  );
+  const caption = <div className={view === "list" ? "min-w-0 flex-1" : "p-3"}>{text}</div>;
+
+  const buttons = (onDark: boolean) => (
+    <>
+      {onDownload && (
+        <IconAction
+          label={labels.download}
+          size="md"
+          tone={onDark ? "onDark" : "default"}
+          disabled={!isDone}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDownload(item);
+          }}
+        >
+          <Download />
+        </IconAction>
+      )}
+      {onDelete && (
+        <IconAction
+          label={labels.delete}
+          size="md"
+          tone={onDark ? "onDark" : "danger"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(item);
+          }}
+        >
+          <Trash2 />
+        </IconAction>
+      )}
+    </>
   );
 
-  // Grid actions sit ON TOP of the image (over a hover scrim), so page-level
-  // outline button variants (near-black icon on a transparent fill) would be
-  // invisible against arbitrary photo content. Use solid, theme-aware circular
-  // controls with a border + shadow that read on any image in light OR dark.
-  const overlayBtn =
-    "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow-raised ring-1 ring-border backdrop-blur transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40";
-
+  // In the grid the actions sit on the picture, on their own dark chip so they read over any photo. A pointer
+  // that can hover brings them in; on touch they are simply there.
   const actions = (onDownload || onDelete) &&
     (view === "grid" ? (
-      <div className="absolute inset-0 flex items-center justify-center gap-2.5 bg-foreground/0 opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) group-hover:bg-foreground/30 group-hover:opacity-100">
-        {onDownload && (
-          <button
-            type="button"
-            className={overlayBtn}
-            disabled={!isDone}
-            aria-label={labels.download}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDownload(item);
-            }}
-          >
-            <Download size={18} />
-          </button>
-        )}
-        {onDelete && (
-          <button
-            type="button"
-            className={cn(overlayBtn, "text-error")}
-            aria-label={labels.delete}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(item);
-            }}
-          >
-            <Trash2 size={18} />
-          </button>
-        )}
+      <div className="absolute right-2 top-2 flex gap-1 rounded-xl bg-black/55 p-0.5 transition-opacity duration-(--dur-fast) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 motion-reduce:transition-none">
+        {buttons(true)}
       </div>
     ) : (
-      <div className="flex items-center gap-1.5">
-        {onDownload && (
-          <Button
-            size="icon"
-            variant="ghost"
-            disabled={!isDone}
-            aria-label={labels.download}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDownload(item);
-            }}
-          >
-            <Download size={16} />
-          </Button>
-        )}
-        {onDelete && (
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={labels.delete}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(item);
-            }}
-          >
-            <Trash2 size={16} className="text-error" />
-          </Button>
-        )}
-      </div>
+      <div className="flex shrink-0 items-center gap-1">{buttons(false)}</div>
     ));
 
   // Audio has no visual thumbnail — always render as a full-width player row
@@ -320,53 +314,15 @@ function MediaCard({
   if (kind === "audio") {
     const showError = status === "failed";
     return (
-      <div className="card space-y-2.5 p-3">
+      <div className="card space-y-2 p-3">
         <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            {item.prompt !== undefined && <div className="line-clamp-2 text-sm">{item.prompt}</div>}
-            {(modelShort || item.meta) && (
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {modelShort && <span className="truncate">{modelShort}</span>}
-                {modelShort && item.meta && <span className="text-muted-foreground">&middot;</span>}
-                {item.meta}
-              </div>
-            )}
-          </div>
-          {(onDownload || onDelete) && (
-            <div className="flex shrink-0 items-center gap-1">
-              {onDownload && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  disabled={!isDone}
-                  aria-label={labels.download}
-                  onClick={() => onDownload(item)}
-                >
-                  <Download size={16} />
-                </Button>
-              )}
-              {onDelete && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={labels.delete}
-                  onClick={() => onDelete(item)}
-                >
-                  <Trash2 size={16} className="text-error" />
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="min-w-0 flex-1">{text}</div>
+          {(onDownload || onDelete) && <div className="flex shrink-0 items-center gap-1">{buttons(false)}</div>}
         </div>
         {isProcessing ? (
-          <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
-            <Spinner size="sm" /> {status === "pending" ? labels.starting : labels.processing}
-          </div>
+          <StateMessage status="loading" size="line" title={status === "pending" ? labels.starting : labels.processing} />
         ) : showError ? (
-          <div className="flex items-center gap-1.5 py-2 text-xs text-error">
-            <AlertCircle size={14} /> {labels.failed}
-            {item.error ? `: ${item.error}` : ""}
-          </div>
+          <StateMessage status="error" size="line" title={item.error ? `${labels.failed}: ${item.error}` : labels.failed} />
         ) : (
           <AudioPlayer src={item.url} className="w-full" />
         )}
@@ -378,7 +334,7 @@ function MediaCard({
     return (
       <div className="card flex items-center gap-3 p-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted">
-          <MediaBody item={item} labels={labels} />
+          <MediaBody key={item.url} item={item} labels={labels} small />
         </div>
         {caption}
         {actions}
@@ -397,7 +353,19 @@ function MediaCard({
     >
       {/* audio is handled above; image/video use a square media area */}
       <div className="relative aspect-square">
-        <MediaBody item={item} labels={labels} />
+        <MediaBody key={item.url} item={item} labels={labels} />
+        {/* the keyboard's way to what a click on the card does */}
+        {canPreview && (
+          <button
+            type="button"
+            aria-label={labels.preview}
+            className="absolute inset-0 cursor-pointer focus-ring-inset"
+            onClick={(e) => {
+              e.stopPropagation();
+              onPreview?.(item);
+            }}
+          />
+        )}
         {!isProcessing && actions}
       </div>
       {caption}
@@ -446,34 +414,16 @@ export function MediaGallery({
         onClose={() => setLightbox(null)}
       />
       {(title || showToggle) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title ? <h2 className="heading-md">{title}</h2> : <span />}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          {title ? <h2 className="m-0 min-w-0 text-base font-semibold">{title}</h2> : <span />}
           {showToggle && (
-            <div className="flex gap-1">
-              <button
-                type="button"
-                onClick={() => setView("grid")}
-                aria-label={l.gridView}
-                aria-pressed={view === "grid"}
-                className={cn(
-                  "rounded-lg p-2 transition-colors",
-                  view === "grid" ? "bg-muted" : "hover:bg-hover",
-                )}
-              >
-                <Grid size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("list")}
-                aria-label={l.listView}
-                aria-pressed={view === "list"}
-                className={cn(
-                  "rounded-lg p-2 transition-colors",
-                  view === "list" ? "bg-muted" : "hover:bg-hover",
-                )}
-              >
-                <ListIcon size={16} />
-              </button>
+            <div className="flex shrink-0 gap-1">
+              <IconAction label={l.gridView} size="md" onClick={() => setView("grid")} aria-pressed={view === "grid"} className={view === "grid" ? "bg-selected text-foreground" : undefined}>
+                <Grid />
+              </IconAction>
+              <IconAction label={l.listView} size="md" onClick={() => setView("list")} aria-pressed={view === "list"} className={view === "list" ? "bg-selected text-foreground" : undefined}>
+                <ListIcon />
+              </IconAction>
             </div>
           )}
         </div>
@@ -483,7 +433,7 @@ export function MediaGallery({
         ? empty ?? null
         : view === "grid"
           ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {items.map((item, i) => (
                 <MediaCard
                   key={item.id}

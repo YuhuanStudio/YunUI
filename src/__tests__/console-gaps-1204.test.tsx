@@ -44,9 +44,9 @@ describe("Button variant=link", () => {
 });
 
 describe("IconButton size and tooltip", () => {
-  it("keeps the md default (p-2) when no size is given", () => {
+  it("keeps the md default (36 px) when no size is given", () => {
     render(<IconButton icon={<svg />} label="Close" />);
-    expect(screen.getByRole("button", { name: "Close" })).toHaveClass("p-2");
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass("h-9", "w-9");
   });
 
   it("size sm is a 28 px box and size xs an 11 px glyph box", () => {
@@ -77,7 +77,7 @@ describe("IconButton size and tooltip", () => {
     render(<IconButton icon={<svg />} label="Like" tooltip={false} />);
     const btn = screen.getByRole("button", { name: "Like" });
     expect(btn).not.toHaveAttribute("data-state");
-    expect(btn).toHaveClass("p-2");
+    expect(btn).toHaveClass("h-9", "w-9");
   });
 });
 
@@ -115,7 +115,7 @@ describe("ListItem", () => {
   it("is a full-width, left-aligned dropdown-item button", () => {
     render(<ListItem>Result one</ListItem>);
     const btn = screen.getByRole("button", { name: "Result one" });
-    expect(btn).toHaveClass("dropdown-item", "w-full", "text-left", "hover:bg-hover");
+    expect(btn).toHaveClass("dropdown-item", "w-full", "text-left");
     expect(btn).toHaveAttribute("type", "button");
   });
 

@@ -55,11 +55,11 @@ export function BackLink({ href, children, className }: BackLinkProps) {
         <Link
             href={href}
             className={cn(
-                "mb-8 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground",
+                "mb-6 inline-flex min-h-6 items-center gap-1 rounded-md text-ui text-muted-foreground transition-colors hover:text-foreground focus-ring",
                 className,
             )}
         >
-            <ChevronLeft size={16} aria-hidden />
+            <ChevronLeft size={14} aria-hidden />
             {children}
         </Link>
     );

@@ -10,6 +10,7 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
+import { IconAction, TextAction } from "./parts";
 
 /** A day as `YYYY-MM-DD` (local calendar date, no time zone). */
 export type CalendarDay = string;
@@ -152,8 +153,6 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
   };
 
   const sm = size === "sm";
-  const navButton =
-    "inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring";
   const showToday = !days.includes(today) || (view === "month" && !inMonth(today));
 
   return (
@@ -162,22 +161,22 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
         <div className={cn("flex items-center gap-1", sm ? "mb-0.5" : "mb-1.5")}>
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{formatMonth ? formatMonth(m.getFullYear(), m.getMonth() + 1) : `${m.getFullYear()}-${pad(m.getMonth() + 1)}`}</span>
           {showToday && (
-            <button type="button" onClick={() => onMonthChange(today)} className="h-7 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">
+            <TextAction size="md" onClick={() => onMonthChange(today)}>
               {labels?.today ?? "Today"}
-            </button>
+            </TextAction>
           )}
-          <button type="button" aria-label={labels?.previous ?? (view === "week" ? "Previous week" : "Previous month")} onClick={() => move(-1)} className={navButton}>
-            <ChevronLeft size={16} />
-          </button>
-          <button type="button" aria-label={labels?.next ?? (view === "week" ? "Next week" : "Next month")} onClick={() => move(1)} className={navButton}>
-            <ChevronRight size={16} />
-          </button>
+          <IconAction size="md" label={labels?.previous ?? (view === "week" ? "Previous week" : "Previous month")} onClick={() => move(-1)}>
+            <ChevronLeft aria-hidden />
+          </IconAction>
+          <IconAction size="md" label={labels?.next ?? (view === "week" ? "Next week" : "Next month")} onClick={() => move(1)}>
+            <ChevronRight aria-hidden />
+          </IconAction>
         </div>
       )}
       <div role="grid" aria-label={labels?.grid ?? "Calendar"} className="grid grid-cols-7 gap-y-0.5 text-center">
         <div role="row" className="contents">
           {ordered.map((h, i) => (
-            <span key={i} role="columnheader" className={cn("font-medium text-muted-foreground", sm ? "pb-0.5 text-2xs" : "pb-1 text-2xs")}>
+            <span key={i} role="columnheader" className={cn("text-2xs font-medium text-muted-foreground", sm ? "pb-0.5" : "pb-1")}>
               {h}
             </span>
           ))}
@@ -220,8 +219,8 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
                       "focus-ring",
                       isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",
                       !isSel && isToday && "font-semibold text-primary ring-1 ring-primary/50 ring-inset",
-                      !isSel && (out || off) && "text-muted-foreground font-normal opacity-80",
-                      off && "line-through decoration-muted-foreground/40",
+                      !isSel && (out || off) && "font-normal text-muted-foreground",
+                      off && "line-through opacity-50",
                     )}
                   >
                     {parse(day).getDate()}

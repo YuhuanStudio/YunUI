@@ -14,18 +14,21 @@ export interface ListItemProps extends React.ButtonHTMLAttributes<HTMLButtonElem
  */
 export const ListItem = React.forwardRef<HTMLButtonElement, ListItemProps>(
     ({ className, asChild, children, ...props }, ref) => {
-        const classes = cn("dropdown-item w-full justify-start text-left hover:bg-hover", className);
+        const classes = cn("dropdown-item min-h-8 w-full justify-start text-left disabled:pointer-events-none disabled:opacity-50 focus-ring-inset", className);
 
         // asChild: merge the row styling onto the provided child (e.g. a link).
         if (asChild && React.isValidElement<{ className?: string }>(children)) {
             return React.cloneElement(children, {
+                ...props,
+                ...(ref ? { ref } : {}),
                 className: cn(classes, children.props.className),
-            });
+            } as React.HTMLAttributes<HTMLElement>);
         }
 
         return (
             <button ref={ref} type="button" className={classes} {...props}>
-                {children}
+                {/* a plain string is cut with an ellipsis; a row never wraps */}
+                {typeof children === "string" ? <span className="min-w-0 truncate" title={children}>{children}</span> : children}
             </button>
         );
     }

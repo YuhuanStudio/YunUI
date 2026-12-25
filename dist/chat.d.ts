@@ -1,52 +1,6 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, M as MessageEditButton, j as MessageEditor, k as MessageEditorLabels, l as MessageEditorProps, m as MessageVersions, n as MessageVersionsLabels, o as MessageVersionsProps, S as SourceFavicon, p as SourceFaviconProps, q as StreamingAction, r as StreamingSource, s as StreamingText, t as StreamingTextLabels, u as StreamingTextProps, v as StreamingTextState, w as StreamingToken, x as citationHref, y as parseCitationHref } from './chat-sources-qZEKz_Sn.js';
-
-/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
-interface ContextChunk {
-    id: string;
-    title: string;
-    body: React.ReactNode;
-    source: string;
-    /** A tiny tag before the source name ("PDF"). Leave it out for a page number or a plain site. */
-    badge?: string;
-    /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
-    domain?: string;
-    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
-    icon?: React.ReactNode;
-    chars?: React.ReactNode;
-    href?: string;
-    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
-    selected?: boolean;
-    /** Host controls at the end of the card's footer (delete, pin…). */
-    actions?: React.ReactNode;
-}
-interface ContextCardsLabels {
-    header?: React.ReactNode;
-    count?: React.ReactNode;
-    empty?: React.ReactNode;
-    include?: string;
-    exclude?: string;
-    openSource?: (source: string) => string;
-}
-interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-    chunks: readonly ContextChunk[];
-    /** `compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines. @defaultValue "comfortable" */
-    density?: "comfortable" | "compact";
-    /** Draw the "Retrieved context · N sources" header. Turn it off when the surrounding panel already says it. @defaultValue true */
-    showHeader?: boolean;
-    labels?: ContextCardsLabels;
-    onSourceOpen?: (chunk: ContextChunk) => void;
-    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
-    onSelectionChange?: (id: string, selected: boolean) => void;
-}
-/**
- * Host-data adaptation of Beautiful UI's `ContextCards` primitive
- * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
- * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
- * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
- */
-declare function ContextCards({ chunks, density, showHeader, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerLabels, c as ChatComposerMenuItem, d as ChatComposerMenuLabels, e as ChatComposerModel, f as ChatComposerProps, g as ChatSources, h as ChatSourcesLabels, i as ChatSourcesProps, M as MessageEditButton, j as MessageEditor, k as MessageEditorLabels, l as MessageEditorProps, m as MessageVersions, n as MessageVersionsLabels, o as MessageVersionsProps, S as SourceFavicon, p as SourceFaviconProps, q as StreamingAction, r as StreamingSource, s as StreamingText, t as StreamingTextLabels, u as StreamingTextProps, v as StreamingTextState, w as StreamingToken, x as citationHref, y as parseCitationHref } from './chat-sources-CFMP2-hu.js';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -123,7 +77,7 @@ interface ChatHeaderProps {
     children?: React.ReactNode;
 }
 /**
- * Chat header shell: a translucent, backdrop-blurred bar with left / status /
+ * Chat header shell: a bar with left / status /
  * actions slots. Compose your model selector (e.g. YunUI `ModelSelect`), mode
  * chips and toggles into the slots.
  */
@@ -137,6 +91,8 @@ interface GenerationStatsLabels {
     tokens?: string;
     speed?: string;
     latency?: string;
+    /** Name of the latency row in the compact tooltip (`latency` is the unit). @defaultValue "Latency" */
+    latencyName?: string;
     /** Time-to-first-token chip, e.g. "TTFT". */
     ttft?: string;
     /** Prefix-cache chip, e.g. "cached". */
@@ -276,6 +232,52 @@ interface ChatAttachmentListProps extends React.HTMLAttributes<HTMLUListElement>
  */
 declare function ChatAttachmentList({ label, children, className, ...props }: ChatAttachmentListProps): React.JSX.Element | null;
 
+/** One host-owned retrieval chunk shown beneath an answer or beside a conversation. */
+interface ContextChunk {
+    id: string;
+    title: string;
+    body: React.ReactNode;
+    source: string;
+    /** A tiny tag before the source name ("PDF"). Leave it out for a page number or a plain site. */
+    badge?: string;
+    /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
+    domain?: string;
+    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
+    icon?: React.ReactNode;
+    chars?: React.ReactNode;
+    href?: string;
+    badgeTone?: "neutral" | "info" | "success" | "warning" | "destructive";
+    selected?: boolean;
+    /** Host controls at the end of the card's footer (delete, pin…). */
+    actions?: React.ReactNode;
+}
+interface ContextCardsLabels {
+    header?: React.ReactNode;
+    count?: React.ReactNode;
+    empty?: React.ReactNode;
+    include?: string;
+    exclude?: string;
+    openSource?: (source: string) => string;
+}
+interface ContextCardsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+    chunks: readonly ContextChunk[];
+    /** `compact` is for a dense list: tighter padding, no divider under the title, the body clamped to two lines. @defaultValue "comfortable" */
+    density?: "comfortable" | "compact";
+    /** Draw the "Retrieved context · N sources" header. Turn it off when the surrounding panel already says it. @defaultValue true */
+    showHeader?: boolean;
+    labels?: ContextCardsLabels;
+    onSourceOpen?: (chunk: ContextChunk) => void;
+    /** The host supplies the next selected value. Without this callback no Include/Exclude control is shown. */
+    onSelectionChange?: (id: string, selected: boolean) => void;
+}
+/**
+ * Host-data adaptation of Beautiful UI's `ContextCards` primitive
+ * (`reference/beautiful-ui/components/primitives/ContextCards.tsx`, MIT,
+ * commit 44a274e598395ab61e7c96c26fda2758780253b7). It keeps the source
+ * multi-card hierarchy while using YunUI semantic tokens and caller-owned data.
+ */
+declare function ContextCards({ chunks, density, showHeader, labels, className, onSourceOpen, onSelectionChange, ...props }: ContextCardsProps): React.JSX.Element;
+
 interface ChatEmptyStateProps {
     /** Who is speaking: the assistant's mark (e.g. a model avatar). A rounded-square sparkle tile by default; `null` for none. */
     avatar?: React.ReactNode;
@@ -283,7 +285,7 @@ interface ChatEmptyStateProps {
     title: React.ReactNode;
     /** A line under it (what the assistant knows, what it can do). */
     subtitle?: React.ReactNode;
-    /** Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`. */
+    /** Starter prompts, drawn as small centred pills. */
     suggestions?: readonly string[];
     onSuggest?: (text: string, index: number) => void;
     /** Show the suggestions but do not accept a pick, e.g. while a model loads. */

@@ -6,6 +6,7 @@ import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { useDismissOnOutside } from "../lib/hooks";
 import { FloatingPanel } from "../lib/floating-panel";
+import { panelClass } from "../primitives/parts";
 
 export interface AccountMenuUser {
     /** Display name. Falls back to `fallbackName` when absent. */
@@ -108,6 +109,8 @@ export function AccountMenu({
                 return;
             }
             if (event.key === "Tab") {
+                // The panel is portalled: from the trigger, Tab goes on to what follows it.
+                triggerRef.current?.focus();
                 setOpen(false);
                 return;
             }
@@ -125,10 +128,11 @@ export function AccountMenu({
                 items[nextIndex]?.focus();
             }
         };
-        document.addEventListener("keydown", onKeyDown, true);
+        // On window, capturing: a dialog around the menu listens on the document, and would close first.
+        window.addEventListener("keydown", onKeyDown, true);
         return () => {
             cancelAnimationFrame(frame);
-            document.removeEventListener("keydown", onKeyDown, true);
+            window.removeEventListener("keydown", onKeyDown, true);
         };
     }, [open]);
 
@@ -143,7 +147,7 @@ export function AccountMenu({
                 href={signInHref}
                 aria-label={signInLabel}
                 className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground",
+                    "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring",
                     className,
                 )}
             >
@@ -153,6 +157,11 @@ export function AccountMenu({
     }
 
     const name = user.name || fallbackName;
+    const rowClass = "dropdown-item w-full text-left";
+    const choose = () => {
+        triggerRef.current?.focus();
+        setOpen(false);
+    };
 
     return (
         <div ref={ref} className={cn("relative", className)}>
@@ -181,62 +190,58 @@ export function AccountMenu({
                     anchorRef={ref}
                     align="end"
                     role="menu"
-                    className="z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-raised"
+                    className={cn(panelClass, "w-56 overflow-y-auto p-1 motion-pop")}
                 >
-                    <div className="border-b border-border px-3 py-2.5">
-                        <p className="truncate text-sm font-medium">{name}</p>
-                        {user.email && <p className="text-caption truncate">{user.email}</p>}
+                    <div role="presentation" className="mb-1 min-w-0 border-b border-hairline pb-2 pl-5 pr-2 pt-1.5">
+                        <p className="m-0 truncate text-ui font-medium" title={name}>{name}</p>
+                        {user.email && <p className="m-0 truncate text-xs text-muted-foreground" title={user.email}>{user.email}</p>}
                     </div>
 
                     {items.map((item) => {
                         const Icon = item.icon;
                         const body = (
                             <>
-                                {Icon && <Icon className="h-4 w-4" aria-hidden />}
-                                {item.label}
+                                {Icon && <Icon className="size-3.5 shrink-0" aria-hidden />}
+                                <span className="min-w-0 truncate">{item.label}</span>
                             </>
                         );
-                        const rowClass =
-                            "mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring";
                         return item.onSelect ? (
                             <button
                                 key={item.key}
                                 type="button"
                                 role="menuitem"
                                 onClick={() => {
+                                    // Focus first: a dialog opened by the action then gives it back to the trigger.
+                                    choose();
                                     item.onSelect?.();
-                                    setOpen(false);
                                 }}
                                 className={rowClass}
                             >
                                 {body}
                             </button>
                         ) : (
-                            <Link
-                                key={item.key}
-                                href={item.href ?? "#"}
-                                role="menuitem"
-                                onClick={() => setOpen(false)}
-                                className={rowClass}
-                            >
+                            <Link key={item.key} href={item.href ?? "#"} role="menuitem" onClick={choose} className={rowClass}>
                                 {body}
                             </Link>
                         );
                     })}
 
                     {onSignOut && (
-                        <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                                onSignOut();
-                                setOpen(false);
-                            }}
-                            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
-                        >
-                            <LogOut className="h-4 w-4" aria-hidden />
-                            {signOutLabel}
-                        </button>
+                        <>
+                            {items.length > 0 && <div role="separator" className="my-1 border-t border-hairline" />}
+                            <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                    choose();
+                                    onSignOut();
+                                }}
+                                className={rowClass}
+                            >
+                                <LogOut className="size-3.5 shrink-0" aria-hidden />
+                                <span className="min-w-0 truncate">{signOutLabel}</span>
+                            </button>
+                        </>
                     )}
                 </FloatingPanel>
             )}

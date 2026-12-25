@@ -72,23 +72,23 @@ export function FileDropzone({
       onClick={() => !disabled && inputRef.current?.click()}
       onDrop={onDrop}
       onDragOver={onDragOver}
-      onDragLeave={() => setDragging(false)}
+      // moving over a child is not leaving the zone
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDragging(false)}
       role="button"
       tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
+      aria-disabled={disabled || undefined}
       onKeyDown={(e) => {
-        if (disabled) return;
+        // keys on a control the host put inside are its own
+        if (disabled || e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           inputRef.current?.click();
         }
       }}
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
-        disabled
-          ? "cursor-not-allowed opacity-50 border-border"
-          : "cursor-pointer border-border hover:border-accent hover:bg-hover",
-        dragging && !disabled && "border-accent bg-accent/10",
+        "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-edge px-4 py-5 text-center transition-colors focus-ring",
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-foreground hover:bg-hover",
+        dragging && !disabled && "border-foreground bg-selected",
         className,
       )}
     >
@@ -106,8 +106,8 @@ export function FileDropzone({
       />
       {children ?? (
         <>
-          {icon && <div className="text-muted-foreground">{icon}</div>}
-          <div className="text-sm font-medium text-balance">{label}</div>
+          {icon && <div aria-hidden className="text-muted-foreground [&_svg]:size-5">{icon}</div>}
+          <div className="text-ui font-medium text-balance">{label}</div>
           {hint && <div className="text-xs text-muted-foreground text-balance">{hint}</div>}
         </>
       )}

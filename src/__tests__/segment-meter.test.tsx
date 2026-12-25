@@ -62,7 +62,7 @@ describe("SegmentMeter", () => {
     it("unlit cells use the elevated surface and the peak hold needs index > 0", () => {
         const { container } = render(<SegmentMeter label="m" value={0} hold={0} />);
         const cells = Array.from(container.querySelector("[role=meter]")!.children) as HTMLElement[];
-        expect(cells.every((c) => c.style.backgroundColor.includes("--bg-elevated"))).toBe(true);
+        expect(cells.every((c) => c.style.backgroundColor.includes("--color-selected"))).toBe(true);
         expect(container.querySelector("[data-hold]")).toBeNull();
     });
 });

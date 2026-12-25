@@ -37,7 +37,7 @@ describe("brand icons", () => {
 
   it("ConnectedAccountRow shows a glyph in a rounded square, not a circle", () => {
     const { container } = render(<ConnectedAccountRow icon={<svg />} name="Spotify" />);
-    const tile = container.querySelector("svg")!.parentElement!;
+    const tile = container.querySelector("svg")!.closest('[data-yunui="icon-tile"]')!;
     expect(tile.className).toContain("rounded-xl");
     expect(tile.className).not.toContain("rounded-full");
   });

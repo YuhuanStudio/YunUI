@@ -17,7 +17,7 @@ interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ({ className, pressed = false, asChild, children, ...props }, ref) => {
         const classes = cn(
-            "inline-flex items-center gap-1 h-7 rounded-full px-3 text-xs font-medium transition-colors",
+            "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors [&>svg]:size-3.5 [&>svg]:shrink-0",
             "focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-50",
             pressed ? "bg-primary text-primary-foreground" : "bg-hover text-muted-foreground hover:bg-selected hover:text-foreground",
@@ -27,6 +27,8 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
         // asChild: merge the chip styling and aria-pressed onto the provided child (e.g. a popover trigger).
         if (asChild && React.isValidElement<{ className?: string }>(children)) {
             return React.cloneElement(children, {
+                ...props,
+                ...(ref ? { ref } : {}),
                 className: cn(classes, children.props.className),
                 "aria-pressed": pressed,
             } as React.HTMLAttributes<HTMLElement>);

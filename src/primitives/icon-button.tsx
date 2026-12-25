@@ -15,8 +15,8 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
      */
     pressed?: boolean;
     /**
-     * `md` (default) is the padded 8 px button. `sm` is a 32 px box, for dense toolbars and
-     * docs navigation. `xs` is an 11 px glyph box with a 24 px hit area (`hit-area`), for inline close buttons.
+     * `md` (default) is 36 px. `sm` is 28 px, for toolbars, cards and docs navigation. `xs` is an 11 px glyph
+     * box with a 24 px hit area (`hit-area`), for inline close buttons.
      * @defaultValue "md"
      */
     size?: "xs" | "sm" | "md";
@@ -25,9 +25,9 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const iconButtonSizes: Record<NonNullable<IconButtonProps["size"]>, string> = {
-    md: "p-2",
-    sm: "h-7 w-7 p-0 inline-flex items-center justify-center",
-    xs: "h-[11px] w-[11px] p-0 inline-flex items-center justify-center hit-area",
+    md: "h-9 w-9 rounded-xl [&_svg]:size-4",
+    sm: "h-7 w-7 rounded-lg [&_svg]:size-3.5",
+    xs: "h-[11px] w-[11px] rounded-sm hit-area",
 };
 
 /** Icon-only button with a built-in tooltip (uses `label` for both a11y and the tooltip text). */
@@ -40,15 +40,14 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                 aria-label={label}
                 aria-pressed={pressed}
                 className={cn(
+                    "inline-flex shrink-0 items-center justify-center p-0 text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-40",
                     iconButtonSizes[size],
-                    "rounded-lg text-muted-foreground hover:text-foreground hover:bg-hover transition-colors",
-                    "focus-ring",
-                    pressed && "bg-muted text-foreground",
+                    pressed && "bg-selected text-foreground",
                     className
                 )}
                 {...props}
             >
-                <span aria-hidden="true">{icon}</span>
+                <span aria-hidden="true" className="flex">{icon}</span>
             </button>
         );
         if (!tooltip) return button;

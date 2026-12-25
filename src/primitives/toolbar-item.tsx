@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./index";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 export interface ToolbarItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    /** Leading icon (16–18px Lucide icons fit). */
+    /** Leading icon, drawn at 16px. */
     icon?: React.ReactNode;
     /** Accessible name; shown as text when `showLabel`, otherwise as a tooltip. */
     label: string;
@@ -37,15 +37,15 @@ export const ToolbarItem = React.forwardRef<HTMLButtonElement, ToolbarItemProps>
                 aria-label={showLabel ? undefined : label}
                 aria-pressed={pressed}
                 className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-fast) ease-(--ease-standard)",
+                    "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-ui font-medium whitespace-nowrap transition-colors duration-(--dur-fast) ease-(--ease-standard)",
                     "disabled:pointer-events-none disabled:opacity-50 focus-ring",
-                    showLabel || children ? "px-3.5" : "w-9",
+                    showLabel || children ? "px-3" : "w-9",
                     emphasis
                         ? "bg-foreground text-background hover:bg-foreground/90"
                         : pressed
-                          ? "bg-muted text-foreground"
+                          ? "bg-selected text-foreground"
                           : "text-muted-foreground hover:bg-hover hover:text-foreground",
-                    "[&_svg]:size-[18px] [&_svg]:shrink-0",
+                    "[&_svg]:size-4 [&_svg]:shrink-0",
                     className,
                 )}
                 {...props}

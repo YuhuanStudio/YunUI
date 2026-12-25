@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { Button } from "../primitives/button";
+import { Spinner } from "../primitives/spinner";
 
 // =====================================================
 // OAUTH BUTTONS
@@ -15,7 +17,7 @@ export interface OAuthProvider {
     id: string;
     /** Provider name, used for the button's accessible name and tooltip. */
     name: string;
-    /** Brand mark, ~20px. */
+    /** Brand mark, drawn at 16px. */
     icon: ReactNode;
     /** Shown but not clickable (e.g. not configured on this deployment). */
     disabled?: boolean;
@@ -33,13 +35,6 @@ export interface OAuthButtonsProps {
     className?: string;
 }
 
-const spinner = (
-    <svg className="w-5 h-5 animate-spin text-muted-foreground" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-    </svg>
-);
-
 export function OAuthButtons({ providers, onSelect, loadingId = null, dividerLabel, buttonLabel = (n) => n, className }: OAuthButtonsProps) {
     if (providers.length === 0) return null;
     return (
@@ -53,21 +48,27 @@ export function OAuthButtons({ providers, onSelect, loadingId = null, dividerLab
                     <div className="h-px flex-1 bg-border" />
                 </div>
             )}
-            <div className="flex items-center justify-center gap-3">
-                {providers.map((p) => (
-                    <button
-                        key={p.id}
-                        type="button"
-                        disabled={loadingId !== null || p.disabled}
-                        onClick={() => onSelect(p.id)}
-                        title={buttonLabel(p.name)}
-                        aria-label={buttonLabel(p.name)}
-                        aria-busy={loadingId === p.id || undefined}
-                        className="w-10 h-10 flex items-center justify-center rounded-full border border-border bg-transparent transition-[transform,background-color,color] duration-(--dur-fast) ease-(--ease-standard) hover:scale-110 hover:bg-hover hover:shadow-raised active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent disabled:hover:shadow-none focus-ring"
-                    >
-                        {loadingId === p.id ? spinner : p.icon}
-                    </button>
-                ))}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+                {providers.map((p) => {
+                    const loading = loadingId === p.id;
+                    return (
+                        <Button
+                            key={p.id}
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={loadingId !== null || p.disabled}
+                            onClick={() => onSelect(p.id)}
+                            title={buttonLabel(p.name)}
+                            aria-label={buttonLabel(p.name)}
+                            aria-busy={loading || undefined}
+                            // off is grey as well as faint: a coloured mark at half strength still looks on
+                            className={cn("shrink-0 rounded-full [&>*]:shrink-0 [&>svg]:size-4", loading ? "disabled:opacity-100" : "disabled:grayscale")}
+                        >
+                            {loading ? <Spinner size="sm" /> : p.icon}
+                        </Button>
+                    );
+                })}
             </div>
         </div>
     );

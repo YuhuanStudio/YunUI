@@ -149,7 +149,7 @@ describe("Heatmap", () => {
     fireEvent.keyDown(first, { key: "ArrowRight" });
     const second = screen.getByRole("gridcell", { name: "R1, C2: 5ms" });
     expect(document.activeElement).toBe(second);
-    expect(second.getAttribute("style")).toContain("--accent-on-solid-strong");
+    expect(second.getAttribute("style")).toContain("--color-accent-foreground");
     expect(screen.getByText("R1 · C2: 5ms")).toBeTruthy();
     fireEvent.keyDown(second, { key: "End" });
     const third = screen.getByRole("gridcell", { name: "R1, C3: No sample" });

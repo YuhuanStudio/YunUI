@@ -2,19 +2,18 @@
 
 import { useId, useState, type ReactNode } from "react";
 import {
-    Check, ChevronDown, CircleAlert, Clock3, FileText, Globe,
-    Image as ImageIcon, Loader2, Pencil, Search, Sparkles, Terminal, Wrench, X,
+    FileText, Globe, Image as ImageIcon, Pencil, Search, Sparkles, Terminal, Wrench,
 } from "lucide-react";
-import { Badge, Button } from "../primitives";
 import { cn } from "../lib/cn";
-import { TextShimmer } from "../primitives/text-shimmer";
+import { TextAction } from "../primitives/parts";
+import { agentIndent, agentMonoClass, AgentDecision, AgentDisclosure, AgentRowLine, AgentStatus, stateMark, type AgentRowState } from "./agent-row";
 
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
  * disclosure, inline detail and diff-chip interactions adapt Beautiful UI's
  * `ToolChips.tsx`, `TaskRows.tsx` and `ThinkingState.tsx` from commit
  * 44a274e598395ab61e7c96c26fda2758780253b7 (MIT). YunUI uses its existing
- * tokens, Badge, TextShimmer and Lucide icons. No demo fixtures or timers are
+ * tokens, the shared agent row and Lucide icons. No demo fixtures or timers are
  * embedded; statuses and partial output come from the host.
  */
 
@@ -106,7 +105,7 @@ export type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, { kin
     /** An approval for this call, shown inside the row: it opens while pending and keeps its Allowed / Denied badge after. */
     approval?: AgentTimelineToolApproval;
     icon?: AgentTimelineEntryIconName;
-    /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); about 20px. */
+    /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); at most 20px. */
     iconNode?: ReactNode;
     status: AgentTimelineToolStatus | "cancelled";
     /** Additive rich host output slot; takes precedence over the legacy text output. */
@@ -159,6 +158,8 @@ export interface AgentTimelineLabels {
     running?: string;
     error?: string;
     waitingForHost?: string;
+    /** On a row whose call waits for the person. @defaultValue "Waiting for approval" */
+    waiting?: string;
     toolOutput?: (verb: string) => string;
     showDiff?: (file: string) => string;
 }
@@ -224,30 +225,11 @@ function useDisclosure({ id, open: controlledOpen, defaultOpen = false, onToggle
     return { open, canToggle, toggle };
 }
 
-/** Grid-based height animation keeps the D4 disclosure geometry and excludes closed content from AT/Tab. */
-function Collapse({ open, children, id }: { open: boolean; children: ReactNode; id?: string }) {
-    return (
-        <div
-            id={id}
-            aria-hidden={!open}
-            inert={!open}
-            className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-(--dur-slow) ease-out motion-reduce:transition-none",
-                open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-            )}
-        >
-            <div className="min-h-0 overflow-hidden">{children}</div>
-        </div>
-    );
-}
+const rowState = (status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled"): AgentRowState => (status === "error" ? "failed" : status);
 
 /** Shared with AgentJobCard; not part of the public API. */
 export function statusIcon(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled") {
-    if (status === "running") return <Loader2 aria-hidden className="h-3.5 w-3.5 shrink-0 motion-safe:animate-spin text-primary" />;
-    if (status === "done") return <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-(--success)" />;
-    if (status === "error" || status === "failed") return <CircleAlert aria-hidden className="h-3.5 w-3.5 shrink-0 text-(--error)" />;
-    if (status === "cancelled") return <X aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />;
-    return <Clock3 aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />;
+    return stateMark(rowState(status));
 }
 
 export function statusText(status: AgentTimelineToolStatus | AgentTimelineTaskStatus | "cancelled", labels: AgentTimelineLabels) {
@@ -276,29 +258,33 @@ function ReasoningRow({ block, labels, onToggleRow, renderContent }: {
     const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
     const title = `${instanceId}-reasoning-${domIdPart(block.id)}`;
     return (
-        <div data-yunui="agent-timeline-reasoning-disclosure" className="min-w-0 py-1">
-            <button
-                type="button"
+        <div data-yunui="agent-timeline-reasoning-disclosure" className="min-w-0">
+            <AgentRowLine
+                mark={<Sparkles aria-hidden className="size-3.5" />}
+                title={block.label}
+                live={block.active}
+                titleProps={block.active ? { "data-agent-timeline-active": "true" } : undefined}
+                status={block.active ? <AgentStatus state="running" label={labels.running ?? "Running"} /> : null}
+                open={expandable ? disclosure.open : undefined}
                 disabled={!expandable || !disclosure.canToggle}
                 aria-expanded={expandable ? disclosure.open : undefined}
                 aria-controls={expandable ? title : undefined}
                 onClick={disclosure.toggle}
-                className="flex min-h-7 w-full items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
-            >
-                <Sparkles aria-hidden size={14} className={cn("shrink-0", block.active ? "text-primary" : "text-muted-foreground")} />
-                {block.active ? <TextShimmer text={block.label} active data-agent-timeline-active="true" className="min-w-0 truncate text-ui" /> : <span className="min-w-0 truncate text-ui text-foreground">{block.label}</span>}
-                {block.active ? <span className="sr-only">{labels.running ?? "Running"}</span> : null}
-                {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
-            </button>
+            />
             {expandable ? (
-                <Collapse id={title} open={disclosure.open}>
-                    <div data-yunui="agent-timeline-reasoning-content" className="ml-8 border-l border-border pl-3 pr-2 py-2 text-sm leading-relaxed text-muted-foreground">
+                <AgentDisclosure id={title} open={disclosure.open}>
+                    <div data-yunui="agent-timeline-reasoning-content" className={cn("py-1 pr-2 text-ui leading-relaxed text-muted-foreground", agentIndent(true))}>
                         {renderContent ? renderContent(block.content) : <div className="whitespace-pre-wrap">{block.content}</div>}
                     </div>
-                </Collapse>
+                </AgentDisclosure>
             ) : null}
         </div>
     );
+}
+
+/** Allowed stays quiet; a refusal is said in red. */
+function Decision({ decision, label }: { decision: "approved" | "rejected"; label?: string }) {
+    return <span data-decision={decision} className={cn("shrink-0 text-xs", decision === "approved" ? "text-muted-foreground" : "text-error")}>{label ?? decision}</span>;
 }
 
 function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApproveAlways, onReject }: {
@@ -319,77 +305,89 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
     const [openDiff, setOpenDiff] = useState<string | null>(null);
     const Icon = ICONS[block.icon ?? "tool"];
     const detailId = `${instanceId}-tool-${domIdPart(block.id)}`;
+    const summary = block.summary ?? block.command;
+    const outputName = labels.toolOutput?.(block.verb) ?? `${block.verb} output`;
+    const fileChip = "inline-flex h-6 max-w-full items-center gap-2 rounded-md bg-muted px-2 font-mono text-2xs font-normal text-soft";
     return (
         <div className={cn("min-w-0", block.indent && "ml-5")} data-yunui="agent-tool-row">
             <div className="flex min-w-0 items-center gap-1">
-            <button
-                type="button"
-                disabled={!expandable || !disclosure.canToggle}
-                aria-expanded={expandable ? disclosure.open : undefined}
-                aria-controls={expandable ? detailId : undefined}
-                onClick={disclosure.toggle}
-                className="group flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
-            >
-                {block.iconNode != null ? <span aria-hidden className="flex shrink-0 items-center justify-center">{block.iconNode}</span> : <Icon aria-hidden size={14} className="shrink-0 text-muted-foreground" />}
-                <span className="shrink-0 text-ui font-medium text-foreground">{block.verb}</span>
-                {block.summary || block.command ? (
-                    <span className="min-w-0 truncate text-ui text-muted-foreground">{block.summary ?? block.command}</span>
-                ) : null}
-                {approval?.decision ? <span data-decision={approval.decision} className={cn("shrink-0 text-xs", approval.decision === "approved" ? "text-muted-foreground" : "text-error")}>{approval.decidedLabel ?? approval.decision}</span> : null}
-                {statusIcon(block.status)}
-                <span className="sr-only">{statusText(block.status, labels)}</span>
-                {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
-            </button>
-            {block.action != null ? <div data-yunui="agent-tool-row-action" className="flex shrink-0 items-center">{block.action}</div> : null}
+                <AgentRowLine
+                    mark={<span aria-hidden className="flex">{block.iconNode ?? <Icon className="size-3.5" />}</span>}
+                    title={block.verb}
+                    live={block.status === "running" && !pending}
+                    marked={pending}
+                    note={summary}
+                    status={
+                        <>
+                            {approval?.decision ? <Decision decision={approval.decision} label={approval.decidedLabel} /> : null}
+                            {pending
+                                ? <AgentStatus state="waiting" label={labels.waiting ?? "Waiting for approval"} />
+                                : approval?.decision === "rejected"
+                                    ? <span className="sr-only">{statusText(block.status, labels)}</span>
+                                    : <AgentStatus state={rowState(block.status)} label={statusText(block.status, labels)} />}
+                        </>
+                    }
+                    open={expandable ? disclosure.open : undefined}
+                    disabled={!expandable || !disclosure.canToggle}
+                    aria-expanded={expandable ? disclosure.open : undefined}
+                    aria-controls={expandable ? detailId : undefined}
+                    onClick={disclosure.toggle}
+                />
+                {block.action != null ? <div data-yunui="agent-tool-row-action" className="flex shrink-0 items-center">{block.action}</div> : null}
             </div>
             {expandable ? (
-                <Collapse id={detailId} open={disclosure.open}>
-                    <div className="ml-6 mr-2 mt-0.5 border-l border-hairline py-1.5 pl-3">
-                        {approval?.message != null ? <p className="mb-1.5 text-ui text-muted-foreground">{approval.message}</p> : null}
-                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${block.summary ?? block.command ?? ""}`} className="mb-2 max-h-60 w-fit max-w-full overflow-auto whitespace-pre-wrap rounded-md bg-muted px-2 py-1 font-mono text-xs text-muted-foreground focus-ring">{approval.argsText}</pre> : null}
+                <AgentDisclosure id={detailId} open={disclosure.open}>
+                    <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2 pt-1", agentIndent(true))}>
+                        {approval?.message != null ? <p className="m-0 text-ui text-muted-foreground">{approval.message}</p> : null}
+                        {approval?.argsText ? <pre tabIndex={0} role="region" aria-label={`${block.verb}: ${summary ?? ""}`} className={agentMonoClass}>{approval.argsText}</pre> : null}
                         {pending && approval ? (
-                            <div className="mb-1 flex flex-wrap items-center gap-1">
-                                <Button type="button" size="sm" variant="primary" disabled={approval.disabled || approval.busy || !onApprove} onClick={() => { if (!approval.disabled && !approval.busy) onApprove?.(approvalId); }}>{approval.allowLabel}</Button>
-                                {approval.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="ghost" disabled={approval.disabled || approval.busy} onClick={() => { if (!approval.disabled && !approval.busy) onApproveAlways(approvalId); }}>{approval.alwaysLabel}</Button> : null}
-                                <Button type="button" size="sm" variant="ghost" disabled={approval.disabled || approval.busy || !onReject} onClick={() => { if (!approval.disabled && !approval.busy) onReject?.(approvalId); }}>{approval.denyLabel}</Button>
-                                {approval.busy ? <span role="status" className="text-xs text-muted-foreground">{labels.waitingForHost ?? "Waiting for host…"}</span> : null}
-                            </div>
+                            <AgentDecision
+                                allowLabel={approval.allowLabel}
+                                alwaysLabel={approval.alwaysLabel}
+                                denyLabel={approval.denyLabel}
+                                onAllow={onApprove && (() => onApprove(approvalId))}
+                                onAlways={onApproveAlways && (() => onApproveAlways(approvalId))}
+                                onDeny={onReject && (() => onReject(approvalId))}
+                                busy={approval.busy}
+                                disabled={approval.disabled}
+                                busyLabel={labels.waitingForHost ?? "Waiting for host…"}
+                            />
                         ) : null}
-                        {block.command ? <div className="mb-1.5 font-mono text-xs text-soft">$ {block.command}</div> : null}
+                        {block.command ? <div className="break-all font-mono text-xs text-soft">$ {block.command}</div> : null}
                         {block.outputContent != null ? (
-                            <div role="region" aria-label={labels.toolOutput?.(block.verb) ?? `${block.verb} output`} className="min-w-0">{block.outputContent}</div>
+                            <div role="region" aria-label={outputName} className="min-w-0">{block.outputContent}</div>
                         ) : block.output ? (
-                            <pre role="region" aria-label={labels.toolOutput?.(block.verb) ?? `${block.verb} output`} tabIndex={0} className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-sm bg-muted-soft px-2 py-1.5 font-mono text-xs text-soft">{block.output}</pre>
+                            <pre role="region" aria-label={outputName} tabIndex={0} className={agentMonoClass}>{block.output}</pre>
                         ) : null}
                         {block.details?.length ? (
-                            <div className="mt-2 flex flex-col gap-1">
-                                {block.details.map((detail) => <div key={detail.id} className={cn("flex items-baseline justify-between gap-3 text-xs", toneClass(detail.tone ?? "context"), detail.mono && "font-mono")}><span className="min-w-0 whitespace-pre-wrap">{detail.text}</span></div>)}
+                            <div className="flex flex-col gap-1">
+                                {block.details.map((detail) => <div key={detail.id} className={cn("flex items-baseline justify-between gap-3 text-xs", toneClass(detail.tone ?? "context"), detail.mono && "font-mono")}><span className="min-w-0 whitespace-pre-wrap break-words">{detail.text}</span></div>)}
                             </div>
                         ) : null}
                         {block.files?.length ? (
-                            <div className="mt-2 flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-1.5">
                                 {block.files.map((file, fileIndex) => {
                                     const fileOpen = openDiff === file.id;
                                     const canShowLines = Boolean(file.lines?.length || onToggleDiff);
                                     const diffId = `${instanceId}-diff-${fileIndex}-${domIdPart(file.id)}`;
                                     const chip = (
                                         <>
-                                            <span className="min-w-0 truncate">{file.file}</span>
-                                            <span className="shrink-0 text-(--success) tabular-nums">+{file.additions}</span>
-                                            {file.deletions ? <span className="shrink-0 text-(--error) tabular-nums">−{file.deletions}</span> : null}
+                                            <span className="min-w-0 truncate" title={file.file}>{file.file}</span>
+                                            <span className="shrink-0 text-success tabular-nums">+{file.additions}</span>
+                                            {file.deletions ? <span className="shrink-0 text-error tabular-nums">−{file.deletions}</span> : null}
                                         </>
                                     );
                                     return (
-                                        <span key={file.id} className="min-w-0">
+                                        <span key={file.id} className="min-w-0 max-w-full">
                                             {canShowLines ? (
-                                                <button type="button" aria-expanded={fileOpen} aria-controls={file.lines?.length ? diffId : undefined} aria-label={labels.showDiff?.(file.file) ?? `Show diff for ${file.file}`} onClick={() => { const next = fileOpen ? null : file.id; setOpenDiff(next); onToggleDiff?.(file.id, next !== null); }} className="inline-flex max-w-full items-center gap-2 rounded-full bg-muted px-2 py-1 font-mono text-2xs text-muted-foreground transition-colors hover:bg-selected focus-ring">{chip}</button>
-                                            ) : <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-muted px-2 py-1 font-mono text-2xs text-muted-foreground">{chip}</span>}
+                                                <TextAction aria-expanded={fileOpen} aria-controls={file.lines?.length ? diffId : undefined} aria-label={labels.showDiff?.(file.file) ?? `Show diff for ${file.file}`} onClick={() => { const next = fileOpen ? null : file.id; setOpenDiff(next); onToggleDiff?.(file.id, next !== null); }} className={cn(fileChip, "shrink hover:bg-selected")}>{chip}</TextAction>
+                                            ) : <span className={fileChip}>{chip}</span>}
                                             {file.lines?.length ? (
-                                                <Collapse open={fileOpen} id={diffId}>
-                                                    <pre className="mt-1 max-h-48 overflow-auto rounded-sm bg-muted-soft p-2 font-mono text-2xs">
+                                                <AgentDisclosure open={fileOpen} id={diffId}>
+                                                    <pre className={cn(agentMonoClass, "mt-1 max-h-48")}>
                                                         {file.lines.map((line) => <span key={line.id} className={cn("block whitespace-pre-wrap", toneClass(line.tone))}>{line.text}{"\n"}</span>)}
                                                     </pre>
-                                                </Collapse>
+                                                </AgentDisclosure>
                                             ) : null}
                                         </span>
                                     );
@@ -397,7 +395,7 @@ function ToolRow({ block, labels, onToggleRow, onToggleDiff, onApprove, onApprov
                             </div>
                         ) : null}
                     </div>
-                </Collapse>
+                </AgentDisclosure>
             ) : null}
         </div>
     );
@@ -412,30 +410,32 @@ function TaskRow({ block, labels, onToggleRow }: {
     const expandable = Boolean(block.details?.length);
     const disclosure = useDisclosure({ id: block.id, open: block.open, defaultOpen: block.defaultOpen, onToggleRow });
     const detailId = `${instanceId}-task-${domIdPart(block.id)}`;
+    const running = block.status === "running";
     return (
         <div data-yunui="agent-task-row" className="min-w-0">
-            <button
-                type="button"
+            <AgentRowLine
+                mark={statusIcon(block.status)}
+                title={block.label}
+                live={running}
+                status={<AgentStatus marked state={rowState(block.status)} label={statusText(block.status, labels)} />}
+                meta={block.amount != null || (block.step !== undefined && running) ? (
+                    <>
+                        {block.amount}
+                        {block.step !== undefined && running ? <span className={block.amount != null ? "ml-2 font-mono" : "font-mono"}>{block.step}</span> : null}
+                    </>
+                ) : undefined}
+                open={expandable ? disclosure.open : undefined}
                 disabled={!expandable || !disclosure.canToggle}
                 aria-expanded={expandable ? disclosure.open : undefined}
                 aria-controls={expandable ? detailId : undefined}
                 onClick={disclosure.toggle}
-                className="flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
-            >
-                {statusIcon(block.status)}
-                {/* the icon says the state (the summary line says the rest); the word is for assistive tech, the same for every state */}
-                <span className="sr-only">{statusText(block.status, labels)}</span>
-                <span className="min-w-0 flex-1 truncate text-ui text-foreground">{block.label}</span>
-                {block.amount != null ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{block.amount}</span> : null}
-                {block.step !== undefined && block.status === "running" ? <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">{block.step}</span> : null}
-                {expandable ? <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", disclosure.open && "rotate-180")} /> : null}
-            </button>
+            />
             {expandable ? (
-                <Collapse id={detailId} open={disclosure.open}>
-                    <div className="ml-5 border-l border-hairline py-1.5 pl-3 pr-2">
-                        {block.details?.map((detail) => <div key={detail.id} className="flex items-center justify-between gap-3 py-1 text-xs"><span className="min-w-0 text-muted-foreground">{detail.label}</span>{detail.meta != null ? <span className="shrink-0 font-mono tabular-nums text-muted-foreground">{detail.meta}</span> : null}</div>)}
+                <AgentDisclosure id={detailId} open={disclosure.open}>
+                    <div className={cn("pb-2 pr-2 pt-1", agentIndent(true))}>
+                        {block.details?.map((detail) => <div key={detail.id} className="flex items-baseline justify-between gap-3 py-0.5 text-xs"><span className="min-w-0 break-words text-muted-foreground">{detail.label}</span>{detail.meta != null ? <span className="shrink-0 tabular-nums text-muted-foreground">{detail.meta}</span> : null}</div>)}
                     </div>
-                </Collapse>
+                </AgentDisclosure>
             ) : null}
         </div>
     );
@@ -443,23 +443,34 @@ function TaskRow({ block, labels, onToggleRow }: {
 
 function ApprovalRow({ block, isLast, onApprove, onApproveAlways, onReject, labels }: { block: Extract<AgentTimelineBlock, { kind: "approval" }>; isLast: boolean; onApprove?: (id: string) => void; onApproveAlways?: (id: string) => void; onReject?: (id: string) => void; labels?: AgentTimelineLabels }) {
     return (
-        <div className="min-w-0 px-2 py-1.5" data-yunui="agent-approval-row" data-last={isLast || undefined} aria-busy={block.busy || undefined}>
-            <div className="flex min-w-0 items-center gap-2">
-                <CircleAlert aria-hidden size={14} className="shrink-0 text-muted-foreground" />
-                <span className="min-w-0 truncate text-ui font-medium text-foreground">{block.title}</span>
-                {block.verb ? <span className="shrink-0 font-mono text-2xs text-muted-foreground">{block.verb}</span> : null}
-                {block.decision ? (
-                    <Badge variant={block.decision === "approved" ? "success" : "error"}>{block.decidedLabel ?? block.decision}</Badge>
-                ) : null}
-            </div>
-            {block.message != null ? <p className="ml-6 mt-1 text-ui text-muted-foreground">{block.message}</p> : null}
-            {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className="ml-6 mt-1 max-h-40 overflow-auto whitespace-pre-wrap bg-muted-soft px-2 py-1.5 font-mono text-xs text-muted-foreground focus-ring">{block.argsText}</pre> : null}
-            {!block.decision ? (
-                <div className="ml-6 mt-2 flex flex-wrap items-center gap-1">
-                    <Button type="button" size="sm" variant="primary" disabled={block.disabled || block.busy || !onApprove} onClick={() => { if (!block.disabled && !block.busy) onApprove?.(block.id); }}>{block.allowLabel}</Button>
-                    {block.alwaysLabel && onApproveAlways ? <Button type="button" size="sm" variant="ghost" disabled={block.disabled || block.busy} onClick={() => { if (!block.disabled && !block.busy) onApproveAlways(block.id); }}>{block.alwaysLabel}</Button> : null}
-                    <Button type="button" size="sm" variant="ghost" disabled={block.disabled || block.busy || !onReject} onClick={() => { if (!block.disabled && !block.busy) onReject?.(block.id); }}>{block.denyLabel}</Button>
-                    {block.busy ? <span role="status" className="text-xs text-muted-foreground">{labels?.waitingForHost ?? "Waiting for host…"}</span> : null}
+        <div className="min-w-0" data-yunui="agent-approval-row" data-last={isLast || undefined} aria-busy={block.busy || undefined}>
+            <AgentRowLine
+                as="div"
+                mark={stateMark(block.decision === "approved" ? "done" : block.decision === "rejected" ? "cancelled" : "waiting")}
+                title={block.title}
+                marked={!block.decision}
+                note={block.verb ? <span className="font-mono text-xs">{block.verb}</span> : undefined}
+                status={block.decision
+                    ? <Decision decision={block.decision} label={block.decidedLabel} />
+                    : <AgentStatus state="waiting" label={labels?.waiting ?? "Waiting for approval"} />}
+            />
+            {block.message != null || block.argsText || !block.decision ? (
+                <div className={cn("flex min-w-0 flex-col gap-2 pb-2 pr-2", agentIndent(true))}>
+                    {block.message != null ? <p className="m-0 text-ui text-muted-foreground">{block.message}</p> : null}
+                    {block.argsText ? <pre tabIndex={0} role="region" aria-label={block.verb ? `${block.title}: ${block.verb}` : block.title} className={cn(agentMonoClass, "max-h-40")}>{block.argsText}</pre> : null}
+                    {!block.decision ? (
+                        <AgentDecision
+                            allowLabel={block.allowLabel}
+                            alwaysLabel={block.alwaysLabel}
+                            denyLabel={block.denyLabel}
+                            onAllow={onApprove && (() => onApprove(block.id))}
+                            onAlways={onApproveAlways && (() => onApproveAlways(block.id))}
+                            onDeny={onReject && (() => onReject(block.id))}
+                            busy={block.busy}
+                            disabled={block.disabled}
+                            busyLabel={labels?.waitingForHost ?? "Waiting for host…"}
+                        />
+                    ) : null}
                 </div>
             ) : null}
         </div>
@@ -509,19 +520,18 @@ export function AgentTimeline({
     const showSummary = controlled || !defaultOpen || active || visible.length > 1 || visible[0].kind !== "tool";
     return (
         <div className={cn("flex min-w-0 flex-col", className)} data-yunui="agent-timeline">
-            {showSummary ? <button
-                type="button"
+            {showSummary ? <AgentRowLine
+                mark={<Sparkles aria-hidden className="size-3.5" />}
+                title={summary}
+                live={active}
+                titleProps={active ? { "data-agent-timeline-active": "true" } : undefined}
+                open={isOpen}
                 disabled={!canToggle}
                 aria-expanded={isOpen}
                 aria-controls={contentId}
                 onClick={requestOpen}
-                className="flex min-h-7 w-fit max-w-full items-center gap-2 rounded-lg px-2 text-left text-ui font-medium text-muted-foreground transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
-            >
-                <Sparkles aria-hidden className={cn("h-3.5 w-3.5 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
-                {active ? <TextShimmer text={summary} active data-agent-timeline-active="true" className="min-w-0 flex-1 truncate" /> : <span className="min-w-0 flex-1 truncate">{summary}</span>}
-                <ChevronDown aria-hidden size={14} className={cn("shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
-            </button> : null}
-            <Collapse open={isOpen} id={contentId}>
+            /> : null}
+            <AgentDisclosure open={isOpen} id={contentId}>
                 <div className="mt-0.5 flex min-w-0 flex-col gap-0.5">
                     {visible.map((block, index) => {
                         if (block.kind === "reasoning") return <ReasoningRow key={block.id} block={block} labels={labels ?? {}} onToggleRow={onToggleRow} renderContent={renderContent} />;
@@ -530,7 +540,7 @@ export function AgentTimeline({
                         return <ApprovalRow key={block.id} block={block} isLast={index === visible.length - 1} onApprove={onApprove} onApproveAlways={onApproveAlways} onReject={onReject} labels={labels} />;
                     })}
                 </div>
-            </Collapse>
+            </AgentDisclosure>
         </div>
     );
 }

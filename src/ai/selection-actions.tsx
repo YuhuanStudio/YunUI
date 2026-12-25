@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Check, ChevronRight, CircleHelp, RefreshCw, Scissors, Sparkles, ThumbsUp, Type, X } from "lucide-react";
 import { Button } from "../primitives";
+import { IconAction } from "../primitives/parts";
+import { TextShimmer } from "../primitives/text-shimmer";
 import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 
@@ -72,7 +74,7 @@ const DEFAULT_LABELS: Required<SelectionActionsLabels> = {
   result: "Suggested edit",
 };
 
-const iconProps = { size: 14, strokeWidth: 1.8, "aria-hidden": true as const };
+const iconProps = { size: 14, "aria-hidden": true as const };
 const DEFAULT_ACTIONS: readonly SelectionAction[] = [
   { id: "Explain", action: "Explain", icon: <CircleHelp {...iconProps} /> },
   { id: "Improve", action: "Improve", busyLabel: "Improving", icon: <Sparkles {...iconProps} /> },
@@ -221,13 +223,11 @@ export function SelectionActions({
 
         <div
           data-yunui="selection-actions-anchor"
-          className="absolute left-0 top-0 z-10"
+          className="absolute left-0 top-0 z-10 transition-[transform,opacity] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
           style={{
             transform: `translate3d(${anchor.x}px, ${anchor.y}px, 0) translateX(-50%)`,
-            transition: "transform 320ms cubic-bezier(0.77,0,0.175,1), opacity 180ms ease-out",
             opacity: positioned ? 1 : 0,
             pointerEvents: positioned ? "auto" : "none",
-            willChange: "transform",
           }}
           aria-hidden={!positioned}
           inert={!positioned}
@@ -235,44 +235,43 @@ export function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-full border border-border bg-card p-1 font-sans text-foreground shadow-raised",
+              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-xl border border-border bg-card p-1 font-sans text-foreground shadow-raised",
               state === "error" || state === "cancelled" || busy ? "min-h-9" : "h-9 overflow-hidden",
             )}
             style={maxBarWidth > 0 ? { maxWidth: maxBarWidth } : undefined}
           >
             {busy ? (
-              <span role="status" className="inline-flex min-w-0 max-w-full items-center gap-1.5 whitespace-normal break-words px-2.5 py-1 text-ui text-soft">
-                <span aria-hidden="true" className="size-3 shrink-0 rounded-full border-[1.5px] border-border border-t-foreground motion-safe:animate-spin" />
-                {activity}…
+              <span role="status" className="inline-flex min-w-0 max-w-full items-center whitespace-normal break-words px-2 py-1 text-ui text-soft">
+                <TextShimmer text={`${activity}…`} />
               </span>
             ) : null}
 
             {hasResult ? (
               <>
-                <Button type="button" variant="primary" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled || !onAccept} onClick={() => { if (resultText !== undefined) onAccept?.(resultText); }}>
+                <Button type="button" variant="primary" size="sm" className="shrink-0" disabled={disabled || !onAccept} onClick={() => { if (resultText !== undefined) onAccept?.(resultText); }}>
                   <Check aria-hidden="true" size={14} />{copy.keep}
                 </Button>
-                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
+                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
                 <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-                {onRetry ? <Button type="button" variant="ghost" size="icon" className="size-7 shrink-0 rounded-full p-0" disabled={disabled} aria-label={copy.retry} onClick={onRetry}><RefreshCw aria-hidden="true" size={14} /></Button> : null}
+                {onRetry ? <IconAction size="md" label={copy.retry} disabled={disabled} onClick={onRetry}><RefreshCw aria-hidden="true" /></IconAction> : null}
               </>
             ) : null}
 
             {state === "error" || state === "cancelled" ? (
               <>
-                <span role="status" className="min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-2xs leading-snug text-soft">{state === "error" ? labels?.error ?? DEFAULT_LABELS.error : labels?.cancelled ?? DEFAULT_LABELS.cancelled}</span>
-                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 rounded-full px-2.5 text-ui" disabled={disabled} onClick={onDismiss}>{copy.discard}</Button> : null}
-                {onRetry ? <Button type="button" variant="ghost" size="icon" className="size-7 shrink-0 rounded-full p-0" disabled={disabled} aria-label={copy.retry} onClick={onRetry}><RefreshCw aria-hidden="true" size={14} /></Button> : null}
+                <span role="status" className={cn("min-w-0 max-w-[min(18rem,calc(100vw-8rem))] whitespace-normal break-words px-2 py-1 text-xs", state === "error" ? "text-error" : "text-soft")}>{state === "error" ? labels?.error ?? DEFAULT_LABELS.error : labels?.cancelled ?? DEFAULT_LABELS.cancelled}</span>
+                {onDismiss ? <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled} onClick={onDismiss}>{copy.discard}</Button> : null}
+                {onRetry ? <IconAction size="md" label={copy.retry} disabled={disabled} onClick={onRetry}><RefreshCw aria-hidden="true" /></IconAction> : null}
               </>
             ) : null}
 
             {state === "idle" ? (
               <>
                 <div
-                  className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-(--dur-slow)"
+                  className="flex min-w-0 items-center overflow-hidden transition-[max-width,opacity,transform] duration-(--dur-slow) ease-(--ease-standard) motion-reduce:transition-none"
                   aria-hidden={expanded}
                   inert={expanded}
-                  style={{ maxWidth: expanded ? 0 : 145, opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-8px)" : "translateX(0)", transitionTimingFunction: "cubic-bezier(0.23,1,0.32,1)" }}
+                  style={{ maxWidth: expanded ? 0 : 145, opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-8px)" : "translateX(0)" }}
                 >
                   <form className="flex h-7 w-[145px] min-w-0 shrink-0 items-center max-[420px]:w-[94px] @max-[360px]/selection:w-[94px]" onSubmit={submitPrompt}>
                     <input
@@ -281,11 +280,11 @@ export function SelectionActions({
                       aria-label={copy.placeholder}
                       placeholder={copy.placeholder}
                       disabled={disabled || !onAction}
-                      className="h-7 w-full min-w-0 bg-transparent py-0 pr-2.5 pl-3 text-ui text-foreground placeholder:text-muted-foreground focus:outline-none max-[420px]:pr-0 max-[420px]:pl-2 @max-[360px]/selection:pr-0 @max-[360px]/selection:pl-2"
+                      className="h-7 w-full min-w-0 bg-transparent py-0 pr-2.5 pl-2 text-ui text-foreground placeholder:text-muted-foreground focus:outline-none max-[420px]:pr-0 max-[420px]:pl-2 @max-[360px]/selection:pr-0 @max-[360px]/selection:pl-2"
                     />
-                    <button type="submit" aria-label={copy.submitInstruction} disabled={disabled || !onAction || !prompt.trim()} className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-hover disabled:opacity-40">
-                      <ArrowUp aria-hidden="true" size={13} />
-                    </button>
+                    <IconAction type="submit" label={copy.submitInstruction} disabled={disabled || !onAction || !prompt.trim()} className="mr-1">
+                      <ArrowUp aria-hidden="true" />
+                    </IconAction>
                   </form>
                 </div>
 
@@ -300,7 +299,7 @@ export function SelectionActions({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 shrink-0 rounded-full px-2.5 text-xs"
+                      className="shrink-0"
                       disabled={disabled || !onAction}
                       onClick={() => run(item.action ?? item.id)}
                     >
@@ -311,16 +310,15 @@ export function SelectionActions({
                 {actions.length > 2 ? (
                   <>
                     <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-                    <button
-                      type="button"
-                      aria-label={expanded ? copy.showFewerActions : copy.showMoreActions}
+                    <IconAction
+                      size="md"
+                      label={expanded ? copy.showFewerActions : copy.showMoreActions}
                       aria-expanded={expanded}
                       disabled={disabled}
                       onClick={() => setExpanded(value => !value)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] hover:bg-hover active:scale-[0.96] focus-ring"
                     >
-                      <ChevronRight aria-hidden="true" size={14} style={{ transform: expanded ? "rotate(180deg)" : undefined }} />
-                    </button>
+                      <ChevronRight aria-hidden="true" className={cn(expanded && "rotate-180")} />
+                    </IconAction>
                   </>
                 ) : null}
               </>

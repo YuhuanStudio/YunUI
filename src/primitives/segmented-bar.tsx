@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { ChartLegend, Swatch, TONE_VAR, trackClass } from "./chart-parts";
 import { cn } from "../lib/cn";
 
 // =====================================================
@@ -10,16 +11,6 @@ import { cn } from "../lib/cn";
 // Unlike MetricBar (one fill), this stacks many segments to `total`. An
 // optional legend lists each segment with its value. Presentation only.
 // =====================================================
-
-/** Semantic color role → design-token CSS variable. */
-const TONE_VAR: Record<SegmentTone, string> = {
-  accent: "var(--color-accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  info: "var(--info)",
-  neutral: "var(--color-muted-foreground)",
-};
 
 export type SegmentTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -99,7 +90,7 @@ export function SegmentedBar({
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="relative w-full">
       <div
-        className="flex w-full overflow-hidden rounded-full bg-muted"
+        className={cn("flex w-full overflow-hidden rounded-full", trackClass)}
         style={{ height }}
         // Only claim the img role when there is a name for it: an unnamed
         // `role="img"` is announced as an anonymous image, which is worse than
@@ -136,35 +127,21 @@ export function SegmentedBar({
       })}
       </div>
       {legend && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
-          {segments.map((s, i) => (
-            <div key={i} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: segColor(s) }}
-              />
-              {s.label != null && <span>{s.label}</span>}
-              <span className="yunui-legend-value font-medium tabular-nums text-soft">
-                {formatValue ? formatValue(s.value) : s.value}
-              </span>
-            </div>
-          ))}
-          {(marks ?? []).map((m, i) =>
-            m.label != null && Number.isFinite(m.value) ? (
-              <div key={`m${i}`} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span
-                  aria-hidden
-                  className="h-2.5 w-0.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: markColor(m) }}
-                />
-                <span>{m.label}</span>
-                <span className="font-medium tabular-nums text-soft">
-                  {formatValue ? formatValue(m.value) : m.value}
-                </span>
-              </div>
-            ) : null,
-          )}
-        </div>
+        <ChartLegend
+          items={[
+            ...segments.map((s, i) => ({
+              key: `s${i}`,
+              label: s.label,
+              mark: <Swatch shape="square" color={segColor(s)} />,
+              value: formatValue ? formatValue(s.value) : s.value,
+            })),
+            ...(marks ?? []).flatMap((m, i) =>
+              m.label != null && Number.isFinite(m.value)
+                ? [{ key: `m${i}`, label: m.label, mark: <span aria-hidden className="h-2.5 w-0.5 shrink-0 rounded-full" style={{ backgroundColor: markColor(m) }} />, value: formatValue ? formatValue(m.value) : m.value }]
+                : [],
+            ),
+          ]}
+        />
       )}
     </div>
   );

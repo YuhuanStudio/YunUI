@@ -15,7 +15,7 @@ describe("LiveBar", () => {
     const bar = screen.getByRole("progressbar", { name: "Prefill" });
     expect(bar.getAttribute("aria-valuenow")).toBe("75");
     expect(bar.getAttribute("aria-valuetext")).toBe("3,000 of 4,000");
-    expect(bar.className).toContain("bg-muted");
+    expect(bar.className).toContain("bg-selected");
     expect(bar.querySelectorAll("[data-tone]").length).toBe(2);
   });
   it("never lets the live part pass the room the fixed part leaves", () => {

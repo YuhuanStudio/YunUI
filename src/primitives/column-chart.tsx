@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "../lib/cn";
 import { compact, linearTicks, niceMax } from "../lib/chart-math";
+import { axisText, ChartEmpty, ChartTooltip, consumeKey, GridLine, Swatch, tooltipSide, useWidth } from "./chart-parts";
 
 // =====================================================
 // COLUMN CHART
@@ -38,30 +39,19 @@ export interface ColumnChartProps {
   /** CSS color of the columns (default slot 1). */
   color?: string;
   markers?: readonly ColumnMarker[];
+  /** Shown when `data` is empty. @defaultValue "No data" */
+  emptyLabel?: string;
   className?: string;
 }
 
 const M = { top: 14, right: 6, bottom: 22 };
 
 /** Thin columns with a hover tooltip (see the file header). */
-export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) => compact(v), unit, color = "var(--chart-1)", markers, className }: ColumnChartProps) {
+export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) => compact(v), unit, color = "var(--chart-1)", markers, emptyLabel = "No data", className }: ColumnChartProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(480);
+  const width = useWidth(ref, 480);
   const [active, setActive] = useState<number | null>(null);
   const uid = useId().replace(/:/g, "");
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const w = Math.floor(el.getBoundingClientRect().width);
-      if (w > 0) setWidth((c) => (c === w ? c : w));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const max = useMemo(() => data.reduce((m, d) => Math.max(m, d.value), 0), [data]);
   const top = niceMax(max * 1.04 || 1);
@@ -91,32 +81,40 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
     else if (e.key === "ArrowLeft") setActive(Math.max(0, cur < 0 ? data.length - 1 : cur - 1));
     else if (e.key === "Home") setActive(0);
     else if (e.key === "End") setActive(data.length - 1);
-    else if (e.key === "Escape") setActive(null);
+    else if (e.key === "Escape" && active != null) {
+      consumeKey(e);
+      setActive(null);
+      return;
+    }
     else return;
     e.preventDefault();
   };
   const d = active != null ? data[active] : undefined;
   const cx = (i: number) => left + band * i + band / 2;
-  const flip = active != null && cx(active) > width * 0.6;
+  /** A label over an edge column stays inside the chart. */
+  const edge = (i: number) => (cx(i) > width - 40 ? "end" : "middle");
 
   return (
     <div
       ref={ref}
-      className={cn("yunui-metric", className)}
+      className={cn("yunui-metric rounded-md focus-ring", className)}
       data-yunui="column-chart"
       role="group"
       aria-label={ariaLabel}
       tabIndex={0}
       onKeyDown={onKey}
       onBlur={() => setActive(null)}
-      style={{ height, position: "relative", outline: "none" }}
+      style={{ height }}
     >
+      {data.length === 0 ? (
+        <ChartEmpty>{emptyLabel}</ChartEmpty>
+      ) : (
       <svg width={width} height={height} role="img" aria-label={ariaLabel} style={{ display: "block", overflow: "visible" }}>
         <g transform={`translate(${left},${M.top})`}>
           {ticks.map((t, i) => (
             <g key={t}>
-              <line x1={0} x2={plotW} y1={y(t)} y2={y(t)} stroke={i === 0 ? "var(--chart-axis)" : "var(--chart-grid)"} shapeRendering="crispEdges" />
-              <text x={-8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--chart-ink)" style={{ fontVariantNumeric: "tabular-nums" }}>
+              <GridLine x2={plotW} y={y(t)} base={i === 0} />
+              <text {...axisText} x={-8} y={y(t)} textAnchor="end" dominantBaseline="middle">
                 {labels[i]}
               </text>
             </g>
@@ -131,7 +129,7 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
               <g key={p.id} className="yunui-column-bar" opacity={active == null || active === i ? 1 : 0.55}>
                 {path && <path d={path} fill={color} />}
                 {i % k === 0 && (
-                  <text x={band * i + band / 2} y={plotH + 15} textAnchor="middle" fontSize={11} fill="var(--chart-ink)" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <text {...axisText} x={band * i + band / 2} y={plotH + 15} textAnchor="middle">
                     {p.label}
                   </text>
                 )}
@@ -139,7 +137,7 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
             );
           })}
           {maxIdx >= 0 && max > 0 && !markers?.some((m) => m.id === data[maxIdx]!.id) && (
-            <text x={band * maxIdx + band / 2} y={y(max) - 5} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--text-primary, currentColor)">
+            <text {...axisText} x={band * maxIdx + band / 2} y={y(max) - 5} textAnchor={edge(maxIdx)} fontWeight={600} fill="var(--color-foreground)">
               {formatValue(max)}
             </text>
           )}
@@ -149,7 +147,7 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
             return (
               <g key={m.id} data-marker={m.id}>
                 <line x1={band * i + band / 2} x2={band * i + band / 2} y1={-4} y2={plotH} stroke="var(--chart-marker)" shapeRendering="crispEdges" />
-                <text x={band * i + band / 2 + 4} y={-3} fontSize={10} fill="var(--chart-ink)">
+                <text {...axisText} x={band * i + band / 2 + (edge(i) === "end" ? -4 : 4)} y={-3} textAnchor={edge(i) === "end" ? "end" : "start"}>
                   {m.label}
                 </text>
               </g>
@@ -158,15 +156,14 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
           <rect x={0} y={0} width={plotW} height={plotH} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setActive(null)} data-testid="column-overlay" />
         </g>
       </svg>
+      )}
       {d && active != null && (
-        <div className="yunui-metric-tip" role="presentation" style={{ top: 0, [flip ? "right" : "left"]: flip ? width - cx(active) + 10 : cx(active) + 10 }} data-yunui="column-tooltip">
-          <div className="yunui-metric-tip-head">{d.title ?? d.label}</div>
-          <div className="yunui-metric-tip-row">
-            <span className="yunui-metric-key" style={{ background: color, width: 8, height: 8, borderRadius: 2 }} aria-hidden />
-            <span className="yunui-metric-tip-value">{formatValue(d.value)}</span>
-            {unit && <span className="yunui-metric-tip-label">{unit}</span>}
-          </div>
-        </div>
+        <ChartTooltip
+          data-yunui="column-tooltip"
+          style={{ top: 0, ...tooltipSide(cx(active), width, 10) }}
+          head={d.title ?? d.label}
+          rows={[{ key: "v", mark: <Swatch shape="square" color={color} />, label: unit, value: formatValue(d.value) }]}
+        />
       )}
       <p id={`${uid}-d`} className="yunui-metric-sr" aria-live="polite">
         {d ? `${d.title ?? d.label}: ${formatValue(d.value)}${unit ? ` ${unit}` : ""}` : ""}

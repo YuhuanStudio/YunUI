@@ -102,23 +102,23 @@ export function Footer({
     return (
         <footer className="mt-auto py-6 px-6">
             <div className="max-w-6xl mx-auto">
-                <div className="card p-6">
+                <div className="card p-4 sm:p-5">
                     <div className={`grid grid-cols-2 ${columns} gap-6`}>
                         {/* Brand — full width on mobile so it doesn't get squeezed
                             into a half column next to the link sections. */}
                         <div className="col-span-2 md:col-span-1">
-                            <Link href={homeHref} className="flex items-center gap-2 mb-2">
+                            <Link href={homeHref} className="mb-2 flex w-fit items-center gap-2 rounded-md focus-ring">
                                 <Image src={logoSrc} alt="" width={24} height={24} />
-                                <span className="font-semibold">{appName}</span>
+                                <span className="text-sm font-semibold">{appName}</span>
                             </Link>
-                            {tagline && <p className="text-sm text-muted-foreground">{tagline}</p>}
+                            {tagline && <p className="m-0 text-ui text-muted-foreground">{tagline}</p>}
                         </div>
 
                         {/* Sections */}
                         {sections.map((section, sectionIndex) => (
                             <div key={`${sectionIndex}:${section.title}`}>
-                                <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{section.title}</h2>
-                                <ul className="space-y-1.5 text-sm">
+                                <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{section.title}</h2>
+                                <ul className="text-ui">
                                     {section.links.map((link, linkIndex) => (
                                         <li key={`${sectionIndex}:${linkIndex}:${link.href}:${link.label}`}>
                                             {/* inline-block with vertical padding so the
@@ -126,7 +126,7 @@ export function Footer({
                                                 iPhone 14 the links were 17px tall — under
                                                 WCAG 2.2 AA's 24px minimum — because an
                                                 inline <a> is only as tall as its text. */}
-                                            <Link href={link.href} className="text-muted-foreground hover:text-foreground inline-block py-1 transition-colors">
+                                            <Link href={link.href} className="inline-block rounded-md py-1 text-muted-foreground transition-colors hover:text-foreground focus-ring">
                                                 {link.label}
                                             </Link>
                                         </li>
@@ -137,20 +137,17 @@ export function Footer({
                     </div>
 
                     {/* Bottom: Copyright + Social Icons */}
-                    <div className="mt-5 pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+                    <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
                         <span>{copyrightText}</span>
-                        {/* gap-2 with padding on the links rather than gap-4 on bare
-                            icons: an icon-only <a> is exactly the icon's size, so these
-                            were 16-18px tap targets — under WCAG 2.2 AA's 24px. The
-                            padding restores the visual spacing the gap gave up. */}
-                        <div className="flex items-center gap-2">
+                        {/* The link is the target, not the 16px glyph. */}
+                        <div className="flex items-center gap-1">
                             {social.map((link, index) => (
                                 <a
                                     key={`${index}:${link.label}:${link.href}`}
                                     href={link.href}
                                     target={link.href.startsWith("/") || link.href.startsWith("mailto:") ? undefined : "_blank"}
                                     rel={link.href.startsWith("/") || link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                                    className="text-muted-foreground hover:text-foreground -m-1 inline-flex items-center justify-center p-2 transition-colors"
+                                    className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                                     aria-label={link.label}
                                 >
                                     {link.icon}

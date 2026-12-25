@@ -30,7 +30,7 @@ export const BreadcrumbList = React.forwardRef<
     <ol
         ref={ref}
         className={cn(
-            "flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground sm:gap-2.5",
+            "flex flex-wrap items-center gap-1.5 text-ui text-muted-foreground",
             className
         )}
         {...props}
@@ -45,7 +45,7 @@ export const BreadcrumbItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <li
         ref={ref}
-        className={cn("inline-flex items-center gap-1.5", className)}
+        className={cn("inline-flex min-w-0 items-center gap-1.5 break-words", className)}
         {...props}
     />
 ));
@@ -70,7 +70,7 @@ export function BreadcrumbLink({
     return (
         <Link
             href={href}
-            className={cn("transition-colors hover:text-foreground", className)}
+            className={cn("inline-block min-w-0 rounded-md py-0.5 transition-colors hover:text-foreground focus-ring", className)}
             {...props}
         />
     );
@@ -88,7 +88,7 @@ export const BreadcrumbPage = React.forwardRef<
     <span
         ref={ref}
         aria-current="page"
-        className={cn("font-medium text-foreground", className)}
+        className={cn("min-w-0 break-words font-medium text-foreground", className)}
         {...props}
     />
 ));
@@ -119,16 +119,19 @@ BreadcrumbSeparator.displayName = "BreadcrumbSeparator";
  */
 export const BreadcrumbEllipsis = ({
     className,
+    label = "More",
     ...props
-}: React.ComponentPropsWithoutRef<"span">) => (
+}: React.ComponentPropsWithoutRef<"span"> & {
+    /** What a screen reader hears for the collapsed items. @defaultValue "More" */
+    label?: string;
+}) => (
     <span
         role="presentation"
-        aria-hidden="true"
-        className={cn("flex h-9 w-9 items-center justify-center", className)}
+        className={cn("flex size-6 items-center justify-center", className)}
         {...props}
     >
         <MoreHorizontal size={14} aria-hidden />
-        <span className="sr-only">More</span>
+        <span className="sr-only">{label}</span>
     </span>
 );
 BreadcrumbEllipsis.displayName = "BreadcrumbEllipsis";

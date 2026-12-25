@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { cn } from "../lib/cn";
+import { trackClass } from "./chart-parts";
 
 /**
  * Horizontal progress bar; `value` is the percent complete (0–100). Set
@@ -31,7 +32,7 @@ export const Progress = React.forwardRef<
         aria-label={label}
         aria-busy={indeterminate ? true : undefined}
         value={indeterminate ? null : value}
-        className={cn("yunui-progress relative h-2 w-full overflow-hidden rounded-full bg-muted", className)}
+        className={cn("yunui-progress relative h-1 w-full overflow-hidden rounded-full", trackClass, className)}
         {...props}
     >
         {indeterminate ? (
@@ -40,7 +41,7 @@ export const Progress = React.forwardRef<
             />
         ) : (
             <ProgressPrimitive.Indicator
-                className="h-full w-full flex-1 bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg"
+                className="h-full w-full flex-1 rounded-full bg-foreground transition-[width,transform] duration-(--dur-slow) ease-(--ease-standard) yunui-accent-bg"
                 style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
             />
         )}

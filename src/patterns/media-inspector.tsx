@@ -38,9 +38,9 @@ export interface MediaInspectorProps {
 export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }: MediaInspectorProps) {
     const hasBoxes = !!boxes && boxes.length > 0;
     return (
-        <div data-yunui="media-inspector" className={cn("grid gap-3 sm:grid-cols-2", className)}>
-            <section className="min-w-0 rounded-2xl bg-muted p-3">
-                <h3 className="m-0 mb-2 text-xs font-medium text-muted-foreground">{labels.preview}</h3>
+        <div data-yunui="media-inspector" className={cn("grid divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0", className)}>
+            <section className="min-w-0 p-4">
+                <h3 className="m-0 mb-2 text-sm font-semibold">{labels.preview}</h3>
                 <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-lg">
                     <img src={src} alt={alt} className="block max-h-80 max-w-full object-contain" />
                     {hasBoxes &&
@@ -54,20 +54,22 @@ export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChan
                                 onMouseLeave={() => onActiveChange?.(null)}
                                 onFocus={() => onActiveChange?.(b.id)}
                                 onBlur={() => onActiveChange?.(null)}
+                                // a tap does not focus a button in Safari
+                                onClick={() => onActiveChange?.(b.id)}
                                 className={cn(
-                                    "absolute rounded-sm border border-edge bg-transparent p-0 outline-none transition-colors duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-(--color-accent)",
-                                    activeId === b.id && "bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
+                                    "absolute rounded-sm border border-edge bg-transparent p-0 transition-colors duration-(--dur-fast) focus-ring",
+                                    activeId === b.id && "border-(--color-accent) bg-[color-mix(in_srgb,var(--color-accent)_20%,transparent)]"
                                 )}
                                 style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }}
                             />
                         ))}
                 </div>
-                {caption != null && <p className="m-0 mt-2 text-xs tabular-nums text-muted-foreground">{caption}</p>}
+                {caption != null && <p className="m-0 mt-2 text-2xs tabular-nums text-muted-foreground">{caption}</p>}
             </section>
-            <section className="min-w-0 rounded-2xl bg-muted p-3">
-                <h3 className="m-0 mb-2 text-xs font-medium text-muted-foreground">{labels.result}</h3>
-                <div className="max-h-80 overflow-y-auto text-ui leading-6">{result}</div>
-                {!hasBoxes && labels.noBoxes != null && <p className="m-0 mt-2 text-xs text-muted-foreground">{labels.noBoxes}</p>}
+            <section className="min-w-0 p-4">
+                <h3 className="m-0 mb-2 text-sm font-semibold">{labels.result}</h3>
+                <div className="max-h-80 overflow-y-auto break-words text-ui leading-6">{result}</div>
+                {!hasBoxes && labels.noBoxes != null && <p className="m-0 mt-2 text-2xs text-muted-foreground">{labels.noBoxes}</p>}
             </section>
         </div>
     );

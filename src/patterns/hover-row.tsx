@@ -7,13 +7,12 @@ import { cn } from "../lib/cn";
 // HOVER ROW
 // Ported in spirit from YunDesign's `YunHoverRow`: everything clickable has a hover fill; a
 // list that does not respond reads as static text rather than as something to click.
-// 6px x 4px padding, 6px radius, `--accent-subtle` fill in 120 ms.
+// The box is the house row's: 32px, 13px text, 8px corner, the hover fill in 120 ms.
 // =====================================================
 
 const BASE =
-    "block w-full rounded-md px-1.5 py-1 text-left transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-hover";
-const FOCUS =
-    "focus-ring";
+    "block min-h-8 w-full rounded-lg px-2 py-1.5 text-left text-ui transition-colors duration-(--dur-fast) ease-out motion-reduce:transition-none hover:bg-hover";
+const FOCUS = "focus-ring-inset";
 
 export type HoverRowProps =
     | (HTMLAttributes<HTMLDivElement> & { onClick?: undefined })

@@ -21,7 +21,7 @@ export function TableState({
     className,
     ...props
 }: TableStateProps) {
-    return <StateMessage status={loading ? "loading" : "empty"} size="line" title={children} className={cn("p-8", surface === "card" && "card", className)} {...props} />;
+    return <StateMessage status={loading ? "loading" : "empty"} size="line" title={children} className={cn("p-6", surface === "card" && "rounded-2xl border border-border bg-card", className)} {...props} />;
 }
 
 export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {
@@ -104,7 +104,7 @@ export interface SectionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
 export function SectionRow({ title, action, className, ...props }: SectionRowProps) {
     return (
         <div className={cn("mb-4 flex items-center justify-between gap-3", className)} {...props}>
-            <h2 className="yunui-section-title text-sm font-semibold text-foreground">{title}</h2>
+            <h2 className="yunui-section-title min-w-0 truncate text-sm font-semibold text-foreground">{title}</h2>
             {action}
         </div>
     );

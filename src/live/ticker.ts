@@ -56,3 +56,11 @@ export const reducedMotion = (): boolean =>
   typeof window !== "undefined" &&
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Reports whether `el` is in view, so an endless loop can stop while nobody sees it. Returns the disposer. */
+export function onScreen(el: Element, change: (visible: boolean) => void): () => void {
+  if (typeof IntersectionObserver === "undefined") return () => {};
+  const observer = new IntersectionObserver((entries) => change(entries[entries.length - 1].isIntersecting));
+  observer.observe(el);
+  return () => observer.disconnect();
+}

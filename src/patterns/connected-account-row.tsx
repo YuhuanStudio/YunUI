@@ -1,8 +1,11 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { Clock, X, Loader2 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { IconTile } from "../primitives/icon-tile";
+import { IconAction } from "../primitives/parts";
+import { rowBoxClass, useInRowList } from "./row-list";
 
 // =====================================================
 // CONNECTED ACCOUNT ROW
@@ -15,7 +18,7 @@ import { cn } from "../lib/cn";
 export interface ConnectedAccountRowProps {
     /** Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image. */
     icon?: ReactNode;
-    /** Small provider badge overlaid bottom-right. */
+    /** Small provider badge overlaid bottom-right. Left out when it would only repeat `icon`. */
     badge?: ReactNode;
     /** Avatar image URL; falls back to `icon` in a ring. */
     avatarUrl?: string;
@@ -28,6 +31,7 @@ export interface ConnectedAccountRowProps {
     time?: ReactNode;
     onUnlink?: () => void;
     unlinking?: boolean;
+    /** Name of the unlink button. @defaultValue "Unlink" */
     unlinkLabel?: string;
     className?: string;
 }
@@ -45,45 +49,41 @@ export function ConnectedAccountRow({
     unlinkLabel,
     className,
 }: ConnectedAccountRowProps) {
+    const listed = useInRowList();
+    // The same glyph over itself says nothing: a provider mark belongs on a picture or on a different glyph.
+    const repeats = !avatarUrl && isValidElement(badge) && isValidElement(icon) && badge.type === icon.type;
     return (
-        <div className={cn("flex items-center gap-3 p-3 rounded-2xl bg-card border border-border", className)}>
+        <div className={cn(!listed && rowBoxClass, "flex min-h-11 items-center gap-2 p-3", className)}>
             <div className="relative shrink-0">
                 {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatarUrl} alt="" className="w-9 h-9 rounded-full object-cover ring-2 ring-border" />
+                    <img src={avatarUrl} alt="" className="size-8 rounded-full object-cover ring-1 ring-border" />
                 ) : (
-                    <div className="w-9 h-9 rounded-xl bg-tile flex items-center justify-center [&>svg]:size-[18px]">{icon}</div>
+                    <IconTile size={32} className="text-foreground">{icon}</IconTile>
                 )}
-                {badge != null && (
-                    <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md bg-muted border border-border flex items-center justify-center [&>svg]:size-3">
+                {badge != null && !repeats && (
+                    <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-md border border-border bg-popover [&>svg]:size-2.5">
                         {badge}
-                    </div>
+                    </span>
                 )}
             </div>
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium capitalize">{name}</span>
-                    {subname != null && <span className="text-xs text-soft truncate">· {subname}</span>}
+            <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5">
+                    <span title={typeof name === "string" ? name : undefined} className="min-w-0 truncate text-ui font-medium capitalize text-foreground">{name}</span>
+                    {subname != null && <span className="min-w-0 truncate text-2xs text-muted-foreground">· {subname}</span>}
                 </div>
-                {detail != null && <div className="line-clamp-2 text-xs text-muted-foreground">{detail}</div>}
+                {detail != null && <div className="line-clamp-2 break-words text-2xs text-muted-foreground">{detail}</div>}
                 {time != null && (
-                    <div className="text-2xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                        <Clock size={8} />
+                    <div className="flex items-center gap-1 text-2xs text-muted-foreground">
+                        <Clock size={12} aria-hidden />
                         {time}
                     </div>
                 )}
             </div>
             {onUnlink && (
-                <button
-                    type="button"
-                    onClick={onUnlink}
-                    disabled={unlinking}
-                    title={unlinkLabel}
-                    aria-label={unlinkLabel}
-                    className="p-1.5 hover:bg-error-soft rounded text-muted-foreground hover:text-error transition-colors shrink-0 focus-ring"
-                >
-                    {unlinking ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
-                </button>
+                <IconAction size="md" tone="danger" label={unlinkLabel ?? "Unlink"} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}>
+                    {unlinking ? <Loader2 className="animate-spin" /> : <X />}
+                </IconAction>
             )}
         </div>
     );

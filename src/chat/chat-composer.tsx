@@ -5,6 +5,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { AtSign, ArrowUp, ChevronDown, Command as CommandIcon, Square, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { FloatingPanel } from "../lib/floating-panel";
+import { mergeLabels } from "../lib/merge-labels";
+import { IconAction, panelClass, rowHeadingClass, TextAction } from "../primitives/parts";
+import { StateMessage } from "../primitives/state-message";
+import { ChatAttachment } from "./chat-attachment";
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -114,6 +118,8 @@ export interface ChatComposerProps {
 }
 
 type MenuKind = "sources" | "commands" | "models";
+/** The composer's toolbar buttons: quiet words with 14px glyphs. */
+const toolClass = "[&_svg]:size-3.5";
 type TextMenuItem = ChatComposerMenuItem | ChatComposerCommand;
 type Selection = { start: number; end: number };
 type Token = { kind: "sources" | "commands"; start: number; query: string };
@@ -174,6 +180,40 @@ const DEFAULT_MENU_LABELS: Required<ChatComposerMenuLabels> = {
   noMatchingCommands: "No matching commands",
   removeSource: (label) => `Remove ${label}`,
 };
+
+/** The one panel of the source, command and model menus. */
+const menuPanelClass = cn(panelClass, "motion-pop overflow-y-auto overscroll-contain p-1");
+
+/** The one row of those menus: a fixed mark box, the name, and up to two lines about it underneath. */
+const MenuRow = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  item: ChatComposerMenuItem;
+  descriptionId: string;
+  /** Keep the mark's room on a row without one, so names in one list line up. */
+  markBox: boolean;
+  chosen: boolean;
+}>(function MenuRow({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
+  const detail = item.description != null;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="option"
+      // already a tall row: the phone's enlarged target would overflow the list and give it a scrollbar
+      data-no-tap-target=""
+      aria-label={item.label}
+      aria-describedby={detail ? descriptionId : undefined}
+      data-lines={detail ? 2 : undefined}
+      className={cn("dropdown-item w-full gap-2 pr-2 text-left disabled:cursor-not-allowed disabled:opacity-50", detail ? "min-h-11 py-1" : "min-h-8 py-1", chosen && "active", className)}
+      {...props}
+    >
+      {markBox && <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{item.icon}</span>}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span title={item.label} className="truncate">{item.label}</span>
+        {detail && <span id={descriptionId} className="line-clamp-2 whitespace-normal text-2xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.description}</span>}
+      </span>
+    </button>
+  );
+});
 
 /**
  * Controlled chat input with host-provided attachment, toolbar, source,
@@ -267,18 +307,7 @@ export function ChatComposer({
     return Array.from(groups.values());
   }, [modelItemsResolved]);
   const [activeModelId, setActiveModelId] = useState<string | null>(null);
-  const menuLabels = {
-    prompt: labels?.prompt ?? DEFAULT_MENU_LABELS.prompt,
-    sources: labels?.sources ?? DEFAULT_MENU_LABELS.sources,
-    commands: labels?.commands ?? DEFAULT_MENU_LABELS.commands,
-    model: labels?.model ?? DEFAULT_MENU_LABELS.model,
-    noSources: labels?.noSources ?? DEFAULT_MENU_LABELS.noSources,
-    noCommands: labels?.noCommands ?? DEFAULT_MENU_LABELS.noCommands,
-    noModels: labels?.noModels ?? DEFAULT_MENU_LABELS.noModels,
-    noMatchingSources: labels?.noMatchingSources ?? DEFAULT_MENU_LABELS.noMatchingSources,
-    noMatchingCommands: labels?.noMatchingCommands ?? DEFAULT_MENU_LABELS.noMatchingCommands,
-    removeSource: labels?.removeSource ?? DEFAULT_MENU_LABELS.removeSource,
-  };
+  const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
   const menuItems = useMemo<TextMenuItem[]>(() => {
     if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
     if (menu === "commands") return matchingItems(commandItemsResolved, query, "commands");
@@ -322,6 +351,15 @@ export function ChatComposer({
     }));
   }, [value]);
   useEffect(() => { setActiveIndex(-1); }, [menu, query]);
+  // the arrows move a highlight, not focus, so the list has to be scrolled to it
+  useEffect(() => {
+    if (activeIndex < 0 || !activeTextOptionId) return;
+    const row = document.getElementById(activeTextOptionId);
+    const list = row?.parentElement;
+    if (!row || !list) return;
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+  }, [activeIndex, activeTextOptionId]);
   useEffect(() => { if (menu !== "models") setActiveModelId(null); }, [menu]);
   useEffect(() => {
     if (!disabled) return;
@@ -411,6 +449,7 @@ export function ChatComposer({
       }
       if (e.key === "Escape") {
         e.preventDefault();
+        e.stopPropagation();
         setExplicitMenu(null);
         setDismissed(true);
         setActiveIndex(-1);
@@ -488,12 +527,14 @@ export function ChatComposer({
       moveModelFocus(activeModelId, event.key === "ArrowDown" ? 1 : -1);
     } else if (event.key === "Escape" && menu === "models") {
       event.preventDefault();
+      event.stopPropagation();
       closeModelMenu();
     }
   };
   const onModelMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
       closeModelMenu();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -515,34 +556,25 @@ export function ChatComposer({
     setExplicitMenu(null);
     setDismissed(true);
   };
+  const modelMarkBox = modelItemsResolved.some((item) => item.icon != null);
   const renderModelOption = (item: ChatComposerModel) => {
     const unavailable = item.disabled || !onModelChange;
-    const optionId = `${modelListId}-option-${safeId(item.id)}`;
-    const descriptionId = item.description != null ? `${modelListId}-description-${safeId(item.id)}` : undefined;
     return (
-      <button
+      <MenuRow
         ref={(element) => { modelOptionRefs.current[item.id] = element; }}
-        id={optionId}
+        id={`${modelListId}-option-${safeId(item.id)}`}
         key={item.id}
-        type="button"
-        role="option"
-        aria-label={item.label}
-        aria-describedby={descriptionId}
+        item={item}
+        descriptionId={`${modelListId}-description-${safeId(item.id)}`}
+        markBox={modelMarkBox}
+        chosen={item.id === selectedModelId}
         tabIndex={unavailable ? -1 : (activeModelId === item.id || (activeModelId === null && item.id === selectedModelId) ? 0 : -1)}
         aria-selected={item.id === selectedModelId}
         aria-disabled={unavailable || undefined}
-        data-lines={item.description != null ? 2 : undefined}
         disabled={unavailable || disabled}
         onFocus={() => setActiveModelId(item.id)}
         onClick={() => { if (unavailable || disabled) return; onModelChange?.(item.id); closeModelMenu(); }}
-        className={cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", item.description != null ? "min-h-11 py-1" : "min-h-8", item.id === selectedModelId && "active")}
-      >
-        {item.icon}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate leading-5">{item.label}</span>
-          {item.description != null && <span id={descriptionId} className="block truncate text-2xs font-normal text-muted-foreground">{item.description}</span>}
-        </span>
-      </button>
+      />
     );
   };
 
@@ -563,22 +595,29 @@ export function ChatComposer({
         const files = Array.from(event.dataTransfer.files);
         if (files.length) onFiles?.(files);
       }}
-      className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-[20px] border border-border bg-card p-2.5 shadow-sm transition-colors focus-within:border-border-strong sm:p-3.5", disabled && "opacity-60", dragging && "border-edge", className)}>
+      className={cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-2xl border border-border bg-card p-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) field-focus-within sm:p-3", disabled && "opacity-50", dragging && "border-edge", className)}>
       {dragging && (
-        <div role="status" data-yunui="chat-composer-drop" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[20px] border border-dashed border-edge bg-card text-sm font-medium text-foreground">
+        <div role="status" data-yunui="chat-composer-drop" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-2xl border border-dashed border-edge bg-card text-sm font-medium text-foreground">
           {labels?.drop ?? "Drop files to attach"}
         </div>
       )}
       {((sourceChips && selectedSourceIds.length > 0) || attachments) && (
-        <div className="flex flex-wrap gap-1.5 px-0.5 pt-0.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5 pt-0.5">
           {sourceChips && selectedSourceIds.map((id) => {
             const item = sourceItemsResolved.find((source) => source.id === id);
             if (!item) return null;
             return (
-              <span key={id} className="inline-flex h-6.5 max-w-full items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-xs text-muted-foreground">
-                {item.icon}<span className="max-w-48 truncate">{item.label}</span>
-                <button type="button" disabled={disabled || !onSourceToggle} aria-label={menuLabels.removeSource(item.label)} onClick={() => onSourceToggle?.(id, false)} className="hit-area -my-1 flex size-5 items-center justify-center rounded-sm hover:bg-hover hover:text-foreground focus-ring"><X size={12}/></button>
-              </span>
+              <ChatAttachment
+                key={id}
+                name={item.label}
+                icon={item.icon ?? <AtSign aria-hidden className="size-3.5" />}
+                className="max-w-full py-0 pr-1 [&_[title]]:max-w-48"
+                actions={(
+                  <IconAction label={menuLabels.removeSource(item.label)} disabled={disabled || !onSourceToggle} onClick={() => onSourceToggle?.(id, false)}>
+                    <X aria-hidden />
+                  </IconAction>
+                )}
+              />
             );
           })}
           {attachments}
@@ -600,6 +639,14 @@ export function ChatComposer({
           }}
           onSelect={(event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })}
           onKeyDown={handleKeyDown}
+          onBlur={(event) => {
+            // Tab away closes the list; a press on a row leaves focus nowhere in WebKit and must not
+            const to = event.relatedTarget as Node | null;
+            if ((menu === "sources" || menu === "commands") && to && !rootRef.current?.contains(to)) {
+              setExplicitMenu(null);
+              setDismissed(true);
+            }
+          }}
           onPaste={onFiles ? onPaste : undefined}
           rows={1}
           disabled={disabled}
@@ -617,27 +664,27 @@ export function ChatComposer({
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           {toolbar}
           {menuButtons && sourceItems !== undefined && (
-            <button type="button" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} onClick={() => openMenu("sources")} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "sources" && "bg-muted text-foreground")}>
-              <AtSign size={14}/>{menuLabels.sources}
-            </button>
+            <TextAction size="md" disabled={disabled} aria-expanded={menu === "sources"} aria-label={menuLabels.sources} onClick={() => openMenu("sources")} className={cn(toolClass, menu === "sources" && "bg-selected text-foreground")}>
+              <AtSign aria-hidden />{menuLabels.sources}
+            </TextAction>
           )}
           {menuButtons && commandItems !== undefined && (
-            <button type="button" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} onClick={() => openMenu("commands")} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "commands" && "bg-muted text-foreground")}>
-              <CommandIcon size={14}/>{menuLabels.commands}
-            </button>
+            <TextAction size="md" disabled={disabled} aria-expanded={menu === "commands"} aria-label={menuLabels.commands} onClick={() => openMenu("commands")} className={cn(toolClass, menu === "commands" && "bg-selected text-foreground")}>
+              <CommandIcon aria-hidden />{menuLabels.commands}
+            </TextAction>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex min-w-0 max-w-full items-center gap-1">
           {modelItems !== undefined && (
-            <div ref={modelAnchorRef} className="relative">
-              <button ref={modelTriggerRef} data-model-trigger type="button" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn("inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", menu === "models" && "bg-muted text-foreground")}>
-                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}{selectedModels?.label ?? menuLabels.model}<ChevronDown size={12}/>
-              </button>
+            <div ref={modelAnchorRef} className="relative min-w-0">
+              <TextAction ref={modelTriggerRef} size="md" data-model-trigger="" disabled={disabled} aria-expanded={menu === "models"} aria-controls={menu === "models" ? modelListId : undefined} aria-haspopup={modelItems.length ? "listbox" : undefined} aria-label={menuLabels.model} title={selectedModels?.label} onClick={() => openMenu("models")} onKeyDown={onModelTriggerKeyDown} className={cn(toolClass, "max-w-full shrink", menu === "models" && "bg-selected text-foreground")}>
+                {selectedModels?.icon != null && <span className="flex shrink-0 items-center justify-center">{selectedModels.icon}</span>}<span className="max-w-40 truncate">{selectedModels?.label ?? menuLabels.model}</span><ChevronDown aria-hidden />
+              </TextAction>
               {menu === "models" && (
-                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={onModelMenuBlur} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-auto rounded-2xl border border-border bg-popover p-1 shadow-raised">
-                  {modelItems.length === 0 ? <div className="px-3 py-2 text-xs text-muted-foreground">{menuLabels.noModels}</div> : groupedModels.map((group) => (
+                <FloatingPanel ref={modelMenuRef} anchorRef={modelAnchorRef} boundaryRef={rootRef} align="end" maxHeightLimit="18rem" id={modelListId} role={modelItems.length ? "listbox" : "status"} aria-label={menuLabels.model} onKeyDown={onModelMenuKeyDown} onBlurCapture={onModelMenuBlur} className={cn(menuPanelClass, "w-72 max-w-[calc(100vw-1rem)]")}>
+                  {modelItems.length === 0 ? <StateMessage size="line" title={menuLabels.noModels} /> : groupedModels.map((group) => (
                     <div key={group.key || "ungrouped"} role="group" aria-label={group.label || menuLabels.model}>
-                      {group.label && <div className="pb-1 pl-5 pr-2 pt-2 text-2xs font-medium text-muted-foreground">{group.label}</div>}
+                      {group.label && <div className={rowHeadingClass}>{group.label}</div>}
                       {group.items.map(renderModelOption)}
                     </div>
                   ))}
@@ -647,7 +694,7 @@ export function ChatComposer({
           )}
           {/* One button for both jobs: the arrow lifts out and the stop square scales in on the
               spring, and an optional ring around it fills with the reply's progress. */}
-          <span className="relative shrink-0">
+          <span className="relative shrink-0 rounded-lg">
             {loading && progress !== undefined ? <span aria-hidden data-yunui="chat-composer-progress" className="yunui-progress-ring" style={{ ["--p" as string]: Math.min(1, Math.max(0, progress)) }} /> : null}
             <button
               type="button"
@@ -656,7 +703,7 @@ export function ChatComposer({
               onClick={loading ? onStop : () => canSend && onSend()}
               aria-label={loading ? stopButtonLabel : sendButtonLabel}
               className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                "flex size-7 items-center justify-center rounded-lg focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
                 loading || canSend ? "bg-foreground text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground",
               )}
             >
@@ -670,16 +717,28 @@ export function ChatComposer({
       </div>
 
       {(menu === "sources" || menu === "commands") && (
-        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className="absolute inset-x-0 bottom-full z-50 mb-2 max-h-72 overflow-auto rounded-2xl border border-border bg-popover p-1 shadow-raised">
-          {menuItems.length === 0 ? <div className="px-3 py-2 text-xs text-soft">{menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)}</div> : menuItems.map((item) => {
+        <div id={textListId} data-yunui={menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu"} role={menuItems.length ? "listbox" : "status"} aria-label={menu === "sources" ? menuLabels.sources : menuLabels.commands} className={cn(menuPanelClass, "absolute inset-x-0 bottom-full mb-2 max-h-72")}>
+          {menuItems.length === 0 ? <StateMessage size="line" title={menu === "sources" ? (query ? menuLabels.noMatchingSources : menuLabels.noSources) : (query ? menuLabels.noMatchingCommands : menuLabels.noCommands)} /> : menuItems.map((item) => {
             const selected = menu === "sources" && selectedSourceIds.includes(item.id);
             const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : (!!onCommandSelect || (item as ChatComposerCommand).insertText !== undefined));
             const active = activeItem?.id === item.id;
-            const descriptionId = item.description != null ? `${textListId}-description-${safeId(item.id)}` : undefined;
             return (
-              <button id={`${textListId}-option-${safeId(item.id)}`} key={item.id} type="button" role="option" aria-label={item.label} aria-describedby={descriptionId} tabIndex={-1} aria-selected={selected} aria-disabled={!selectable || undefined} data-active={active || undefined} data-highlighted={active ? "" : undefined} disabled={!selectable || disabled} onClick={() => chooseTextItem(item)} onMouseEnter={() => { const index=selectableItems.findIndex((entry)=>entry.id===item.id); if(index>=0)setActiveIndex(index); }} className={cn("dropdown-item min-h-8 w-full text-left disabled:cursor-not-allowed disabled:opacity-50", selected && "active")}>
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground">{item.icon}</span><span className="max-w-[45%] shrink-0 truncate font-medium">{item.label}</span>{item.description != null ? <span id={descriptionId} className="line-clamp-2 min-w-0 flex-1 whitespace-normal text-right text-2xs font-normal text-muted-foreground">{item.description}</span> : <span className="flex-1" />}
-              </button>
+              <MenuRow
+                id={`${textListId}-option-${safeId(item.id)}`}
+                key={item.id}
+                item={item}
+                descriptionId={`${textListId}-description-${safeId(item.id)}`}
+                markBox={menuItems.some((entry) => entry.icon != null)}
+                chosen={selected}
+                tabIndex={-1}
+                aria-selected={selected}
+                aria-disabled={!selectable || undefined}
+                data-highlighted={active ? "" : undefined}
+                data-active={active || undefined}
+                disabled={!selectable || disabled}
+                onClick={() => chooseTextItem(item)}
+                onMouseEnter={() => { const index = selectableItems.findIndex((entry) => entry.id === item.id); if (index >= 0) setActiveIndex(index); }}
+              />
             );
           })}
         </div>

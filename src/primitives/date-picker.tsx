@@ -40,7 +40,7 @@ export interface DatePickerProps {
   weekStartsOn?: 0 | 1;
   /** A small ✕ in the field empties it. */
   clearable?: boolean;
-  /** `sm` is 32 px tall (cards, widgets, toolbars); `md` 40 px like Input. @defaultValue "md" */
+  /** `sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input. @defaultValue "md" */
   size?: "sm" | "md";
   disabled?: boolean;
   id?: string;
@@ -76,14 +76,18 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
   const [open, setOpen] = React.useState(false);
   const today = calendarDay.keyOf(new Date());
   const [month, setMonth] = React.useState<CalendarDay>(value || min || today);
-  // reopening shows the month of the current value
-  React.useEffect(() => {
-    if (open) setMonth(value || (min && min > today ? min : today));
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const outside = React.useCallback((d: CalendarDay) => (min ? d < min : false) || (max ? d > max : false), [min, max]);
   const sm = size === "sm";
   return (
-    <Popover open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        if (disabled) return;
+        // reopening shows the month of the current value
+        if (o) setMonth(value || (min && min > today ? min : today));
+        setOpen(o);
+      }}
+    >
       <div className={cn("relative", className)}>
         <PopoverTrigger asChild>
           <button
@@ -109,7 +113,17 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(f
           </IconAction>
         )}
       </div>
-      <PopoverContent align="start" className="w-auto min-w-0 p-3">
+      <PopoverContent
+        align="start"
+        className="w-auto min-w-0 p-3"
+        // Open on the day, not on the first button of the heading: the arrows work at once.
+        onOpenAutoFocus={(e) => {
+          const day = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[role="gridcell"] button[tabindex="0"]');
+          if (!day) return;
+          e.preventDefault();
+          day.focus();
+        }}
+      >
         <Calendar
           month={month}
           onMonthChange={setMonth}

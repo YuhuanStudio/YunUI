@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { useContentT } from "./use-content-t";
 import { ImageLightbox } from "./image-lightbox";
 import { useContentDarkMode } from "./use-content-dark-mode";
+import { Chevron, disclosureClass } from "../primitives/parts";
+import { StateMessage } from "../primitives/state-message";
 
 export interface MermaidDiagramProps {
   chart: string;
@@ -104,6 +106,8 @@ export function MermaidDiagram({
   const isDark = useContentDarkMode();
   const [zoomOpen, setZoomOpen] = useState(false);
   const t = useContentT();
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const sourceId = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -174,47 +178,28 @@ export function MermaidDiagram({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chart, isDark]);
 
+  const frame = "my-4 min-w-0 rounded-2xl border border-border bg-card";
+
   if (error) {
     return (
-      <div
-        className={cn(
-          "my-4 p-4 rounded-xl border bg-error-soft border-error-soft",
-          className,
-        )}
-      >
-        <div className="flex items-start gap-2">
-          <span className="text-error">⚠️</span>
-          <div>
-            <p className="text-sm font-medium text-error">
-              {t("mermaidError", "Diagram error")}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{error}</p>
-            <details className="mt-2">
-              <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-                {t("viewSource", "View source")}
-              </summary>
-              <pre className="mt-2 p-2 bg-muted rounded text-xs overflow-auto" tabIndex={0}>
-                {chart}
-              </pre>
-            </details>
-          </div>
-        </div>
+      <div className={cn(frame, "p-2", className)}>
+        <StateMessage status="error" size="panel" title={t("mermaidError", "Diagram error")} description={<span className="[overflow-wrap:anywhere]">{error}</span>} />
+        <button type="button" aria-expanded={sourceOpen} aria-controls={sourceId} onClick={() => setSourceOpen((open) => !open)} className={cn(disclosureClass, "text-xs text-muted-foreground")}>
+          <span className="min-w-0 flex-1 truncate">{t("viewSource", "View source")}</span>
+          <Chevron open={sourceOpen} />
+        </button>
+        <pre id={sourceId} hidden={!sourceOpen} className="m-0 mt-1 overflow-auto rounded-lg bg-muted p-2 font-mono text-xs focus-ring-inset" tabIndex={0}>
+          {chart}
+        </pre>
       </div>
     );
   }
 
-  if (isLoading) {
+  // a diagram already drawn stays while its next version renders, so a theme change does not blink
+  if (isLoading && !svg) {
     return (
-      <div
-        className={cn(
-          "card my-4 p-8 flex items-center justify-center",
-          className,
-        )}
-      >
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm">{t("renderingDiagram", "Rendering diagram…")}</span>
-        </div>
+      <div className={cn(frame, className)}>
+        <StateMessage status="loading" size="panel" title={t("renderingDiagram", "Rendering diagram…")} />
       </div>
     );
   }
@@ -238,7 +223,8 @@ export function MermaidDiagram({
            sideways and its right-hand edge would be pointer-only. */
         tabIndex={0}
         className={cn(
-          "mermaid-container card my-4 p-4 overflow-x-auto",
+          "mermaid-container overflow-x-auto overflow-y-hidden p-4 focus-ring",
+          frame,
           "flex items-center justify-center",
           "[&_svg]:max-w-full [&_svg]:h-auto",
           enableZoom && "cursor-zoom-in",
@@ -251,7 +237,7 @@ export function MermaidDiagram({
           {/* Theme-matched panel so a light-theme diagram (dark strokes) stays
               readable on the lightbox's dark backdrop, and vice-versa. */}
           <div
-            className="bg-card rounded-2xl p-6 shadow-overlay border border-white/10 w-[86vw] max-w-[1100px] [&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh]"
+            className="bg-card rounded-2xl p-6 shadow-overlay border border-border w-[86vw] max-w-[1100px] [&_svg]:!max-w-none [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-h-[80vh]"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </ImageLightbox>

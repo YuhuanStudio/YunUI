@@ -7,6 +7,8 @@ import { cn } from "../lib/cn";
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
+            aria-hidden="true"
+            // lighter than the global class draws it: a placeholder should be quieter than what replaces it
             className={cn("skeleton rounded-lg", className)}
             {...props}
         />

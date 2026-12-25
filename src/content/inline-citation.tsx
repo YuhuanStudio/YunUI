@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import {
   Tooltip,
@@ -9,6 +10,7 @@ import {
   TooltipTrigger,
 } from "../primitives";
 import { cn } from "../lib/cn";
+import { sourceChipActionClass, sourceChipClass } from "../chat/source-parts";
 
 export interface InlineCitationProps {
   /** Compact label shown beside the supported claim. */
@@ -41,24 +43,21 @@ export function InlineCitation({
   onOpen,
   className,
 }: InlineCitationProps) {
+  const [open, setOpen] = useState(false);
   return (
     <TooltipProvider delayDuration={180}>
-      <Tooltip>
+      <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger asChild>
           <button
             type="button"
             data-inline-citation
-            onClick={onOpen}
-            className={cn(
-              "mx-1 inline-flex h-6 max-w-40 translate-y-[1px] items-center gap-1 rounded-full",
-              "border border-hairline bg-muted px-2 text-2xs font-medium leading-none",
-              "text-soft transition-colors hover:border-border hover:bg-hover hover:text-foreground",
-              "focus-ring",
-              className,
-            )}
+            // with nowhere to go, a press shows the source: a touch screen has no hover
+            onPointerDown={onOpen ? undefined : (event) => event.preventDefault()}
+            onClick={onOpen ?? ((event) => { event.preventDefault(); setOpen(true); })}
+            className={cn(sourceChipClass, sourceChipActionClass, "mx-1 max-w-40 align-middle", className)}
             aria-label={`${label}: ${title}${meta ? `, ${meta}` : ""}`}
           >
-            {icon ? <span className="flex shrink-0 items-center">{icon}</span> : null}
+            {icon ? <span className="flex size-3 shrink-0 items-center justify-center overflow-hidden [&>*]:max-h-3 [&>*]:max-w-3">{icon}</span> : null}
             <span className="truncate">{label}</span>
           </button>
         </TooltipTrigger>
@@ -66,27 +65,22 @@ export function InlineCitation({
           side="top"
           align="start"
           sideOffset={8}
-          className={cn(
-            "w-[min(340px,calc(100vw-24px))] rounded-2xl border border-border",
-            // shadow-lg shadow-black/5 is the house overlay drop; shadow-xl was
-            // heavier than every other popover in the system.
-            "bg-popover p-3 text-foreground shadow-raised",
-          )}
+          className="w-[min(340px,calc(100vw-24px))] rounded-2xl border border-border bg-popover p-3 text-foreground shadow-raised [overflow-wrap:anywhere]"
         >
-          <div className="flex min-w-0 items-start gap-2.5">
+          <div className="flex min-w-0 items-start gap-2">
             {icon ? (
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-tile">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-tile">
                 {icon}
               </span>
             ) : null}
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2">
-                <span className="min-w-0 flex-1 text-xs font-semibold leading-snug">{title}</span>
-                {onOpen ? <ExternalLink aria-hidden className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground" /> : null}
+                <span className="min-w-0 flex-1 text-ui font-semibold leading-snug">{title}</span>
+                {onOpen ? <ExternalLink aria-hidden className="mt-0.5 size-3 shrink-0 text-muted-foreground" /> : null}
               </div>
               {meta ? <div className="mt-0.5 text-2xs text-muted-foreground">{meta}</div> : null}
               {description ? (
-                <p className="mt-2 line-clamp-4 text-2xs font-normal leading-relaxed text-soft">
+                <p className="mt-2 line-clamp-4 text-xs font-normal leading-relaxed text-soft">
                   {description}
                 </p>
               ) : null}

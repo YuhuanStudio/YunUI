@@ -1,0 +1,133 @@
+import type { TranslateFactory, TranslateFn } from "./context";
+
+/** English for the strings components read through `useT`, so a host without translations never shows a key. */
+const ENGLISH: Record<string, Record<string, string>> = {
+    "common.select": {
+        placeholder: "Select…",
+        search: "Search…",
+        clearSearch: "Clear",
+        noOptions: "No options"
+    },
+    "common.combobox": {
+        placeholder: "Select or type…",
+        creatableText: "Use “{value}”",
+        noResults: "No results"
+    },
+    "common.theme": {
+        toggle: "Toggle theme",
+        light: "Light",
+        zincDark: "Zinc Dark",
+        trueBlack: "True Black",
+        system: "System"
+    },
+    "common.badge": {
+        clickToCopy: "Click to copy {text}",
+        copied: "Copied",
+        yaml: "YAML",
+        api: "API"
+    },
+    "common.thinking": {
+        label: "Thinking",
+        active: "Live",
+        inProgress: "Thinking…"
+    },
+    capabilities: {
+        chat: "Chat",
+        streaming: "Streaming",
+        function_calling: "Function Calling",
+        vision: "Vision",
+        thinking: "Thinking",
+        image_edit: "Image Edit",
+        negative_prompt: "Negative Prompt",
+        seed_control: "Seed Control",
+        lora: "LoRA Support",
+        guidance_scale: "Guidance Scale",
+        strength: "Strength",
+        batch: "Batch Generation",
+        tts: "Text-to-Speech",
+        stt: "Speech-to-Text",
+        audio_translation: "Audio Translation",
+        video_generation: "Video Generation",
+        music_generation: "Music Generation",
+        threed_generation: "3D Generation",
+        realtime_voice: "Realtime Voice"
+    },
+    "components.badges": {
+        chat: "Chat",
+        streaming: "Streaming",
+        functionCalling: "Function Calling",
+        vision: "Vision",
+        thinking: "Thinking",
+        imageEdit: "Image Edit",
+        promptCaching: "Prompt Caching",
+        contextCaching: "Context Caching",
+        negativePrompt: "Negative Prompt",
+        seedControl: "Seed Control",
+        loraSupport: "LoRA Support",
+        guidanceScale: "Guidance Scale",
+        strength: "Strength",
+        batchGeneration: "Batch Generation",
+        pending: "Pending",
+        approved: "Approved",
+        autoApproved: "Auto Approved",
+        rejected: "Rejected",
+        active: "Active",
+        inactive: "Inactive",
+        deprecated: "Deprecated",
+        api: "API",
+        yaml: "YAML",
+        fellow: "Fellow"
+    },
+    "components.mediaPageHeader": {
+        sync: "Sync",
+        syncing: "Syncing…",
+        loading: "Loading…",
+        error: "Error",
+        retry: "Retry"
+    },
+    "components.confirmModal": {
+        confirm: "Confirm",
+        cancel: "Cancel",
+        processing: "Processing…",
+        delete: "Delete",
+        deleteQuestion: "Delete?",
+        deleteMessage: "Are you sure you want to delete \"{item}\"? This action cannot be undone.",
+        regenerate: "Regenerate",
+        regenerateQuestion: "Regenerate?",
+        regenerateMessage: "Are you sure you want to regenerate \"{item}\"? The old value will be immediately invalidated.",
+        actionCannotBeUndone: "This action cannot be undone"
+    },
+    "components.modal": {
+        close: "Close",
+        unsaved: "Unsaved"
+    },
+    "components.confirmCloseDialog": {
+        title: "Discard changes?",
+        message: "Your changes have not been saved.",
+        keepEditing: "Keep editing",
+        discardChanges: "Discard"
+    },
+    common: {
+        copy: "Copy",
+        copied: "Copied"
+    }
+};
+
+// One function per namespace, kept: a fresh one per render would be an unstable effect dependency and can loop.
+const translators = new Map<string, TranslateFn>();
+
+/** The default `useT`. An unknown key comes back as itself, as before. */
+export const englishUseT: TranslateFactory = (namespace = "") => {
+    let translate = translators.get(namespace);
+    if (!translate) {
+        const messages = ENGLISH[namespace] ?? {};
+        translate = (key, vars) => {
+            const text = messages[key];
+            if (text === undefined) return key;
+            // A placeholder with no value stays, for a component that fills it in itself.
+            return vars ? text.replace(/\{(\w+)\}/g, (whole, name) => (vars[name] ? String(vars[name]) : whole)) : text;
+        };
+        translators.set(namespace, translate);
+    }
+    return translate;
+};

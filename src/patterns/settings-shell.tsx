@@ -10,6 +10,8 @@ import {
     SelectValue,
 } from "../primitives";
 import { NavStateIndicator } from "./nav-state-indicator";
+import { useSlidingPill } from "../lib/use-sliding-pill";
+import { rowHeadingClass } from "../primitives/parts";
 
 export interface SettingsNavItem {
     key: string;
@@ -55,6 +57,7 @@ export function SettingsShell({
     const items = groups.flatMap((group) => group.items);
     const activeItem = items.find((item) => item.key === value);
     const ActiveIcon = activeItem?.icon;
+    const pill = useSlidingPill<HTMLElement, HTMLSpanElement>(".nav-item.active", [value]);
     return (
         <div className={cn("flex h-full min-h-0", className)}>
             <aside
@@ -63,23 +66,26 @@ export function SettingsShell({
                     sidebarClassName,
                 )}
             >
-                <div className="shrink-0 px-6 pb-4 pt-6">{header}</div>
+                {/* pl-8: the heading starts where the rows' text does */}
+                <div className="shrink-0 pb-3 pl-8 pr-4 pt-4">{header}</div>
                 <nav
+                    ref={pill.containerRef}
                     aria-label={navigationLabel}
-                    className="min-h-0 flex-1 overflow-y-auto px-3 pb-5"
+                    className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-4"
                 >
+                    <span ref={pill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                     {groups.map((group, groupIndex) => (
                         <section
                             key={group.key}
                             aria-label={typeof group.label === "string" ? group.label : undefined}
-                            className={cn(groupIndex > 0 && "mt-4 border-t border-hairline pt-4")}
+                            className={cn(groupIndex > 0 && "mt-2")}
                         >
                             {group.label ? (
-                                <div className="px-3 pb-1.5 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                                <div className="nav-section pl-5! pt-2! pb-1!">
                                     {group.label}
                                 </div>
                             ) : null}
-                            <div className="flex flex-col gap-1">
+                            <div className="flex flex-col gap-0.5">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
                                     const active = item.key === value;
@@ -95,7 +101,7 @@ export function SettingsShell({
                                             onClick={() => onValueChange(item.key)}
                                         >
                                             <NavStateIndicator active={active} />
-                                            {Icon ? <Icon aria-hidden size={18} strokeWidth={1.75} className="shrink-0" /> : null}
+                                            {Icon ? <Icon aria-hidden size={14} className="shrink-0" /> : null}
                                             <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
                                         </button>
                                     );
@@ -112,7 +118,7 @@ export function SettingsShell({
                     <Select value={value} onValueChange={onValueChange}>
                         <SelectTrigger aria-label={navigationLabel} className="h-9">
                             <span className="flex min-w-0 items-center gap-2">
-                                {ActiveIcon ? <ActiveIcon aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-muted-foreground" /> : null}
+                                {ActiveIcon ? <ActiveIcon aria-hidden size={14} className="shrink-0 text-muted-foreground" /> : null}
                                 <SelectValue />
                             </span>
                         </SelectTrigger>
@@ -120,7 +126,7 @@ export function SettingsShell({
                             {groups.map((group) => (
                                 <div key={group.key}>
                                     {group.label ? (
-                                        <div className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                                        <div className={rowHeadingClass}>
                                             {group.label}
                                         </div>
                                     ) : null}

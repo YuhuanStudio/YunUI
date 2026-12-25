@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export interface AnimatedNumberProps {
   value: number;
@@ -70,34 +70,38 @@ export function AnimatedNumber({
 
   const skip = immediate ?? autoImmediate;
 
-  const [shownValue, setShownValue] = useState(() => (skip ? value : 0));
   const lastChangeAt = useRef<number | null>(null);
   const current = useRef(skip ? value : 0);
-  useEffect(() => {
+  const node = useRef<HTMLSpanElement>(null);
+  // Rendered once; every later figure is written straight to the element, so a count-up costs no React render.
+  const [initial] = useState(() => format(current.current, decimals, suffix));
+  useLayoutEffect(() => {
+    const draw = (v: number) => {
+      current.current = v;
+      if (node.current) node.current.textContent = format(v, decimals, suffix);
+    };
     const now = Date.now();
-    const animate = !skip && shouldSpring(lastChangeAt.current, now, settleMs);
+    const animate = !skip && current.current !== value && shouldSpring(lastChangeAt.current, now, settleMs);
     // Mount counts as the first change: later updates inside settleMs jump.
     lastChangeAt.current = now;
     if (!animate) {
-      current.current = value;
-      setShownValue(value);
+      draw(value);
       return;
     }
     // Ease-out count-up with requestAnimationFrame (no motion library).
     const from = current.current;
+    draw(from);
     const start = performance.now();
     const duration = 900;
     let raf = 0;
     const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / duration);
-      const eased = 1 - Math.pow(1 - k, 3);
-      current.current = from + (value - from) * eased;
-      setShownValue(current.current);
+      const k = Math.min(1, Math.max(0, (t - start) / duration));
+      draw(from + (value - from) * (1 - Math.pow(1 - k, 3)));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, skip, settleMs]);
+  }, [value, skip, settleMs, decimals, suffix]);
 
-  return <span className="yunui-num">{skip ? format(value, decimals, suffix) : format(shownValue, decimals, suffix)}</span>;
+  return <span ref={node} className="yunui-num">{initial}</span>;
 }

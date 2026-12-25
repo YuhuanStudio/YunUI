@@ -36,41 +36,41 @@ export interface StreamHealthProps {
 }
 
 const DOT: Record<StreamState, string> = {
-    idle: "var(--text-muted)",
+    idle: "var(--color-faint)",
     connecting: "var(--warning)",
     open: "var(--success)",
-    closed: "var(--text-muted)",
+    closed: "var(--color-faint)",
     error: "var(--error)",
 };
 
 export function StreamHealth({ title, state, stateLabel, rows, note, action, className }: StreamHealthProps) {
     return (
-        <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl border border-border bg-card px-4 py-3", className)}>
+        <section data-yunui="stream-health" data-state={state} className={cn("rounded-2xl border border-border bg-card p-4", className)}>
             <header className="mb-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                     <h3 className="m-0 text-sm font-semibold">{title}</h3>
-                    <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <p className="m-0 flex items-center gap-1.5 text-2xs text-muted-foreground">
                         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: DOT[state] }} />
                         {stateLabel}
                     </p>
                 </div>
                 {action != null && <div className="shrink-0">{action}</div>}
             </header>
-            <dl className="m-0 grid gap-y-1">
+            <dl className="m-0 divide-y divide-hairline border-t border-hairline">
                 {rows.map((r, i) => (
-                    <div key={i} className="flex items-baseline justify-between gap-3 text-ui">
-                        <dt className="text-muted-foreground">
+                    <div key={i} className="flex min-h-8 items-center justify-between gap-3 text-ui">
+                        <dt className="min-w-0 truncate text-muted-foreground">
                             {r.label}
-                            {r.source != null && <span className="ml-1.5 text-xs">{r.source}</span>}
+                            {r.source != null && <span className="ml-1.5 text-2xs">{r.source}</span>}
                         </dt>
-                        <dd className="m-0 tabular-nums" title={r.value == null ? r.unknownTitle : undefined}>
+                        <dd className="m-0 shrink-0 text-right tabular-nums" title={r.value == null ? r.unknownTitle : undefined}>
                             {r.value == null ? "—" : r.value}
-                            {r.value != null && r.unit != null && <span className="ml-0.5 text-xs text-muted-foreground">{r.unit}</span>}
+                            {r.value != null && r.unit != null && <span className="ml-0.5 text-2xs text-muted-foreground">{r.unit}</span>}
                         </dd>
                     </div>
                 ))}
             </dl>
-            {note != null && <p className="m-0 mt-2 text-xs text-muted-foreground">{note}</p>}
+            {note != null && <p className="m-0 border-t border-hairline pt-2 text-2xs text-muted-foreground">{note}</p>}
         </section>
     );
 }

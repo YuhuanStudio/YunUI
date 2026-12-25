@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge, IconButton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+import { Badge, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives";
+import { IconAction } from "../primitives/parts";
 
 export interface GenerationStatsDetail {
   label: ReactNode;
@@ -14,6 +15,8 @@ export interface GenerationStatsLabels {
   tokens?: string;
   speed?: string;
   latency?: string;
+  /** Name of the latency row in the compact tooltip (`latency` is the unit). @defaultValue "Latency" */
+  latencyName?: string;
   /** Time-to-first-token chip, e.g. "TTFT". */
   ttft?: string;
   /** Prefix-cache chip, e.g. "cached". */
@@ -228,6 +231,8 @@ export function GenerationStats({
   formatCost,
   className,
 }: GenerationStatsProps) {
+  // a tooltip does not open on touch: a tap on the compact button opens it too
+  const [open, setOpen] = useState(false);
   const out = has(outputTokens) ? outputTokens : has(tokens) ? tokens : undefined;
   const speed = tokensPerSecond === null ? undefined : (tokensPerSecond ?? (out && latencyMs && latencyMs > 0 ? (out / latencyMs) * 1000 : undefined));
   const ms = (v: number) => (formatLatency ? formatLatency(v) : `${Math.round(v)} ${labels?.latency ?? "ms"}`);
@@ -251,23 +256,25 @@ export function GenerationStats({
     if (cacheText) rows.push([labels?.cached ?? "Cached", cacheText]);
     if (out != null) rows.push([labels?.outputTokens ?? "Output", `${estimated ? "~" : ""}${compactNumber(out)} ${labels?.tokens ?? "tokens"}`]);
     if (speed != null && Number.isFinite(speed)) rows.push([labels?.speed ?? "tok/s", speed.toFixed(1)]);
-    if (has(latencyMs)) rows.push([labels?.latency ?? "Latency", ms(latencyMs)]);
+    if (has(latencyMs)) rows.push([labels?.latencyName ?? "Latency", ms(latencyMs)]);
     if (has(ttftMs)) rows.push([labels?.ttft ?? "TTFT", ms(ttftMs)]);
     if (has(firstTokenMs)) rows.push([labels?.firstToken ?? "First token", ms(firstTokenMs)]);
     if (has(costUsd)) rows.push([labels?.cost ?? "Cost", usd(costUsd)]);
     return (
       <TooltipProvider delayDuration={180}>
-        <Tooltip>
+        <Tooltip open={open} onOpenChange={setOpen}>
           <TooltipTrigger asChild>
-            <IconButton
+            <IconAction
               data-yunui="generation-stats"
               data-compact
-              size="sm"
-              tooltip={false}
               label={labels?.details ?? "Generation details"}
-              icon={<Info aria-hidden className="size-[15px]" />}
-              className={cn("size-7", className)}
-            />
+              title={undefined}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={(event) => { event.preventDefault(); setOpen(true); }}
+              className={className}
+            >
+              <Info aria-hidden />
+            </IconAction>
           </TooltipTrigger>
           <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised">
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs leading-4">
@@ -323,7 +330,7 @@ export function GenerationStats({
         role={details?.length ? "group" : undefined}
         aria-label={details?.length ? detailsLabel : undefined}
         className={cn(
-          "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 rounded-sm text-xs font-normal tabular-nums text-muted-foreground",
+          "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 rounded-sm text-xs font-normal tabular-nums text-muted-foreground focus-ring",
           className,
         )}
       >
@@ -346,7 +353,7 @@ export function GenerationStats({
       <TooltipProvider delayDuration={200}>
         <Tooltip>
           <TooltipTrigger asChild>{row}</TooltipTrigger>
-          <TooltipContent side="bottom" align="start" className="space-y-1 text-xs tabular-nums">
+          <TooltipContent side="bottom" align="start" className="max-w-[min(280px,calc(100vw-24px))] space-y-1 rounded-xl border border-border bg-popover px-3 py-2 text-xs tabular-nums text-foreground">
             {details.map((d, i) => (
               <div key={i} className="flex justify-between gap-6">
                 <span className="text-muted-foreground">{d.label}</span>

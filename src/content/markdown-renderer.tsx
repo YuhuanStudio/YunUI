@@ -9,8 +9,9 @@ import remarkCjkFriendly from "remark-cjk-friendly";
 import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
-import { Link2, ExternalLink } from "lucide-react";
+import { Check, Link2, ExternalLink } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Kbd } from "../primitives/kbd";
 import { useContentT } from "./use-content-t";
 import { CodeBlock, InlineCode, type CodeBlockEditPayload } from "./code-block";
 import { MermaidDiagram } from "./mermaid-diagram";
@@ -80,14 +81,10 @@ export function MarkdownRenderer({
   renderLink,
   streaming = false,
 }: MarkdownRendererProps) {
-  const fade = useRef<ChunkFadeState>({ prev: -1, total: 0, flip: false });
-  if (!streaming) fade.current.prev = -1;
-  useEffect(() => {
-    const st = fade.current;
-    if (!streaming) return;
-    if (st.total !== st.prev) st.flip = !st.flip;
-    st.prev = st.total;
-  });
+  // Each top-level block is parsed on its own, so a token re-parses only the block it lands in.
+  const blocks = useMemo(() => splitBlocks(content), [content]);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; }, []);
   const components: Components = useMemo(
     () => ({
       p: ({ children }) => (
@@ -270,18 +267,19 @@ export function MarkdownRenderer({
       },
 
       table: ({ children }) => (
-        <div className="card my-4 overflow-x-auto" tabIndex={0}>
-          <table className="min-w-full divide-y divide-hairline">{children}</table>
+        <div className="my-4 overflow-x-auto rounded-2xl border border-border bg-card focus-ring-inset" tabIndex={0}>
+          <table className="min-w-full">{children}</table>
         </div>
       ),
-      thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
-      th: ({ children }) => (
-        <th className="px-4 py-2 text-left text-sm font-semibold text-foreground">
+      thead: ({ children }) => <thead className="bg-muted-soft">{children}</thead>,
+      // `style` carries the column's alignment
+      th: ({ children, style }) => (
+        <th style={style} className="px-3 py-2 text-left text-ui font-semibold text-foreground">
           {children}
         </th>
       ),
-      td: ({ children }) => (
-        <td className="px-4 py-2 text-sm border-t border-hairline">{children}</td>
+      td: ({ children, style }) => (
+        <td style={style} className="border-t border-hairline px-3 py-2 text-ui">{children}</td>
       ),
 
       ul: ({ children }) => (
@@ -299,7 +297,8 @@ export function MarkdownRenderer({
             id={id}
             className={cn(
               "leading-relaxed",
-              isTaskItem && "list-none -ml-6 flex items-start gap-2",
+              // not a flex row: each piece of bold or code in the item would become a column of its own
+              isTaskItem && "relative -ml-6 list-none pl-[26px]!",
             )}
           >
             {children}
@@ -309,23 +308,21 @@ export function MarkdownRenderer({
 
       input: ({ node: _node, type, checked, ...props }) => {
         if (type === "checkbox") {
+          // Drawn like YunUI's Checkbox. It is a Markdown task marker, not a control: it cannot be toggled and
+          // has no name of its own (the text beside it carries the meaning), so it is hidden from assistive
+          // tech and skipped by Tab.
           return (
-            <input
-              type="checkbox"
-              checked={checked}
-              readOnly
-              // Hidden from assistive tech and skipped by Tab. This is a
-              // markdown task marker, not a control: it cannot be toggled, it
-              // has no name of its own, and the item's text — which sits right
-              // beside it in the same <li> — is what carries the meaning. Left
-              // exposed it was announced as an unlabelled checkbox, which axe
-              // flags as critical and which tells a reader nothing.
-              aria-hidden="true"
-              tabIndex={-1}
-              // `accent-*` colours the native checkbox tick (text-* does not).
-              className="mt-1 h-4 w-4 rounded border-hairline accent-(--accent) focus:ring-ring"
-              {...props}
-            />
+            <span aria-hidden="true" className="absolute left-0 top-0.5 flex size-[18px]">
+              <input
+                type="checkbox"
+                checked={checked}
+                readOnly
+                tabIndex={-1}
+                {...props}
+                className="peer pointer-events-none m-0 size-[18px] appearance-none rounded-md border-2 border-edge checked:border-primary checked:bg-primary"
+              />
+              <Check size={13} strokeWidth={3} className="pointer-events-none absolute left-[2.5px] top-[2.5px] hidden text-primary-foreground peer-checked:block" />
+            </span>
           );
         }
         return <input type={type} {...props} />;
@@ -333,25 +330,21 @@ export function MarkdownRenderer({
 
       hr: () => <hr className="my-6 border-t border-hairline" />,
 
-      kbd: ({ children }) => (
-        <kbd className="px-1.5 py-0.5 text-xs font-mono bg-muted border border-border rounded shadow-sm">
-          {children}
-        </kbd>
-      ),
+      kbd: ({ children }) => <Kbd>{children}</Kbd>,
 
       mark: ({ children }) => (
-        <mark className="bg-warning-soft text-foreground px-0.5 rounded">
+        <mark className="rounded-sm bg-warning-soft px-0.5 text-foreground">
           {children}
         </mark>
       ),
 
       details: ({ children }) => (
-        <details className="card my-4 overflow-hidden group">
+        <details className="my-4 overflow-hidden rounded-xl border border-border bg-card px-3 open:pb-2">
           {children}
         </details>
       ),
       summary: ({ children }) => (
-        <summary className="px-4 py-3 cursor-pointer select-none font-medium hover:bg-hover transition-colors">
+        <summary className="-mx-3 cursor-pointer select-none px-3 py-2 font-medium transition-colors hover:bg-hover focus-ring-inset [details[open]>&]:mb-2">
           {children}
         </summary>
       ),
@@ -389,17 +382,103 @@ export function MarkdownRenderer({
         className,
       )}
     >
-      <ReactMarkdown
-        // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
-        remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkMath, remarkCodeMeta]}
-        rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...(streaming ? [rehypeChunkFade(fade.current)] : [])]}
-        urlTransform={(url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url)}
-        components={components}
-      >
-        {content}
-      </ReactMarkdown>
+      {blocks.map((block, index) => (
+        <MarkdownBlock
+          key={index}
+          text={block}
+          streaming={streaming}
+          mounted={mounted}
+          components={components}
+          urlTransform={urlTransform}
+        />
+      ))}
     </div>
   );
+}
+
+const MarkdownBlock = React.memo(function MarkdownBlock({ text, streaming, mounted, components, urlTransform }: {
+  text: string;
+  streaming: boolean;
+  /** True once the answer has been on screen: a block that arrives after that fades in whole. */
+  mounted: React.RefObject<boolean>;
+  components: Components;
+  urlTransform?: (url: string) => string;
+}) {
+  const fade = useRef<ChunkFadeState | null>(null);
+  fade.current ??= { prev: mounted.current ? 0 : -1, total: 0, flip: false };
+  if (!streaming) fade.current.prev = -1;
+  useEffect(() => {
+    const st = fade.current!;
+    if (!streaming) return;
+    if (st.total !== st.prev) st.flip = !st.flip;
+    st.prev = st.total;
+  });
+  return (
+    <ReactMarkdown
+      // remarkCjkFriendly: **粗體（全形標點）**是… — CommonMark won't close emphasis before CJK text after full-width punctuation
+      remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkMath, remarkCodeMeta]}
+      rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitizeMarkdown, rehypeKatex, ...(streaming ? [rehypeChunkFade(fade.current)] : [])]}
+      urlTransform={(url) => defaultUrlTransform(urlTransform ? urlTransform(url) : url)}
+      components={components}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+});
+
+const LIST_ITEM = /^\s*([-+*]|\d{1,9}[.)])(\s|$)/;
+
+/**
+ * Cuts Markdown into blocks that parse the same alone as together: at a blank line followed by an unindented
+ * line, outside fenced code and display math. Text where one block reaches into another (reference links,
+ * footnotes, raw HTML, two headings with one anchor) stays whole.
+ */
+function splitBlocks(source: string): string[] {
+  if (/^ {0,3}(\[[^\]\n]+\]:|<[A-Za-z!/?])/m.test(source) || source.includes("[^")) return [source];
+  const lines = source.split("\n");
+  const blocks: string[] = [];
+  const headings = new Set<string>();
+  let start = 0;
+  let fence = "";
+  let math = false;
+  let blank = false;
+  let list = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (fence) {
+      if (trimmed.startsWith(fence) && trimmed === fence[0].repeat(trimmed.length)) fence = "";
+      continue;
+    }
+    if (math) {
+      if (trimmed.endsWith("$$")) math = false;
+      continue;
+    }
+    if (!trimmed) {
+      blank = true;
+      continue;
+    }
+    const item = LIST_ITEM.test(line);
+    // a list with blank lines between its items is one list: its numbers and spacing depend on all of it
+    if (blank && i > start && !/^\s/.test(line) && !(item && list)) {
+      blocks.push(lines.slice(start, i).join("\n").trimEnd());
+      start = i;
+      list = false;
+    }
+    const heading = /^ {0,3}#{1,6}\s+(.*)/.exec(line)?.[1]
+      ?? (/^ {0,3}(=+|-+)\s*$/.test(line) && !blank ? lines[i - 1] : undefined);
+    if (heading !== undefined) {
+      const anchor = heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+      if (headings.has(anchor)) return [source];
+      headings.add(anchor);
+    }
+    blank = false;
+    list ||= item;
+    fence = /^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+|>\s*)*(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1] ?? "";
+    math = !fence && trimmed.startsWith("$$") && !trimmed.slice(2).includes("$$");
+  }
+  blocks.push(lines.slice(start).join("\n").trimEnd());
+  return blocks;
 }
 
 /** Same-origin, data: and blob: images are the only ones that may load when remote images are blocked. */

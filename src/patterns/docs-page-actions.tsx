@@ -1,17 +1,13 @@
 "use client";
 
 import { Check, Copy, ExternalLink, FileText } from "lucide-react";
-import { useState, useCallback } from "react";
-import { cn } from "../lib/cn";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { copyToClipboard } from "../lib/clipboard";
+import { TextAction } from "../primitives/parts";
 
-// YunUI theme colours, not `fd-*`: the fd family is declared only inside the
-// true-black scope, never in `@theme`, so `text-fd-muted-foreground` and
-// `hover:bg-fd-accent` generated NO css in a consumer without fumadocs — these
-// two buttons shipped unstyled outside YunUI's own docs site.
-const actionClass = cn(
-  "inline-flex items-center gap-1.5 px-2 py-1 text-xs",
-  "text-muted-foreground hover:text-accent-foreground transition-colors rounded-md hover:bg-accent"
-);
+// The look of `TextAction`, for the two of these that are links.
+const linkClass =
+  "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-2xs font-medium text-muted-foreground no-underline transition-colors hover:bg-hover hover:text-foreground focus-ring";
 
 export interface LLMCopyButtonProps {
   markdownUrl: string;
@@ -25,25 +21,29 @@ export interface LLMCopyButtonProps {
 export function LLMCopyButton({ markdownUrl, labels }: LLMCopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
   const handleCopy = useCallback(async () => {
+    let text = window.location.origin + markdownUrl;
     try {
       const res = await fetch(markdownUrl);
-      const text = await res.text();
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      // A 404 page is not the document: copy the address instead.
+      if (res.ok) text = await res.text();
     } catch {
-      await navigator.clipboard.writeText(window.location.origin + markdownUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      // Offline or blocked: the address still helps.
     }
+    if (!(await copyToClipboard(text))) return;
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
   }, [markdownUrl]);
 
   return (
-    <button type="button" onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"} className={actionClass}>
-      {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+    <TextAction onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"}>
+      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
       {copied ? (labels?.copied ?? "Copied") : (labels?.copy ?? "Copy")}
-    </button>
+    </TextAction>
   );
 }
 
@@ -61,7 +61,7 @@ export function ViewOptions({ markdownUrl, githubUrl, labels }: ViewOptionsProps
         href={markdownUrl}
         target="_blank"
         rel="noreferrer noopener"
-        className={cn(actionClass, "no-underline")}
+        className={linkClass}
         title={labels?.markdownTitle ?? "View as Markdown"}
       >
         <FileText className="size-3" />
@@ -72,7 +72,7 @@ export function ViewOptions({ markdownUrl, githubUrl, labels }: ViewOptionsProps
           href={githubUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className={cn(actionClass, "no-underline")}
+          className={linkClass}
           title={labels?.githubTitle ?? "Edit on GitHub"}
         >
           <ExternalLink className="size-3" />

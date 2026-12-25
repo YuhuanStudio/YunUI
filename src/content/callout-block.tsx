@@ -76,13 +76,15 @@ export function CalloutBlock({
     <Alert
       variant={c.variant}
       title={displayTitle}
-      icon={<Icon className="h-4 w-4" />}
+      icon={<Icon className="size-4" />}
+      // part of the text, not news: Alert's live roles would announce every callout in an answer
+      role="note"
       // `not-prose` so the host MarkdownRenderer's prose styles don't inject
       // margins into the Alert's title/body paragraphs (which shoved the title
       // away from the icon). The callout owns its own spacing.
-      className={cn("my-4 not-prose", className)}
+      className={cn("my-4 min-w-0 not-prose first:mt-0 last:mb-0 [overflow-wrap:anywhere]", className)}
     >
-      <div className="[&>p]:my-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+      <div className="[&>p]:my-1 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
         {children}
       </div>
     </Alert>

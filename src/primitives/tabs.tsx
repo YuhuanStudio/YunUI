@@ -61,7 +61,8 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                     // max-w-full: inline-flex sizes to content, so without it a long tab
                     // strip grows past its parent and drags the page sideways on narrow
                     // screens instead of engaging its own overflow-x-auto.
-                    "inline-flex h-9 max-w-full items-center justify-center rounded-xl bg-(--tray-track,var(--bg-elevated)) p-[3px] flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
+                    // `safe`: a strip too long to fit starts at its first tab, so none is cut off out of reach.
+                    "inline-flex h-9 max-w-full items-center [justify-content:safe_center] rounded-xl bg-(--tray-track,var(--bg-elevated)) p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
                     indicator && "relative",
                     className
                 )}

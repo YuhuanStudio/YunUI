@@ -100,7 +100,8 @@ export function StatusPill({
             ...rest,
             "data-tone": tone,
             "data-flat": flat ? "" : undefined,
-            className: cn(rootClass, child.props.className),
+            // a pill drawn about 20px tall still needs a 24px target when it is a button
+            className: cn(rootClass, "hit-area", child.props.className),
             children: content,
         } as Record<string, unknown>)
     ) : (

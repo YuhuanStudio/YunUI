@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ChartEmpty, ChartTooltip, consumeKey, GridLine, Swatch, TONE_VAR, tooltipSide, useWidth } from "./chart-parts";
 import { cn } from "../lib/cn";
+import { monotonePath } from "../lib/monotone-path";
 
 // =====================================================
 // AREA CHART
 // An interactive line/area chart for a single time series — traffic, cost,
-// tokens, latency over time. Smooth bezier curve, gradient area fill, dashed
+// tokens, latency over time. Smooth monotone curve, faint area fill, hairline
 // grid, and a hover guide with a value tooltip. Container-width (ResizeObserver),
 // pure SVG, no chart library. Presentation only: the host supplies the series
 // and (optionally) x-axis labels + a value formatter.
@@ -14,16 +16,6 @@ import { cn } from "../lib/cn";
 // This is the "full" chart; for a tiny at-a-glance trend with no axes/tooltip
 // use `Sparkline` instead.
 // =====================================================
-
-/** Semantic color role → design-token CSS variable. */
-const TONE_VAR: Record<AreaChartTone, string> = {
-  accent: "var(--color-accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  info: "var(--info)",
-  neutral: "var(--color-muted-foreground)",
-};
 
 export type AreaChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 
@@ -45,7 +37,7 @@ export interface AreaChartProps {
   height?: number;
   /** Format a value for the tooltip (e.g. `(v) => "$" + v.toFixed(2)`). */
   formatValue?: (value: number) => ReactNode;
-  /** Draw the dashed horizontal grid. */
+  /** Draw the horizontal grid. */
   showGrid?: boolean;
   /** Enable the hover guide line + value tooltip. */
   showTooltip?: boolean;
@@ -66,9 +58,12 @@ function normalize(data: Array<AreaChartPoint | number>): AreaChartPoint[] {
   return data.map((d) => (typeof d === "number" ? { value: d } : d));
 }
 
+/** Room around the plot for the ringed point at either end and at the top. */
+const PAD = 6;
+
 /**
- * A container-width interactive area chart. Hover to reveal a guide line and a
- * tooltip with the point's label + formatted value.
+ * A container-width interactive area chart. Hover (or focus and use the arrow keys) to reveal a guide
+ * line and a tooltip with the point's label + formatted value.
  */
 export function AreaChart({
   data,
@@ -87,158 +82,111 @@ export function AreaChart({
   const gradientId = useId();
   const stroke = color ?? TONE_VAR[tone];
   const containerRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const width = useWidth(containerRef, 600);
   const [hovered, setHovered] = useState<number | null>(null);
 
   const points = useMemo(() => normalize(data), [data]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const observer = new ResizeObserver((entries) => {
-      if (entries[0]) setWidth(entries[0].contentRect.width);
-    });
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, []);
-
   const values = points.map((p) => (Number.isFinite(p.value) ? p.value : 0));
-  const maxVal = Math.max(...values, 1);
   const minVal = Math.min(...values, 0);
-  const span = maxVal - minVal || 1;
-  const chartWidth = width || 600;
+  const span = Math.max(...values, 1) - minVal || 1;
+  const bottom = height - 1;
+  const x = (i: number) => PAD + (i / Math.max(points.length - 1, 1)) * (width - PAD * 2);
+  const y = (i: number) => bottom - ((values[i]! - minVal) / span) * (bottom - Math.max(PAD, height * 0.1));
 
-  const getPoint = (i: number) => {
-    const x = (i / Math.max(points.length - 1, 1)) * chartWidth;
-    const normalized = (values[i] - minVal) / span;
-    const y = VIEW_H - normalized * VIEW_H * 0.85 - VIEW_H * 0.05;
-    return { x, y };
+  const linePath = monotonePath(points.map((_, i) => ({ x: x(i), y: y(i) })));
+  const areaPath = `${linePath} L ${x(points.length - 1)},${bottom} L ${x(0)},${bottom} Z`;
+  const active = hovered !== null && hovered < points.length ? hovered : null;
+  const fmt = formatValue ?? ((v: number) => String(v));
+  // as many labels as fit, each under its own point
+  const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.min(6, Math.floor(width / 64)))));
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const cur = active ?? points.length;
+    if (e.key === "ArrowLeft") setHovered(Math.max(0, cur - 1));
+    else if (e.key === "ArrowRight") setHovered(Math.min(points.length - 1, active === null ? 0 : cur + 1));
+    else if (e.key === "Escape" && active !== null) {
+      consumeKey(e);
+      setHovered(null);
+      return;
+    } else return;
+    e.preventDefault();
   };
 
-  const linePath = useMemo(() => {
-    if (points.length === 0) return "";
-    const start = getPoint(0);
-    let path = `M ${start.x},${start.y}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const curr = getPoint(i);
-      const next = getPoint(i + 1);
-      const cpx = (curr.x + next.x) / 2;
-      path += ` C ${cpx},${curr.y} ${cpx},${next.y} ${next.x},${next.y}`;
-    }
-    return path;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, values, maxVal, minVal, chartWidth]);
-
-  const areaPath = linePath ? `${linePath} L ${chartWidth},${VIEW_H} L 0,${VIEW_H} Z` : "";
-  const hoveredCoords = hovered !== null ? getPoint(hovered) : null;
-  const fmt = formatValue ?? ((v: number) => String(v));
-
-  const xLabels = points.filter((p) => p.label != null);
+  if (points.length < 2) {
+    return (
+      <div className={cn("w-full", className)} ref={containerRef} style={{ height }}>
+        <ChartEmpty>{noDataLabel}</ChartEmpty>
+      </div>
+    );
+  }
 
   return (
-    <div className={cn("flex flex-col", className)}>
-      <div ref={containerRef} className="relative w-full" style={{ height }}>
-        {points.length < 2 ? (
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">{noDataLabel}</div>
-        ) : (
-          <svg
-            viewBox={`0 0 ${chartWidth} ${VIEW_H}`}
-            preserveAspectRatio="none"
-            className="h-full w-full overflow-visible"
-            role="img"
-            aria-label={ariaLabel}
-            onMouseMove={(e) => {
-              if (!showTooltip) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              const mouseX = e.clientX - rect.left;
-              const idx = Math.min(
-                Math.max(0, Math.round((mouseX / rect.width) * (points.length - 1))),
-                points.length - 1,
-              );
-              setHovered(idx);
-            }}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={stroke} stopOpacity={0.32} />
-                <stop offset="100%" stopColor={stroke} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            {showGrid &&
-              [0, 0.25, 0.5, 0.75, 1].map((tick) => (
-                <line
-                  key={tick}
-                  x1={0}
-                  y1={VIEW_H * tick}
-                  x2={chartWidth}
-                  y2={VIEW_H * tick}
-                  stroke="currentColor"
-                  strokeOpacity={0.1}
-                  strokeDasharray="4 4"
-                  className="text-muted-foreground"
-                />
-              ))}
-            <path d={areaPath} fill={`url(#${gradientId})`} />
-            <path
-              d={linePath}
-              fill="none"
-              stroke={stroke}
-              strokeWidth={strokeWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            {hoveredCoords && (
-              <>
-                <line
-                  x1={hoveredCoords.x}
-                  y1={0}
-                  x2={hoveredCoords.x}
-                  y2={VIEW_H}
-                  stroke={stroke}
-                  strokeOpacity={0.4}
-                  strokeDasharray="4 4"
-                />
-                <circle
-                  cx={hoveredCoords.x}
-                  cy={hoveredCoords.y}
-                  r={4}
-                  fill={stroke}
-                  stroke="var(--color-background)"
-                  strokeWidth={2}
-                  vectorEffect="non-scaling-stroke"
-                />
-              </>
-            )}
-          </svg>
-        )}
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      <div
+        ref={containerRef}
+        className="relative w-full rounded-md focus-ring"
+        style={{ height }}
+        tabIndex={showTooltip ? 0 : undefined}
+        role="group"
+        aria-label={ariaLabel}
+        onKeyDown={showTooltip ? onKey : undefined}
+        onBlur={() => setHovered(null)}
+      >
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio="none"
+          className="block h-full w-full overflow-visible"
+          role="img"
+          aria-label={ariaLabel}
+          onMouseMove={(e) => {
+            if (!showTooltip) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const at = (e.clientX - rect.left) / (rect.width || 1);
+            setHovered(Math.min(points.length - 1, Math.max(0, Math.round(at * (points.length - 1)))));
+          }}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={stroke} stopOpacity={0.16} />
+              <stop offset="100%" stopColor={stroke} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          {showGrid && [0, 0.25, 0.5, 0.75, 1].map((t) => <GridLine key={t} x2={width} y={PAD + (bottom - PAD) * t} base={t === 1} />)}
+          <path d={areaPath} fill={`url(#${gradientId})`} />
+          <path d={linePath} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {active !== null && (
+            <>
+              <line x1={x(active)} x2={x(active)} y1={0} y2={bottom} stroke="var(--chart-marker)" shapeRendering="crispEdges" />
+              <circle cx={x(active)} cy={y(active)} r={4} fill={stroke} stroke="var(--chart-surface)" strokeWidth={2} />
+            </>
+          )}
+        </svg>
 
-        {/* Tooltip — absolutely positioned within the container (no portal). */}
-        {showTooltip && hovered !== null && points[hovered] && chartWidth > 0 && (
-          <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-2 text-xs shadow-raised"
-            style={{
-              left: `${Math.min(Math.max((getPoint(hovered).x / chartWidth) * 100, 8), 92)}%`,
-              top: Math.max((getPoint(hovered).y / VIEW_H) * height - 8, 0),
-            }}
-          >
-            {points[hovered].label != null && (
-              <div className="mb-0.5 font-medium">{points[hovered].label}</div>
-            )}
-            <div className="tabular-nums text-muted-foreground">{fmt(values[hovered])}</div>
-          </div>
+        {showTooltip && active !== null && (
+          <ChartTooltip
+            style={{ top: 0, ...tooltipSide(x(active), width) }}
+            head={points[active]!.label}
+            rows={[{ key: "v", mark: <Swatch color={stroke} />, value: fmt(values[active]!) }]}
+          />
         )}
+        <span className="sr-only" aria-live="polite">
+          {active !== null && <>{points[active]!.label} {fmt(values[active]!)}</>}
+        </span>
       </div>
 
-      {showXAxis && xLabels.length > 1 && (
-        <div className="mt-1.5 flex justify-between px-1 text-xs text-muted-foreground">
-          {points
-            .filter((p, i) => p.label != null && i % Math.ceil(points.length / 6) === 0)
-            .map((p, i) => (
-              <span key={i} className="truncate">
+      {showXAxis && points.some((p) => p.label != null) && (
+        <div className="relative mt-1.5 h-4 text-2xs tabular-nums text-muted-foreground">
+          {points.map((p, i) => {
+            if (p.label == null || i % every !== 0) return null;
+            const at = (x(i) / width) * 100;
+            // each label shifts by its own position, so the ends stay inside
+            return (
+              <span key={i} className="absolute top-0 whitespace-nowrap" style={{ left: `${at}%`, transform: `translateX(-${at}%)` }}>
                 {p.label}
               </span>
-            ))}
+            );
+          })}
         </div>
       )}
     </div>

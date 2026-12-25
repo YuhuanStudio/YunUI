@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import axe from "axe-core";
 
-/** The showcase's scripted assistant, played from the first screen to the last view. */
+/** The showcase's scripted agent: every scenario played through, then the other two views. */
 const workspace = (page: Page) => page.getByTestId("agent-workspace");
 
 async function open(page: Page, width: number, theme: string) {
@@ -12,6 +12,8 @@ async function open(page: Page, width: number, theme: string) {
 }
 
 async function clean(page: Page, state: string) {
+  // A status word that is rolling away is half transparent for a moment; judge the settled screen.
+  await expect(page.locator(".yunui-roll-out")).toHaveCount(0);
   if (!(await page.evaluate(() => "axe" in window))) await page.addScriptTag({ content: axe.source });
   const found = await page.evaluate(async () => {
     const { axe: run } = window as unknown as { axe: typeof axe };
@@ -23,37 +25,63 @@ async function clean(page: Page, state: string) {
 
 for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "true-black"]] as const) {
   test(`agent workspace ${width}px ${theme}`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     await open(page, width, theme);
     const ws = workspace(page);
     await clean(page, "empty");
+    const scenario = (name: string) => ws.getByRole("group", { name: "Scenario" }).getByRole("button", { name, exact: true });
 
-    // a cited answer
-    await ws.getByRole("button", { name: "Why are there two high tides a day?" }).click();
-    await expect(ws.getByRole("button", { name: "2 sources" })).toBeVisible({ timeout: 20_000 });
+    // coding, the first shown: a plan, edits, a failing test, a fix, a permission to push
+    await ws.getByRole("button", { name: "The date range picker drops the last day. Fix it." }).click();
+    const allow = ws.getByRole("button", { name: "Allow", exact: true });
+    await expect(allow).toBeVisible({ timeout: 25_000 });
     await expect(ws.getByText("Thought for 2.2 s")).toBeVisible();
-    await clean(page, "answer");
-
-    // a question, a permission, a background job, its result
-    const prompt = ws.getByRole("textbox", { name: "Message" });
-    await prompt.fill("/guide");
-    await prompt.press("Escape");
-    await ws.getByRole("button", { name: "Send" }).click();
-    await ws.getByRole("checkbox").first().click();
-    await ws.getByRole("button", { name: "Next" }).click();
-    await ws.getByRole("radio").first().click();
-    await ws.getByRole("button", { name: "Submit" }).click();
+    await expect(ws.getByRole("button", { name: /Plan 3 of 4/ })).toBeVisible();
     await clean(page, "approval");
-    await ws.getByRole("button", { name: "Allow", exact: true }).click();
-    await expect(ws.getByRole("progressbar", { name: "Guide progress" })).toBeVisible();
-    await ws.getByRole("button", { name: "Open the study guide" }).click({ timeout: 15_000 });
-    await expect(page.getByRole("dialog", { name: "Tides study guide" })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await allow.click();
+    await expect(ws.getByText("The last day is now included.")).toBeVisible({ timeout: 10_000 });
+    await expect(ws.getByRole("button", { name: /Plan 4 of 4/ })).toBeVisible();
+    await clean(page, "coding done");
 
-    // a quiz with one mistake, then the nudge
-    await prompt.fill("/quiz");
+    // research, by command: sub-agents, pause and resume, a cited report that opens
+    const prompt = ws.getByRole("textbox", { name: "Message" });
+    await prompt.fill("/research");
     await prompt.press("Escape");
     await ws.getByRole("button", { name: "Send" }).click();
+    await expect(ws.getByRole("progressbar", { name: "Research progress" })).toBeVisible();
+    await ws.getByRole("button", { name: "Pause" }).click();
+    await clean(page, "paused");
+    await ws.getByRole("button", { name: "Resume" }).click();
+    await expect(ws.getByRole("button", { name: /2 sources/ })).toBeVisible({ timeout: 20_000 });
+    await ws.getByRole("button", { name: "Open the report" }).click();
+    await expect(page.getByRole("dialog", { name: "Caching the API: three approaches" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await clean(page, "report");
+
+    // operations: a query, a chart, a change that waits, then a rollout
+    await scenario("Operations").click();
+    await ws.getByRole("button", { name: "Jobs are piling up since this morning. Find out why." }).click();
+    await ws.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15_000 });
+    await expect(ws.getByRole("progressbar", { name: "Rollout progress" })).toBeVisible();
+    await expect(ws.getByText("The wait is back to 3 s.")).toBeVisible({ timeout: 15_000 });
+    await clean(page, "rolled out");
+
+    // browsing: pictures of the page, a question in the middle
+    await scenario("Browsing").click();
+    await ws.getByRole("button", { name: "Book a meeting room for Thursday afternoon." }).click();
+    const room = ws.getByRole("radio", { name: /Large room/ });
+    await expect(room).toBeVisible({ timeout: 15_000 });
+    await clean(page, "question");
+    await room.click();
+    await ws.getByRole("button", { name: "Book it" }).click();
+    await expect(ws.getByText("It is in your calendar.")).toBeVisible({ timeout: 15_000 });
+    await clean(page, "booked");
+
+    // learning: a cited answer, a quiz with one mistake, then the nudge
+    await scenario("Learning").click();
+    await ws.getByRole("button", { name: "Why are there two high tides a day? Then quiz me." }).click();
+    await expect(ws.getByRole("button", { name: /2 sources/ })).toBeVisible({ timeout: 20_000 });
+    await expect(ws.getByText("Thought for 2.2 s")).toBeVisible();
     await ws.getByRole("radio", { name: "12 hours 25 minutes" }).click();
     await ws.getByRole("checkbox", { name: "At new moon" }).click();
     await ws.getByRole("radio", { name: "False" }).click();
@@ -75,8 +103,8 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
 test("stop ends a reply where it is", async ({ page }) => {
   await open(page, 1440, "light");
   const ws = workspace(page);
-  await ws.getByRole("button", { name: "Why are there two high tides a day?" }).click();
+  await ws.getByRole("button", { name: "The date range picker drops the last day. Fix it." }).click();
   await ws.getByRole("button", { name: "Stop" }).click();
-  await expect(ws.getByText("Stopped before the answer was finished.")).toBeVisible();
+  await expect(ws.getByText("Stopped before the run was finished.")).toBeVisible();
   await expect(ws.getByRole("button", { name: "Send" })).toBeVisible();
 });

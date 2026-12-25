@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "../lib/cn";
+import { TONE_VAR, trackClass } from "./chart-parts";
 
 // =====================================================
 // STACKED PROGRESS
@@ -11,15 +12,6 @@ import { cn } from "../lib/cn";
 // =====================================================
 
 export type StackedProgressTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
-
-const TONE: Record<StackedProgressTone, string> = {
-    accent: "var(--color-accent, var(--text-primary))",
-    info: "var(--info)",
-    success: "var(--success)",
-    warning: "var(--warning)",
-    error: "var(--error)",
-    neutral: "var(--color-muted-foreground)",
-};
 
 export interface StackedProgressSegment {
     /** Size in the same unit as `total` (tokens, bytes). Negative or non-finite counts as 0. */
@@ -71,7 +63,7 @@ export function StackedProgress({ segments, total, label, valueText, height = 4,
             aria-valuetext={valueText}
             title={tip || valueText}
             data-yunui="stacked-progress"
-            className={cn("flex w-full overflow-hidden rounded-full bg-muted", className)}
+            className={cn("flex w-full overflow-hidden rounded-full", trackClass, className)}
             style={{ height }}
         >
             {segments.map((s, i) =>
@@ -79,8 +71,8 @@ export function StackedProgress({ segments, total, label, valueText, height = 4,
                     <span
                         key={i}
                         data-tone={s.tone}
-                        className="h-full"
-                        style={{ width: `${fractions[i] * 100}%`, backgroundColor: TONE[s.tone] }}
+                        className="h-full last:rounded-r-full"
+                        style={{ width: `${fractions[i] * 100}%`, backgroundColor: TONE_VAR[s.tone] }}
                     />
                 ) : null
             )}

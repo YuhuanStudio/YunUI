@@ -81,7 +81,7 @@ export function ArchiveCalendar({
 }: ArchiveCalendarProps) {
   const { Link } = useYunUI();
   const have = new Set(dates);
-  const sorted = [...dates].sort();
+  const sorted = dates.filter((date) => parts(date)).sort();
   const newest = parts(sorted.at(-1) ?? "");
   const oldest = parts(sorted[0] ?? "");
   if (!newest || !oldest) return null;
@@ -116,19 +116,19 @@ export function ArchiveCalendar({
         return (
           <div key={`${year}-${month}`}>
             <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-semibold tracking-tight tabular-nums">
+              <h3 className="text-sm font-semibold tabular-nums">
                 {formatMonth(year, month)}
               </h3>
               {formatCount && (
-                <span className="text-caption tabular-nums">{formatCount(filled)}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{formatCount(filled)}</span>
               )}
             </div>
-            <div className="grid grid-cols-7 gap-1" role="presentation">
+            <div className="grid grid-cols-7 justify-items-center gap-y-0.5" role="presentation">
               {weekdays.map((label, i) => (
                 <div
                   key={`${label}-${i}`}
                   aria-hidden
-                  className="text-caption grid h-6 place-items-center text-2xs"
+                  className="grid h-6 place-items-center text-2xs font-medium text-muted-foreground"
                 >
                   {label}
                 </div>
@@ -150,7 +150,7 @@ export function ArchiveCalendar({
                       // caught by npm run a11y. What separates a day with an
                       // issue from one without is the border and the weight, not
                       // how faint the number is.
-                      className="text-muted-foreground grid h-8 place-items-center text-xs tabular-nums"
+                      className="grid size-8 place-items-center text-xs tabular-nums text-muted-foreground"
                     >
                       {day}
                     </div>
@@ -160,10 +160,8 @@ export function ArchiveCalendar({
                   <Link
                     key={date}
                     href={href(date)}
-                    // 32px, over the WCAG 2.2 minimum of 24: a calendar cell is
-                    // the smallest tap target on the site and the easiest to
-                    // make too small.
-                    className="border-border hover:border-(--accent) hover:text-(--accent) grid h-8 place-items-center rounded-md border text-xs font-medium tabular-nums transition-colors"
+                    // The day of `Calendar`: 32px, over the WCAG 2.2 minimum of 24.
+                    className="grid size-8 place-items-center rounded-lg border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
                     aria-label={formatDayLabel(date)}
                   >
                     {day}

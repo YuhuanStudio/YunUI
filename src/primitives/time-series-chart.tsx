@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "../lib/cn";
 import { monotonePath } from "../lib/monotone-path";
+import { axisText, ChartEmpty, ChartLegend, ChartTooltip, consumeKey, GridLine, Swatch, TONE_VAR, tooltipSide } from "./chart-parts";
 
 export type TimeSeriesTone = "accent" | "info" | "success" | "warning" | "error" | "neutral";
 
@@ -76,18 +77,9 @@ export interface TimeSeriesChartProps {
   className?: string;
 }
 
-const TONE_COLOR: Record<TimeSeriesTone, string> = {
-  accent: "var(--color-accent)",
-  info: "var(--info)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  error: "var(--error)",
-  neutral: "var(--color-muted-foreground)",
-};
-
 const DEFAULT_HEIGHT = 252;
 const DEFAULT_WIDTH = 640;
-const MARGIN = { top: 14, right: 14, bottom: 34, left: 54 };
+const MARGIN = { top: 8, right: 10, bottom: 22 };
 const Y_TICK_COUNT = 5;
 const X_TICK_COUNT = 5;
 
@@ -287,7 +279,6 @@ export function TimeSeriesChart({
   }, [series]);
   const visibleSeries = useMemo(() => definitions.filter((item) => !hiddenKeys.has(item.key)), [definitions, hiddenKeys]);
   const maxGapValue = maxGap !== undefined && Number.isFinite(maxGap) && maxGap >= 0 ? maxGap : undefined;
-  const plotWidth = Math.max(1, width - MARGIN.left - MARGIN.right);
   const plotHeight = Math.max(1, height - MARGIN.top - MARGIN.bottom);
 
   useEffect(() => {
@@ -343,17 +334,20 @@ export function TimeSeriesChart({
     }
     return ticks;
   }, [hasPlottableValues, minY, maxY, integerOnly, formatY]);
+  // the value gutter is as wide as its widest label
+  const left = Math.max(28, Math.ceil(Math.max(1, ...yTicks.map((tick) => formatY(tick).length)) * 6.4) + 12);
+  const plotWidth = Math.max(1, width - left - MARGIN.right);
   const widestXLabel = useMemo(() => points.reduce((length, point) => Math.max(length, formatX(point.x).length), 0), [points, formatX]);
   const minXLabelSpacing = Math.max(80, widestXLabel * 6.5 + 16);
   const xTickCount = Math.max(1, Math.min(X_TICK_COUNT, Math.floor(plotWidth / minXLabelSpacing) + 1));
   const xTickValues = useMemo(() => hasPlottableValues ? (xTicks ? xTicks.filter((tick) => tick >= minX && tick <= maxX) : selectXTickValues(points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing)) : [], [hasPlottableValues, xTicks, points, minX, maxX, xTickCount, plotWidth, minXLabelSpacing]);
   const { xScale, yScale } = useMemo(() => ({
-    xScale: (x: number) => MARGIN.left + ((x - minX) / (maxX - minX || 1)) * plotWidth,
+    xScale: (x: number) => left + ((x - minX) / (maxX - minX || 1)) * plotWidth,
     yScale: (y: number) => MARGIN.top + plotHeight - ((y - minY) / (maxY - minY || 1)) * plotHeight,
-  }), [minX, maxX, minY, maxY, plotWidth, plotHeight]);
+  }), [minX, maxX, minY, maxY, left, plotWidth, plotHeight]);
   const plottedSeries = useMemo(() => visibleSeries.map((definition) => ({
     definition,
-    color: definition.color ?? TONE_COLOR[definition.tone ?? "accent"],
+    color: definition.color ?? TONE_VAR[definition.tone ?? "accent"],
     segments: segmentsForSeries(points, definition, xScale, yScale, maxGapValue).flatMap((segment): PlotSegment[] => segment.length === 1
       ? [{ point: segment[0] }]
       : collecting ? segment.map((point): PlotSegment => ({ point })) : [{ path: monotonePath(segment) }]),
@@ -364,7 +358,7 @@ export function TimeSeriesChart({
   const xFormatter = formatX;
   const yFormatter = formatY;
   const clipId = `${instanceId}-plot-clip`;
-  const chartWidth = Math.max(width, MARGIN.left + MARGIN.right + 1);
+  const chartWidth = Math.max(width, left + MARGIN.right + 1);
 
   const setActivePoint = (nextX: number | null, fromKeyboard: boolean) => {
     pointerSelectionRef.current = !fromKeyboard && !controlledActiveX && nextX !== null;
@@ -387,14 +381,14 @@ export function TimeSeriesChart({
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width) return;
     const svgX = ((event.clientX - rect.left) / rect.width) * chartWidth;
-    const domainX = minX + ((svgX - MARGIN.left) / plotWidth) * (maxX - minX);
+    const domainX = minX + ((svgX - left) / plotWidth) * (maxX - minX);
     const index = closestPointIndex(points, domainX);
     setActivePoint(points[index]!.x, false);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!canNavigate) return;
-    if (event.key === "Escape") { event.preventDefault(); setActivePoint(null, true); return; }
+    if (event.key === "Escape") { if (selectedX !== null) { consumeKey(event); setActivePoint(null, true); } return; }
     const currentIndex = activePoint ? closestPointIndex(points, activePoint.x) : -1;
     let nextIndex: number | undefined;
     if (event.key === "ArrowRight") nextIndex = currentIndex < 0 ? 0 : Math.min(points.length - 1, currentIndex + 1);
@@ -415,42 +409,22 @@ export function TimeSeriesChart({
     });
   };
 
-  const tooltipX = activePoint ? xScale(activePoint.x) : 0;
-  const tooltipMaxWidth = Math.max(0, Math.min(288, chartWidth - 16));
-  const tooltipHalf = tooltipMaxWidth / 2;
-  const tooltipLeft = activePoint
-    ? Math.max(8 + tooltipHalf, Math.min(chartWidth - 8 - tooltipHalf, tooltipX))
-    : 0;
   const noDataText = data.length === 0 ? emptyLabel : definitions.length > 0 && visibleSeries.length === 0 ? hiddenLabel : unavailableLabel;
 
   return (
     <figure className={cn("min-w-0", className)} data-yunui="time-series-chart" data-active-x={activePoint?.x ?? undefined}>
       {showLegend && definitions.length > 0 ? (
-        <div className="mb-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={`${ariaLabel} ${legendLabel}`}>
-          {definitions.map((definition) => {
-            const visible = !hiddenKeys.has(definition.key);
-            const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
-            return (
-              <button
-                key={definition.key}
-                type="button"
-                aria-pressed={visible}
-                onClick={() => toggleSeries(definition.key)}
-                className={cn(
-                  "btn btn-ghost btn-sm yunui-fine-print inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-2xs",
-                  !visible && "opacity-50",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-3 shrink-0 border-t-2"
-                  style={{ borderColor: color, borderStyle: definition.dashed ? "dashed" : "solid" }}
-                />
-                {definition.label}
-              </button>
-            );
-          })}
-        </div>
+        <ChartLegend
+          className="mb-1.5"
+          label={`${ariaLabel} ${legendLabel}`}
+          onToggle={toggleSeries}
+          items={definitions.map((definition) => ({
+            key: definition.key,
+            label: definition.label,
+            mark: <Swatch color={definition.color ?? TONE_VAR[definition.tone ?? "accent"]} dashed={definition.dashed} />,
+            off: hiddenKeys.has(definition.key),
+          }))}
+        />
       ) : null}
 
       <div
@@ -480,30 +454,26 @@ export function TimeSeriesChart({
             onPointerMove={handlePointerMove}
           >
             <defs>
-              <clipPath id={clipId}><rect x={MARGIN.left} y={MARGIN.top} width={plotWidth} height={plotHeight} /></clipPath>
+              {/* room for the ringed points on the edges and for the top value */}
+              <clipPath id={clipId}><rect x={left - 6} y={MARGIN.top - 6} width={plotWidth + 12} height={plotHeight + 12} /></clipPath>
             </defs>
-            {yTicks.map((tick) => {
+            {yTicks.map((tick, index) => {
               const y = yScale(tick);
               return (
                 <g key={`y-${tick}`}>
-                  <line x1={MARGIN.left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-default)" strokeDasharray="3 5" strokeOpacity="0.72" />
-                  <text data-axis="y" x={MARGIN.left - 8} y={y + 3.5} textAnchor="end" fill="var(--text-tertiary)" fontSize="10" fontFamily="var(--font-mono, ui-monospace, monospace)">{yFormatter(tick)}</text>
+                  <GridLine x1={left} x2={chartWidth - MARGIN.right} y={y} base={index === 0} />
+                  <text {...axisText} data-axis="y" x={left - 8} y={y} textAnchor="end" dominantBaseline="middle">{yFormatter(tick)}</text>
                 </g>
               );
             })}
             {xTickValues.map((tick) => {
               const x = xScale(tick);
-              const anchor = x < MARGIN.left + 26 ? "start" : x > chartWidth - MARGIN.right - 26 ? "end" : "middle";
-              return (
-                <g key={`x-${tick}`}>
-                  <line x1={x} x2={x} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--border-default)" strokeOpacity="0.22" />
-                  <text data-axis="x" x={x} y={height - 9} textAnchor={anchor} fill="var(--text-tertiary)" fontSize="10" fontFamily="var(--font-mono, ui-monospace, monospace)">{xFormatter(tick)}</text>
-                </g>
-              );
+              const anchor = x < left + 26 ? "start" : x > chartWidth - MARGIN.right - 26 ? "end" : "middle";
+              return <text {...axisText} key={`x-${tick}`} data-axis="x" x={x} y={height - 7} textAnchor={anchor}>{xFormatter(tick)}</text>;
             })}
             {idle ? [1, 2].map((third) => {
               const y = MARGIN.top + (plotHeight * third) / 3;
-              return <line key={`idle-${third}`} data-idle-rule="true" x1={MARGIN.left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
+              return <line key={`idle-${third}`} data-idle-rule="true" x1={left} x2={chartWidth - MARGIN.right} y1={y} y2={y} stroke="var(--border-hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
             }) : null}
             <g clipPath={`url(#${clipId})`}>
               {plottedSeries.map(({ definition, color, segments }) => {
@@ -514,16 +484,16 @@ export function TimeSeriesChart({
                       : <path key={`${definition.key}-segment-${index}`} d={segment.path ?? ""} fill="none" stroke={color} strokeWidth="1.5" strokeDasharray={definition.dashed ? "5 4" : undefined} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}
                     {activePoint ? (() => {
                       const value = validValue(activePoint.values[definition.key]);
-                      return value === undefined ? null : <circle cx={xScale(activePoint.x)} cy={yScale(value)} r="3.25" fill="var(--bg-card)" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />;
+                      return value === undefined ? null : <circle cx={xScale(activePoint.x)} cy={yScale(value)} r="3.25" fill="var(--chart-surface)" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />;
                     })() : null}
                   </g>
                 );
               })}
-              {activePoint ? <line x1={xScale(activePoint.x)} x2={xScale(activePoint.x)} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--text-tertiary)" strokeOpacity="0.65" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" /> : null}
+              {activePoint ? <line x1={xScale(activePoint.x)} x2={xScale(activePoint.x)} y1={MARGIN.top} y2={height - MARGIN.bottom} stroke="var(--chart-marker)" shapeRendering="crispEdges" /> : null}
             </g>
           </svg>
         ) : (
-          <div role="status" className="flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">{noDataText}</div>
+          <ChartEmpty role="status" className="min-h-[180px]">{noDataText}</ChartEmpty>
         )}
 
         {collecting && hasPlottableValues ? (
@@ -533,30 +503,31 @@ export function TimeSeriesChart({
         ) : null}
 
         {activePoint && hasPlottableValues ? (
-          <div
+          <ChartTooltip
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 z-10 max-h-40 overflow-auto rounded-lg border border-border bg-card px-3 py-2 shadow-raised"
-            style={{ left: tooltipLeft, maxWidth: tooltipMaxWidth, transform: "translateX(-50%)" }}
-          >
-            <p className="yunui-fine-print mb-1 whitespace-nowrap font-mono text-2xs text-muted-foreground">{xFormatter(activePoint.x)}</p>
-            <div className="space-y-1">
-              {definitions.map((definition) => {
-                const value = validValue(activePoint.values[definition.key]);
-                const color = definition.color ?? TONE_COLOR[definition.tone ?? "accent"];
-                return <div key={definition.key} className="yunui-fine-print flex min-w-0 items-baseline justify-between gap-4 text-2xs"><span className="min-w-0 truncate" style={{ color }}>{definition.label}</span><span className="shrink-0 font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></div>;
-              })}
-            </div>
-          </div>
+            className="max-h-40"
+            style={{ top: 4, ...tooltipSide(xScale(activePoint.x), chartWidth) }}
+            head={xFormatter(activePoint.x)}
+            rows={definitions.map((definition) => {
+              const value = validValue(activePoint.values[definition.key]);
+              return {
+                key: definition.key,
+                mark: <Swatch color={definition.color ?? TONE_VAR[definition.tone ?? "accent"]} dashed={definition.dashed} />,
+                label: definition.label,
+                value: value === undefined ? missingValueLabel : yFormatter(value),
+              };
+            })}
+          />
         ) : null}
       </div>
 
       {showReadout && readoutPoint ? (
-        <div className="mt-2 flex min-h-8 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md bg-muted-soft px-2.5 py-2 text-2xs yunui-fine-print" aria-live="off" data-yunui="time-series-readout">
-          <span className="font-mono text-muted-foreground">{xFormatter(readoutPoint.x)}</span>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xs tabular-nums yunui-fine-print" aria-live="off" data-yunui="time-series-readout">
+          <span className="text-muted-foreground">{xFormatter(readoutPoint.x)}</span>
           {definitions.map((definition) => {
             const value = validValue(readoutPoint.values[definition.key]);
             const visible = !hiddenKeys.has(definition.key);
-            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="yunui-readout-value font-mono tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
+            return <span key={definition.key} className={cn("inline-flex items-baseline gap-1", !visible && "opacity-50")}><span className="text-muted-foreground">{definition.label}</span><span className="yunui-readout-value tabular-nums text-foreground">{value === undefined ? missingValueLabel : yFormatter(value)}</span></span>;
           })}
         </div>
       ) : null}

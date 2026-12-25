@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause, Download } from "lucide-react";
 import { cn } from "../lib/cn";
+import { IconAction } from "../primitives/parts";
+import { Slider } from "../primitives/slider";
 
 // =====================================================
 // AUDIO PLAYER
@@ -17,6 +19,8 @@ export interface AudioPlayerLabels {
   pause?: string;
   seek?: string;
   download?: string;
+  /** Shown when the source cannot be loaded. */
+  error?: string;
 }
 
 export interface AudioPlayerProps {
@@ -49,62 +53,57 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   // Reset transport state whenever the source changes.
   useEffect(() => {
     setPlaying(false);
     setCurrent(0);
     setDuration(0);
+    setFailed(false);
   }, [src]);
 
   const toggle = () => {
     const el = audioRef.current;
     if (!el) return;
     if (el.paused) {
-      void el.play();
+      // A refused or broken source rejects; `onError` is what tells the reader.
+      void Promise.resolve(el.play()).catch(() => {});
     } else {
       el.pause();
     }
   };
 
-  const seek = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const seek = ([t]: number[]) => {
     const el = audioRef.current;
     if (!el) return;
-    const t = Number(e.target.value);
     el.currentTime = t;
     setCurrent(t);
   };
 
-  const pct = duration > 0 ? (current / duration) * 100 : 0;
+  const playLabel = playing ? (labels?.pause ?? "Pause") : (labels?.play ?? "Play");
 
   return (
-    <div className={cn("flex flex-col gap-2 rounded-xl border border-border bg-card p-3", className)}>
-      {title && <div className="truncate text-sm font-medium">{title}</div>}
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? (labels?.pause ?? "Pause") : (labels?.play ?? "Play")}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity hover:opacity-90"
-        >
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-px" />}
-        </button>
+    <div className={cn("flex flex-col gap-2 rounded-2xl border border-border bg-card p-3", className)}>
+      {title && <div title={title} className="truncate text-ui font-medium">{title}</div>}
+      <div className="flex items-center gap-2">
+        <IconAction size="md" label={playLabel} onClick={toggle} className="rounded-full bg-hover text-foreground hover:bg-selected">
+          {playing ? <Pause /> : <Play className="translate-x-px" />}
+        </IconAction>
 
-        <input
-          type="range"
+        <Slider
+          size="sm"
+          label={labels?.seek ?? "Seek"}
           min={0}
-          max={duration || 0}
-          step="any"
-          value={current}
-          onChange={seek}
-          aria-label={labels?.seek ?? "Seek"}
-          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-muted accent-[var(--color-accent)]"
-          style={{
-            background: `linear-gradient(to right, var(--color-accent) ${pct}%, var(--color-muted) ${pct}%)`,
-          }}
+          max={duration || 1}
+          step={Math.min(1, duration / 100) || 1}
+          value={[current]}
+          onValueChange={seek}
+          disabled={!duration}
+          className="h-6 min-w-0 flex-1 cursor-pointer data-disabled:cursor-default data-disabled:opacity-50"
         />
 
-        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-muted-foreground">
           {fmtTime(current)} / {fmtTime(duration)}
         </span>
 
@@ -113,12 +112,14 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
             href={src}
             download={downloadName}
             aria-label={labels?.download ?? "Download audio"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+            title={labels?.download ?? "Download audio"}
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
           >
-            <Download className="h-4 w-4" />
+            <Download size={14} aria-hidden />
           </a>
         )}
       </div>
+      {failed && <p role="alert" className="m-0 text-xs text-error">{labels?.error ?? "Could not load audio"}</p>}
 
       <audio
         ref={audioRef}
@@ -129,6 +130,7 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
         onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onEnded={() => setPlaying(false)}
+        onError={() => setFailed(true)}
         className="hidden"
       />
     </div>

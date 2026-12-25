@@ -14,7 +14,10 @@ import { ChatMessageList } from "../chat/chat-message-list";
 import { ChatSources, type ChatSourcesLabels } from "../chat/chat-sources";
 import type { StreamingSource } from "../chat/chat-streaming-text";
 import { useStreamReveal } from "../chat/use-stream-reveal";
+import { AgentJobCard, type AgentJobCardProps } from "./agent-job-card";
+import { AgentPlan, type AgentPlanProps } from "./agent-plan";
 import { AgentRunStatus, type AgentRunState } from "./agent-run-status";
+import { ArtifactCard, type ArtifactCardProps } from "./artifact-card";
 import {
   AgentTimeline,
   type AgentTimelineEntry,
@@ -47,7 +50,37 @@ export interface AgentChatReasoning {
   labels?: ThinkingBlockLabels;
 }
 
+/**
+ * One piece of a reply that alternates between words and work. `id` must be stable: it keeps a part's open state and
+ * its streaming position. A part is redrawn only when one of its own fields changes, so keep the arrays and callbacks
+ * of finished parts (and `renderContent`) identical between renders.
+ */
+export type AgentReplyPart = { id: string } & (
+  | { type: "text"; content: string; streaming?: boolean }
+  | ({ type: "reasoning" } & AgentChatReasoning)
+  | {
+      type: "tools";
+      entries: AgentTimelineEntry[];
+      labels?: AgentTimelineLabels;
+      /** These win over the reply's handlers, for this part's approvals. */
+      onApprove?: (id: string) => void;
+      onReject?: (id: string) => void;
+      onApproveAlways?: (id: string) => void;
+    }
+  | ({ type: "plan" } & AgentPlanProps)
+  | ({ type: "question" } & ApprovalQuestionProps)
+  | ({ type: "artifact" } & ArtifactCardProps)
+  | ({ type: "job" } & AgentJobCardProps)
+  | { type: "node"; node: React.ReactNode }
+);
+
 export interface AgentReplyProps {
+  /**
+   * The reply in order: say something, run tools, say more, show a file, ask, go on. When given, it is what the body is
+   * made of, and `reasoning`, `tools`, `content` and `questions` are not drawn. `confidence`, `footer`, sources and
+   * actions stay at the end.
+   */
+  parts?: readonly AgentReplyPart[];
   /** The answer text. Paced for display while `streaming`. */
   content?: string;
   /** The answer is still arriving. */
@@ -82,11 +115,132 @@ export interface AgentReplyProps {
   className?: string;
 }
 
+type PartContext = Pick<AgentReplyProps, "renderContent" | "renderReasoning" | "sources" | "structured" | "onApprove" | "onReject" | "onApproveAlways">;
+
+function Answer({ content, streaming, sources, structured, renderContent }: { content: string; streaming: boolean } & Pick<PartContext, "sources" | "structured" | "renderContent">) {
+  // Word chunks on a frame clock with catch-up: a burst never trails far behind and the renderer only appends.
+  const shown = useStreamReveal(content, { active: streaming && !!content });
+  if (structured && !streaming) return <JsonView value={content} {...structured} />;
+  if (renderContent) return <>{renderContent(shown, { streaming, sources })}</>;
+  return <p className="whitespace-pre-wrap text-sm leading-7">{shown}</p>;
+}
+
+function Reasoning({ reasoning, defaultOpen, renderReasoning }: { reasoning: AgentChatReasoning; defaultOpen: boolean; renderReasoning?: PartContext["renderReasoning"] }) {
+  // Open while it is the live thing, folded after; a click wins.
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  return (
+    <ThinkingBlock
+      content={reasoning.content}
+      isStreaming={Boolean(reasoning.streaming)}
+      doneLabel={reasoning.doneLabel}
+      steps={reasoning.steps}
+      labels={reasoning.labels}
+      renderContent={renderReasoning}
+      open={userOpen ?? defaultOpen}
+      onOpenChange={setUserOpen}
+    />
+  );
+}
+
+function PartView({ part, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { part: AgentReplyPart }) {
+  switch (part.type) {
+    case "text":
+      return <Answer content={part.content} streaming={Boolean(part.streaming)} sources={sources} structured={structured} renderContent={renderContent} />;
+    case "reasoning":
+      return <Reasoning reasoning={part} defaultOpen={Boolean(part.streaming)} renderReasoning={renderReasoning} />;
+    case "tools":
+      return (
+        <AgentTimeline
+          blocks={part.entries}
+          labels={part.labels}
+          onApprove={part.onApprove ?? onApprove}
+          onReject={part.onReject ?? onReject}
+          onApproveAlways={part.onApproveAlways ?? onApproveAlways}
+        />
+      );
+    case "plan": {
+      const { type: _type, id: _id, className, ...plan } = part;
+      return <AgentPlan {...plan} className={cn("max-w-md", className)} />;
+    }
+    case "question": {
+      const { type: _type, id: _id, ...question } = part;
+      return <ApprovalQuestion {...question} />;
+    }
+    case "artifact": {
+      const { type: _type, id: _id, className, ...artifact } = part;
+      return <ArtifactCard {...artifact} className={cn("max-w-md", className)} />;
+    }
+    case "job": {
+      const { type: _type, id: _id, className, ...job } = part;
+      return <AgentJobCard {...job} className={cn("max-w-md", className)} />;
+    }
+    case "node":
+      return <>{part.node}</>;
+  }
+}
+
+/** Two parts are the same drawing when their own fields are; a host that rebuilds its part objects still skips the unchanged ones. */
+function sameFields(a: object, b: object) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
+const Part = React.memo(PartView, ({ part: a, ...rest }, { part: b, ...next }) => sameFields(a, b) && sameFields(rest, next));
+
+/** A part with nothing to show must not leave a gap behind. */
+function hasSomething(part: AgentReplyPart) {
+  if (part.type === "text") return part.content !== "";
+  if (part.type === "reasoning") return Boolean(part.content?.trim() || part.steps?.length);
+  if (part.type === "tools") return part.entries.length > 0;
+  if (part.type === "plan") return part.items.length > 0;
+  if (part.type === "node") return part.node != null && part.node !== false;
+  return true;
+}
+
+/** A handler with one identity for the life of the reply, so a host's inline callback does not redraw every part. */
+function useStableHandler(handler: ((id: string) => void) | undefined) {
+  const latest = React.useRef(handler);
+  React.useLayoutEffect(() => { latest.current = handler; });
+  const stable = React.useCallback((id: string) => latest.current?.(id), []);
+  return handler ? stable : undefined;
+}
+
+function Parts({ parts, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { parts: readonly AgentReplyPart[] }) {
+  const approve = useStableHandler(onApprove);
+  const reject = useStableHandler(onReject);
+  const always = useStableHandler(onApproveAlways);
+  const shown = parts.filter(hasSomething);
+  return (
+    <div data-yunui="agent-reply-parts">
+      {shown.map((part, index) => {
+        // 16 between words and work, 8 within one stretch of either.
+        const turn = index > 0 && (part.type === "text") !== (shown[index - 1].type === "text");
+        const text = part.type === "text";
+        return (
+          <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : "mt-2"))}>
+            <Part
+              part={part}
+              renderContent={text ? renderContent : undefined}
+              sources={text ? sources : undefined}
+              structured={text ? structured : undefined}
+              renderReasoning={part.type === "reasoning" ? renderReasoning : undefined}
+              onApprove={part.type === "tools" ? approve : undefined}
+              onReject={part.type === "tools" ? reject : undefined}
+              onApproveAlways={part.type === "tools" ? always : undefined}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
- * The body of an assistant reply: reasoning, tool timeline, answer text and the answer row (actions plus "N sources").
+ * The body of an assistant reply: reasoning, tool timeline, answer text (or ordered `parts`) and the answer row (actions plus "N sources").
  * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
  */
 export function AgentReply({
+  parts,
   content = "",
   streaming = false,
   reasoning,
@@ -107,46 +261,37 @@ export function AgentReply({
   renderReasoning,
   className,
 }: AgentReplyProps) {
-  const [userOpen, setUserOpen] = useState<boolean | null>(null);
-  // Word chunks on a frame clock with catch-up: a burst never trails far behind and the renderer only appends.
-  const shown = useStreamReveal(content, { active: streaming && !!content });
-  const reasoningOpen = userOpen ?? (streaming && !content);
   const showText = Boolean(content) || (!streaming && !reasoning && emptyText != null);
   return (
     <div data-yunui="agent-reply" className={cn("min-w-0 space-y-2", className)}>
-      {reasoning?.content?.trim() || reasoning?.steps?.length ? (
-        <ThinkingBlock
-          content={reasoning.content}
-          isStreaming={Boolean(reasoning.streaming)}
-          doneLabel={reasoning.doneLabel}
-          steps={reasoning.steps}
-          labels={reasoning.labels}
-          renderContent={renderReasoning}
-          open={reasoningOpen}
-          onOpenChange={setUserOpen}
-        />
-      ) : null}
-      {tools && tools.length > 0 ? (
-        <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
-      ) : null}
-      {showText ? (
-        content && structured && !streaming ? (
-          <JsonView value={content} {...structured} />
-        ) : content ? (
-          renderContent ? (
-            renderContent(shown, { streaming: streaming && !!content, sources })
-          ) : (
-            <p className="whitespace-pre-wrap text-sm leading-7">{shown}</p>
-          )
-        ) : (
+      {parts ? (
+        parts.some(hasSomething) ? (
+          <Parts parts={parts} renderContent={renderContent} renderReasoning={renderReasoning} sources={sources} structured={structured} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
+        ) : !streaming && emptyText != null ? (
           <p className="text-sm text-muted-foreground">{emptyText}</p>
-        )
-      ) : null}
-      {questions ? (
-        <div data-yunui="agent-reply-questions">
-          <ApprovalQuestion {...questions} />
-        </div>
-      ) : null}
+        ) : null
+      ) : (
+        <>
+          {reasoning?.content?.trim() || reasoning?.steps?.length ? (
+            <Reasoning reasoning={reasoning} defaultOpen={streaming && !content} renderReasoning={renderReasoning} />
+          ) : null}
+          {tools && tools.length > 0 ? (
+            <AgentTimeline blocks={tools} labels={toolsLabels} onApprove={onApprove} onReject={onReject} onApproveAlways={onApproveAlways} />
+          ) : null}
+          {showText ? (
+            content ? (
+              <Answer content={content} streaming={streaming} sources={sources} structured={structured} renderContent={renderContent} />
+            ) : (
+              <p className="text-sm text-muted-foreground">{emptyText}</p>
+            )
+          ) : null}
+          {questions ? (
+            <div data-yunui="agent-reply-questions">
+              <ApprovalQuestion {...questions} />
+            </div>
+          ) : null}
+        </>
+      )}
       {confidence && confidence.tokens.length > 0 ? <TokenConfidence {...confidence} /> : null}
       {footer}
       {sources && sources.length > 0 ? (
@@ -163,6 +308,8 @@ export interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
   id: string;
   role: "user" | "assistant";
   name?: React.ReactNode;
+  /** This row's avatar, for a thread with more than one assistant; wins over `assistantAvatar`. */
+  avatar?: React.ReactNode;
   /** Chips after the name (generation stats, model, mode). */
   badges?: React.ReactNode;
   /** The run-status badge beside the name. */
@@ -288,7 +435,7 @@ export function AgentChat({
             {hasTurns ? (
               <div className={cn("mx-auto w-full pb-6 pt-2", wide && "max-w-5xl")} data-chat-column="">
                 {messages.map((message) => {
-                  const { id, role, name, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
+                  const { id, role, name, avatar, badges, status, attachments, edit, versions, className: messageClass, content, ...reply } = message;
                   const versionsNode = versions && versions.count > 1 ? <MessageVersions {...versions} /> : null;
                   if (role === "user") {
                     const editing = Boolean(edit) && editingId === id;
@@ -322,7 +469,7 @@ export function AgentChat({
                       role="assistant"
                       density="compact"
                       name={name}
-                      avatar={assistantAvatar}
+                      avatar={avatar ?? assistantAvatar}
                       // On a phone the avatar gutter is dropped: 38 px of the width is worth more as text.
                       className={cn("max-sm:gap-0 max-sm:[&>div:first-child:not(:only-child)]:hidden", messageClass)}
                       badges={

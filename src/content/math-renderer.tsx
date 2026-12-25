@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import katex from "katex";
+import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useContentT } from "./use-content-t";
 
@@ -28,13 +29,9 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
       katex.render(math, containerRef.current, {
         displayMode: block,
         throwOnError: false,
-        // KaTeX writes this straight into inline styles, so it cannot be a
-        // class. Read the live token instead of hardcoding a red that matches
-        // neither theme; fall back only if the stylesheet has not loaded.
-        errorColor:
-          (typeof window !== "undefined" &&
-            getComputedStyle(document.documentElement).getPropertyValue("--error").trim()) ||
-          "#cc0000",
+        // KaTeX writes this straight into inline styles, so it cannot be a class. The variable itself, so it
+        // follows the theme and costs no style read per formula.
+        errorColor: "var(--error)",
         strict: false,
         // trust:false — untrusted math must not enable \href{javascript:...},
         // \includegraphics, \htmlData etc. (KaTeX XSS surface).
@@ -64,12 +61,13 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
     return (
       <span
         className={cn(
-          "text-error bg-error-soft px-1 rounded",
-          block ? "block my-2 p-2 text-center" : "inline",
+          "items-center gap-1 rounded-md border surface-error px-1.5 text-xs text-error [overflow-wrap:anywhere]",
+          block ? "my-2 flex justify-center py-2" : "inline-flex",
           className,
         )}
       >
-        <span className="text-xs">⚠️ {error}</span>
+        <AlertCircle aria-hidden className="size-3 shrink-0" />
+        {error}
       </span>
     );
   }
@@ -81,7 +79,7 @@ export function MathRenderer({ math, block = false, className }: MathRendererPro
            it is pointer-only. WCAG 2.1.1. */
         tabIndex={0}
         className={cn(
-          "my-4 py-4 overflow-x-auto text-center",
+          "my-4 overflow-x-auto rounded-md py-4 text-center focus-ring-inset",
           "[&_.katex]:text-lg",
           className,
         )}

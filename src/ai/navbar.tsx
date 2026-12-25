@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect, useMemo, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "../primitives/theme-toggle";
+import { Button } from "../primitives/button";
+import { panelClass } from "../primitives/parts";
+import { useDismissOnOutside } from "../lib/hooks";
+import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 
 export interface NavLink {
@@ -100,6 +104,21 @@ export function Navbar({
     const { Link, Image } = useYunUI();
     const [scrollSection, setScrollSection] = useState<string>("");
     const [menuOpen, setMenuOpen] = useState(false);
+    const navRef = useRef<HTMLElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    // A layer of its own would not work here: inside the bar's backdrop filter `fixed` covers only the bar.
+    useDismissOnOutside(menuOpen, () => setMenuOpen(false), navRef, { escape: false });
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape" || event.defaultPrevented) return;
+            event.preventDefault();
+            setMenuOpen(false);
+            toggleRef.current?.focus();
+        };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [menuOpen]);
 
     const signIn = labels?.signIn ?? "Sign In";
     const signUp = labels?.signUp ?? "Sign Up";
@@ -160,6 +179,7 @@ export function Navbar({
 
     return (
         <nav
+            ref={navRef}
             style={{ top: "max(1.5rem, env(safe-area-inset-top))" }}
             /* Centered with inset-x-0 + mx-auto, NOT -translate-x-1/2: a transformed ancestor
                is a backdrop root, so a transform here would kill any backdrop-filter nested
@@ -235,69 +255,51 @@ export function Navbar({
                 {/* Mobile menu toggle */}
                 {variant === "public" && (
                     <button
+                        ref={toggleRef}
                         type="button"
                         onClick={() => setMenuOpen((o) => !o)}
-                        className="@min-[720px]/yunui-nav:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-hover transition-colors"
+                        className="@min-[720px]/yunui-nav:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-hover transition-colors focus-ring"
                         aria-label={menuLabel}
                         aria-expanded={menuOpen}
                     >
-                        {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                        {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
                     </button>
                 )}
             </div>
 
-            {/* Mobile menu */}
+            {/* Mobile menu. Opaque and with no blur of its own: inside the bar's backdrop filter a nested one samples
+                nothing, and a translucent fill would let the page read through. */}
             {variant === "public" && menuOpen && (
-                <>
-                    <div className="@min-[720px]/yunui-nav:hidden fixed inset-0 -z-10" aria-hidden="true" onClick={() => setMenuOpen(false)} />
-                    {/* Frosted glass, but at /95 not /85: the nav centers without a transform so the
-                        blur works, yet over a same-toned page an 85% panel still read as see-through.
-                        95% keeps the frost while making the menu opaque enough to not bleed content. */}
-                    {/* Opaque, and with no `backdrop-blur`: this panel is nested inside a
-                            nav that has its own `backdrop-filter`, which makes the nav a
-                            BACKDROP ROOT — a nested backdrop-filter then samples an empty
-                            backdrop and does exactly nothing. Measured: forcing the panel's
-                            backdrop-filter to `none` produced a byte-identical screenshot,
-                            while removing the NAV's changed it. So the blur here was never
-                            real, and the 95% fill just let the page bleed through as
-                            legible text behind the menu. */}
-                        <div className="@min-[720px]/yunui-nav:hidden absolute top-full left-0 right-0 mt-3 p-2 bg-popover border border-border rounded-2xl shadow-raised flex flex-col gap-0.5">
-                        {mobileMenuHeader}
-                        {links.map((link, index) => (
-                            <Link
-                                key={`${index}:${link.href}:${link.label}`}
-                                href={link.href}
-                                onClick={() => setMenuOpen(false)}
-                                className={`px-4 py-2.5 rounded-xl text-sm transition-colors hover:bg-hover ${isActive(link.href) ? "text-foreground font-medium" : "text-muted-foreground"}`}
-                            >
-                                {link.label}
-                            </Link>
+                <div className={cn(panelClass, "absolute left-0 right-0 top-full mt-2 flex max-h-[calc(100dvh-7rem)] flex-col overflow-y-auto p-1 @min-[720px]/yunui-nav:hidden")}>
+                    {mobileMenuHeader}
+                    {links.map((link, index) => (
+                        <Link
+                            key={`${index}:${link.href}:${link.label}`}
+                            href={link.href}
+                            onClick={() => setMenuOpen(false)}
+                            className={cn("dropdown-item shrink-0", isActive(link.href) && "active")}
+                        >
+                            <span className="min-w-0 truncate">{link.label}</span>
+                        </Link>
+                    ))}
+                    <div className="my-1 border-t border-hairline" />
+                    {mobileMenuFooter ??
+                        (languageSwitcher && (
+                            <div className="px-2 py-1">{languageSwitcher}</div>
                         ))}
-                        <div className="my-1 border-t border-border" />
-                        {mobileMenuFooter ??
-                            (languageSwitcher && (
-                                <div className="px-2 py-1.5">{languageSwitcher}</div>
-                            ))}
-                        {!account && (
-                            <>
-                                <Link
-                                    href={loginHref}
-                                    onClick={() => setMenuOpen(false)}
-                                    className="px-4 py-2.5 rounded-xl text-sm text-muted-foreground transition-colors hover:bg-hover"
-                                >
-                                    {signIn}
-                                </Link>
-                                <Link
-                                    href={signupHref}
-                                    onClick={() => setMenuOpen(false)}
-                                    className="mt-0.5 px-4 py-2.5 rounded-xl text-sm font-medium text-center bg-foreground text-background hover:bg-foreground/90 transition-colors yunui-accent-bg yunui-accent-on"
-                                >
+                    {!account && (
+                        <>
+                            <Link href={loginHref} onClick={() => setMenuOpen(false)} className="dropdown-item shrink-0">
+                                {signIn}
+                            </Link>
+                            <Button asChild variant="primary" className="mt-1 w-full shrink-0">
+                                <Link href={signupHref} onClick={() => setMenuOpen(false)}>
                                     {signUp}
                                 </Link>
-                            </>
-                        )}
-                    </div>
-                </>
+                            </Button>
+                        </>
+                    )}
+                </div>
             )}
         </nav>
     );

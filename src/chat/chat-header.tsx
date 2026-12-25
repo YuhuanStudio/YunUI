@@ -16,7 +16,7 @@ export interface ChatHeaderProps {
 }
 
 /**
- * Chat header shell: a translucent, backdrop-blurred bar with left / status /
+ * Chat header shell: a bar with left / status /
  * actions slots. Compose your model selector (e.g. YunUI `ModelSelect`), mode
  * chips and toggles into the slots.
  */

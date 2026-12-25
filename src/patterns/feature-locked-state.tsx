@@ -3,10 +3,11 @@
 import { type ReactNode } from "react";
 import { AlertCircle, Sparkles } from "lucide-react";
 import { cn } from "../lib/cn";
+import { StateMessage } from "../primitives/state-message";
 
 // =====================================================
 // FEATURE LOCKED STATE
-// The centered "this feature isn't available to you" screen — an icon medallion,
+// The centered "this feature isn't available to you" screen — an icon tile,
 // a title, a description, and an optional dashed "restricted" note card. Pure
 // presentation; the host owns the feature-flag check and renders this as the
 // fallback when a feature is off.
@@ -26,25 +27,18 @@ export interface FeatureLockedStateProps {
 
 export function FeatureLockedState({ icon, title, description, noteTitle, noteText, className }: FeatureLockedStateProps) {
     return (
-        <div className={cn("flex items-center justify-center min-h-[60vh]", className)}>
-            <div className="text-center max-w-md mx-auto p-8">
-                <div className="size-11 rounded-xl bg-tile flex items-center justify-center mx-auto mb-4">
-                    {icon ?? <Sparkles className="size-5 text-muted-foreground" />}
-                </div>
-                <h2 className="text-lg font-semibold mb-1">{title}</h2>
-                {description && <p className="text-sm text-muted-foreground mb-5">{description}</p>}
+        <div className={cn("flex min-h-[60vh] items-center justify-center", className)}>
+            <StateMessage as="h2" icon={icon ?? <Sparkles />} title={title} description={description}>
                 {(noteTitle || noteText) && (
-                    <div className="card p-4 bg-muted-soft border border-dashed border-border">
-                        <div className="flex items-start gap-2.5 text-ui text-muted-foreground">
-                            <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                            <div className="text-left">
-                                {noteTitle && <p className="font-medium mb-1">{noteTitle}</p>}
-                                {noteText && <p>{noteText}</p>}
-                            </div>
+                    <div className="mt-1 flex w-full items-start gap-2 rounded-2xl border border-dashed border-border bg-muted-soft p-3 text-left text-xs text-muted-foreground">
+                        <AlertCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                        <div className="min-w-0">
+                            {noteTitle && <p className="m-0 font-medium text-soft">{noteTitle}</p>}
+                            {noteText && <p className="m-0">{noteText}</p>}
                         </div>
                     </div>
                 )}
-            </div>
+            </StateMessage>
         </div>
     );
 }

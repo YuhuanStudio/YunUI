@@ -56,7 +56,7 @@ describe("Toaster", () => {
         toastOptions: expect.objectContaining({
           classNames: expect.objectContaining({
             toast: "custom-toast",
-            title: "text-sm font-medium",
+            title: "text-ui font-medium",
           }),
         }),
       }),

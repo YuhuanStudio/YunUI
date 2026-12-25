@@ -9,6 +9,7 @@ import * as React from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useScrollableTabStop } from "../lib/hooks";
+import { TextAction } from "./parts";
 
 /**
  * Table root — wraps a `<table>` in an overflow container so wide tables scroll
@@ -52,7 +53,7 @@ export const Table = React.forwardRef<
         <table
             ref={ref}
             className={cn(
-                "yunui-table w-full caption-bottom border-collapse text-sm",
+                "yunui-table w-full caption-bottom border-collapse text-ui",
                 responsive && "yunui-table-responsive",
                 className
             )}
@@ -70,7 +71,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <thead
         ref={ref}
-        className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
+        className={cn("[&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent", className)}
         {...props}
     />
 ));
@@ -113,7 +114,7 @@ export const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            "border-b border-border transition-colors hover:bg-hover data-[state=selected]:bg-muted",
+            "border-b border-hairline transition-colors duration-(--dur-fast) hover:bg-hover aria-selected:bg-selected data-[state=selected]:bg-selected",
             className
         )}
         {...props}
@@ -147,7 +148,7 @@ export const TableHead = React.forwardRef<
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
         // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-        "yunui-th h-10 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "yunui-th h-9 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
         caseClass,
         alignClass,
         className
@@ -163,8 +164,6 @@ export const TableHead = React.forwardRef<
 
     const Icon =
         sortDirection === "asc" ? ChevronUp : sortDirection === "desc" ? ChevronDown : ChevronsUpDown;
-    const justify =
-        align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start";
     return (
         <th
             ref={ref}
@@ -172,22 +171,17 @@ export const TableHead = React.forwardRef<
             className={head}
             {...props}
         >
-            <button
-                type="button"
+            {/* pulled out by its own padding, so the heading stays level with the cells under it */}
+            <TextAction
                 onClick={onSort}
                 className={cn(
-                    "hit-area inline-flex w-full items-center gap-1 rounded transition-colors hover:text-foreground focus-ring",
-                    uppercase ? "uppercase tracking-wider" : "normal-case tracking-normal",
-                    justify
+                    "hit-area -mx-1.5",
+                    uppercase ? "uppercase tracking-wider" : "text-xs font-normal normal-case tracking-normal",
                 )}
             >
                 {children}
-                <Icon
-                    size={12}
-                    aria-hidden
-                    className={cn("shrink-0", sortDirection ? "text-foreground" : "opacity-60")}
-                />
-            </button>
+                <Icon aria-hidden className={cn("shrink-0", sortDirection ? "text-foreground" : "opacity-60")} />
+            </TextAction>
         </th>
     );
 });
@@ -205,7 +199,7 @@ export const TableCell = React.forwardRef<
     <td
         ref={ref}
         data-label={label}
-        className={cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className)}
+        className={cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className)}
         {...props}
     />
 ));
@@ -218,7 +212,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <caption
         ref={ref}
-        className={cn("mt-4 text-sm text-muted-foreground", className)}
+        className={cn("mt-3 text-xs text-muted-foreground", className)}
         {...props}
     />
 ));

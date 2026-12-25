@@ -746,6 +746,16 @@
       "loading": "載入中...",
       "error": "錯誤",
       "retry": "重試"
+    },
+    "modal": {
+      "close": "關閉",
+      "unsaved": "尚未儲存"
+    },
+    "confirmCloseDialog": {
+      "title": "要捨棄變更嗎？",
+      "message": "你的變更還沒有儲存。",
+      "keepEditing": "繼續編輯",
+      "discardChanges": "捨棄"
     }
   },
   "changelog": {

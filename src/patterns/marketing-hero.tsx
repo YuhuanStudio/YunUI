@@ -24,7 +24,7 @@ export interface MarketingHeroProps extends Omit<HTMLAttributes<HTMLElement>, "t
 /**
  * The full-bleed landing hero: a soft radial wash, a pill badge, a large
  * two-tone headline, subcopy, the actions, a row of reassurance chips, and a
- * bouncing scroll-down chevron.
+ * scroll-down chevron.
  *
  * Extracted from Yunxin, where the landing page and the Fellows page each
  * hand-rolled the identical block. Everything is a slot — YunUI owns the
@@ -67,14 +67,14 @@ export function MarketingHero({
             <div className="relative z-10 mx-auto w-full max-w-6xl text-center">
                 {badge != null && <div className="mb-8 animate-enter">{badge}</div>}
                 <h1
-                    className="mb-6 animate-enter text-4xl font-bold tracking-tight text-balance sm:text-5xl md:text-6xl lg:text-7xl"
+                    className="m-0 mb-4 animate-enter text-4xl font-bold tracking-tight text-balance break-words sm:text-5xl lg:text-6xl"
                     style={{ animationDelay: "100ms" }}
                 >
                     {title}
                 </h1>
                 {subtitle != null && (
                     <p
-                        className="mx-auto mb-10 max-w-2xl animate-enter text-lg leading-relaxed text-pretty text-muted-foreground md:text-xl"
+                        className="mx-auto mb-8 max-w-2xl animate-enter text-base leading-relaxed text-pretty text-muted-foreground md:text-lg"
                         style={{ animationDelay: "300ms" }}
                     >
                         {subtitle}
@@ -82,7 +82,7 @@ export function MarketingHero({
                 )}
                 {actions != null && (
                     <div
-                        className="flex animate-enter flex-col items-center justify-center gap-4 sm:flex-row"
+                        className="flex animate-enter flex-col items-center justify-center gap-3 sm:flex-row"
                         style={{ animationDelay: "400ms" }}
                     >
                         {actions}
@@ -96,7 +96,7 @@ export function MarketingHero({
                         {facts.map((fact, i) => (
                             <span
                                 key={i}
-                                className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
+                                className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground"
                             >
                                 {fact}
                             </span>
@@ -108,9 +108,9 @@ export function MarketingHero({
                 <a
                     href={`#${scrollToId}`}
                     aria-label={scrollLabel}
-                    className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-bounce text-muted-foreground transition-colors hover:text-foreground"
+                    className="absolute bottom-6 left-1/2 z-10 flex size-9 -translate-x-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                 >
-                    <ChevronDown className="h-5 w-5" />
+                    <ChevronDown aria-hidden className="size-5" />
                 </a>
             )}
         </section>
@@ -123,7 +123,7 @@ export function MarketingHero({
  */
 export function HeroAccent({ children }: { children: ReactNode }) {
     return (
-        <span className="bg-linear-to-r from-foreground via-foreground to-muted-foreground/70 bg-clip-text text-transparent">
+        <span className="bg-linear-to-r from-foreground via-foreground to-muted-foreground bg-clip-text text-transparent">
             {children}
         </span>
     );

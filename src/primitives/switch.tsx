@@ -29,12 +29,12 @@ export interface SwitchProps extends Omit<
 
 const sizeClasses = {
     sm: {
-        track: "w-8 h-4",
-        thumb: "w-2.5 h-2.5",
-        thumbTranslate: "translate-x-3.5",
+        track: "w-9 h-5 after:-inset-y-1",
+        thumb: "w-3 h-3",
+        thumbTranslate: "translate-x-4",
     },
     md: {
-        track: "w-11 h-6",
+        track: "w-11 h-6 after:-inset-y-0.5",
         thumb: "w-4 h-4",
         thumbTranslate: "translate-x-5",
     },
@@ -87,12 +87,12 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 id={id}
                 onClick={() => !disabled && onCheckedChange(!checked)}
                 disabled={disabled}
-                // a finger needs more than a 16px track: on touch the pressable area reaches past it
+                // the pressable area is at least 24px tall, and reaches further for a finger
                 className={`
-                    hit-area relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
+                    relative after:absolute after:inset-x-0 after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
-                    outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
+                    focus-ring
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${className}

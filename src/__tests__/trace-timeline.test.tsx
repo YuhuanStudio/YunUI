@@ -111,7 +111,7 @@ describe("TraceTimeline", () => {
         labels={{ table: "表格" }}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "表格" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "表格" }));
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
       "Track", "Span", "Start", "End", "Duration",
@@ -134,6 +134,15 @@ describe("TraceTimeline", () => {
     );
     expect(screen.queryByText("bad")).toBeNull();
     expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+});
+
+describe("TraceTimeline surface", () => {
+  it("draws a box only when asked", () => {
+    const { rerender } = render(<TraceTimeline label="t" tracks={tracks} spans={spans} />);
+    expect(screen.getByRole("group", { name: "t" }).className).not.toContain("border");
+    rerender(<TraceTimeline label="t" tracks={tracks} spans={spans} surface="card" />);
+    expect(screen.getByRole("group", { name: "t" }).className).toContain("border-border");
   });
 });
 

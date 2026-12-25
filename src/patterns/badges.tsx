@@ -14,7 +14,7 @@ import { capabilityIconColor } from "../ai/capability-colors";
 export function FellowBadge({ variant = "inline", className = "" }: { variant?: "inline" | "pill"; className?: string }) {
     const t = useYunUI().useT("components.badges");
     return (
-        <Badge icon={<Award className="text-amber-600 dark:text-amber-400" />} className={cn(variant === "inline" && "bg-transparent px-0", className)}>
+        <Badge icon={<Award className="text-warning" />} className={cn(variant === "inline" && "bg-transparent px-0", className)}>
             {t("fellow")}
         </Badge>
     );
@@ -50,7 +50,7 @@ export function CapabilityBadge({ capability, short = false }: { capability: str
     const Icon = config.icon;
 
     return (
-<Badge icon={<Icon className={config.iconColor} />}>{t(config.labelKey)}</Badge>
+        <Badge icon={<Icon className={config.iconColor} />}>{t(config.labelKey)}</Badge>
     );
 }
 
@@ -71,7 +71,7 @@ export function StatusBadge({ status, size = "sm" }: { status: string; size?: "s
     const Icon = config.icon;
 
     return (
-<Badge variant={config.variant} icon={<Icon />} className={cn(size === "md" && "h-6 px-2 text-xs")}>{t(config.labelKey)}</Badge>
+        <Badge variant={config.variant} icon={<Icon />} className={cn(size === "md" && "h-6 px-2 text-xs")}>{t(config.labelKey)}</Badge>
     );
 }
 
@@ -90,7 +90,7 @@ export function SourceBadge({ source, showIcon = true }: { source: string; showI
     const Icon = config.icon;
 
     return (
-<Badge icon={showIcon && <Icon />}>{config.label}</Badge>
+        <Badge icon={showIcon && <Icon />}>{config.label}</Badge>
     );
 }
 
@@ -99,7 +99,7 @@ export function ActiveBadge({ isActive }: { isActive: boolean }) {
     const t = useYunUI().useT("components.badges");
 
     return (
-<Badge variant={isActive ? "success" : "default"} icon={isActive ? <Eye /> : <EyeOff />}>{isActive ? t("active") : t("inactive")}</Badge>
+        <Badge variant={isActive ? "success" : "default"} icon={isActive ? <Eye /> : <EyeOff />}>{isActive ? t("active") : t("inactive")}</Badge>
     );
 }
 

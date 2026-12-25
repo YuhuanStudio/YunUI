@@ -14,10 +14,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 const variants = {
   primary:
     'bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-muted disabled:text-soft',
-  outline: 'border border-border hover:bg-accent hover:text-accent-foreground',
-  ghost: 'hover:bg-accent hover:text-accent-foreground',
+  outline: 'border border-border hover:bg-hover hover:text-foreground',
+  ghost: 'hover:bg-hover hover:text-foreground',
   secondary:
-    'border border-border bg-muted text-soft hover:bg-accent hover:text-accent-foreground',
+    'border border-border bg-muted text-soft hover:bg-hover hover:text-foreground',
 } as const;
 
 // Named so the built d.ts prints this union by name: an inferred union prints in
@@ -32,7 +32,7 @@ const sizes: Record<FumadocsButtonSize, string> = {
 };
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-50 focus-ring',
+  'inline-flex items-center justify-center rounded-lg p-2 text-sm font-medium transition-colors duration-(--dur-fast) disabled:pointer-events-none disabled:opacity-50 focus-ring',
   {
     variants: {
       variant: variants,

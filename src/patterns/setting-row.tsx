@@ -35,16 +35,16 @@ export function SettingRow({ title, description, control, stack = true, divider 
         <div
             data-stack={stack ? "sm" : "never"}
             className={cn(
-                "flex gap-4",
-                divider ? "py-3 border-b border-border last:border-0" : "py-3.5",
+                "flex min-h-11 gap-4 py-3",
+                divider && "border-b border-hairline last:border-0",
                 stack ? "flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4" : "items-center justify-between",
                 className,
             )}
         >
             <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium">{title}</div>
+                <div className="break-words text-ui font-medium">{title}</div>
                 {description && (
-                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed whitespace-normal wrap-break-word">
+                    <div className="text-xs text-muted-foreground whitespace-normal wrap-break-word">
                         {description}
                     </div>
                 )}
@@ -78,12 +78,12 @@ export function SettingsGroup({ title, footer, action, children, className }: Se
         <section className={cn("flex flex-col gap-2", className)}>
             {(title != null || action != null) && (
                 <div className="flex min-h-6 items-end justify-between gap-3 px-1">
-                    {title != null && <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>}
+                    {title != null && <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>}
                     {action}
                 </div>
             )}
             <div className="flex-1 rounded-2xl border border-border bg-muted-soft px-4">{children}</div>
-            {footer != null && <p className="px-1 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
+            {footer != null && <p className="m-0 px-1 text-xs text-muted-foreground">{footer}</p>}
         </section>
     );
 }

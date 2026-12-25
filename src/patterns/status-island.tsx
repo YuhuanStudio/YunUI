@@ -16,14 +16,14 @@ import {
 import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useBodyScrollLock, useEscapeKey, useFocusTrap } from "../lib/hooks";
+import { useBodyScrollLock, useFocusTrap } from "../lib/hooks";
 import { ScrollFade } from "../primitives/scroll-fade";
 
 // =====================================================
 // STATUS ISLAND
 // A floating card that opens in place from the status pill(s) it summarises, after the
-// panel of YunAudio's menu-bar app and the iOS Dynamic Island's expanded layout: grouped
-// cards, a clear header, chevron rows. It is NOT a sheet: it never covers the page, never
+// panel of YunAudio's menu-bar app and the iOS Dynamic Island's expanded layout: a clear
+// header, then sections and chevron rows divided by hairlines (the card is the only box). It is NOT a sheet: it never covers the page, never
 // dims it, and is only as tall as its content (capped at 70vh, scrolling inside).
 //
 // The component owns placement (anchored above the trigger, flipped to a card with 12 px
@@ -121,7 +121,18 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         wasOpen.current = open;
     }, [open, anchorRef]);
 
-    useEscapeKey(onClose, open);
+    // Bubble phase, so a menu or popover opened inside the card has already taken its own Escape.
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape" || event.defaultPrevented) return;
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+        };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [open, onClose]);
     // On a phone the card floats over a page that must not move: lock the body (iOS-safe) and stop every
     // touch that does not belong to the card's own scroll from reaching the page (pull-to-refresh, bounce).
     useBodyScrollLock(open && !!place?.phone, { pin: true });
@@ -221,7 +232,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         >
             <div
                 className={cn(
-                    "flex flex-col overflow-hidden rounded-[20px] border border-border bg-background text-foreground shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
+                    "flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
                     visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
                     className,
                 )}
@@ -232,7 +243,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
                         <span className="h-1 w-9 rounded-full bg-border" />
                     </div>
                 )}
-                <ScrollFade className="flex min-h-0 flex-1 flex-col gap-2 overscroll-contain p-2.5">{children}</ScrollFade>
+                <ScrollFade className="flex min-h-0 flex-1 flex-col gap-1 overscroll-contain p-2">{children}</ScrollFade>
             </div>
         </div>
         </>,
@@ -256,14 +267,14 @@ export interface StatusIslandHeaderProps {
 /** The island's top row: state dot, name, tag, one line of detail and at most one action. */
 export function StatusIslandHeader({ indicator, title, tag, subtitle, action, className }: StatusIslandHeaderProps) {
     return (
-        <div data-island-drag className={cn("flex touch-none items-center gap-3 px-2 pb-0.5 pt-1.5", className)}>
+        <div data-island-drag className={cn("flex touch-none items-center gap-3 px-2 py-1", className)}>
             {indicator != null && <span className="inline-flex shrink-0 items-center">{indicator}</span>}
             <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-baseline gap-2">
-                    <span className="truncate text-base font-semibold text-foreground">{title}</span>
-                    {tag != null && <span className="shrink-0 text-xs text-muted-foreground">{tag}</span>}
+                    <span className="truncate text-sm font-semibold text-foreground">{title}</span>
+                    {tag != null && <span className="shrink-0 text-2xs text-muted-foreground">{tag}</span>}
                 </div>
-                {subtitle != null && <div className="truncate text-xs tabular-nums text-muted-foreground">{subtitle}</div>}
+                {subtitle != null && <div className="truncate text-2xs tabular-nums text-muted-foreground">{subtitle}</div>}
             </div>
             {action != null && <div className="shrink-0">{action}</div>}
         </div>
@@ -280,14 +291,14 @@ export interface StatusIslandCardProps {
     "data-testid"?: string;
 }
 
-/** A grouped card: an elevated rounded surface, the unit of the island's layout. */
+/** A section of the island under a hairline: the unit of its layout. */
 export function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps) {
     return (
-        <section className={cn("rounded-2xl bg-muted px-3.5 py-3", className)} data-island-card="" {...rest}>
+        <section className={cn("shrink-0 border-t border-hairline px-2 pb-1 pt-2 first:border-t-0", className)} data-island-card="" {...rest}>
             {(title != null || note != null) && (
-                <header className="mb-2 flex items-baseline justify-between gap-3">
-                    <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>
-                    {note != null && <span className="truncate text-xs tabular-nums text-muted-foreground">{note}</span>}
+                <header className="mb-1 flex items-baseline justify-between gap-3">
+                    <h3 className="m-0 text-2xs font-medium text-muted-foreground">{title}</h3>
+                    {note != null && <span className="truncate text-2xs tabular-nums text-muted-foreground">{note}</span>}
                 </header>
             )}
             {children}
@@ -325,13 +336,13 @@ export function StatusIslandMetric({ label, value, unit, title, className }: Sta
 
 const GroupContext = createContext(false);
 
-/** Several nav rows as ONE card with hairline separators (the iOS Settings list). */
+/** Several nav rows as one section, under a single hairline. */
 export function StatusIslandNavGroup({ children, className }: { children?: ReactNode; className?: string }) {
     return (
         <GroupContext.Provider value={true}>
             <div
                 data-island-group=""
-                className={cn("overflow-hidden rounded-2xl bg-muted [&>*+*]:border-t [&>*+*]:border-hairline", className)}
+                className={cn("shrink-0 border-t border-hairline pt-1 first:border-t-0", className)}
             >
                 {children}
             </div>
@@ -348,30 +359,30 @@ export interface StatusIslandNavRowProps {
     className?: string;
 }
 
-/** A card-shaped row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
+/** A row with a chevron (YunAudio's "Devices >" row). A link when `href` is set. */
 export function StatusIslandNavRow({ label, detail, href, onClick, className }: StatusIslandNavRowProps) {
     const grouped = useContext(GroupContext);
     const body = (
         <>
-            <span className="shrink-0 text-ui font-semibold text-foreground">{label}</span>
-            {detail != null && <span className="min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground">{detail}</span>}
+            <span className="min-w-0 truncate text-ui font-medium text-foreground">{label}</span>
+            {detail != null && <span className="min-w-0 flex-1 truncate text-2xs tabular-nums text-muted-foreground">{detail}</span>}
             <ChevronRight aria-hidden size={14} className="ml-auto shrink-0 text-muted-foreground" />
         </>
     );
     const cls = cn(
-        "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
-        grouped ? "hover:bg-hover active:bg-foreground/[0.06]" : "rounded-2xl bg-muted hover:bg-selected active:bg-foreground/[0.06]",
+        "flex min-h-8 w-full items-center gap-2 rounded-lg px-2 py-1 text-left no-underline transition-colors duration-(--dur-fast) ease-out hover:bg-hover active:bg-selected focus-ring-inset",
         className,
     );
-    if (href != null)
-        return (
+    const row =
+        href != null ? (
             <a href={href} className={cls} onClick={onClick}>
                 {body}
             </a>
+        ) : (
+            <button type="button" className={cls} onClick={onClick}>
+                {body}
+            </button>
         );
-    return (
-        <button type="button" className={cls} onClick={onClick}>
-            {body}
-        </button>
-    );
+    // A row on its own is its own section and draws the hairline; in a group the group does.
+    return grouped ? row : <div className="shrink-0 border-t border-hairline pt-1 first:border-t-0">{row}</div>;
 }

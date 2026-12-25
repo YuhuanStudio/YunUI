@@ -29,13 +29,13 @@ export function PullQuote({
     return (
         <figure className={cn("mx-auto max-w-4xl text-center", className)} {...props}>
             {showIcon && (
-                <Quote aria-hidden className="mx-auto mb-6 h-8 w-8 text-faint" />
+                <Quote aria-hidden className="mx-auto mb-4 size-6 text-faint" />
             )}
-            <blockquote className="bg-linear-to-r from-foreground to-muted-foreground/70 bg-clip-text text-2xl leading-snug font-semibold tracking-tight text-balance text-transparent md:text-3xl">
+            <blockquote className="m-0 break-words bg-linear-to-r from-foreground to-muted-foreground bg-clip-text text-2xl leading-snug font-semibold tracking-tight text-balance text-transparent md:text-3xl">
                 {children}
             </blockquote>
             {cite != null && (
-                <figcaption className="text-caption mt-6">{cite}</figcaption>
+                <figcaption className="text-caption mt-4">{cite}</figcaption>
             )}
         </figure>
     );

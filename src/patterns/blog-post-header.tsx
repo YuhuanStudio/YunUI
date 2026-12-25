@@ -1,8 +1,11 @@
 "use client";
 
 import { Calendar, Clock, User } from "lucide-react";
-import { Badge, Avatar, AvatarImage, AvatarFallback } from "../index";
-import { formatDate, formatLongDate } from "../lib/format-date";
+import { Badge } from "../primitives/badge";
+import { Avatar, AvatarImage, AvatarFallback } from "../primitives/avatar";
+import { useYunUI } from "../adapters/context";
+import { blogTagClass, type BlogLabels } from "./blog-card";
+import { formatLongDate } from "../lib/format-date";
 
 interface BlogPostHeaderProps {
   title: string;
@@ -17,6 +20,10 @@ interface BlogPostHeaderProps {
   tags?: string[];
   readingTime?: number;
   coverImage?: string;
+  /** Locale for the date; defaults to a stable "en-US" (SSR-safe). */
+  locale?: string;
+  /** Replaces the English words the header writes. */
+  labels?: BlogLabels;
 }
 
 export function BlogPostHeader({
@@ -28,38 +35,41 @@ export function BlogPostHeader({
   tags,
   readingTime,
   coverImage,
+  locale,
+  labels,
 }: BlogPostHeaderProps) {
+  const { Link } = useYunUI();
   const formattedDate = date
-    ? formatLongDate(date)
+    ? formatLongDate(date, locale)
     : null;
 
   return (
-    <header className="mb-12">
+    <header className="mb-8">
       {/* Category */}
       {category && (
-        <Badge variant="info" className="mb-4">
+        <Badge className="mb-3">
           {category}
         </Badge>
       )}
 
       {/* Title */}
-      <h1 className="heading-xl mb-4">{title}</h1>
+      <h1 className="heading-xl mb-3 break-words">{title}</h1>
 
       {/* Description */}
-      {description && <p className="text-xl text-muted-foreground mb-6">{description}</p>}
+      {description && <p className="mb-4 text-base text-muted-foreground">{description}</p>}
 
       {/* Meta Row */}
-      <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground mb-6">
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-ui text-muted-foreground">
         {/* Author */}
         {author?.name && (
           <div className="flex items-center gap-2">
-            <Avatar className="h-8 w-8">
+            <Avatar className="size-6">
               {author.avatar && <AvatarImage src={author.avatar} alt={author.name} />}
-              <AvatarFallback>{author.name[0]}</AvatarFallback>
+              <AvatarFallback className="text-2xs">{author.name[0]}</AvatarFallback>
             </Avatar>
             <div>
               {author.url ? (
-                <a href={author.url} className="hover:text-foreground font-medium">
+                <a href={author.url} className="rounded-sm font-medium text-soft hover:text-foreground focus-ring">
                   {author.name}
                 </a>
               ) : (
@@ -78,32 +88,32 @@ export function BlogPostHeader({
         )}
 
         {/* Reading Time */}
-        {readingTime && (
+        {!!readingTime && (
           <span className="flex items-center gap-1">
             <Clock size={14} />
-            {readingTime} min read
+            {labels?.readingTime?.(readingTime) ?? `${readingTime} min read`}
           </span>
         )}
       </div>
 
       {/* Cover Image */}
       {coverImage && (
-        <div className="aspect-video w-full overflow-hidden rounded-xl mb-8 bg-muted">
-          <img src={coverImage} alt={title} className="w-full h-full object-cover" />
+        <div className="aspect-video w-full overflow-hidden mb-6 rounded-2xl bg-muted">
+          <img src={coverImage} alt="" className="w-full h-full object-cover" />
         </div>
       )}
 
       {/* Tags */}
       {tags && tags.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1">
           {tags.map((tag) => (
-            <a
+            <Link
               key={tag}
-              href={`/blog?tag=${tag}`}
-              className="text-xs bg-muted px-2 py-1 rounded hover:bg-selected transition-colors"
+              href={`/blog?tag=${encodeURIComponent(tag)}`}
+              className={blogTagClass}
             >
               #{tag}
-            </a>
+            </Link>
           ))}
         </div>
       )}

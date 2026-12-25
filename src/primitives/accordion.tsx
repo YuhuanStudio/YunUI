@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
+import { Chevron } from "./parts";
 
 /**
  * Radix Accordion root — a vertically stacked set of collapsible sections.
@@ -22,7 +22,7 @@ export const AccordionItem = React.forwardRef<
     <AccordionPrimitive.Item
         ref={ref}
         className={cn(
-            "rounded-xl border border-border bg-card overflow-hidden",
+            "rounded-2xl border border-border bg-card overflow-hidden",
             "data-[state=open]:border-edge transition-colors",
             className
         )}
@@ -40,9 +40,9 @@ export const AccordionTrigger = React.forwardRef<
         <AccordionPrimitive.Trigger
             ref={ref}
             className={cn(
-                "flex flex-1 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-left",
+                "flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium [&>*]:min-w-0",
                 "transition-colors hover:bg-hover",
-                "focus-ring",
+                "focus-ring-inset",
                 "disabled:cursor-not-allowed disabled:opacity-50",
                 "[&[data-state=open]>svg]:rotate-180",
                 className
@@ -50,7 +50,7 @@ export const AccordionTrigger = React.forwardRef<
             {...props}
         >
             {children}
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard)" />
+            <Chevron />
         </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
 ));
@@ -76,7 +76,8 @@ export const AccordionContent = React.forwardRef<
         {...props}
     >
         <div className="overflow-hidden">
-            <div className="px-4 pb-3 pt-0">{children}</div>
+            {/* The hairline keeps the header's hover fill off the text under it. */}
+            <div className="border-t border-hairline px-4 py-3">{children}</div>
         </div>
     </AccordionPrimitive.Content>
 ));

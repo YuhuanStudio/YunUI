@@ -2,18 +2,9 @@
 
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import type { SparklineTone } from "../primitives/sparkline";
+import { TONE_VAR } from "../primitives/chart-parts";
 import { sparkGeometry, slide, type TimedPoint } from "./spark-core";
-import { reducedMotion, ticker } from "./ticker";
-
-/** Same semantic roles as `Sparkline`. */
-const TONE_VAR: Record<SparklineTone, string> = {
-    accent: "var(--color-accent)",
-    success: "var(--success)",
-    warning: "var(--warning)",
-    error: "var(--error)",
-    info: "var(--info)",
-    neutral: "var(--color-muted-foreground)",
-};
+import { onScreen, reducedMotion, ticker } from "./ticker";
 
 export interface LiveSparklineProps {
     /** Samples with their wall-clock time (epoch ms), oldest first. Fewer than 2 draws nothing. */
@@ -58,7 +49,25 @@ export function LiveSparkline({ points, windowMs = 60_000, width = 160, height =
         if (reducedMotion()) return;
         // the newest sample is `age` old when it renders; the slide continues from there
         const born = performance.now() - Math.max(0, Date.now() - newest);
-        return ticker.subscribe((now) => place(slide(now - born, pxPerMs)));
+        let off: (() => void) | null = null;
+        const stop = () => {
+            off?.();
+            off = null;
+        };
+        const run = () => {
+            off ??= ticker.subscribe((now) => {
+                const shift = slide(now - born, pxPerMs);
+                place(shift);
+                // the last sample has left the window: nothing more to move
+                if (-shift > width) stop();
+            });
+        };
+        run();
+        const unwatch = g.current?.ownerSVGElement ? onScreen(g.current.ownerSVGElement, (visible) => (visible ? run() : stop())) : undefined;
+        return () => {
+            stop();
+            unwatch?.();
+        };
     }, [newest, geo, width, pxPerMs]);
 
     if (!geo) return null;

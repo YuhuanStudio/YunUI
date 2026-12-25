@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives";
+import { IconAction } from "../primitives/parts";
 
 export interface MessageVersionsLabels {
   /** Accessible name of the whole control. @defaultValue "Message versions" */
@@ -26,9 +27,6 @@ export interface MessageVersionsProps {
   className?: string;
 }
 
-const iconButton =
-  "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
-
 /**
  * The "‹ 2 / 3 ›" switcher under a message that has more than one version (a regenerated reply, an edited prompt).
  * Presentational: the host owns the versions and which one is shown.
@@ -43,13 +41,13 @@ export function MessageVersions({ index, count, onChange, disabled = false, labe
       data-yunui="message-versions"
       className={cn("inline-flex items-center gap-0.5 text-xs text-muted-foreground", className)}
     >
-      <button type="button" className={iconButton} disabled={disabled || at === 0} aria-label={labels?.previous ?? "Previous version"} onClick={() => onChange(at - 1)}>
-        <ChevronLeft aria-hidden size={14} />
-      </button>
+      <IconAction label={labels?.previous ?? "Previous version"} disabled={disabled || at === 0} onClick={() => onChange(at - 1)}>
+        <ChevronLeft aria-hidden />
+      </IconAction>
       <span className="min-w-8 text-center tabular-nums" aria-live="polite">{at + 1} / {count}</span>
-      <button type="button" className={iconButton} disabled={disabled || at === count - 1} aria-label={labels?.next ?? "Next version"} onClick={() => onChange(at + 1)}>
-        <ChevronRight aria-hidden size={14} />
-      </button>
+      <IconAction label={labels?.next ?? "Next version"} disabled={disabled || at === count - 1} onClick={() => onChange(at + 1)}>
+        <ChevronRight aria-hidden />
+      </IconAction>
     </div>
   );
 }
@@ -111,7 +109,7 @@ export function MessageEditor({ value, onSubmit, onCancel, labels, className }: 
             onSubmit(text.trim());
           }
         }}
-        className="block max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-ui leading-[1.5] text-foreground focus:outline-none"
+        className="block max-h-[40vh] min-h-11 w-full resize-none bg-transparent text-base leading-6 text-foreground focus:outline-none md:text-sm"
       />
       <div className="flex justify-end gap-1.5">
         <Button size="sm" variant="ghost" type="button" onClick={onCancel}>{labels?.cancel ?? "Cancel"}</Button>
@@ -122,10 +120,10 @@ export function MessageEditor({ value, onSubmit, onCancel, labels, className }: 
 }
 
 /** The pencil under a sent message that opens its editor. */
-export function MessageEditButton({ label = "Edit message", className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string }) {
+export function MessageEditButton({ label = "Edit message", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string }) {
   return (
-    <button type="button" aria-label={label} title={label} data-yunui="message-edit-button" className={cn(iconButton, className)} {...props}>
-      <Pencil aria-hidden size={13} />
-    </button>
+    <IconAction label={label} data-yunui="message-edit-button" {...props}>
+      <Pencil aria-hidden />
+    </IconAction>
   );
 }

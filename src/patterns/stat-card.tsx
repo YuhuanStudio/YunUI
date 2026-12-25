@@ -65,8 +65,7 @@ export interface StatCardProps {
     inline?: boolean;
     /** Value-first layout: big number on top, label beneath (analytics / admin stats style). */
     valueFirst?: boolean;
-    /** Compact surface: the lighter `card p-4` tile instead of `stat-card p-5`
-     *  (matches dense admin stat grids). */
+    /** Dense tile: 12px of padding instead of 16 (admin stat grids). */
     compact?: boolean;
     className?: string;
 }
@@ -74,32 +73,32 @@ export interface StatCardProps {
 export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, tone, delay = 0, inline = false, valueFirst = false, compact = false, className }: StatCardProps) {
     const toneCfg = tone ? TONES[tone] : undefined;
     const showTopRow = Boolean(Icon || trend);
-    const surface = compact ? "card p-4" : "stat-card p-5";
+    // One surface, label, value and note for all four layouts; they differ only in the order.
+    const surface = cn("stat-card min-w-0 animate-enter", compact ? "p-3" : "p-4", toneCfg?.card, className);
+    const enterStyle = delay ? { animationDelay: `${delay}ms` } : undefined;
+
+    const trendMark = trend && (
+        <div
+            className={cn(
+                "flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums",
+                trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error",
+            )}
+        >
+            {(trend.direction ?? (trend.positive ? "up" : "down")) === "up" ? <ArrowUpRight size={14} aria-hidden /> : <ArrowDownRight size={14} aria-hidden />}
+            {trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`}
+        </div>
+    );
 
     const topRow = showTopRow ? (
-        <div className="yunui-stat-toprow flex items-start justify-between mb-4">
+        <div className="yunui-stat-toprow mb-3 flex items-start justify-between gap-2">
             {Icon ? (
-                <div className="yunui-stat-icon size-8 rounded-lg bg-tile flex items-center justify-center">
-                    <Icon size={16} strokeWidth={1.75} className="text-muted-foreground" />
+                <div className="yunui-stat-icon flex size-7 items-center justify-center rounded-lg bg-tile">
+                    <Icon size={14} className="text-muted-foreground" />
                 </div>
             ) : (
                 <span />
             )}
-            {trend && (
-                <div
-                    className={cn(
-                        "flex items-center gap-1 text-xs font-medium",
-                        trend.neutral ? "text-muted-foreground" : trend.positive ? "text-success" : "text-error",
-                    )}
-                >
-                    {(trend.direction ?? (trend.positive ? "up" : "down")) === "up" ? (
-                        <ArrowUpRight size={14} />
-                    ) : (
-                        <ArrowDownRight size={14} />
-                    )}
-                    {trend.label ?? `${Math.abs(trend.value).toFixed(1)}%`}
-                </div>
-            )}
+            {trendMark}
         </div>
     ) : null;
 
@@ -107,51 +106,45 @@ export function StatCard({ icon: Icon, label, value: rawValue, subtext, trend, t
     // background — measured 4.45:1 on the error tone, just under the 4.5:1 AA
     // floor. Toned cards get a slightly stronger ink; untinted ones are
     // unchanged, so the default look does not move.
-    const mutedInk = toneCfg ? "text-soft" : "text-muted-foreground";
+    const ink = toneCfg ? "text-soft" : "text-muted-foreground";
 
     // A plain string or number rolls digit by digit when it changes; a node is the host's own rendering.
     const value = typeof rawValue === "string" || typeof rawValue === "number" ? <MotionNumber value={rawValue} /> : rawValue;
-    // Compact row layout — icon and label share a line, value underneath.
+    // `text-label` carries its own ink, so a tinted card has to override it.
+    const labelEl = <div className={cn("text-label min-w-0 break-words", toneCfg && "text-soft!")}>{label}</div>;
+    const valueEl = <div className={cn("yunui-stat-value min-w-0 break-words text-2xl font-semibold tabular-nums tracking-tight", toneCfg?.value)}>{value}</div>;
+    const note = subtext && <div title={typeof subtext === "string" ? subtext : undefined} className={cn("yunui-stat-sub mt-1 text-xs", ink)}>{subtext}</div>;
+
+    // Compact row layout: icon and label share a line, value underneath.
     if (inline) {
         return (
-            <div className={cn("card p-4", toneCfg?.card, className)}>
-                <div className={cn("flex items-center gap-2 text-sm", mutedInk)}>
-                    {Icon && <Icon size={16} strokeWidth={1.75} />}
-                    <span>{label}</span>
+            <div className={surface} style={enterStyle}>
+                <div className={cn("mb-1 flex min-w-0 items-center gap-1.5", ink)}>
+                    {Icon && <Icon size={14} aria-hidden className="shrink-0" />}
+                    {labelEl}
+                    {trendMark && <div className="ml-auto">{trendMark}</div>}
                 </div>
-                <div className={cn("yunui-stat-value text-2xl font-semibold mt-2", toneCfg?.value ?? "text-foreground")}>{value}</div>
-            </div>
-        );
-    }
-
-    // Value-first layout — big number on top, label beneath (analytics / admin stats style).
-    if (valueFirst) {
-        return (
-            <div
-                className={cn(surface, "animate-enter", toneCfg?.card, className)}
-                style={delay ? { animationDelay: `${delay}ms` } : undefined}
-            >
-                {topRow}
-                <div className={cn("yunui-stat-value text-2xl font-semibold mb-1", toneCfg?.value)}>{value}</div>
-                <div className={cn("text-sm", mutedInk)}>{label}</div>
-                {/* No /60 on the muted ink: `text-muted-foreground` is already the
-                    faintest step in the ramp, and knocking it to 60% put this
-                    12px line at 2.42:1 on a white card — measured on Yunxin's
-                    analytics stat grid. */}
-                {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className={cn("yunui-stat-sub text-xs mt-1", toneCfg ? "text-soft" : "text-muted-foreground")}>{subtext}</div>}
+                {valueEl}
+                {note}
             </div>
         );
     }
 
     return (
-        <div
-            className={cn(surface, "animate-enter", toneCfg?.card, className)}
-            style={delay ? { animationDelay: `${delay}ms` } : undefined}
-        >
+        <div className={surface} style={enterStyle}>
             {topRow}
-            <div className="text-label mb-1">{label}</div>
-            <div className={cn("yunui-stat-value text-2xl font-semibold tracking-tight", toneCfg?.value)}>{value}</div>
-            {subtext && <div title={typeof subtext === "string" ? subtext : undefined} className="yunui-stat-sub text-caption mt-1">{subtext}</div>}
+            {valueFirst ? (
+                <>
+                    {valueEl}
+                    <div className="mt-1">{labelEl}</div>
+                </>
+            ) : (
+                <>
+                    <div className="mb-1">{labelEl}</div>
+                    {valueEl}
+                </>
+            )}
+            {note}
         </div>
     );
 }

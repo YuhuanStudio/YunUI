@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, ZoomIn, ZoomOut, RotateCw, Download } from "lucide-react";
 import { useContentT } from "./use-content-t";
 import { useBodyScrollLock } from "../lib/hooks";
+import { IconAction } from "../primitives/parts";
 
 export interface ImageLightboxProps {
   /** Image URL to view. Omit when providing custom `children` (e.g. an SVG). */
@@ -54,6 +55,8 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // the browser's own zoom and reload shortcuts are not ours
+      if (e.key !== "Escape" && (e.metaKey || e.ctrlKey || e.altKey)) return;
       switch (e.key) {
         case "Escape":
           // The viewer can open inside another dialog. Handle its Escape before
@@ -120,70 +123,31 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
           <DialogPrimitive.Title className="sr-only">{dialogName}</DialogPrimitive.Title>
           <div className="absolute inset-0 bg-black/90" />
 
-          <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleZoomOut();
-              }}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-              title={`${t("zoomOut", "Zoom out")} (-)`}
-            >
-              <ZoomOut className="size-4" />
-            </button>
-            <span className="text-white text-sm min-w-15 text-center">
-              {Math.round(scale * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleZoomIn();
-              }}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-              title={`${t("zoomIn", "Zoom in")} (+)`}
-            >
-              <ZoomIn className="size-4" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleRotate();
-              }}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-              title={`${t("rotate", "Rotate")} (R)`}
-            >
-              <RotateCw className="size-4" />
-            </button>
+          <div className="absolute right-3 top-3 z-10 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            <IconAction size="lg" tone="onDark" label={t("zoomOut", "Zoom out")} title={`${t("zoomOut", "Zoom out")} (-)`} onClick={handleZoomOut}>
+              <ZoomOut aria-hidden />
+            </IconAction>
+            <span className="w-11 text-center text-xs tabular-nums text-white">{Math.round(scale * 100)}%</span>
+            <IconAction size="lg" tone="onDark" label={t("zoomIn", "Zoom in")} title={`${t("zoomIn", "Zoom in")} (+)`} onClick={handleZoomIn}>
+              <ZoomIn aria-hidden />
+            </IconAction>
+            <IconAction size="lg" tone="onDark" label={t("rotate", "Rotate")} title={`${t("rotate", "Rotate")} (R)`} onClick={handleRotate}>
+              <RotateCw aria-hidden />
+            </IconAction>
             {src && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDownload();
-                }}
-                className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                title={t("download", "Download")}
-              >
-                <Download className="size-4" />
-              </button>
+              <IconAction size="lg" tone="onDark" label={t("download", "Download")} onClick={handleDownload}>
+                <Download aria-hidden />
+              </IconAction>
             )}
-            <button
-              type="button"
-              onClick={(event) => { event.stopPropagation(); onClose(); }}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors ml-2"
-              title={`${t("close", "Close")} (Esc)`}
-            >
-              <X className="size-4" />
-            </button>
+            <IconAction size="lg" tone="onDark" className="ml-2" label={t("close", "Close")} title={`${t("close", "Close")} (Esc)`} onClick={onClose}>
+              <X aria-hidden />
+            </IconAction>
           </div>
 
           {children ? (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-(--dur-base) cursor-default"
+              className="max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-(--dur-base) motion-reduce:transition-none cursor-default"
               style={{ transform: `scale(${scale}) rotate(${rotation}deg)` }}
             >
               {children}
@@ -194,14 +158,16 @@ export function ImageLightbox({ src, alt = "", label, isOpen, onClose, children 
               src={src}
               alt={alt}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-(--dur-base) cursor-default"
+              className="max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-(--dur-base) motion-reduce:transition-none cursor-default"
               style={{ transform: `scale(${scale}) rotate(${rotation}deg)` }}
             />
           )}
 
           {alt && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 bg-black/50 rounded-full text-white text-sm">
-              {alt}
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
+              <div title={alt} className="pointer-events-auto min-w-0 max-w-full truncate rounded-full bg-black/60 px-3 py-1.5 text-xs text-white" onClick={(e) => e.stopPropagation()}>
+                {alt}
+              </div>
             </div>
           )}
         </DialogPrimitive.Content>

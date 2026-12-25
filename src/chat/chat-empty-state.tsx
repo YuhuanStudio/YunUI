@@ -14,7 +14,7 @@ export interface ChatEmptyStateProps {
   title: React.ReactNode;
   /** A line under it (what the assistant knows, what it can do). */
   subtitle?: React.ReactNode;
-  /** Starter prompts, drawn as small secondary buttons like the follow-ups of `StreamingText`. */
+  /** Starter prompts, drawn as small centred pills. */
   suggestions?: readonly string[];
   onSuggest?: (text: string, index: number) => void;
   /** Show the suggestions but do not accept a pick, e.g. while a model loads. */
@@ -38,9 +38,9 @@ export function ChatEmptyState({ avatar, title, subtitle, suggestions = [], onSu
   return (
     <div data-yunui="chat-empty-state" className={cn("w-full", className)}>
       <EmptyState
-        className="py-6"
+        className="py-6 [overflow-wrap:anywhere]"
         icon={avatar === undefined ? (
-          <span className="flex size-9 items-center justify-center rounded-xl bg-foreground text-background shadow-sm">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-foreground text-background">
             <Sparkles aria-hidden className="size-4" />
           </span>
         ) : avatar}

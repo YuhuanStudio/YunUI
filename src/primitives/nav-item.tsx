@@ -43,7 +43,7 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
         <>
             <span className="nav-state-indicator" data-active={active ? "true" : "false"} aria-hidden="true" />
             {icon}
-            <span className="min-w-0 flex-1 truncate">{label}</span>
+            <span className="min-w-0 flex-1 truncate" title={typeof label === "string" ? label : undefined}>{label}</span>
             {chevron && <span className="ml-auto flex shrink-0 items-center">{chevron}</span>}
         </>
     );

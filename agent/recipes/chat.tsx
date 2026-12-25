@@ -13,6 +13,7 @@ import {
   AgentChat,
   type AgentChatEmptyState,
   type AgentChatMessage,
+  type AgentReplyPart,
   type AgentRunState,
   type AgentTimelineEntry,
 } from "@yuhuanowo/yunui/ai";
@@ -22,7 +23,18 @@ export interface ConversationMessage {
   id: string;
   role: ChatRole;
   content: string;
+  /** An assistant reply that alternates between words and work; when given, it is drawn instead of `content`. */
+  parts?: AgentReplyPart[];
 }
+
+/** One reply as ordered parts: say, run tools, show what changed, say more. Ids stay the same while it streams. */
+export const exampleParts: AgentReplyPart[] = [
+  { id: "intro", type: "text", content: "I'll check the failing test first." },
+  { id: "plan", type: "plan", items: [{ id: "read", label: "Read the date code", status: "done" }, { id: "fix", label: "Fix and test", status: "active" }] },
+  { id: "run", type: "tools", entries: [{ kind: "tool", id: "test", verb: "Run", summary: "pnpm test", status: "done", icon: "terminal" }] },
+  { id: "change", type: "artifact", kind: "diff", title: "range.ts", meta: "+1 -1" },
+  { id: "outro", type: "text", content: "Fixed. All tests pass." },
+];
 
 export interface YunUIConversationProps {
   messages: ConversationMessage[];
@@ -94,8 +106,9 @@ export function YunUIConversation({
   const label = runLabel ?? (running ? "Working" : "Ready");
   const lastAssistant = [...messages].reverse().find((message) => message.role === "assistant")?.id;
   const live = { status: { label, phase }, tools: blocks, onApprove, onReject, footer: approval };
-  const rows: AgentChatMessage[] = messages.map(({ id, role, content }) => (
-    role === "user" ? { id, role, content } : { id, role: "assistant", content, ...(id === lastAssistant ? live : undefined) }
+  const rows: AgentChatMessage[] = messages.map(({ id, role, content, parts }) => (
+    // A reply with `parts` carries its own tool rows; `blocks` and `approval` belong to a plain one.
+    role === "user" ? { id, role, content } : { id, role: "assistant", content, parts, onApprove, onReject, ...(id === lastAssistant ? { ...live, tools: parts ? undefined : blocks } : undefined) }
   ));
   // Work that starts before the first words of a reply still needs a row to live in.
   if (!lastAssistant && (blocks.length > 0 || approval)) rows.push({ id: "pending-reply", role: "assistant", ...live });

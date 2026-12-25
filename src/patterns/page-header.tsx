@@ -11,15 +11,15 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
-    // Stack title above actions on mobile; side-by-side from sm — so a long title
-    // + action buttons don't crush into one cramped row on a phone.
+    // Stack title above actions on mobile; side by side from sm, the action level with the title's line
+    // whether or not a description follows it.
     return (
-        <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4", className)}>
+        <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4", className)}>
             <div className="min-w-0">
-                <h1 className="heading-xl">{title}</h1>
-                {description && <p className="text-body mt-1">{description}</p>}
+                <h1 className="heading-lg m-0 break-words">{title}</h1>
+                {description && <p className="text-body m-0 mt-1">{description}</p>}
             </div>
-            {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+            {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
         </div>
     );
 }

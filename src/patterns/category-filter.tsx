@@ -17,7 +17,9 @@ export function CategoryFilter({ categories, selectedCategory, onSelect, allLabe
     <div className="mb-8 flex flex-wrap gap-1.5">
       <Chip pressed={!selectedCategory} onClick={() => onSelect(null)}>{allLabel}</Chip>
       {categories.map((category) => (
-        <Chip key={category} pressed={selectedCategory === category} onClick={() => onSelect(category)}>{category}</Chip>
+        <Chip key={category} pressed={selectedCategory === category} onClick={() => onSelect(category)} title={category} className="max-w-full">
+          <span className="truncate">{category}</span>
+        </Chip>
       ))}
     </div>
   );

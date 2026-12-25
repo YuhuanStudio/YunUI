@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { onScreen } from "../live/ticker";
 
 export interface StepSliderStep<T extends string = string> {
     value: T;
@@ -136,7 +137,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
     const canvas = React.useRef<HTMLCanvasElement>(null);
     const m = React.useRef<Motion>({ x: at, to: at, v: 0, dragging: false, over: 0, wave: null }).current;
     const frame = React.useRef(0);
-    const clock = React.useRef({ last: 0, drawn: 0 }).current;
+    const clock = React.useRef({ last: 0, drawn: 0, seen: true }).current;
 
     const write = React.useCallback(() => {
         const el = root.current;
@@ -171,7 +172,8 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
                 clock.drawn = now;
                 paint(canvas.current, m, last, now, false);
             }
-            frame.current = moving || waving || m.x > 0 ? requestAnimationFrame(tick) : 0;
+            // the squares only flicker while somebody can see them
+            frame.current = moving || waving || (m.x > 0 && clock.seen) ? requestAnimationFrame(tick) : 0;
             if (!frame.current) clock.last = 0;
         },
         [clock, last, m, write],
@@ -198,6 +200,15 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
         },
         [],
     );
+
+    React.useEffect(() => {
+        if (!root.current) return;
+        return onScreen(root.current, (seen) => {
+            const back = seen && !clock.seen;
+            clock.seen = seen;
+            if (back) run();
+        });
+    }, [clock, run]);
 
     const wave = (i: number) => {
         m.wave = { x: i, at: typeof performance === "undefined" ? 0 : performance.now(), power: i / last };
@@ -254,7 +265,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
     return (
         <div data-yunui="step-slider" className={cn("w-full", disabled && "opacity-50", className)}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-foreground">{label}</span>
+                <span className="min-w-0 truncate text-foreground" title={label}>{label}</span>
                 <span className="overflow-hidden">
                     <span key={shown} data-rise={rise} className={cn("yunui-step-name block font-semibold", roll, shown === 0 ? "text-muted-foreground" : "yunui-step-ink")}>
                         {steps[shown]?.label}

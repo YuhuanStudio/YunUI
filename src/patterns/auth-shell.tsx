@@ -44,15 +44,12 @@ export interface AuthShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
  *
  * Yunxin hand-rolls this shell **nine times** — each copy re-deriving the
  * viewport centring, the column width, the brand row spacing and the card
- * chrome. This is a straight extraction of that markup, class for class:
- * Yunxin is the original and stays the reference, so a screen that adopts
- * `AuthShell` renders identically to the copy it replaces.
+ * chrome. This is an extraction of that markup.
  *
- * That is why the panel is `p-6 bg-card border border-border rounded-xl` and
- * NOT the house `.card` class — `.card` is a 20px radius with a shadow and a
- * hover transition, so swapping it in would have quietly restyled all nine
- * screens. Only the parts that are identical in every copy live here; whatever
- * varies (medallions, spinners, per-screen copy) stays in `children`.
+ * The panel takes the house card corner (`rounded-2xl`) but NOT the `.card`
+ * class, which adds a hover transition and a shadow that a form has no use for.
+ * Only the parts that are identical in every copy live here; whatever varies
+ * (medallions, spinners, per-screen copy) stays in `children`.
  */
 export function AuthShell({
     brand,
@@ -83,7 +80,7 @@ export function AuthShell({
             <div className={cn("w-full", width === "sm" ? "max-w-sm" : "max-w-md")}>
                 {brand != null &&
                     (homeHref ? (
-                        <Link href={homeHref} className={brandRowClass}>
+                        <Link href={homeHref} className={cn(brandRowClass, "rounded-lg focus-ring")}>
                             {brand}
                         </Link>
                     ) : (
@@ -92,7 +89,7 @@ export function AuthShell({
 
                 <div
                     className={cn(
-                        "p-6 bg-card border border-border rounded-xl",
+                        "p-6 bg-card border border-border rounded-2xl",
                         centered && "text-center",
                         cardClassName,
                     )}
@@ -115,7 +112,7 @@ export function AuthShell({
                     )}
 
                     {error ? (
-                        <div className="mb-4 p-3 bg-error-soft text-error text-sm rounded-lg border border-error-soft">
+                        <div role="alert" className="mb-4 p-3 bg-error-soft text-error text-sm rounded-lg border border-error-soft">
                             {error}
                         </div>
                     ) : null}

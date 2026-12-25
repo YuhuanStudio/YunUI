@@ -30,12 +30,12 @@ export function MetricBar({ icon, label, value, percentage, color, className }: 
             {icon === false ? null : icon != null ? (
                 icon
             ) : (
-                <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                <div className={cn("size-2 shrink-0 rounded-full", !color && "bg-primary")} style={{ backgroundColor: color }} />
             )}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1 gap-2">
-                    <span className="text-sm font-medium truncate">{label}</span>
-                    {value != null && <span className="text-sm text-muted-foreground shrink-0">{value}</span>}
+                    <span title={typeof label === "string" ? label : undefined} className="truncate text-ui font-medium">{label}</span>
+                    {value != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{value}</span>}
                 </div>
                 <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                     <div
