@@ -23,7 +23,7 @@ describe("reported by host apps", () => {
   });
 
   it("closes the palette and a modal with Escape inside a shadow root", async () => {
-    for (const draw of [(close: () => void) => <CommandPalette open onClose={close} query="" onQueryChange={() => {}} items={[]} />, (close: () => void) => <Modal isOpen onClose={close} title="T"><input aria-label="in" /></Modal>]) {
+    for (const draw of [(close: () => void) => <CommandPalette open onClose={close} query="" onQueryChange={() => {}} items={[{ title: "Item" }] as never} />, (close: () => void) => <Modal isOpen onClose={close} title="T"><input aria-label="in" /></Modal>]) {
       const close = vi.fn();
       const host = document.body.appendChild(document.createElement("div"));
       const inside = host.attachShadow({ mode: "open" }).appendChild(document.createElement("div"));
