@@ -187,6 +187,7 @@ export function Navbar({
                anything inside it — which is why the mobile menu above is opaque rather than
                frosted. Verified by measurement, not by eye.) */
             aria-label={label}
+            // design-ok: the bar floats over the page it belongs to; the one blur in the library
             className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-raised flex items-center justify-between${className ? ` ${className}` : ""}`}
         >
             {/* Logo */}

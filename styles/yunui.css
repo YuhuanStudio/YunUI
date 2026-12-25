@@ -230,13 +230,13 @@
      sits on cards and code-block headers more often than on the page itself,
      and #71717a was 4.40:1 there — under AA while looking fine on white, which
      is why it went unnoticed. 5.28 on white / 4.81 on #f4f4f5. */
-  --text-tertiary: #6b6b73;
+  --text-tertiary: #66666e;
   --text-muted: #71717a;
 
   /* Accent */
   --accent: #18181b;
   --accent-foreground: #ffffff;
-  --accent-subtle: #f4f4f5;
+  --accent-subtle: #efeff1;
   --accent-muted: #e4e4e7;
 
   /* Interaction surfaces — aliases consumed by hover / selected / muted states
@@ -285,10 +285,11 @@
   --focus-ring: #7d7d87;
 
   /* Borders */
-  --border-hairline: #27272a;
-  --border-subtle: #27272a;
-  --border-default: #3f3f46;
-  --border-strong: #52525b;
+  --border-hairline: #26262a;
+  /* One edge for every surface, as in light: cards used the first and rows the second, so dark showed two weights. */
+  --border-subtle: #303036;
+  --border-default: #303036;
+  --border-strong: #4a4a52;
 
   /* Text */
   --text-primary: #ffffff;
@@ -355,8 +356,8 @@
 
   /* High Contrast Borders */
   --border-hairline: #1a1a1a;
-  --border-subtle: #262626;
-  --border-default: #333333;
+  --border-subtle: #2b2b2b;
+  --border-default: #2b2b2b;
   --border-strong: #404040;
 
   /* Text - Reduced contrast for eye comfort */
@@ -1335,7 +1336,7 @@ select.input option,
 
 .nav-state-indicator {
   position: absolute;
-  left: 0.5rem;
+  left: calc(0.5rem + var(--nav-depth, 0) * var(--nav-indent, 0.75rem));
   top: 50%;
   transform: translateY(-50%) translateX(-10px);
   width: var(--line);
@@ -1386,11 +1387,15 @@ select.input option,
 }
 
 .nav-state-indicator[data-running="true"] {
+  transform: translateY(-50%) translateX(0);
+  height: 18px;
   animation: yunui-nav-state-running 1.6s var(--ease-standard) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nav-state-indicator[data-running="true"] {
+  transform: translateY(-50%) translateX(0);
+  height: 18px;
     animation: none;
   }
 }

@@ -205,6 +205,9 @@ function useStableHandler(handler: ((id: string) => void) | undefined) {
   return handler ? stable : undefined;
 }
 
+/** Rows whose line stands in the margin, so their marks line up with the text. */
+const HANGS = new Set<AgentReplyPart["type"]>(["reasoning", "tools", "plan"]);
+
 function Parts({ parts, renderContent, renderReasoning, sources, structured, onApprove, onReject, onApproveAlways }: PartContext & { parts: readonly AgentReplyPart[] }) {
   const approve = useStableHandler(onApprove);
   const reject = useStableHandler(onReject);
@@ -217,7 +220,7 @@ function Parts({ parts, renderContent, renderReasoning, sources, structured, onA
         const turn = index > 0 && (part.type === "text") !== (shown[index - 1].type === "text");
         const text = part.type === "text";
         return (
-          <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : "mt-2"))}>
+          <div key={part.id} data-part={part.type} className={cn("min-w-0", index > 0 && (turn ? "mt-4" : "mt-2"), HANGS.has(part.type) && "-ml-3")}>
             <Part
               part={part}
               renderContent={text ? renderContent : undefined}
@@ -297,7 +300,7 @@ export function AgentReply({
       {sources && sources.length > 0 ? (
         <ChatSources sources={sources} labels={sourcesLabels} leading={actions} data-testid="agent-reply-sources" />
       ) : actions ? (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{actions}</div>
+        <div className="-ml-[5px] flex flex-wrap items-center gap-1 text-xs text-muted-foreground">{actions}</div>
       ) : null}
     </div>
   );
@@ -475,7 +478,7 @@ export function AgentChat({
                       badges={
                         status || badges ? (
                           <>
-                            {status ? <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} /> : null}
+                            {status ? <AgentRunStatus label={status.label} phase={status.phase} active={status.active} elapsed={status.elapsed} className="min-h-6 py-0" /> : null}
                             {badges}
                           </>
                         ) : undefined

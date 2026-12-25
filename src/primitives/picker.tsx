@@ -707,7 +707,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                     {/* The glyphs share the second line: beside the name they took the room that tells two models apart. */}
                     {detail && (
                         <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate">
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate">
                                 {typeof option.description === "string" ? <span>{option.description}</span> : option.description}
                             </span>
                             {marks}
@@ -716,21 +716,20 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                 </span>
             </div>
             {pin && (
-                <button
-                    type="button"
+                <IconAction
+                    label={pin.label}
                     data-pin-id={domId}
-                    aria-label={pin.label}
                     aria-pressed={pin.on}
                     aria-describedby={domId}
                     onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
+                    // With a pointer it appears over the end of the row, and takes no room until then.
                     className={cn(
-                        miniButton,
-                        "mr-1 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-0 [@media(hover:hover)]:bg-popover [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:hover:bg-popover [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
+                        "[@media(hover:hover)]:absolute [@media(hover:hover)]:right-1 [@media(hover:hover)]:bg-popover [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:hover:bg-popover [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
                         pin.on && "text-foreground",
                     )}
                 >
-                    <Pin size={13} aria-hidden className={pin.on ? "fill-current" : undefined} />
-                </button>
+                    <Pin aria-hidden className={pin.on ? "fill-current" : undefined} />
+                </IconAction>
             )}
         </div>
     );

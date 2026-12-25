@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "yunui";
+import { Button, SegmentedTray } from "yunui";
 import { StreamingText, ContextCards, ChatSources, SourceFavicon, type StreamingTextProps } from "yunui/chat";
 import { SelectionActions, DiffTable, JsonView, AgentReply, AgentCompare, AgentChat, type SelectionActionsState, type DiffTableState, type AgentChatMessage } from "yunui/ai";
 import { TokenConfidence, ShortcutSheet } from "yunui/patterns";
@@ -15,7 +15,7 @@ const rows = [{ id: "replace", primary: "Replace duplicate controls", category: 
 export function StreamingTextDemo() {
   const [state, setState] = useState<NonNullable<StreamingTextProps["state"]>>("complete");
   const [event, setEvent] = useState("No request sent.");
-  return <div className="w-full space-y-3" data-testid="streaming-text-demo"><StreamingText content={content} sources={sources} state={state} visibleCount={state === "streaming" ? 1 : undefined} followUps={["Show the integration guide", "Review the API changes"]} onAction={action => setEvent(`Host action requested: ${action}`)} onFollowUp={text => setEvent(`Host follow-up requested: ${text}`)} /><label className="flex items-center gap-2 text-xs">Host answer state<select aria-label="Host answer state" value={state} onChange={e => setState(e.target.value as typeof state)} className="rounded-md border border-border bg-background p-1">{["complete", "streaming", "empty", "error", "cancelled"].map(value => <option key={value}>{value}</option>)}</select></label><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
+  return <div className="w-full space-y-3" data-testid="streaming-text-demo"><StreamingText content={content} sources={sources} state={state} visibleCount={state === "streaming" ? 1 : undefined} followUps={["Show the integration guide", "Review the API changes"]} onAction={action => setEvent(`Host action requested: ${action}`)} onFollowUp={text => setEvent(`Host follow-up requested: ${text}`)} /><div className="flex flex-wrap items-center gap-2 text-xs">Host answer state<SegmentedTray aria-label="Host answer state" value={state} onChange={setState} options={(["complete", "streaming", "empty", "error", "cancelled"] as const).map(value => ({ value, label: value }))} /></div><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
 }
 
 export function ContextCardsDemo() {
@@ -29,14 +29,14 @@ export function SelectionActionsDemo() {
   const [state, setState] = useState<SelectionActionsState>("idle");
   const [emptyResult, setEmptyResult] = useState(false);
   const [event, setEvent] = useState("The original passage remains until the host accepts a result.");
-  return <div className="w-full space-y-3" data-testid="selection-actions-demo"><SelectionActions lead="Integration note: " selectedText="Use the library controls directly rather than rebuilding each control." resultText={emptyResult ? "" : "Import and compose YunUI's public components."} state={state} onAction={(action, instruction) => setEvent(`Host request: ${action}${instruction ? ` — ${instruction}` : ""}`)} onAccept={result => setEvent(`Host accepted: ${result}`)} onDismiss={() => { setState("idle"); setEvent("Host dismissed the edit; original text retained."); }} /><label className="flex items-center gap-2 text-xs">Host edit state<select aria-label="Host edit state" value={state} onChange={e => { setEmptyResult(false); setState(e.target.value as SelectionActionsState); }} className="rounded-md border border-border bg-background p-1">{["idle", "busy", "result", "error", "cancelled"].map(value => <option key={value}>{value}</option>)}</select></label><Button variant="ghost" size="sm" onClick={() => { setEmptyResult(true); setState("result"); }}>Preview deletion</Button><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
+  return <div className="w-full space-y-3" data-testid="selection-actions-demo"><SelectionActions lead="Integration note: " selectedText="Use the library controls directly rather than rebuilding each control." resultText={emptyResult ? "" : "Import and compose YunUI's public components."} state={state} onAction={(action, instruction) => setEvent(`Host request: ${action}${instruction ? ` — ${instruction}` : ""}`)} onAccept={result => setEvent(`Host accepted: ${result}`)} onDismiss={() => { setState("idle"); setEvent("Host dismissed the edit; original text retained."); }} /><div className="flex flex-wrap items-center gap-2 text-xs">Host edit state<SegmentedTray aria-label="Host edit state" value={state} onChange={next => { setEmptyResult(false); setState(next); }} options={(["idle", "busy", "result", "error", "cancelled"] as const).map(value => ({ value, label: value }))} /></div><Button variant="ghost" size="sm" onClick={() => { setEmptyResult(true); setState("result"); }}>Preview deletion</Button><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
 }
 
 export function DiffTableDemo() {
   const [selected, setSelected] = useState<readonly string[]>(["replace", "reuse"]);
   const [state, setState] = useState<DiffTableState>("idle");
   const [event, setEvent] = useState("No changes have been applied.");
-  return <div className="w-full space-y-3" data-testid="diff-table-demo"><DiffTable rows={rows} selectedIds={selected} onSelectionChange={setSelected} state={state} onApply={ids => setEvent(`Host apply requested: ${ids.join(", ")}; waiting for a real result.`)} onReject={ids => setEvent(`Host rejection requested: ${ids.join(", ")}`)} /><label className="flex items-center gap-2 text-xs">Host apply state<select aria-label="Host apply state" value={state} onChange={e => setState(e.target.value as DiffTableState)} className="rounded-md border border-border bg-background p-1">{["idle", "busy", "applied", "error", "cancelled", "disabled"].map(value => <option key={value}>{value}</option>)}</select></label><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
+  return <div className="w-full space-y-3" data-testid="diff-table-demo"><DiffTable rows={rows} selectedIds={selected} onSelectionChange={setSelected} state={state} onApply={ids => setEvent(`Host apply requested: ${ids.join(", ")}; waiting for a real result.`)} onReject={ids => setEvent(`Host rejection requested: ${ids.join(", ")}`)} /><div className="flex flex-wrap items-center gap-2 text-xs">Host apply state<SegmentedTray aria-label="Host apply state" value={state} onChange={setState} options={(["idle", "busy", "applied", "error", "cancelled", "disabled"] as const).map(value => ({ value, label: value }))} /></div><p role="status" className="text-xs text-muted-foreground">{event}</p></div>;
 }
 
 /** Real public units inside the answer; diagnostics stay outside the message. */
@@ -105,7 +105,7 @@ export function ChatSourcesDemo() {
       </div>
       <div className="space-y-1">
         <p className="text-xs text-muted-foreground">ChatSources (any answer body, host actions on the same row)</p>
-        <p className="text-[13px] leading-relaxed">The route renders in every locale.</p>
+        <p className="text-ui leading-relaxed">The route renders in every locale.</p>
         <ChatSources
           sources={sourceList}
           leading={<>
@@ -193,7 +193,7 @@ export function MessageEditDemo() {
             placeholder: "Paste or drop a file; press Up Arrow to edit the last message",
             onFiles: (picked) => setFiles((f) => [...f, ...picked.map((file) => file.name)]),
             onEditLast: () => setEditing("u"),
-            attachments: files.map((name) => <span key={name} className="inline-flex h-6.5 items-center rounded-md bg-muted px-1.5 text-xs text-muted-foreground">{name}</span>),
+            attachments: files.map((name) => <span key={name} className="inline-flex h-6 items-center rounded-md bg-muted px-1.5 text-xs text-muted-foreground">{name}</span>),
             labels: { drop: "Drop files to attach" },
           }}
         />

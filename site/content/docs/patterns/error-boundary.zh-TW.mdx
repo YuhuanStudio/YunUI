@@ -1,4 +1,5 @@
 import { ErrorBoundary } from "yunui/patterns";
+import { Card } from "yunui";
 
 一個 React 錯誤邊界，能捕捉其子樹中的渲染錯誤並顯示友善的後備介面——圖示、訊息，以及一個用於重設邊界的「Try again」按鈕。可用 `labels` 覆寫文案、提供完全自訂的 `fallback`，或透過 `onError` 接入記錄功能。
 
@@ -12,15 +13,10 @@ import { ErrorBoundary } from "@yuhuanowo/yunui/patterns";
 
 包裹任意子樹。在未拋出錯誤時，它會透明地渲染其子元件。
 
-<ComponentPreview
-  title="ErrorBoundary"
-  code={`<ErrorBoundary>
-  <div className="card p-6">This content is protected by an error boundary.</div>
-</ErrorBoundary>`}
->
+<ComponentPreview title="ErrorBoundary">
   <div className="w-full max-w-xl">
     <ErrorBoundary>
-      <div className="card p-6">This content is protected by an error boundary.</div>
+      <Card className="p-4 text-sm">This content is protected by an error boundary.</Card>
     </ErrorBoundary>
   </div>
 </ComponentPreview>

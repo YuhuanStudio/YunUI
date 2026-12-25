@@ -26,7 +26,7 @@ Each block is a discriminated union on `kind`. A `reasoning` block collapses its
 
 ## Tool states & nesting
 
-`status` drives the node: `running` spins a loader in the brand tone, `done` shows a check, `error` recolors the row and console red. Set `indent` to nest a row one level in — e.g. a subagent step under the call that dispatched it.
+`status` drives the row: `running` breathes the line at the left and shimmers the title, `done` shows a small check, and `error`, like a waiting approval, is named in words. Set `indent` to nest a row one level in — e.g. a subagent step under the call that dispatched it.
 
 <ComponentPreview title="Tool states & nesting">
   <div className="w-full max-w-xl">
@@ -89,6 +89,8 @@ The summary defaults open, while reasoning, task, tool-output and file-diff rows
 Use `AgentTimelineLabels` to replace the summary, process/status, output and diff copy. In particular, `waitingForHost` labels the busy acknowledgement state without resolving the approval.
 
 Tool `details` can carry context/add/delete rows and `files` can carry unified diff lines. Long output stays inside its own scroll region. An approval row's `busy` state means the host is preparing its acknowledgement and does not resolve the request; use `labels.waitingForHost` to localize that status. `onApprove` / `onReject` still mean an actual host tool decision; without those callbacks the decision buttons are disabled. For a user questionnaire, use [Approval Question](/docs/ai/approval-question) instead.
+
+`labels.waiting` names a call that is waiting for approval.
 
 ## Props
 

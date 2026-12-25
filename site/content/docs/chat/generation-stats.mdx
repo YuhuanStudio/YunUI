@@ -1,6 +1,6 @@
 import { GenerationStats } from "yunui/chat";
 
-A row of small metric pills for an assistant turn — output token count, throughput (tokens/second) and latency. It's purely presentational and data-driven: pass the numbers you have and it renders only those, in a compact `bg-muted` pill row that matches the rest of the chat chrome. When there's no data at all, it renders nothing.
+A row of small metric pills for an assistant turn — output token count, throughput (tokens/second) and latency. It's purely presentational and data-driven: pass the numbers you have and it renders only those, as a compact row of badges. When there's no data at all, it renders nothing.
 
 Throughput is derived from `tokens` + `latencyMs` when you don't pass `tokensPerSecond` explicitly. Unit labels are configurable (`labels`) so the component carries no copy of its own — the defaults are English (`tokens` / `tok/s` / `ms`).
 

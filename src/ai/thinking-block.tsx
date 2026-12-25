@@ -160,8 +160,10 @@ export function ThinkingBlock({
                     </ol>
                 ) : content ? (
                     <div className={cn("py-1 pr-2 text-ui leading-relaxed text-muted-foreground", agentIndent(true))}>
-                        {renderContent ? renderContent(content) : <div className="whitespace-pre-wrap">{content}</div>}
-                        {isStreaming ? <span aria-hidden className="ml-1 inline-block h-3 w-1 animate-pulse bg-muted-foreground align-middle motion-reduce:animate-none" /> : null}
+                        {/* The caret stands right after the last word, inside the block it is written in. */}
+                        {renderContent
+                            ? renderContent(content)
+                            : <div className="whitespace-pre-wrap">{content}{isStreaming ? <span aria-hidden data-yunui="thinking-caret" className="streaming-cursor ml-0.5 inline-block h-3 w-[3px] translate-y-0.5 rounded-sm bg-foreground motion-reduce:animate-none" /> : null}</div>}
                     </div>
                 ) : isStreaming ? (
                     <p className={cn("m-0 py-1 text-xs text-muted-foreground", agentIndent(true))}>{copy.inProgress}</p>

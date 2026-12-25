@@ -220,6 +220,51 @@ export const docs: DocEntry[] = [
     },
     keywords: "theming theme tokens palette brand accent neutral applyTheme readTheme useYunUITheme presets dark light scheme runtime",
   },
+  comp(
+    "picker",
+    { en: "Picker", "zh-CN": "Picker", "zh-TW": "Picker" },
+    { en: "One control for choosing from a list: single or multiple, search, custom values, filters, pins.", "zh-CN": "从列表挑选的唯一控件：单选或多选、搜索、自定义值、筛选、置顶。", "zh-TW": "從清單挑選的唯一控制項：單選或多選、搜尋、自訂值、篩選、釘選。" },
+    "picker select combobox dropdown multiple search filter pinned ghost",
+  ),
+  comp(
+    "segmented",
+    { en: "Segmented", "zh-CN": "Segmented", "zh-TW": "Segmented" },
+    { en: "A few choices that stay in sight, one or several on.", "zh-CN": "几个一直看得见的选项，单选或多选。", "zh-TW": "幾個一直看得見的選項，單選或多選。" },
+    "segmented toggle tray multiple wrap fill",
+  ),
+  comp(
+    "state-message",
+    { en: "StateMessage", "zh-CN": "StateMessage", "zh-TW": "StateMessage" },
+    { en: "Empty, loading and failed, from a table line to the whole screen.", "zh-CN": "空白、加载中与失败，从表格里的一行到整个屏幕。", "zh-TW": "空白、載入中與失敗，從表格裡的一列到整個螢幕。" },
+    "state message empty loading error retry",
+  ),
+  pat(
+    "row-list",
+    { en: "RowList", "zh-CN": "RowList", "zh-TW": "RowList" },
+    { en: "Several rows on one surface, divided by hairlines.", "zh-CN": "多行共用一个表面，细线分隔。", "zh-TW": "多列共用一個表面，細線分隔。" },
+    "row list link account session group",
+  ),
+  aiDoc(
+    "agent-plan",
+    { en: "AgentPlan", "zh-CN": "AgentPlan", "zh-TW": "AgentPlan" },
+    { en: "The to-do list an agent keeps while it works.", "zh-CN": "Agent 工作时维护的待办清单。", "zh-TW": "Agent 工作時維護的待辦清單。" },
+    "agent plan todo checklist steps progress",
+  ),
+  {
+    slugs: ["design-language"],
+    title: { en: "Design Language", "zh-CN": "设计语言", "zh-TW": "設計語言" },
+    description: {
+      en: "The names, sizes, corners, type, parts and motion every component follows.",
+      "zh-CN": "每个组件遵守的名称、尺寸、圆角、字号、基础零件与动效。",
+      "zh-TW": "每個元件遵守的名稱、尺寸、圓角、字級、基礎零件與動態效果。",
+    },
+    load: {
+      en: () => import("@/content/docs/design-language.mdx"),
+      "zh-CN": () => import("@/content/docs/design-language.zh-CN.mdx"),
+      "zh-TW": () => import("@/content/docs/design-language.zh-TW.mdx"),
+    },
+    keywords: "design language rules tokens names sizes radius type parts motion contributing",
+  },
   {
     slugs: ["utilities"],
     title: { en: "Utilities", "zh-CN": "工具函数", "zh-TW": "工具函式" },
@@ -2086,7 +2131,7 @@ export const docs: DocEntry[] = [
 export const groups: DocGroup[] = [
   {
     title: { en: "Getting Started", "zh-CN": "快速开始", "zh-TW": "快速開始" },
-    pages: ["", "components", "theming", "hooks", "utilities"],
+    pages: ["", "components", "theming", "design-language", "hooks", "utilities"],
   },
   {
     title: { en: "Buttons & Actions", "zh-CN": "按钮与操作", "zh-TW": "按鈕與操作" },
@@ -2111,6 +2156,8 @@ export const groups: DocGroup[] = [
       "components/radio-group",
       "components/slider",
       "components/step-slider",
+      "components/picker",
+      "components/segmented",
       "components/select",
       "components/combobox",
       "components/custom-select",
@@ -2199,6 +2246,7 @@ export const groups: DocGroup[] = [
       "components/spinner",
       "components/skeleton",
       "components/page-loader",
+      "components/state-message",
       "components/empty-state",
       "components/segment-meter",
       "components/inline-status",
@@ -2257,6 +2305,7 @@ export const groups: DocGroup[] = [
       "patterns/setting-row",
       "patterns/quota-row",
       "patterns/ranked-list",
+      "patterns/row-list",
       "patterns/link-row",
       "patterns/connected-account-row",
       "patterns/avatar-uploader",
@@ -2297,12 +2346,11 @@ export const groups: DocGroup[] = [
       "ai/selection-actions",
       "ai/diff-table",
       "ai/agent-run-status",
+      "ai/agent-plan",
       "ai/agent-loading",
       "ai/tool-call",
       "ai/agent-job-card",
       "ai/artifact-card",
-      "ai/quiz-card",
-      "ai/mistake-card",
       "ai/memory-list",
       "ai/model-usage-row",
       "ai/account-menu",
@@ -2344,6 +2392,10 @@ export const groups: DocGroup[] = [
       "chat/agent-reply",
       "chat/context-cards",
     ],
+  },
+  {
+    title: { en: "Learning products", "zh-CN": "学习类产品", "zh-TW": "學習類產品" },
+    pages: ["ai/quiz-card", "ai/mistake-card"],
   },
 ];
 

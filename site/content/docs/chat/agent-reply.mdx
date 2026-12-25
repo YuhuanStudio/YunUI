@@ -14,6 +14,29 @@ The values are fixtures; no request is sent.
   <AgentReplyExtrasDemo />
 </ComponentPreview>
 
+## Ordered parts
+
+Pass `parts` when a reply alternates between words and work. Types are `text`, `reasoning`, `tools`, `plan`, `question`, `artifact`, `job` and `node`; each takes the props of the component it draws. With `parts`, `reasoning`, `tools`, `content` and `questions` are not drawn; sources and actions stay at the end. Keep each `id` stable, and keep the arrays and callbacks of finished parts the same object between renders.
+
+In `AgentChat`, `messages[].avatar` gives one row its own avatar, for a thread with several assistants.
+
+```tsx
+import { AgentChat, type AgentChatMessage } from "@yuhuanowo/yunui/ai";
+
+const reply: AgentChatMessage = {
+  id: "r1",
+  role: "assistant",
+  name: "Reviewer",
+  avatar: <ReviewerAvatar />,
+  parts: [
+    { id: "t1", type: "text", content: "I will check the parser first." },
+    { id: "w1", type: "tools", entries },
+    { id: "t2", type: "text", content: "One test fails. This is the fix.", streaming: true },
+    { id: "a1", type: "artifact", kind: "diff", title: "parser.ts", meta: "+12 −3" },
+  ],
+};
+```
+
 ## AgentReply props
 
 <PropsTable name="AgentReply" />

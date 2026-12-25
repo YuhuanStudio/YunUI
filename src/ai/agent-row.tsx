@@ -42,6 +42,9 @@ export function AgentStatus({ state, label, marked }: { state: AgentRowState; la
     return <span className={cn("shrink-0 text-xs", state === "failed" ? "text-error" : state === "waiting" ? "text-warning" : "text-muted-foreground")}>{label}</span>;
 }
 
+/** The line stands at the row's edge and the text 12px in. In a reply the rows hang out by that much (`-ml-3`), so their marks stand under the first letter of the answer. */
+export const agentInset = "pl-3";
+
 export interface AgentRowLineProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "title"> {
     mark?: ReactNode;
     title: ReactNode;
@@ -71,7 +74,7 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
     const text = typeof title === "string" ? title : undefined;
     const content = (
         <>
-            <NavStateIndicator active={live || marked} running={live} />
+            <NavStateIndicator active={live || marked} running={live} style={{ left: 0 }} />
             {mark != null ? <span className="flex min-h-4 min-w-3.5 shrink-0 items-center justify-center text-muted-foreground">{mark}</span> : null}
             <span className="flex min-w-0 flex-1 items-center gap-2">
                 {live && text !== undefined
@@ -85,7 +88,7 @@ export function AgentRowLine({ mark, title, live, titleProps, titleClassName, no
             {meta != null && meta !== "" ? <span className={cn("max-w-[45%] shrink-0 truncate text-xs tabular-nums text-muted-foreground", metaClassName)} {...metaProps}>{meta}</span> : null}
         </>
     );
-    const classes = cn(disclosureClass, "relative min-h-8 py-1 pl-5 disabled:cursor-default", className);
+    const classes = cn(disclosureClass, agentInset, "relative min-h-8 py-1 disabled:cursor-default", className);
     if (as === "div") return <div className={cn(classes, "hover:bg-transparent")}>{content}</div>;
     return <button type="button" className={classes} {...props}>{content}</button>;
 }
@@ -100,7 +103,7 @@ export function AgentDisclosure({ id, open, children }: { id?: string; open: boo
 }
 
 /** Under the title, past the mark. */
-export const agentIndent = (marked: boolean) => (marked ? "pl-[2.625rem]" : "pl-5");
+export const agentIndent = (marked: boolean) => (marked ? "pl-[2.125rem]" : "pl-3");
 
 /** The answers to a request: one solid, the rest quiet. */
 export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, busy, disabled, busyLabel }: {

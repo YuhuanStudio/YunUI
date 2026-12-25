@@ -56,7 +56,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         disabled={disabled}
                         aria-invalid={error ? true : undefined}
                         aria-describedby={describedByIds}
-                        className="yunui-number w-full min-w-0 bg-transparent px-1 text-center text-base md:text-sm outline-none"
+                        className="yunui-number h-full w-full min-w-0 bg-transparent px-1 text-center text-base md:text-sm outline-none"
                         {...props}
                     />
                     <IconAction label={labels?.increment ?? "Increase"} onClick={() => bump(step)} disabled={disabled || atMax} className="mx-1">

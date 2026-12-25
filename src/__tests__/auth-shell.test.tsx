@@ -23,7 +23,7 @@ const YUNXIN = {
     brandRow: "flex items-center justify-center gap-2.5 mb-8",
     panel: "p-6 bg-card border border-border rounded-2xl",
     heading: "text-xl font-semibold mb-6 text-center",
-    errorBox: "mb-4 p-3 bg-error-soft text-error text-sm rounded-lg border border-error-soft",
+    errorBox: "mb-4 rounded-xl border p-3 text-sm text-error surface-error",
     footer: "mt-6 text-center text-sm text-muted-foreground",
 };
 
@@ -85,7 +85,7 @@ describe("AuthShell reproduces Yunxin's auth shell", () => {
                 <form />
             </AuthShell>,
         );
-        const box = container.querySelector(".bg-error-soft");
+        const box = container.querySelector(".surface-error");
         hasClasses(box, YUNXIN.errorBox);
         expect(box!.textContent).toBe("Incorrect email or password.");
 

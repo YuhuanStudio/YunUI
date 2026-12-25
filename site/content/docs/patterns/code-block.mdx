@@ -13,25 +13,11 @@ import { CodeBlock } from "@yuhuanowo/yunui/patterns";
 
 ## Basic
 
-<ComponentPreview
-  title="CodeBlock"
-  code={`<CodeBlock
-  language="tsx"
-  code={\`import { Button } from "@yuhuanowo/yunui";
-
-export function App() {
-  return <Button variant="primary">Click me</Button>;
-}\`}
-/>`}
->
+<ComponentPreview title="CodeBlock">
   <div className="w-full max-w-xl">
     <CodeBlock
       language="tsx"
-      code={`import { Button } from "@yuhuanowo/yunui";
-
-export function App() {
-  return <Button variant="primary">Click me</Button>;
-}`}
+      code={'import { Button } from "@yuhuanowo/yunui";\n\nexport function App() {\n  return <Button variant="primary">Click me</Button>;\n}'}
     />
   </div>
 </ComponentPreview>

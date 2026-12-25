@@ -14,20 +14,20 @@ Give `ScrollArea` a fixed height with `className`; anything taller than that box
 
 <ComponentPreview
   title="Vertical list"
-  code={`<ScrollArea className="h-72 w-64 rounded-lg border border-border">
+  code={`<ScrollArea className="h-72 w-64 rounded-2xl border border-border bg-card">
   <div className="p-4">
     {Array.from({ length: 30 }).map((_, i) => (
-      <div key={i} className="border-b border-border/50 py-2 text-sm last:border-0">
+      <div key={i} className="border-b border-hairline py-2 text-sm last:border-0">
         Item {i + 1}
       </div>
     ))}
   </div>
 </ScrollArea>`}
 >
-  <ScrollArea className="h-72 w-64 rounded-lg border border-border">
+  <ScrollArea className="h-72 w-64 rounded-2xl border border-border bg-card">
     <div className="p-4">
       {Array.from({ length: 30 }).map((_, i) => (
-        <div key={i} className="border-b border-border/50 py-2 text-sm last:border-0">
+        <div key={i} className="border-b border-hairline py-2 text-sm last:border-0">
           Item {i + 1}
         </div>
       ))}
@@ -41,7 +41,7 @@ Give `ScrollArea` a fixed height with `className`; anything taller than that box
 
 <ComponentPreview
   title="Horizontal tags"
-  code={`<ScrollArea className="w-80 whitespace-nowrap rounded-lg border border-border">
+  code={`<ScrollArea className="w-80 whitespace-nowrap rounded-2xl border border-border bg-card">
   <div className="flex gap-3 p-4">
     {Array.from({ length: 20 }).map((_, i) => (
       <div key={i} className="shrink-0 rounded-md bg-muted px-3 py-2 text-sm">
@@ -52,7 +52,7 @@ Give `ScrollArea` a fixed height with `className`; anything taller than that box
   <ScrollBar orientation="horizontal" />
 </ScrollArea>`}
 >
-  <ScrollArea className="w-80 whitespace-nowrap rounded-lg border border-border">
+  <ScrollArea className="w-80 whitespace-nowrap rounded-2xl border border-border bg-card">
     <div className="flex gap-3 p-4">
       {Array.from({ length: 20 }).map((_, i) => (
         <div key={i} className="shrink-0 rounded-md bg-muted px-3 py-2 text-sm">

@@ -1,5 +1,7 @@
 import { Combobox } from "yunui";
 
+`Combobox` 是直接在字段里打字的版本，行的画法与 [Picker](/docs/components/picker) 相同。它照常可用，不会移除。若要的是点开列表的字段，`Picker` 加上 `allowCustom` 也能接受输入值。
+
 一个可搜索、可选地支持创建新项的组合框。输入即可按标签或值过滤 `options`，按 Enter 选中最匹配的一项 —— 当 `allowCustom` 开启时（默认开启），还能创建列表中不存在的全新值。它是受控的：传入 `value` 和 `onChange`。若需要无自由输入的固定列表，请参阅 [CustomSelect](/docs/components/custom-select)；若需要基于 Radix 的列表框，请参阅 [Select](/docs/components/select)。
 
 ## 导入

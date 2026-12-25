@@ -72,6 +72,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }
 
         return (
+            // design-ok: no `type`, so it submits the form it stands in, as a plain button does
             <button
                 ref={ref}
                 disabled={disabled || loading}

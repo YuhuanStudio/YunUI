@@ -5,7 +5,7 @@ import { Button, Input, Label } from "yunui";
 
 Yunxin 裡這個外殼被手寫了**九次**——每一份都各自重新推導視口置中、欄寬、品牌列間距與卡片外觀。本元件是那段標記逐個 class 的原樣抽取：**Yunxin 是原型，並且仍然是基準**，因此換用 `AuthShell` 的頁面與它所取代的那一份渲染結果完全一致。
 
-這也是為什麼面板用的是 `p-6 bg-card border border-border rounded-xl` 而*不是*系統的 `.card` 類。`.card` 是 20px 圓角、帶陰影與 hover 過渡——換過去會悄悄改掉全部九個頁面的樣子。
+面板用的是 `p-6 bg-card border border-border rounded-2xl`，而不是系統的 `.card` 類別：`.card` 帶陰影與 hover 過渡，登入面板不需要。
 
 ## 匯入
 

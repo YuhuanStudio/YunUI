@@ -26,7 +26,7 @@ import { AgentTimeline } from "@yuhuanowo/yunui/ai";
 
 ## 工具状态与嵌套
 
-`status` 决定节点外观：`running` 以品牌色旋转加载图标、`done` 显示对勾、`error` 会将该行与控制台改为红色。设置 `indent` 可将一行往内缩进一级——例如将子代理步骤置于派发它的调用之下。
+`status` 决定这一行的样子：`running` 左侧的线呼吸、标题微光，`done` 显示小对勾，`error` 和等待批准一样用文字写明。设置 `indent` 可将一行往内缩进一级——例如将子代理步骤置于派发它的调用之下。
 
 <ComponentPreview title="工具状态与嵌套">
   <div className="w-full max-w-xl">
@@ -93,6 +93,8 @@ const blocks: AgentTimelineEntry[] = [
 ## 行上的操作与进行中
 
 工具行的 `action` 在该行旁边、展开按钮之外放一个 host 控件（例如为 agent 做过的事放「撤销」）。`active` 让摘要行在运行中闪光；标为 `active` 的推理行在还没有文字时也会显示。
+
+`labels.waiting` 是等待批准的调用上显示的文字。
 
 ## 属性
 

@@ -12,7 +12,14 @@ import { Chevron } from "./parts";
  * open one can be closed) or `type="multiple"` to allow several open at once.
  * Full keyboard a11y (arrow keys, Home/End, Enter/Space) comes from Radix.
  */
-export const Accordion = AccordionPrimitive.Root;
+export const Accordion = React.forwardRef<
+    React.ComponentRef<typeof AccordionPrimitive.Root>,
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>
+>(({ className, ...props }, ref) => (
+    // One surface with hairlines, as `FAQ` and every other list of rows.
+    <AccordionPrimitive.Root ref={ref} className={cn("divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card", className)} {...props} />
+));
+Accordion.displayName = AccordionPrimitive.Root.displayName;
 
 /** A single collapsible section. Give each a unique `value`. */
 export const AccordionItem = React.forwardRef<
@@ -21,11 +28,7 @@ export const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <AccordionPrimitive.Item
         ref={ref}
-        className={cn(
-            "rounded-2xl border border-border bg-card overflow-hidden",
-            "data-[state=open]:border-edge transition-colors",
-            className
-        )}
+        className={className}
         {...props}
     />
 ));

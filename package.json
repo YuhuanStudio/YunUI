@@ -115,6 +115,7 @@
     "dev": "node scripts/gen-tokens.mjs && tsup && concurrently -k -n lib,site -c cyan,green \"tsup --watch\" \"pnpm --filter yunui-site dev\"",
     "dev:lib": "tsup --watch",
     "dev:site": "pnpm --filter yunui-site dev",
+    "check:design": "node scripts/check-design.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "clean": "rm -rf dist",

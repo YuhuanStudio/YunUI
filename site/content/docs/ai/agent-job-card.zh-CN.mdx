@@ -28,6 +28,26 @@ import { AgentJobCard } from "@yuhuanowo/yunui/ai";
 
 卡片本身不执行任何工作：`done`、`total` 与 `steps` 由 host 提供。任务产出内容时，用 `result` 传入，或直接换成 [ArtifactCard](/docs/ai/artifact-card)。`compact` 去掉边框与标题，适合放在其他行内。
 
+## 状态与子任务
+
+`status` 可为 `queued`、`running`、`waiting`（需要你处理）、`paused`、`done`、`failed`、`cancelled`。执行中传了 `onPause` 就有暂停按钮，暂停时传了 `onResume` 就有继续按钮；任务结束前都有停止按钮。
+
+`children` 是子代理的任务，以行显示，可层层嵌套。有 `onOpen` 的行可以点击，用来打开该子代理自己的记录。
+
+```tsx
+<AgentJobCard
+  title="Migrate the tests"
+  status="waiting"
+  onPause={pause}
+  onResume={resume}
+  onCancel={stop}
+  children={[
+    { id: "a", title: "Unit tests", status: "done" },
+    { id: "b", title: "Browser tests", status: "waiting", statusText: "Needs approval", onOpen: openTranscript },
+  ]}
+/>
+```
+
 ## 属性
 
 <PropsTable name="AgentJobCard" />

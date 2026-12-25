@@ -1,4 +1,5 @@
 import { ChatMessage } from "yunui/chat";
+import { IconButton } from "yunui";
 import { Badge } from "yunui";
 import { Copy, RefreshCw } from "lucide-react";
 
@@ -29,12 +30,8 @@ import { ChatMessage } from "@yuhuanowo/yunui/chat";
       badges={<Badge>gpt-4o</Badge>}
       actions={
         <>
-          <button type="button" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-            <Copy className="w-3.5 h-3.5" /> Copy
-          </button>
-          <button type="button" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-            <RefreshCw className="w-3.5 h-3.5" /> Regenerate
-          </button>
+          <IconButton size="sm" label="Copy" icon={<Copy />} />
+          <IconButton size="sm" label="Regenerate" icon={<RefreshCw />} />
         </>
       }
     >

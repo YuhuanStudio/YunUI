@@ -1,6 +1,6 @@
 import { NotificationBell, NotificationItem, NotificationPanel } from "yunui/patterns";
 
-Presentational building blocks for a notification center: a **`NotificationBell`** (an icon trigger with an unread-count badge), a **`NotificationItem`** (one row — type glyph, title, body, time, with an optional link and hover-dismiss), and a **`NotificationPanel`** (the dropdown chrome — header, scrollable list with loading / empty states, and a footer slot).
+Presentational building blocks for a notification center: a **`NotificationBell`** (an icon trigger with an unread-count badge), a **`NotificationItem`** (one row — type glyph, title, body, time, with an optional link and dismiss button), and a **`NotificationPanel`** (the dropdown chrome — header, scrollable list with loading / empty states, and a footer slot).
 
 These are **presentation only**: the host owns data fetching, auth, polling, mark-as-read, and the open/close state. Copy is passed in (no bundled i18n) and links go through the adapter `Link`.
 
@@ -12,7 +12,7 @@ import { NotificationBell, NotificationItem, NotificationPanel } from "@yuhuanow
 
 ## Example
 
-The bell's `count` drives the badge; the panel renders `NotificationItem` children with loading / empty states; each item can be a link (adapter `Link`) and/or carry a hover dismiss button.
+The bell's `count` drives the badge; the panel renders `NotificationItem` children with loading / empty states; each item can be a link (adapter `Link`) and/or carry a dismiss button (shown on hover or focus, and always on touch).
 
 <ComponentPreview
   title="Notification center"
@@ -60,7 +60,7 @@ The pieces are deliberately separate so the host owns the dropdown:
 
 - **`NotificationBell`** — the trigger. Wire `onClick` to your open state; `count` shows the unread badge (`max` caps it, e.g. `99+`).
 - **`NotificationPanel`** — wrap it in your own `relative` / absolutely-positioned container. Drive `loading` / `empty` from your fetch state; put a "view all" `Link` in `footer`.
-- **`NotificationItem`** — render one per notification. The host maps a notification type to the `icon` + `iconClassName` tint; `href` makes the row a link, `dismissible` + `onDismiss` adds the hover trash button.
+- **`NotificationItem`** — render one per notification. The host maps a notification type to the `icon` + `iconClassName` tint; `href` makes the row a link, `dismissible` + `onDismiss` adds the dismiss button.
 
 ## Props
 

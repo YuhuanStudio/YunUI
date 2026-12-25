@@ -1,6 +1,8 @@
 import { EmptyState, Button } from "yunui";
 import { Inbox, SearchX } from "lucide-react";
 
+`EmptyState` 現在就是表示「沒有內容」的 [StateMessage](/docs/components/state-message)。它照常可用，不會移除。
+
 用於空清單、無結果畫面和零資料狀態的置中「空空如也」佔位符。它依序堆疊可選的 `icon`、必填的 `title`、可選的 `description`，以及可選的 `action` 插槽（例如一個主按鈕），讓使用者知道下一步該做什麼。
 
 ## 匯入
@@ -52,7 +54,7 @@ import { Button } from "@yuhuanowo/yunui";
 
 ## 內嵌尺寸
 
-`size="inline"` 是用於「卡片或窗格裡什麼都沒有」的精簡版本：26 px 細線圖示在上，13 px 三級文字訊息在下，置中，最寬 260 px。卡片裡只有一行灰字會像是 bug，在句子上方放一個圖示則讓空白顯得是刻意的。`title` 即訊息，`description` 為可選第二行。預設尺寸不變。
+`size="inline"` 是空窗格裡的一句安靜提示：圖示底塊在上、13px 文字在下，置中，最寬 260px。`title` 即內容，`description` 是可選的第二行。`size="compact"` 靠左對齊，適合小卡片。
 
 <ComponentPreview title="內嵌空狀態">
   <EmptyStateInlineDemo />

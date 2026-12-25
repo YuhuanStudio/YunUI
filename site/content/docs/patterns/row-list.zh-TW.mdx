@@ -1,0 +1,30 @@
+多列共用一個表面，以細線分隔，三列就不會變成三個框。
+
+## 匯入
+
+```tsx
+import { LinkRow, RowList } from "@yuhuanowo/yunui/patterns";
+
+<RowList aria-label="Help">
+  <LinkRow href="/docs" title="Documentation" />
+  <LinkRow href="/keys" title="API keys" />
+</RowList>
+```
+
+## 範例
+
+<ComponentPreview title="RowList">
+  <RowListDemo />
+</ComponentPreview>
+
+## 可以放進來的列
+
+[LinkRow](/docs/patterns/link-row)、[ConnectedAccountRow](/docs/patterns/connected-account-row) 和 [SessionItem](/docs/patterns/session-item) 單獨使用時自帶外框，放進 `RowList` 就不畫。自己的列元件可用 `useInRowList` 做到同樣的事。清單裡的列不要再加邊框類別，否則會蓋掉細線。
+
+```tsx
+const listed = useInRowList(); // true: draw no border, corner or background
+```
+
+## 屬性
+
+<PropsTable name="RowList" />

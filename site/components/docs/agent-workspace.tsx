@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, Copy, Gauge, RotateCcw, SquarePen } from "lucide-react";
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, Popover, PopoverContent, PopoverTrigger, Segmented, SegmentedTray, StepSlider, toast } from "yunui";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, IconButton, NavTabs, Popover, PopoverContent, PopoverTrigger, SegmentedTray, StepSlider, toast } from "yunui";
 import { AgentChat, AgentLoading, type AgentChatMessage, type AgentReplyProps } from "yunui/ai";
 import { ChatEmptyState, ChatHeader, ChatNudgeBubble, parseCitationHref, type ChatComposerCommand } from "yunui/chat";
 import { InlineCitation, MarkdownRenderer } from "yunui/content";
@@ -192,9 +192,7 @@ export function AgentWorkspaceDemo() {
         }
       />
       {view === "chat" && (
-        <div className="px-3 pb-2">
-          <Segmented wrap aria-label={c.scenarios} value={chosen} onChange={(next) => { reset(); setChosen(next); }} options={SCENARIOS.map((s) => ({ value: s.id, label: s.copy[locale].tab }))} />
-        </div>
+        <NavTabs className="border-b border-hairline px-3 py-0.5" ariaLabel={c.scenarios} activeKey={chosen} onChange={(next) => { reset(); setChosen(next as typeof chosen); }} tabs={SCENARIOS.map((s) => ({ key: s.id, label: s.copy[locale].tab }))} />
       )}
     </div>
   );

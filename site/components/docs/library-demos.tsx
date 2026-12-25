@@ -125,9 +125,11 @@ export function FloatingPanelDemo() {
     <div ref={anchor}>
       <Button variant="secondary" aria-expanded={open} onClick={() => setOpen((on) => !on)}>Details</Button>
       {open && (
-        <FloatingPanel ref={panel} anchorRef={anchor} role="dialog" aria-label="Details" className="z-50 w-56 rounded-xl border border-border bg-popover p-3 text-sm text-popover-foreground shadow-lg">
-          Placed under the button, or above it when there is more room there.
-          <Button size="sm" variant="ghost" className="mt-2" onClick={() => setOpen(false)}>Close</Button>
+        <FloatingPanel ref={panel} anchorRef={anchor} role="dialog" aria-label="Details" className="z-50 w-56 rounded-2xl border border-border bg-popover p-3 text-ui text-foreground shadow-raised">
+          <p className="m-0">Placed under the button, or above it when there is more room there.</p>
+          <div className="mt-2 flex justify-end">
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Close</Button>
+          </div>
         </FloatingPanel>
       )}
     </div>
@@ -145,7 +147,7 @@ export function MotionNumberDemo() {
 }
 
 export function BrandTileDemo() {
-  return <div className="flex gap-3"><BrandTile brand="github" labelled /><BrandTile brand="google" labelled /><BrandTile brand="spotify" labelled size={28} /></div>;
+  return <div className="flex items-center gap-3"><BrandTile brand="github" labelled /><BrandTile brand="google" labelled /><BrandTile brand="spotify" labelled size={28} /></div>;
 }
 
 export function OAuthButtonsDemo() {

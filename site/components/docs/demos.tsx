@@ -60,10 +60,11 @@ import {
   StatGrid,
   ArchiveCalendar,
   TraceTimeline,
+  RowList,
 } from "yunui/patterns";
 import {
   NumberInput,
-  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, SegmentedTray, LiveBar, LiveNumber, LiveSparkline, HugWidth, HeldText, StableHeight, Presence, SkeletonSwap, Skeleton, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem } from "yunui";
+  SearchInput, Kbd, Switch, Checkbox, Pagination, NavTabs, Combobox, CustomSelect, SegmentedSelect, SegmentedTray, LiveBar, LiveNumber, LiveSparkline, HugWidth, HeldText, StableHeight, Presence, SkeletonSwap, Skeleton, Modal, Sheet, ConfirmModal, toast, Button, InlineStatus, FileDropzone, AreaChart, SegmentedBar, SegmentMeter, ScrollFade, EmptyState, TimeSeriesChart, Badge, CommandPalette, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Chip, NavItem, IconButton } from "yunui";
 import {
   ChatMessage,
   ChatMessageList,
@@ -213,7 +214,7 @@ export function CheckboxDemo() {
         <Checkbox checked={b} onCheckedChange={setB} id="cb-b" aria-labelledby="cb-b-label" />
         <span id="cb-b-label">Remember this device</span>
       </span>
-      <span className="flex items-center gap-2 text-sm opacity-60">
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
         <Checkbox checked={false} onCheckedChange={() => {}} disabled id="cb-c" aria-labelledby="cb-c-label" />
         <span id="cb-c-label">Disabled option</span>
       </span>
@@ -345,7 +346,7 @@ export function HugWidthDemo() {
 export function HeldTextDemo() {
   const n = useTick(1500);
   return (
-    <span className="inline-flex rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+    <span className="inline-block rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
       <HeldText text={`${(9 + (n % 3) * 3.4).toFixed(1)} / 59.6 GB`} />
     </span>
   );
@@ -356,7 +357,7 @@ export function StableHeightDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <SegmentedTray aria-label="Panel" value={tab} onChange={setTab} options={[{ value: "long", label: "Long" }, { value: "short", label: "Short" }]} />
-      <StableHeight watch={tab} className="rounded-lg border border-border p-3 text-sm">
+      <StableHeight watch={tab} className="rounded-2xl border border-border bg-card p-3 text-sm">
         {tab === "long" ? <p>A tall panel.<br />With several lines.<br />So the area is tall.<br />Switching keeps its height.</p> : <p>A short panel.</p>}
       </StableHeight>
     </div>
@@ -368,7 +369,7 @@ export function PresenceDemo() {
   return (
     <div className="flex flex-col items-start gap-3">
       <Button size="sm" variant="outline" onClick={() => setShow((v) => !v)}>{show ? "Hide" : "Show"}</Button>
-      <Presence show={show} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">A block that fades in and out</Presence>
+      <Presence show={show} className="rounded-2xl border border-border bg-card px-3 py-2 text-sm">A block that fades in and out</Presence>
     </div>
   );
 }
@@ -379,7 +380,7 @@ export function SkeletonSwapDemo() {
     <div className="flex w-full max-w-sm flex-col items-start gap-3">
       <Button size="sm" variant="outline" onClick={() => setReady((v) => !v)}>{ready ? "Reload" : "Load"}</Button>
       <SkeletonSwap ready={ready} className="w-full" skeleton={<Skeleton className="h-16 w-full" />}>
-        <div className="rounded-lg border border-border bg-card p-3 text-sm">The content, in the same cell as the skeleton.</div>
+        <div className="rounded-2xl border border-border bg-card p-3 text-sm">The content, in the same cell as the skeleton.</div>
       </SkeletonSwap>
     </div>
   );
@@ -417,10 +418,10 @@ export function SheetDemo() {
     <>
       <Button onClick={() => setOpen(true)}>Open sheet</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu">
-        <nav className="flex flex-col p-2">
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Dashboard</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Projects</a>
-          <a className="px-3 py-2 rounded-lg hover:bg-muted text-sm" href="#">Settings</a>
+        <nav className="flex flex-col gap-1 p-2">
+          <NavItem label="Dashboard" href="#" active />
+          <NavItem label="Projects" href="#" />
+          <NavItem label="Settings" href="#" />
         </nav>
       </Sheet>
     </>
@@ -448,7 +449,7 @@ export function ConfirmModalDemo() {
 export function ToastDemo() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
+      <Button variant="secondary" onClick={() => toast.success("Saved", "Your changes are live.")}>Success</Button>
       <Button variant="red" onClick={() => toast.error("Failed", "Could not reach the server.")}>Error</Button>
       <Button variant="outline" onClick={() => toast.info("Heads up", "A new version is available.")}>Info</Button>
       <Button variant="amber" onClick={() => toast.warning("Careful", "This will overwrite your draft.")}>Warning</Button>
@@ -492,7 +493,7 @@ export function SidebarDemo() {
   ];
   return (
     <div
-      className="relative w-full rounded-2xl border border-border overflow-hidden bg-(--bg-base)"
+      className="relative w-full rounded-2xl border border-border overflow-hidden bg-background"
       style={{ height: 360, transform: "translateZ(0)" }}
     >
       <Sidebar
@@ -518,25 +519,18 @@ export function SidebarDemo() {
         <div className="flex items-center gap-3 px-4 h-14 border-b border-border shrink-0">
           {/* Re-open button: lives in the header and slides in once collapsed (the
               in-sidebar collapse button went off-canvas with the panel). */}
-          <button
-            onClick={() => setCollapsed(false)}
-            aria-label="Expand sidebar"
-            className="h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all overflow-hidden"
-            style={{
-              width: collapsed ? 36 : 0,
-              opacity: collapsed ? 1 : 0,
-              marginRight: collapsed ? 0 : -12,
-              pointerEvents: collapsed ? "auto" : "none",
-            }}
+          <div
+            className="overflow-hidden transition-all"
+            style={{ width: collapsed ? 36 : 0, opacity: collapsed ? 1 : 0, marginRight: collapsed ? 0 : -12, visibility: collapsed ? "visible" : "hidden" }}
           >
-            <PanelLeft size={16} className="shrink-0" />
-          </button>
+            <IconButton label="Expand sidebar" icon={<PanelLeft />} onClick={() => setCollapsed(false)} />
+          </div>
           <div className="h-3.5 w-36 rounded-md bg-muted" />
           <div className="ml-auto w-8 h-8 rounded-full bg-muted shrink-0" />
         </div>
         <div className="flex-1 p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-20 rounded-xl bg-muted/60 border border-border" />
+            <div key={i} className="h-20 rounded-xl border border-border bg-muted-soft" />
           ))}
         </div>
       </div>
@@ -598,9 +592,9 @@ export function BlogPaginationDemo() {
 }
 
 const NOTIF_SEED = [
-  { id: "1", icon: MessageSquare, tint: "bg-blue-500/10 text-blue-500", title: "New reply from Alex", body: "Thanks — that fixed it!", time: "2m", unread: true },
-  { id: "2", icon: CreditCard, tint: "bg-emerald-500/10 text-emerald-500", title: "Payment received", body: "$20.00 added to your balance.", time: "1h", unread: true },
-  { id: "3", icon: ShieldAlert, tint: "bg-amber-500/10 text-amber-500", title: "New sign-in", body: "Chrome on macOS · Taipei", time: "3h", unread: false },
+  { id: "1", icon: MessageSquare, tint: "bg-muted text-foreground", title: "New reply from Alex", body: "Thanks — that fixed it!", time: "2m", unread: true },
+  { id: "2", icon: CreditCard, tint: "bg-success-soft text-success", title: "Payment received", body: "$20.00 added to your balance.", time: "1h", unread: true },
+  { id: "3", icon: ShieldAlert, tint: "bg-warning-soft text-warning", title: "New sign-in", body: "Chrome on macOS · Taipei", time: "3h", unread: false },
 ];
 
 export function SessionItemDemo() {
@@ -609,25 +603,19 @@ export function SessionItemDemo() {
     { id: 2, icon: Smartphone, name: "iPhone 15", detail: "Safari on iOS", ip: "198.51.100.22", time: "3h ago" },
     { id: 3, icon: Monitor, name: "Windows PC", detail: "Edge on Windows", ip: "192.0.2.44", time: "2d ago", inactive: true },
   ]);
+  const row = ({ id, icon: Icon, ...s }: (typeof sessions)[number]) => (
+    <SessionItem
+      key={id}
+      icon={<Icon size={16} />}
+      {...s}
+      labels={{ current: "Current", inactive: "Inactive", revoke: "Revoke" }}
+      onRevoke={() => setSessions((prev) => prev.filter((x) => x.id !== id))}
+    />
+  );
   return (
-    <div className="w-full max-w-md space-y-2">
-      {sessions.map((s) => {
-        const Icon = s.icon;
-        return (
-          <SessionItem
-            key={s.id}
-            icon={<Icon size={16} />}
-            name={s.name}
-            detail={s.detail}
-            ip={s.ip}
-            time={s.time}
-            current={s.current}
-            inactive={s.inactive}
-            labels={{ current: "Current", inactive: "Inactive", revoke: "Revoke" }}
-            onRevoke={() => setSessions((prev) => prev.filter((x) => x.id !== s.id))}
-          />
-        );
-      })}
+    <div className="w-full max-w-md space-y-4">
+      {sessions.filter((s) => s.current).map(row)}
+      <RowList aria-label="Other sessions">{sessions.filter((s) => !s.current).map(row)}</RowList>
     </div>
   );
 }
@@ -690,14 +678,14 @@ export function BannerDemo() {
           title={b.title}
           description={b.description}
           meta={b.meta}
-          actions={<a href="#" onClick={(e) => e.preventDefault()} className="text-xs font-medium opacity-70 hover:opacity-100 transition-opacity">View</a>}
+          actions={<Button asChild variant="link" size="xs"><a href="#" onClick={(e) => e.preventDefault()}>View</a></Button>}
           dismissible
           dismissLabel="Dismiss"
           onDismiss={() => setShown((p) => p.filter((x) => x !== b.tone))}
         />
       ))}
       {shown.length === 0 && (
-        <button onClick={() => setShown(["info", "warning", "success", "critical"])} className="text-xs text-muted-foreground hover:text-foreground">Reset banners</button>
+        <Button variant="ghost" size="sm" onClick={() => setShown(["info", "warning", "success", "critical"])}>Reset banners</Button>
       )}
     </div>
   );
@@ -714,7 +702,7 @@ export function NotificationDemo() {
         unreadCount={unread}
         empty={items.length === 0}
         labels={{ unread: "unread", empty: "You're all caught up" }}
-        footer={<a href="#" onClick={(e) => e.preventDefault()}>View all</a>}
+        footer={<Button asChild variant="link" size="xs"><a href="#" onClick={(e) => e.preventDefault()}>View all</a></Button>}
       >
         {items.map((n) => {
           const Icon = n.icon;
@@ -743,20 +731,20 @@ export function SettingRowDemo() {
   const [push, setPush] = useState(false);
   const [digest, setDigest] = useState(true);
   return (
-    <div className="w-full max-w-md rounded-xl border border-border bg-card px-4">
+    <div className="w-full max-w-md rounded-2xl border border-border bg-card px-4">
       <SettingRow
         title="Email notifications"
         description="Receive a summary of account activity in your inbox."
-        control={<Switch aria-label="Setting toggle" checked={email} onCheckedChange={setEmail} />}
+        control={<Switch aria-label="Email notifications" checked={email} onCheckedChange={setEmail} />}
       />
       <SettingRow
         title="Push notifications"
         description="Get notified on your devices the moment something happens."
-        control={<Switch aria-label="Setting toggle" checked={push} onCheckedChange={setPush} />}
+        control={<Switch aria-label="Push notifications" checked={push} onCheckedChange={setPush} />}
       />
       <SettingRow
         title="Weekly digest"
-        control={<Switch aria-label="Setting toggle" checked={digest} onCheckedChange={setDigest} />}
+        control={<Switch aria-label="Weekly digest" checked={digest} onCheckedChange={setDigest} />}
       />
     </div>
   );
@@ -764,43 +752,37 @@ export function SettingRowDemo() {
 
 export function LinkRowDemo() {
   return (
-    <div className="w-full max-w-md space-y-2">
+    <div className="w-full max-w-md space-y-4">
       <LinkRow icon={<HelpCircle size={18} />} title="Help center" description="Guides, FAQs and troubleshooting" href="#" external />
-      <LinkRow icon={<FileText size={18} />} title="Documentation" description="API reference and integration guides" href="#" external />
-      <LinkRow icon={<Shield size={18} />} title="Privacy policy" description="How we handle your data" href="#" external />
+      <RowList aria-label="Resources">
+        <LinkRow icon={<FileText size={18} />} title="Documentation" description="API reference and integration guides" href="#" external />
+        <LinkRow icon={<Shield size={18} />} title="Privacy policy" description="How we handle your data" href="#" external />
+      </RowList>
     </div>
   );
 }
 
 export function ConnectedAccountRowDemo() {
-  const [linked, setLinked] = useState(["github", "google"]);
+  const all = ["github", "google", "gitlab"];
+  const [linked, setLinked] = useState(all);
+  const unlink = (id: string) => () => setLinked((p) => p.filter((x) => x !== id));
   return (
-    <div className="w-full max-w-md space-y-2">
+    <div className="w-full max-w-md space-y-4">
       {linked.includes("github") && (
-        <ConnectedAccountRow
-          icon={<Code2 size={18} />}
-          badge={<Code2 size={11} />}
-          name="GitHub"
-          subname="primary"
-          detail="@octocat"
-          time="Connected 3 months ago"
-          unlinkLabel="Unlink"
-          onUnlink={() => setLinked((p) => p.filter((x) => x !== "github"))}
-        />
+        <ConnectedAccountRow icon={<Code2 size={18} />} name="GitHub" subname="primary" detail="@octocat" time="Connected 3 months ago" unlinkLabel="Unlink GitHub" onUnlink={unlink("github")} />
       )}
-      {linked.includes("google") && (
-        <ConnectedAccountRow
-          icon={<Globe size={18} />}
-          badge={<Globe size={11} />}
-          name="Google"
-          detail="octocat@gmail.com"
-          time="Connected 1 year ago"
-          unlinkLabel="Unlink"
-          onUnlink={() => setLinked((p) => p.filter((x) => x !== "google"))}
-        />
+      {linked.some((id) => id !== "github") && (
+        <RowList aria-label="Other accounts">
+          {linked.includes("google") && (
+            <ConnectedAccountRow icon={<Globe size={18} />} name="Google" detail="octocat@gmail.com" time="Connected 1 year ago" unlinkLabel="Unlink Google" onUnlink={unlink("google")} />
+          )}
+          {linked.includes("gitlab") && (
+            <ConnectedAccountRow icon={<Code2 size={18} />} name="GitLab" detail="@octocat" time="Connected 2 years ago" unlinkLabel="Unlink GitLab" onUnlink={unlink("gitlab")} />
+          )}
+        </RowList>
       )}
-      {linked.length === 0 && (
-        <button onClick={() => setLinked(["github", "google"])} className="text-xs text-muted-foreground hover:text-foreground">Reset accounts</button>
+      {linked.length < all.length && (
+        <Button variant="ghost" size="sm" onClick={() => setLinked(all)}>Reset accounts</Button>
       )}
     </div>
   );
@@ -855,9 +837,9 @@ export function ModelManagerCardDemo() {
         ids={<IDBadge text="claude-opus-4-8" />}
         actions={
           <>
-            <button type="button" aria-label="Edit model" className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors" title="Edit"><Pencil size={15} /></button>
-            <button type="button" aria-label="Disable model" className="p-1.5 rounded-lg hover:bg-amber-500/10 hover:text-amber-500 transition-colors" title="Disable"><Power size={15} /></button>
-            <button type="button" aria-label="Delete model" className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-red-500 transition-colors" title="Delete"><Trash2 size={15} /></button>
+            <IconButton size="sm" label="Edit model" icon={<Pencil />} />
+            <IconButton size="sm" label="Disable model" icon={<Power />} />
+            <IconButton size="sm" label="Delete model" icon={<Trash2 />} />
           </>
         }
         fields={[
@@ -865,7 +847,7 @@ export function ModelManagerCardDemo() {
           { label: "Type", value: <span className="text-sm">Chat</span> },
           { label: "Context", value: <span className="text-sm text-muted-foreground">200K</span> },
           { label: "Max output", value: <span className="text-sm text-muted-foreground">128K</span> },
-          { label: "Status", value: <Badge variant="success"><CheckCircle size={12} />Approved</Badge> },
+          { label: "Status", value: <Badge variant="success" icon={<CheckCircle />}>Approved</Badge> },
           { label: "Price (in / out)", value: <span className="font-mono text-sm text-muted-foreground">$5 / $25 per M</span>, full: true },
         ]}
         capabilities={{
@@ -958,17 +940,17 @@ export function ModelSelectDemo() {
         {m.caps.includes("vision") && <CapabilityIcon capability="vision" />}
         {m.caps.includes("thinking") && <CapabilityIcon capability="thinking" />}
         {m.caps.includes("functions") && <CapabilityIcon capability="function_calling" />}
-        {m.deprecated && <span title="Deprecated"><AlertTriangle size={14} className="text-orange-500 shrink-0" /></span>}
-        {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-amber-500 shrink-0" /></span>}
+        {m.deprecated && <span title="Deprecated"><AlertTriangle size={14} className="text-warning shrink-0" /></span>}
+        {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-muted-foreground shrink-0" /></span>}
       </>
     ),
     detail: (
-      <div className="text-xs text-(--text-secondary) flex flex-wrap items-center gap-1.5">
-        <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">{m.id}</span>
+      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
+        <span className="font-mono bg-muted px-1.5 py-0.5 rounded-md text-2xs">{m.id}</span>
         {(m.aliases ?? []).map((a) => (
-          <span key={a} className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-[11px] text-(--text-secondary)">{a}</span>
+          <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-md text-2xs text-muted-foreground">{a}</span>
         ))}
-        <span className="bg-muted px-1.5 py-0.5 rounded-sm font-medium" title="Context window">{m.context}</span>
+        <span className="bg-muted px-1.5 py-0.5 rounded-md font-medium" title="Context window">{m.context}</span>
       </div>
     ),
   }));
@@ -1005,8 +987,8 @@ export function ModelMultiSelectDemo() {
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
     groupIcon: <ProviderIcon provider={m.provider} size={16} rounded />,
     badges: m.caps.includes("vision") ? <CapabilityIcon capability="vision" /> : null,
-    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
-    meta: <span className="text-xs text-(--text-secondary)">{m.context}</span>,
+    detail: <div className="text-xs text-muted-foreground mt-0.5"><span className="font-mono text-2xs">{m.id}</span></div>,
+    meta: <span className="text-xs text-muted-foreground">{m.context}</span>,
   }));
   return (
     <div className="w-full max-w-md">
@@ -1023,7 +1005,7 @@ export function ModelMultiSelectMaxDemo() {
     group: m.provider,
     groupLabel: m.providerLabel,
     icon: <ModelIcon provider={m.provider} developer={m.provider} size={24} rounded className="shrink-0" />,
-    detail: <div className="text-xs text-(--text-secondary) mt-0.5"><span className="font-mono text-[11px]">{m.id}</span></div>,
+    detail: <div className="text-xs text-muted-foreground mt-0.5"><span className="font-mono text-2xs">{m.id}</span></div>,
   }));
   return (
     <div className="w-full max-w-md">
@@ -1036,7 +1018,7 @@ export function ModelEntityDemo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <ModelEntity size="header" as="h1" eyebrow="Anthropic" name="Claude Opus 4.8" id="claude-opus-4-8" icon={<ModelIcon provider="anthropic" developer="anthropic" size={52} rounded />} />
-      <ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} badges={<CapabilityIcon capability="vision" />} meta={<span className="text-xs text-(--text-secondary)">256K</span>} />
+      <ModelEntity size="card" name="GPT-5" id="gpt-5" icon={<ModelIcon provider="openai" developer="openai" size={40} rounded />} badges={<CapabilityIcon capability="vision" />} meta={<span className="text-xs text-muted-foreground">256K</span>} />
       <ModelEntity size="row" name="DeepSeek R1" id="deepseek-r1" icon={<ModelIcon provider="deepseek" developer="deepseek" size={28} rounded />} />
       <ModelEntity size="row" name="Unknown model" id="local/unknown-1" />
     </div>
@@ -1054,15 +1036,15 @@ export function ModelIconHelpersDemo() {
     <div className="flex w-full max-w-md flex-col gap-2 text-sm">
       {cases.map((c) => (
         <div key={c.call} className="flex items-center gap-3">
-          {c.path ? <img src={c.path} alt="" width={24} height={24} className="shrink-0 rounded" /> : <span className="size-6 shrink-0 rounded bg-(--surface-subtle)" />}
+          {c.path ? <img src={c.path} alt="" width={24} height={24} className="shrink-0 rounded-md" /> : <span className="size-6 shrink-0 rounded-md bg-muted" />}
           <code className="truncate text-xs">{c.call}</code>
-          <span className="ml-auto text-xs text-(--text-secondary)">{c.path ?? "null"}</span>
+          <span className="ml-auto text-xs text-muted-foreground">{c.path ?? "null"}</span>
         </div>
       ))}
       {bases.map((b) => (
         <div key={b} className="flex items-center gap-3">
           <code className="truncate text-xs">getDeveloperIdFromBaseModel(&quot;{b}&quot;)</code>
-          <span className="ml-auto text-xs text-(--text-secondary)">{JSON.stringify(getDeveloperIdFromBaseModel(b))}</span>
+          <span className="ml-auto text-xs text-muted-foreground">{JSON.stringify(getDeveloperIdFromBaseModel(b))}</span>
         </div>
       ))}
     </div>
@@ -1090,7 +1072,7 @@ export function PageLayoutDemo() {
   // via `!min-h-0 h-full` and a bounded, transform-contained box.
   return (
     <div
-      className="w-full rounded-2xl border border-border overflow-hidden bg-(--bg-base)"
+      className="w-full rounded-2xl border border-border overflow-hidden bg-background"
       style={{ height: 260, transform: "translateZ(0)" }}
     >
       <PageLayout
@@ -1110,7 +1092,7 @@ export function PageLayoutDemo() {
           </div>
         }
       >
-        <div className="h-full min-h-32 rounded-xl bg-muted/50 border border-border grid place-items-center text-sm text-muted-foreground">
+        <div className="h-full min-h-32 rounded-xl bg-muted-soft border border-border grid place-items-center text-sm text-muted-foreground">
           main content
         </div>
       </PageLayout>
@@ -1288,9 +1270,9 @@ Full **GFM** with _emphasis_, ~~strikethrough~~, [links](https://github.com/Yuhu
 
 | Feature   | Supported | Notes                    |
 | --------- | :-------: | ------------------------ |
-| Tables    |     ✅     | GitHub-flavored          |
-| Task list |     ✅     | Interactive checkboxes   |
-| Math      |     ✅     | KaTeX inline & block     |
+| Tables    |    Yes    | GitHub-flavored          |
+| Task list |    Yes    | Interactive checkboxes   |
+| Math      |    Yes    | KaTeX inline & block     |
 
 ## Task list
 
@@ -1344,15 +1326,15 @@ export function ContentImageDemo() {
   return (
     <div className="flex flex-col items-center gap-3" data-testid="content-image-demo">
       <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Image source controls">
-        <button type="button" className="btn btn-secondary" onClick={() => { setSrc("/__yunui_content_image_fixture__/404.svg"); setSrcSet(undefined); }}>
+        <Button variant="secondary" size="sm" onClick={() => { setSrc("/__yunui_content_image_fixture__/404.svg"); setSrcSet(undefined); }}>
           Fail image load
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={() => { setSrc(CONTENT_IMAGE_REPLACEMENT); setSrcSet(undefined); }}>
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => { setSrc(CONTENT_IMAGE_REPLACEMENT); setSrcSet(undefined); }}>
           Load replacement image
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={() => setSrcSet(CONTENT_IMAGE_SRCSET)}>
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => setSrcSet(CONTENT_IMAGE_SRCSET)}>
           Switch srcSet only
-        </button>
+        </Button>
       </div>
       <ContentImage
         src={src}
@@ -1369,7 +1351,7 @@ export function ImageLightboxDemo() {
   const src = "https://picsum.photos/seed/yunui-lightbox/1280/720";
   return (
     <div className="flex flex-col items-center gap-3">
-      <button type="button" onClick={() => setOpen(true)} className="group">
+      <button type="button" onClick={() => setOpen(true)} className="group rounded-xl focus-ring">
         <img src={src} alt="Preview" className="w-64 rounded-xl transition-opacity group-hover:opacity-90" />
       </button>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
@@ -1496,10 +1478,10 @@ export function ChatDemo() {
 
   return (
     <div data-testid="chat-demo-root" className="w-full max-w-3xl space-y-3 text-left">
-      <div data-testid="chat-demo-controls" className="space-y-2 rounded-xl border border-border bg-card p-3">
+      <div data-testid="chat-demo-controls" className="space-y-2 rounded-2xl border border-border bg-card p-3">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Agent state fixture">
           {(["idle", "working", "approval", "done", "error"] as const).map((state) => (
-            <Button key={state} size="sm" variant={previewState === state ? "primary" : "ghost"} aria-pressed={previewState === state} onClick={() => {
+            <Button key={state} size="sm" variant={previewState === state ? "secondary" : "ghost"} aria-pressed={previewState === state} onClick={() => {
               setPreviewState(state);
               setApprovalDecision(null);
               setErrorKind("failed");
@@ -1530,7 +1512,7 @@ export function ChatDemo() {
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="min-w-0">
                     <span className="block truncate text-sm font-medium">Release review</span>
-                    <span className="block text-xs text-(--text-secondary)">Agent Chat · YunUI workspace</span>
+                    <span className="block text-xs text-muted-foreground">Agent Chat · YunUI workspace</span>
                   </div>
                 </div>
               }
@@ -1610,9 +1592,7 @@ export function GenerationStatsDemo() {
     <div className="w-full max-w-xl space-y-4 text-left">
       <div className="flex items-center gap-2">
         <div className="text-sm font-medium text-foreground">Assistant</div>
-        <span className="rounded bg-muted/50 px-2 py-0.5 font-mono text-xs text-muted-foreground">
-          zai/glm-5.2
-        </span>
+        <IDBadge text="zai/glm-5.2" />
         <GenerationStats tokens={2570} latencyMs={51611} />
       </div>
       <div className="flex items-center gap-2">
@@ -2045,24 +2025,16 @@ export function StatusIslandDemo() {
   const ref = useRef<HTMLButtonElement>(null);
   return (
     <div className="flex h-64 w-full items-end">
-      <button
-        ref={ref}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-(--bg-elevated) px-2.5 py-1 text-[11px]"
-      >
-        <span className="size-1.5 rounded-full" style={{ backgroundColor: "var(--success)" }} />
-        Running · Qwen3.8-27B
-      </button>
+      <StatusPill asChild label="Running" value="Qwen3.8-27B" tone="success">
+        <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)} />
+      </StatusPill>
       <StatusIsland open={open} onClose={() => setOpen(false)} anchorRef={ref} label="Engine status">
         <StatusIslandHeader
           indicator={<span className="size-2 rounded-full" style={{ backgroundColor: "var(--success)" }} />}
           title="Qwen3.8-27B"
           tag="VLM"
           subtitle="0.1.4 · up 3 h 12 min"
-          action={<button type="button" className="rounded-full border border-border px-3 py-1 text-xs">Overview</button>}
+          action={<Button size="sm" variant="outline">Overview</Button>}
         />
         <StatusIslandCard title="Now" note="Decode">
           <StatusIslandMetric label="Throughput" value="80.4" unit=" tok/s" />
@@ -2157,15 +2129,15 @@ export function SegmentMeterDemo() {
   return (
     <div className="flex w-[28rem] max-w-full flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <span className="text-[0.8125rem] text-(--text-tertiary)">Metal memory</span>
+        <span className="text-ui text-muted-foreground">Metal memory</span>
         <SegmentMeter label="Metal memory" value={0.46} hold={0.62} valueText="29.4 / 64 GB" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[0.8125rem] text-(--text-tertiary)">Near the limit</span>
+        <span className="text-ui text-muted-foreground">Near the limit</span>
         <SegmentMeter label="Near the limit" value={0.99} hold={1} valueText="63.4 / 64 GB" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[0.8125rem] text-(--text-tertiary)">Input level (broadcast curve, amplitude 0.28 = -11 dB)</span>
+        <span className="text-ui text-muted-foreground">Input level (broadcast curve, amplitude 0.28 = -11 dB)</span>
         <SegmentMeter label="Input level" value={0.28} hold={0.5} curve="broadcast" valueText="-11 dBFS" />
       </div>
     </div>
@@ -2185,7 +2157,7 @@ export function TimeSeriesIdleDemo() {
 
 export function ScrollFadeDemo() {
   return (
-    <ScrollFade className="h-40 w-[24rem] max-w-full rounded-xl border border-(--border-hairline) bg-(--bg-card) p-2" aria-label="Models" tabIndex={0}>
+    <ScrollFade className="h-40 w-[24rem] max-w-full rounded-2xl border border-border bg-card p-2" aria-label="Models" tabIndex={0}>
       {Array.from({ length: 14 }, (_, i) => (
         <HoverRow key={i}>
           <span className="text-sm">Model {i + 1}</span>
@@ -2206,7 +2178,7 @@ export function SegmentedSelectWrapDemo() {
         ["wrap + fill", { fill: true }],
       ].map(([title, extra]) => (
         <div key={title as string} className="flex flex-col gap-2">
-          <span className="text-[0.8125rem] text-(--text-tertiary)">{title as string} (narrow column)</span>
+          <span className="text-ui text-muted-foreground">{title as string} (narrow column)</span>
           <div className="w-[300px] max-w-full">
             <SegmentedSelect value={value} onChange={setValue} options={options} {...(extra as object)} />
           </div>
@@ -2226,10 +2198,10 @@ export function DisclosureCardDemo() {
         </DetailList>
       </DisclosureCard>
       <DisclosureCard title="Processing" summary="7 on" defaultOpen>
-        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Seven stages are active.</p>
+        <p className="m-0 text-ui text-muted-foreground">Seven stages are active.</p>
       </DisclosureCard>
       <DisclosureCard title="Echo cancellation" summary="off">
-        <p className="m-0 text-[0.8125rem] text-(--text-tertiary)">Turn on when using speakers.</p>
+        <p className="m-0 text-ui text-muted-foreground">Turn on when using speakers.</p>
       </DisclosureCard>
     </div>
   );
@@ -2237,7 +2209,7 @@ export function DisclosureCardDemo() {
 
 export function DetailListDemo() {
   return (
-    <div className="flex w-[28rem] max-w-full flex-col gap-4 rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+    <div className="flex w-[28rem] max-w-full flex-col gap-4 rounded-2xl border border-border bg-card p-4">
       <div className="flex gap-6">
         <Figure label="Decode" value="80.4" unit="tok/s" />
         <Figure label="TTFT" value="182" unit="ms" />
@@ -2263,10 +2235,10 @@ export function WorkspaceLayoutDemo() {
         list={
           <div>
             <GroupLabel title="Requests" description="Newest first" action={<Button size="sm" variant="ghost">Refresh</Button>} />
-            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-2">
+            <div className="rounded-2xl border border-border bg-card p-2">
               {["req_01", "req_02", "req_03"].map((id) => (
                 <HoverRow key={id} onClick={() => {}}>
-                  <span className="font-mono text-[11px]">{id}</span>
+                  <span className="font-mono text-2xs">{id}</span>
                 </HoverRow>
               ))}
             </div>
@@ -2275,7 +2247,7 @@ export function WorkspaceLayoutDemo() {
         detail={
           <div>
             <GroupLabel title="Inspector" />
-            <div className="rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <DetailList>
                 <DetailRow label="Model" value="Qwen3.8-27B" />
                 <DetailRow label="TTFT" value="182 ms" />
@@ -2292,7 +2264,7 @@ export function BoundedTextDemo() {
   const repeated = "Audio device not found. Audio device not found. Audio device not found. Audio device not found.";
   const long = "The engine could not allocate the KV cache for this request because the unified memory pool is exhausted and nothing could be evicted without cancelling a running request, which this call is not allowed to do.";
   return (
-    <div className="flex w-[24rem] max-w-full flex-col gap-3 text-[0.8125rem] text-(--text-tertiary)">
+    <div className="flex w-[24rem] max-w-full flex-col gap-3 text-ui text-muted-foreground">
       <BoundedText text={repeated} />
       <BoundedText text={long} maxLines={2} />
     </div>
@@ -2313,7 +2285,7 @@ export function HoverRowDemo() {
 
 export function EmptyStateInlineDemo() {
   return (
-    <div className="w-[24rem] max-w-full rounded-[20px] border border-(--border-hairline) bg-(--bg-card)">
+    <div className="w-[24rem] max-w-full rounded-2xl border border-border bg-card">
       <EmptyState size="inline" icon={<Inbox />} title="No requests yet" description="Send one from the Playground." />
     </div>
   );

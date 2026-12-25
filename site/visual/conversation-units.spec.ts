@@ -92,10 +92,10 @@ test("SelectionActions result/error axe is clean and expanded actions stay insid
     return result.violations;
   });
 
-  await demo.getByLabel("Host edit state").selectOption("result");
+  await demo.getByRole("tablist", { name: "Host edit state" }).getByRole("tab", { name: "result", exact: true }).click();
   await expect(actions.getByRole("button", { name: "Keep", exact: true })).toBeVisible();
   expect(await axeViolations()).toEqual([]);
-  await demo.getByLabel("Host edit state").selectOption("error");
+  await demo.getByRole("tablist", { name: "Host edit state" }).getByRole("tab", { name: "error", exact: true }).click();
   await expect(actions.getByRole("status")).toContainText("The edit request failed");
   expect(await axeViolations()).toEqual([]);
 
@@ -105,7 +105,7 @@ test("SelectionActions result/error axe is clean and expanded actions stay insid
   await actions.getByRole("button", { name: "Keep", exact: true }).click();
   await expect.poll(() => demo.getByRole("status").last().evaluate(element => element.textContent)).toBe("Host accepted: ");
 
-  await demo.getByLabel("Host edit state").selectOption("idle");
+  await demo.getByRole("tablist", { name: "Host edit state" }).getByRole("tab", { name: "idle", exact: true }).click();
   const actionCallbacks = new Map([
     ["Explain", "Explain"],
     ["Improve", "Improve"],

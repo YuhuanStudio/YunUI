@@ -1,5 +1,7 @@
 import { ModelSelect } from "yunui/pickers";
 
+`ModelSelect` 就是单选的 [Picker](/docs/components/picker)，只是改用模型的字段名称。它照常可用，不会移除。
+
 可搜索、可分组的模型选择器。它是完全受控的——由你持有 `value`（以及可选的 `pinned` 列表），并通过 `onChange` / `onTogglePin` 更新它们。每个选项都是基于插槽的 `ModelSelectOption`，因此图标、能力图示、徽章与详情行都由宿主渲染，保持与框架无关。
 
 ## 导入
@@ -10,7 +12,7 @@ import { ModelSelect } from "@yuhuanowo/yunui/pickers";
 
 ## 基础用法
 
-将选中的 id 保存在 state 中，并通过 `onChange` 回传。固定（pin）是可选的，且以相同方式受控——提供 `pinned` 与 `onTogglePin`。触发器宽度由 `className` 决定（默认为 `w-64`）。 面板总是在触发器下方展开，选中的行带有勾选标记。
+将选中的 id 保存在 state 中，并通过 `onChange` 回传。固定（pin）是可选的，且以相同方式受控——提供 `pinned` 与 `onTogglePin`。触发器宽度由 `className` 决定（默认为 `w-64`）。 面板总是在触发器下方展开，选中的行在左侧有一条线。
 
 <ComponentPreview
   title="基础用法"

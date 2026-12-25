@@ -1,0 +1,154 @@
+"use client";
+import { RadioGroupItem, RadioGroup } from './chunk-QAXQ2J3S.js';
+import { Checkbox } from './chunk-Z4ZLREOD.js';
+import { Button } from './chunk-IERJ7TNA.js';
+import { fieldClass, IconAction } from './chunk-RHJZMEB3.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import { useId } from 'react';
+import { X, ArrowRight } from 'lucide-react';
+import { jsxs, jsx } from 'react/jsx-runtime';
+
+var DEFAULT_LABELS = {
+  dismiss: "Dismiss questions",
+  back: "Back",
+  next: "Next",
+  skip: "Skip",
+  submit: "Submit answers",
+  submitting: "Submitting\u2026",
+  otherPlaceholder: "Something else\u2026"
+};
+function domPart(value) {
+  return Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0").join("-") || "empty";
+}
+function ApprovalQuestion({
+  questions,
+  activeQuestionId,
+  answers,
+  onAnswersChange,
+  onActiveQuestionChange,
+  onSkip,
+  onSubmit,
+  onDismiss,
+  submitting = false,
+  disabled = false,
+  labels,
+  className
+}) {
+  const generatedId = useId();
+  const questionIndex = questions.findIndex((question2) => question2.id === activeQuestionId);
+  const question = questions[questionIndex];
+  if (!question) return null;
+  const copy = {
+    dismiss: labels?.dismiss ?? DEFAULT_LABELS.dismiss,
+    back: labels?.back ?? DEFAULT_LABELS.back,
+    next: labels?.next ?? DEFAULT_LABELS.next,
+    skip: labels?.skip ?? DEFAULT_LABELS.skip,
+    submit: labels?.submit ?? DEFAULT_LABELS.submit,
+    submitting: labels?.submitting ?? DEFAULT_LABELS.submitting,
+    otherPlaceholder: labels?.otherPlaceholder ?? DEFAULT_LABELS.otherPlaceholder
+  };
+  const answer = answers[question.id] ?? { optionIds: [] };
+  const hasSelection = answer.optionIds.some(
+    (id) => question.options.some((option) => option.id === id && !option.disabled)
+  );
+  const hasOtherText = Boolean(question.other && answer.optionIds.includes(question.other.id) && answer.otherText?.trim());
+  const canContinue = question.required === false || hasSelection || hasOtherText;
+  const isLast = questionIndex === questions.length - 1;
+  const updateAnswer = (next) => {
+    onAnswersChange({ ...answers, [question.id]: next });
+  };
+  const toggleOption = (optionId) => {
+    const option = question.options.find((item) => item.id === optionId);
+    const isOtherOption = question.other?.id === optionId;
+    if (!option && !isOtherOption || option?.disabled) return;
+    const current = answer.optionIds;
+    const selected = current.includes(optionId);
+    const optionIds = question.type === "single" ? [optionId] : selected ? current.filter((id) => id !== optionId) : [...current, optionId];
+    updateAnswer({
+      ...answer,
+      optionIds,
+      ...question.type === "single" && question.other && optionId !== question.other.id ? { otherText: "" } : {}
+    });
+  };
+  const continueQuestion = () => {
+    if (!canContinue) return;
+    if (isLast) {
+      onSubmit?.(answers);
+      return;
+    }
+    if (onActiveQuestionChange) onActiveQuestionChange(questions[questionIndex + 1].id);
+  };
+  const locked = disabled || submitting;
+  const single = question.type === "single";
+  const rows = [
+    ...question.options.map((option) => ({ ...option, other: false })),
+    ...question.other ? [{ id: question.other.id, label: question.other.label, detail: void 0, disabled: false, other: true }] : []
+  ].map((option) => {
+    const checked = answer.optionIds.includes(option.id);
+    const off = locked || option.disabled;
+    const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
+    const labelId = `${inputId}-label`;
+    const placeholder = question.other?.placeholder ?? copy.otherPlaceholder;
+    return /* @__PURE__ */ jsxs("div", { className: cn("rounded-lg transition-colors", !off && "hover:bg-hover"), children: [
+      /* @__PURE__ */ jsxs("label", { htmlFor: inputId, className: cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50"), children: [
+        single ? /* @__PURE__ */ jsx(RadioGroupItem, { id: inputId, value: option.id, disabled: off, "aria-labelledby": labelId, className: "mt-0.5" }) : /* @__PURE__ */ jsx(Checkbox, { id: inputId, checked, disabled: off, onCheckedChange: () => toggleOption(option.id), "aria-labelledby": labelId, className: "mt-0.5" }),
+        /* @__PURE__ */ jsxs("span", { id: labelId, className: "min-w-0 flex-1 break-words text-ui text-foreground", children: [
+          /* @__PURE__ */ jsx("span", { className: "block", children: option.label }),
+          option.detail != null ? /* @__PURE__ */ jsx("span", { className: "block text-xs text-muted-foreground", children: option.detail }) : null
+        ] })
+      ] }),
+      option.other && checked ? /* @__PURE__ */ jsx("div", { className: "pb-1.5 pl-8 pr-2", children: /* @__PURE__ */ jsx(
+        "input",
+        {
+          value: answer.otherText ?? "",
+          disabled: locked,
+          onChange: (event) => updateAnswer({ ...answer, otherText: event.target.value }),
+          placeholder,
+          "aria-label": placeholder,
+          className: fieldClass({ size: "sm" })
+        }
+      ) }) : null
+    ] }, option.id);
+  });
+  return /* @__PURE__ */ jsxs("section", { "data-yunui": "approval-question", className: cn("w-full max-w-md rounded-2xl border border-border bg-card p-4 shadow-none", className), "aria-labelledby": `${generatedId}-title`, "aria-busy": submitting || void 0, children: [
+    /* @__PURE__ */ jsxs("div", { className: "mb-2 flex items-start justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsxs("div", { "aria-live": "polite", "aria-atomic": "true", children: [
+          /* @__PURE__ */ jsx("p", { className: "m-0 mb-1 text-xs tabular-nums text-muted-foreground", children: labels?.progress?.(questionIndex + 1, questions.length) ?? `Question ${questionIndex + 1} of ${questions.length}` }),
+          /* @__PURE__ */ jsx("h3", { id: `${generatedId}-title`, className: "m-0 break-words text-sm font-semibold text-foreground", children: question.title })
+        ] }),
+        question.message != null ? /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted-foreground", children: question.message }) : null
+      ] }),
+      onDismiss ? /* @__PURE__ */ jsx(IconAction, { label: copy.dismiss, disabled: locked, onClick: onDismiss, children: /* @__PURE__ */ jsx(X, { "aria-hidden": true }) }) : null
+    ] }),
+    /* @__PURE__ */ jsxs("fieldset", { className: "m-0 -mx-2 min-w-0 border-0 p-0", "aria-labelledby": `${generatedId}-title`, children: [
+      /* @__PURE__ */ jsx("legend", { className: "sr-only", children: question.title }),
+      single ? /* @__PURE__ */ jsx(
+        RadioGroup,
+        {
+          value: answer.optionIds.find((id) => id === question.other?.id || question.options.some((option) => option.id === id)) ?? "",
+          onValueChange: toggleOption,
+          disabled: locked,
+          orientation: "vertical",
+          className: "gap-0",
+          children: rows
+        }
+      ) : /* @__PURE__ */ jsx("div", { className: "flex flex-col", children: rows })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "sm", disabled: locked || questionIndex === 0 || !onActiveQuestionChange, onClick: () => onActiveQuestionChange?.(questions[questionIndex - 1].id), children: copy.back }),
+      /* @__PURE__ */ jsxs("div", { className: "ml-auto flex items-center gap-1", children: [
+        /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "sm", disabled: locked || !onSkip, onClick: () => onSkip?.(question.id), children: copy.skip }),
+        /* @__PURE__ */ jsxs(Button, { type: "button", variant: "primary", size: "sm", disabled: locked || !canContinue || (isLast ? !onSubmit : !onActiveQuestionChange), onClick: continueQuestion, children: [
+          isLast ? submitting ? copy.submitting : copy.submit : copy.next,
+          !isLast ? /* @__PURE__ */ jsx(ArrowRight, { "aria-hidden": true, className: "size-3.5" }) : null
+        ] })
+      ] })
+    ] })
+  ] });
+}
+var approval_question_default = ApprovalQuestion;
+
+export { ApprovalQuestion, approval_question_default };
+//# sourceMappingURL=chunk-7BCYM63Z.js.map
+//# sourceMappingURL=chunk-7BCYM63Z.js.map

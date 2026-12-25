@@ -77,8 +77,8 @@ export function Thing() {
 - ❌ Do **not** `import { useTranslations } from "next-intl"`, import any i18n
   lib, or hardcode `"Submit"`.
 - The consumer injects real translations via `<YunUIProvider adapters={{ useT }}>`.
-  Without a provider, `useT` returns the **key** — so the component still renders
-  (it just shows the key), which is also what the showcase's humanizing stub does.
+  Without a provider, `useT` returns built-in English from
+  `src/adapters/default-messages.ts`: add the English for every new key there.
 - Add the actual strings to the **consumer's** message files (e.g. Yunxin's
   `messages/{en,zh-CN,zh-TW}.json`), **not** to YunUI.
 
@@ -112,15 +112,21 @@ import binary assets into the JavaScript bundle.
 
 ### 6. Styling
 
-Use the design-system tokens and global classes (`.btn`, `.card`, `.glass`,
-`bg-(--bg-elevated)`, etc.) from `styles/yunui.css`. New tokens/global classes go
-**there** (the single source) — not inlined per component. Client components need
-the `"use client"` banner (tsup re-injects it on build).
+Follow the design rules (the `design-language` docs page): the listed names for
+ink, surfaces, states and lines, the four heights, the radius and type steps, and
+the shared parts in `src/primitives/parts.tsx`. A component writes no `dark:`
+colour, hex, `rgba()`, blur or hand-written focus ring. New names go in
+`styles/yunui.css`, the single source. Client components need the `"use client"`
+banner (tsup re-injects it on build).
+
+`node scripts/check-design.mjs` must pass (`--all` lists every hit). A line that
+has to differ says why with `design-ok: reason`.
 
 ## Before you open a PR
 
 ```bash
 pnpm typecheck   # tsc --noEmit
+node scripts/check-design.mjs
 pnpm test        # vitest (add tests for new components)
 pnpm build       # tsup → dist (ESM + .d.ts)
 pnpm exec publint # package sanity

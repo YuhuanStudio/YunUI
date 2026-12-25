@@ -1,6 +1,8 @@
 import { PageLoadingState, PageErrorState, PageEmptyState } from "yunui/patterns";
 import { Button } from "yunui";
 
+`PageLoadingState`, `PageErrorState` and `PageEmptyState` are now [StateMessage](/docs/components/state-message) with page-level prop names. They still work and are not being removed.
+
 Three centered, full-section placeholders for the common page lifecycles: loading, error, and empty. They share consistent spacing and typography so a page can swap between them cleanly while data resolves.
 
 ## Import
@@ -24,7 +26,7 @@ A centered spinner with an optional `message`.
 
 ## PageErrorState
 
-A centered error `message` with an optional retry link (shown when `onRetry` is provided).
+A centered error `message` with an optional retry button (shown when `onRetry` is provided).
 
 <ComponentPreview
   title="PageErrorState"

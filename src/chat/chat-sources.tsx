@@ -80,7 +80,8 @@ export function ChatSources({
 
   return (
     <div data-yunui="chat-sources" className={cn("w-full", className)} {...props}>
-      <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+      {/* 5px out: a 24px button around a 14px glyph, and it is the glyph that lines up with the answer. */}
+      <div className="-ml-[5px] flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
         {leading}
         <TextAction id={toggleId} size="md" aria-expanded={isOpen} aria-controls={listId} disabled={!canChange} onClick={toggle} className="gap-1.5">
           <span className="flex -space-x-1">
