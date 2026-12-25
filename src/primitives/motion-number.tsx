@@ -22,6 +22,39 @@ export interface MotionNumberProps {
  * character was cut off for good. */
 const layoutWidth = (el: HTMLElement) => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
 
+/** Boxes waiting for their new width: box to its content, and whether this is its first one. */
+const pending = new Map<HTMLElement, { inner: HTMLElement; first: boolean }>();
+
+/**
+ * Every number that changed in one commit, measured in one pass: read all, then write all. One by one, each read
+ * forced a layout because the number before it had just written its width. A microtask still runs before paint.
+ */
+function fit(outer: HTMLElement, inner: HTMLElement, first: boolean) {
+    if (!pending.size)
+        queueMicrotask(() => {
+            const all = [...pending].map(([box, p]) => ({ box, first: p.first, width: layoutWidth(p.inner) }));
+            pending.clear();
+            // the first width is set without a transition; one style flush for the lot, then the transition comes back
+            for (const n of all) {
+                if (n.first) n.box.style.transition = "none";
+                n.box.style.width = `${n.width}px`;
+            }
+            const fresh = all.filter((n) => n.first);
+            if (!fresh.length) return;
+            void fresh[0].box.offsetWidth;
+            for (const n of fresh) n.box.style.transition = "";
+        });
+    pending.set(outer, { inner, first: first || (pending.get(outer)?.first ?? false) });
+}
+
+const formatters = new Map<string, Intl.NumberFormat>();
+function formatter(locale: string | undefined, decimals: number) {
+    const key = `${locale}/${decimals}`;
+    let f = formatters.get(key);
+    if (!f) formatters.set(key, (f = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })));
+    return f;
+}
+
 function Digit({ digit }: { digit: number }) {
     const [rolling, setRolling] = useState(false);
     const first = useRef(true);
@@ -57,7 +90,7 @@ export function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", fo
             : format
               ? format(value)
               : grouping
-                ? new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value)
+                ? formatter(locale, decimals).format(value)
                 : value.toFixed(decimals)) +
         suffix;
     const chars = Array.from(text);
@@ -70,16 +103,8 @@ export function MotionNumber({ value, decimals = 0, prefix = "", suffix = "", fo
         const o = outer.current;
         const i = inner.current;
         if (!o || !i) return;
-        const w = layoutWidth(i);
-        if (!mounted.current) {
-            o.style.transition = "none";
-            o.style.width = `${w}px`;
-            void o.offsetWidth;
-            o.style.transition = "";
-            mounted.current = true;
-        } else {
-            o.style.width = `${w}px`;
-        }
+        fit(o, i, !mounted.current);
+        mounted.current = true;
     }, [text]);
 
     // Keys count from the right so the units column stays the same element when a digit is added.

@@ -55,6 +55,14 @@ import { MessageVersions, MessageEditor, MessageEditButton } from "@yuhuanowo/yu
 
 切换器与铅笔沿用输入框工具列的安静次要图标按钮（24 px 目标、`text-xs`、取自 token 的焦点环）；编辑器位于消息自己的 muted 气泡内，没有引入新的表面或颜色；拖放提示是在输入框卡片色上的虚线 `border-edge` 外框。
 
+## 按 Enter 发送
+
+开启 `submitOnEnter` 后，Enter 保存、Shift+Enter 换行；输入法选字时的 Enter 不受影响。`hint` 放在按钮旁。
+
+<ComponentPreview title="按 Enter 发送">
+  <MessageSubmitDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="MessageVersions" />

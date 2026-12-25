@@ -97,6 +97,11 @@ function roughenSvg(svg: string, id: string): string {
 const LEAST_SCALE = 0.75;
 
 type Size = { width: number; height: number };
+/** A source that changes (an answer arriving) is drawn at most this often. */
+const DRAW_EVERY_MS = 300;
+/** Sizes kept, the oldest given up first: a streamed source leaves one per partial drawing. */
+const SIZES_KEPT = 50;
+
 /** The size each chart was last drawn at, so one drawn before holds its room while it is drawn again. */
 const drawnSizes = new Map<string, Size>();
 function sizeOf(svg: string): Size | undefined {
@@ -123,14 +128,32 @@ export function MermaidDiagram({
   const [zoomOpen, setZoomOpen] = useState(false);
   const t = useContentT();
   const [sourceOpen, setSourceOpen] = useState(false);
+  // What a diagram above the reader took before it was drawn again: it may grow, but it must not give room back there,
+  // or the page moves under the reader (WebKit does not anchor scrolling).
+  const [held, setHeld] = useState<number>();
   const sourceId = useId();
+
+  // The newest source, what was drawn last, and when: a source that keeps growing neither starts a drawing per token
+  // nor throws away every finished one.
+  const latest = useRef(chart);
+  latest.current = chart;
+  const drawn = useRef("");
+  const lastDraw = useRef(-DRAW_EVERY_MS);
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => { unmounted.current = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
+    // the theme changed, or the source is no continuation of what this run draws
+    const stale = () => unmounted.current || (cancelled && !(latest.current !== chart && latest.current.startsWith(chart)));
+    let failure: ReturnType<typeof setTimeout> | undefined;
 
     async function renderDiagram() {
+      lastDraw.current = performance.now();
       setIsLoading(true);
-      setError("");
 
       // Fresh id per attempt — reusing an id across re-renders (e.g. the
       // theme observer firing) can make mermaid v11's render() hang on the
@@ -158,16 +181,24 @@ export function MermaidDiagram({
         });
 
         await afterPaint();
-        if (cancelled) return;
+        if (stale()) return;
         const { svg: renderedSvg } = await mermaid.render(diagramId, chart.trim());
 
-        if (!cancelled) {
+        // a longer source that finished first stands
+        if (!stale() && !(cancelled && drawn.current.startsWith(chart))) {
+          drawn.current = chart;
+          setError("");
           // Native `handDrawn` already roughens the supported types cleanly;
           // applying our displacement filter on top would double-distort them
           // (tear fills off borders). Only roughen the types mermaid leaves
           // perfectly straight, so EVERY diagram ends up hand-drawn.
           const size = sizeOf(renderedSvg);
-          if (size) drawnSizes.set(chart, size);
+          if (size) {
+            drawnSizes.set(chart, size);
+            if (drawnSizes.size > SIZES_KEPT) drawnSizes.delete(drawnSizes.keys().next().value!);
+          }
+          const frame = containerRef.current;
+          setHeld(frame && frame.getBoundingClientRect().bottom <= 0 ? frame.offsetHeight : undefined);
           setSvg(
             needsManualRoughening(chart)
               ? roughenSvg(renderedSvg, diagramId)
@@ -176,21 +207,27 @@ export function MermaidDiagram({
           setIsLoading(false);
         }
       } catch (err) {
-        if (!cancelled) {
+        if (cancelled) return;
+        // Half a source rarely parses: the drawing of what came before it stays, and the complaint waits until the
+        // source has stopped changing.
+        if (drawn.current && chart.startsWith(drawn.current)) return;
+        failure = setTimeout(() => {
           setError(
             err instanceof Error
               ? err.message
               : t("diagramRenderFailed", "Failed to render diagram"),
           );
           setIsLoading(false);
-        }
+        }, DRAW_EVERY_MS);
       }
     }
 
-    renderDiagram();
+    const wait = setTimeout(renderDiagram, Math.max(0, lastDraw.current + DRAW_EVERY_MS - performance.now()));
 
     return () => {
       cancelled = true;
+      clearTimeout(wait);
+      clearTimeout(failure);
     };
     // `t` is intentionally omitted: it's only read in the catch fallback, and a
     // host adapter that returns a fresh translator each render would otherwise
@@ -221,12 +258,17 @@ export function MermaidDiagram({
     const size = intrinsicSize ?? drawnSizes.get(chart);
     return size ? (
       // An empty drawing of the same size in the same box, so it takes exactly the room the diagram will.
-      <div className={cn("mermaid-container relative overflow-hidden p-4", frame, "flex items-center justify-center [&_svg]:h-auto", className)}>
-        <svg aria-hidden="true" width="100%" viewBox={`0 0 ${size.width} ${size.height}`} style={{ maxWidth: size.width, minWidth: size.width * LEAST_SCALE }} />
+      <div ref={containerRef} className={cn("mermaid-container relative p-4", frame, className)}>
+        {/* Built as the drawing is, so a narrow column's scrollbar is there from the start. */}
+        <ScrollFade axis="x" className="w-full min-w-0" tabIndex={-1}>
+          <div style={{ minWidth: Math.round(size.width * LEAST_SCALE) }}>
+            <svg aria-hidden="true" width="100%" viewBox={`0 0 ${size.width} ${size.height}`} className="mx-auto block h-auto" style={{ maxWidth: size.width }} />
+          </div>
+        </ScrollFade>
         <div className="absolute inset-0 flex items-center justify-center">{wait}</div>
       </div>
     ) : (
-      <div className={cn(frame, className)}>{wait}</div>
+      <div ref={containerRef} className={cn(frame, className)}>{wait}</div>
     );
   }
 
@@ -238,11 +280,14 @@ export function MermaidDiagram({
       <div
         ref={containerRef}
         onClick={enableZoom ? () => setZoomOpen(true) : undefined}
+        style={held ? { minHeight: held } : undefined}
         className={cn("mermaid-container p-4", frame, enableZoom && "cursor-zoom-in", className)}
       >
         {/* A narrow column scrolls sideways rather than shrink the labels past reading. */}
         <ScrollFade
           axis="x"
+          // the whole frame: as a flex item (content.css) it shrank to the least width and drew every diagram small
+          className="w-full min-w-0"
           // The scroller is the control itself, so the arrow keys move it and Enter opens it.
           onKeyDown={enableZoom ? (event) => {
             if (event.key === "Enter" || event.key === " ") {

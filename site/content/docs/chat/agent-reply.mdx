@@ -48,3 +48,11 @@ const reply: AgentChatMessage = {
 ## AgentCompare props
 
 <PropsTable name="AgentCompare" />
+
+## The tools part takes the timeline's props
+
+A `tools` part accepts every `AgentTimeline` prop beside `entries`: `open` / `onOpenChange`, `onToggleRow`, `onToggleDiff`, `renderContent`, `onAnswer`, `onAskAgain`, `active`.
+
+<ComponentPreview title="A controlled tools part">
+  <AgentReplyToolsDemo />
+</ComponentPreview>

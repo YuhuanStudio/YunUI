@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useCallback,
   useId,
   useMemo,
@@ -121,6 +122,133 @@ const markerColor = (m: TraceMarker) => m.color ?? (m.tone ? TONE_VAR[m.tone] : 
 // About this many steps; the step itself is a round number (1, 2 or 5 times a power of ten).
 const TICKS = 4;
 
+const NO_MARKERS: TraceMarker[] = [];
+const EMPTY_ROW: TraceSpan[] = [];
+
+interface LaneActions {
+  register: (id: string, el: HTMLButtonElement | null) => void;
+  focus: (id: string) => void;
+  toggle: (span: TraceSpan) => void;
+  keyDown: (event: KeyboardEvent<HTMLButtonElement>, span: TraceSpan) => void;
+}
+
+const Lane = memo(function Lane({ track: t, row, openIds, tabbable, axis, markers, formatTime, running, expand, uid, actions }: {
+  track: TraceTrack;
+  row: TraceSpan[];
+  openIds: string;
+  tabbable: string | null;
+  axis: number;
+  markers: TraceMarker[];
+  formatTime: (t: number) => string;
+  running: string;
+  expand: string;
+  uid: string;
+  actions: LaneActions;
+}) {
+  const ids = openIds.split("\u0000");
+  const open = row.filter((s) => ids.includes(s.id));
+  const pct = (at: number) => Math.min(100, Math.max(0, (at / axis) * 100));
+  return (
+                  <div className="border-t border-hairline py-1.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
+                        {t.label}
+                      </div>
+                      {/* the lane above the bars holds the marker heads; their lines pass behind the bars, never over a name */}
+                      <div className="relative h-8 flex-1">
+                        <div className="absolute inset-x-0 bottom-0 h-6 rounded-md bg-muted-soft" />
+                        {markers
+                          .filter((m) => Number.isFinite(m.at) && m.track === t.id)
+                          .map((m) => (
+                            <span
+                              key={m.id}
+                              data-trace-marker={m.id}
+                              title={`${m.label} · ${formatTime(m.at)}`}
+                              className="absolute inset-y-0 z-1 w-px"
+                              style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}
+                            >
+                              <span
+                                aria-hidden
+                                className="absolute top-px left-1/2 size-1.5 -translate-x-1/2 rotate-45"
+                                style={{ backgroundColor: markerColor(m) }}
+                              />
+                            </span>
+                          ))}
+                        {row.map((s) => {
+                          const left = pct(s.start);
+                          const width = Math.max(pct(s.end ?? axis) - left, 0.4);
+                          const c = spanColor(s);
+                          const isOpen = open.includes(s);
+                          const expandable = s.detail != null;
+                          const name = `${s.label}, ${formatTime(s.start)} – ${
+                            s.end == null ? running : formatTime(s.end)
+                          }${s.end == null ? "" : ` (${formatTime(s.end - s.start)})`}`;
+                          return (
+                            <button
+                              key={s.id}
+                              ref={(el) => actions.register(s.id, el)}
+                              type="button"
+                              data-trace-span={s.id}
+                              data-open-ended={s.end == null ? "" : undefined}
+                              tabIndex={tabbable === s.id ? 0 : -1}
+                              aria-label={name}
+                              aria-description={expandable ? expand : undefined}
+                              aria-expanded={expandable ? isOpen : undefined}
+                              aria-controls={expandable && isOpen ? `${uid}-${s.id}` : undefined}
+                              title={name}
+                              onFocus={() => actions.focus(s.id)}
+                              onClick={() => actions.toggle(s)}
+                              onKeyDown={(e) => actions.keyDown(e, s)}
+                              className={cn(
+                                // design-ok: a bar on a time axis, square so its ends mark its times
+                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                s.end == null && "border-r border-dashed",
+                                expandable ? "cursor-pointer" : "cursor-default",
+                              )}
+                              style={{
+                                left: `${left}%`,
+                                width: `${width}%`,
+                                borderColor: c,
+                                // opaque, so the text keeps one contrast and marker lines stay behind it
+                                backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 26 : 14}%, var(--color-card))`,
+                              }}
+                            >
+                              {/* too narrow for a word: the name stays in the label and tooltip */}
+                              <span className="truncate px-1.5 @max-[2.5rem]:hidden">{s.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    {open.map((s) => (
+                      <div
+                        key={s.id}
+                        id={`${uid}-${s.id}`}
+                        role="region"
+                        aria-label={s.label}
+                        // opaque, over the marker line
+                        className="relative z-3 mt-1 ml-27 rounded-xl px-3 py-2 text-xs text-muted-foreground"
+                        style={{ backgroundColor: "color-mix(in srgb, var(--color-foreground) 4%, var(--color-card))" }}
+                      >
+                        <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
+                          <span
+                            aria-hidden
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: spanColor(s) }}
+                          />
+                          {s.label}
+                          <span className="font-normal tabular-nums text-muted-foreground">
+                            {formatTime(s.start)} –{" "}
+                            {s.end == null ? running : formatTime(s.end)}
+                          </span>
+                        </div>
+                        {s.detail}
+                      </div>
+                    ))}
+                  </div>
+  );
+});
+
 /**
  * Parallel-track, time-proportional waterfall with expandable spans, point
  * markers, roving-tabindex keyboard navigation (arrows / Home / End, Enter or
@@ -129,7 +257,7 @@ const TICKS = 4;
 export function TraceTimeline({
   tracks,
   spans,
-  markers = [],
+  markers = NO_MARKERS,
   duration,
   formatTime = defaultFormat,
   label,
@@ -232,6 +360,22 @@ export function TraceTimeline({
     if (viewProp === undefined) setViewState(v);
     onViewChange?.(v);
   };
+
+  // The lanes are memoised: they reach the current handlers through this, which never changes identity.
+  const latest = useRef({ toggle, onKeyDown });
+  latest.current = { toggle, onKeyDown };
+  const actions = useMemo<LaneActions>(
+    () => ({
+      register: (id, el) => {
+        if (el) refs.current.set(id, el);
+        else refs.current.delete(id);
+      },
+      focus: setActive,
+      toggle: (span) => latest.current.toggle(span),
+      keyDown: (event, span) => latest.current.onKeyDown(event, span),
+    }),
+    [],
+  );
 
   const L = {
     view: labels?.view ?? "View",
@@ -336,109 +480,23 @@ export function TraceTimeline({
 
             <div className="flex flex-col">
               {tracks.map((t) => {
-                const row = byTrack.get(t.id) ?? [];
-                const open = row.filter((s) => s.detail != null && expanded.includes(s.id));
+                const row = byTrack.get(t.id) ?? EMPTY_ROW;
                 return (
-                  <div key={t.id} className="border-t border-hairline py-1.5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
-                        {t.label}
-                      </div>
-                      {/* the lane above the bars holds the marker heads; their lines pass behind the bars, never over a name */}
-                      <div className="relative h-8 flex-1">
-                        <div className="absolute inset-x-0 bottom-0 h-6 rounded-md bg-muted-soft" />
-                        {markers
-                          .filter((m) => finite(m.at) && m.track === t.id)
-                          .map((m) => (
-                            <span
-                              key={m.id}
-                              data-trace-marker={m.id}
-                              title={`${m.label} · ${formatTime(m.at)}`}
-                              className="absolute inset-y-0 z-1 w-px"
-                              style={{ left: `${pct(m.at)}%`, backgroundColor: markerColor(m) }}
-                            >
-                              <span
-                                aria-hidden
-                                className="absolute top-px left-1/2 size-1.5 -translate-x-1/2 rotate-45"
-                                style={{ backgroundColor: markerColor(m) }}
-                              />
-                            </span>
-                          ))}
-                        {row.map((s) => {
-                          const left = pct(s.start);
-                          const width = Math.max(pct(spanEnd(s)) - left, 0.4);
-                          const c = spanColor(s);
-                          const isOpen = open.includes(s);
-                          const expandable = s.detail != null;
-                          const name = `${s.label}, ${formatTime(s.start)} – ${
-                            s.end == null ? L.running : formatTime(s.end)
-                          }${s.end == null ? "" : ` (${formatTime(s.end - s.start)})`}`;
-                          return (
-                            <button
-                              key={s.id}
-                              ref={(el) => {
-                                if (el) refs.current.set(s.id, el);
-                                else refs.current.delete(s.id);
-                              }}
-                              type="button"
-                              data-trace-span={s.id}
-                              data-open-ended={s.end == null ? "" : undefined}
-                              tabIndex={tabbable === s.id ? 0 : -1}
-                              aria-label={name}
-                              aria-description={expandable ? L.expand : undefined}
-                              aria-expanded={expandable ? isOpen : undefined}
-                              aria-controls={expandable && isOpen ? `${uid}-${s.id}` : undefined}
-                              title={name}
-                              onFocus={() => setActive(s.id)}
-                              onClick={() => toggle(s)}
-                              onKeyDown={(e) => onKeyDown(e, s)}
-                              className={cn(
-                                // design-ok: a bar on a time axis, square so its ends mark its times
-                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
-                                s.end == null && "border-r border-dashed",
-                                expandable ? "cursor-pointer" : "cursor-default",
-                              )}
-                              style={{
-                                left: `${left}%`,
-                                width: `${width}%`,
-                                borderColor: c,
-                                // opaque, so the text keeps one contrast and marker lines stay behind it
-                                backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 26 : 14}%, var(--color-card))`,
-                              }}
-                            >
-                              {/* too narrow for a word: the name stays in the label and tooltip */}
-                              <span className="truncate px-1.5 @max-[2.5rem]:hidden">{s.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    {open.map((s) => (
-                      <div
-                        key={s.id}
-                        id={`${uid}-${s.id}`}
-                        role="region"
-                        aria-label={s.label}
-                        // opaque, over the marker line
-                        className="relative z-3 mt-1 ml-27 rounded-xl px-3 py-2 text-xs text-muted-foreground"
-                        style={{ backgroundColor: "color-mix(in srgb, var(--color-foreground) 4%, var(--color-card))" }}
-                      >
-                        <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
-                          <span
-                            aria-hidden
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: spanColor(s) }}
-                          />
-                          {s.label}
-                          <span className="font-normal tabular-nums text-muted-foreground">
-                            {formatTime(s.start)} –{" "}
-                            {s.end == null ? L.running : formatTime(s.end)}
-                          </span>
-                        </div>
-                        {s.detail}
-                      </div>
-                    ))}
-                  </div>
+                  <Lane
+                    key={t.id}
+                    track={t}
+                    row={row}
+                    // as strings, so a lane redraws only when something of its own changed
+                    openIds={row.filter((s) => s.detail != null && expanded.includes(s.id)).map((s) => s.id).join("\u0000")}
+                    tabbable={row.some((s) => s.id === tabbable) ? tabbable : null}
+                    axis={axis}
+                    markers={markers}
+                    formatTime={formatTime}
+                    running={L.running}
+                    expand={L.expand}
+                    uid={uid}
+                    actions={actions}
+                  />
                 );
               })}
             </div>

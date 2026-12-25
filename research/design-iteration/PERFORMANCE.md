@@ -1,5 +1,40 @@
 # Performance
 
+# In a host app (the current task)
+
+Bench: `research/design-iteration/bench/` (`node build.mjs <out>`, then `node run.mjs <out> screens|catalog|growth`;
+`THROTTLE=1|4`, `ENGINE=webkit`, `PHONE=1`, `ONLY=chat,lists`, `N=1000`, `VARIANT=plain|nomenu`, `MINUTES=10`).
+It takes the built `dist` and the shipped CSS as the README says, React's profiling build, no StrictMode, and
+writes every prop inline as the owner's apps do. Numbers below: Chromium, CPU 4x, machine at load 20-30, one
+run each unless said (not yet the 3-run medians; counts are exact).
+
+| Case | Before | After |
+| --- | --- | --- |
+| Chat, 200 messages, everything inline: stream 80 tok/s for 10 s, commit / dropped frames | 8.9 ms / 668 | 3.2 ms / 181 |
+| same, keystroke: commit / components drawn over 30 keys | 5.2 ms / 62 000 | 1.9 ms / 12 000 |
+| Agent run, 150 tool rows, one data update: commit / components drawn over 10 updates | 6.4 ms / 14 150 | 2.1 ms / 2 260 |
+| IconButton x100: mount / parent rerender (plain button 6 / 1.8) | 74.5 / 40.0 ms | 8.0 / 4.6 ms |
+| Table, 1000 rows: check one row | 248 ms | 146 ms (menu in each row), 37 ms without the menu, 12 ms plain elements |
+| Forms, 60 fields: one keystroke in the parent's state | 10-11 ms commit, 900 components | open |
+| Dashboard: data update | 17 ms commit | open |
+
+Found and not fixed yet, by size:
+
+1. `DropdownMenu` mounted closed costs about 0.1 ms per row on every parent render and one window listener each
+   (1000 rows: 110 of the 146 ms, mount 1133 against 334 ms). It needs the Radix root mounted only while open.
+2. `TextShimmer` animates `background-position`: an agent screen is 31-39% busy at rest (CSS agent has it).
+3. `Table` cells, `Checkbox`, `Badge` redrawn for all rows: 25 ms of the 37 over plain.
+4. Segmented, Slider, AudioPlayer, ContextBreakdown, TimeSeriesChart, MetricChart: far over budget in the
+   catalog (`bench/catalog.md`).
+5. Transcript keeps every message rendered and painted (`chat-message-list.tsx`); MetricChart and TimeSeriesChart
+   redraw on pointer move; HugWidth, LiveSparkline, FloatingPanel forced layouts (`PERF-READ-A.md` in scratch).
+
+Not run yet: WebKit, 1x, phone size, 1000 messages, the 10-minute growth run (the scripts are in place).
+
+---
+
+Earlier work on the docs site and the library follows.
+
 Numbers count only with their command and conditions. Scripts are in the session scratch folder
 (`/private/tmp/claude-501/s/055768275969/scratchpad/perf/`): `size.mjs`, `perf.mjs`, `inp.mjs`, `cls.mjs`.
 Machine: macOS, shared with other agents (load average 12-23 during several runs, so timings are noisy;

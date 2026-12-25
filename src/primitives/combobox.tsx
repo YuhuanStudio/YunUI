@@ -1,14 +1,15 @@
 "use client";
 
 import { isComposingKey } from "../lib/composing";
-import { useState, useRef, useEffect, useId, useMemo, type ReactNode } from "react";
+import { useState, useRef, useCallback, useEffect, useId, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { X, Plus } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Chevron, fieldClass, IconAction, panelClass } from "./parts";
-import { PickerRow } from "./picker";
+import { PickerRow, rowDomId } from "./picker";
 import { useYunUI } from "../adapters/context";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside, useLayerEscape } from "../lib/hooks";
+import { canWindow, RowBlock, toBlocks, WINDOW_BLOCK } from "../lib/windowed-rows";
 
 export interface ComboboxOption {
     /** The value reported to `onChange` when selected. */
@@ -24,6 +25,8 @@ export interface ComboboxOption {
      */
     iconUrl?: string | null;
 }
+
+const ignore = () => {};
 
 interface ComboboxProps {
     /** The selectable options. */
@@ -80,7 +83,7 @@ export function Combobox({
     const panelRef = useRef<HTMLDivElement>(null);
     const insideRefs = useMemo(() => [panelRef], []);
     const listboxId = useId();
-    const optionId = (i: number) => `${listboxId}-opt-${i}`;
+    const listRef = useRef<HTMLDivElement>(null);
     const selectedOption = options.find(o => o.value === value);
     const selectedDisplayValue = selectedOption?.label || value || "";
 
@@ -112,30 +115,38 @@ export function Combobox({
         setHighlighted(-1);
     }, [inputValue, isOpen]);
 
-    // 過濾選項
     // Opening shows every option: the committed label is not a search until it is changed.
-    const searching = !!inputValue && inputValue !== selectedDisplayValue;
-    const filteredOptions = searching
-        ? options.filter(o =>
-            o.label.toLowerCase().includes(inputValue.toLowerCase()) ||
-            o.value.toLowerCase().includes(inputValue.toLowerCase())
-        )
-        : options;
+    const filter = () => {
+        if (!inputValue || inputValue === selectedDisplayValue) return options;
+        const q = inputValue.toLowerCase();
+        return options.filter((o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+    };
+    const mayCreate = () => {
+        if (!allowCustom || !inputValue) return false;
+        const q = inputValue.toLowerCase();
+        return !options.some((o) => o.value.toLowerCase() === q || o.label.toLowerCase() === q) && (!creatableFilter || creatableFilter(inputValue));
+    };
+    // Shut, there is no list to work out.
+    const shown = isOpen && !disabled;
+    const filteredOptions = shown ? filter() : [];
+    const canCreateNew = shown && mayCreate();
 
-    // 檢查是否可以創建新選項
-    const canCreateNew = allowCustom && !!inputValue &&
-        !options.some(o =>
-            o.value.toLowerCase() === inputValue.toLowerCase() ||
-            o.label.toLowerCase() === inputValue.toLowerCase()
-        ) &&
-        (!creatableFilter || creatableFilter(inputValue));
-
-    const handleSelect = (selectedValue: string) => {
+    const select = (selectedValue: string) => {
         const option = options.find(o => o.value === selectedValue);
         setInputValue(option?.label || selectedValue);
         onChange(selectedValue);
         setIsOpen(false);
     };
+    // One function for the life of the field: with a new one per render no row could skip a redraw.
+    const latest = useRef(select);
+    useLayoutEffect(() => { latest.current = select; });
+    const handleSelect = useCallback((selectedValue: string) => latest.current(selectedValue), []);
+
+    const activeValue = filteredOptions[highlighted]?.value;
+    useEffect(() => {
+        if (activeValue === undefined) return;
+        listRef.current?.querySelector(`[data-model-id="${CSS.escape(activeValue)}"]`)?.scrollIntoView?.({ block: "nearest" });
+    }, [activeValue]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInputValue(e.target.value);
@@ -143,12 +154,14 @@ export function Combobox({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (isComposingKey(e)) return;
+        if (isComposingKey(e) || !["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(e.key)) return;
+        // Enter also answers on a shut field (it takes the first match), so the list is worked out here.
+        const matches = shown ? filteredOptions : filter();
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault();
                 if (!isOpen) return setIsOpen(true);
-                setHighlighted((h) => Math.min(h + 1, filteredOptions.length - 1));
+                setHighlighted((h) => Math.min(h + 1, matches.length - 1));
                 break;
             case "ArrowUp":
                 e.preventDefault();
@@ -159,16 +172,16 @@ export function Combobox({
                 if (isOpen) { e.preventDefault(); setHighlighted(0); }
                 break;
             case "End":
-                if (isOpen) { e.preventDefault(); setHighlighted(filteredOptions.length - 1); }
+                if (isOpen) { e.preventDefault(); setHighlighted(matches.length - 1); }
                 break;
             case "Enter":
                 e.preventDefault();
-                if (isOpen && highlighted >= 0 && filteredOptions[highlighted]) {
-                    handleSelect(filteredOptions[highlighted].value);
-                } else if (canCreateNew) {
+                if (isOpen && highlighted >= 0 && matches[highlighted]) {
+                    handleSelect(matches[highlighted].value);
+                } else if (shown ? canCreateNew : mayCreate()) {
                     handleSelect(inputValue);
-                } else if (filteredOptions.length > 0) {
-                    handleSelect(filteredOptions[0].value);
+                } else if (matches.length > 0) {
+                    handleSelect(matches[0].value);
                 }
                 break;
         }
@@ -189,6 +202,20 @@ export function Combobox({
 
     const icon = (src: string) => <Image src={src} alt="" aria-hidden="true" width={16} height={16} className="rounded object-cover" unoptimized />;
 
+    const windowed = canWindow(filteredOptions.length);
+    const row = (option: ComboboxOption, i: number) => (
+        <PickerRow
+            key={option.value}
+            domId={rowDomId(listboxId, option.value)}
+            option={{ value: option.value, label: option.label, description: option.description, icon: option.iconUrl ? icon(option.iconUrl) : undefined }}
+            selected={option.value === value}
+            active={i === highlighted}
+            position={windowed ? i + 1 : undefined}
+            total={windowed ? filteredOptions.length : undefined}
+            onSelect={handleSelect}
+        />
+    );
+
     return (
         <div ref={containerRef} className={`relative ${className}`}>
             <div className="relative">
@@ -206,7 +233,7 @@ export function Combobox({
                     aria-expanded={isOpen}
                     aria-controls={listboxId}
                     aria-autocomplete="list"
-                    aria-activedescendant={isOpen && highlighted >= 0 ? optionId(highlighted) : undefined}
+                    aria-activedescendant={activeValue === undefined ? undefined : rowDomId(listboxId, activeValue)}
                     disabled={disabled}
                     className={cn(fieldClass(), "truncate", selectedIconPath && "pl-10", clearable && inputValue && !disabled ? "pr-14" : "pr-8")}
                 />
@@ -234,17 +261,30 @@ export function Combobox({
                     matchWidth
                     className={cn(panelClass, "flex flex-col motion-pop")}
                 >
-                    <div className="max-h-64 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]" role="listbox" id={listboxId}>
-                        {filteredOptions.map((option, i) => (
-                            <PickerRow
-                                key={option.value}
-                                domId={optionId(i)}
-                                option={{ value: option.value, label: option.label, description: option.description, icon: option.iconUrl ? icon(option.iconUrl) : undefined }}
-                                selected={option.value === value}
-                                active={i === highlighted}
-                                onSelect={handleSelect}
-                            />
-                        ))}
+                    <div
+                        ref={listRef}
+                        className="max-h-64 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]"
+                        // RowBlock corrects the offset itself; the browser doing it too would correct twice.
+                        style={windowed ? { overflowAnchor: "none" } : undefined}
+                        role="listbox"
+                        id={listboxId}
+                    >
+                        {windowed
+                            ? toBlocks(filteredOptions).map((block, b) => {
+                                const first = b * WINDOW_BLOCK;
+                                return (
+                                    <RowBlock
+                                        key={block[0].value}
+                                        listRef={listRef}
+                                        count={block.length}
+                                        keep={b === 0 || block.some((o) => o.value === activeValue || o.value === value)}
+                                        onShown={ignore}
+                                    >
+                                        {() => block.map((o, i) => row(o, first + i))}
+                                    </RowBlock>
+                                );
+                            })
+                            : filteredOptions.map(row)}
                         {canCreateNew && (
                             <PickerRow
                                 option={{ value: inputValue, label: resolvedCreatableText.replace("{value}", inputValue), icon: creatableIcon ?? <Plus size={14} aria-hidden /> }}

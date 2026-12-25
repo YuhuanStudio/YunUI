@@ -16,6 +16,12 @@ import {
 import { CopyAction } from "../primitives/copy-action";
 import { Chevron, disclosureClass } from "../primitives/parts";
 
+/**
+ * One line of code is 1.5 of its type, in every state (plain, coloured, `lines`, failed to colour) and set here rather
+ * than taken from the host page: a block that changes its line height when it is coloured moves what is under it.
+ */
+export const codeLineClass = "[&_pre]:text-sm! [&_pre]:leading-[1.5]! [&_code]:text-[length:inherit]! [&_code]:leading-[1.5]! [&_.line]:leading-[1.5]!";
+
 export const codeFrameClass = "my-3 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background";
 
 /** Every word a code block shows or says, from `codeBlock.*` in the host's translations. */

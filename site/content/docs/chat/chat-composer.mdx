@@ -104,6 +104,14 @@ The `@` picker toggles stable source ids. `/` commands insert text only when the
 
 `minRows={1}` starts the prompt on one line and grows it as you type. `sourceChips={false}` hides the selected-source chips when the host summarises the selection in its own control, and `menuButtons={false}` hides the Sources / Commands buttons; typing `@` or `/` still opens those menus.
 
+## Follow-ups, the model menu and dragging
+
+With `sendWhileLoading`, Enter (and a send button beside Stop) calls `onSend` while a reply runs; it is off by default. `modelFooter` puts your own row at the foot of the model menu, which closes when it is pressed. `dragging` and `onDraggingChange` let a page that watches a larger area show the drop surface.
+
+<ComponentPreview title="Follow-ups, the model menu and dragging">
+  <ChatComposerHostDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ChatComposer" />

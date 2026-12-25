@@ -11,6 +11,10 @@ patch = fixes, anything may change between 0.x releases).
 
 ## [Unreleased]
 
+### Changed
+
+- The stylesheet no longer sets `html { scroll-behavior: smooth }`: how a page scrolls is the host's choice. To keep it, add `html { scroll-behavior: smooth; }` to your own CSS.
+
 ### Added
 
 - One design language across the library, documented in the new `design-language` page: one set of names (`text-foreground` / `soft` / `muted-foreground` / `faint`, `bg-hover`, `bg-selected`, `bg-muted-soft`, `border-hairline`, `border-edge`, `surface-*`, `focus-ring`, `field-focus`), sizes `text-2xs` / `text-ui`, `shadow-raised` / `shadow-overlay`, and four control heights (24 / 28 / 36 / 44). `scripts/check-design.mjs` checks new code against it.

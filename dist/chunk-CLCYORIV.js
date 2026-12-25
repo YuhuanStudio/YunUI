@@ -1,0 +1,709 @@
+"use client";
+import { isConnectorOn, ComposerConnectorList } from './chunk-YYIGRACN.js';
+import { ChatAttachment } from './chunk-CKOTBV3M.js';
+import { StepSlider } from './chunk-72SCWMWM.js';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem } from './chunk-D3ESNB4G.js';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './chunk-L6EYNVWJ.js';
+import { StateMessage } from './chunk-XBUFKA7T.js';
+import { Picker } from './chunk-B4RYVAQY.js';
+import { mergeLabels } from './chunk-HZGBQD37.js';
+import { panelClass, TextAction, IconAction } from './chunk-XYEYUS2E.js';
+import { cn } from './chunk-B6TUHL4I.js';
+import * as React from 'react';
+import { useRef, useId, useState, useLayoutEffect, useMemo, useCallback, useEffect } from 'react';
+import { Plus, Paperclip, AtSign, SquareSlash, Plug, X, Brain, Mic, ArrowUp, Square } from 'lucide-react';
+import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
+
+var MENU_GAP = 6;
+var toolClass = "[&_svg]:size-3.5";
+var roundClass = /* @__PURE__ */ cn(toolClass, "size-7 px-0");
+function safeId(value) {
+  const points = Array.from(value, (character) => character.codePointAt(0)?.toString(16) ?? "0");
+  return `id-${points.join("-") || "empty"}`;
+}
+function parseToken(value, caret) {
+  const match = /(^|[\s(])([@/])([^\s,;!?()[\]{}]*)$/.exec(value.slice(0, caret));
+  if (!match) return null;
+  return {
+    kind: match[2] === "@" ? "sources" : "commands",
+    start: match.index + match[1].length,
+    query: match[3].toLowerCase()
+  };
+}
+function tokenEnd(value, start, caret) {
+  let end = caret;
+  while (end < value.length && /[\p{L}\p{N}._-]/u.test(value[end])) end += 1;
+  return Math.max(start + 1, end);
+}
+function matchRank(item, q, kind) {
+  const names = [item.label, item.id].map((n) => (kind === "commands" ? n.replace(/^\/+/, "") : n).toLowerCase());
+  if (names.includes(q)) return 0;
+  if (names.some((n) => n.startsWith(q))) return 1;
+  if (names.some((n) => n.split(/[\s:_./-]+/).some((w) => w.startsWith(q)))) return 2;
+  if (names.some((n) => n.includes(q))) return 3;
+  return kind === "commands" && typeof item.description === "string" && item.description.toLowerCase().includes(q) ? 4 : -1;
+}
+function matchingItems(items, query, kind) {
+  const q = query.toLowerCase();
+  if (!q) return [...items];
+  return items.map((item, i) => ({ item, i, rank: matchRank(item, q, kind) })).filter((x) => x.rank >= 0).sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.item);
+}
+var DEFAULT_MENU_LABELS = {
+  prompt: "Message prompt",
+  sources: "Sources",
+  commands: "Commands",
+  model: "Select a model",
+  noSources: "No sources available",
+  noCommands: "No commands available",
+  noModels: "No models available",
+  noMatchingSources: "No matching sources",
+  noMatchingCommands: "No matching commands",
+  searchModels: "Search models\u2026",
+  noMatchingModels: "No matching models",
+  removeSource: (label) => `Remove ${label}`
+};
+var menuPanelClass = /* @__PURE__ */ cn(panelClass, "motion-pop overflow-y-auto overscroll-contain p-1");
+var MenuRow = /* @__PURE__ */ React.forwardRef(function MenuRow2({ item, descriptionId, markBox, chosen, className, ...props }, ref) {
+  const detail = item.description != null;
+  return /* @__PURE__ */ jsxs(
+    "button",
+    {
+      ref,
+      type: "button",
+      role: "option",
+      "data-no-tap-target": "",
+      "aria-label": item.label,
+      "aria-describedby": detail ? descriptionId : void 0,
+      className: cn("dropdown-item w-full gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50", "min-h-8 py-1", chosen && "active", className),
+      ...props,
+      children: [
+        markBox && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5", children: item.icon }),
+        /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2", children: [
+          /* @__PURE__ */ jsx("span", { title: item.label, className: "max-w-full truncate", children: item.label }),
+          detail && /* @__PURE__ */ jsx("span", { id: descriptionId, className: "line-clamp-2 min-w-0 whitespace-normal text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]", children: item.description })
+        ] })
+      ]
+    }
+  );
+});
+function ChatComposer({
+  value,
+  onChange,
+  onSend,
+  onStop,
+  progress,
+  loading = false,
+  sendWhileLoading = false,
+  disabled = false,
+  placeholder = "Send a message\u2026",
+  attachments,
+  toolbar,
+  attach,
+  tools,
+  meter,
+  onVoice,
+  recording = false,
+  effort,
+  connectors,
+  modes,
+  sourceItems,
+  selectedSourceIds = [],
+  onSourceToggle,
+  commandItems,
+  onCommandSelect,
+  modelItems,
+  selectedModelId,
+  onModelChange,
+  modelFooter,
+  dragging: draggingProp,
+  onDraggingChange,
+  sendDisabled = false,
+  onFiles,
+  onEditLast,
+  allowSendEmpty = false,
+  maxRows = 8,
+  minRows,
+  sourceChips = true,
+  menuButtons = true,
+  labels,
+  sendLabel,
+  stopLabel,
+  className
+}) {
+  const textareaRef = useRef(null);
+  const rootRef = useRef(null);
+  const fileRef = useRef(null);
+  const rowRef = useRef(null);
+  const leftRef = useRef(null);
+  const pendingSelectionRef = useRef(null);
+  const idBase = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const sourceListId = `${idBase}-source-listbox`;
+  const commandListId = `${idBase}-command-listbox`;
+  const [explicitMenu, setExplicitMenu] = useState(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [selection, setSelection] = useState(() => ({ start: value.length, end: value.length }));
+  useLayoutEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    if (value === pending.value) {
+      textareaRef.current?.setSelectionRange(pending.start, pending.end);
+      pendingSelectionRef.current = null;
+    } else if (value !== pending.previousValue) {
+      pendingSelectionRef.current = null;
+    }
+  }, [value]);
+  const token = parseToken(value, selection.start);
+  const tokenMenu = dismissed ? null : token?.kind ?? null;
+  const requestedMenu = explicitMenu ?? tokenMenu;
+  const hasMenuData = requestedMenu === "sources" ? sourceItems !== void 0 : requestedMenu === "commands" ? commandItems !== void 0 : false;
+  const menu = disabled || !hasMenuData ? null : requestedMenu;
+  const query = menu && token && token.kind === menu && !explicitMenu ? token.query : "";
+  const sourceItemsResolved = sourceItems ?? [];
+  const commandItemsResolved = commandItems ?? [];
+  const effortLabel = effort?.options.find((option) => option.value === effort.value)?.label;
+  const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
+  const choosable = Boolean(onModelChange);
+  const modelOptions = useMemo(() => (modelItems ?? []).map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !choosable })), [modelItems, choosable]);
+  const menuItems = useMemo(() => {
+    if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
+    if (menu === "commands") return matchingItems(commandItemsResolved, query, "commands");
+    return [];
+  }, [menu, query, sourceItemsResolved, commandItemsResolved]);
+  const selectableItems = useMemo(() => menuItems.filter((item) => {
+    if (item.disabled) return false;
+    if (menu === "sources") return !!onSourceToggle;
+    if (menu === "commands") {
+      const command = item;
+      return !!onCommandSelect || command.insertText !== void 0;
+    }
+    return false;
+  }), [menuItems, menu, onSourceToggle, onCommandSelect]);
+  const typedMenu = menu !== null && !explicitMenu;
+  const anyIcon = menuItems.some((entry) => entry.icon != null);
+  const activeItem = selectableItems[activeIndex < 0 && typedMenu ? 0 : activeIndex];
+  const textListId = menu === "sources" ? sourceListId : commandListId;
+  const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem ? `${textListId}-option-${safeId(activeItem.id)}` : void 0;
+  const onlyTrigger = value.trim() === "@" && sourceItems !== void 0 || value.trim() === "/" && commandItems !== void 0;
+  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0);
+  const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
+  const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
+  const [sizesItself] = useState(() => typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("field-sizing", "content"));
+  const lineHeight = useRef(0);
+  const resize = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el || sizesItself) return;
+    lineHeight.current ||= parseFloat(getComputedStyle(el).lineHeight) || 20;
+    const max = lineHeight.current * maxRows;
+    el.style.height = "auto";
+    const height = el.scrollHeight;
+    el.style.height = `${Math.min(height, max)}px`;
+    el.style.overflowY = height > max ? "auto" : "hidden";
+  }, [maxRows, sizesItself]);
+  useEffect(() => {
+    resize();
+  }, [value, resize]);
+  const moveSelection = useCallback((next) => setSelection((current) => current.start === next.start && current.end === next.end ? current : next), []);
+  useEffect(() => {
+    setSelection((current) => current.start <= value.length && current.end <= value.length ? current : { start: Math.min(current.start, value.length), end: Math.min(current.end, value.length) });
+  }, [value]);
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [menu, query]);
+  useEffect(() => {
+    if (activeIndex < 0 || !activeTextOptionId) return;
+    const row = document.getElementById(activeTextOptionId);
+    const list = row?.parentElement;
+    if (!row || !list) return;
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+  }, [activeIndex, activeTextOptionId]);
+  useEffect(() => {
+    if (!disabled) return;
+    setExplicitMenu(null);
+    setDismissed(true);
+  }, [disabled]);
+  useEffect(() => {
+    if (!menu) return;
+    const closeOutside = (event) => {
+      if (!rootRef.current?.contains(event.composedPath()[0] ?? event.target)) {
+        setExplicitMenu(null);
+        setDismissed(true);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [menu]);
+  const insertAtToken = (kind, insertion, addSourceSpacing = kind === "sources") => {
+    const activeToken = token && token.kind === kind ? token : null;
+    const before = activeToken ? value.slice(0, activeToken.start) : value.slice(0, selection.start);
+    const after = activeToken ? value.slice(tokenEnd(value, activeToken.start, selection.start)) : value.slice(selection.end);
+    const separator = addSourceSpacing && !activeToken && before && !/\s$/.test(before) ? " " : "";
+    const inserted = addSourceSpacing && insertion && !insertion.endsWith(" ") ? `${insertion} ` : insertion;
+    const suffix = addSourceSpacing && inserted.endsWith(" ") && after.startsWith(" ") ? after.slice(1) : after;
+    const nextValue = `${before}${separator}${inserted}${suffix}`;
+    const caret = before.length + separator.length + inserted.length;
+    setSelection({ start: caret, end: caret });
+    pendingSelectionRef.current = { value: nextValue, previousValue: value, start: caret, end: caret };
+    onChange(nextValue);
+    if (nextValue === value) {
+      textareaRef.current?.setSelectionRange(caret, caret);
+      pendingSelectionRef.current = null;
+    }
+  };
+  const chooseTextItem = (item) => {
+    if (item.disabled) return;
+    if (menu === "sources") {
+      if (!onSourceToggle) return;
+      const selected = selectedSourceIds.includes(item.id);
+      onSourceToggle(item.id, !selected);
+      insertAtToken("sources", `@${item.label}`);
+    } else if (menu === "commands") {
+      const command = item;
+      if (onCommandSelect) onCommandSelect(command);
+      if (command.insertText !== void 0) insertAtToken("commands", command.insertText, false);
+      if (!onCommandSelect && command.insertText === void 0) return;
+    }
+    setExplicitMenu(null);
+    setDismissed(true);
+    setActiveIndex(-1);
+    textareaRef.current?.focus();
+  };
+  const handleKeyDown = (e) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+    if (menu === "sources" || menu === "commands") {
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && selectableItems.length) {
+        e.preventDefault();
+        setActiveIndex((current) => {
+          const from = current < 0 && typedMenu ? 0 : current;
+          return e.key === "ArrowDown" ? (from + 1) % selectableItems.length : from < 0 ? selectableItems.length - 1 : (from + selectableItems.length - 1) % selectableItems.length;
+        });
+        return;
+      }
+      const typed = menu === "commands" && !!query && activeIndex < 0 && activeItem?.insertText?.trim().toLowerCase() === `/${query}`;
+      if (e.key === "Tab" && !e.shiftKey && activeItem) {
+        e.preventDefault();
+        chooseTextItem(activeItem);
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && !typed) {
+        e.preventDefault();
+        if (activeItem) {
+          chooseTextItem(activeItem);
+          return;
+        }
+        if (selectableItems.length === 1) {
+          chooseTextItem(selectableItems[0]);
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setExplicitMenu(null);
+        setDismissed(true);
+        setActiveIndex(-1);
+        return;
+      }
+    }
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if ((!loading || sendWhileLoading) && canSend) onSend();
+    } else if (e.key === "ArrowUp" && onEditLast && !disabled && value === "" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      onEditLast();
+    }
+  };
+  const [ownDragging, setOwnDragging] = useState(false);
+  const dragging = draggingProp ?? ownDragging;
+  const dragged = useRef(false);
+  const setDragging = (next) => {
+    if (dragged.current === next) return;
+    dragged.current = next;
+    setOwnDragging(next);
+    onDraggingChange?.(next);
+  };
+  const dragDepth = useRef(0);
+  const hasFiles = (event) => Boolean(onFiles) && !disabled && Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  const onPaste = (event) => {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    if (!onFiles || disabled || files.length === 0) return;
+    event.preventDefault();
+    onFiles(files);
+  };
+  const openMenu = (kind) => {
+    if (menu === kind) {
+      setExplicitMenu(null);
+      setDismissed(true);
+      return;
+    }
+    const input = textareaRef.current;
+    if (input) setSelection({ start: input.selectionStart, end: input.selectionEnd });
+    setDismissed(false);
+    setExplicitMenu(kind);
+    setActiveIndex(-1);
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+  const hasTools = !!tools?.length;
+  const activeTools = tools?.filter((tool) => tool.active) ?? [];
+  const hasModes = !!modes && modes.options.length > 1;
+  const mode = modes?.options.find((option) => option.value === modes.value);
+  const connectorsOn = connectors?.items.filter(isConnectorOn) ?? [];
+  const hasControls = activeTools.length > 0 || hasModes || !!connectors;
+  const hasMenuButtons = menuButtons && (sourceItems !== void 0 || commandItems !== void 0);
+  const maxFold = Number(hasControls) + Number(hasMenuButtons);
+  const [rowWidth, setRowWidth] = useState(0);
+  const foldKey = [rowWidth, activeTools.map((tool) => tool.label).join(), hasTools, mode?.label, !!connectors, Math.min(connectorsOn.length, 4), !!attach, hasMenuButtons, !!meter, !!onVoice].join("|");
+  const [folded, setFolded] = useState({ key: "", level: 0 });
+  const fold = folded.key === foldKey ? folded.level : 0;
+  const toolsFolded = hasControls && fold >= 1;
+  const menusFolded = hasMenuButtons && fold >= 1 + Number(hasControls);
+  const mayWrap = !!toolbar && fold >= maxFold;
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const left = leftRef.current;
+    if (!row || !left || !row.clientWidth || fold >= maxFold) return;
+    const right = 28 + (meter ? 32 : 0) + (onVoice ? 32 : 0) + (modelItems ? 150 : 0) + (effort ? 80 : 0);
+    if (left.scrollWidth + right + 8 > row.clientWidth) setFolded({ key: foldKey, level: fold + 1 });
+  }, [foldKey, fold, maxFold, meter, onVoice, !!modelItems, !!effort, toolbar]);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setRowWidth(row.clientWidth));
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+  const pickFiles = () => fileRef.current?.click();
+  const attachLabel = labels?.attach ?? "Add files";
+  const plusLabel = attach ? labels?.more ?? "Add files and tools" : labels?.tools ?? "Tools";
+  const connectorsLabel = labels?.connectors ?? "Connectors";
+  const modesLabel = modes?.label ?? "Permissions";
+  const [menuLeft, setMenuLeft] = useState(0);
+  const measureOwn = (event) => {
+    if (event.currentTarget.contains(event.target)) measure(event.target.closest("button"));
+  };
+  const measure = (button) => {
+    const box = rootRef.current?.getBoundingClientRect();
+    if (!box || !button) return;
+    const left = button.getBoundingClientRect().left - box.left;
+    setMenuLeft(box.width - left >= 320 ? left : 0);
+  };
+  const [connectorsOpen, setConnectorsOpen] = useState(false);
+  const connectorsButton = useRef(null);
+  const plusButton = useRef(null);
+  const afterMenu = useRef(null);
+  const modeRows = (compact) => modes && /* @__PURE__ */ jsx(DropdownMenuRadioGroup, { value: modes.value, onValueChange: modes.onChange, "aria-label": modesLabel, children: modes.options.map((option) => /* @__PURE__ */ jsxs(DropdownMenuRadioItem, { value: option.value, "data-lines": !compact && option.description != null ? 2 : void 0, className: "gap-2 [&_svg]:size-3.5", children: [
+    option.icon && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: cn("flex shrink-0", option.caution && "text-warning"), children: option.icon }),
+    /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 flex-col", children: [
+      /* @__PURE__ */ jsx("span", { children: option.label }),
+      !compact && option.description != null && /* @__PURE__ */ jsx("span", { className: "whitespace-normal text-2xs font-normal text-muted-foreground", children: option.description })
+    ] })
+  ] }, option.value)) });
+  const addButton = hasTools || toolsFolded || menusFolded ? /* @__PURE__ */ jsxs(DropdownMenu, { modal: false, children: [
+    /* @__PURE__ */ jsx(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx(TextAction, { ref: plusButton, size: "md", disabled, "aria-label": plusLabel, title: plusLabel, className: cn(roundClass, "data-[state=open]:bg-selected data-[state=open]:text-foreground", toolsFolded && activeTools.length > 0 && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(Plus, { "aria-hidden": true }) }) }),
+    /* @__PURE__ */ jsxs(DropdownMenuContent, { side: "top", align: "start", sideOffset: MENU_GAP, collisionPadding: 8, className: "min-w-48", onCloseAutoFocus: (event) => {
+      const next = afterMenu.current;
+      afterMenu.current = null;
+      if (next) {
+        event.preventDefault();
+        next();
+      }
+    }, children: [
+      attach && /* @__PURE__ */ jsxs(DropdownMenuItem, { disabled: !onFiles, onSelect: pickFiles, className: "gap-2 [&_svg]:size-3.5", children: [
+        /* @__PURE__ */ jsx(Paperclip, { "aria-hidden": true }),
+        attachLabel
+      ] }),
+      menusFolded && sourceItems !== void 0 && /* @__PURE__ */ jsxs(DropdownMenuItem, { onSelect: () => {
+        afterMenu.current = () => {
+          measure(plusButton.current);
+          openMenu("sources");
+        };
+      }, className: "gap-2 [&_svg]:size-3.5", children: [
+        /* @__PURE__ */ jsx(AtSign, { "aria-hidden": true }),
+        menuLabels.sources
+      ] }),
+      menusFolded && commandItems !== void 0 && /* @__PURE__ */ jsxs(DropdownMenuItem, { onSelect: () => {
+        afterMenu.current = () => {
+          measure(plusButton.current);
+          openMenu("commands");
+        };
+      }, className: "gap-2 [&_svg]:size-3.5", children: [
+        /* @__PURE__ */ jsx(SquareSlash, { "aria-hidden": true }),
+        menuLabels.commands
+      ] }),
+      toolsFolded && connectors && /* @__PURE__ */ jsxs(DropdownMenuItem, { onSelect: () => {
+        afterMenu.current = () => setConnectorsOpen(true);
+      }, className: "gap-2 [&_svg]:size-3.5", children: [
+        /* @__PURE__ */ jsx(Plug, { "aria-hidden": true }),
+        /* @__PURE__ */ jsx("span", { className: "flex-1", children: connectorsLabel }),
+        connectorsOn.length > 0 && /* @__PURE__ */ jsx("span", { className: "text-2xs tabular-nums text-muted-foreground", children: connectorsOn.length })
+      ] }),
+      hasTools && attach && /* @__PURE__ */ jsx(DropdownMenuSeparator, {}),
+      tools?.map((tool) => /* @__PURE__ */ jsxs(DropdownMenuCheckboxItem, { checked: !!tool.active, disabled: tool.disabled || !tool.onToggle, onCheckedChange: () => tool.onToggle?.(), className: cn("gap-2 [&_svg]:size-3.5", tool.active && "active"), children: [
+        tool.icon,
+        tool.label
+      ] }, tool.id)),
+      toolsFolded && hasModes && /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx(DropdownMenuSeparator, {}),
+        /* @__PURE__ */ jsx(DropdownMenuLabel, { children: modesLabel }),
+        modeRows(true)
+      ] })
+    ] })
+  ] }) : attach ? /* @__PURE__ */ jsx(TextAction, { size: "md", disabled: disabled || !onFiles, "aria-label": attachLabel, title: attachLabel, onClick: pickFiles, className: roundClass, children: /* @__PURE__ */ jsx(Plus, { "aria-hidden": true }) }) : null;
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      "data-yunui": "chat-composer",
+      "data-promptbar": true,
+      "data-dragging": dragging ? "" : void 0,
+      ref: rootRef,
+      onDragEnter: (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth.current += 1;
+        setDragging(true);
+      },
+      onDragOver: (event) => {
+        if (hasFiles(event)) event.preventDefault();
+      },
+      onDragLeave: (event) => {
+        if (!hasFiles(event)) return;
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (dragDepth.current === 0) setDragging(false);
+      },
+      onDrop: (event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        dragDepth.current = 0;
+        setDragging(false);
+        const files = Array.from(event.dataTransfer.files);
+        if (files.length) onFiles?.(files);
+      },
+      className: cn("relative isolate flex w-full min-w-0 flex-col overflow-visible rounded-2xl border border-border bg-card p-2.5 transition-[border-color,box-shadow] duration-(--dur-fast) field-focus-within sm:p-3", disabled && "opacity-50", dragging && "border-edge", className),
+      children: [
+        dragging && /* @__PURE__ */ jsx("div", { role: "status", "data-yunui": "chat-composer-drop", className: "pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-2xl border border-dashed border-edge bg-card text-sm font-medium text-foreground", children: labels?.drop ?? "Drop files to attach" }),
+        (sourceChips && selectedSourceIds.length > 0 || attachments) && /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-wrap items-center gap-1.5 px-0.5 pt-0.5", children: [
+          sourceChips && selectedSourceIds.map((id) => {
+            const item = sourceItemsResolved.find((source) => source.id === id);
+            if (!item) return null;
+            return /* @__PURE__ */ jsx(
+              ChatAttachment,
+              {
+                name: item.label,
+                icon: item.icon ?? /* @__PURE__ */ jsx(AtSign, { "aria-hidden": true, className: "size-3.5" }),
+                className: "max-w-full py-0 pr-1 [&_[title]]:max-w-48",
+                actions: /* @__PURE__ */ jsx(IconAction, { label: menuLabels.removeSource(item.label), disabled: disabled || !onSourceToggle, onClick: () => onSourceToggle?.(id, false), children: /* @__PURE__ */ jsx(X, { "aria-hidden": true }) })
+              },
+              id
+            );
+          }),
+          attachments
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "min-w-0 px-0.5 pt-1", children: /* @__PURE__ */ jsx(
+          "textarea",
+          {
+            ref: textareaRef,
+            value,
+            onChange: (event) => {
+              if (pendingSelectionRef.current && event.currentTarget.value !== pendingSelectionRef.current.value) {
+                pendingSelectionRef.current = null;
+              }
+              moveSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
+              onChange(event.target.value);
+              setDismissed(false);
+              setExplicitMenu(null);
+            },
+            onSelect: (event) => moveSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }),
+            onKeyDown: handleKeyDown,
+            onBlur: (event) => {
+              const to = event.relatedTarget;
+              if ((menu === "sources" || menu === "commands") && to && !rootRef.current?.contains(to)) {
+                setExplicitMenu(null);
+                setDismissed(true);
+              }
+            },
+            onPaste: onFiles ? onPaste : void 0,
+            rows: 1,
+            disabled,
+            placeholder,
+            "aria-label": menuLabels.prompt,
+            "aria-autocomplete": menu === "sources" || menu === "commands" ? "list" : void 0,
+            "aria-controls": menu === "sources" || menu === "commands" ? textListId : void 0,
+            "aria-activedescendant": activeTextOptionId,
+            style: { ...minRows ? { minHeight: minRows * 20 + 8 } : void 0, ...sizesItself ? { fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)`, overflowY: "auto" } : void 0 },
+            className: cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")
+          }
+        ) }),
+        /* @__PURE__ */ jsxs("div", { ref: rowRef, onPointerDownCapture: measureOwn, onKeyDownCapture: (event) => {
+          if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") measureOwn(event);
+        }, className: cn("flex items-center justify-between gap-x-2 gap-y-1 px-0.5 pt-1", mayWrap && "flex-wrap"), children: [
+          /* @__PURE__ */ jsxs("div", { ref: leftRef, className: cn("flex items-center gap-1", mayWrap ? "min-w-0 flex-wrap" : "shrink-0"), children: [
+            addButton,
+            hasMenuButtons && !menusFolded && sourceItems !== void 0 && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-expanded": menu === "sources", "aria-label": menuLabels.sources, title: menuLabels.sources, onClick: () => openMenu("sources"), className: cn(roundClass, menu === "sources" && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(AtSign, { "aria-hidden": true }) }),
+            hasMenuButtons && !menusFolded && commandItems !== void 0 && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-expanded": menu === "commands", "aria-label": menuLabels.commands, title: menuLabels.commands, onClick: () => openMenu("commands"), className: cn(roundClass, menu === "commands" && "bg-selected text-foreground"), children: /* @__PURE__ */ jsx(SquareSlash, { "aria-hidden": true }) }),
+            !toolsFolded && connectors && /* @__PURE__ */ jsxs(TextAction, { ref: connectorsButton, size: "md", disabled, "data-yunui": "chat-composer-connectors-trigger", "aria-haspopup": "dialog", "aria-expanded": connectorsOpen, "aria-label": connectorsOn.length ? `${connectorsLabel}: ${labels?.connectorsOn?.(connectorsOn.length) ?? `${connectorsOn.length} on`}` : connectorsLabel, title: connectorsLabel, onClick: () => setConnectorsOpen((open) => !open), className: cn(connectorsOn.length ? cn(toolClass, "gap-1 bg-muted-soft px-2") : roundClass, connectorsOpen && "bg-selected text-foreground"), children: [
+              connectorsOn.length === 0 && /* @__PURE__ */ jsx(Plug, { "aria-hidden": true }),
+              connectorsOn.slice(0, 3).map((item) => /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "flex size-3.5 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full", children: item.icon ?? /* @__PURE__ */ jsx(Plug, {}) }, item.id)),
+              connectorsOn.length > 3 && /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "text-2xs tabular-nums", children: [
+                "+",
+                connectorsOn.length - 3
+              ] })
+            ] }),
+            !toolsFolded && hasModes && /* @__PURE__ */ jsxs(DropdownMenu, { modal: false, children: [
+              /* @__PURE__ */ jsx(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(TextAction, { size: "md", disabled, "data-yunui": "chat-composer-modes", "aria-label": `${modesLabel}: ${mode?.label ?? ""}`, title: modesLabel, className: cn(toolClass, "gap-1.5 px-2 data-[state=open]:bg-selected data-[state=open]:text-foreground"), children: [
+                mode?.icon && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: cn("flex", mode.caution && "text-warning"), children: mode.icon }),
+                /* @__PURE__ */ jsx("span", { children: mode?.label })
+              ] }) }),
+              /* @__PURE__ */ jsx(DropdownMenuContent, { side: "top", align: "start", sideOffset: MENU_GAP, collisionPadding: 8, className: "w-72", children: modeRows(false) })
+            ] }),
+            !toolsFolded && activeTools.map((tool) => /* @__PURE__ */ jsxs(TextAction, { size: "md", disabled: disabled || tool.disabled || !tool.onToggle, "aria-pressed": true, "aria-label": tool.label, title: tool.label, onClick: tool.onToggle, className: cn("group/tool gap-1.5 bg-selected px-2 text-foreground", toolClass), children: [
+              /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "grid [&>*]:[grid-area:1/1]", children: [
+                /* @__PURE__ */ jsx("span", { className: "flex transition-opacity group-hover/tool:opacity-0", children: tool.icon }),
+                /* @__PURE__ */ jsx(X, { className: "opacity-0 transition-opacity group-hover/tool:opacity-100" })
+              ] }),
+              /* @__PURE__ */ jsx("span", { children: tool.label })
+            ] }, tool.id)),
+            connectors && /* @__PURE__ */ jsxs(Popover, { open: connectorsOpen, onOpenChange: setConnectorsOpen, children: [
+              /* @__PURE__ */ jsx(PopoverAnchor, { virtualRef: toolsFolded ? plusButton : connectorsButton }),
+              /* @__PURE__ */ jsx(
+                PopoverContent,
+                {
+                  side: "top",
+                  align: "start",
+                  sideOffset: MENU_GAP,
+                  collisionPadding: 8,
+                  "data-yunui": "chat-composer-connectors",
+                  "aria-label": connectorsLabel,
+                  className: "w-72 p-1",
+                  onInteractOutside: (event) => {
+                    if (connectorsButton.current?.contains(event.target)) event.preventDefault();
+                  },
+                  onCloseAutoFocus: (event) => {
+                    event.preventDefault();
+                    (connectorsButton.current ?? plusButton.current)?.focus();
+                  },
+                  children: /* @__PURE__ */ jsx(ComposerConnectorList, { connectors, labels })
+                }
+              )
+            ] }),
+            toolbar
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "ml-auto flex min-w-0 max-w-full items-center gap-1", children: [
+            meter,
+            modelItems !== void 0 && /* @__PURE__ */ jsx(
+              Picker,
+              {
+                variant: "ghost",
+                size: "sm",
+                align: "end",
+                triggerMark: "model-trigger",
+                side: "top",
+                dataYunui: "chat-composer-models",
+                boundaryRef: rootRef,
+                "aria-label": menuLabels.model,
+                options: modelOptions,
+                value: modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : "",
+                onChange: (id) => onModelChange?.(id),
+                disabled,
+                labels: { placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels },
+                footer: modelFooter == null ? void 0 : (
+                  // Out to the rows' own edges. The menu closes first, so what the press opens takes the focus from the trigger.
+                  /* @__PURE__ */ jsx("div", { className: "-mx-[calc(var(--row-x)+0.25rem)] -my-2 px-1", onClickCapture: (event) => {
+                    if (event.target.closest("button, a")) rootRef.current?.querySelector("[data-model-trigger]")?.click();
+                  }, children: modelFooter })
+                ),
+                className: cn("min-w-0", (menusFolded || toolsFolded) && "[&>button]:gap-1.5 [&>button]:px-2 [&>button>span:first-child:not(:last-of-type)]:hidden [&>button>svg:last-child]:hidden")
+              }
+            ),
+            effort && effort.options.length > 1 && /* @__PURE__ */ jsxs(Popover, { children: [
+              /* @__PURE__ */ jsx(PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(TextAction, { size: "md", disabled, "data-yunui": "chat-composer-effort", "aria-label": `${effort.label ?? "Effort"}: ${effortLabel ?? ""}`, title: effort.label ?? "Effort", className: cn(menusFolded || toolsFolded ? roundClass : "gap-1.5 px-2", "data-[state=open]:bg-selected data-[state=open]:text-foreground"), children: [
+                /* @__PURE__ */ jsx(Brain, { "aria-hidden": true }),
+                !(menusFolded || toolsFolded) && /* @__PURE__ */ jsx("span", { children: effortLabel })
+              ] }) }),
+              /* @__PURE__ */ jsx(PopoverContent, { side: "top", align: "end", sideOffset: MENU_GAP, collisionPadding: 8, className: "w-64", children: /* @__PURE__ */ jsx(StepSlider, { label: effort.label ?? "Effort", steps: effort.options, value: effort.value, onValueChange: effort.onChange }) })
+            ] }),
+            onVoice && /* @__PURE__ */ jsx(TextAction, { size: "md", disabled, "aria-pressed": recording, "aria-label": labels?.voice ?? "Voice input", title: labels?.voice ?? "Voice input", onClick: onVoice, className: recording ? "gap-1.5 bg-selected px-2.5 text-foreground" : roundClass, children: recording ? /* @__PURE__ */ jsxs(Fragment, { children: [
+              /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "yunui-listening flex h-3.5 items-center gap-[2px]", children: [
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {}),
+                /* @__PURE__ */ jsx("i", {})
+              ] }),
+              labels?.recording ?? "Listening"
+            ] }) : /* @__PURE__ */ jsx(Mic, { "aria-hidden": true }) }),
+            loading && sendWhileLoading && canSend ? /* @__PURE__ */ jsx("button", { type: "button", "data-yunui": "chat-composer-follow-up", onClick: onSend, "aria-label": sendButtonLabel, title: sendButtonLabel, className: "flex size-7 shrink-0 items-center justify-center rounded-full bg-selected text-foreground focus-ring transition-colors duration-(--dur-fast) hover:bg-hover active:scale-[0.97]", children: /* @__PURE__ */ jsx(ArrowUp, { "aria-hidden": true, className: "h-4 w-4" }) }) : null,
+            /* @__PURE__ */ jsxs("span", { className: "relative shrink-0 rounded-full", children: [
+              loading && progress !== void 0 ? /* @__PURE__ */ jsx("span", { "aria-hidden": true, "data-yunui": "chat-composer-progress", className: "yunui-progress-ring", style: { ["--p"]: Math.min(1, Math.max(0, progress)) } }) : null,
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  "data-state": loading ? "stop" : "send",
+                  disabled: loading ? !onStop || disabled : !canSend,
+                  onClick: loading ? onStop : () => canSend && onSend(),
+                  "aria-label": loading ? stopButtonLabel : sendButtonLabel,
+                  className: cn(
+                    "flex size-7 items-center justify-center rounded-full focus-ring transition-[background-color,color,opacity,transform] duration-(--dur-base) ease-(--ease-standard) active:scale-[0.97]",
+                    loading || canSend ? "bg-primary text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" : "cursor-not-allowed bg-muted text-muted-foreground"
+                  ),
+                  children: /* @__PURE__ */ jsxs("span", { "aria-hidden": true, className: "relative grid h-4 w-4 place-items-center", children: [
+                    /* @__PURE__ */ jsx(ArrowUp, { className: cn("absolute h-4 w-4 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", loading && "-translate-y-1.5 scale-50 opacity-0") }),
+                    /* @__PURE__ */ jsx(Square, { className: cn("absolute h-3.5 w-3.5 fill-current transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring)", !loading && "scale-50 opacity-0") })
+                  ] })
+                }
+              )
+            ] })
+          ] })
+        ] }),
+        attach && /* @__PURE__ */ jsx(
+          "input",
+          {
+            ref: fileRef,
+            type: "file",
+            hidden: true,
+            "data-yunui": "chat-composer-file",
+            accept: typeof attach === "object" ? attach.accept : void 0,
+            multiple: typeof attach === "object" ? attach.multiple !== false : true,
+            onChange: (event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = "";
+              if (files.length) onFiles?.(files);
+            }
+          }
+        ),
+        (menu === "sources" || menu === "commands") && /* @__PURE__ */ jsx("div", { id: textListId, "data-yunui": menu === "sources" ? "chat-composer-source-menu" : "chat-composer-command-menu", role: menuItems.length ? "listbox" : "status", "aria-label": menu === "sources" ? menuLabels.sources : menuLabels.commands, className: cn(menuPanelClass, "absolute bottom-full left-0 mb-1.5 max-h-72 w-full max-w-md"), style: explicitMenu && menuLeft ? { left: menuLeft, maxWidth: `min(28rem, calc(100% - ${menuLeft}px))` } : void 0, children: menuItems.length === 0 ? /* @__PURE__ */ jsx(StateMessage, { size: "line", title: menu === "sources" ? query ? menuLabels.noMatchingSources : menuLabels.noSources : query ? menuLabels.noMatchingCommands : menuLabels.noCommands }) : menuItems.map((item) => {
+          const selected = menu === "sources" && selectedSourceIds.includes(item.id);
+          const selectable = !item.disabled && (menu === "sources" ? !!onSourceToggle : !!onCommandSelect || item.insertText !== void 0);
+          const active = activeItem?.id === item.id;
+          return /* @__PURE__ */ jsx(
+            MenuRow,
+            {
+              id: `${textListId}-option-${safeId(item.id)}`,
+              item,
+              descriptionId: `${textListId}-description-${safeId(item.id)}`,
+              markBox: anyIcon,
+              chosen: selected,
+              tabIndex: -1,
+              "aria-selected": selected,
+              "aria-disabled": !selectable || void 0,
+              "data-highlighted": active ? "" : void 0,
+              "data-active": active || void 0,
+              disabled: !selectable || disabled,
+              onClick: () => chooseTextItem(item),
+              onMouseEnter: () => {
+                const index = selectableItems.findIndex((entry) => entry.id === item.id);
+                if (index >= 0) setActiveIndex(index);
+              }
+            },
+            item.id
+          );
+        }) })
+      ]
+    }
+  );
+}
+
+export { ChatComposer };
+//# sourceMappingURL=chunk-CLCYORIV.js.map
+//# sourceMappingURL=chunk-CLCYORIV.js.map

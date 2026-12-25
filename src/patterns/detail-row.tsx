@@ -50,6 +50,8 @@ export interface DetailRowProps {
 function useClamped(open: boolean, value: ReactNode) {
     const ref = useRef<HTMLElement>(null);
     const [clamped, setClamped] = useState(false);
+    // A node is new on every parent render and is not a reason to watch again: its size is, and that is observed.
+    const changed = typeof value === "object" ? null : value;
     useEffect(() => {
         const node = ref.current;
         if (!node || open) return;
@@ -59,7 +61,7 @@ function useClamped(open: boolean, value: ReactNode) {
         const observer = new ResizeObserver(measure);
         observer.observe(node);
         return () => observer.disconnect();
-    }, [open, value]);
+    }, [open, changed]);
     return [ref, clamped] as const;
 }
 

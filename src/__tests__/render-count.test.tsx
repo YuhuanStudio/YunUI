@@ -49,3 +49,27 @@ describe("Picker redraws", () => {
     expect(rows).toBeGreaterThan(0);
   });
 });
+
+// As hosts write it: every function inline, elements per message built again on each render.
+describe("AgentChat with everything inline", () => {
+  it("holds finished answers while another streams, and is not stale", () => {
+    const drawnBodies: string[] = [];
+    const Body = ({ text, tone }: { text: string; tone: string }) => { drawnBodies.push(text); return <p data-tone={tone}>{text}</p>; };
+    function Inline({ reply, tone, liked }: { reply: string; tone: string; liked: boolean }) {
+      const rows: AgentChatMessage[] = Array.from({ length: 10 }, (_, i) => ({
+        id: `m${i}`, role: "assistant", content: `answer ${i}`, sources: [{ id: "s", name: "Page", href: "https://a.example" }],
+        actions: <button type="button" onClick={() => {}}>{liked && i === 3 ? "Liked" : "Like"}</button>,
+      }));
+      return <AgentChat messages={[...rows, { id: "live", role: "assistant", content: reply, streaming: true }]} renderContent={(text) => <Body text={text} tone={tone} />} renderBadges={(id) => <span>badge {id}</span>} composer={{ value: "", onChange: () => {}, onSend: () => {} }} />;
+    }
+    const { rerender } = render(<Inline reply="a" tone="plain" liked={false} />);
+    drawnBodies.length = 0;
+    rerender(<Inline reply="a b" tone="plain" liked={false} />);
+    expect(drawnBodies.filter((text) => text.startsWith("answer"))).toEqual([]);
+    rerender(<Inline reply="a b" tone="plain" liked />);
+    expect(screen.getByRole("button", { name: "Liked" })).toBeInTheDocument();
+    rerender(<Inline reply="a b" tone="loud" liked />);
+    expect(drawnBodies.filter((text) => text.startsWith("answer"))).toHaveLength(10);
+    expect(screen.getByText("badge m3")).toBeInTheDocument();
+  });
+});

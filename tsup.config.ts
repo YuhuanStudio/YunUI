@@ -76,6 +76,11 @@ export default defineConfig({
   // (entries AND shared chunks) so Next.js App Router treats them as client.
   async onSuccess() {
     const directive = '"use client";\n';
+    // The public entries only re-export from modules that carry the directive themselves. With the directive on the
+    // entry too, Turbopack takes the whole barrel as one client boundary: a server component that imports one button
+    // from the root sends every component to the browser (Next 16.3: 299 KB gzipped for the page instead of 178).
+    const isBarrel = (name, code) => name.replace(/\.js$/, "") in PUBLIC &&
+      /^(?:\s|\/\/[^\n]*|(?:import|export)\s*(?:\*|\{[^}]*\})?\s*(?:from\s*)?['"]\.\/[^'"]+['"];|export\s*\{[^}]*\};|import\s*\{[^}]*\}\s*from\s*['"]\.\/[^'"]+['"];|"use client";)*$/.test(code);
     // Only there to give each module its own chunk: nothing imports them.
     await rm(`dist/${PARTS}`, { recursive: true, force: true });
     const files = (await readdir("dist")).filter((f) => f.endsWith(".js"));
@@ -83,7 +88,13 @@ export default defineConfig({
       const file = `dist/${name}`;
       const code = await readFile(file, "utf8");
       const marked = markPure(code);
-      await writeFile(file, marked.startsWith(directive.trim()) ? marked : directive + marked);
+      if (isBarrel(name, marked)) {
+        const plain = marked.replace(/^"use client";\n/, "");
+        await writeFile(file, plain);
+        // webpack's RSC build does the opposite: without the directive a server component's import keeps every
+        // module of the barrel (308 KB instead of 176). It gets its own copy, picked by the `webpack` condition.
+        await writeFile(file.replace(/\.js$/, ".webpack.js"), directive + plain.replace(/\n\/\/# sourceMappingURL=.*$/m, ""));
+      } else await writeFile(file, marked.startsWith(directive.trim()) ? marked : directive + marked);
     }
   },
 });

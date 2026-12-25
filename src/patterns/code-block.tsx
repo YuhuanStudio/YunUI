@@ -4,7 +4,7 @@ import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, typ
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { TextAction } from "../primitives/parts";
-import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, useCodeBlock } from "./code-block-shell";
+import { CodeCopy, CodeCopyError, CodeFold, CodeHeader, CodeName, codeBlockText, codeFrameClass, codeLineClass, useCodeBlock } from "./code-block-shell";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { revealHidden } from "../lib/reveal-hidden";
 import {
@@ -302,7 +302,7 @@ export function CodeBlock({
     const copiedText = !legacyCopied || legacyCopied === "copied" || legacyCopied.endsWith(".copied") ? "Copied" : legacyCopied;
 
     return (
-        <div className={cn(codeFrameClass, className)}>
+        <div className={cn(codeFrameClass, codeLineClass, className)}>
             <CodeHeader
                 headerRef={headerRef}
                 language={filename && !hasTabs ? currentLanguage : undefined}

@@ -79,6 +79,8 @@ export function BlogCard({
           {coverImage ? (
             <img
               src={coverImage}
+              loading="lazy"
+              decoding="async"
               alt=""
               className="h-full w-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
             />

@@ -162,7 +162,8 @@ export const ContentImage = React.memo(function ContentImage({
     >
       {!loaded && !failed && (
         <span className="absolute inset-0 flex items-center justify-center bg-muted rounded-2xl" aria-hidden="true">
-          <span className="block size-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent motion-reduce:animate-none" />
+          {/* turns only once the image is asked for: far below the screen it would spin for ever */}
+          <span className={cn("block size-5 rounded-full border-2 border-muted-foreground border-t-transparent", requestedGeneration === generation && "animate-spin motion-reduce:animate-none")} />
         </span>
       )}
       {failed && (

@@ -161,6 +161,24 @@ export function StreamingText({
   });
   const fadeFrom = state === "streaming" ? settled : Number.POSITIVE_INFINITY;
   const sourceById = new Map(sources.map((source) => [source.id, source]));
+  /** A citation, or a token still fading in. */
+  const piece = (token: (typeof content)[number], index: number) => {
+    if (token.cite || token.sourceId) {
+      const source = token.sourceId ? sourceById.get(token.sourceId) : undefined;
+      const tokenKey = token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`;
+      if (!source) return token.text ? <span key={tokenKey}>{token.text}</span> : null;
+      const safeHref = getSafeChatHref(source.href);
+      const sourceLabel = source.domain || source.name;
+      const mark = <SourceMark src={source.image} name={sourceMarkName(source)} />;
+      const chipClass = cn(sourceChipClass, "mx-1 align-middle");
+      return safeHref ? (
+        <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className={cn(chipClass, sourceChipActionClass)}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="max-w-40 truncate">{sourceLabel}</span></Link>
+      ) : (
+        <span key={tokenKey} className={chipClass}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="sr-only">{source.name}</span><span className="max-w-40 truncate">{sourceLabel}</span></span>
+      );
+    }
+    return <span key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`} className={index >= fadeFrom ? "yunui-chunk-in" : undefined}>{token.text}</span>;
+  };
   const stateMessage = state === "error" ? label.error : state === "cancelled" ? label.cancelled : undefined;
   const isEmpty = state === "empty" && visibleContent.length === 0;
   const actions = (
@@ -184,23 +202,28 @@ export function StreamingText({
         </div>
       ) : (
         <p className="whitespace-pre-wrap break-words text-ui leading-relaxed text-foreground">
-          {visibleContent.map((token, index) => {
-            if (token.cite || token.sourceId) {
-              const source = token.sourceId ? sourceById.get(token.sourceId) : undefined;
-              const tokenKey = token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`;
-              if (!source) return token.text ? <span key={tokenKey}>{token.text}</span> : null;
-              const safeHref = getSafeChatHref(source.href);
-              const sourceLabel = source.domain || source.name;
-              const mark = <SourceMark src={source.image} name={sourceMarkName(source)} />;
-              const chipClass = cn(sourceChipClass, "mx-1 align-middle");
-              return safeHref ? (
-                <Link key={tokenKey} href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} aria-label={`${source.name} (${sourceLabel})`} className={cn(chipClass, sourceChipActionClass)}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="max-w-40 truncate">{sourceLabel}</span></Link>
-              ) : (
-                <span key={tokenKey} className={chipClass}>{token.text ? <span>{token.text}</span> : null}{mark}<span className="sr-only">{source.name}</span><span className="max-w-40 truncate">{sourceLabel}</span></span>
-              );
-            }
-            return <span key={token.id ? `${baseId}-token-id-${encodeChatId(token.id)}` : `${baseId}-token-index-${index}`} className={index >= fadeFrom ? "yunui-chunk-in" : undefined}>{token.text}</span>;
-          })}
+          {(() => {
+            // What has faded in is plain text again, one node for each run between citations, so a long answer ends as a
+            // few nodes and not one element per token.
+            const nodes: React.ReactNode[] = [];
+            let run = "";
+            let from = 0;
+            const flush = () => {
+              if (run) nodes.push(<React.Fragment key={`${baseId}-run-${from}`}>{run}</React.Fragment>);
+              run = "";
+            };
+            visibleContent.forEach((token, index) => {
+              if (!token.cite && !token.sourceId && index < fadeFrom) {
+                if (!run) from = index;
+                run += token.text;
+                return;
+              }
+              flush();
+              nodes.push(piece(token, index));
+            });
+            flush();
+            return nodes;
+          })()}
           {state === "streaming" ? <span role="status" className="sr-only">{label.streaming}</span> : null}
           {state === "streaming" ? <span aria-hidden="true" className="ml-0.5 inline-block h-3 w-[3px] translate-y-0.5 rounded-[2px] bg-foreground streaming-cursor motion-reduce:animate-none" /> : null}
         </p>

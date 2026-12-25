@@ -48,3 +48,11 @@ const reply: AgentChatMessage = {
 ## AgentCompare 屬性
 
 <PropsTable name="AgentCompare" />
+
+## 工具段落接受時間軸的屬性
+
+`tools` 段落除了 `entries`，接受 `AgentTimeline` 的所有屬性：`open` / `onOpenChange`、`onToggleRow`、`onToggleDiff`、`renderContent`、`onAnswer`、`onAskAgain`、`active`。
+
+<ComponentPreview title="受控的工具段落">
+  <AgentReplyToolsDemo />
+</ComponentPreview>

@@ -316,7 +316,7 @@ interface AgentTimelineProps {
     active?: boolean;
     className?: string;
 }
-declare function AgentTimeline({ blocks, renderContent, onApprove, onApproveAlways, onReject, onAnswer, onAskAgain, labels, open, defaultOpen, onOpenChange, onToggleRow, onToggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
+declare function AgentTimeline({ blocks, renderContent, onApprove: approve, onApproveAlways: approveAlways, onReject: reject, onAnswer: answer, onAskAgain: askAgain, labels, open, defaultOpen, onOpenChange, onToggleRow: toggleRow, onToggleDiff: toggleDiff, active, className, }: AgentTimelineProps): React.JSX.Element | null;
 
 /** `waiting` means the job needs the person; `queued` has not started; `paused` was stopped for now; `stopping` was told to stop and has not yet. */
 type AgentJobStatus = "queued" | "running" | "waiting" | "paused" | "stopping" | "done" | "failed" | "cancelled";
@@ -593,6 +593,7 @@ interface ArtifactCardProps {
     changeLabels?: {
         added?: string;
         removed?: string;
+        showAll?: (lines: number) => string;
     };
     /** The leading mark (an icon); a document icon by default. */
     icon?: React.ReactNode;
@@ -602,7 +603,6 @@ interface ArtifactCardProps {
     openLabel?: string;
     className?: string;
 }
-/** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
 declare function ArtifactCard({ title, kind, variant, meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element;
 
 interface JsonViewLabels {
@@ -680,6 +680,8 @@ type AgentReplyPart = {
     node: React.ReactNode;
 });
 interface AgentReplyProps {
+    /** The message this reply belongs to; `renderContent` is given it, so one function serves every row. */
+    messageId?: string;
     /**
      * The reply in order: say something, run tools, say more, show a file, ask, go on. When given, it is what the body is
      * made of, and `reasoning`, `tools`, `content` and `questions` are not drawn. `confidence`, `footer`, sources and
@@ -717,6 +719,7 @@ interface AgentReplyProps {
     renderContent?: (text: string, context: {
         streaming: boolean;
         sources?: readonly StreamingSource[];
+        id?: string;
     }) => React.ReactNode;
     /** Render the reasoning text. Plain by default. */
     renderReasoning?: (text: string) => React.ReactNode;
@@ -726,7 +729,7 @@ interface AgentReplyProps {
  * The body of an assistant reply: reasoning, tool timeline, answer text (or ordered `parts`) and the answer row (actions plus "N sources").
  * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
  */
-declare function AgentReply({ parts, content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, className, }: AgentReplyProps): React.JSX.Element;
+declare function AgentReply({ parts, content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, messageId, className, }: AgentReplyProps): React.JSX.Element;
 /** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
 interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     id: string;
@@ -787,6 +790,10 @@ interface AgentChatProps {
     footnote?: React.ReactNode;
     renderContent?: AgentReplyProps["renderContent"];
     renderReasoning?: AgentReplyProps["renderReasoning"];
+    /** Actions of an assistant row, asked for by the row that draws them, for rows with none of their own. */
+    renderActions?: (id: string) => React.ReactNode;
+    /** The same for the chips after the name. */
+    renderBadges?: (id: string) => React.ReactNode;
     /** The assistant's avatar; the default is YunUI's. */
     assistantAvatar?: React.ReactNode;
     jumpToLatestLabel?: string;
@@ -806,7 +813,7 @@ interface AgentChatProps {
  * Compose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,
  * AgentTimeline, ApprovalQuestion, ChatSources.
  */
-declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
+declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, renderActions, renderBadges, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
 
 interface AgentCompareColumn {
     id: string;

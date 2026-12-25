@@ -124,6 +124,7 @@ export function AudioPlayer({ src, title, downloadName, autoPlay = false, labels
       <audio
         ref={audioRef}
         src={src}
+        preload="metadata"
         autoPlay={autoPlay}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}

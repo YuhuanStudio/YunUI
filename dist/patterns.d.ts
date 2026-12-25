@@ -675,6 +675,9 @@ interface MediaGalleryLabels {
     processing?: string;
     failed?: string;
     expired?: string;
+    /** The words on a tile too narrow for `failed` / `expired`. */
+    failedShort?: string;
+    expiredShort?: string;
     download?: string;
     delete?: string;
     gridView?: string;

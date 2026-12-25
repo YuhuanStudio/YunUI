@@ -108,6 +108,14 @@ const blocks: AgentTimelineEntry[] = [
   <TimelineRequestDemo />
 </ComponentPreview>
 
+## 差異、更多狀態與自訂回答
+
+有 `lines` 的檔案會像 `CodeBlock` 一樣畫成差異（寫在行首的 `+ ` 或 `- ` 由標記取代）。工具列也可以是 `warning` 或 `waiting`，用詞與 `ToolCall` 相同，並可帶 `duration`。審批可在允許、一律允許、拒絕之外加任意多個 `answers`，由 `onAnswer` 回報；每個回答（固定三個用 `answerAttributes`）都能掛 `data-*` 與 `aria-*` 屬性。
+
+<ComponentPreview title="宿主控制">
+  <AgentTimelineHostDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="AgentTimeline" />

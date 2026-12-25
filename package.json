@@ -47,59 +47,73 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "webpack": "./dist/index.webpack.js",
       "import": "./dist/index.js"
     },
     "./package.json": "./package.json",
     "./theme": {
       "types": "./dist/theme.d.ts",
+      "webpack": "./dist/theme.webpack.js",
       "import": "./dist/theme.js"
     },
     "./adapters": {
       "types": "./dist/adapters.d.ts",
+      "webpack": "./dist/adapters.webpack.js",
       "import": "./dist/adapters.js"
     },
     "./patterns": {
       "types": "./dist/patterns.d.ts",
+      "webpack": "./dist/patterns.webpack.js",
       "import": "./dist/patterns.js"
     },
     "./ai": {
       "types": "./dist/ai.d.ts",
+      "webpack": "./dist/ai.webpack.js",
       "import": "./dist/ai.js"
     },
     "./pickers": {
       "types": "./dist/pickers.d.ts",
+      "webpack": "./dist/pickers.webpack.js",
       "import": "./dist/pickers.js"
     },
     "./model": {
       "types": "./dist/model.d.ts",
+      "webpack": "./dist/model.webpack.js",
       "import": "./dist/model.js"
     },
     "./model-card": {
       "types": "./dist/model-card.d.ts",
+      "webpack": "./dist/model-card.webpack.js",
       "import": "./dist/model-card.js"
     },
     "./language": {
       "types": "./dist/language.d.ts",
+      "webpack": "./dist/language.webpack.js",
       "import": "./dist/language.js"
     },
     "./content": {
       "types": "./dist/content.d.ts",
+      "webpack": "./dist/content.webpack.js",
       "import": "./dist/content.js"
     },
     "./code": {
       "types": "./dist/code.d.ts",
+      "webpack": "./dist/code.webpack.js",
       "import": "./dist/code.js"
     },
     "./motion": {
       "types": "./dist/motion.d.ts",
+      "webpack": "./dist/motion.webpack.js",
       "import": "./dist/motion.js"
     },
     "./charts": {
       "types": "./dist/charts.d.ts",
+      "webpack": "./dist/charts.webpack.js",
       "import": "./dist/charts.js"
     },
     "./chat": {
       "types": "./dist/chat.d.ts",
+      "webpack": "./dist/chat.webpack.js",
       "import": "./dist/chat.js"
     },
     "./css": "./styles/yunui.css",
@@ -116,6 +130,7 @@
     "dev:lib": "tsup --watch",
     "dev:site": "pnpm --filter yunui-site dev",
     "check:design": "node scripts/check-design.mjs",
+    "check:perf": "node scripts/check-perf.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "clean": "rm -rf dist",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { ChartEmpty, Swatch, TONE_VAR } from "./chart-parts";
 import { ScrollFade } from "./scroll-fade";
@@ -123,6 +123,24 @@ const BAR_GUTTER_PX = 56;
 /** `compact` slots are narrower. */
 const BAR_SLOT_COMPACT_PX = 28;
 
+/**
+ * Rows, for a box narrower than `need`: written per chart, since the width depends on its names. Unlayered, so
+ * it outranks the utility classes of the upright columns.
+ */
+const rowsCss = (id: string, need: number) => {
+  const at = `[data-bars="${id}"]`;
+  return `@container (max-width:${need}px){
+${at} [data-bars-box]{height:auto!important;overflow:visible}
+${at} [data-bars-rule]{display:none}
+${at} [data-bars-list]{flex-direction:column;align-items:stretch;gap:.625rem;padding:0}
+${at} [data-bar-item]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;height:auto;min-width:0;flex:none}
+${at} [data-bar-label]{grid-area:1/1;display:block;height:auto;max-width:none;padding:0;text-align:left;overflow:visible;font-size:.75rem;color:var(--text-secondary);visibility:visible}
+${at} [data-bar-value]{grid-area:1/2;position:static;margin:0;font-size:.75rem}
+${at} [data-bar-plot]{grid-area:2/1/3/3;margin:0;height:.5rem}
+${at} [data-bar]{height:100%!important;min-height:0;max-width:none;border-radius:999px;background:linear-gradient(to right,var(--bar-color) var(--bar-share),var(--color-selected) 0)!important}
+}`;
+};
+
 /** A label's width at 11px, near enough to choose a layout by: a Han or kana character is a full em. */
 const textWidth = (text: string) => [...text].reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2e7f ? 11 : 6), 0);
 
@@ -151,25 +169,24 @@ export function BarChart({
   const max = Math.max(0, ...values.filter((value): value is number => value !== null));
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const id = useId().replace(/:/g, "");
+  // Up to twelve named categories lie down, one row each, in a box too narrow for their names. A container query
+  // does it, so the server's HTML is already right and nothing moves after load.
+  const lies = !compact && data.length <= 12;
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (!el) return;
+    if (!el || lies) return;
     setWidth(el.clientWidth);
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => setWidth(el.clientWidth));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [data.length === 0]);
+  }, [data.length === 0, lies]);
   // Unmeasured (first paint, jsdom) keeps the roomy layout.
   const slot = compact ? BAR_SLOT_COMPACT_PX : BAR_SLOT_PX;
   const room = width > 0 ? Math.max(1, width - (showAxis ? BAR_GUTTER_PX : 0)) : Number.POSITIVE_INFINITY;
   const fits = data.length * slot <= room;
   const every = fits ? 1 : Math.max(1, Math.ceil((data.length * slot) / room));
-  // A handful of named categories whose names would be cut or dropped lies down instead: one row each, the
-  // name in full. A long series (days, buckets) stays upright and labels every n-th.
-  const columnWidth = width > 0 ? room / Math.max(1, data.length) - 12 : Number.POSITIVE_INFINITY;
-  const rows = !compact && data.length <= 12 && (!fits || data.some((datum) => textWidth(datum.label) > columnWidth * 2));
-
   if (data.length === 0) {
     return <div role="img" aria-label={ariaLabel} className={className} style={{ height }}><ChartEmpty>{emptyLabel}</ChartEmpty></div>;
   }
@@ -177,16 +194,24 @@ export function BarChart({
   // The axis is there to read a bar that carries no figure of its own.
   const figured = every === 1;
   const top = figured ? max : niceMax(max);
+  // the width under which a column can no longer write its name in two lines
+  const need = lies ? data.length * Math.max(BAR_SLOT_PX, Math.ceil(Math.max(0, ...data.map((datum) => textWidth(datum.label))) / 2) + 12) + (data.length - 1) * 12 + 16 : 0;
   const bar = (datum: ChartDatum, index: number) => {
     const value = values[index];
     const unavailable = value === null;
     const text = unavailable ? unavailableLabel : valueText(value, formatValue);
+    const percent = value === null ? 0 : top > 0 ? (value / top) * 100 : 0;
     return {
       value,
       unavailable,
-      percent: value === null ? 0 : top > 0 ? (value / top) * 100 : 0,
-      color: datum.color ?? TONE_COLOR[datum.tone ?? "accent"],
+      percent,
       text,
+      style: {
+        height: unavailable ? "5%" : value === 0 ? "1px" : `${Math.max(percent, 2)}%`,
+        backgroundColor: unavailable ? "var(--color-muted)" : datum.color ?? TONE_COLOR[datum.tone ?? "accent"],
+        "--bar-color": unavailable ? "var(--color-muted)" : datum.color ?? TONE_COLOR[datum.tone ?? "accent"],
+        "--bar-share": value === null || value === 0 ? "0%" : `${Math.max(percent, 1)}%`,
+      } as CSSProperties,
       props: {
         role: onSelect ? "button" : "img",
         "aria-label": `${datum.label}: ${text}`,
@@ -208,38 +233,14 @@ export function BarChart({
     };
   };
 
-  if (rows) {
-    return (
-      <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-        <div ref={scroller} data-fit="true" data-layout="rows" className="flex min-w-0 flex-col gap-2.5">
-          {data.map((datum, index) => {
-            const { unavailable, percent, color, text, props } = bar(datum, index);
-            return (
-              <div key={`${datum.id}:${index}`} className="min-w-0">
-                <div className="flex items-baseline justify-between gap-3 pb-1 text-xs">
-                  <span className="min-w-0 break-words text-soft">{datum.label}</span>
-                  <span className="shrink-0 tabular-nums text-foreground">{text}</span>
-                </div>
-                <div
-                  {...props}
-                  className={cn("relative h-2 w-full rounded-full bg-selected focus-ring", onSelect && !unavailable && "hit-area cursor-pointer hover:opacity-80", onSelect && unavailable && "cursor-not-allowed")}
-                >
-                  {!unavailable && percent > 0 && <span aria-hidden className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(percent, 1)}%`, backgroundColor: color }} />}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div role="group" aria-label={ariaLabel} className={cn("w-full", className)}>
-      <div ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
+    <div role="group" aria-label={ariaLabel} data-bars={lies ? id : undefined} className={cn("w-full", lies && "@container", className)}>
+      {/* the same elements, arranged as rows: names in full, the track under each */}
+      {lies && <style>{rowsCss(id, need)}</style>}
+      <div data-bars-box="" ref={scroller} data-fit={fits ? undefined : "true"} className={cn("relative min-w-0", fits ? "overflow-x-auto" : "overflow-x-hidden")} style={{ height }}>
         {/* the plot runs from 24px under the top to 24px above the bottom: the maximum and zero lines sit on it */}
         {showAxis && !figured && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-9 top-6 text-2xs tabular-nums text-muted-foreground">
+          <div aria-hidden="true" data-bars-rule="" className="pointer-events-none absolute inset-x-0 bottom-9 top-6 text-2xs tabular-nums text-muted-foreground">
             {linearTicks(0, top, 2).filter((tick) => tick > 0).map((tick) => (
               <span key={tick} className="absolute inset-x-0 border-t border-hairline" style={{ bottom: `${(tick / top) * 100}%` }}>
                 <span className="absolute left-0 top-0 -translate-y-1/2 pr-1">{valueText(tick, formatValue)}</span>
@@ -248,15 +249,16 @@ export function BarChart({
             <span className="absolute bottom-0 left-0 translate-y-1/2 pr-1">0</span>
           </div>
         )}
-        <span aria-hidden="true" className={cn("absolute inset-x-0 border-t border-border", compact ? "bottom-6" : "bottom-9")} />
-        <div className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && !figured && "pl-10", fits ? "gap-3" : "gap-1"))}>
+        <span aria-hidden="true" data-bars-rule="" className={cn("absolute inset-x-0 border-t border-border", compact ? "bottom-6" : "bottom-9")} />
+        <div data-bars-list="" className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && !figured && "pl-10", fits ? "gap-3" : "gap-1"))}>
         {data.map((datum, index) => {
-          const { value, unavailable, percent, color, text, props } = bar(datum, index);
+          const { value, unavailable, percent, text, style, props } = bar(datum, index);
           return (
-            <div key={`${datum.id}:${index}`} className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0" : fits ? "min-w-14" : "min-w-0")}>
-              <div className="relative mt-6 flex min-h-0 w-full flex-1 items-end justify-center">
+            <div key={`${datum.id}:${index}`} data-bar-item="" className={cn("group flex h-full flex-1 flex-col items-center justify-end", compact ? "min-w-0" : fits ? "min-w-14" : "min-w-0")}>
+              <div data-bar-plot="" className="relative mt-6 flex min-h-0 w-full flex-1 items-end justify-center">
                 {/* the figure stands on its own bar */}
                 <span
+                  data-bar-value=""
                   className={cn("pointer-events-none absolute inset-x-0 mb-0.5 truncate text-center text-2xs tabular-nums text-foreground", index % every !== 0 && "invisible")}
                   style={{ bottom: unavailable ? "5%" : `${value === 0 ? 0 : Math.max(percent, 2)}%` }}
                 >
@@ -264,17 +266,18 @@ export function BarChart({
                 </span>
                 <div
                   {...props}
+                  data-bar={unavailable ? "unavailable" : ""}
                   className={cn(
                     "relative flex w-full max-w-12 justify-center rounded-t-md transition-[height,opacity] focus-ring",
-                    unavailable ? "min-h-1 border border-dashed border-border bg-muted" : value === 0 ? "h-px" : "",
+                    unavailable && "min-h-1 border border-dashed border-border",
                     onSelect && !unavailable && "hit-area cursor-pointer hover:opacity-80",
                     onSelect && unavailable && "cursor-not-allowed",
                   )}
-                  style={unavailable ? { height: "5%" } : { height: value === 0 ? "1px" : `${Math.max(percent, 2)}%`, backgroundColor: color }}
+                  style={style}
                 />
               </div>
               {/* compact columns can be narrower than a three-letter weekday ("Wed"): the label may spill into the gap instead of being cut to "W…" */}
-              <span className={cn("text-center text-2xs leading-4 tabular-nums text-muted-foreground", compact ? "h-6 whitespace-nowrap pt-1.5" : "h-9 max-w-28 line-clamp-2 break-words pt-1", index % every !== 0 && "invisible")}>{datum.label}</span>
+              <span data-bar-label="" className={cn("text-center text-2xs leading-4 tabular-nums text-muted-foreground", compact ? "h-6 whitespace-nowrap pt-1.5" : "h-9 max-w-28 line-clamp-2 break-words pt-1", index % every !== 0 && "invisible")}>{datum.label}</span>
             </div>
           );
         })}
@@ -350,6 +353,19 @@ export function DonutChart({
   );
 }
 
+type HeatmapCell = { row: number; column: number };
+
+/** The line under a heatmap: the hovered cell, else the focused one. It alone keeps what is hovered. */
+function HeatmapReadout({ hover, active, text }: { hover: MutableRefObject<((cell: HeatmapCell | null) => void) | null>; active: HeatmapCell; text: (cell: HeatmapCell) => string | null }) {
+  const [hovered, setHovered] = useState<HeatmapCell | null>(null);
+  useLayoutEffect(() => {
+    hover.current = setHovered;
+    return () => void (hover.current = null);
+  }, [hover]);
+  const line = text(hovered ?? active);
+  return line === null ? null : <p aria-live="off" className="mt-2 break-words text-xs text-muted-foreground">{line}</p>;
+}
+
 /** A semantic grid for comparing signed or unsigned values across named rows/columns. */
 export function Heatmap({
   rows,
@@ -367,7 +383,8 @@ export function Heatmap({
   className,
 }: HeatmapProps) {
   const [active, setActive] = useState({ row: 0, column: 0 });
-  const [hovered, setHovered] = useState<{ row: number; column: number } | null>(null);
+  // What the pointer is over lives in the readout alone: crossing a year of cells redraws one line, not the grid.
+  const hover = useRef<((cell: HeatmapCell | null) => void) | null>(null);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const color = TONE_COLOR[tone];
   const values = useMemo(() => rows.flatMap((_, rowIndex) => columns.map((_, columnIndex) => {
@@ -378,7 +395,6 @@ export function Heatmap({
   const hasCells = rows.length > 0 && columns.length > 0;
   const rowCount = rows.length;
   const columnCount = columns.length;
-  const readout = hovered ?? active;
   const activeRow = Math.min(active.row, Math.max(rowCount - 1, 0));
   const activeColumn = Math.min(active.column, Math.max(columnCount - 1, 0));
   const compact = density === "compact";
@@ -387,19 +403,21 @@ export function Heatmap({
 
   useEffect(() => {
     setActive({ row: 0, column: 0 });
-    setHovered(null);
+    hover.current?.(null);
   }, [rowCount, columnCount]);
 
   // Which ink can be read on a cell depends on its fill blended into what it stands on, which only the
   // browser knows: paint both on one canvas pixel and take black or white, whichever has more contrast.
   const gridRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<ReadonlyArray<string | undefined>>([]);
+  // A host that builds `rows` inline gets a new array each render; the numbers in it are what matter.
+  const figures = values.join();
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid || compact || typeof CanvasRenderingContext2D === "undefined") return;
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (!context) return;
     const pick = () => {
-      const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-      if (!context) return;
       let surface = "white";
       for (let el: HTMLElement | null = grid; el; el = el.parentElement) {
         const background = getComputedStyle(el).backgroundColor;
@@ -408,28 +426,36 @@ export function Heatmap({
           break;
         }
       }
+      // Cells of one figure share a fill, so each distinct fill is read and painted once.
+      const byFill = new Map<string, string>();
       const next = refs.current.map((cell) => {
-        if (!cell?.style.backgroundColor) return undefined;
-        context.fillStyle = surface;
-        context.fillRect(0, 0, 1, 1);
-        context.fillStyle = getComputedStyle(cell).backgroundColor;
-        context.fillRect(0, 0, 1, 1);
-        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((channel) => {
-          const c = channel / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
-        // 0.179 is where black and white give the same contrast
-        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? "black" : "white";
+        const fill = cell?.style.backgroundColor;
+        if (!cell || !fill) return undefined;
+        let ink = byFill.get(fill);
+        if (ink === undefined) {
+          context.fillStyle = surface;
+          context.fillRect(0, 0, 1, 1);
+          context.fillStyle = getComputedStyle(cell).backgroundColor;
+          context.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((channel) => {
+            const c = channel / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          // 0.179 is where black and white give the same contrast
+          ink = 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? "black" : "white";
+          byFill.set(fill, ink);
+        }
+        return ink;
       });
-      setInks(next);
+      setInks((before) => (before.length === next.length && before.every((ink, i) => ink === next[i]) ? before : next));
     };
     pick();
     if (typeof MutationObserver === "undefined") return;
     // a theme or brand change repaints the fills
     const observer = new MutationObserver(pick);
-    observer.observe(document.documentElement, { attributes: true });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-brand", "data-accent", "data-neutral", "data-accent-source"] });
     return () => observer.disconnect();
-  }, [compact, tone, values]);
+  }, [compact, tone, figures]);
 
   const focusCell = (row: number, column: number) => {
     const next = { row: Math.max(0, Math.min(rowCount - 1, row)), column: Math.max(0, Math.min(columnCount - 1, column)) };
@@ -500,8 +526,8 @@ export function Heatmap({
                   aria-label={label}
                   tabIndex={activeRow === rowIndex && activeColumn === columnIndex ? 0 : -1}
                   onFocus={() => setActive({ row: rowIndex, column: columnIndex })}
-                  onMouseEnter={() => setHovered({ row: rowIndex, column: columnIndex })}
-                  onMouseLeave={() => setHovered(null)}
+                  onMouseEnter={() => hover.current?.({ row: rowIndex, column: columnIndex })}
+                  onMouseLeave={() => hover.current?.(null)}
                   onClick={(event) => {
                     event.currentTarget.focus({ preventScroll: true });
                     setActive({ row: rowIndex, column: columnIndex });
@@ -525,14 +551,19 @@ export function Heatmap({
         </div>
        </ScrollFade>
       </div>
-      {showReadout && (() => {
-        const row = rows[readout.row];
-        const column = columns[readout.column];
-        const value = data[readout.row]?.[readout.column];
-        if (row === undefined || column === undefined) return null;
-        const available = typeof value === "number" && Number.isFinite(value);
-        return <p aria-live="off" className="mt-2 break-words text-xs text-muted-foreground">{row} · {column}: {available ? valueText(value, formatValue) : unavailableLabel}</p>;
-      })()}
+      {showReadout && (
+        <HeatmapReadout
+          hover={hover}
+          active={active}
+          text={({ row, column }) => {
+            const name = rows[row];
+            const head = columns[column];
+            const value = data[row]?.[column];
+            if (name === undefined || head === undefined) return null;
+            return `${name} · ${head}: ${typeof value === "number" && Number.isFinite(value) ? valueText(value, formatValue) : unavailableLabel}`;
+          }}
+        />
+      )}
     </div>
   );
 }

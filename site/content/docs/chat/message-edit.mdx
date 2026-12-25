@@ -55,6 +55,14 @@ Press Up Arrow in the empty composer to edit the last message, use Cmd or Ctrl+E
 
 The switcher and pencil are the quiet muted icon buttons used by the composer toolbar (24 px target, `text-xs`, focus ring from tokens); the editor sits in the message's own muted bubble, so no new surface or colour is introduced. The drop hint is a dashed `border-edge` outline on the composer's card colour.
 
+## Enter to send
+
+With `submitOnEnter`, Enter saves and Shift+Enter breaks the line; Enter that belongs to an input method is left alone. `hint` sits beside the buttons.
+
+<ComponentPreview title="Enter to send">
+  <MessageSubmitDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="MessageVersions" />

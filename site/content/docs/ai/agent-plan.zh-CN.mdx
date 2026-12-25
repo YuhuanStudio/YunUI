@@ -34,10 +34,18 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
 
 ## 进行中的计划
 
-传入 `elapsedMs`、`status`、项目的 `result` 与 `onStop` 即可呈现执行过程：耗时、每步末尾的结果，以及带当前步骤和停止按钮的底栏。计划完成后收成一行；`collapseWhenDone={false}` 则保留清单。组件不自行计时，时间由 host 提供。
+传入 `elapsedMs`、`status`、项目的 `result` 与 `onStop` 即可呈现执行过程：耗时、每步末尾的结果，停止按钮在标题列末尾；进度只在标题列说一次，执行中不再另写状态。计划完成后收成一行；`collapseWhenDone={false}` 则保留清单。组件不自行计时，时间由 host 提供。
 
 <ComponentPreview title="进行中的计划">
   <AgentPlanRunDemo />
+</ComponentPreview>
+
+## 长步骤
+
+设 `wrap: true` 的项目，标题与备注会换行，不再截断。
+
+<ComponentPreview title="长步骤">
+  <AgentPlanWrapDemo />
 </ComponentPreview>
 
 ## 属性

@@ -1,3 +1,4 @@
+import { glide } from "../lib/glide";
 import type { HTMLAttributes, ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -107,6 +108,7 @@ export function MarketingHero({
             {scrollToId && (
                 <a
                     href={`#${scrollToId}`}
+                    onClick={glide}
                     aria-label={scrollLabel}
                     className="absolute bottom-6 left-1/2 z-10 flex size-9 -translate-x-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                 >

@@ -2288,7 +2288,7 @@ export function DisclosureCardDemo() {
 export function DetailListDemo() {
   return (
     <div className="flex w-[28rem] max-w-full flex-col gap-4 rounded-2xl border border-border bg-card p-4">
-      <div className="flex gap-6">
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
         <Figure label="Decode" value="80.4" unit="tok/s" />
         <Figure label="TTFT" value="182" unit="ms" />
         <Figure label="Cached" value="3,968" unit="tok" />

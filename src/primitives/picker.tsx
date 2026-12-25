@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { isValidElement, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
@@ -172,6 +172,27 @@ export interface PickerMultipleProps extends PickerBaseProps {
 
 export type PickerProps = PickerSingleProps | PickerMultipleProps;
 
+const NONE: PickerOption[] = [];
+
+/** The id of a row, from its value: any string is a legal value, not every string is a legal id. */
+export const rowDomId = (uid: string, value: string) => `${uid}-opt-${Array.from(value, (c) => c.codePointAt(0)!.toString(16)).join("-")}`;
+
+/**
+ * The same row, written again. Hosts build `options` (and the icons in them) inside their render, so identity says
+ * nothing: plain data and elements are compared by what they hold, functions and everything else by identity.
+ */
+function sameData(a: unknown, b: unknown): boolean {
+    if (Object.is(a, b)) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    if (isValidElement(a) || isValidElement(b)) {
+        return isValidElement(a) && isValidElement(b) && a.type === b.type && a.key === b.key && sameData(a.props, b.props);
+    }
+    const proto = Object.getPrototypeOf(a);
+    if (proto !== Object.getPrototypeOf(b) || (proto !== Object.prototype && proto !== Array.prototype)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((key) => sameData((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
 const focusRing = "focus-ring";
 const miniButton = cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground", focusRing);
 
@@ -216,16 +237,18 @@ export function Picker(props: PickerProps) {
         [props.multiple, props.value],
     );
     const selected = useMemo(() => new Set(values), [values]);
-    const byValue = useMemo(() => new Map(options.map((o) => [o.value, o] as const)), [options]);
     const atMax = !!multiple && max != null && values.length >= max;
-    const grouped = options.some((o) => o.group);
-    const panelWidth = props.panelWidth ?? (grouped || variant === "ghost" ? "auto" : "anchor");
     const remote = !!onSearch;
     // The filter button stands in the search row, so filters bring the row with them.
     const showSearch = remote || !!allowCustom || !!filters?.length || (searchable === "auto" ? options.length > 8 : searchable);
 
     const [openState, setOpen] = useState(false);
     const isOpen = openState && !disabled;
+    // Shut, the list is not worked over: the field only has to find its own values.
+    const listed = isOpen ? options : NONE;
+    const byValue = useMemo(() => new Map((isOpen ? options : options.filter((o) => selected.has(o.value))).map((o) => [o.value, o] as const)), [isOpen, options, selected]);
+    const grouped = listed.some((o) => o.group);
+    const panelWidth = props.panelWidth ?? (grouped || variant === "ghost" ? "auto" : "anchor");
     const [query, setQuery] = useState("");
     const [group, setGroup] = useState<string | null>(null);
     const [active, setActive] = useState<string[]>([]);
@@ -244,7 +267,7 @@ export function Picker(props: PickerProps) {
     const insideRefs = useMemo(() => [panelRef, filterRef], []);
     const uid = useId();
     const listId = `${uid}-list`;
-    const rowId = (value: string) => `${uid}-opt-${Array.from(value, (c) => c.codePointAt(0)!.toString(16)).join("-")}`;
+    const rowId = (value: string) => rowDomId(uid, value);
 
     useEffect(() => {
         setQuery("");
@@ -279,7 +302,7 @@ export function Picker(props: PickerProps) {
 
     const groups = useMemo(() => {
         const map = new Map<string, { label: string; icon?: ReactNode; count: number }>();
-        for (const o of options) {
+        for (const o of listed) {
             if (!o.group) continue;
             const g = map.get(o.group) ?? { label: o.groupLabel ?? o.group, icon: undefined, count: 0 };
             g.icon ??= o.groupIcon;
@@ -287,16 +310,16 @@ export function Picker(props: PickerProps) {
             map.set(o.group, g);
         }
         return map;
-    }, [options]);
+    }, [listed]);
 
     const visible = useMemo(() => {
         const q = remote ? "" : query.trim().toLowerCase();
         const on = filters?.filter((f) => active.includes(f.key)) ?? [];
-        return options.filter((o) =>
+        return listed.filter((o) =>
             (!q || `${o.label} ${o.value} ${o.searchText ?? ""} ${o.group ?? ""} ${o.groupLabel ?? ""}`.toLowerCase().includes(q))
             && (!group || o.group === group)
             && on.every((f) => f.match(o)));
-    }, [options, query, remote, filters, active, group]);
+    }, [listed, query, remote, filters, active, group]);
 
     /** The list as drawn: pinned rows first, then one section per group in the order the host gave them. */
     const sections = useMemo(() => {
@@ -319,7 +342,7 @@ export function Picker(props: PickerProps) {
     const activeValue = enabled[cursor]?.value;
 
     const typed = query.trim();
-    const custom = !!allowCustom && !!typed
+    const custom = isOpen && !!allowCustom && !!typed
         && !options.some((o) => o.value.toLowerCase() === typed.toLowerCase() || o.label.toLowerCase() === typed.toLowerCase())
         && (typeof allowCustom !== "function" || allowCustom(typed));
 
@@ -789,7 +812,7 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
             )}
         </div>
     );
-});
+}, (before, after) => (Object.keys(after) as (keyof PickerRowProps)[]).every((key) => (key === "option" ? sameData(before.option, after.option) : Object.is(before[key], after[key]))) && Object.keys(before).length === Object.keys(after).length);
 
 function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup, onClear, labels: L }: {
     filters: PickerFilter[];

@@ -390,6 +390,9 @@ export function ChatComposer({
   const commandItemsResolved: readonly ChatComposerCommand[] = commandItems ?? [];
   const effortLabel = effort?.options.find((option) => option.value === effort.value)?.label;
   const menuLabels = mergeLabels(DEFAULT_MENU_LABELS, labels);
+  const choosable = Boolean(onModelChange);
+  // the same list until the models change: not a new one per keystroke or token
+  const modelOptions = useMemo(() => (modelItems ?? []).map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !choosable })), [modelItems, choosable]);
   const menuItems = useMemo<TextMenuItem[]>(() => {
     if (menu === "sources") return matchingItems(sourceItemsResolved, query, "sources");
     if (menu === "commands") return matchingItems(commandItemsResolved, query, "commands");
@@ -407,6 +410,7 @@ export function ChatComposer({
   // In a menu opened by typing, the first row (the best match once a name is typed) is the one Enter and Tab take, as in
   // a terminal. A menu opened by its button waits for the arrows.
   const typedMenu = menu !== null && !explicitMenu;
+  const anyIcon = menuItems.some((entry) => entry.icon != null);
   const activeItem = selectableItems[activeIndex < 0 && typedMenu ? 0 : activeIndex];
   const textListId = menu === "sources" ? sourceListId : commandListId;
   const activeTextOptionId = (menu === "sources" || menu === "commands") && activeItem
@@ -418,22 +422,26 @@ export function ChatComposer({
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
 
+  // Where the browser sizes a textarea to its text (`field-sizing: content`) nothing is measured at all. Elsewhere:
+  // one write, one read, with the line height read once.
+  const [sizesItself] = useState(() => typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("field-sizing", "content"));
+  const lineHeight = useRef(0);
   const resize = useCallback(() => {
     const el = textareaRef.current;
-    if (!el) return;
+    if (!el || sizesItself) return;
+    lineHeight.current ||= parseFloat(getComputedStyle(el).lineHeight) || 20;
+    const max = lineHeight.current * maxRows;
     el.style.height = "auto";
-    const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
-    const max = lineHeight * maxRows;
-    el.style.height = `${Math.min(el.scrollHeight, max)}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
-  }, [maxRows]);
+    const height = el.scrollHeight;
+    el.style.height = `${Math.min(height, max)}px`;
+    el.style.overflowY = height > max ? "auto" : "hidden";
+  }, [maxRows, sizesItself]);
 
   useEffect(() => { resize(); }, [value, resize]);
+  // The old object when nothing moved, or every keystroke renders the composer twice.
+  const moveSelection = useCallback((next: Selection) => setSelection((current) => (current.start === next.start && current.end === next.end ? current : next)), []);
   useEffect(() => {
-    setSelection((current) => ({
-      start: Math.min(current.start, value.length),
-      end: Math.min(current.end, value.length),
-    }));
+    setSelection((current) => (current.start <= value.length && current.end <= value.length ? current : { start: Math.min(current.start, value.length), end: Math.min(current.end, value.length) }));
   }, [value]);
   useEffect(() => { setActiveIndex(-1); }, [menu, query]);
   // the arrows move a highlight, not focus, so the list has to be scrolled to it
@@ -734,12 +742,12 @@ export function ChatComposer({
             if (pendingSelectionRef.current && event.currentTarget.value !== pendingSelectionRef.current.value) {
               pendingSelectionRef.current = null;
             }
-            setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
+            moveSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
             onChange(event.target.value);
             setDismissed(false);
             setExplicitMenu(null);
           }}
-          onSelect={(event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })}
+          onSelect={(event) => moveSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })}
           onKeyDown={handleKeyDown}
           onBlur={(event) => {
             // Tab away closes the list; a press on a row leaves focus nowhere in WebKit and must not
@@ -757,7 +765,7 @@ export function ChatComposer({
           aria-autocomplete={menu === "sources" || menu === "commands" ? "list" : undefined}
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
-          style={minRows ? { minHeight: minRows * 20 + 8 } : undefined}
+          style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), ...(sizesItself ? { fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)`, overflowY: "auto" } as React.CSSProperties : undefined) }}
           className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")}
         />
       </div>
@@ -836,7 +844,7 @@ export function ChatComposer({
               dataYunui="chat-composer-models"
               boundaryRef={rootRef}
               aria-label={menuLabels.model}
-              options={modelItems.map(({ id, disabled: off, ...item }) => ({ ...item, value: id, disabled: off || !onModelChange }))}
+              options={modelOptions}
               value={modelItems.some((item) => item.id === selectedModelId) ? selectedModelId ?? "" : ""}
               onChange={(id) => onModelChange?.(id)}
               disabled={disabled}
@@ -929,7 +937,7 @@ export function ChatComposer({
                 key={item.id}
                 item={item}
                 descriptionId={`${textListId}-description-${safeId(item.id)}`}
-                markBox={menuItems.some((entry) => entry.icon != null)}
+                markBox={anyIcon}
                 chosen={selected}
                 tabIndex={-1}
                 aria-selected={selected}
