@@ -290,7 +290,7 @@ test.describe("Agent Chat host-controlled interactions", () => {
     await expect(hostEvent).toContainText("Rejection callback received for approval-command");
     await expect(statesFor(page).getByRole("button", { name: "Error", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(demo.locator('[data-yunui="agent-run-status"]')).toHaveAttribute("data-phase", "cancelled");
-    await expect(demo.locator('[data-yunui="agent-approval-row"]')).toContainText("Rejected");
+    await expect(demo.locator('[data-yunui="agent-approval-row"]')).toContainText("Denied");
     await expect(demo.locator('[data-yunui="agent-tool-row"]').filter({ hasText: "pnpm test" })).toHaveCount(0);
     await setAgentState(page, "Error");
     await expect(demo.locator('[data-yunui="agent-run-status"]')).toHaveAttribute("data-phase", "failed");

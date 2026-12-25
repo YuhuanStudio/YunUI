@@ -6,49 +6,16 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextAction } from "../primitives/parts";
 
-/** What a row is assumed to take until it has been drawn once. */
-const ROW_ESTIMATE = "auto 120px";
-
 /**
- * Rows far from the screen are neither styled, laid out nor painted (`content-visibility: auto`): a long thread cost
- * every one of them on every streamed word and every scrolled frame. A row is drawn whole once first, so its height
- * is remembered and nothing shifts when it is scrolled back to, and a row within a screen of the view is left without
- * any containment, so what hangs out of it is not clipped. Find in page, selection, focus and readers reach the rest.
- *
- * Which rows are near is found by halving, a handful of rects a scrolled frame: an IntersectionObserver over a
- * thousand rows cost more in every frame than what it saved.
+ * A row (`.yunui-chat-row`, as `AgentChat` wraps each message) is drawn whole once and from then on neither styled,
+ * laid out nor painted while it is away from the view (`content-visibility: auto`): a long thread cost every row on
+ * every streamed word and every scrolled frame. Drawn first, so its height is remembered and nothing shifts when it
+ * is scrolled back to. Find in page, selection, focus and readers reach the rows all the same. The mark stays on:
+ * taking it off the rows near the view laid each one out again as it passed, and cost more than it saved.
  */
 function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>) {
-  const state = useRef({ near: new Set<HTMLElement>(), seen: new WeakSet<HTMLElement>(), fresh: [] as HTMLElement[], frame: 0, count: 0 });
+  const state = useRef({ seen: new WeakSet<HTMLElement>(), fresh: [] as HTMLElement[], frame: 0, count: 0 });
   const rows = useRef<HTMLCollectionOf<HTMLElement> | null>(null);
-
-  const sort = useCallback(() => {
-    const now = state.current;
-    now.frame = 0;
-    const root = scroller.current, all = rows.current;
-    if (!root || !all) return;
-    const view = root.getBoundingClientRect();
-    const from = view.top - view.height, to = view.bottom + view.height;
-    let low = 0, high = all.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (all[middle].getBoundingClientRect().bottom < from) low = middle + 1; else high = middle;
-    }
-    const near = new Set<HTMLElement>();
-    for (let i = low; i < all.length && all[i].getBoundingClientRect().top <= to; i++) near.add(all[i]);
-    for (const row of now.near) if (!near.has(row)) row.style.contentVisibility = "auto";
-    for (const row of near) if (row.style.contentVisibility) row.style.contentVisibility = "";
-    // new since the last look, and drawn by now
-    for (const row of now.fresh) if (!near.has(row)) row.style.contentVisibility = "auto";
-    now.fresh = [];
-    now.near = near;
-  }, [scroller]);
-
-  const schedule = useCallback(() => {
-    const now = state.current;
-    // two frames: the first may be the one that draws the new rows
-    if (!now.frame) now.frame = requestAnimationFrame(() => { now.frame = requestAnimationFrame(sort); });
-  }, [sort]);
 
   // after every render of the list: rows come with its children
   useEffect(() => {
@@ -63,15 +30,18 @@ function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>) {
     for (const row of all) {
       if (now.seen.has(row)) continue;
       now.seen.add(row);
-      row.style.containIntrinsicSize = ROW_ESTIMATE;
       now.fresh.push(row);
     }
-    schedule();
+    // two frames: the first may be the one that draws the new rows
+    now.frame ||= requestAnimationFrame(() => {
+      now.frame = requestAnimationFrame(() => {
+        now.frame = 0;
+        for (const row of now.fresh.splice(0)) row.style.contentVisibility = "auto";
+      });
+    });
   });
 
   useEffect(() => () => { cancelAnimationFrame(state.current.frame); state.current.frame = 0; }, []);
-
-  return schedule;
 }
 
 export interface ChatMessageListProps {
@@ -112,7 +82,7 @@ export function ChatMessageList({
   const [away, setAway] = useState(false);
   const hasChildren = React.Children.count(children) > 0;
 
-  const sortRows = useSkipFarRows(scrollRef);
+  useSkipFarRows(scrollRef);
 
   const atBottom = useCallback(() => {
     const el = scrollRef.current;
@@ -123,13 +93,12 @@ export function ChatMessageList({
   const handleScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    sortRows();
     // Our own steps only ever move down; a move up is the person reading back.
     const movedUp = el.scrollTop < lastTopRef.current - 2;
     lastTopRef.current = el.scrollTop;
     if (movedUp || !stickRef.current) stickRef.current = atBottom();
     setAway((prev) => (prev === !stickRef.current ? prev : !stickRef.current));
-  }, [atBottom, sortRows]);
+  }, [atBottom]);
 
   // Follow new content on a soft lerp so text glides up instead of jumping a line at a
   // time. Scrolling up releases the pin; reaching the bottom again takes it back.
@@ -164,7 +133,6 @@ export function ChatMessageList({
       lastTopRef.current = el.scrollTop;
     }
     const observer = new ResizeObserver(() => {
-      sortRows();
       if (stickRef.current) follow();
     });
     observer.observe(el);
@@ -176,7 +144,7 @@ export function ChatMessageList({
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
       frameRef.current = 0;
     };
-  }, [autoScroll, hasChildren, follow, sortRows]);
+  }, [autoScroll, hasChildren, follow]);
 
   const jumpToLatest = (event: React.MouseEvent<HTMLButtonElement>) => {
     const el = scrollRef.current;

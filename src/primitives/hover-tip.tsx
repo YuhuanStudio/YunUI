@@ -16,6 +16,33 @@ const SKIP_MS = 300;
 const LEAVE_MS = 80;
 let closedAt = 0;
 
+// Where the pointer was before the event in hand, in the window. WebKit reports a move after a scroll although the
+// pointer has not moved; only the whole page can tell that apart. One listener for the document, there while a
+// tooltip could open, keeping four numbers.
+let atX = NaN, atY = NaN, wasX = NaN, wasY = NaN;
+let watchers = 0;
+function note(event: globalThis.PointerEvent) {
+    wasX = atX;
+    wasY = atY;
+    atX = event.clientX;
+    atY = event.clientY;
+}
+function watchPointer() {
+    if (!watchers++) document.addEventListener("pointermove", note, { capture: true, passive: true });
+    return () => {
+        if (--watchers) return;
+        document.removeEventListener("pointermove", note, true);
+        atX = atY = wasX = wasY = NaN;
+    };
+}
+/** The pointer itself moved: not the page under it. */
+function moved(event: PointerEvent<HTMLElement>) {
+    if (event.movementX || event.movementY) return true;
+    // an event made by a script has no place
+    if (!event.clientX && !event.clientY) return true;
+    return event.clientX !== wasX || event.clientY !== wasY;
+}
+
 type BubbleProps = Omit<ComponentProps<typeof TooltipContent>, "content">;
 export type HoverTipOptions = BubbleProps & {
     content: ReactNode;
@@ -29,16 +56,31 @@ type Target = { element: HTMLElement; now: boolean };
 
 /**
  * The handlers an element needs to have a tooltip, and the tooltip itself once it is wanted. At rest it holds
- * one piece of state; timers, listeners and the Radix parts belong to the bubble, which is not there yet.
+ * one piece of state; timers and the Radix parts belong to the bubble, which is not there yet.
  * Put `tip` beside the element, before it.
+ *
+ * The delay starts when the pointer moves over the element, never because the element came under a resting pointer
+ * (a row that went, a list that scrolled), and not after a press there until the pointer has left and come back.
  */
 export function useHoverTip({ open, ...options }: HoverTipOptions) {
     const [target, setTarget] = useState<Target | null>(null);
     const element = useRef<HTMLElement | null>(null);
+    /** Waiting for a move: set on entering, spent by the move or a press. */
+    const armed = useRef(true);
+    useEffect(watchPointer, []);
     const on = {
         onPointerEnter: (event: PointerEvent<HTMLElement>) => {
             element.current = event.currentTarget;
-            if (event.pointerType !== "touch") setTarget({ element: event.currentTarget, now: false });
+            armed.current = true;
+        },
+        onPointerMove: (event: PointerEvent<HTMLElement>) => {
+            if (!armed.current || event.pointerType === "touch" || !moved(event)) return;
+            armed.current = false;
+            element.current = event.currentTarget;
+            setTarget({ element: event.currentTarget, now: false });
+        },
+        onPointerDown: () => {
+            armed.current = false;
         },
         onFocus: (event: FocusEvent<HTMLElement>) => {
             element.current = event.currentTarget;

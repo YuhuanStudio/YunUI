@@ -3675,18 +3675,46 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
 .yunui-step[data-dragging] .yunui-step-knob {
   scale: 1.14;
 }
-/* the last step breathes */
+/* The last step breathes, under a brand (without one the glow is transparent). The two ends of the breath are two
+   still shadows on a sibling of the track, cross-faded by opacity, which the compositor does alone; a breathing
+   box-shadow painted on the main thread for ever. */
+.yunui-step-glow {
+  display: none;
+}
+[data-accent-source="brand"] .yunui-step[data-last] .yunui-step-glow {
+  display: block;
+}
 [data-accent-source="brand"] .yunui-step[data-last] .yunui-step-track {
-  /* endless, and painted on the main thread: a shadow drawn outside a box that clips its children cannot be moved
-     to the compositor without new markup. Only under a brand (without one the glow is transparent) and only while
-     the slider rests on its last step. */
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14);
+}
+.yunui-step-glow::before,
+.yunui-step-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.yunui-step-glow::before {
+  box-shadow: 0 0 calc(var(--p) * 16px) color-mix(in srgb, var(--step-glow) calc(var(--p) * 55%), transparent);
+  animation: yunui-step-breathe-out 2.4s ease-in-out infinite;
+}
+.yunui-step-glow::after {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--step-glow) 72%, transparent);
+  opacity: 0;
   animation: yunui-step-breathe 2.4s ease-in-out infinite;
+}
+.yunui-step[data-offscreen] .yunui-step-glow::before,
+.yunui-step[data-offscreen] .yunui-step-glow::after {
+  animation-play-state: paused;
 }
 @keyframes yunui-step-breathe {
   50% {
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.14),
-      0 0 24px color-mix(in srgb, var(--step-glow) 72%, transparent);
+    opacity: 1;
+  }
+}
+@keyframes yunui-step-breathe-out {
+  50% {
+    opacity: 0;
   }
 }
 /* the step's name rolls in from the side it comes from */
@@ -3708,8 +3736,8 @@ html[data-yunui-vt="page"]::view-transition-new(yunui-page) {
     transform: none;
     scale: 1 !important;
   }
-  .yunui-step[data-last] .yunui-step-track,
-  [data-accent-source="brand"] .yunui-step[data-last] .yunui-step-track,
+  .yunui-step-glow::before,
+  .yunui-step-glow::after,
   .yunui-step-name {
     animation: none;
   }

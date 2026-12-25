@@ -2,8 +2,8 @@
 import './chunk-KUZX3BWC.js';
 export { MetricChart } from './chunk-RIHTSAXD.js';
 export { ColumnChart } from './chunk-SAB2JQ5G.js';
-export { MetricChartGroup, useMetricGroup } from './chunk-OH63BE6B.js';
 export { SparklineTip } from './chunk-OF2PMZEL.js';
+export { MetricChartGroup, useMetricGroup } from './chunk-OH63BE6B.js';
 import './chunk-5MQ6WTHQ.js';
 export { compact as compactNumber, ema, linearTicks, logTicks, niceMax, timeTicks } from './chunk-533GA6DL.js';
 import './chunk-OCJQC4E6.js';

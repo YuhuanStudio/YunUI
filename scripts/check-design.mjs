@@ -14,13 +14,28 @@ const RULES = [
     ["corner off the scale", /(?<![\w-])rounded(?:-[trbl]{1,2})?-\[(?!inherit|1px|1\.5px|2px)/],
     ["blur", /backdrop-blur/],
     ["capitals with tracking", /(?<![\w-])uppercase tracking-/],
+    // One copy of each (research/design-iteration/REUSE.md): the part to use instead is named.
+    ["spinner drawn by hand (SpinnerGlyph, Spinner)", /\bLoader2\b/],
+    ["copying by hand (useCopy, copyToClipboard)", /navigator\.clipboard|\bsetCopied\b/],
+    ["bar drawn by hand (Progress)", /(?<![\w-])h-(?:0\.5|1|1\.5)(?![\w.])(?=[^"`']*overflow-hidden)(?=[^"`']*rounded-full)/],
+    ["formatter written again (lib/format, lib/code-block)", /function (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml)\b|const (?:formatTokenCount|formatCostUsd|formatTokensShort|escapeHtml) =/],
+    ["layout effect helper written again (lib/motion-env)", /\? use(?:Layout)?Effect : use(?:Layout)?Effect/],
     ["control that is not a capsule", /(?<![\w-])(?:h-(?:6|7|8|9|11)|size-(?:6|7|8|9)) (?:[^"`']* )?rounded-(?:md|lg|xl)\b(?=[^"`']*(?:focus-ring|hover:bg-))/],
 ];
-const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;
+const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|tabsTriggerClass|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;
 // Drawings with colours of their own: brand marks, provider artwork, content rendered on a photograph.
 const SKIP = /__tests__|_deferred|brand-icons|provider-icons|oauth-buttons|capability-colors|icon-slugs|mermaid-diagram|membership-card/;
 
-const files = readdirSync("src", { recursive: true }).map(String).filter((f) => f.endsWith(".tsx") && !SKIP.test(f)).sort();
+// The one place each of these is written.
+const HOME = {
+    "spinner drawn by hand (SpinnerGlyph, Spinner)": /primitives\/spinner\.tsx$/,
+    "bar drawn by hand (Progress)": /primitives\/progress\.tsx$/,
+    "copying by hand (useCopy, copyToClipboard)": /lib\/(?:clipboard|use-copy)\.ts$/,
+    "formatter written again (lib/format, lib/code-block)": /lib\/(?:format|code-block)\.ts$/,
+    "layout effect helper written again (lib/motion-env)": /lib\/motion-env\.ts$/,
+};
+
+const files = readdirSync("src", { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !SKIP.test(f)).sort();
 const found = [];
 for (const file of files) {
     const text = readFileSync(`src/${file}`, "utf8");
@@ -28,8 +43,10 @@ for (const file of files) {
     const raw = text.split("\n");
     code.split("\n").forEach((line, i) => {
         if (/design-ok:/.test(raw[i]) || /design-ok:/.test(raw[i - 1] ?? "")) return;
-        for (const [name, pattern] of RULES) if (pattern.test(line)) found.push([name, `src/${file}:${i + 1}`, line.trim().slice(0, 110)]);
+        for (const [name, pattern] of RULES) if (pattern.test(line) && !HOME[name]?.test(file)) found.push([name, `src/${file}:${i + 1}`, line.trim().slice(0, 110)]);
     });
+    // A menu moves its focus with the arrows: `useMenu` for the light ones, `DropdownMenu` for the rest.
+    if (/<\w[^<>]*\srole="menu"/.test(code) && !/useMenu\(|DropdownMenu|design-ok: menu/.test(text)) found.push(["menu with keys of its own (useMenu, DropdownMenu)", `src/${file}`, ""]);
     for (const m of code.matchAll(/<button\b(?:[^>"'`{]|"[^"]*"|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*>/g)) {
         const line = code.slice(0, m.index).split("\n").length;
         if (/design-ok:/.test(raw[line - 2] ?? "")) continue;

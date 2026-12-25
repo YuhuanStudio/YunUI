@@ -94,7 +94,7 @@ interface MathRendererProps {
  * Render a LaTeX expression with KaTeX. Requires `katex/dist/katex.min.css` to
  * be imported by the host app.
  */
-declare function MathRenderer({ math, block, className }: MathRendererProps): React.JSX.Element;
+declare function MathRenderer(props: MathRendererProps): React.JSX.Element;
 /** Inline math (`$…$`) — used by the markdown renderer's math plugin. */
 declare function InlineMath({ value }: {
     value: string;

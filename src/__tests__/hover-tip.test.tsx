@@ -2,7 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IconButton } from "../primitives/icon-button";
 
-const enter = (el: Element, pointerType = "mouse") => fireEvent.pointerEnter(el, { pointerType });
+const enter = (el: Element, pointerType = "mouse") => {
+  fireEvent.pointerEnter(el, { pointerType });
+  fireEvent.pointerMove(el, { pointerType });
+};
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const tip = () => screen.queryByRole("tooltip");
 
@@ -23,6 +26,21 @@ describe("IconButton at rest and wanted", () => {
     expect(button).not.toHaveAttribute("aria-describedby");
     expect(screen.getByRole("button", { name: "Like" })).toBe(button);
     fireEvent.pointerDown(button);
+    expect(tip()).toBeNull();
+  });
+
+  it("stays quiet when it comes under a resting pointer or has just been pressed, and opens on the first move", () => {
+    render(<IconButton icon={<svg />} label="Copy" />);
+    const button = screen.getByRole("button", { name: "Copy" });
+    fireEvent.pointerEnter(button, { pointerType: "mouse" });
+    wait(1000);
+    expect(tip()).toBeNull();
+    fireEvent.pointerMove(button, { pointerType: "mouse" });
+    wait(300);
+    expect(tip()).toHaveTextContent("Copy");
+    fireEvent.pointerDown(button);
+    fireEvent.pointerMove(button, { pointerType: "mouse" });
+    wait(1000);
     expect(tip()).toBeNull();
   });
 
@@ -48,5 +66,20 @@ describe("IconButton at rest and wanted", () => {
     wait(300);
     fireEvent.scroll(document.body);
     expect(tip()).toBeNull();
+  });
+});
+
+describe("the one pointer listener", () => {
+  it("is there once for the page while a tooltip could open, and gone after", () => {
+    const added = vi.spyOn(document, "addEventListener"), removed = vi.spyOn(document, "removeEventListener");
+    const count = (spy: typeof added) => spy.mock.calls.filter(([type]) => type === "pointermove").length;
+    const view = render(<>{Array.from({ length: 20 }, (_, i) => <IconButton key={i} icon={<svg />} label={`b${i}`} />)}</>);
+    expect(count(added)).toBe(1);
+    view.rerender(<><IconButton key={0} icon={<svg />} label="b0" /></>);
+    expect(count(removed as typeof added)).toBe(0);
+    view.unmount();
+    expect(count(removed as typeof added)).toBe(1);
+    added.mockRestore();
+    removed.mockRestore();
   });
 });

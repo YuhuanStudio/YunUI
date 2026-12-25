@@ -464,8 +464,11 @@ declare function DialogFooter({ className, ...props }: React$1.HTMLAttributes<HT
  *   for longer lists where the user types to narrow.
  * - `SegmentedSelect`: a small inline segmented control (2-5 visible choices),
  *   not a dropdown.
+ *
+ * A shut select nobody is at draws only its chosen option (the label in the trigger). The rest are drawn once the
+ * trigger has the focus (for typing on it), in a form (for the native select) and while open.
  */
-declare const Select: React$1.FC<SelectPrimitive.SelectProps>;
+declare function Select({ value, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, ...props }: React$1.ComponentProps<typeof SelectPrimitive.Root>): React$1.JSX.Element;
 /** Renders the selected value (or placeholder) inside the trigger. */
 declare const SelectValue: React$1.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & React$1.RefAttributes<HTMLSpanElement>>;
 /** Groups related SelectItems together. */

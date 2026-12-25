@@ -85,7 +85,9 @@ const CodeHost = createContext<{
 /** True inside the block that is still arriving with its code fence open. */
 const Unfinished = createContext(false);
 
+// design-ok: KaTeX takes a colour value, and this is its own default
 const INLINE_MATH = { displayMode: false, errorColor: "#cc0000" };
+// design-ok: as above
 const DISPLAY_MATH = { displayMode: true, errorColor: "#cc0000" };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

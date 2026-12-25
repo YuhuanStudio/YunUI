@@ -32,6 +32,54 @@ const OVERRIDES = {
   RankedList: { items: [{ id: "a", label: "A", value: 1 }] }, RowList: { items: [{ id: "a", title: "A" }] }, Breadcrumb: { items: [{ label: "A", href: "#" }] }, Steps: { steps: [{ label: "A" }], current: 0 }, StepSlider: { steps: options, value: "a" },
 };
 
+// Components with props of their own shape, or that only live inside a parent: measured as a host writes them, the
+// parts together with the parent they need. `plain` still copies whatever the whole probe drew.
+const reply = { content: "text" };
+const DATA = {
+  AgentAvatar: { seed: "a", children: undefined }, AgentCompare: { columns: [{ id: "a", title: "A", reply }, { id: "b", title: "B", reply }], children: undefined },
+  AgentJobCard: { status: "running", title: "Job", children: undefined }, ApprovalQuestion: { questions: [{ id: "q", title: "Q", type: "single", options: [{ id: "a", label: "A" }] }], activeQuestionId: "q", answers: {}, onAnswersChange: noop },
+  ArchiveCalendar: { dates: ["2026-01-02"], href: () => "#" }, AutomationSentence: { parts: ["Every ", { id: "a", label: "day", value: "a", kind: "choice", options }] },
+  BrandTile: { brand: "github", children: undefined }, CapabilitySelector: { selected: [], onChange: noop }, CategoryFilter: { categories: ["a", "b"], onSelect: noop },
+  ChatSources: { sources: [{ id: "s", name: "Docs", href: "#" }] }, ConnectRequest: { requests: [{ id: "a", title: "A", service: "s" }] }, ContextCards: { chunks: [{ id: "a", title: "A", content: "text" }] },
+  CredentialSetup: { fields: [{ id: "k", label: "Key" }], children: undefined }, DiffTable: { rows: [{ id: "a", primary: "A", category: "c", secondary: "s", change: "added" }], selectedIds: [] },
+  FloatingPanel: { anchorRef: { current: null }, open: false }, LanguageSwitcher: { locales: [{ code: "en", label: "English" }], currentLocale: "en", onChange: noop },
+  MediaEmptyState: { icon: "span", children: undefined }, MediaGallery: { items: [{ id: "a", url: "x.png", status: "succeeded" }] }, MediaInspector: { src: "x.png", alt: "x", result: "r", labels: { preview: "p", result: "r" }, children: undefined },
+  ModelMultiSelect: { options: [{ id: "a/b", name: "Model" }], value: [] }, ModelSelect: { options: [{ id: "a/b", name: "Model" }], value: "a/b" }, ModelTypeIcon: { type: "chat", children: undefined },
+  QuizCard: { questions: [{ id: "q", type: "single", prompt: "Q", choices: ["a", "b"] }], answers: {}, onAnswersChange: noop, onSubmit: noop }, SectionNav: { items: [{ id: "a", label: "A" }] },
+  SettingsShell: { header: "H", groups: [{ items: [{ key: "a", label: "A" }] }], value: "a", onValueChange: noop }, SourceBadge: { source: "yaml", children: undefined },
+  StreamHealth: { state: "live", stateLabel: "Live", rows: [{ id: "a", label: "A", value: "1" }] }, StreamingText: { content: [{ text: "hello " }, { text: "world" }] },
+  TokenConfidence: { tokens: [{ token: "a", logprob: -0.1 }], labels: { title: "T", summary: "S", legend: { high: "h", medium: "m", low: "l", veryLow: "v" }, describe: () => "d" } },
+  TraceTimeline: { tracks: [{ id: "a", label: "A" }], spans: [{ id: "s", track: "a", start: 0, end: 5, label: "x" }] }, BarChart: { data: [{ id: "a", label: "A", value: 2 }] }, DonutChart: { data: [{ id: "a", label: "A", value: 2 }] },
+  Heatmap: { rows: ["a"], columns: ["b"], data: [[1]] }, InlineStatus: { status: "idle" }, Calendar: { month: "2026-01-01", onMonthChange: noop, children: undefined }, LiveSparkline: { points: [{ t: 0, v: 1 }, { t: 1, v: 2 }], label: "l" },
+};
+const inside = (all, chain, leaf) => chain.reduceRight((child, [name, props]) => h(all[name], props ?? {}, child), leaf);
+const accordion = [["Accordion", { type: "single" }], ["AccordionItem", { value: "a" }]];
+const PARTS = {
+  AccordionContent: (a) => inside(a, [["Accordion", { type: "single", defaultValue: "a" }], ["AccordionItem", { value: "a" }]], h(a.AccordionContent, null, "text")),
+  AccordionItem: (a) => inside(a, [["Accordion", { type: "single" }]], h(a.AccordionItem, { value: "a" }, "text")),
+  AccordionTrigger: (a) => inside(a, accordion, h(a.AccordionTrigger, null, "Title")),
+  AvatarFallback: (a) => inside(a, [["Avatar"]], h(a.AvatarFallback, null, "AB")), AvatarImage: (a) => inside(a, [["Avatar"]], h(a.AvatarImage, { src: "x.png", alt: "x" })),
+  CollapsibleContent: (a) => inside(a, [["Collapsible", { open: true }]], h(a.CollapsibleContent, null, "text")), CollapsibleTrigger: (a) => inside(a, [["Collapsible"]], h(a.CollapsibleTrigger, null, "Title")),
+  DialogClose: (a) => inside(a, [["Dialog"]], h(a.DialogClose, null, "x")), DialogTrigger: (a) => inside(a, [["Dialog"]], h(a.DialogTrigger, null, "Open")),
+  DialogContent: (a) => inside(a, [["Dialog"]], h(a.DialogContent, null, "text")), DialogOverlay: (a) => inside(a, [["Dialog"]], h(a.DialogOverlay)), DialogPortal: (a) => inside(a, [["Dialog"]], h(a.DialogPortal, null, "x")),
+  DialogTitle: (a) => inside(a, [["Dialog"]], h(a.DialogContent, null, h(a.DialogTitle, null, "T"))), DialogDescription: (a) => inside(a, [["Dialog"]], h(a.DialogContent, null, h(a.DialogDescription, null, "D"))),
+  DropdownMenuTrigger: (a) => inside(a, [["DropdownMenu"]], h(a.DropdownMenuTrigger, null, "Menu")), DropdownMenuContent: (a) => inside(a, [["DropdownMenu"]], h(a.DropdownMenuContent, null, h(a.DropdownMenuItem, null, "A"))),
+  DropdownMenuItem: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"]], h(a.DropdownMenuItem, null, "A")), DropdownMenuCheckboxItem: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"]], h(a.DropdownMenuCheckboxItem, null, "A")),
+  DropdownMenuRadioItem: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"]], h(a.DropdownMenuRadioItem, { value: "a" }, "A")), DropdownMenuSub: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"]], h(a.DropdownMenuSub, null, "x")),
+  DropdownMenuSubTrigger: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"], ["DropdownMenuSub"]], h(a.DropdownMenuSubTrigger, null, "A")), DropdownMenuSubContent: (a) => inside(a, [["DropdownMenu"], ["DropdownMenuContent"], ["DropdownMenuSub"]], h(a.DropdownMenuSubContent, null, "x")),
+  DropdownMenuPortal: (a) => inside(a, [["DropdownMenu"]], h(a.DropdownMenuPortal, null, "x")),
+  PopoverTrigger: (a) => inside(a, [["Popover"]], h(a.PopoverTrigger, null, "Open")), PopoverContent: (a) => inside(a, [["Popover"]], h(a.PopoverContent, null, "x")),
+  PopoverAnchor: (a) => inside(a, [["Popover"]], h(a.PopoverAnchor, null, "x")), PopoverClose: (a) => inside(a, [["Popover"]], h(a.PopoverClose, null, "x")),
+  RadioGroupItem: (a) => inside(a, [["RadioGroup"]], h(a.RadioGroupItem, { value: "a" })), ScrollBar: (a) => inside(a, [["ScrollArea"]], h(a.ScrollBar, { orientation: "horizontal" })),
+  SelectTrigger: (a) => inside(a, [["Select"]], h(a.SelectTrigger, null, "x")), SelectValue: (a) => inside(a, [["Select"], ["SelectTrigger"]], h(a.SelectValue, { placeholder: "p" })),
+  SelectContent: (a) => inside(a, [["Select"]], h(a.SelectContent, null, h(a.SelectItem, { value: "a" }, "A"))), SelectItem: (a) => inside(a, [["Select"], ["SelectContent"]], h(a.SelectItem, { value: "a" }, "A")),
+  SelectLabel: (a) => inside(a, [["Select"], ["SelectContent"], ["SelectGroup"]], h(a.SelectLabel, null, "L")),
+  SelectScrollDownButton: (a) => inside(a, [["Select"], ["SelectContent"]], h(a.SelectScrollDownButton)), SelectScrollUpButton: (a) => inside(a, [["Select"], ["SelectContent"]], h(a.SelectScrollUpButton)),
+  TabsList: (a) => inside(a, [["Tabs", { value: "a" }]], h(a.TabsList, null, h(a.TabsTrigger, { value: "a" }, "A"))), TabsTrigger: (a) => inside(a, [["Tabs", { value: "a" }], ["TabsList"]], h(a.TabsTrigger, { value: "a" }, "A")),
+  TabsContent: (a) => inside(a, [["Tabs", { value: "a" }]], h(a.TabsContent, { value: "a" }, "x")),
+  TooltipTrigger: (a) => inside(a, [["Tooltip"]], h(a.TooltipTrigger, null, "x")), TooltipContent: (a) => inside(a, [["Tooltip"]], h(a.TooltipContent, null, "x")),
+};
+
 class Guard extends Component {
   state = { error: null };
   static getDerivedStateFromError(error) { return { error }; }
@@ -60,9 +108,9 @@ export function catalog(all, root) {
   const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
   async function measure(name, N = 100, reps = 7) {
     const C = all[name];
-    const props = { ...GENERIC, ...OVERRIDES[name] };
+    const props = { ...GENERIC, ...OVERRIDES[name], ...DATA[name] };
     let error = null, nodes = null;
-    const one = () => h(C, { ...props });
+    const one = PARTS[name] ? () => PARTS[name](all) : () => h(C, { ...props });
     flushSync(() => root.render(h(Guard, { key: name + "probe", onError: (e) => (error = e.message.slice(0, 90)) }, h("div", { id: "probe" }, one()))));
     const probe = document.getElementById("probe");
     if (error || !probe) return { name, error: error ?? "threw" };
