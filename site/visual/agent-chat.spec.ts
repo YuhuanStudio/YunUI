@@ -51,7 +51,17 @@ async function ghostInState(page: Page, state: (typeof agentStates)[number], ind
   await expect(ghosts, `expected ${expected.length} ghost buttons in ChatDemo ${state} (${expected.join(", ")})`).toHaveCount(expected.length, { timeout: 5000 });
   const labels = await ghosts.evaluateAll((els) => els.map((el) => (el.textContent ?? "").trim() || el.getAttribute("aria-label") || "?"));
   expect(labels, `expected ${expected.length} ghost buttons in ChatDemo ${state}, found ${labels.length}: ${labels.join(", ")}`).toEqual(expected);
-  return ghosts.nth(index);
+  const ghost = ghosts.nth(index);
+  // The list glides to its end when the state changes: press what has come to rest, as a hand would.
+  await ghost.scrollIntoViewIfNeeded();
+  let was = NaN;
+  await expect.poll(async () => {
+    const y = (await ghost.boundingBox())?.y ?? NaN;
+    const still = y === was;
+    was = y;
+    return still;
+  }, { intervals: [80] }).toBe(true);
+  return ghost;
 }
 
 async function collectAxeViolations(page: Page, selector: string, label: string) {
