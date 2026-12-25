@@ -44,4 +44,4 @@ interface CodeBlockProps {
 /** Lightweight-tokenized code with compact metadata, selectable formats, full copy, and long-code disclosure. */
 declare function CodeBlock({ code, language, filename, showLineNumbers, copyable, className, tabs, lines, children, }: CodeBlockProps): React.JSX.Element;
 
-export { CodeBlock as C, type CodeLine as a };
+export { type CodeLine as C, CodeBlock as a };

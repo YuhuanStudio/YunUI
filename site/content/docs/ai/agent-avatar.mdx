@@ -1,0 +1,25 @@
+A face for an agent, generated from a seed: the same seed always draws the same bubbles. Ink by default, coloured on request. It is a few CSS gradients, so a long roster costs next to nothing.
+
+## Import
+
+```tsx
+import { AgentAvatar } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+<ComponentPreview title="AgentAvatar">
+  <AgentAvatarDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<AgentAvatar seed={agent.id} size={36} state="working" label={`${agent.name}, working`} />
+```
+
+Sizes are 20, 28, 36, 44 and 104. `working` turns the bubbles slowly, pauses off screen and stays still under reduced motion; `waiting` adds a dot. The face is decoration unless you pass `label`; put the state in that label when nothing else says it.
+
+## Props
+
+<PropsTable name="AgentAvatar" />

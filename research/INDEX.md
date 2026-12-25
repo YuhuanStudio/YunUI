@@ -4,6 +4,7 @@
 正式實作在 `src/`，網站在 `site/`，consumer 契約在 `agent/`。
 目前版本見 `package.json`；尚未發布的改動見 `CHANGELOG.md` 的 Unreleased。**發版須由 owner 明確要求。**
 2026-12-25：console 與 Nook 兩條線合併回 main；聊天畫面統一使用 `AgentChat`，按鈕縮小。
+Beautiful UI reference 更新到 `d89776f`（新增元件的移植紀錄見 [來源清單](ai-refactor/BEAUTIFUL-UI-REFERENCES.json)）。
 
 ## 應用整合與歷史 Demo
 

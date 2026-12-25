@@ -4,6 +4,10 @@ YunUI's Agent Chat implementations derive from Beautiful UI by Shane Levine,
 https://github.com/slev12397/beautiful-ui, pinned at
 `44a274e598395ab61e7c96c26fda2758780253b7`.
 
+ConnectRequest, AutomationSentence, CredentialSetup, the plan's run view, the expired
+approval and the idea of AgentAvatar derive from the later commit
+`d89776f300474b904958b28c414a50855bfbc181`.
+
 The source components include PromptBar, ThinkingState, ToolChips, TaskRows,
 ApprovalCard, StreamingText, ContextCards, SelectionActions, DiffTable and
 LoadingState. Derivatives adapt the source structure and interaction to YunUI's

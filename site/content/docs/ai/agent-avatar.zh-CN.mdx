@@ -1,0 +1,25 @@
+由种子生成的 Agent 头像：同一个种子永远画出同样的气泡。默认为墨色，也可以改为彩色。只用几层 CSS 渐变绘制，列表再长也几乎没有开销。
+
+## 导入
+
+```tsx
+import { AgentAvatar } from "@yuhuanowo/yunui/ai";
+```
+
+## 示例
+
+<ComponentPreview title="AgentAvatar">
+  <AgentAvatarDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AgentAvatar seed={agent.id} size={36} state="working" label={`${agent.name}, working`} />
+```
+
+尺寸为 20、28、36、44、104。`working` 时气泡缓慢转动，离开画面即暂停，减少动态效果时保持静止；`waiting` 时多一个圆点。未传 `label` 时头像仅作装饰；如果别处没有说明状态，请写进 `label`。
+
+## 属性
+
+<PropsTable name="AgentAvatar" />

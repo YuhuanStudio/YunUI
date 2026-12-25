@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { CodeBlockEditPayload } from './code.js';
 export { CodeBlock, CodeBlockProps, InlineCode } from './code.js';
-import './code-block-DEZPhC0X.js';
+export { C as CodeLine } from './code-block-DlEw48j6.js';
 
 interface MarkdownRendererProps {
     content: string;
@@ -188,4 +188,4 @@ interface InlineCitationProps {
  */
 declare function InlineCitation({ label, title, meta, description, icon, onOpen, className, }: InlineCitationProps): React.JSX.Element;
 
-export { BlockMath, CalloutBlock, type CalloutBlockProps, type CalloutType, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps, parseCalloutType };
+export { BlockMath, CalloutBlock, type CalloutBlockProps, type CalloutType, CodeBlockEditPayload, ContentImage, type ContentImageProps, ImageLightbox, type ImageLightboxProps, InlineCitation, type InlineCitationProps, InlineMath, type LightboxItem, MarkdownRenderer, type MarkdownRendererProps, MathRenderer, type MathRendererProps, MermaidDiagram, type MermaidDiagramProps, parseCalloutType };

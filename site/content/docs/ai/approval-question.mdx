@@ -65,6 +65,14 @@ The host owns every answer and the active question. The panel advances only afte
 
 An `ApprovalQuestion` collects a response or clarification. Dismiss only closes it when the host changes its rendering state; it does not approve, reject or submit. It is not an authorization result. Render a tool-decision row with `AgentTimeline` and wire `onApprove` / `onReject` only when the host can perform that decision.
 
+## Page marks, notes and early sending
+
+`pageMarks` adds a numbered mark per question that jumps to it. A question with `notes` gets an optional text field, stored in the answer's `notes`. `canSubmitAnytime` offers Submit on every question once all required ones are answered.
+
+<ComponentPreview title="Page marks, notes and early sending">
+  <ApprovalQuestionPagesDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ApprovalQuestion" />

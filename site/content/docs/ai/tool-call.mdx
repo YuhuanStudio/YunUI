@@ -24,6 +24,14 @@ import { ToolCall, ToolCallGroup } from "@yuhuanowo/yunui/ai";
 
 Rows with details are buttons with `aria-expanded` and `aria-controls`; closed panels are `inert`. Status changes after mount are announced through a polite live region. Every label (`labels`) can be replaced; the English defaults are fallbacks only. Under `prefers-reduced-motion` the springs, stagger, shimmer travel and drawn check become instant changes and every state, label and announcement stays.
 
+## Done with warnings
+
+`status="warning"` is a call that finished but not cleanly, such as a command with a non-zero exit code. Say why in `reason`. A group counts these in its header.
+
+<ComponentPreview title="Done with warnings">
+  <ToolCallWarningDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ToolCall" />

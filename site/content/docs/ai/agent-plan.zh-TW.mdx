@@ -32,6 +32,14 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
 
 `note` 多一行說明。清單可以收合；工作結束時不會自己收起來。用 `open` / `onOpenChange` 控制開合，用 `labels` 替換標題、計數和螢幕報讀的狀態文字。
 
+## 進行中的計畫
+
+傳入 `elapsedMs`、`status`、項目的 `result` 與 `onStop` 即可呈現執行過程：耗時、每一步結尾的結果，以及帶有目前步驟和停止按鈕的底列。計畫完成後收成一行；`collapseWhenDone={false}` 則保留清單。元件不自行計時，時間由 host 提供。
+
+<ComponentPreview title="進行中的計畫">
+  <AgentPlanRunDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="AgentPlan" />

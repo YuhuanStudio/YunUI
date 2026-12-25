@@ -45,6 +45,7 @@ Press Up Arrow in the empty composer to edit the last message, use Cmd or Ctrl+E
 ```
 
 - `edit` on a user row shows the pencil and the inline editor. Saving an empty or unchanged text is disabled.
+- `edit.onSaveOnly` (or `onSaveOnly` on `MessageEditor`) adds "Save" beside "Save and send", for keeping the text without resending; rename it with `labels.saveOnly`.
 - `versions` on any row shows the "2 / 3" switcher. It renders nothing below two versions; switching is disabled by the host with `disabled` while a reply streams.
 - `onFiles` receives files pasted into the prompt or dropped on the composer. Plain-text paste is untouched. The host validates the files and shows them through `attachments`.
 - `onEditLast` fires on Up Arrow in an empty prompt; open the editor with `editingId`.

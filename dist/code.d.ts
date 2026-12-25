@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { a as CodeLine } from './code-block-DEZPhC0X.js';
+import { C as CodeLine } from './code-block-DlEw48j6.js';
 
 interface CodeBlockEditPayload {
     code: string;

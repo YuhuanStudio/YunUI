@@ -53,9 +53,9 @@ const usage = {
     { id: "thu", label: "Thu", input: 120_000, output: 26_000, cacheRead: 380_000, cacheWrite: 30_000 },
   ],
   models: [
-    { id: "balanced", name: "Balanced", detail: "Answers", calls: 42, tokens: 1_284_000, usd: 3.1, share: 71 },
-    { id: "deep", name: "Deep", detail: "Reports", calls: 6, tokens: 510_000, usd: 1.72, share: 28 },
-    { id: "local", name: "Local", detail: "Titles", calls: 57, tokens: 9_000, usd: null, share: 1 },
+    { id: "opus", name: "Claude Opus 5.6", detail: "Answers", calls: 42, tokens: 1_284_000, usd: 3.1, share: 71 },
+    { id: "gemini", name: "Gemini 3 Pro", detail: "Reports", calls: 6, tokens: 510_000, usd: 1.72, share: 28 },
+    { id: "qwen", name: "Qwen3.8 27B", detail: "Titles", calls: 57, tokens: 9_000, usd: null, share: 1 },
   ],
   limits: [
     { id: "5h", label: "5-hour window", percent: 84, resets: "in 1 h 20 min" },

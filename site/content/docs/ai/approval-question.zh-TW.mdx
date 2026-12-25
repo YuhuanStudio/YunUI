@@ -65,6 +65,14 @@ const [questionOpen, setQuestionOpen] = useState(true);
 
 `ApprovalQuestion` 用來收集回答或補充資訊，本身不是授權結果。只有 host 改變渲染狀態後，Dismiss 才會隱藏面板；它不核准、拒絕或提交答案。工具決策請使用 `AgentTimeline` 的授權列，並且只在 host 可以執行該決策時連接 `onApprove` / `onReject`。
 
+## 頁碼標記、備註與提前送出
+
+`pageMarks` 為每個問題加一個編號標記，點按即可跳過去。問題設了 `notes` 會多一個選填文字欄，內容存入答案的 `notes`。`canSubmitAnytime` 在所有必答題完成後，讓每一題都能直接送出。
+
+<ComponentPreview title="頁碼標記、備註與提前送出">
+  <ApprovalQuestionPagesDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="ApprovalQuestion" />

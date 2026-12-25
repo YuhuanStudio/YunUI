@@ -6,7 +6,7 @@
 
 | 專案 | 本機目錄 | 官方來源 | 目前研究基準 |
 | --- | --- | --- | --- |
-| Beautiful UI | `beautiful-ui/` | https://github.com/slev12397/beautiful-ui | `44a274e598395ab61e7c96c26fda2758780253b7` |
+| Beautiful UI | `beautiful-ui/` | https://github.com/slev12397/beautiful-ui | `d89776f300474b904958b28c414a50855bfbc181` |
 | oMLX | `omlx/` | https://github.com/jundot/omlx | `4b6b4458a53dfb1a3c6ce2af7379f75ce13e24bd` |
 
 重新取得來源：
