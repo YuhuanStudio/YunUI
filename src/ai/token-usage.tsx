@@ -3,21 +3,21 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
 import { formatCostUsd } from "../chat/generation-stats";
-import { StatCard } from "../patterns/stat-card";
-import { ChartLegend, Swatch, TONE_VAR, TRACK_VAR } from "../primitives/chart-parts";
+import { CellColumns, CellField, CellGlyph, cellInk, CellMark, type CellPart } from "../primitives/cells";
+import { TONE_VAR } from "../primitives/chart-parts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../primitives/dialog";
-import { Gauge } from "../primitives/gauge";
+import { MotionNumber } from "../primitives/motion-number";
 import { Chevron, disclosureClass, IconAction, TextAction } from "../primitives/parts";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
-import { Segmented } from "../primitives/segmented";
-import { SegmentedBar, type SegmentTone } from "../primitives/segmented-bar";
-import { ModelUsageRow, type ModelUsageRowProps } from "./model-usage-row";
+import { ScrollFade } from "../primitives/scroll-fade";
+import type { SegmentTone } from "../primitives/segmented-bar";
+import type { ModelUsageRowProps } from "./model-usage-row";
 
 export interface ContextSegment {
   id: string;
   label: string;
   tokens: number;
-  /** Semantic colour. Default: the next `--chart-N` slot. */
+  /** A status colour for a category that needs attention. Default: a step of ink, or of the brand under a colour theme. */
   tone?: SegmentTone;
   /** `reserved` is held back (auto-compact buffer), `deferred` is listed but not loaded and not counted. @defaultValue "used" */
   kind?: "used" | "reserved" | "free" | "deferred";
@@ -27,25 +27,29 @@ export interface ContextSegment {
 
 export interface UsageLabels {
   context?: string;
-  /** The reading above the bar. Default "Used 47%". */
-  used?: (percent: string) => string;
-  /** Accessible name of the meter button and the bar. Default "Context: 47% used". */
+  /** Beside the percent. Default "475K of 1M". */
+  of?: (used: string, limit: string) => string;
+  /** Default "492K left". */
+  left?: (tokens: string) => string;
+  /** Accessible name of the meter button and the field. Default "Context: 47% used". */
   contextUsed?: (percent: string) => string;
   freeSpace?: string;
   details?: string;
   title?: string;
   close?: string;
-  sections?: string;
   tokens?: string;
   models?: string;
   limits?: string;
   input?: string;
   output?: string;
+  /** Output without its reasoning. Default "Answer". */
+  answer?: string;
   reasoning?: string;
   cacheRead?: string;
   cacheWrite?: string;
   total?: string;
-  cacheHitRate?: string;
+  /** Default "72% from cache". */
+  fromCache?: (percent: string) => string;
   cost?: string;
   byDay?: string;
   /** Default "62% used". */
@@ -54,7 +58,7 @@ export interface UsageLabels {
   resets?: (when: string) => string;
   /** "12 calls" in a model row. */
   calls?: (n: number) => string;
-  /** "3.40K tokens" in a model row. */
+  /** "3.4K tokens" in a model row. */
   modelTokens?: (n: number) => string;
 }
 
@@ -73,23 +77,24 @@ const defaultTokens = (n: number) =>
 
 const EN: Required<UsageLabels> = {
   context: "Context",
-  used: (p) => `Used ${p}`,
+  of: (used, limit) => `${used} of ${limit}`,
+  left: (n) => `${n} left`,
   contextUsed: (p) => `Context: ${p} used`,
   freeSpace: "Free space",
   details: "Usage details",
   title: "Usage",
   close: "Close",
-  sections: "Usage sections",
   tokens: "Tokens",
   models: "Models",
   limits: "Limits",
   input: "Input",
   output: "Output",
+  answer: "Answer",
   reasoning: "Reasoning",
   cacheRead: "Cache read",
   cacheWrite: "Cache write",
   total: "Total",
-  cacheHitRate: "Cache hit rate",
+  fromCache: (p) => `${p} from cache`,
   cost: "Cost",
   byDay: "By day",
   percentUsed: (p) => `${p} used`,
@@ -106,8 +111,8 @@ const share = (part: number, whole: number) => (whole > 0 ? (amount(part) / whol
 const toneOf = (percent: number) => (percent >= 95 ? "error" : percent >= 80 ? "warning" : "neutral");
 const toneText = { neutral: "", warning: "text-warning", error: "text-error" } as const;
 
-/** The smallest slice drawn, in percent of the bar: 0.3% would otherwise be about one pixel. */
-const SLIVER = 0.8;
+/** The squares take the colour of the state from 80%, whatever the theme. */
+const inkOf = (tone: keyof typeof toneText) => (tone === "neutral" ? undefined : ({ "--cell-ink": `var(--${tone})` } as React.CSSProperties));
 
 export interface ContextBreakdownProps extends Pick<UsageFormatters, "formatTokens" | "formatPercent"> {
   /** Tokens in the window now. */
@@ -119,18 +124,16 @@ export interface ContextBreakdownProps extends Pick<UsageFormatters, "formatToke
   className?: string;
 }
 
-interface Row extends ContextSegment {
-  color?: string;
-}
+interface Row extends ContextSegment, Pick<CellPart, "ink" | "color" | "hollow"> {}
 
-function BreakdownRow({ row, limit, formatTokens, formatPercent }: { row: Row; limit: number; formatTokens: (n: number) => string; formatPercent: (p: number, d: number) => string }) {
+function BreakdownRow({ row, limit, active, onActive, formatTokens, formatPercent }: { row: Row; limit: number; active: boolean; onActive: (id: string | null) => void; formatTokens: (n: number) => string; formatPercent: (p: number, d: number) => string }) {
   const [open, setOpen] = React.useState(false);
   const listId = React.useId();
   const quiet = row.kind != null && row.kind !== "used";
   const folds = !!row.items?.length;
   const body = (
     <>
-      {row.color ? <Swatch shape="square" color={row.color} /> : <span aria-hidden className="size-2 shrink-0" />}
+      {row.kind === "deferred" ? <span aria-hidden className="size-2 shrink-0" /> : <CellMark ink={active ? 1 : row.ink} color={row.color} hollow={row.hollow} />}
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
         <span className={cn("min-w-0 truncate", quiet && "text-muted-foreground")} title={row.label}>{row.label}</span>
         {folds && (
@@ -140,18 +143,19 @@ function BreakdownRow({ row, limit, formatTokens, formatPercent }: { row: Row; l
           </>
         )}
       </span>
-      <span className="w-16 shrink-0 text-right tabular-nums text-soft">{formatTokens(row.tokens)}</span>
-      <span className="w-12 shrink-0 text-right tabular-nums text-muted-foreground">{row.kind === "deferred" ? "—" : formatPercent(share(row.tokens, limit), 1)}</span>
+      <span className="w-14 shrink-0 text-right tabular-nums text-soft">{formatTokens(row.tokens)}</span>
+      <span className="w-11 shrink-0 text-right tabular-nums text-muted-foreground">{row.kind === "deferred" ? "—" : formatPercent(share(row.tokens, limit), 1)}</span>
     </>
   );
+  const rowClass = cn("rounded-lg px-2", active && "bg-hover");
   return (
-    <li data-kind={row.kind ?? "used"}>
+    <li data-kind={row.kind ?? "used"} className="break-inside-avoid" onPointerEnter={() => onActive(row.id)} onPointerLeave={() => onActive(null)}>
       {folds ? (
-        <button type="button" aria-expanded={open} aria-controls={open ? listId : undefined} onClick={() => setOpen(!open)} className={disclosureClass}>
+        <button type="button" aria-expanded={open} aria-controls={open ? listId : undefined} onClick={() => setOpen(!open)} onFocus={() => onActive(row.id)} onBlur={() => onActive(null)} className={cn(disclosureClass, rowClass)}>
           {body}
         </button>
       ) : (
-        <div className="flex min-h-7 items-center gap-2 px-2">{body}</div>
+        <div className={cn("flex min-h-7 items-center gap-2 transition-colors duration-(--dur-fast)", rowClass)}>{body}</div>
       )}
       {folds && open && (
         <ul id={listId} className="m-0 list-none p-0">
@@ -159,8 +163,8 @@ function BreakdownRow({ row, limit, formatTokens, formatPercent }: { row: Row; l
             // the two paddings put names and figures under the row's own
             <li key={item.id ?? i} className="flex min-h-6 items-center gap-2 pl-6 pr-2 text-xs text-muted-foreground">
               <span className="min-w-0 flex-1 truncate" title={item.label}>{item.label}</span>
-              <span className="w-16 shrink-0 text-right tabular-nums">{item.tokens == null ? "—" : formatTokens(item.tokens)}</span>
-              <span aria-hidden className="w-12 shrink-0" />
+              <span className="w-14 shrink-0 text-right tabular-nums">{item.tokens == null ? "—" : formatTokens(item.tokens)}</span>
+              <span aria-hidden className="w-11 shrink-0" />
             </li>
           ))}
         </ul>
@@ -169,57 +173,49 @@ function BreakdownRow({ row, limit, formatTokens, formatPercent }: { row: Row; l
   );
 }
 
-/** What fills a context window: one bar split by category, then a row for each. */
+/**
+ * What fills a context window: the window as a field of squares, filled by category, and a row for each. Pointing at a
+ * row lights its squares, and the other way round.
+ */
 export function ContextBreakdown({ used, limit, segments, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, className }: ContextBreakdownProps) {
   const text = { ...EN, ...labels };
+  const [active, setActive] = React.useState<string | null>(null);
   let slot = 0;
-  const rows: Row[] = segments.map((s) => ({
-    ...s,
-    color:
-      s.kind === "deferred" ? undefined
-      : s.tone ? TONE_VAR[s.tone]
-      : s.kind === "free" ? TRACK_VAR
-      : s.kind === "reserved" ? "var(--chart-muted)"
-      : `var(--chart-${(slot++ % 8) + 1})`,
-  }));
-  const filled = rows.filter((r) => (r.kind ?? "used") === "used");
-  const reserved = rows.filter((r) => r.kind === "reserved");
-  const free = rows.filter((r) => r.kind === "free");
+  const rows: Row[] = segments.map((s) => {
+    const kind = s.kind ?? "used";
+    return { ...s, hollow: kind === "reserved", ink: kind === "used" ? cellInk(slot++) : kind === "reserved" ? 0.45 : 0.12, color: s.tone && s.tone !== "neutral" ? TONE_VAR[s.tone] : undefined };
+  });
+  const of = (kind: NonNullable<ContextSegment["kind"]>) => rows.filter((r) => (r.kind ?? "used") === kind);
+  const [filled, reserved, free, deferred] = [of("used"), of("reserved"), of("free"), of("deferred")];
   if (!free.length) {
     const rest = amount(limit) - amount(used) - reserved.reduce((a, r) => a + amount(r.tokens), 0);
-    free.push({ id: "free", kind: "free", label: text.freeSpace, tokens: Math.max(0, rest), color: TRACK_VAR });
+    free.push({ id: "free", kind: "free", label: text.freeSpace, tokens: Math.max(0, rest), ink: 0.12 });
   }
-  const deferred = rows.filter((r) => r.kind === "deferred");
-
-  const axis = amount(limit) || 1;
-  const drawn = (r: Row) => ({ value: amount(r.tokens) > 0 ? Math.max(amount(r.tokens), (axis * SLIVER) / 100) : 0, color: r.color, label: r.label });
-  const head = filled.map(drawn);
-  const tail = reserved.map(drawn);
-  const gap = axis - [...head, ...tail].reduce((a, s) => a + s.value, 0);
-  // the empty stretch keeps what is held back at the far end of the bar
-  const bar = [...head, { value: Math.max(0, gap), color: "transparent" }, ...tail];
+  const room = free.reduce((a, r) => a + amount(r.tokens), 0);
+  const part = (r: Row): CellPart => ({ id: r.id, value: amount(r.tokens), ink: r.ink, color: r.color, hollow: r.hollow });
 
   const percent = formatPercent(share(used, limit), 0);
+  const tone = toneOf(share(used, limit));
   const alt = [text.contextUsed(percent), ...filled.map((r) => `${r.label} ${formatPercent(share(r.tokens, limit), 1)}`)].join(", ");
-  const list = (group: Row[], extra?: string) =>
-    group.length > 0 && (
-      <ul className={cn("m-0 -mx-2 list-none p-0", extra)}>
-        {group.map((row) => (
-          <BreakdownRow key={row.id} row={row} limit={limit} formatTokens={formatTokens} formatPercent={formatPercent} />
-        ))}
-      </ul>
-    );
+  const list = (group: Row[]) =>
+    group.map((row) => <BreakdownRow key={row.id} row={row} limit={limit} active={active === row.id} onActive={setActive} formatTokens={formatTokens} formatPercent={formatPercent} />);
 
   return (
-    <div data-yunui="context-breakdown" className={cn("min-w-0 text-ui", className)}>
-      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className={cn("font-medium tabular-nums", toneText[toneOf(share(used, limit))])}>{text.used(percent)}</span>
-        <span className="ml-auto text-right tabular-nums text-muted-foreground">{formatTokens(used)} / {formatTokens(limit)}</span>
+    <div data-yunui="context-breakdown" data-tone={tone} className={cn("@container min-w-0 text-ui", className)} style={inkOf(tone)}>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <span className={cn("text-3xl font-semibold leading-none tracking-tight", toneText[tone])}><MotionNumber value={percent} /></span>
+        <span className="ml-auto text-right leading-4">
+          <span className="block font-medium tabular-nums">{text.left(formatTokens(room))}</span>
+          <span className="block text-xs tabular-nums text-muted-foreground">{text.of(formatTokens(used), formatTokens(limit))}</span>
+        </span>
       </div>
-      <SegmentedBar segments={bar} total={axis} height={6} label={alt} />
-      {list(filled, "mt-2")}
-      {list([...reserved, ...free], "mt-3")}
-      {list(deferred, "mt-3")}
+      <CellField parts={filled.map(part)} tail={reserved.map(part)} total={amount(limit)} rows={7} active={active} onActive={setActive} label={alt} />
+      {/* Two columns once there is room, read down each. */}
+      <ul className="m-0 -mx-2 mt-3 list-none gap-x-6 p-0 @min-[560px]:columns-2">
+        {list(filled)}
+        {list([...reserved, ...free])}
+        {list(deferred)}
+      </ul>
     </div>
   );
 }
@@ -229,7 +225,7 @@ export interface ContextMeterProps extends ContextBreakdownProps {
   onOpenDetails?: () => void;
 }
 
-/** A small ring of how full the context window is; pressing it shows the breakdown. */
+/** Nine small squares that fill with the context window; pressing them shows the breakdown. */
 export function ContextMeter({ onOpenDetails, className, ...breakdown }: ContextMeterProps) {
   const { used, limit, labels, formatPercent = defaultPercent } = breakdown;
   const text = { ...EN, ...labels };
@@ -241,27 +237,23 @@ export function ContextMeter({ onOpenDetails, className, ...breakdown }: Context
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <IconAction ref={trigger} size="md" label={text.contextUsed(formatPercent(percent, 0))} className={className} data-yunui="context-meter" data-tone={tone}>
-          {/* 14px: IconAction sizes every svg inside it to that */}
-          <span aria-hidden className="flex">
-            <Gauge value={percent} size={14} thickness={2.5} tone={tone} label={null} />
-          </span>
+        <IconAction ref={trigger} size="md" label={text.contextUsed(formatPercent(percent, 0))} className={cn(toneText[tone], open && "bg-selected text-foreground", className)} data-yunui="context-meter" data-tone={tone}>
+          <CellGlyph percent={percent} />
         </IconAction>
       </PopoverTrigger>
       <PopoverContent
         aria-label={text.context}
         align="end"
         collisionPadding={12}
-        className="w-80 min-w-0 max-w-[calc(100vw-24px)]"
+        className="w-80 min-w-0 max-w-[calc(100vw-24px)] p-4"
         onCloseAutoFocus={(e) => {
           if (leaving.current) e.preventDefault();
           leaving.current = false;
         }}
       >
-        <p className="m-0 mb-2 text-sm font-semibold">{text.context}</p>
         <ContextBreakdown {...breakdown} />
         {onOpenDetails && (
-          <div className="-mx-1 mt-2 flex justify-end border-t border-hairline pt-2">
+          <div className="-mb-1.5 -mr-1.5 mt-1 flex justify-end">
             <TextAction
               size="md"
               onClick={() => {
@@ -328,49 +320,94 @@ export interface UsageDialogProps extends UsageFormatters {
   className?: string;
 }
 
-const COUNTS = ["input", "output", "reasoning", "cacheRead", "cacheWrite", "total"] as const;
-const PARTS = ["input", "output", "cacheRead", "cacheWrite"] as const;
+/** From the foot of a column up; the same inks in the two flows above it. */
+const PARTS = [["output", 0.92], ["input", 0.58], ["cacheWrite", 0.34], ["cacheRead", 0.18]] as const;
 
-function DayBars({ history, text, formatTokens }: { history: readonly UsageDay[]; text: Required<UsageLabels>; formatTokens: (n: number) => string }) {
-  const sum = (d: UsageDay) => PARTS.reduce((a, k) => a + amount(d[k]), 0);
-  const top = Math.max(1, ...history.map(sum));
-  const shown = PARTS.filter((k) => history.some((d) => d[k] != null));
-  const color = (k: (typeof PARTS)[number]) => `var(--chart-${PARTS.indexOf(k) + 1})`;
+function Section({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={text.byDay}>
-      <h3 className="m-0 mb-1 text-sm font-semibold">{text.byDay}</h3>
-      <ChartLegend className="mb-2" items={shown.map((k) => ({ key: k, label: text[k], mark: <Swatch shape="square" color={color(k)} /> }))} />
-      <ul className="m-0 list-none p-0">
-        {history.map((day) => (
-          <li key={day.id} className="flex min-h-6 items-center gap-2 text-xs">
-            <span className="w-14 shrink-0 truncate text-muted-foreground" title={day.label}>{day.label}</span>
-            <SegmentedBar
-              className="min-w-0 flex-1"
-              total={top}
-              height={8}
-              segments={shown.map((k) => ({ value: amount(day[k]), color: color(k), label: `${text[k]} ${formatTokens(amount(day[k]))}` }))}
-              label={`${day.label}: ${shown.map((k) => `${text[k]} ${formatTokens(amount(day[k]))}`).join(", ")}`}
-            />
-            <span className="w-16 shrink-0 text-right tabular-nums text-soft">{formatTokens(sum(day))}</span>
-          </li>
-        ))}
-      </ul>
+    <section aria-label={title} className={cn("min-w-0", className)}>
+      <div className="mb-2.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+        <h3 className="m-0 text-xs font-medium">{title}</h3>
+        {aside != null && <span className="tabular-nums">{aside}</span>}
+      </div>
+      {children}
     </section>
   );
 }
 
-/** The whole of usage in a window of its own: context, tokens, models and plan limits. Sections without data are left out. */
+const Legend = ({ items }: { items: { id: string; label: string; ink: number; value?: string }[] }) => (
+  <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+    {items.map((i) => (
+      <li key={i.id} className="flex items-center gap-1.5">
+        <CellMark ink={i.ink} />
+        {i.label}
+        {i.value != null && <span className="tabular-nums text-soft">{i.value}</span>}
+      </li>
+    ))}
+  </ul>
+);
+
+/** What went in or came out: the figure, and what it was made of. */
+function Flow({ title, parts, max, aside, formatTokens }: { title: string; parts: { id: string; label: string; ink: number; value: number }[]; max: number; aside?: string; formatTokens: (n: number) => string }) {
+  const sum = parts.reduce((a, p) => a + p.value, 0);
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-baseline gap-2">
+        <span className="text-xl font-semibold leading-none tracking-tight"><MotionNumber value={formatTokens(sum)} /></span>
+        <span className="text-xs text-muted-foreground">{title}</span>
+        {aside && <span className="ml-auto text-xs tabular-nums text-muted-foreground">{aside}</span>}
+      </div>
+      <CellField parts={parts} total={max} rows={3} label={`${title}: ${parts.map((p) => `${p.label} ${formatTokens(p.value)}`).join(", ")}`} />
+      <Legend items={parts.map((p) => ({ ...p, value: formatTokens(p.value) }))} />
+    </div>
+  );
+}
+
+function Days({ history, text, formatTokens }: { history: readonly UsageDay[]; text: Required<UsageLabels>; formatTokens: (n: number) => string }) {
+  const [at, setAt] = React.useState<string | null>(null);
+  const sum = (d: UsageDay) => PARTS.reduce((a, [k]) => a + amount(d[k]), 0);
+  const words = (d: UsageDay) => PARTS.filter(([k]) => d[k] != null).map(([k]) => `${text[k]} ${formatTokens(amount(d[k]))}`).join(", ");
+  const day = history.find((d) => d.id === at) ?? history[history.length - 1];
+  const move = (e: React.KeyboardEvent) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setAt(history[Math.max(0, Math.min(history.length - 1, history.indexOf(day) + step))].id);
+  };
+  return (
+    <Section title={text.byDay} aside={<span aria-live="polite">{day.label} · {formatTokens(sum(day))}</span>}>
+      <div tabIndex={0} role="group" aria-label={text.byDay} onKeyDown={move} onBlur={() => setAt(null)} className="rounded-lg focus-ring">
+        <CellColumns
+          columns={history.map((d) => ({ id: d.id, parts: PARTS.map(([k, ink]) => ({ id: k, ink, value: amount(d[k]) })) }))}
+          max={Math.max(1, ...history.map(sum))}
+          rows={9}
+          active={at}
+          onActive={setAt}
+          label={history.map((d) => `${d.label}: ${words(d)}`).join("; ")}
+        />
+      </div>
+      <Legend items={PARTS.filter(([k]) => day[k] != null).map(([k, ink]) => ({ id: k, label: text[k], ink, value: formatTokens(amount(day[k])) }))} />
+    </Section>
+  );
+}
+
+/** The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out. */
 export function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }: UsageDialogProps) {
   const text = { ...EN, ...labels };
-  const hasTotals = !!totals && Object.values(totals).some((v) => v !== undefined);
-  const sections = [
-    context && { value: "context", label: text.context },
-    (hasTotals || history?.length) && { value: "tokens", label: text.tokens },
-    models?.length && { value: "models", label: text.models },
-    limits?.length && { value: "limits", label: text.limits },
-  ].filter((s): s is { value: string; label: string } => !!s);
-  const [picked, setPicked] = React.useState("context");
-  const section = sections.find((s) => s.value === picked) ?? sections[0];
+  const t = totals ?? {};
+  const cached = amount(t.cacheRead);
+  const into = [
+    { id: "input", label: text.input, ink: 0.58, value: amount(t.input) },
+    { id: "cacheWrite", label: text.cacheWrite, ink: 0.34, value: amount(t.cacheWrite) },
+    { id: "cacheRead", label: text.cacheRead, ink: 0.18, value: cached },
+  ].filter((p) => t[p.id as "input"] != null);
+  const out = [
+    { id: "answer", label: t.reasoning != null ? text.answer : text.output, ink: 0.92, value: Math.max(0, amount(t.output) - amount(t.reasoning)) },
+    { id: "reasoning", label: text.reasoning, ink: 0.58, value: amount(t.reasoning) },
+  ].filter((p) => (p.id === "answer" ? t.output != null : t.reasoning != null));
+  const inSum = into.reduce((a, p) => a + p.value, 0);
+  const outSum = out.reduce((a, p) => a + p.value, 0);
+  const rate = t.cacheHitRate ?? (cached > 0 ? share(cached, inSum) : undefined);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -379,60 +416,74 @@ export function UsageDialog({ open, onOpenChange, context, totals, models, limit
         aria-describedby={undefined}
         data-yunui="usage-dialog"
         className={cn(
-          "flex h-[min(32rem,85dvh)] flex-col overflow-hidden sm:max-w-2xl",
-          "max-sm:top-3 max-sm:h-[calc(100dvh-0.75rem)] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none",
+          "flex flex-col overflow-hidden pb-0 sm:max-w-3xl",
+          "max-sm:bottom-2 max-sm:top-auto max-sm:max-h-[92dvh] max-sm:w-[calc(100%-1rem)] max-sm:translate-y-0",
           className,
         )}
       >
-        <DialogHeader>
+        <DialogHeader className="mb-2 shrink-0">
           <DialogTitle>{text.title}</DialogTitle>
         </DialogHeader>
-        {sections.length > 1 && <Segmented aria-label={text.sections} options={sections} value={section!.value} onChange={setPicked} className="mb-3 shrink-0" />}
-        {section && (
-          <div key={section.value} role="region" aria-label={section.label} tabIndex={0} className="-mx-2 min-h-0 flex-1 overflow-y-auto rounded-xl px-2 focus-ring-inset">
-            {section.value === "context" && context && <ContextBreakdown {...context} labels={labels} formatTokens={formatTokens} formatPercent={formatPercent} />}
-            {section.value === "tokens" && (
-              <div className="flex flex-col gap-4">
-                {hasTotals && (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {COUNTS.map((k) => totals![k] != null && <StatCard key={k} compact label={text[k]} value={formatTokens(totals![k]!)} />)}
-                    {totals!.cacheHitRate != null && <StatCard compact label={text.cacheHitRate} value={formatPercent(totals!.cacheHitRate, 1)} />}
-                    {totals!.cost !== undefined && <StatCard compact label={text.cost} value={formatCost(totals!.cost)} />}
-                  </div>
-                )}
-                {!!history?.length && <DayBars history={history} text={text} formatTokens={formatTokens} />}
-              </div>
+        <ScrollFade className="-mx-5 min-h-0 flex-1 px-5 pb-6">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-7 sm:grid-cols-2">
+            {context && <ContextBreakdown {...context} labels={labels} formatTokens={formatTokens} formatPercent={formatPercent} className="sm:col-span-2" />}
+            {!!limits?.length && (
+              <Section title={text.limits} className={cn(!(into.length || out.length || t.cost !== undefined) && "sm:col-span-2")}>
+                <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                  {limits.map((l) => {
+                    const percent = Math.min(100, amount(l.percent));
+                    const tone = toneOf(percent);
+                    const reading = text.percentUsed(formatPercent(amount(l.percent), 0));
+                    return (
+                      <li key={l.id} data-tone={tone} style={inkOf(tone)}>
+                        <div className="mb-1.5 flex items-baseline justify-between gap-3 text-ui">
+                          <span className="min-w-0 truncate font-medium" title={l.label}>{l.label}</span>
+                          <span className={cn("shrink-0 tabular-nums", toneText[tone] || "text-soft")}>{reading}</span>
+                        </div>
+                        <CellField parts={[{ id: "used", value: percent, ink: 0.92 }]} total={100} rows={2} label={`${l.label}: ${reading}`} />
+                        {l.resets && <p className="m-0 mt-1.5 text-xs text-muted-foreground">{text.resets(l.resets)}</p>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
             )}
-            {section.value === "models" && (
-              <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {models!.map(({ id, ...model }) => (
-                  <li key={id}>
-                    <ModelUsageRow {...model} formatTokens={formatTokens} formatCost={formatCost} labels={{ calls: text.calls, tokens: labels?.modelTokens }} />
-                  </li>
-                ))}
-              </ul>
+            {(into.length > 0 || out.length > 0 || t.cost !== undefined) && (
+              <Section
+                title={text.tokens}
+                aside={[t.total != null && `${text.total} ${formatTokens(t.total)}`, t.cost !== undefined && `${text.cost} ${formatCost(t.cost)}`].filter(Boolean).join(" · ")}
+                className={cn(!limits?.length && "sm:col-span-2")}
+              >
+                <div className="flex flex-col gap-5">
+                  {into.length > 0 && <Flow title={text.input} parts={into} max={Math.max(inSum, outSum)} aside={rate != null ? text.fromCache(formatPercent(rate, 0)) : undefined} formatTokens={formatTokens} />}
+                  {out.length > 0 && <Flow title={text.output} parts={out} max={Math.max(inSum, outSum)} formatTokens={formatTokens} />}
+                </div>
+              </Section>
             )}
-            {section.value === "limits" && (
-              <ul className="m-0 flex list-none flex-col gap-4 p-0">
-                {limits!.map((l) => {
-                  const percent = amount(l.percent);
-                  const tone = toneOf(percent);
-                  const reading = text.percentUsed(formatPercent(percent, 0));
-                  return (
-                    <li key={l.id} data-tone={tone}>
-                      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-ui">
-                        <span className="min-w-0 truncate font-medium" title={l.label}>{l.label}</span>
-                        <span className={cn("ml-auto tabular-nums", toneText[tone] || "text-soft")}>{reading}</span>
+            {!!history?.length && <div className="min-w-0 sm:col-span-2"><Days history={history} text={text} formatTokens={formatTokens} /></div>}
+            {!!models?.length && (
+              <Section title={text.models} className="sm:col-span-2">
+                <ul className="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-3 p-0 sm:grid-cols-2">
+                  {models.map((m) => (
+                    <li key={m.id} className="flex min-w-0 items-start gap-2.5">
+                      {m.icon != null && <span className="flex h-5 shrink-0 items-center">{m.icon}</span>}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-3 text-ui">
+                          <span className="min-w-0 truncate font-medium" title={typeof m.name === "string" ? m.name : undefined}>{m.name}</span>
+                          {m.usd !== undefined && <span className="shrink-0 tabular-nums">{formatCost(m.usd)}</span>}
+                        </div>
+                        {m.share != null && <CellField className="my-1.5" parts={[{ id: "share", value: Math.min(100, amount(m.share)), ink: 0.76 }]} total={100} rows={1} label={`${typeof m.name === "string" ? m.name : ""} ${formatPercent(m.share, 0)}`} />}
+                        <div className="truncate text-xs tabular-nums text-muted-foreground">
+                          {[m.detail, m.calls != null && text.calls(m.calls), m.tokens != null && (labels?.modelTokens ?? ((n: number) => `${formatTokens(n)} tokens`))(m.tokens)].filter(Boolean).map((x, i) => <React.Fragment key={i}>{i > 0 && " · "}{x}</React.Fragment>)}
+                        </div>
                       </div>
-                      <SegmentedBar segments={[{ value: Math.min(100, percent), tone }]} total={100} height={4} label={`${l.label}: ${reading}`} />
-                      {l.resets && <p className="m-0 mt-1 text-xs text-muted-foreground">{text.resets(l.resets)}</p>}
                     </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+              </Section>
             )}
           </div>
-        )}
+        </ScrollFade>
       </DialogContent>
     </Dialog>
   );

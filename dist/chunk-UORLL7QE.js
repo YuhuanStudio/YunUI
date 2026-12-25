@@ -33,10 +33,13 @@ function ConnectRequest({ requests, activeId, onActiveChange, onConnect, onDismi
   const root = useRef(null);
   const refocus = useRef(false);
   useEffect(() => {
-    if (!refocus.current) return;
+    const focused = document.activeElement;
+    if (!refocus.current || focused !== document.body && !root.current?.contains(focused)) return;
+    const first = root.current?.querySelector("[data-focus-first]:not(:disabled)");
+    if (!first) return;
     refocus.current = false;
-    root.current?.querySelector("[data-focus-first]:not(:disabled)")?.focus({ preventScroll: true });
-  }, [front?.id, isOpen]);
+    first.focus({ preventScroll: true });
+  }, [front?.id, front?.state, isOpen]);
   if (!front) return null;
   const waiting = requests.filter((request) => request.id !== front.id);
   const state = front.state ?? "idle";
@@ -115,5 +118,5 @@ function Evidence({ className, children }) {
 }
 
 export { ConnectRequest };
-//# sourceMappingURL=chunk-OXGYAXXI.js.map
-//# sourceMappingURL=chunk-OXGYAXXI.js.map
+//# sourceMappingURL=chunk-UORLL7QE.js.map
+//# sourceMappingURL=chunk-UORLL7QE.js.map
