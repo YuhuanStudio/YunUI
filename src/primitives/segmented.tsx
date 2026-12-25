@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } 
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../lib/cn";
 import { balancedBreaks } from "../lib/balanced-breaks";
+import { useDirection } from "@radix-ui/react-direction";
 import { rovingIndex } from "../lib/roving";
 import { useSlidingPill } from "../lib/use-sliding-pill";
 import { TabsPill, tabsListClass, tabsTriggerClass } from "./tabs";
@@ -95,12 +96,14 @@ export function Segmented<T = string>(props: SegmentedProps<T>) {
  */
 function Tray<T>({ options, value, onChange, disabled = false, fillOnPhone, className, "aria-label": label }: SegmentedSingleProps<T>) {
     const at = options.findIndex((o) => o.value === value);
+    // "ltr" unless a host's DirectionProvider says otherwise
+    const direction = useDirection();
     const { containerRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>('[data-state="active"]', [at, options.map((o) => o.label).join("\u0001")]);
     const choose = (index: number) => {
         if (index !== at) onChange(options[index].value);
     };
     return (
-        <div dir="ltr" data-orientation="horizontal" className={cn("w-fit max-w-full", fillOnPhone && "max-sm:w-full", className)}>
+        <div dir={direction} data-orientation="horizontal" className={cn("w-fit max-w-full", fillOnPhone && "max-sm:w-full", className)}>
             <div
                 ref={containerRef}
                 role="tablist"
@@ -143,7 +146,8 @@ function Tray<T>({ options, value, onChange, disabled = false, fillOnPhone, clas
                             onKeyDown={(event) => {
                                 if (event.key === " " || event.key === "Enter") return choose(index);
                                 if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-                                const move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
+                                let move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
+                                if (direction === "rtl") move = move === "ArrowLeft" ? "ArrowRight" : move === "ArrowRight" ? "ArrowLeft" : move;
                                 const to = rovingIndex(move, index, options.length, "horizontal");
                                 if (to === null) return;
                                 event.preventDefault();

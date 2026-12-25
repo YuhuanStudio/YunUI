@@ -1,5 +1,5 @@
 "use client";
-import { Segmented } from './chunk-XHYX7ZCA.js';
+import { Segmented } from './chunk-GCC27EQI.js';
 import { linearTicks } from './chunk-47BHZ46V.js';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from './chunk-2A4EZ3XX.js';
 import { ScrollFade } from './chunk-L3NKDP4P.js';
@@ -345,5 +345,5 @@ function TraceTimeline({
 }
 
 export { TraceTimeline };
-//# sourceMappingURL=chunk-LSGUSZOY.js.map
-//# sourceMappingURL=chunk-LSGUSZOY.js.map
+//# sourceMappingURL=chunk-63P342L2.js.map
+//# sourceMappingURL=chunk-63P342L2.js.map

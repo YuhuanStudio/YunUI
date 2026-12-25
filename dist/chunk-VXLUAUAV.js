@@ -1,5 +1,5 @@
 "use client";
-import { Segmented } from './chunk-XHYX7ZCA.js';
+import { Segmented } from './chunk-GCC27EQI.js';
 import { jsx } from 'react/jsx-runtime';
 
 function SegmentedSelect(props) {
@@ -10,5 +10,5 @@ function SegmentedMultiSelect({ label, ...props }) {
 }
 
 export { SegmentedMultiSelect, SegmentedSelect };
-//# sourceMappingURL=chunk-SU25E4V2.js.map
-//# sourceMappingURL=chunk-SU25E4V2.js.map
+//# sourceMappingURL=chunk-VXLUAUAV.js.map
+//# sourceMappingURL=chunk-VXLUAUAV.js.map

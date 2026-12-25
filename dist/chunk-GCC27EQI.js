@@ -5,6 +5,7 @@ import { useSlidingPill } from './chunk-22WRFMMH.js';
 import { rovingIndex } from './chunk-BEGIP3PN.js';
 import { cn } from './chunk-B6TUHL4I.js';
 import { useRef, useState, useLayoutEffect } from 'react';
+import { useDirection } from '@radix-ui/react-direction';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 
 var GAP = 2;
@@ -39,11 +40,12 @@ function Segmented(props) {
 }
 function Tray({ options, value, onChange, disabled = false, fillOnPhone, className, "aria-label": label }) {
   const at = options.findIndex((o) => o.value === value);
+  const direction = useDirection();
   const { containerRef, pillRef } = useSlidingPill('[data-state="active"]', [at, options.map((o) => o.label).join("")]);
   const choose = (index) => {
     if (index !== at) onChange(options[index].value);
   };
-  return /* @__PURE__ */ jsx("div", { dir: "ltr", "data-orientation": "horizontal", className: cn("w-fit max-w-full", fillOnPhone && "max-sm:w-full", className), children: /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsx("div", { dir: direction, "data-orientation": "horizontal", className: cn("w-fit max-w-full", fillOnPhone && "max-sm:w-full", className), children: /* @__PURE__ */ jsxs(
     "div",
     {
       ref: containerRef,
@@ -85,7 +87,8 @@ function Tray({ options, value, onChange, disabled = false, fillOnPhone, classNa
               onKeyDown: (event) => {
                 if (event.key === " " || event.key === "Enter") return choose(index);
                 if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-                const move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
+                let move = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
+                if (direction === "rtl") move = move === "ArrowLeft" ? "ArrowRight" : move === "ArrowRight" ? "ArrowLeft" : move;
                 const to = rovingIndex(move, index, options.length, "horizontal");
                 if (to === null) return;
                 event.preventDefault();
@@ -165,5 +168,5 @@ function BalancedSegments({ options, value, onChange, disabled, fill, className,
 }
 
 export { Segmented };
-//# sourceMappingURL=chunk-XHYX7ZCA.js.map
-//# sourceMappingURL=chunk-XHYX7ZCA.js.map
+//# sourceMappingURL=chunk-GCC27EQI.js.map
+//# sourceMappingURL=chunk-GCC27EQI.js.map
