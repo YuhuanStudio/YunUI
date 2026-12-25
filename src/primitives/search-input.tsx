@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { fieldClass, IconAction } from "./parts";
 
 interface SearchInputProps
     extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type" | "size"> {
@@ -48,8 +49,8 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
                 <Search
                     aria-hidden="true"
                     className={cn(
-                        "absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none",
-                        sm ? "left-2.5" : "left-3"
+                        "absolute top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none",
+                        sm ? "left-2 size-3.5" : "left-3 size-4"
                     )}
                 />
                 {/* type="text" + role="searchbox" deliberately: type="search" adds a
@@ -65,28 +66,17 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
                     onChange={(e) => onChange?.(e.target.value)}
                     disabled={disabled}
                     className={cn(
-                        "w-full bg-background border border-border text-base md:text-sm outline-none transition-colors",
-                        "placeholder:text-muted-foreground",
-                        "focus:border-ring focus:ring-2 focus:ring-ring/20",
-                        "disabled:opacity-50 disabled:cursor-not-allowed",
-                        sm ? "h-8 rounded-lg pl-8" : "h-10 rounded-xl pl-10",
-                        sm ? (showClear ? "pr-8" : "pr-3") : showClear ? "pr-10" : "pr-4",
+                        fieldClass({ size }),
+                        sm ? "pl-7" : "pl-9",
+                        showClear && (sm ? "pr-7" : "pr-9"),
                         className
                     )}
                     {...props}
                 />
                 {showClear && (
-                    <button
-                        type="button"
-                        onClick={handleClear}
-                        aria-label={clearLabel ?? "Clear search"}
-                        className={cn(
-                            "absolute top-1/2 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            sm ? "right-1.5" : "right-2.5"
-                        )}
-                    >
-                        <X className="h-4 w-4" />
-                    </button>
+                    <IconAction label={clearLabel ?? "Clear search"} onClick={handleClear} className={cn("absolute top-1/2 -translate-y-1/2", sm ? "right-0.5" : "right-1.5")}>
+                        <X aria-hidden />
+                    </IconAction>
                 )}
             </div>
         );

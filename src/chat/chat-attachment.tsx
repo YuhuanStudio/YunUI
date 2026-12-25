@@ -38,12 +38,12 @@ export function ChatAttachment({
   return (
     <div
       className={cn(
-        "group relative flex min-w-0 items-center gap-2 rounded-lg border border-border/70 bg-muted/50 px-2 py-1.5 text-foreground",
-        "transition-colors hover:bg-muted/70",
+        "group relative flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-foreground",
+        "transition-colors hover:bg-hover",
         // Was a bare `error` colour name with an alpha modifier, which emits
         // nothing: `error` is a CSS custom property, not a registered Tailwind
         // palette colour, so the tint was invisible. The `-soft` helpers are real.
-        status === "error" && "border-error-soft bg-error-soft",
+        status === "error" && "surface-error",
         className,
       )}
       {...props}
@@ -53,9 +53,9 @@ export function ChatAttachment({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[11.5px] font-medium leading-4 text-foreground">{name}</div>
+        <div className="truncate text-xs font-medium leading-4 text-foreground">{name}</div>
         {meta != null ? (
-          <div className={cn("truncate text-[10.5px] leading-4 text-muted-foreground", status === "error" && "text-error")}>
+          <div className={cn("truncate text-2xs leading-4 text-muted-foreground", status === "error" && "text-error")}>
             {meta}
           </div>
         ) : null}

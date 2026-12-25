@@ -2,7 +2,10 @@
 
 import { isComposingKey } from "../lib/composing";
 import { useState, useRef, useEffect, useId, useMemo, type ReactNode } from "react";
-import { X, ChevronDown } from "lucide-react";
+import { X, Plus } from "lucide-react";
+import { cn } from "../lib/cn";
+import { Chevron, fieldClass, IconAction, panelClass } from "./parts";
+import { PickerRow } from "./picker";
 import { useYunUI } from "../adapters/context";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useDismissOnOutside } from "../lib/hooks";
@@ -50,7 +53,7 @@ interface ComboboxProps {
 }
 
 /** Searchable, optionally creatable combobox — type to filter, Enter to pick or create.
- *  For long lists where users type to narrow; see `Select`'s doc for "which select do I use". */
+ *  The field itself is typed in; `Picker` is the control for everything else, and draws these rows. */
 export function Combobox({
     options,
     value,
@@ -120,7 +123,9 @@ export function Combobox({
     }, [inputValue, isOpen]);
 
     // 過濾選項
-    const filteredOptions = inputValue
+    // Opening shows every option: the committed label is not a search until it is changed.
+    const searching = !!inputValue && inputValue !== selectedDisplayValue;
+    const filteredOptions = searching
         ? options.filter(o =>
             o.label.toLowerCase().includes(inputValue.toLowerCase()) ||
             o.value.toLowerCase().includes(inputValue.toLowerCase())
@@ -192,25 +197,12 @@ export function Combobox({
         ? selectedOption?.iconUrl ?? null
         : null;
 
+    const icon = (src: string) => <Image src={src} alt="" aria-hidden="true" width={16} height={16} className="rounded object-cover" unoptimized />;
+
     return (
         <div ref={containerRef} className={`relative ${className}`}>
             <div className="relative">
-                {/* Icon display when selected */}
-                {selectedIconPath && selectedOption && (
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <div className="rounded-md overflow-hidden bg-linear-to-br from-black/2 to-black/5" style={{ width: 16, height: 16 }}>
-                            <Image
-                                src={selectedIconPath}
-                                alt=""
-                                aria-hidden="true"
-                                width={16}
-                                height={16}
-                                className="object-cover"
-                                unoptimized
-                            />
-                        </div>
-                    </div>
-                )}
+                {selectedIconPath && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">{icon(selectedIconPath)}</span>}
                 <input
                     ref={inputRef}
                     type="text"
@@ -226,43 +218,22 @@ export function Combobox({
                     aria-autocomplete="list"
                     aria-activedescendant={isOpen && highlighted >= 0 ? optionId(highlighted) : undefined}
                     disabled={disabled}
-                    className={`
-                        w-full py-2
-                        rounded-xl border border-(--border-default) bg-(--bg-elevated)
-                        hover:border-(--border-strong) hover:bg-(--bg-hover)
-                        focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary
-                        truncate transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
-                        text-base md:text-sm
-                        ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                        ${selectedIconPath ? "pl-10" : "pl-3"}
-                        ${clearable && inputValue && !disabled ? "pr-14" : "pr-8"}
-                    `}
+                    className={cn(fieldClass(), "truncate", selectedIconPath && "pl-10", clearable && inputValue && !disabled ? "pr-14" : "pr-8")}
                 />
                 {/* Clear button */}
                 {clearable && inputValue && !disabled && (
-                    <button
-                        type="button"
-                        onClick={clearValue}
-                        aria-label={labels?.clear ?? "Clear"}
-                        className="absolute right-8 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <X size={14} />
-                    </button>
+                    <IconAction label={labels?.clear ?? "Clear"} onClick={clearValue} className="absolute right-8 top-1/2 -translate-y-1/2">
+                        <X aria-hidden />
+                    </IconAction>
                 )}
                 {/* Dropdown arrow */}
-                <button
-                    type="button"
-                    onClick={() => {
+                <IconAction label={labels?.toggle ?? "Toggle options"} disabled={disabled} onClick={() => {
                         if (disabled) return;
                         if (isOpen) setInputValue(selectedDisplayValue);
                         setIsOpen(!isOpen);
-                    }}
-                    disabled={disabled}
-                    aria-label={labels?.toggle ?? "Toggle options"}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <ChevronDown size={14} className={isOpen ? "rotate-180 transition-transform" : ""} />
-                </button>
+                    }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                    <Chevron open={isOpen} />
+                </IconAction>
             </div>
 
             {/* Dropdown */}
@@ -271,61 +242,29 @@ export function Combobox({
                     ref={panelRef}
                     anchorRef={containerRef}
                     matchWidth
-                    className={`z-50 p-1 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 overflow-hidden flex flex-col motion-pop`}
+                    className={cn(panelClass, "flex flex-col motion-pop")}
                 >
-                    <div className="flex-1 min-h-0 max-h-60 overflow-y-auto" role="listbox" id={listboxId}>
-                        {filteredOptions.length === 0 && !canCreateNew ? (
-                            <div className="px-3 py-2 text-sm text-muted-foreground">
-                                {t("noResults")}
-                            </div>
-                        ) : (
-                            <>
-                                {filteredOptions.map((option, i) => {
-                                    const isSelected = option.value === value;
-                                    const isHigh = i === highlighted;
-                                    const optionIconPath = option.iconUrl ?? null;
-                                    return (
-                                        <button
-                                            key={option.value}
-                                            id={optionId(i)}
-                                            type="button"
-                                            role="option"
-                                            aria-selected={isSelected}
-                                            data-highlighted={isHigh ? "" : undefined}
-                                            onClick={() => handleSelect(option.value)}
-                                            onMouseEnter={() => setHighlighted(i)}
-                                            className={`dropdown-item w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSelected ? "active" : ""}`}
-                                        >
-                                            {optionIconPath && (
-                                                <div className="rounded-md overflow-hidden bg-linear-to-br from-black/2 to-black/5 shrink-0" style={{ width: 16, height: 16 }}>
-                                                    <Image
-                                                        src={optionIconPath}
-                                                        alt=""
-                                                        aria-hidden="true"
-                                                        width={16}
-                                                        height={16}
-                                                        className="object-cover"
-                                                        unoptimized
-                                                    />
-                                                </div>
-                                            )}
-                                            <span className="flex-1 truncate">{option.label}</span>
-                                        </button>
-                                    );
-                                })}
-                                {canCreateNew && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSelect(inputValue)}
-                                        className="dropdown-item w-full text-left text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    >
-                                        <span className="text-lg leading-none">{creatableIcon ?? "+"}</span>
-                                        <span className="flex-1 truncate">{resolvedCreatableText.replace('{value}', inputValue)}</span>
-                                    </button>
-                                )}
-                            </>
+                    <div className="max-h-64 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]" role="listbox" id={listboxId}>
+                        {filteredOptions.map((option, i) => (
+                            <PickerRow
+                                key={option.value}
+                                domId={optionId(i)}
+                                option={{ value: option.value, label: option.label, description: option.description, icon: option.iconUrl ? icon(option.iconUrl) : undefined }}
+                                selected={option.value === value}
+                                active={i === highlighted}
+                                onSelect={() => handleSelect(option.value)}
+                            />
+                        ))}
+                        {canCreateNew && (
+                            <PickerRow
+                                option={{ value: inputValue, label: resolvedCreatableText.replace("{value}", inputValue), icon: creatableIcon ?? <Plus size={14} aria-hidden /> }}
+                                onSelect={() => handleSelect(inputValue)}
+                            />
                         )}
-                </div>
+                        {filteredOptions.length === 0 && !canCreateNew && (
+                            <div role="option" aria-disabled="true" aria-selected="false" className="px-3 py-6 text-center text-ui text-muted-foreground">{t("noResults")}</div>
+                        )}
+                    </div>
                 </FloatingPanel>
             )}
         </div>

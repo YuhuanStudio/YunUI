@@ -202,22 +202,22 @@ function BubbleBody({
       className={cn("fixed z-50 w-[min(300px,calc(100vw-32px))]", !pos && "invisible", className)}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0 }}
     >
-      <div className="relative rounded-2xl border border-border bg-popover p-3 text-[13px] text-popover-foreground shadow-lg shadow-black/5">
+      <div className="relative rounded-2xl border border-border bg-popover p-3 text-ui text-foreground shadow-raised">
         <div className="mb-1 flex min-h-5 items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
+          <span className="truncate text-2xs font-medium text-muted-foreground">{label}</span>
           {onDismiss && (
             <button
               type="button"
               aria-label={labels?.dismiss ?? "Dismiss"}
               onClick={onDismiss}
-              className="-m-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="-m-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
             >
               <X aria-hidden className="size-3.5" />
             </button>
           )}
         </div>
         {onReply ? (
-          <button type="button" className="block w-full rounded-sm text-left leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/50" onClick={onReply}>
+          <button type="button" className="block w-full rounded-sm text-left leading-relaxed focus-ring" onClick={onReply}>
             {text}
           </button>
         ) : (

@@ -496,7 +496,7 @@ function ProviderIconStateful({
                 className={`${getRadiusClass()} bg-tile flex shrink-0 items-center justify-center ${className}`}
                 style={{ width: size, height: size }}
             >
-                <span className="font-semibold text-foreground/70" style={{ fontSize: Math.max(9, Math.round(size * 0.45)) }}>{(provider || "?").charAt(0).toUpperCase()}</span>
+                <span className="font-semibold text-soft" style={{ fontSize: Math.max(9, Math.round(size * 0.45)) }}>{(provider || "?").charAt(0).toUpperCase()}</span>
             </div>
         );
     }

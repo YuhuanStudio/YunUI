@@ -90,7 +90,7 @@ export function LanguageSwitcher({
                     ref={triggerRef}
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected border border-hairline text-soft hover:text-foreground disabled:opacity-50 focus-ring"
                     disabled={pending}
                     aria-label={`${label}: ${currentLabel}`}
                     aria-expanded={isOpen}
@@ -104,7 +104,7 @@ export function LanguageSwitcher({
                     ref={triggerRef}
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-foreground/5 transition-colors disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-hover transition-colors disabled:opacity-50 focus-ring"
                     disabled={pending}
                     aria-label={`${label}: ${currentLabel}`}
                     aria-expanded={isOpen}
@@ -124,7 +124,7 @@ export function LanguageSwitcher({
                     role="group"
                     aria-label={label}
                     aria-busy={pending || undefined}
-                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop"
+                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised motion-pop"
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {locales.map((lang) => (
@@ -134,7 +134,7 @@ export function LanguageSwitcher({
                                 disabled={pending}
                                 aria-pressed={currentLocale === lang.value}
                                 onClick={() => handleLocaleChange(lang.value)}
-                                className={`dropdown-item w-full text-left !text-[var(--text-secondary)] ${
+                                className={`dropdown-item w-full text-left !text-soft ${
                                     currentLocale === lang.value ? "active" : ""
                                 }`}
                                 style={currentLocale === lang.value ? { color: "var(--text-primary)" } : undefined}

@@ -35,13 +35,15 @@ export const Slider = React.forwardRef<
             <SliderPrimitive.Track className={cn("relative w-full grow overflow-hidden rounded-full bg-border", sm ? "h-1" : "h-2")}>
                 <SliderPrimitive.Range className="absolute h-full bg-foreground yunui-accent-bg" />
             </SliderPrimitive.Track>
-            <SliderPrimitive.Thumb
-                aria-label={label}
+            {/* One thumb per value: a range drew its second value with no handle to move it. */}
+            {(props.value ?? props.defaultValue ?? [0]).map((_, index, all) => <SliderPrimitive.Thumb
+                key={index}
+                aria-label={all.length > 1 && label ? `${label} (${index + 1}/${all.length})` : label}
                 className={cn(
-                    "block rounded-full bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 yunui-accent-border",
-                    sm ? "relative size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground",
+                    "relative block rounded-full bg-background shadow transition-colors disabled:pointer-events-none disabled:opacity-50 yunui-accent-border focus-ring",
+                    sm ? "size-3 border-[1.5px] border-foreground before:absolute before:-inset-2 before:content-['']" : "h-5 w-5 border-2 border-foreground before:absolute before:-inset-1 before:content-['']",
                 )}
-            />
+            />)}
         </SliderPrimitive.Root>
     );
 });

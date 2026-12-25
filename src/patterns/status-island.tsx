@@ -221,7 +221,7 @@ export function StatusIsland({ open, onClose, anchorRef, label, width = 360, chi
         >
             <div
                 className={cn(
-                    "flex flex-col overflow-hidden rounded-[22px] border border-border bg-background text-foreground shadow-xl shadow-black/15 transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
+                    "flex flex-col overflow-hidden rounded-[20px] border border-border bg-background text-foreground shadow-raised transition-[opacity,scale,transform] duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none",
                     visible ? "scale-100 opacity-100" : "scale-95 opacity-0",
                     className,
                 )}
@@ -283,7 +283,7 @@ export interface StatusIslandCardProps {
 /** A grouped card: an elevated rounded surface, the unit of the island's layout. */
 export function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps) {
     return (
-        <section className={cn("rounded-2xl bg-(--bg-elevated) px-3.5 py-3", className)} data-island-card="" {...rest}>
+        <section className={cn("rounded-2xl bg-muted px-3.5 py-3", className)} data-island-card="" {...rest}>
             {(title != null || note != null) && (
                 <header className="mb-2 flex items-baseline justify-between gap-3">
                     <h3 className="m-0 text-xs font-medium text-muted-foreground">{title}</h3>
@@ -309,7 +309,7 @@ export interface StatusIslandMetricProps {
 /** One label/value line inside a card, tabular digits so a changing reading never moves its neighbours. */
 export function StatusIslandMetric({ label, value, unit, title, className }: StatusIslandMetricProps) {
     return (
-        <div className={cn("flex items-baseline justify-between gap-3 py-0.5 text-[13px]", className)} title={title}>
+        <div className={cn("flex items-baseline justify-between gap-3 py-0.5 text-ui", className)} title={title}>
             <span className="text-muted-foreground">{label}</span>
             <span className="tabular-nums text-foreground">
                 {value}
@@ -331,7 +331,7 @@ export function StatusIslandNavGroup({ children, className }: { children?: React
         <GroupContext.Provider value={true}>
             <div
                 data-island-group=""
-                className={cn("overflow-hidden rounded-2xl bg-(--bg-elevated) [&>*+*]:border-t [&>*+*]:border-(--border-hairline)", className)}
+                className={cn("overflow-hidden rounded-2xl bg-muted [&>*+*]:border-t [&>*+*]:border-hairline", className)}
             >
                 {children}
             </div>
@@ -353,14 +353,14 @@ export function StatusIslandNavRow({ label, detail, href, onClick, className }: 
     const grouped = useContext(GroupContext);
     const body = (
         <>
-            <span className="shrink-0 text-[13px] font-semibold text-foreground">{label}</span>
+            <span className="shrink-0 text-ui font-semibold text-foreground">{label}</span>
             {detail != null && <span className="min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground">{detail}</span>}
             <ChevronRight aria-hidden size={14} className="ml-auto shrink-0 text-muted-foreground" />
         </>
     );
     const cls = cn(
         "flex min-h-10 w-full items-center gap-2.5 px-3.5 py-2 text-left no-underline transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-accent)",
-        grouped ? "hover:bg-foreground/[0.04] active:bg-foreground/[0.06]" : "rounded-2xl bg-(--bg-elevated) hover:bg-foreground/[0.04] active:bg-foreground/[0.06]",
+        grouped ? "hover:bg-hover active:bg-foreground/[0.06]" : "rounded-2xl bg-muted hover:bg-selected active:bg-foreground/[0.06]",
         className,
     );
     if (href != null)

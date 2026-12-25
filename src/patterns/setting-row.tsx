@@ -44,7 +44,7 @@ export function SettingRow({ title, description, control, stack = true, divider 
             <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{title}</div>
                 {description && (
-                    <div className="text-xs text-(--text-tertiary) mt-0.5 leading-relaxed whitespace-normal wrap-break-word">
+                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed whitespace-normal wrap-break-word">
                         {description}
                     </div>
                 )}
@@ -82,8 +82,8 @@ export function SettingsGroup({ title, footer, action, children, className }: Se
                     {action}
                 </div>
             )}
-            <div className="flex-1 rounded-2xl border border-border bg-muted/30 px-4">{children}</div>
-            {footer != null && <p className="px-1 text-xs leading-relaxed text-(--text-tertiary)">{footer}</p>}
+            <div className="flex-1 rounded-2xl border border-border bg-muted-soft px-4">{children}</div>
+            {footer != null && <p className="px-1 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
         </section>
     );
 }

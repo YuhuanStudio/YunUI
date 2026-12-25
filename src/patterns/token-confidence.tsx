@@ -93,12 +93,12 @@ export interface TokenConfidenceProps {
 export function TokenConfidence({ tokens, labels, maxTokens = 4000, className }: TokenConfidenceProps) {
     const shown = tokens.slice(0, maxTokens);
     return (
-        <section data-yunui="token-confidence" className={cn("rounded-2xl bg-(--bg-elevated) px-4 py-3", className)}>
+        <section data-yunui="token-confidence" className={cn("rounded-2xl border border-border bg-card px-4 py-3", className)}>
             <header className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="m-0 text-base font-semibold">{labels.title}</h3>
                 <p className="m-0 text-xs tabular-nums text-muted-foreground">{labels.summary}</p>
             </header>
-            <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-7" data-testid="token-confidence-text">
+            <p className="m-0 whitespace-pre-wrap break-words text-ui leading-7" data-testid="token-confidence-text">
                 {shown.map((t, i) => {
                     const band = confidenceBand(t.logprob);
                     const p = probability(t.logprob);

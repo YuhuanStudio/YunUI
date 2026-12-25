@@ -75,7 +75,7 @@ export function AgentRunStatus({
             data-yunui="agent-run-status"
             data-phase={phase}
             data-active={active || undefined}
-            className={cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-[13px] text-muted-foreground", className)}
+            className={cn("flex min-h-8 w-fit max-w-full min-w-0 items-center gap-2 py-1 text-ui text-muted-foreground", className)}
             {...props}
         >
             <Icon
@@ -100,7 +100,7 @@ export function AgentRunStatus({
                     />
                 </span>
             </span>
-            {elapsed ? <span data-run-status-elapsed className="shrink-0 text-[12px] tabular-nums text-muted-foreground">{elapsed}</span> : null}
+            {elapsed ? <span data-run-status-elapsed className="shrink-0 text-xs tabular-nums text-muted-foreground">{elapsed}</span> : null}
         </div>
     );
 }

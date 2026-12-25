@@ -17,10 +17,10 @@ interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ({ className, pressed = false, asChild, children, ...props }, ref) => {
         const classes = cn(
-            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex items-center gap-1 h-7 rounded-full px-3 text-xs font-medium transition-colors",
+            "focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-50",
-            pressed ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/80 hover:text-foreground",
+            pressed ? "bg-primary text-primary-foreground" : "bg-hover text-muted-foreground hover:bg-selected hover:text-foreground",
             className
         );
 

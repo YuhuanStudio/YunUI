@@ -67,7 +67,7 @@ describe("DetailRow / DetailList / Figure", () => {
     it("Figure sets caption, mono value and unit", () => {
         render(<Figure label="Throughput" value="80.4" unit="tok/s" />);
         expect(screen.getByText("80.4").className).toContain("font-mono");
-        expect(screen.getByText("tok/s").className).toContain("text-[11px]");
+        expect(screen.getByText("tok/s").className).toContain("text-2xs");
     });
 });
 
@@ -127,7 +127,7 @@ describe("HoverRow", () => {
     it("is a div by default and a real button with onClick", () => {
         const { rerender } = render(<HoverRow>row</HoverRow>);
         expect(screen.getByText("row").tagName).toBe("DIV");
-        expect(screen.getByText("row").className).toContain("hover:bg-accent-subtle");
+        expect(screen.getByText("row").className).toContain("hover:bg-hover");
         let clicks = 0;
         rerender(<HoverRow onClick={() => { clicks += 1; }}>row</HoverRow>);
         const b = screen.getByRole("button");
@@ -137,20 +137,15 @@ describe("HoverRow", () => {
     });
 });
 
-describe("EmptyState inline", () => {
-    it("default size is unchanged", () => {
-        const { container } = render(<EmptyState title="Nothing" description="d" />);
-        expect((container.firstChild as HTMLElement).className).toBe("flex flex-col items-center justify-center py-12 text-center");
+describe("EmptyState sizes", () => {
+    it("default is a section message with a heading; inline is one quiet line for a pane", () => {
+        const { container, rerender } = render(<EmptyState title="Nothing" description="d" />);
+        expect(container.querySelector("[data-size=section]")).not.toBeNull();
         expect(screen.getByRole("heading", { name: "Nothing" })).toBeTruthy();
-    });
-    it("inline is a compact centred message with a light 26px glyph", () => {
-        const { container } = render(<EmptyState size="inline" icon={<svg />} title="No requests yet" />);
-        const root = container.firstChild as HTMLElement;
-        expect(root.getAttribute("data-size")).toBe("inline");
-        expect(root.className).toContain("max-w-[260px]");
-        expect(root.className).toContain("py-6");
-        expect(container.querySelector("[aria-hidden]")!.className).toContain("[&_svg]:size-[26px]");
-        expect(screen.getByText("No requests yet").className).toContain("text-(--text-tertiary)");
+        rerender(<EmptyState size="inline" icon={<svg />} title="No requests yet" />);
+        expect(container.querySelector("[data-size=panel]")!.className).toContain("max-w-[260px]");
+        expect(container.querySelector("[aria-hidden]")).not.toBeNull();
+        expect(screen.queryByRole("heading")).toBeNull();
     });
 });
 

@@ -12,11 +12,11 @@ import { CheckCircle2, AlertCircle, Info, AlertTriangle, Loader2 } from "lucide-
 // =====================================================
 
 const defaultClassNames = {
-    toast: "bg-card border border-border rounded-xl shadow-lg p-4",
+    toast: "bg-card border border-border rounded-xl shadow-raised p-4",
     title: "text-sm font-medium",
     description: "text-xs text-muted-foreground",
     actionButton: "bg-foreground text-background text-xs px-3 py-1.5 rounded-lg",
-    cancelButton: "text-muted-foreground text-xs px-3 py-1.5 rounded-lg hover:bg-muted",
+    cancelButton: "text-muted-foreground text-xs px-3 py-1.5 rounded-lg hover:bg-hover",
 };
 
 export function Toaster({

@@ -1,6 +1,6 @@
 export function BackgroundEffects() {
     return (
-        <div className="absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-(--bg-base)">
+        <div className="absolute inset-0 -z-10 h-full w-full pointer-events-none select-none overflow-hidden bg-background">
             <div
                 className="absolute inset-0 h-full w-full"
                 style={{

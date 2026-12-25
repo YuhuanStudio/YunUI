@@ -19,8 +19,8 @@ interface InlineStatusProps {
 }
 
 const inlineStatusConfig: Record<InlineStatusKind, { icon: typeof Loader2; className: string }> = {
-    pending: { icon: Loader2, className: "text-warning" },
-    processing: { icon: Loader2, className: "text-warning" },
+    pending: { icon: Loader2, className: "text-muted-foreground" },
+    processing: { icon: Loader2, className: "text-muted-foreground" },
     completed: { icon: CheckCircle2, className: "text-success" },
     failed: { icon: AlertCircle, className: "text-error" },
 };

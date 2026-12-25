@@ -137,6 +137,6 @@ describe("source and package regression contracts", () => {
     it("uses readable secondary contrast for code actions", () => {
         render(<CodeBlock language="text">example</CodeBlock>);
 
-        expect(screen.getByText("Copy")).toHaveClass("text-(--text-secondary)");
+        expect(screen.getByText("Copy")).toHaveClass("text-soft");
     });
 });

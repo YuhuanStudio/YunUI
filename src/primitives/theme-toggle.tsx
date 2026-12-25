@@ -63,7 +63,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     /* Must match the mounted trigger's footprint (h-9, px-3 + one
                        14px icon ≈ w-10) — a wider skeleton reads as a stray blank
                        pill strip before hydration. */
-                    <div className="h-9 w-10 rounded-full bg-(--bg-elevated) border border-(--border-hairline)" />
+                    <div className="h-9 w-10 rounded-full bg-muted border border-hairline" />
                 ) : (
                     <div className="w-9 h-9 rounded-lg" />
                 )}
@@ -78,7 +78,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                 <button
                     ref={triggerRef}
                     onClick={() => setIsOpen(!isOpen)}
-                    className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-(--bg-elevated) hover:bg-(--bg-elevated)/80 border border-(--border-hairline) text-(--text-secondary) hover:text-(--text-primary) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected border border-hairline text-soft hover:text-foreground focus-ring"
                     aria-label={t("toggle")}
                     aria-expanded={isOpen}
                     aria-haspopup="listbox"
@@ -96,7 +96,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                 <button
                     ref={triggerRef}
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-foreground/5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-hover transition-colors focus-ring"
                     aria-label={t("toggle")}
                     aria-expanded={isOpen}
                     aria-haspopup="listbox"
@@ -113,7 +113,7 @@ export function ThemeToggle({ variant = "icon", align = "right", className = "" 
                     ref={panelRef}
                     anchorRef={containerRef}
                     align={align === "left" ? "start" : "end"}
-                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-black/5 motion-pop"
+                    className="z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-popover text-foreground shadow-raised motion-pop"
                 >
                     <div className="p-1 flex-1 min-h-0 overflow-y-auto">
                         {themes.map((themeItem) => (

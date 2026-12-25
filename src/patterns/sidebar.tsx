@@ -209,7 +209,7 @@ export function Sidebar({
                 role={role === "navigation" ? undefined : role}
                 aria-label={ariaLabel}
                 className={cn(
-                    "min-w-64 w-64 bg-(--bg-window) border-r border-(--border-hairline) flex flex-col",
+                    "min-w-64 w-64 bg-(--bg-window) border-r border-hairline flex flex-col",
                     layout === "fixed"
                         ? "fixed inset-y-0 left-0 z-50 h-dvh transition-transform duration-(--dur-base) ease-(--ease-standard)"
                         : "relative z-0 h-full min-w-0 w-full",
@@ -226,16 +226,16 @@ export function Sidebar({
                 {/* Logo */}
                 {header !== undefined ? header : <div className="py-3 px-3 shrink-0">
                     <div className="flex items-center py-2 pl-0 pr-1 gap-2">
-                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-foreground/5 transition-colors duration-(--dur-base)">
+                        <Link href={homeHref} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg pl-3 pr-3 py-1.5 hover:bg-hover transition-colors duration-(--dur-base)">
                             <Image src={logoSrc} alt={appName} width={36} height={36} className="shrink-0" />
-                            <span className="font-semibold text-[18px] truncate">{appName}</span>
+                            <span className="font-semibold text-lg truncate">{appName}</span>
                         </Link>
                         {onToggleCollapse && (
                             <>
-                                <div className="h-4 w-px bg-(--border-hairline) shrink-0" />
+                                <div className="h-4 w-px bg-hairline shrink-0" />
                                 <button
                                     onClick={onToggleCollapse}
-                                    className="hidden lg:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                    className="hidden lg:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-hover transition-colors"
                                     aria-label={closeLabel}
                                 >
                                     <PanelLeftClose size={18} />

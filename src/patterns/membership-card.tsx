@@ -60,9 +60,9 @@ export function MembershipCard({
     return (
         <div
             className={cn(
-                "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-[20px]",
+                "group relative w-full max-w-md mx-auto lg:mx-0 aspect-[1.586/1] min-h-56 rounded-2xl",
                 "bg-foreground/80 backdrop-blur-2xl border border-background/15 text-background",
-                "shadow-2xl overflow-hidden select-none animate-enter",
+                "shadow-raised overflow-hidden select-none animate-enter",
                 "transition-transform duration-(--dur-slow) hover:-translate-y-1",
                 className,
             )}
@@ -88,7 +88,7 @@ export function MembershipCard({
                         <span className="text-sm font-semibold tracking-tight">{brand}</span>
                     )}
                     {badge != null && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/15 text-[11px] font-medium">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/15 text-2xs font-medium">
                             {badge.icon}
                             {badge.label}
                         </span>
@@ -98,7 +98,7 @@ export function MembershipCard({
                 <div className="flex items-end justify-between gap-4">
                     <div>
                         {label != null && (
-                            <div className="text-[10px] uppercase tracking-[0.22em] opacity-50 mb-1.5">
+                            <div className="text-2xs uppercase tracking-[0.12em] opacity-70 mb-1.5">
                                 {label}
                             </div>
                         )}
@@ -118,7 +118,7 @@ export function MembershipCard({
                                 <div className="text-base font-semibold tabular-nums leading-none">
                                     {stat.value}
                                 </div>
-                                <div className="text-[11px] opacity-50 mt-1">{stat.label}</div>
+                                <div className="text-2xs opacity-70 mt-1">{stat.label}</div>
                             </div>
                         ))}
                     </div>

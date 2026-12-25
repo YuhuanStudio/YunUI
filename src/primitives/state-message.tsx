@@ -1,0 +1,99 @@
+"use client";
+
+import type { HTMLAttributes, ReactNode } from "react";
+import { AlertCircle } from "lucide-react";
+import { cn } from "../lib/cn";
+import { Button } from "./button";
+import { IconTile } from "./icon-tile";
+import { Spinner } from "./spinner";
+
+export interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+    /** Why there is no content: nothing here, on its way, or it failed. @defaultValue "empty" */
+    status?: "empty" | "loading" | "error";
+    /** What happened, in a few words. */
+    title?: ReactNode;
+    description?: ReactNode;
+    /** Glyph for the tile. `loading` shows the spinner and `error` a warning mark without one. */
+    icon?: ReactNode;
+    /** A button under the text. */
+    action?: ReactNode;
+    /** Adds a retry button. */
+    onRetry?: () => void;
+    /** @defaultValue "Retry" */
+    retryLabel?: ReactNode;
+    /** Whether the retry is running: its button is disabled. */
+    retrying?: boolean;
+    /**
+     * The room it stands in: one `line` in a table or a field, a `panel` or card, a `section` of a page,
+     * or the whole `screen`. @defaultValue "section"
+     */
+    size?: "line" | "panel" | "section" | "screen";
+    /** Element for the title. @defaultValue "div" */
+    as?: "div" | "p" | "h1" | "h2" | "h3";
+}
+
+const ROOM = {
+    line: "min-h-9 flex-row gap-2 px-3 py-2",
+    panel: "flex-col px-4 py-5",
+    section: "flex-col px-4 py-12",
+    screen: "min-h-dvh w-full flex-col px-4",
+} as const;
+
+/**
+ * What stands where content would be: empty, loading or failed, from one table line to the whole screen. Every
+ * such place in the library is this component, so the three states share one mark, one text size and one spacing.
+ */
+export function StateMessage({
+    status = "empty",
+    title,
+    description,
+    icon,
+    action,
+    onRetry,
+    retryLabel = "Retry",
+    retrying,
+    size = "section",
+    as: Title = "div",
+    className,
+    children,
+    ...props
+}: StateMessageProps) {
+    const line = size === "line";
+    const mark = status === "loading"
+        ? <Spinner size={line ? "sm" : "md"} />
+        : line
+            ? (icon ?? (status === "error" ? <AlertCircle size={14} aria-hidden /> : null))
+            : (icon != null || status === "error") && (
+                <IconTile size={size === "panel" ? 32 : 40} aria-hidden="true" className={cn("[&_svg]:stroke-[1.75]", status === "error" && "bg-error-soft text-error")}>
+                    {icon ?? <AlertCircle />}
+                </IconTile>
+            );
+    return (
+        <div
+            data-yunui="state-message"
+            data-status={status}
+            data-size={size}
+            role={status === "error" ? "alert" : undefined}
+            aria-busy={status === "loading" || undefined}
+            className={cn("mx-auto flex items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-3", size === "screen" && "max-w-none", className)}
+            {...props}
+        >
+            {mark}
+            {(title != null || description != null) && (
+                <div className={cn("min-w-0 max-w-sm", line && "flex flex-wrap items-baseline gap-x-2")}>
+                    {title != null && (
+                        <Title className={cn("m-0 break-words", line || status === "loading" ? "text-ui text-muted-foreground" : size === "panel" ? "text-ui font-medium text-foreground" : "text-sm font-medium text-foreground", line && status === "error" && "text-error")}>{title}</Title>
+                    )}
+                    {description != null && <p className={cn("m-0 text-muted-foreground", size === "panel" || line ? "text-xs" : "text-ui", !line && title != null && "mt-0.5")}>{description}</p>}
+                </div>
+            )}
+            {children}
+            {(action != null || onRetry) && (
+                <div className={cn("flex items-center gap-2", !line && "mt-1")}>
+                    {onRetry && <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={retrying}>{retryLabel}</Button>}
+                    {action}
+                </div>
+            )}
+        </div>
+    );
+}

@@ -123,7 +123,7 @@ export function ThinkingBlock({
             case "done": return <Check aria-hidden className={cn(common, "text-(--success)")} />;
             case "failed": return <CircleAlert aria-hidden className={cn(common, "text-(--error)")} />;
             case "cancelled": return <X aria-hidden className={cn(common, "text-muted-foreground")} />;
-            default: return <Clock3 aria-hidden className={cn(common, "text-muted-foreground/60")} />;
+            default: return <Clock3 aria-hidden className={cn(common, "text-muted-foreground")} />;
         }
     };
 
@@ -136,7 +136,7 @@ export function ThinkingBlock({
                 aria-expanded={isOpen}
                 aria-controls={contentId}
                 aria-label={doneLabel && !isStreaming ? `${copy.title}: ${doneLabel}` : undefined}
-                className="group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
+                className="group flex min-h-8 w-fit max-w-full items-center gap-2 rounded-md px-1.5 text-left text-ui text-muted-foreground transition-colors hover:bg-hover disabled:cursor-default focus-ring-inset"
             >
                 <Sparkles aria-hidden className={cn("h-3.5 w-3.5 shrink-0", isStreaming ? "text-primary" : "text-muted-foreground")} />
                 {isStreaming ? (
@@ -157,15 +157,15 @@ export function ThinkingBlock({
             >
                 <div className="min-h-0 overflow-hidden">
                     {steps.length ? (
-                        <ol aria-label={copy.title} className="ml-2 mt-1 flex min-w-0 flex-col gap-0.5 border-l border-border/70 py-1 pl-3">
+                        <ol aria-label={copy.title} className="ml-2 mt-1 flex min-w-0 flex-col gap-0.5 border-l border-hairline py-1 pl-3">
                             {steps.map((step) => {
                                 const contentNode = (
                                     <>
                                         {statusIcon(step.status)}
-                                        <span className={cn("min-w-0 text-left text-[12.5px] text-foreground", step.mono && "font-mono text-xs")}>
+                                        <span className={cn("min-w-0 text-left text-ui text-foreground", step.mono && "font-mono text-xs")}>
                                             {step.label}
                                         </span>
-                                        {step.meta != null ? <span data-yunui="thinking-block-step-meta" className="col-start-2 min-w-0 break-words text-[11px] tabular-nums text-muted-foreground @min-[360px]/think:col-start-3 @min-[360px]/think:max-w-[10rem] @min-[360px]/think:text-right">{step.meta}</span> : null}
+                                        {step.meta != null ? <span data-yunui="thinking-block-step-meta" className="col-start-2 min-w-0 break-words text-2xs tabular-nums text-muted-foreground @min-[360px]/think:col-start-3 @min-[360px]/think:max-w-[10rem] @min-[360px]/think:text-right">{step.meta}</span> : null}
                                         <span className="sr-only">{statusLabel(step.status)}</span>
                                     </>
                                 );
@@ -176,25 +176,25 @@ export function ThinkingBlock({
                                                 type="button"
                                                 aria-pressed={selectedStepId === step.id}
                                                 onClick={() => onStepSelect(step.id)}
-                                                className={cn("grid min-h-8 w-full min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 rounded-sm px-1.5 text-left transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto]", selectedStepId === step.id && "bg-muted/60")}
+                                                className={cn("grid min-h-8 w-full min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 rounded-sm px-1.5 text-left transition-colors hover:bg-hover @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto] focus-ring", selectedStepId === step.id && "bg-muted")}
                                             >
                                                 {contentNode}
                                             </button>
                                         ) : (
                                             <div className="grid min-h-8 min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 px-1.5 @min-[360px]/think:grid-cols-[0.875rem_minmax(0,1fr)_auto]">{contentNode}</div>
                                         )}
-                                        {step.detail != null ? <div data-yunui="thinking-block-step-detail" className="ml-5 border-l border-border/70 py-1 pl-2.5 text-xs leading-relaxed text-muted-foreground">{step.detail}</div> : null}
+                                        {step.detail != null ? <div data-yunui="thinking-block-step-detail" className="ml-5 border-l border-hairline py-1 pl-2.5 text-xs leading-relaxed text-muted-foreground">{step.detail}</div> : null}
                                     </li>
                                 );
                             })}
                         </ol>
                     ) : content ? (
-                        <div className="ml-2 mt-1 border-l border-border/70 py-1 pl-3 pr-2 text-[13px] leading-relaxed text-muted-foreground">
+                        <div className="ml-2 mt-1 border-l border-hairline py-1 pl-3 pr-2 text-ui leading-relaxed text-muted-foreground">
                             {renderContent ? renderContent(content) : <div className="whitespace-pre-wrap">{content}</div>}
                             {isStreaming ? <span aria-hidden className="ml-1 inline-block h-3 w-1 animate-pulse bg-muted-foreground/70 align-middle motion-reduce:animate-none" /> : null}
                         </div>
                     ) : isStreaming ? (
-                        <p className="ml-2 mt-1 border-l border-border/70 py-1 pl-3 text-[12px] text-muted-foreground">{copy.inProgress}</p>
+                        <p className="ml-2 mt-1 border-l border-hairline py-1 pl-3 text-xs text-muted-foreground">{copy.inProgress}</p>
                     ) : null}
                 </div>
             </div>

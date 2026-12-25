@@ -143,7 +143,7 @@ export function AccountMenu({
                 href={signInHref}
                 aria-label={signInLabel}
                 className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground",
+                    "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground",
                     className,
                 )}
             >
@@ -164,7 +164,7 @@ export function AccountMenu({
                 aria-controls={open ? menuId : undefined}
                 aria-expanded={open}
                 aria-label={labels?.menu ?? name}
-                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition-colors hover:bg-foreground/5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition-colors hover:bg-hover focus-ring"
             >
                 {user.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -181,7 +181,7 @@ export function AccountMenu({
                     anchorRef={ref}
                     align="end"
                     role="menu"
-                    className="z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-lg shadow-black/5"
+                    className="z-50 w-56 overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-raised"
                 >
                     <div className="border-b border-border px-3 py-2.5">
                         <p className="truncate text-sm font-medium">{name}</p>
@@ -197,7 +197,7 @@ export function AccountMenu({
                             </>
                         );
                         const rowClass =
-                            "mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+                            "mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring";
                         return item.onSelect ? (
                             <button
                                 key={item.key}
@@ -232,7 +232,7 @@ export function AccountMenu({
                                 onSignOut();
                                 setOpen(false);
                             }}
-                            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring"
                         >
                             <LogOut className="h-4 w-4" aria-hidden />
                             {signOutLabel}

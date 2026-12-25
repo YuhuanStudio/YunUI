@@ -144,7 +144,7 @@ export function SegmentedBar({
                 style={{ backgroundColor: segColor(s) }}
               />
               {s.label != null && <span>{s.label}</span>}
-              <span className="yunui-legend-value font-medium tabular-nums text-foreground/80">
+              <span className="yunui-legend-value font-medium tabular-nums text-soft">
                 {formatValue ? formatValue(s.value) : s.value}
               </span>
             </div>
@@ -158,7 +158,7 @@ export function SegmentedBar({
                   style={{ backgroundColor: markColor(m) }}
                 />
                 <span>{m.label}</span>
-                <span className="font-medium tabular-nums text-foreground/80">
+                <span className="font-medium tabular-nums text-soft">
                   {formatValue ? formatValue(m.value) : m.value}
                 </span>
               </div>

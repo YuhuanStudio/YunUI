@@ -28,14 +28,14 @@ export const ChoiceCard = React.forwardRef<HTMLButtonElement, ChoiceCardProps>(
             aria-pressed={selected}
             className={cn(
                 "card card-interactive group block h-full w-full overflow-hidden p-0 text-left outline-none",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "focus-ring",
                 selected && "border-foreground",
                 className,
             )}
             {...props}
         >
             {media != null && (
-                <span className="block overflow-hidden bg-muted/50 [&>img]:block [&>img]:w-full">{media}</span>
+                <span className="block overflow-hidden bg-muted [&>img]:block [&>img]:w-full">{media}</span>
             )}
             <span className="block px-3 py-2">
                 <span className="line-clamp-2 text-sm font-medium text-foreground">{title}</span>

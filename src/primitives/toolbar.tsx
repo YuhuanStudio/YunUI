@@ -49,7 +49,7 @@ export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
                     "flex items-center gap-0.5",
                     orientation === "vertical" && "flex-col",
                     // 4px + 36px items + 4px = 44px: the house control height for floating bars
-                    variant === "floating" && "h-11 rounded-full border border-border bg-background/80 px-1 shadow-md backdrop-blur-xl",
+                    variant === "floating" && "h-11 rounded-full border border-border bg-background/80 px-1 shadow-raised backdrop-blur-xl",
                     variant === "floating" && orientation === "vertical" && "h-auto w-11 px-0 py-1",
                     className,
                 )}

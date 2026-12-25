@@ -7,7 +7,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "../lib/cn";
 
 /** Sentinel inserted into the visible-page list to render an ellipsis gap. */
@@ -16,8 +16,14 @@ type PageToken = number | "ellipsis";
 interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
     /** The active page (1-based). */
     page: number;
-    /** Total number of pages. */
-    totalPages: number;
+    /** Total number of pages. Leave it out when it is unknown: the control is then previous, "Page n" and next. */
+    totalPages?: number;
+    /** Unknown total: whether there is a previous page. Defaults to `page > 1`. */
+    hasPrevious?: boolean;
+    /** Unknown total: whether there is a next page. */
+    hasNext?: boolean;
+    /** Show the previous and next words beside the arrows, from `sm` up. @defaultValue false */
+    showLabels?: boolean;
     /** Called with the requested page when a control is activated. */
     onPageChange: (page: number) => void;
     /**
@@ -45,6 +51,8 @@ interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>, "onCha
          * @defaultValue (n) => `Go to page ${n}`
          */
         page?: (page: number) => string;
+        /** Unknown total: the text between the arrows. @defaultValue (n) => `Page ${n}` */
+        current?: (page: number) => React.ReactNode;
     };
 }
 
@@ -92,12 +100,12 @@ function getPageRange(page: number, totalPages: number, siblingCount: number): P
 }
 
 const navButton =
-    "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-xl border border-(--border-default) bg-(--bg-elevated) px-2 text-sm transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:border-(--border-strong) hover:bg-(--bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg px-2 text-ui tabular-nums text-soft transition-colors duration-(--dur-fast) ease-(--ease-standard) hover:bg-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-ring";
 
 /**
  * Controlled pagination control. Renders previous/next arrows plus numbered
- * page buttons with ellipsis truncation. The current page is highlighted with
- * the primary accent and exposes `aria-current="page"`; prev/next are disabled
+ * page buttons with ellipsis truncation. The current page is filled like any
+ * other selected row and exposes `aria-current="page"`; prev/next are disabled
  * at the bounds.
  */
 export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
@@ -107,6 +115,9 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
             totalPages,
             onPageChange,
             siblingCount = 1,
+            hasPrevious,
+            hasNext = false,
+            showLabels = false,
             ariaLabel = "Pagination",
             labels,
             previousLabel,
@@ -116,37 +127,27 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
         },
         ref
     ) => {
-        if (totalPages <= 1) return null;
+        const counted = totalPages !== undefined;
+        if (counted && totalPages <= 1) return null;
 
-        const tokens = getPageRange(page, totalPages, siblingCount);
-        const isFirst = page <= 1;
-        const isLast = page >= totalPages;
+        const canPrevious = counted ? page > 1 : (hasPrevious ?? page > 1);
+        const canNext = counted ? page < totalPages : hasNext;
+        const previous = labels?.previous ?? previousLabel ?? "Go to previous page";
+        const next = labels?.next ?? nextLabel ?? "Go to next page";
 
         return (
-            <nav
-                ref={ref}
-                aria-label={ariaLabel}
-                className={cn("flex items-center justify-center gap-1.5", className)}
-                {...props}
-            >
-                <button
-                    type="button"
-                    aria-label={labels?.previous ?? previousLabel ?? "Go to previous page"}
-                    disabled={isFirst}
-                    onClick={() => !isFirst && onPageChange(page - 1)}
-                    className={navButton}
-                >
-                    <ChevronLeft size={16} />
+            <nav ref={ref} aria-label={ariaLabel} className={cn("flex items-center justify-center gap-0.5", className)} {...props}>
+                <button type="button" aria-label={previous} disabled={!canPrevious} onClick={() => onPageChange(page - 1)} className={navButton}>
+                    <ChevronLeft size={16} aria-hidden />
+                    {showLabels && <span className="hidden pr-1 sm:inline">{previous}</span>}
                 </button>
 
-                {tokens.map((token, i) =>
+                {!counted && <span className="px-2 text-ui tabular-nums whitespace-nowrap">{labels?.current ? labels.current(page) : `Page ${page}`}</span>}
+                {counted && getPageRange(page, totalPages, siblingCount).map((token, i) =>
                     token === "ellipsis" ? (
-                        <span
-                            key={`ellipsis-${i}`}
-                            aria-hidden="true"
-                            className="flex h-9 min-w-9 items-center justify-center text-muted-foreground"
-                        >
-                            …
+                        // Drawn as the letters are, so it sits on their middle and not on the baseline.
+                        <span key={`ellipsis-${i}`} aria-hidden="true" className="flex h-8 w-6 items-center justify-center text-muted-foreground">
+                            <MoreHorizontal size={14} />
                         </span>
                     ) : (
                         <button
@@ -155,25 +156,16 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                             aria-label={labels?.page ? labels.page(token) : `Go to page ${token}`}
                             aria-current={token === page ? "page" : undefined}
                             onClick={() => onPageChange(token)}
-                            className={cn(
-                                navButton,
-                                token === page &&
-                                    "border-primary bg-primary text-primary-foreground hover:border-primary hover:bg-primary"
-                            )}
+                            className={cn(navButton, token === page && "bg-selected font-medium text-foreground hover:bg-selected")}
                         >
                             {token}
                         </button>
                     )
                 )}
 
-                <button
-                    type="button"
-                    aria-label={labels?.next ?? nextLabel ?? "Go to next page"}
-                    disabled={isLast}
-                    onClick={() => !isLast && onPageChange(page + 1)}
-                    className={navButton}
-                >
-                    <ChevronRight size={16} />
+                <button type="button" aria-label={next} disabled={!canNext} onClick={() => onPageChange(page + 1)} className={navButton}>
+                    {showLabels && <span className="hidden pl-1 sm:inline">{next}</span>}
+                    <ChevronRight size={16} aria-hidden />
                 </button>
             </nav>
         );

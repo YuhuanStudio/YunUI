@@ -153,7 +153,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
 
   const sm = size === "sm";
   const navButton =
-    "inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-(--bg-hover) hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20";
+    "inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring";
   const showToday = !days.includes(today) || (view === "month" && !inMonth(today));
 
   return (
@@ -162,7 +162,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
         <div className={cn("flex items-center gap-1", sm ? "mb-0.5" : "mb-1.5")}>
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{formatMonth ? formatMonth(m.getFullYear(), m.getMonth() + 1) : `${m.getFullYear()}-${pad(m.getMonth() + 1)}`}</span>
           {showToday && (
-            <button type="button" onClick={() => onMonthChange(today)} className="h-7 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-(--bg-hover) hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20">
+            <button type="button" onClick={() => onMonthChange(today)} className="h-7 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">
               {labels?.today ?? "Today"}
             </button>
           )}
@@ -177,7 +177,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
       <div role="grid" aria-label={labels?.grid ?? "Calendar"} className="grid grid-cols-7 gap-y-0.5 text-center">
         <div role="row" className="contents">
           {ordered.map((h, i) => (
-            <span key={i} role="columnheader" className={cn("font-medium text-muted-foreground", sm ? "pb-0.5 text-[10px]" : "pb-1 text-[11px]")}>
+            <span key={i} role="columnheader" className={cn("font-medium text-muted-foreground", sm ? "pb-0.5 text-2xs" : "pb-1 text-2xs")}>
               {h}
             </span>
           ))}
@@ -216,11 +216,11 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function
                     }}
                     className={cn(
                       "relative flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors",
-                      sm ? "size-7 text-[11px]" : "size-8 text-xs",
-                      " focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-                      isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-(--bg-hover)",
+                      sm ? "size-7 text-2xs" : "size-8 text-xs",
+                      "focus-ring",
+                      isSel ? "bg-primary font-semibold text-primary-foreground" : off ? "cursor-default" : "hover:bg-hover",
                       !isSel && isToday && "font-semibold text-primary ring-1 ring-primary/50 ring-inset",
-                      !isSel && (out || off) && "text-muted-foreground/50",
+                      !isSel && (out || off) && "text-muted-foreground font-normal opacity-80",
                       off && "line-through decoration-muted-foreground/40",
                     )}
                   >

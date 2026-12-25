@@ -6,7 +6,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 
@@ -106,7 +106,7 @@ export const BreadcrumbSeparator = ({
     <li
         role="presentation"
         aria-hidden="true"
-        className={cn("[&>svg]:size-3.5 text-muted-foreground/60", className)}
+        className={cn("[&>svg]:size-3.5 text-muted-foreground", className)}
         {...props}
     >
         {children ?? <ChevronRight />}
@@ -127,7 +127,7 @@ export const BreadcrumbEllipsis = ({
         className={cn("flex h-9 w-9 items-center justify-center", className)}
         {...props}
     >
-        <span className="text-base leading-none">…</span>
+        <MoreHorizontal size={14} aria-hidden />
         <span className="sr-only">More</span>
     </span>
 );

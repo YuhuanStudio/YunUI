@@ -48,11 +48,11 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
     const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
     return (
         <div data-yunui="detail-row" data-tone={tone} className={cn("flex items-baseline gap-3", className)}>
-            <dt className="shrink-0 whitespace-nowrap text-[0.8125rem] leading-snug text-(--text-tertiary)">{label}</dt>
+            <dt className="shrink-0 whitespace-nowrap text-ui leading-snug text-muted-foreground">{label}</dt>
             <dd
                 title={fullText}
                 className={cn(
-                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-[11px] leading-snug",
+                    "yunui-fine-print m-0 min-w-0 flex-1 break-words text-right text-2xs leading-snug",
                     mono && "font-mono font-medium tabular-nums"
                 )}
                 style={{ ...clampStyle(maxLines), color: TONE_COLOR[tone] }}
@@ -93,10 +93,10 @@ export interface FigureProps {
 export function Figure({ label, value, unit, className }: FigureProps) {
     return (
         <div data-yunui="figure" className={cn("flex min-w-0 flex-col gap-0.5", className)}>
-            <span className="text-[0.8125rem] leading-snug text-(--text-tertiary)">{label}</span>
+            <span className="text-ui leading-snug text-muted-foreground">{label}</span>
             <span className="flex items-baseline gap-1">
-                <span className="font-mono text-sm font-medium leading-tight tabular-nums text-(--text-primary)">{value}</span>
-                {unit != null ? <span className="yunui-fine-print text-[11px] text-(--text-tertiary)">{unit}</span> : null}
+                <span className="font-mono text-sm font-medium leading-tight tabular-nums text-foreground">{value}</span>
+                {unit != null ? <span className="yunui-fine-print text-2xs text-muted-foreground">{unit}</span> : null}
             </span>
         </div>
     );

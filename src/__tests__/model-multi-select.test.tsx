@@ -120,7 +120,7 @@ describe("ModelMultiSelect", () => {
     const spy = vi.fn();
     render(<Host initial={["a1", "a2"]} spy={spy} />);
     await openPanel();
-    const footer = document.querySelector('[data-yunui="model-picker-footer"]') as HTMLElement;
+    const footer = document.querySelector('[data-yunui="picker-footer"]') as HTMLElement;
     fireEvent.click(within(footer).getByRole("button", { name: "Clear" }));
     expect(spy).toHaveBeenCalledWith([]);
   });

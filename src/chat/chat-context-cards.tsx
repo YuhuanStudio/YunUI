@@ -135,40 +135,40 @@ export function ContextCards({
     <div data-yunui="context-cards" className={cn("flex w-full max-w-[380px] flex-col gap-2", className)} {...props}>
       {showHeader ? (
         <div className="flex items-center gap-2 px-0.5">
-          <h3 className="text-[13px] font-semibold text-foreground">{copy.header}</h3>
-          <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-[11.5px] font-medium text-muted-foreground shadow-sm tabular-nums">{count}</span>
+          <h3 className="text-ui font-semibold text-foreground">{copy.header}</h3>
+          <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground shadow-sm tabular-nums">{count}</span>
         </div>
       ) : null}
 
       {chunks.length === 0 ? (
-        <p className="rounded-xl bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground">{copy.empty}</p>
+        <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">{copy.empty}</p>
       ) : chunks.map((chunk) => {
         const titleId = `${baseId}-chunk-${encodeChatId(chunk.id)}`;
         const safeHref = getSafeChatHref(chunk.href);
         const badgeTone = BADGE_TONE[chunk.badgeTone ?? "neutral"];
         const siteInitial = chunk.domain ? (Array.from(siteName(chunk.domain))[0] ?? "").toUpperCase() : "";
-        const mark = chunk.badge ? <span aria-hidden="true" className={cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] px-0.5 text-[7px] font-bold", badgeTone)}>{chunk.badge}</span>
-          : chunk.domain ? <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-tile text-[9px] font-semibold leading-none text-muted-foreground">{siteInitial || <Globe className="size-2.5" />}</span> : null;
-        const sourceContent = <><span className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2 text-[12px] font-medium text-foreground shadow-sm transition-colors hover:bg-muted/80")}>{mark}<span className="max-w-[220px] truncate">{chunk.source}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></span></>;
+        const mark = chunk.badge ? <span aria-hidden="true" className={cn("inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-0.5 text-[7px] font-bold", badgeTone)}>{chunk.badge}</span>
+          : chunk.domain ? <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm bg-tile text-2xs font-semibold leading-none text-muted-foreground">{siteInitial || <Globe className="size-2.5" />}</span> : null;
+        const sourceContent = <><span className={cn("inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-selected")}>{mark}<span className="max-w-[220px] truncate">{chunk.source}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg></span></>;
 
         return (
-          <article key={chunk.id} aria-labelledby={titleId} data-selected={chunk.selected ? "true" : undefined} className={cn("overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm", chunk.selected && "ring-1 ring-ring")}>
+          <article key={chunk.id} aria-labelledby={titleId} data-selected={chunk.selected ? "true" : undefined} className={cn("overflow-hidden rounded-xl border border-hairline bg-card shadow-sm", chunk.selected && "ring-1 ring-ring")}>
             <div className={cn("flex items-center gap-2.5 px-3", compact ? "min-h-9 pt-2" : "min-h-10 border-b border-border py-2")}>
               <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-lg bg-tile text-muted-foreground [&_svg]:size-3.5", compact ? "size-6" : "size-7")}>{chunk.icon ?? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>}</span>
-              <span id={titleId} className="min-w-0 truncate text-[13px] font-medium text-foreground">{chunk.title}</span>
-              {chunk.chars != null ? <span className="ml-auto shrink-0 text-[12px] text-muted-foreground tabular-nums">{chunk.chars}</span> : null}
+              <span id={titleId} className="min-w-0 truncate text-ui font-medium text-foreground">{chunk.title}</span>
+              {chunk.chars != null ? <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{chunk.chars}</span> : null}
             </div>
-            <div className={cn("px-3 text-[12.5px] leading-relaxed text-muted-foreground", compact ? "pt-0.5 pb-1 " : "pt-2 pb-1")}>{compact ? <div className="line-clamp-2">{chunk.body}</div> : chunk.body}</div>
+            <div className={cn("px-3 text-ui leading-relaxed text-muted-foreground", compact ? "pt-0.5 pb-1 " : "pt-2 pb-1")}>{compact ? <div className="line-clamp-2">{chunk.body}</div> : chunk.body}</div>
             <div className={cn("flex min-w-0 items-center gap-2 px-3", compact ? "pb-2" : "pb-3")}>
               {safeHref ? (
-                <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} onClick={() => onSourceOpen?.(chunk)} aria-label={copy.openSource(chunk.source)} className="inline-flex min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{sourceContent}</Link>
+                <Link href={safeHref.href} target={safeHref.external ? "_blank" : undefined} rel={safeHref.external ? "noopener noreferrer" : undefined} onClick={() => onSourceOpen?.(chunk)} aria-label={copy.openSource(chunk.source)} className="inline-flex min-w-0 rounded-full focus-ring">{sourceContent}</Link>
               ) : onSourceOpen ? (
-                <button type="button" aria-label={copy.openSource(chunk.source)} onClick={() => onSourceOpen(chunk)} className="inline-flex min-w-0 rounded-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{sourceContent}</button>
+                <button type="button" aria-label={copy.openSource(chunk.source)} onClick={() => onSourceOpen(chunk)} className="inline-flex min-w-0 rounded-full text-left focus-ring">{sourceContent}</button>
               ) : (
                 <span className="inline-flex min-w-0">{sourceContent}</span>
               )}
               {onSelectionChange ? (
-                <button type="button" aria-pressed={Boolean(chunk.selected)} aria-label={`${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`} onClick={() => onSelectionChange(chunk.id, !chunk.selected)} className="ml-auto min-h-7 shrink-0 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{chunk.selected ? copy.exclude : copy.include}</button>
+                <button type="button" aria-pressed={Boolean(chunk.selected)} aria-label={`${chunk.selected ? copy.exclude : copy.include} ${chunk.source}`} onClick={() => onSelectionChange(chunk.id, !chunk.selected)} className="ml-auto min-h-7 shrink-0 rounded-md px-2 py-1 text-2xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-ring">{chunk.selected ? copy.exclude : copy.include}</button>
               ) : null}
               {chunk.actions ? <div className="ml-auto flex shrink-0 items-center gap-0.5">{chunk.actions}</div> : null}
             </div>

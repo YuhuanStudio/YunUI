@@ -14,7 +14,7 @@ export interface ListItemProps extends React.ButtonHTMLAttributes<HTMLButtonElem
  */
 export const ListItem = React.forwardRef<HTMLButtonElement, ListItemProps>(
     ({ className, asChild, children, ...props }, ref) => {
-        const classes = cn("dropdown-item w-full justify-start text-left hover:bg-muted", className);
+        const classes = cn("dropdown-item w-full justify-start text-left hover:bg-hover", className);
 
         // asChild: merge the row styling onto the provided child (e.g. a link).
         if (asChild && React.isValidElement<{ className?: string }>(children)) {

@@ -165,7 +165,7 @@ export function AISearchTrigger({
       transition={{ type: "spring", damping: 20, stiffness: 300 }}
       className={cn(
         position === "float" &&
-          "fixed bottom-6 right-6 z-50 shadow-lg rounded-full p-3",
+          "fixed bottom-6 right-6 z-50 shadow-overlay rounded-full p-3",
         "inline-flex items-center gap-2 transition-colors",
         className
       )}
@@ -305,7 +305,7 @@ export function AISearchPanel() {
             variants={expanded ? sidebarVariants : floatingVariants}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className={cn(
-              "fixed z-50 flex flex-col shadow-2xl overflow-hidden",
+              "fixed z-50 flex flex-col shadow-overlay overflow-hidden",
               "bg-fd-background border border-fd-border",
               expanded
                 ? "inset-y-0 right-0 rounded-none border-l border-r-0 border-t-0 border-b-0"
@@ -468,7 +468,7 @@ export function AISearchPanel() {
 
             {/* Footer */}
             <div className="px-3 py-2 border-t border-fd-border/50 flex items-center justify-between">
-              <p className="text-[10px] text-fd-muted-foreground/60">
+              <p className="text-2xs text-fd-muted-foreground/60">
                 {t.disclaimer}
               </p>
               {messages.length > 0 && (

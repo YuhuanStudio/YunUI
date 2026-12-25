@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
+import { FieldError, fieldClass } from "./parts";
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     /** Error message shown below the field; also switches the border to a red error style. */
@@ -24,20 +24,14 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                     aria-invalid={error ? true : undefined}
                     aria-describedby={describedByIds}
                     className={cn(
-                        "w-full px-4 py-3 bg-background border border-border rounded-xl text-base md:text-sm outline-none transition-colors resize-none",
-                        "placeholder:text-muted-foreground",
-                        "focus:border-ring focus:ring-2 focus:ring-ring/20",
-                        "disabled:opacity-50 disabled:cursor-not-allowed",
-                        error ? "border-(--error) focus:border-(--error)" : "border-border",
+                        fieldClass({ invalid: !!error }),
+                        "h-auto resize-none py-2",
                         className
                     )}
                     {...props}
                 />
                 {error && (
-                    <p id={errorId} className="mt-1.5 flex items-start gap-1 text-xs leading-4 text-error">
-                        <AlertCircle aria-hidden="true" className="mt-px size-3 shrink-0" />
-                        {error}
-                    </p>
+                    <FieldError id={errorId}>{error}</FieldError>
                 )}
             </div>
         );

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect } from "react";
+import { Button } from "../primitives/button";
 import { useYunUI } from "../adapters/context";
 
 /**
@@ -49,10 +50,10 @@ export function AccountLockedCard({
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-2.5 mb-8">
           <Image src={logoSrc} alt={appName} width={32} height={32} />
-          <span className="font-semibold text-[15px]">{appName}</span>
+          <span className="font-semibold text-sm">{appName}</span>
         </div>
 
-        <div className="p-6 bg-card border border-border rounded-xl">
+        <div className="p-6 bg-card border border-border rounded-2xl">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-error-soft">
             {icon}
           </div>
@@ -63,14 +64,14 @@ export function AccountLockedCard({
 
           <p className="text-sm text-muted-foreground mb-6 text-center">{appeal}</p>
 
-          <button
+          <Button
             type="button"
             onClick={onBack}
             disabled={loading}
-            className="w-full h-10 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="w-full"
           >
             {backLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

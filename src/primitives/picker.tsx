@@ -1,0 +1,783 @@
+"use client";
+
+import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { ListFilter, Loader2, Pin, Plus, Search, X } from "lucide-react";
+import { cn } from "../lib/cn";
+import { Chevron, panelClass } from "./parts";
+import { isComposingKey } from "../lib/composing";
+import { FloatingPanel } from "../lib/floating-panel";
+import { useDismissOnOutside } from "../lib/hooks";
+import { mergeLabels } from "../lib/merge-labels";
+import { canWindow, RowBlock, toBlocks, useShownBlocks } from "../lib/windowed-rows";
+
+// =====================================================
+// PICKER
+// The one "choose from a list" control. Single or several values, plain or searchable, local or
+// server-backed, grouped, filtered, pinned, or open to a typed value: all of it is options on this
+// component, so every list in a product opens, reads and answers the keyboard the same way.
+// The host supplies data; the row layout belongs to YunUI (see `PickerRow`).
+// =====================================================
+
+export interface PickerOption {
+    /** Reported to `onChange`. */
+    value: string;
+    /** The name: trigger text, first line of the row, and the main text searched. */
+    label: string;
+    /** One muted line under the name. Clipped to one line whatever is passed. */
+    description?: ReactNode;
+    /** Leading mark, drawn in a fixed 20px box. */
+    icon?: ReactNode;
+    /** Small glyphs after the name (capabilities, a warning). Drawn at 12px and muted. */
+    marks?: ReactNode;
+    /** Short trailing text: a size, a context length, why the row is off. */
+    meta?: ReactNode;
+    /** Group key. Rows of one group sit under one heading. */
+    group?: string;
+    /** Heading text; defaults to `group`. */
+    groupLabel?: string;
+    /** Mark beside the group's name in the filter menu. */
+    groupIcon?: ReactNode;
+    /** Extra text the search looks at (ids, aliases). */
+    searchText?: string;
+    disabled?: boolean;
+}
+
+export interface PickerFilter<O = PickerOption> {
+    key: string;
+    /** Row text in the filter menu. Falls back to `node`, then `key`. */
+    title?: string;
+    /** Mark (or whole label, when there is no `title`) in the filter menu. */
+    node?: ReactNode;
+    /** Every active filter must pass. */
+    match: (option: O) => boolean;
+}
+
+export interface PickerLabels {
+    placeholder?: string;
+    search?: string;
+    clearSearch?: string;
+    /** Name of the filter button. */
+    filters?: string;
+    clearFilters?: string;
+    /** Heading over the groups inside the filter menu. */
+    groups?: string;
+    pinned?: string;
+    pin?: string;
+    unpin?: string;
+    noResults?: string;
+    /** `multiple`: the count at the foot of the panel. */
+    selectedCount?: (count: number) => string;
+    /** `multiple`: the button that empties the selection, at the foot of the panel. */
+    clear?: string;
+    /** `multiple` with `clearable`: name of the clear button in the field. */
+    clearAll?: string;
+    maxReached?: string;
+    removeChip?: (label: string) => string;
+    moreCount?: (count: number) => string;
+    /** `allowCustom`: the row that takes the typed text. */
+    create?: (text: string) => string;
+}
+
+const LABELS: Required<PickerLabels> = {
+    placeholder: "Select…",
+    search: "Search…",
+    clearSearch: "Clear search",
+    filters: "Filters",
+    clearFilters: "Clear filters",
+    groups: "Source",
+    pinned: "Pinned",
+    pin: "Pin",
+    unpin: "Unpin",
+    noResults: "No results",
+    selectedCount: (n) => `${n} selected`,
+    clear: "Clear",
+    clearAll: "Clear all",
+    maxReached: "Maximum reached",
+    removeChip: (label) => `Remove ${label}`,
+    moreCount: (n) => `+${n}`,
+    create: (text) => `Use “${text}”`,
+};
+
+interface PickerBaseProps {
+    options: PickerOption[];
+    /** A search box at the top of the panel. `"auto"` shows it from nine options. @defaultValue "auto" */
+    searchable?: boolean | "auto";
+    /** The host does the searching: called with the text after a pause, and nothing is filtered here. */
+    onSearch?: (query: string) => void;
+    /** @defaultValue 250 */
+    searchDebounceMs?: number;
+    /** Options are on their way. */
+    loading?: boolean;
+    /** Called near the end of the list while `hasMore`. */
+    onLoadMore?: () => void;
+    hasMore?: boolean;
+    /** Offer the typed text as a value of its own (turns the search box on). A function decides which texts qualify. */
+    allowCustom?: boolean | ((text: string) => boolean);
+    /** Filters behind the button beside the search box; groups are listed there too. */
+    filters?: PickerFilter[];
+    pinned?: string[];
+    /** Shows the pin button on each row. */
+    onTogglePin?: (value: string) => void;
+    /** Pinned above the search box, visible whatever the list holds. */
+    header?: ReactNode;
+    /** Under the list; receives the number of rows shown. */
+    footer?: (count: number) => ReactNode;
+    /** Change it to clear the search and the filters without closing the panel. */
+    resetKey?: string | number;
+    /** `field` is the form control; `ghost` is bare text for a toolbar or a composer. @defaultValue "field" */
+    variant?: "field" | "ghost";
+    /** `md` 36px, `sm` 28px. @defaultValue "md" */
+    size?: "sm" | "md";
+    /** `anchor` keeps the panel as wide as the field; `auto` gives rich rows their own 352px. @defaultValue "auto" for grouped options and `ghost`, else "anchor" */
+    panelWidth?: "anchor" | "auto";
+    align?: "start" | "end";
+    /** A button in the field that empties it. */
+    clearable?: boolean;
+    disabled?: boolean;
+    labels?: PickerLabels;
+    /** Accessible name of the field when no visible label is tied to it. */
+    "aria-label"?: string;
+    id?: string;
+    className?: string;
+    /** @internal */
+    dataYunui?: string;
+}
+
+export interface PickerSingleProps extends PickerBaseProps {
+    multiple?: false;
+    value: string;
+    onChange: (value: string) => void;
+    max?: undefined;
+    maxChips?: undefined;
+}
+
+export interface PickerMultipleProps extends PickerBaseProps {
+    /** Several values: chips in the field, and the panel stays open. */
+    multiple: true;
+    value: string[];
+    onChange: (value: string[]) => void;
+    /** Largest number of values. */
+    max?: number;
+    /** Chips shown before the rest become "+N". @defaultValue 3 */
+    maxChips?: number;
+}
+
+export type PickerProps = PickerSingleProps | PickerMultipleProps;
+
+const focusRing = "focus-ring";
+const miniButton = cn("inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground", focusRing);
+
+const pickerPanelClass = cn(panelClass, "flex flex-col motion-pop");
+
+/** One control for choosing from a list. See the props: everything it can do is an option. */
+export function Picker(props: PickerProps) {
+    const {
+        options,
+        searchable = "auto",
+        onSearch,
+        searchDebounceMs = 250,
+        loading = false,
+        onLoadMore,
+        hasMore = false,
+        allowCustom = false,
+        filters,
+        pinned,
+        onTogglePin,
+        header,
+        footer,
+        resetKey,
+        variant = "field",
+        size = "md",
+        align = "start",
+        clearable = false,
+        disabled = false,
+        labels,
+        id,
+        className,
+        dataYunui = "picker-panel",
+        multiple,
+        max,
+        maxChips = 3,
+    } = props;
+    const L = mergeLabels(LABELS, labels);
+    const values = useMemo<string[]>(
+        () => (props.multiple ? props.value : props.value ? [props.value] : []),
+        [props.multiple, props.value],
+    );
+    const selected = useMemo(() => new Set(values), [values]);
+    const byValue = useMemo(() => new Map(options.map((o) => [o.value, o] as const)), [options]);
+    const atMax = !!multiple && max != null && values.length >= max;
+    const grouped = options.some((o) => o.group);
+    const panelWidth = props.panelWidth ?? (grouped || variant === "ghost" ? "auto" : "anchor");
+    const remote = !!onSearch;
+    const showSearch = remote || !!allowCustom || (searchable === "auto" ? options.length > 8 : searchable);
+
+    const [openState, setOpen] = useState(false);
+    const isOpen = openState && !disabled;
+    const [query, setQuery] = useState("");
+    const [group, setGroup] = useState<string | null>(null);
+    const [active, setActive] = useState<string[]>([]);
+    const [cursor, setCursor] = useState(-1);
+
+    const rootRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const filterRef = useRef<HTMLDivElement>(null);
+    // The filter menu is a layer of its own in the body; a press in it is a press in the picker.
+    const insideRefs = useMemo(() => [panelRef, filterRef], []);
+    const uid = useId();
+    const listId = `${uid}-list`;
+    const rowId = (value: string) => `${uid}-opt-${Array.from(value, (c) => c.codePointAt(0)!.toString(16)).join("-")}`;
+
+    useEffect(() => {
+        setQuery("");
+        setActive([]);
+        setGroup(null);
+    }, [resetKey]);
+
+    const close = (refocus = true) => {
+        setOpen(false);
+        if (!multiple) setQuery("");
+        if (refocus) triggerRef.current?.focus();
+    };
+    useDismissOnOutside(isOpen, () => close(false), rootRef, { escape: false, extraRefs: insideRefs });
+
+    // On window and used up there: the press closes this list only, not the dialog the field sits in.
+    useEffect(() => {
+        if (!isOpen) return;
+        const onEscape = (e: globalThis.KeyboardEvent) => {
+            if (e.key !== "Escape" || isComposingKey(e)) return;
+            if ((e.target as HTMLElement | null)?.closest?.("[data-yunui=picker-filter-menu]")) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            setQuery("");
+            triggerRef.current?.focus();
+        };
+        window.addEventListener("keydown", onEscape, true);
+        return () => window.removeEventListener("keydown", onEscape, true);
+    }, [isOpen]);
+
+    // The host searches: tell it, after a pause. The first empty text is its own starting list.
+    const onSearchRef = useRef(onSearch);
+    onSearchRef.current = onSearch;
+    const asked = useRef(false);
+    useEffect(() => {
+        if (!remote) return;
+        if (!asked.current) { asked.current = true; return; }
+        const timer = setTimeout(() => onSearchRef.current?.(query), searchDebounceMs);
+        return () => clearTimeout(timer);
+    }, [query, remote, searchDebounceMs]);
+
+    const groups = useMemo(() => {
+        const map = new Map<string, { label: string; icon?: ReactNode; count: number }>();
+        for (const o of options) {
+            if (!o.group) continue;
+            const g = map.get(o.group) ?? { label: o.groupLabel ?? o.group, icon: undefined, count: 0 };
+            g.icon ??= o.groupIcon;
+            g.count += 1;
+            map.set(o.group, g);
+        }
+        return map;
+    }, [options]);
+
+    const visible = useMemo(() => {
+        const q = remote ? "" : query.trim().toLowerCase();
+        const on = filters?.filter((f) => active.includes(f.key)) ?? [];
+        return options.filter((o) =>
+            (!q || `${o.label} ${o.value} ${o.searchText ?? ""} ${o.group ?? ""} ${o.groupLabel ?? ""}`.toLowerCase().includes(q))
+            && (!group || o.group === group)
+            && on.every((f) => f.match(o)));
+    }, [options, query, remote, filters, active, group]);
+
+    /** The list as drawn: pinned rows first, then one section per group in the order the host gave them. */
+    const sections = useMemo(() => {
+        const pins = new Set(pinned ?? []);
+        const top = visible.filter((o) => pins.has(o.value));
+        const rest = new Map<string, PickerOption[]>();
+        for (const o of visible) {
+            if (pins.has(o.value)) continue;
+            const key = o.group ?? "";
+            const rows = rest.get(key);
+            if (rows) rows.push(o);
+            else rest.set(key, [o]);
+        }
+        return { top, rest: [...rest] };
+    }, [visible, pinned]);
+
+    const flat = useMemo(() => [...sections.top, ...sections.rest.flatMap(([, rows]) => rows)], [sections]);
+    const blocked = (o: PickerOption) => !!o.disabled || (atMax && !selected.has(o.value));
+    const enabled = flat.filter((o) => !blocked(o));
+    const activeValue = enabled[cursor]?.value;
+
+    const typed = query.trim();
+    const custom = !!allowCustom && !!typed
+        && !options.some((o) => o.value.toLowerCase() === typed.toLowerCase() || o.label.toLowerCase() === typed.toLowerCase())
+        && (typeof allowCustom !== "function" || allowCustom(typed));
+
+    const emit = (next: string[]) => {
+        if (props.multiple) props.onChange(next);
+        else props.onChange(next[0] ?? "");
+    };
+    const pick = (value: string) => {
+        const option = byValue.get(value);
+        if (option && blocked(option)) return;
+        if (!multiple) {
+            emit([value]);
+            close();
+        } else if (selected.has(value)) emit(values.filter((v) => v !== value));
+        else if (!atMax) emit([...values, value]);
+    };
+
+    // A list without a search box starts on the current value, as a native select does. With one, nothing is
+    // highlighted until an arrow is pressed, and Enter takes the first match.
+    const enabledKey = enabled.map((o) => o.value).join("\u0000");
+    useEffect(() => {
+        if (!isOpen || showSearch) return setCursor(-1);
+        const at = enabled.findIndex((o) => selected.has(o.value));
+        setCursor(at >= 0 ? at : 0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, query, group, active, enabledKey, showSearch]);
+
+    const firstSelected = values[0];
+    useEffect(() => {
+        if (!isOpen) return;
+        const timer = setTimeout(() => {
+            // WebKit does not focus a pressed button, and without focus the arrows go nowhere.
+            (showSearch ? inputRef.current : triggerRef.current)?.focus();
+            if (firstSelected) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
+        }, 0);
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
+    useEffect(() => {
+        if (!isOpen || !activeValue) return;
+        listRef.current?.querySelector(`[data-model-id="${CSS.escape(activeValue)}"]`)?.scrollIntoView?.({ block: "nearest" });
+    }, [activeValue, isOpen]);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+        if (disabled || isComposingKey(e)) return;
+        // Pins, filters and chips are buttons of their own.
+        if (e.target !== inputRef.current && e.target !== triggerRef.current) return;
+        const last = enabled.length - 1;
+        if (!isOpen) {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setOpen(true); }
+            return;
+        }
+        switch (e.key) {
+            case "ArrowDown": e.preventDefault(); return setCursor((i) => Math.min(i + 1, last));
+            case "ArrowUp": e.preventDefault(); return setCursor((i) => (i < 0 ? last : Math.max(i - 1, 0)));
+            // In a text box these move the caret, unless a row is already highlighted.
+            case "Home": if (!showSearch || cursor >= 0) { e.preventDefault(); setCursor(0); } return;
+            case "End": if (!showSearch || cursor >= 0) { e.preventDefault(); setCursor(last); } return;
+            case "Enter": {
+                e.preventDefault();
+                const row = enabled[cursor];
+                if (row) pick(row.value);
+                else if (custom) pick(typed);
+                else if (enabled[0]) pick(enabled[0].value);
+                return;
+            }
+            case " ":
+                if ((!showSearch || !query) && enabled[cursor]) { e.preventDefault(); pick(enabled[cursor].value); }
+                return;
+            case "Backspace":
+                if (multiple && showSearch && !query && values.length) emit(values.slice(0, -1));
+                return;
+            case "Tab": if (panelWidth === "anchor") setOpen(false);
+        }
+    };
+
+    // Pinning moves the row to another section; the keyboard stays on its pin button.
+    const pinFocus = useRef<{ value: string; source: HTMLButtonElement } | null>(null);
+    useEffect(() => {
+        const wanted = pinFocus.current;
+        if (!wanted || wanted.source.isConnected) return;
+        pinFocus.current = null;
+        if (document.activeElement === document.body) listRef.current?.querySelector<HTMLButtonElement>(`button[data-pin-id="${rowId(wanted.value)}"]`)?.focus();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pinned, isOpen]);
+
+    const windowed = canWindow(visible.length);
+    const [shownBlocks, setShownBlock] = useShownBlocks();
+    const position = useMemo(() => (windowed ? new Map(flat.map((o, i) => [o.value, i + 1])) : null), [windowed, flat]);
+    const inDocument = windowed
+        ? [...sections.top, ...sections.rest.flatMap(([, rows]) => toBlocks(rows).filter((b) => shownBlocks.has(b[0].value)).flat())]
+        : flat;
+
+    const row = (o: PickerOption, isPinned = false) => (
+        <PickerRow
+            key={o.value}
+            option={o}
+            domId={rowId(o.value)}
+            position={position?.get(o.value)}
+            total={position ? flat.length : undefined}
+            selected={selected.has(o.value)}
+            active={o.value === activeValue}
+            disabled={blocked(o)}
+            onSelect={() => pick(o.value)}
+            pin={onTogglePin && {
+                on: isPinned,
+                label: isPinned ? L.unpin : L.pin,
+                toggle: (source) => {
+                    pinFocus.current = document.activeElement === source ? { value: o.value, source } : null;
+                    onTogglePin(o.value);
+                },
+            }}
+            context={[isPinned && L.pinned, o.group && (o.groupLabel ?? o.group)].filter(Boolean).join(", ") || undefined}
+        />
+    );
+
+    const filterable = (filters?.length ?? 0) > 0 || (groups.size > 1 && options.length > 8);
+    const single = multiple ? undefined : byValue.get(values[0]) ?? (values[0] ? { value: values[0], label: values[0] } as PickerOption : undefined);
+    const toggle = () => !disabled && setOpen((o) => !o);
+    const highlightedId = activeValue ? rowId(activeValue) : undefined;
+    const triggerAria = {
+        "aria-haspopup": "listbox" as const,
+        "aria-expanded": isOpen,
+        "aria-controls": isOpen ? listId : undefined,
+        "aria-activedescendant": isOpen && !showSearch ? highlightedId : undefined,
+    };
+    const field = cn(
+        "flex w-full items-center gap-2 text-left transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)",
+        size === "sm" ? "h-7 rounded-lg px-2 text-xs" : "h-9 rounded-xl px-3 text-sm",
+        variant === "field" ? "border border-border bg-card hover:border-edge" : "hover:bg-hover",
+        isOpen && (variant === "field" ? "border-edge" : "bg-hover"),
+        disabled && "pointer-events-none opacity-50",
+    );
+    const listbox = {
+        id: listId,
+        role: "listbox",
+        "aria-label": props["aria-label"] ?? L.placeholder,
+        "aria-multiselectable": multiple || undefined,
+        "aria-owns": inDocument.length || custom ? [...inDocument.map((o) => rowId(o.value)), ...(custom ? [`${uid}-custom`] : [])].join(" ") : `${uid}-empty`,
+    };
+    const chevron = <Chevron open={isOpen} />;
+
+    return (
+        <div ref={rootRef} className={cn("relative", variant === "ghost" ? "w-fit max-w-full" : "w-full", className)} onKeyDown={onKeyDown}>
+            {multiple ? (
+                <div data-yunui="picker-field" onClick={toggle} className={cn(field, "cursor-pointer gap-1 pr-1.5", values.length > 0 && "pl-1.5", "focus-within:ring-2 focus-within:ring-ring/40")}>
+                    <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+                        {values.length === 0 && <span className="truncate text-muted-foreground">{L.placeholder}</span>}
+                        {values.slice(0, Math.max(0, maxChips)).map((value) => {
+                            const o = byValue.get(value);
+                            const label = o?.label ?? value;
+                            return (
+                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-0 shrink items-center gap-1 rounded-md bg-hover pl-1.5 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
+                                    {o?.icon && <Mark>{o.icon}</Mark>}
+                                    <span className="min-w-0 max-w-36 truncate">{label}</span>
+                                    <button type="button" disabled={disabled} aria-label={L.removeChip(label)} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn(miniButton, size === "sm" && "size-5")}>
+                                        <X size={11} aria-hidden />
+                                    </button>
+                                </span>
+                            );
+                        })}
+                        {values.length > maxChips && (
+                            <span title={values.slice(maxChips).map((v) => byValue.get(v)?.label ?? v).join(", ")} className="shrink-0 px-1 text-xs tabular-nums text-muted-foreground">
+                                {L.moreCount(values.length - maxChips)}
+                            </span>
+                        )}
+                    </span>
+                    {clearable && values.length > 0 && (
+                        <button type="button" disabled={disabled} title={L.clearAll} aria-label={L.clearAll} onClick={(e) => { e.stopPropagation(); emit([]); }} className={miniButton}>
+                            <X size={13} aria-hidden />
+                        </button>
+                    )}
+                    <button
+                        ref={triggerRef}
+                        id={id}
+                        type="button"
+                        disabled={disabled}
+                        onClick={(e) => { e.stopPropagation(); toggle(); }}
+                        aria-label={values.length ? `${props["aria-label"] ?? L.placeholder} (${L.selectedCount(values.length)})` : props["aria-label"] ?? L.placeholder}
+                        {...triggerAria}
+                        className={cn(miniButton, "hover:bg-transparent")}
+                    >
+                        {chevron}
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && `${props["aria-label"]}: ${single?.label ?? L.placeholder}`} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
+                        {single?.icon && <Mark>{single.icon}</Mark>}
+                        <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
+                        {!(clearable && single) && chevron}
+                    </button>
+                    {clearable && single && !disabled && (
+                        <button type="button" aria-label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className={cn(miniButton, "absolute right-1.5 top-1/2 -translate-y-1/2")}>
+                            <X size={13} aria-hidden />
+                        </button>
+                    )}
+                </>
+            )}
+
+            {isOpen && (
+                <FloatingPanel
+                    ref={panelRef}
+                    anchorRef={rootRef}
+                    align={align}
+                    matchWidth={panelWidth === "anchor"}
+                    tabExits={panelWidth === "anchor"}
+                    maxHeightLimit="min(26rem, calc(100dvh - 5rem))"
+                    data-yunui={dataYunui}
+                    className={cn(pickerPanelClass, panelWidth === "auto" && (grouped ? "w-88 max-w-[calc(100vw-1rem)]" : "w-max min-w-44 max-w-80"))}
+                >
+                    {header != null && <div className="shrink-0 border-b border-hairline p-1.5">{header}</div>}
+                    {showSearch && (
+                        <div className="flex h-10 shrink-0 items-center gap-2 border-b border-hairline pl-3 pr-1.5">
+                            <Search size={14} aria-hidden className="shrink-0 text-muted-foreground" />
+                            <input
+                                ref={inputRef}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder={L.search}
+                                aria-label={L.search}
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-expanded
+                                aria-controls={listId}
+                                aria-activedescendant={highlightedId}
+                                autoComplete="off"
+                                spellCheck={false}
+                                // 16px on a phone: iOS zooms the page into any smaller field that takes focus.
+                                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui"
+                            />
+                            {loading
+                                ? <span className="inline-flex size-6 items-center justify-center text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></span>
+                                : query && (
+                                    <button type="button" title={L.clearSearch} aria-label={L.clearSearch} onClick={() => { setQuery(""); inputRef.current?.focus(); }} className={miniButton}>
+                                        <X size={13} aria-hidden />
+                                    </button>
+                                )}
+                            {filterable && (
+                                <FilterMenu
+                                    menuRef={filterRef}
+                                    filters={filters ?? []}
+                                    active={active}
+                                    onToggle={(key) => setActive((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]))}
+                                    groups={groups}
+                                    group={group}
+                                    onGroup={(key) => setGroup((now) => (now === key ? null : key))}
+                                    onClear={() => { setActive([]); setGroup(null); }}
+                                    labels={L}
+                                />
+                            )}
+                        </div>
+                    )}
+                    <div
+                        ref={listRef}
+                        {...(onTogglePin ? undefined : listbox)}
+                        onMouseMove={() => showSearch && setCursor((i) => (i === -1 ? i : -1))}
+                        onScroll={(e) => {
+                            const el = e.currentTarget;
+                            if (onLoadMore && hasMore && !loading && el.scrollHeight - el.scrollTop - el.clientHeight < 48) onLoadMore();
+                        }}
+                        // RowBlock corrects the offset itself; the browser doing it too would correct twice.
+                        style={windowed ? { overflowAnchor: "none" } : undefined}
+                        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]"
+                    >
+                        {/* A listbox holds options only: with pin buttons in the rows it stands apart and owns them. */}
+                        {onTogglePin && <div {...listbox} />}
+                        {sections.top.length > 0 && (
+                            <Section title={L.pinned}>{sections.top.map((o) => row(o, true))}</Section>
+                        )}
+                        {sections.rest.map(([key, rows], at) => (
+                            <Section key={key} title={key && groups.size + (sections.top.length ? 1 : 0) > 1 ? groups.get(key)?.label : undefined}>
+                                {windowed
+                                    ? toBlocks(rows).map((block, index) => (
+                                        <RowBlock
+                                            key={block[0].value}
+                                            listRef={listRef}
+                                            count={block.length}
+                                            keep={(at === 0 && index === 0) || block.some((o) => o.value === activeValue || o.value === firstSelected)}
+                                            onShown={(shown) => setShownBlock(block[0].value, shown)}
+                                        >
+                                            {() => block.map((o) => row(o))}
+                                        </RowBlock>
+                                    ))
+                                    : rows.map((o) => row(o))}
+                            </Section>
+                        ))}
+                        {custom && (
+                            <button type="button" role="option" aria-selected="false" id={`${uid}-custom`} onClick={() => pick(typed)} className={cn("dropdown-item min-h-8 w-full gap-2 text-left", focusRing)}>
+                                <Mark><Plus size={14} aria-hidden /></Mark>
+                                <span className="min-w-0 flex-1 truncate">{L.create(typed)}</span>
+                            </button>
+                        )}
+                        {visible.length === 0 && !custom && !loading && (
+                            <div id={`${uid}-empty`} role="option" aria-disabled="true" aria-selected="false" className="px-3 py-6 text-center text-ui text-muted-foreground">{L.noResults}</div>
+                        )}
+                        {loading && (
+                            <div className="flex justify-center py-3 text-muted-foreground"><Loader2 size={14} aria-hidden className="animate-spin" /></div>
+                        )}
+                    </div>
+                    {footer && visible.length > 0 && (
+                        <div className="shrink-0 border-t border-hairline px-3 py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
+                    )}
+                    {multiple && (
+                        <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 border-t border-hairline pl-3 pr-1.5 text-xs text-muted-foreground">
+                            <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>
+                            {atMax && <span className="truncate">{L.maxReached}</span>}
+                            {values.length > 0 && (
+                                <button type="button" onClick={() => emit([])} className={cn("ml-auto h-6 rounded-md px-2 transition-colors hover:bg-hover hover:text-foreground", focusRing)}>{L.clear}</button>
+                            )}
+                        </div>
+                    )}
+                </FloatingPanel>
+            )}
+        </div>
+    );
+}
+
+/** Leading mark in a fixed box, so names line up whatever the host's artwork measures. */
+function Mark({ children }: { children: ReactNode }) {
+    return <span className="flex size-5 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-5 [&>*]:max-w-5">{children}</span>;
+}
+
+function Section({ title, children }: { title?: string; children: ReactNode }) {
+    return (
+        <div role="presentation" className="[&+&]:mt-1">
+            {title && (
+                <div aria-hidden="true" data-yunui="picker-heading" className="sticky -top-1 z-10 truncate bg-popover pl-5 pr-2 pb-1 pt-2 text-2xs font-medium text-muted-foreground">{title}</div>
+            )}
+            {children}
+        </div>
+    );
+}
+
+interface PickerRowProps {
+    option: Omit<PickerOption, "value"> & { value: string };
+    domId?: string;
+    selected?: boolean;
+    active?: boolean;
+    disabled?: boolean;
+    onSelect: () => void;
+    pin?: { on: boolean; label: string; toggle: (source: HTMLButtonElement) => void };
+    /** Place in the whole list and its length, when only part of the list is in the document. */
+    position?: number;
+    total?: number;
+    /** Read after the row: its group, "Pinned". */
+    context?: string;
+}
+
+/**
+ * One row, and the only place a list row is laid out: the mark; name and short text on the first line;
+ * the muted line and the glyphs on the second. A chosen row is marked by the line at its left and by nothing else. Host content is held to these sizes, so a row never grows or wraps.
+ */
+export const PickerRow = memo(function PickerRow({ option, domId, selected, active, disabled, onSelect, pin, position, total, context }: PickerRowProps) {
+    const detail = option.description != null && option.description !== false && option.description !== "";
+    const marks = option.marks && <span className="flex shrink-0 items-center gap-1 text-muted-foreground [&_*]:text-current [&_svg]:size-3">{option.marks}</span>;
+    return (
+        <div
+            role="presentation"
+            data-model-id={option.value}
+            data-highlighted={active ? "" : undefined}
+            data-lines={detail ? 2 : undefined}
+            onClick={disabled ? undefined : onSelect}
+            className={cn(
+                // The bar at the left, its hover and its chosen state are the house menu row's.
+                "dropdown-item group/row py-0 pr-2",
+                selected && "active",
+                disabled ? "pointer-events-none cursor-default opacity-50" : "cursor-pointer",
+            )}
+        >
+            <div
+                id={domId}
+                role="option"
+                aria-selected={!!selected}
+                aria-disabled={disabled || undefined}
+                aria-posinset={position}
+                aria-setsize={total}
+                aria-description={context}
+                className={cn("flex min-w-0 flex-1 items-center gap-2", detail ? "min-h-11 py-1" : "min-h-8 py-1")}
+            >
+                {option.icon && <Mark>{option.icon}</Mark>}
+                <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex min-w-0 items-center gap-2">
+                        <span title={option.label} className={cn("min-w-0 flex-1 truncate text-ui")}>{option.label}</span>
+                        {!detail && marks}
+                        {option.meta != null && option.meta !== false && (
+                            <span className="max-w-32 shrink-0 truncate text-2xs font-normal tabular-nums text-muted-foreground [&_*]:text-2xs">{option.meta}</span>
+                        )}
+                    </span>
+                    {/* The glyphs share the second line: beside the name they took the room that tells two models apart. */}
+                    {detail && (
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate">
+                                {typeof option.description === "string" ? <span>{option.description}</span> : option.description}
+                            </span>
+                            {marks}
+                        </span>
+                    )}
+                </span>
+            </div>
+            {pin && (
+                <button
+                    type="button"
+                    data-pin-id={domId}
+                    aria-label={pin.label}
+                    aria-pressed={pin.on}
+                    aria-describedby={domId}
+                    onClick={(e) => { e.stopPropagation(); pin.toggle(e.currentTarget); }}
+                    className={cn(
+                        miniButton,
+                        "mr-1 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-0 [@media(hover:hover)]:bg-popover [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:hover:bg-popover [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
+                        pin.on && "text-foreground",
+                    )}
+                >
+                    <Pin size={13} aria-hidden className={pin.on ? "fill-current" : undefined} />
+                </button>
+            )}
+        </div>
+    );
+});
+
+function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup, onClear, labels: L }: {
+    filters: PickerFilter[];
+    active: string[];
+    onToggle: (key: string) => void;
+    groups: Map<string, { label: string; icon?: ReactNode; count: number }>;
+    group: string | null;
+    onGroup: (key: string) => void;
+    onClear: () => void;
+    labels: Required<PickerLabels>;
+    menuRef: RefObject<HTMLDivElement | null>;
+}) {
+    const count = active.length + (group ? 1 : 0);
+    const item = (key: string, on: boolean, toggle: () => void, text: ReactNode, mark?: ReactNode, trailing?: ReactNode) => (
+        <button key={key} type="button" aria-pressed={on} onClick={toggle} className={cn("dropdown-item h-8 w-full gap-2 text-left", on && "active", focusRing)}>
+            {mark && <span aria-hidden className="flex size-4 shrink-0 items-center justify-center overflow-hidden [&_*]:text-current">{mark}</span>}
+            <span className="min-w-0 flex-1 truncate [&_svg]:text-current">{text}</span>
+            {trailing}
+        </button>
+    );
+    return (
+        <PopoverPrimitive.Root>
+            <PopoverPrimitive.Trigger asChild>
+                <button type="button" title={L.filters} aria-label={count ? `${L.filters} (${count})` : L.filters} className={cn(miniButton, "relative size-7", count > 0 && "bg-selected text-foreground")}>
+                    <ListFilter size={14} aria-hidden />
+                </button>
+            </PopoverPrimitive.Trigger>
+            <PopoverPrimitive.Portal>
+                <PopoverPrimitive.Content ref={menuRef} align="end" sideOffset={6} collisionPadding={8} data-yunui="picker-filter-menu" className={cn(pickerPanelClass, "max-h-(--radix-popover-content-available-height) w-56 origin-(--radix-popover-content-transform-origin) outline-none")}>
+                    <div className="min-h-0 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
+                        {filters.map((f) => item(f.key, active.includes(f.key), () => onToggle(f.key), f.title ?? f.node ?? f.key, f.title ? f.node : undefined))}
+                        {groups.size > 1 && (
+                            <>
+                                <div className={cn("pb-1 pl-5 pr-2 pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-1 border-t border-hairline")}>{L.groups}</div>
+                                {[...groups].map(([key, g]) => item(`group:${key}`, group === key, () => onGroup(key), g.label, g.icon, <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{g.count}</span>))}
+                            </>
+                        )}
+                    </div>
+                    {count > 0 && (
+                        <div className="shrink-0 border-t border-hairline p-1">{item("clear", false, onClear, L.clearFilters)}</div>
+                    )}
+                </PopoverPrimitive.Content>
+            </PopoverPrimitive.Portal>
+        </PopoverPrimitive.Root>
+    );
+}

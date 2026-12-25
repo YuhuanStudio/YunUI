@@ -19,10 +19,10 @@ export function Alert({ className, variant = "info", title, icon, children, ...p
     // Calm tint: a 6% wash of the signal colour on the page surface, body text in the page ink, and the
     // signal colour only on the icon and the title. (The 10% wash with coloured body text read as a poster.)
     const styles = {
-        info: "bg-[color-mix(in_srgb,var(--info)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--info)_22%,var(--border-default,var(--border)))]",
-        success: "bg-[color-mix(in_srgb,var(--success)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--success)_22%,var(--border-default,var(--border)))]",
-        warning: "bg-[color-mix(in_srgb,var(--warning)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--warning)_22%,var(--border-default,var(--border)))]",
-        error: "bg-[color-mix(in_srgb,var(--error)_6%,var(--bg-card))] border-[color-mix(in_srgb,var(--error)_22%,var(--border-default,var(--border)))]",
+        info: "surface-info",
+        success: "surface-success",
+        warning: "surface-warning",
+        error: "surface-error",
         accent: "bg-accent-soft border-accent-soft",
         // Quiet notice: the surface and text of the page, for states that are information, not a signal.
         neutral: "bg-muted border-border",

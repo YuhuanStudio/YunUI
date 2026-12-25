@@ -50,7 +50,7 @@ export const BentoCard = ({
                 // The richer glow treatment belongs to `FeatureCard`, which is a
                 // faithful extraction of Yunxin's marketing tile; keeping it out
                 // of here stops the two from competing.
-                "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-px hover:shadow-md",
+                "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-px hover:shadow-raised",
                 className
             )}
         >
@@ -61,13 +61,13 @@ export const BentoCard = ({
             />
             {header}
             <div className="relative">
-                <div className="mb-2 text-[var(--text-primary)]">
+                <div className="mb-2 text-foreground">
                     {icon}
                 </div>
-                <div className="font-semibold text-[var(--text-primary)] text-lg mb-2 mt-2">
+                <div className="font-semibold text-foreground text-lg mb-2 mt-2">
                     {title}
                 </div>
-                <div className="font-normal text-[var(--text-secondary)] text-sm leading-relaxed">
+                <div className="font-normal text-soft text-sm leading-relaxed">
                     {description}
                 </div>
             </div>

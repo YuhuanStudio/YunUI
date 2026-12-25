@@ -51,16 +51,16 @@ export function DisclosureCard({
             onOpenChange={setOpen}
             data-yunui="disclosure-card"
             data-state={isOpen ? "open" : "closed"}
-            className={cn("rounded-[20px] border border-(--border-hairline) bg-(--bg-card) p-3", className)}
+            className={cn("rounded-2xl border border-border bg-card p-3", className)}
         >
             <CollapsibleTrigger asChild>
                 <button
                     type="button"
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                    className="hit-area flex w-full cursor-pointer items-center gap-2 rounded-md text-left focus-ring"
                 >
-                    <span className="shrink-0 text-xs font-medium text-(--text-primary)">{title}</span>
+                    <span className="shrink-0 text-ui font-medium text-foreground">{title}</span>
                     {!isOpen && summary != null ? (
-                        <span data-slot="summary" className="min-w-0 flex-1 truncate text-[0.8125rem] leading-snug text-(--text-tertiary)">
+                        <span data-slot="summary" className="min-w-0 flex-1 truncate text-ui leading-snug text-muted-foreground">
                             {summary}
                         </span>
                     ) : (
@@ -71,7 +71,7 @@ export function DisclosureCard({
                         size={10}
                         strokeWidth={2.5}
                         className={cn(
-                            "shrink-0 text-(--text-muted) transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
+                            "shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-out motion-reduce:transition-none",
                             !isOpen && "-rotate-90"
                         )}
                     />

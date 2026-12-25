@@ -63,7 +63,7 @@ export function OAuthButtons({ providers, onSelect, loadingId = null, dividerLab
                         title={buttonLabel(p.name)}
                         aria-label={buttonLabel(p.name)}
                         aria-busy={loadingId === p.id || undefined}
-                        className="w-10 h-10 flex items-center justify-center rounded-full border border-border bg-transparent transition-[transform,background-color,color] duration-(--dur-fast) ease-(--ease-standard) hover:scale-110 hover:bg-muted hover:shadow-md active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent disabled:hover:shadow-none"
+                        className="w-10 h-10 flex items-center justify-center rounded-full border border-border bg-transparent transition-[transform,background-color,color] duration-(--dur-fast) ease-(--ease-standard) hover:scale-110 hover:bg-hover hover:shadow-raised active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent disabled:hover:shadow-none focus-ring"
                     >
                         {loadingId === p.id ? spinner : p.icon}
                     </button>

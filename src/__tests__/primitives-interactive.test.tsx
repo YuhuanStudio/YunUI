@@ -249,7 +249,7 @@ describe("Tabs", () => {
       "false"
     );
     expect(screen.getByRole("tab", { name: "Password" })).toHaveClass(
-      "data-[state=inactive]:text-foreground/70"
+      "data-[state=inactive]:text-soft"
     );
 
     expect(screen.getByText("Account panel")).toBeInTheDocument();

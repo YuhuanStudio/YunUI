@@ -154,7 +154,7 @@ export function ApprovalQuestion({
     };
 
     return (
-        <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-xl border border-border/70 bg-card p-3.5 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
+        <section data-yunui="approval-question" className={cn("w-full max-w-md rounded-xl border border-hairline bg-card p-3.5 shadow-none", className)} aria-labelledby={`${generatedId}-title`} aria-busy={submitting || undefined}>
             <div className="mb-2.5 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <div aria-live="polite" aria-atomic="true">
@@ -163,7 +163,7 @@ export function ApprovalQuestion({
                     </div>
                     {question.message != null ? <div className="mt-1 text-xs text-muted-foreground">{question.message}</div> : null}
                 </div>
-                {onDismiss ? <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-(--text-primary) active:text-(--text-primary)" disabled={disabled || submitting} onClick={onDismiss} aria-label={copy.dismiss}><X aria-hidden className="h-3.5 w-3.5" /></Button> : null}
+                {onDismiss ? <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground active:text-foreground" disabled={disabled || submitting} onClick={onDismiss} aria-label={copy.dismiss}><X aria-hidden className="h-3.5 w-3.5" /></Button> : null}
             </div>
 
             <fieldset className="min-w-0" aria-labelledby={`${generatedId}-title`}>
@@ -181,7 +181,7 @@ export function ApprovalQuestion({
                             const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
                             const labelId = `${inputId}-label`;
                             return (
-                                <div key={option.id} className={cn("transition-colors", checked && "bg-muted/50", !option.disabled && !disabled && !submitting && "hover:bg-muted/50")}>
+                                <div key={option.id} className={cn("transition-colors", checked && "bg-muted", !option.disabled && !disabled && !submitting && "hover:bg-hover")}>
                                     <label htmlFor={inputId} className={cn("flex min-h-9 cursor-pointer items-start gap-2.5 px-2 py-1.5", (option.disabled || disabled || submitting) && "cursor-not-allowed opacity-50")}>
                                         <RadioGroupItem id={inputId} value={option.id} disabled={disabled || submitting || option.disabled} aria-labelledby={labelId} className="mt-0.5" />
                                         <span id={labelId} className="min-w-0 flex-1 text-sm text-foreground">
@@ -197,7 +197,7 @@ export function ApprovalQuestion({
                             const otherId = `${generatedId}-${domPart(question.id)}-${domPart(question.other!.id)}`;
                             const otherLabelId = `${otherId}-label`;
                             return (
-                                <div key={question.other.id} className={cn("transition-colors", otherSelected && "bg-muted/50", !disabled && !submitting && "hover:bg-muted/50")}>
+                                <div key={question.other.id} className={cn("transition-colors", otherSelected && "bg-muted", !disabled && !submitting && "hover:bg-hover")}>
                                     <label htmlFor={otherId} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-sm text-foreground", (disabled || submitting) && "cursor-not-allowed opacity-50")}>
                                         <RadioGroupItem id={otherId} value={question.other.id} disabled={disabled || submitting} aria-labelledby={otherLabelId} />
                                         <span id={otherLabelId}>{question.other.label}</span>
@@ -209,7 +209,7 @@ export function ApprovalQuestion({
                                             onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
                                             placeholder={question.other.placeholder ?? copy.otherPlaceholder}
                                             aria-label={question.other.placeholder ?? copy.otherPlaceholder}
-                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus-ring"
                                         />
                                     ) : null}
                                 </div>
@@ -223,7 +223,7 @@ export function ApprovalQuestion({
                             const inputId = `${generatedId}-${domPart(question.id)}-${domPart(option.id)}`;
                             const labelId = `${inputId}-label`;
                             return (
-                                <label key={option.id} htmlFor={inputId} className={cn("flex min-h-9 cursor-pointer items-start gap-2.5 px-2 py-1.5 transition-colors", checked && "bg-muted/50", !option.disabled && !disabled && !submitting && "hover:bg-muted/50", (option.disabled || disabled || submitting) && "cursor-not-allowed opacity-50")}>
+                                <label key={option.id} htmlFor={inputId} className={cn("flex min-h-9 cursor-pointer items-start gap-2.5 px-2 py-1.5 transition-colors", checked && "bg-muted", !option.disabled && !disabled && !submitting && "hover:bg-hover", (option.disabled || disabled || submitting) && "cursor-not-allowed opacity-50")}>
                                     <Checkbox id={inputId} checked={checked} disabled={disabled || submitting || option.disabled} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />
                                     <span id={labelId} className="min-w-0 flex-1 text-sm text-foreground">
                                         <span className="block">{option.label}</span>
@@ -237,8 +237,8 @@ export function ApprovalQuestion({
                             const otherId = `${generatedId}-${domPart(question.id)}-${domPart(question.other!.id)}`;
                             const otherLabelId = `${otherId}-label`;
                             return (
-                                <div className={cn("transition-colors", otherSelected && "bg-muted/50")}>
-                                    <label htmlFor={otherId} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-sm text-foreground transition-colors", !disabled && !submitting && "hover:bg-muted/50", (disabled || submitting) && "cursor-not-allowed opacity-50")}>
+                                <div className={cn("transition-colors", otherSelected && "bg-muted")}>
+                                    <label htmlFor={otherId} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-sm text-foreground transition-colors", !disabled && !submitting && "hover:bg-hover", (disabled || submitting) && "cursor-not-allowed opacity-50")}>
                                         <Checkbox id={otherId} checked={otherSelected} disabled={disabled || submitting} onCheckedChange={() => toggleOption(question.other!.id)} aria-labelledby={otherLabelId} />
                                         <span id={otherLabelId}>{question.other.label}</span>
                                     </label>
@@ -249,7 +249,7 @@ export function ApprovalQuestion({
                                             onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
                                             placeholder={question.other.placeholder ?? copy.otherPlaceholder}
                                             aria-label={question.other.placeholder ?? copy.otherPlaceholder}
-                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="mb-2 ml-9 w-[calc(100%-2.75rem)] rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus-ring"
                                         />
                                     ) : null}
                                 </div>

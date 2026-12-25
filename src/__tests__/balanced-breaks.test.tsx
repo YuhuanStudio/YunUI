@@ -38,9 +38,9 @@ describe("SegmentedSelect wrap / fill", () => {
     });
     afterEach(() => spy.mockRestore());
 
-    it("default markup is unchanged (single wrapping flex row)", () => {
+    it("without them it is one tray", () => {
         const { container } = render(<SegmentedSelect options={options} value="a" onChange={() => {}} />);
-        expect((container.firstChild as HTMLElement).className).toBe("flex gap-1 flex-wrap");
+        expect(container.querySelector('[role="tablist"]')).not.toBeNull();
         expect(container.querySelector("[data-line]")).toBeNull();
     });
     it("wrap balances six options into 3 + 3", () => {

@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 
-/** CTA button with an animated shimmer sweep and a trailing arrow; renders a Link when `href` is set. */
+/** The large primary button with a trailing arrow and a sheen that crosses it on hover; renders a Link when `href` is set. */
 export function ShinyButton({
     children,
     className,
@@ -22,26 +22,26 @@ export function ShinyButton({
     const ButtonContent = (
         <div
             className={cn(
-                "group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-(--text-primary) px-5 py-2.5 text-[15px] leading-[1.375rem] font-semibold text-background transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:ring-2 hover:ring-(--accent) hover:ring-offset-2 hover:ring-offset-background",
+                "btn btn-primary btn-lg group relative overflow-hidden",
                 className
             )}
         >
             <span className="relative z-10 flex items-center gap-2">
                 {children}
-                <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </span>
             {/* No `-z-10` here: the parent is `relative` with z-index auto, which is
                 NOT a stacking context, so a negative-z child escapes to the root and
                 paints behind the parent's opaque fill — the sheen was invisible. Plain
                 `absolute` already sits above the background and below the `z-10` label. */}
-            <div className="absolute inset-0 block animate-shimmer bg-linear-to-r from-transparent via-(--text-primary)/10 to-transparent bg-size-[200%_100%]" />
+            <div className="yunui-shine absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-background/25 to-transparent" />
         </div>
     );
 
     // Keyboard focus ring lives on the actual focusable element (the anchor /
     // button), not the inner styled div, so it shows for keyboard users.
     const focusCls =
-        "rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+        "rounded-xl focus-ring";
 
     if (href) {
         return <Link href={href} onClick={onClick} className={focusCls}>{ButtonContent}</Link>;

@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import { cn } from "../lib/cn";
+import { StateMessage } from "../primitives/state-message";
 
 export interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
     /** The message — "No results", "Nothing to review". */
@@ -13,12 +13,6 @@ export interface TableStateProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * The single muted line an empty or loading table/panel shows in place of rows.
- *
- * Yunxin repeats this shape **39 times** across its dashboard and admin pages —
- * as `card p-8 text-center text-muted-foreground`, as `p-8 …`, and as `py-8 …`,
- * i.e. three spellings of one idea. This is deliberately *not*
- * {@link EmptyState}: that is the big icon + title + description + action block
- * for a whole screen; this is the one-line cell inside a table.
  */
 export function TableState({
     children,
@@ -27,19 +21,7 @@ export function TableState({
     className,
     ...props
 }: TableStateProps) {
-    return (
-        <div
-            className={cn(
-                "flex items-center justify-center gap-2 p-8 text-center text-sm text-muted-foreground",
-                surface === "card" && "card",
-                className,
-            )}
-            {...props}
-        >
-            {loading && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
-            {children}
-        </div>
-    );
+    return <StateMessage status={loading ? "loading" : "empty"} size="line" title={children} className={cn("p-8", surface === "card" && "card", className)} {...props} />;
 }
 
 export interface StatGridProps extends HTMLAttributes<HTMLDivElement> {

@@ -103,7 +103,7 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
   const right = (results ?? []).filter((r) => r.correct).length;
 
   return (
-    <section className={cn("rounded-xl border border-border bg-card text-card-foreground", className)} data-yunui="quiz-card">
+    <section className={cn("rounded-xl border border-border bg-card text-foreground", className)} data-yunui="quiz-card">
       <header className="flex min-h-11 items-center gap-2 px-4 pt-2">
         <h3 className="min-w-0 truncate text-sm font-semibold">{title}</h3>
         <p className="shrink-0 text-xs text-muted-foreground">{L.questions(questions.length)}</p>
@@ -111,7 +111,7 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
         {graded && <p className={cn("shrink-0 text-xs font-medium tabular-nums", right === questions.length ? "text-success" : "text-foreground")}>{L.score(right, questions.length)}</p>}
         {actions}
       </header>
-      {intro != null && <div className="px-4 pb-1 text-[13px] text-muted-foreground">{intro}</div>}
+      {intro != null && <div className="px-4 pb-1 text-ui text-muted-foreground">{intro}</div>}
       <ol className="flex flex-col pb-1">
         {questions.map((q, i) => {
           const r = byId.get(q.id);
@@ -120,8 +120,8 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
           return (
             <li key={q.id} className="px-4 py-2.5" data-state={r ? (r.correct ? "correct" : "wrong") : undefined}>
               <div className="flex items-start gap-2">
-                <span className="w-4 shrink-0 text-[13px] leading-6 text-muted-foreground tabular-nums">{i + 1}.</span>
-                <div className="min-w-0 flex-1 text-[13px] font-medium leading-6 [&_p]:m-0">{text(q.prompt)}{q.type === "multi" && <span className="ml-2 inline-block text-xs font-normal text-muted-foreground">{L.multiHint}</span>}</div>
+                <span className="w-4 shrink-0 text-ui leading-6 text-muted-foreground tabular-nums">{i + 1}.</span>
+                <div className="min-w-0 flex-1 text-ui font-medium leading-6 [&_p]:m-0">{text(q.prompt)}{q.type === "multi" && <span className="ml-2 inline-block text-xs font-normal text-muted-foreground">{L.multiHint}</span>}</div>
                 {r && (
                   <span className={cn("inline-flex shrink-0 items-center gap-1 text-xs leading-6", r.correct ? "text-success" : "text-error")}>
                     {r.correct ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}
@@ -129,7 +129,7 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
                   </span>
                 )}
               </div>
-              {q.source != null && <p className="pl-6 text-[11px] text-muted-foreground">{q.source}</p>}
+              {q.source != null && <p className="pl-6 text-2xs text-muted-foreground">{q.source}</p>}
               <div className="mt-1 pl-4">
                 {q.type === "single" || q.type === "truefalse" ? (
                   <RadioGroup
@@ -166,11 +166,11 @@ export function QuizCard({ title, intro, questions, answers, onAnswersChange, re
                     })}
                   </div>
                 ) : (
-                  <Input value={typeof a === "string" ? a : ""} onChange={(e) => set(q.id, e.target.value)} disabled={graded} placeholder={L.shortPlaceholder} aria-label={`${i + 1}. ${q.prompt.slice(0, 60)}`} className="ml-2 h-8 w-[calc(100%-0.5rem)] max-w-sm text-[13px]" />
+                  <Input value={typeof a === "string" ? a : ""} onChange={(e) => set(q.id, e.target.value)} disabled={graded} placeholder={L.shortPlaceholder} aria-label={`${i + 1}. ${q.prompt.slice(0, 60)}`} className="ml-2 h-8 w-[calc(100%-0.5rem)] max-w-sm text-ui" />
                 )}
               </div>
               {r && (
-                <div className="mt-1 ml-6 space-y-1 text-[13px] leading-relaxed text-muted-foreground">
+                <div className="mt-1 ml-6 space-y-1 text-ui leading-relaxed text-muted-foreground">
                   {q.type === "short" && r.answer !== undefined && <ResultLine correct label={L.answerIs}>{String(r.answer)}</ResultLine>}
                   {r.feedback && <p className="text-xs">{r.feedback}</p>}
                   {r.explanation && <div className="[&_p]:m-0">{text(r.explanation)}</div>}
@@ -217,9 +217,9 @@ function Option({ id, chosen, isAnswer, wrongPick, children }: { id: string; cho
       htmlFor={id}
       data-state={isAnswer ? "answer" : wrongPick ? "wrong" : chosen ? "chosen" : undefined}
       className={cn(
-        "flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1 text-[13px] leading-6 transition-colors duration-(--dur-fast)",
-        "hover:bg-muted/60 has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent",
-        chosen && "bg-muted/60 has-[:disabled]:hover:bg-muted/60",
+        "flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1 text-ui leading-6 transition-colors duration-(--dur-fast)",
+        "hover:bg-hover has-[:disabled]:cursor-default has-[:disabled]:hover:bg-transparent",
+        chosen && "bg-muted has-[:disabled]:hover:bg-selected",
       )}
     >
       {children}
@@ -270,13 +270,13 @@ export function ArtifactCard({ title, kind, variant = "card", meta, icon, action
   const row = variant === "row";
   return (
     <div
-      className={cn("group flex items-center gap-3 rounded-xl text-card-foreground", row ? "px-2 py-2 transition-colors hover:bg-muted/40" : "border border-border bg-card px-3 py-2.5", className)}
+      className={cn("group flex items-center gap-3 rounded-xl text-foreground", row ? "px-2 py-2 transition-colors hover:bg-hover" : "border border-border bg-card px-3 py-2.5", className)}
       data-yunui="artifact-card"
       data-variant={variant}
     >
       <IconTile size={row ? 32 : 36}>{icon ?? (kind ? <ArtifactKindIcon kind={kind} /> : <FileText />)}</IconTile>
       {onOpen ? (
-        <button type="button" onClick={onOpen} aria-label={openLabel} className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={onOpen} aria-label={openLabel} className="min-w-0 flex-1 rounded-md text-left focus-ring">
           <span className="block truncate text-sm font-medium">{title}</span>
           {meta != null && <span className="block truncate text-xs text-muted-foreground">{meta}</span>}
         </button>
@@ -329,7 +329,7 @@ export function MistakeCard({ prompt, given, answer, explanation, meta, onResolv
   return (
     <div data-yunui="mistake-card" className={cn("flex items-start gap-3 py-2", className)}>
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-[13px] font-medium leading-6 [&_p]:m-0">{text(prompt)}</div>
+        <div className="line-clamp-2 text-ui font-medium leading-6 [&_p]:m-0">{text(prompt)}</div>
         <ResultLine correct={false} label={labels?.given ?? "Your answer"} className="mt-0.5">
           {given ? text(given) : <span className="text-muted-foreground">{labels?.noAnswer ?? "(no answer)"}</span>}
         </ResultLine>
@@ -337,7 +337,7 @@ export function MistakeCard({ prompt, given, answer, explanation, meta, onResolv
           {text(answer)}
           {explanation && <div className="text-muted-foreground [&_p]:m-0">{text(explanation)}</div>}
         </ResultLine>
-        {meta != null && <p className="mt-1 text-[11px] text-muted-foreground">{meta}</p>}
+        {meta != null && <p className="mt-1 text-2xs text-muted-foreground">{meta}</p>}
       </div>
       {onResolve && (
         <IconButton size="sm" className="size-7" label={labels?.resolve ?? "I know this now"} icon={<Check className="size-4" />} onClick={onResolve} />

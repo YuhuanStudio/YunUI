@@ -128,7 +128,7 @@ export function ArchiveCalendar({
                 <div
                   key={`${label}-${i}`}
                   aria-hidden
-                  className="text-caption grid h-6 place-items-center text-[0.6875rem]"
+                  className="text-caption grid h-6 place-items-center text-2xs"
                 >
                   {label}
                 </div>

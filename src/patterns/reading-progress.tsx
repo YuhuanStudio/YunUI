@@ -89,10 +89,10 @@ export function ReadingProgress({
         // system through @theme.
         "group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full " +
         "border border-border bg-popover text-muted-foreground " +
-        "shadow-lg shadow-black/5 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " +
+        "shadow-raised transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) " +
         (interactive
-          ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-xl " +
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background "
+          ? "hover:-translate-y-0.5 hover:bg-popover hover:text-foreground hover:shadow-raised " +
+            "focus-ring "
           : "pointer-events-none ") +
         (show ? "translate-y-0 scale-100 opacity-100 " : "pointer-events-none translate-y-3 scale-90 opacity-0 ") +
         className

@@ -34,13 +34,13 @@ export function NotificationBell({ count = 0, max = 99, label, icon, onClick, cl
             onClick={onClick}
             aria-label={label}
             className={cn(
-                "relative flex items-center justify-center rounded-lg px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative flex items-center justify-center rounded-lg px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-hover transition-colors focus-ring",
                 className,
             )}
         >
             {icon ?? <Bell size={18} />}
             {count > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--error) text-[10px] font-bold text-pure-white px-1">
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--error) text-2xs font-bold text-pure-white px-1">
                     {count > max ? `${max}+` : count}
                 </span>
             )}
@@ -102,20 +102,20 @@ export function NotificationItem({
                     under 2.5:1 — measured 2.42:1 on a 12px line. */}
                 {body && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{body}</p>}
             </div>
-            {time != null && <span className="shrink-0 self-center text-[10px] text-muted-foreground">{time}</span>}
+            {time != null && <span className="shrink-0 self-center text-2xs text-muted-foreground">{time}</span>}
         </>
     );
 
     const rowClass = cn("flex items-center gap-2.5 px-3 py-2.5", dismissible ? "pr-9" : "pr-3");
 
     return (
-        <div className={cn("group/notif relative rounded-xl hover:bg-foreground/5 transition-colors", className)}>
+        <div className={cn("group/notif relative rounded-xl hover:bg-hover transition-colors", className)}>
             {href ? (
                 <Link href={href} onClick={onSelect} className={rowClass}>
                     {inner}
                 </Link>
             ) : (
-                <button type="button" onClick={onSelect} className={cn(rowClass, "w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-xl")}>
+                <button type="button" onClick={onSelect} className={cn(rowClass, "w-full text-left rounded-xl focus-ring-inset")}>
                     {inner}
                 </button>
             )}
@@ -128,9 +128,9 @@ export function NotificationItem({
                         e.preventDefault();
                         onDismiss?.();
                     }}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-muted transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg opacity-0 group-hover/notif:opacity-100 group-focus-within/notif:opacity-100 hover:bg-hover transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) focus-visible:opacity-100 focus-ring"
                 >
-                    <Trash2 size={12} className="text-muted-foreground/40 hover:text-error" />
+                    <Trash2 size={12} className="text-faint hover:text-error" />
                 </button>
             )}
         </div>
@@ -185,14 +185,14 @@ export function NotificationPanel({
     return (
         <div
             className={cn(
-                "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-lg shadow-black/5",
+                "w-80 sm:w-[400px] rounded-2xl border border-border bg-popover shadow-raised",
                 className,
             )}
         >
             <div className="flex items-center justify-between px-4 py-3">
                 <h3 className="text-sm font-semibold">{title}</h3>
                 {unreadCount > 0 && (
-                    <span className="text-[10px] font-medium text-primary">
+                    <span className="text-2xs font-medium text-primary">
                         {unreadCount}
                         {(labels?.unread ?? unreadLabel) ? <> {labels?.unread ?? unreadLabel}</> : null}
                     </span>
@@ -204,7 +204,7 @@ export function NotificationPanel({
                     <div className="p-4 text-center text-sm text-muted-foreground">{labels?.loading ?? loadingLabel}</div>
                 ) : empty ? (
                     <div className="p-6 text-center">
-                        <Bell size={24} className="mx-auto mb-2 text-muted-foreground/40" />
+                        <Bell size={24} className="mx-auto mb-2 text-faint" />
                         <p className="text-sm text-muted-foreground">{labels?.empty ?? emptyLabel}</p>
                     </div>
                 ) : (

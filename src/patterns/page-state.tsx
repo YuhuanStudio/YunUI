@@ -1,25 +1,18 @@
 "use client";
 
-import { type ElementType, type ReactNode } from "react";
-import { AlertCircle } from "lucide-react";
-import { cn } from "../lib/cn";
-import { Button, Spinner } from "../index";
+import type { ElementType, ReactNode } from "react";
+import { StateMessage } from "../primitives/state-message";
 
 interface PageLoadingStateProps {
-    /** Optional text shown beside the spinner. */
+    /** Optional text shown under the spinner. */
     message?: string;
     /** Less vertical room, for a loading line inside a panel or settings group. */
     compact?: boolean;
 }
 
-/** Centered in-page loading state (spinner + optional message). */
+/** `StateMessage` for a page or panel that is loading. */
 export function PageLoadingState({ message, compact }: PageLoadingStateProps) {
-    return (
-        <div className={cn("flex items-center justify-center", compact ? "py-5" : "py-16")}>
-            <Spinner size={compact ? "md" : "lg"} />
-            {message && <span className="ml-3 text-muted-foreground">{message}</span>}
-        </div>
-    );
+    return <StateMessage status="loading" size={compact ? "panel" : "section"} title={message} />;
 }
 
 interface PageErrorStateProps {
@@ -33,30 +26,9 @@ interface PageErrorStateProps {
     compact?: boolean;
 }
 
-/** Centered, compact in-page error state with an optional retry action. */
-export function PageErrorState({ message, onRetry, retryLabel = "Retry", compact }: PageErrorStateProps) {
-    return (
-        <div
-            role="alert"
-            className={cn("mx-auto flex w-full max-w-sm flex-col items-center justify-center px-4 text-center", compact ? "py-5" : "py-12")}
-        >
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-error-soft">
-                <AlertCircle size={20} className="text-error" aria-hidden="true" />
-            </span>
-            <div className="max-w-full text-sm font-medium leading-6 text-foreground">{message}</div>
-            {onRetry && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={onRetry}
-                    className="mt-4 min-w-20"
-                >
-                    {retryLabel}
-                </Button>
-            )}
-        </div>
-    );
+/** `StateMessage` for a page or panel that failed, with an optional retry. */
+export function PageErrorState({ message, onRetry, retryLabel, compact }: PageErrorStateProps) {
+    return <StateMessage status="error" size={compact ? "panel" : "section"} title={message} onRetry={onRetry} retryLabel={retryLabel} />;
 }
 
 interface PageEmptyStateProps {
@@ -72,19 +44,7 @@ interface PageEmptyStateProps {
     compact?: boolean;
 }
 
-/** Centered in-page empty state with an icon, title, description, and optional action. */
+/** `StateMessage` for a page or panel with nothing in it. */
 export function PageEmptyState({ icon: Icon, title, description, action, compact }: PageEmptyStateProps) {
-    return (
-        <div className={cn("flex flex-col items-center justify-center text-center", compact ? "py-5" : "py-16")}>
-            {/* every icon in YunUI sits in a rounded-square tile */}
-            {Icon && (
-                <span className={cn("mb-3 flex items-center justify-center rounded-xl bg-tile text-muted-foreground", compact ? "size-9" : "size-11")}>
-                    <Icon size={compact ? 18 : 22} aria-hidden="true" />
-                </span>
-            )}
-            <div className="font-medium mb-1">{title}</div>
-            {description && <div className="text-caption">{description}</div>}
-            {action && <div className="mt-4">{action}</div>}
-        </div>
-    );
+    return <StateMessage size={compact ? "panel" : "section"} icon={Icon && <Icon aria-hidden="true" />} title={title} description={description} action={action} />;
 }

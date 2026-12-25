@@ -116,7 +116,7 @@ export function ModelCard({
             event.stopPropagation();
             onClick();
           }}
-          className="absolute inset-0 z-0 rounded-[inherit] border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="absolute inset-0 z-0 rounded-[inherit] border-0 bg-transparent p-0 focus-ring"
         />
       )}
       <div className={onClick ? "relative z-[1] flex flex-1 flex-col" : undefined}>
@@ -127,7 +127,7 @@ export function ModelCard({
           {shownCaps.map((cap) => {
             const { icon: Icon, color } = CAPABILITY_ICONS[cap]!;
             return (
-              <div key={cap} className="p-1 rounded-md bg-muted/50" title={cap}>
+              <div key={cap} className="p-1 rounded-md bg-muted" title={cap}>
                 <Icon size={11} className={color} />
               </div>
             );
@@ -140,12 +140,12 @@ export function ModelCard({
         <div className="font-medium text-sm group-hover:text-foreground flex items-center gap-1.5">
           <span className="truncate">{name}</span>
           {nonofficial && (
-            <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
+            <span className="shrink-0 text-2xs px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
               {labels?.nonofficial ?? "Unofficial"}
             </span>
           )}
           {suspended && (
-            <span className="shrink-0 inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
+            <span className="shrink-0 inline-flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded badge-warning font-medium whitespace-nowrap">
               <PauseCircle size={10} />
               {labels?.suspended ?? "Suspended"}
             </span>
@@ -168,7 +168,7 @@ export function ModelCard({
       </div>
 
       {/* Footer: developer + context/tier/price */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground pt-3 border-t border-border">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-2xs text-muted-foreground pt-3 border-t border-border">
         <span className="flex items-center gap-1.5 min-w-0">
           {developer?.iconUrl && (
             <div className="rounded-md overflow-hidden bg-muted" style={{ width: 12, height: 12 }}>

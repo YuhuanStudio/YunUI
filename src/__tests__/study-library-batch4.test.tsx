@@ -64,7 +64,7 @@ describe("ArtifactCard kind and row", () => {
 });
 
 describe("SessionItem row variant", () => {
-  it("is a lean line: check when selected, time, and an action that does not bubble", () => {
+  it("is a lean line: the left line when selected, time, and an action that does not bubble", () => {
     const outer = vi.fn();
     const act = vi.fn();
     render(
@@ -74,6 +74,7 @@ describe("SessionItem row variant", () => {
     );
     expect(screen.getByText("Chain rule")).toBeInTheDocument();
     expect(screen.getByText("3m")).toBeInTheDocument();
+    expect(document.querySelector(".nav-state-indicator[data-active]")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(act).toHaveBeenCalledOnce();
     expect(outer).not.toHaveBeenCalled();

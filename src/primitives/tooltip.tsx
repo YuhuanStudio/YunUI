@@ -22,7 +22,7 @@ export const TooltipContent = React.forwardRef<
             sideOffset={sideOffset}
             collisionPadding={collisionPadding}
             className={cn(
-                "z-50 overflow-hidden rounded-lg bg-foreground px-3 py-1.5 text-xs text-background shadow-lg",
+                "z-50 overflow-hidden rounded-lg bg-foreground px-3 py-1.5 text-xs text-background shadow-raised",
                 "motion-pop",
                 className
             )}

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ModelSelect, type ModelSelectFilter, type ModelSelectOption, type ModelSelectProps } from "../ai/model-select";
@@ -32,8 +33,8 @@ const openSingle = async () => {
 };
 const names = () => screen.getAllByRole("option").map((o) => o.textContent);
 
-describe("ModelSelect (original look plus check mark, funnel, opens below)", () => {
-  it("opens below the trigger with the search focused, provider tabs, sticky group bars with counts and two-line rows", async () => {
+describe("ModelSelect (on Picker)", () => {
+  it("opens below the trigger with the search focused, a quiet heading per provider and no provider strip", async () => {
     const { container } = render(<Single />);
     await openSingle();
     const panel = document.querySelector('[data-yunui="model-select-panel"]') as HTMLElement;
@@ -42,8 +43,8 @@ describe("ModelSelect (original look plus check mark, funnel, opens below)", () 
     expect(panel.parentElement).toBe(document.body);
     expect(panel.style.position).toBe("fixed");
     expect(panel.dataset.placement).toBe("bottom");
-    expect(within(panel).getByRole("button", { name: /^All \(5\)/ })).toBeInTheDocument();
-    expect(within(panel).getByText("Qwen", { selector: "span.text-xs" }).nextElementSibling).toHaveTextContent("2");
+    expect([...panel.querySelectorAll('[data-yunui="picker-heading"]')].map((h) => h.textContent)).toEqual(["Qwen", "Google", "OpenAI"]);
+    expect(within(panel).queryByRole("button", { name: /Google/ })).toBeNull();
     expect(screen.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable");
   });
   it("selects on click, closes and returns focus to the trigger", async () => {
@@ -55,19 +56,30 @@ describe("ModelSelect (original look plus check mark, funnel, opens below)", () 
     expect(screen.queryByRole("combobox")).toBeNull();
     await waitFor(() => expect(screen.getByRole("button", { name: /Qwen Beta/ })).toHaveFocus());
   });
-  it("marks the selected row with a check mark next to its selection bar", async () => {
+  it("marks the selected row with the left line and nothing else", async () => {
     render(<Single value="q1" />);
     fireEvent.click(screen.getByRole("button", { name: /Qwen Alpha/ }));
     await waitFor(() => expect(screen.getByRole("combobox")).toBeInTheDocument());
     const row = screen.getByRole("option", { name: /Qwen Alpha/ });
     expect(row).toHaveAttribute("aria-selected", "true");
-    expect(row.querySelector('[data-yunui="model-picker-check"]')).not.toBeNull();
-    expect(screen.getByRole("option", { name: /Qwen Beta/ }).querySelector('[data-yunui="model-picker-check"]')).toBeNull();
+    // the left bar is the house mark of a chosen row: `.dropdown-item.active::before`
+    expect(row.parentElement).toHaveClass("dropdown-item", "active");
+    expect(row.querySelector(".lucide-check")).toBeNull();
+    expect(screen.getByRole("option", { name: /Qwen Beta/ }).parentElement).not.toHaveClass("active");
   });
-  it("provider tabs narrow the list", async () => {
-    render(<Single />);
+  it("holds whatever the host puts in a row to one line of the picker's own sizes", async () => {
+    render(<Single options={[{ id: "z", label: "Zed", group: "z", detail: <div><p className="text-xl">an-id</p></div>, meta: <b className="text-lg">18.9 GB</b> }]} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select a model/ }));
+    const detail = (await screen.findByText("an-id")).closest("span")!;
+    expect(detail.className).toMatch(/whitespace-nowrap/);
+    expect(detail.className).toContain("[&_*]:text-2xs");
+    expect(screen.getByText("18.9 GB").closest("span")!.className).toContain("[&_*]:text-2xs");
+  });
+  it("the filter menu lists the providers and narrows to one", async () => {
+    render(<Single filters={FILTERS} />);
     await openSingle();
-    fireEvent.click(screen.getByRole("button", { name: /Google/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Google/ }));
     expect(names().every((n) => /Gemma/.test(n ?? ""))).toBe(true);
   });
   it("searches label, searchText and group; shows the empty message and keeps header/footer slots", async () => {
@@ -122,6 +134,15 @@ describe("picker filters", () => {
     expect(screen.getByRole("button", { name: "Filters (1)" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(names()).toHaveLength(5);
+  });
+  it("a real press inside the filter menu does not close the picker", async () => {
+    const user = userEvent.setup();
+    render(<Single filters={FILTERS} />);
+    await openSingle();
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await user.click(await screen.findByRole("button", { name: "Vision" }));
+    expect(document.querySelector('[data-yunui="model-select-panel"]')).not.toBeNull();
+    expect(names()).toHaveLength(2);
   });
   it("filterResetKey clears search and filters without closing the panel", async () => {
     const { rerender } = render(<ModelSelect options={OPTIONS} value="" onChange={vi.fn()} filters={FILTERS} filterResetKey="a" />);

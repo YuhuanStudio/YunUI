@@ -43,27 +43,27 @@ const sizeClasses = {
 const variantClasses = {
     default: {
         checkedTrack: "border-primary bg-primary/10",
-        uncheckedTrack: "border-(--border-strong) bg-muted",
+        uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-primary",
-        uncheckedThumb: "bg-(--border-strong)",
+        uncheckedThumb: "bg-edge",
     },
     success: {
         checkedTrack: "border-(--success) bg-success-soft",
-        uncheckedTrack: "border-(--border-strong) bg-muted",
+        uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--success)",
-        uncheckedThumb: "bg-(--border-strong)",
+        uncheckedThumb: "bg-edge",
     },
     warning: {
         checkedTrack: "border-(--warning) bg-warning-soft",
-        uncheckedTrack: "border-(--border-strong) bg-muted",
+        uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--warning)",
-        uncheckedThumb: "bg-(--border-strong)",
+        uncheckedThumb: "bg-edge",
     },
     danger: {
         checkedTrack: "border-(--error) bg-error-soft",
-        uncheckedTrack: "border-(--border-strong) bg-muted",
+        uncheckedTrack: "border-edge bg-muted",
         checkedThumb: "bg-(--error)",
-        uncheckedThumb: "bg-(--border-strong)",
+        uncheckedThumb: "bg-edge",
     },
 };
 
@@ -89,7 +89,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 disabled={disabled}
                 // a finger needs more than a 16px track: on touch the pressable area reaches past it
                 className={`
-                    relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
+                    hit-area relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-3 [@media(pointer:coarse)]:after:content-['']
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
                     outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background

@@ -43,7 +43,7 @@ export function AvatarUploader({
             type="button"
             onClick={() => inputRef.current?.click()}
             aria-label={label}
-            className={cn("relative group cursor-pointer shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+            className={cn("relative group cursor-pointer shrink-0 rounded-full focus-ring", className)}
             style={{ width: size, height: size }}
         >
             <input

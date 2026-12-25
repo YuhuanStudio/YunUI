@@ -269,11 +269,11 @@ export function GenerationStats({
               className={cn("size-7", className)}
             />
           </TooltipTrigger>
-          <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-lg shadow-black/5">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11.5px] leading-4">
+          <TooltipContent side="top" align="start" sideOffset={8} className="w-max max-w-[min(280px,calc(100vw-24px))] rounded-xl border border-border bg-popover px-3 py-2 text-foreground shadow-raised">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs leading-4">
               {rows.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-(--text-tertiary)">{k}</dt>
+                  <dt className="text-muted-foreground">{k}</dt>
                   <dd className="min-w-0 break-words text-right font-medium tabular-nums">{v}</dd>
                 </div>
               ))}

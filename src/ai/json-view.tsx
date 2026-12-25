@@ -65,7 +65,7 @@ function Node({ name, value, depth, open }: { name?: string; value: unknown; dep
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="-ml-4 inline-flex items-center gap-0.5 rounded-sm text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-ml-4 inline-flex items-center gap-0.5 rounded-sm text-left hover:bg-hover focus-ring"
       >
         <ChevronRight aria-hidden className={cn("size-3 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
         {label}
@@ -106,27 +106,27 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
     }
   };
   return (
-    <section data-yunui="json-view" className={cn("min-w-0 rounded-xl bg-(--bg-elevated) px-3 py-2", className)}>
+    <section data-yunui="json-view" className={cn("min-w-0 rounded-xl border border-border bg-card px-3 py-2", className)}>
       <div className="mb-1 flex items-center justify-end gap-1 text-xs text-muted-foreground">
         {parsed.ok ? (
           <>
-            <button type="button" onClick={() => { setDepth(99); setVersion((v) => v + 1); }} className="rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{copy.expandAll}</button>
-            <button type="button" onClick={() => { setDepth(0); setVersion((v) => v + 1); }} className="rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{copy.collapseAll}</button>
+            <button type="button" onClick={() => { setDepth(99); setVersion((v) => v + 1); }} className="hit-area rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">{copy.expandAll}</button>
+            <button type="button" onClick={() => { setDepth(0); setVersion((v) => v + 1); }} className="hit-area rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">{copy.collapseAll}</button>
           </>
         ) : null}
-        <button type="button" onClick={doCopy} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={doCopy} className="hit-area inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-hover hover:text-foreground focus-ring">
           {copied ? <Check aria-hidden className="size-3" /> : <Copy aria-hidden className="size-3" />}
           {copied ? copy.copied : copy.copy}
         </button>
       </div>
       {parsed.ok ? (
-        <div className="-ml-4 overflow-x-auto font-mono text-[12px] leading-5" key={version}>
+        <div className="-ml-4 overflow-x-auto font-mono text-xs leading-5" key={version}>
           <Node value={parsed.data} depth={0} open={depth} />
         </div>
       ) : (
         <>
           {invalid ? <p className="mb-1 text-xs text-warning">{invalid}</p> : null}
-          <pre className="m-0 overflow-x-auto whitespace-pre-wrap font-mono text-[12px] leading-5">{parsed.text}</pre>
+          <pre className="m-0 overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-5">{parsed.text}</pre>
         </>
       )}
     </section>
