@@ -17,7 +17,6 @@ import { SettingsShell } from "./src/patterns/settings-shell";
 import { Dialog, DialogContent, DialogTitle } from "./src/primitives/dialog";
 import { ChatMessageList } from "./src/chat/chat-message-list";
 import { ConversationList } from "./src/chat/conversation-list";
-import { AgentAvatarGroup } from "./src/ai/agent-avatar";
 const many = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 function App() {
     const [width, setWidth] = useState(600);
@@ -34,7 +33,6 @@ function App() {
             <div data-area="chat" style={{ width: 500, height: 200, display: "flex", flexDirection: "column" }}><ChatMessageList autoScroll={false}>{many(n, (i) => <p key={i} data-row="" style={{ maxWidth: 300, margin: "0 auto", height: 30 }}>Row {i}</p>)}</ChatMessageList></div>
             <div data-area="conversations" style={{ width: 260, height: 200, display: "flex", flexDirection: "column", padding: 8 }}><ConversationList items={many(n, (i) => ({ id: String(i), title: "Row " + i }))} activeId="0" /></div>
             <Dialog open={open}><DialogContent><DialogTitle>Long</DialogTitle><div data-row="">{many(n, (i) => <p key={i} style={{ height: 40 }}>Row {i}</p>)}</div></DialogContent></Dialog>
-            <div id="groups" style={{ display: "flex", gap: 12, padding: 12 }}>{[36, 64].flatMap((size) => [1, 2, 3, 5].map((k) => <AgentAvatarGroup key={size + "-" + k} size={size} agents={many(k, (i) => ({ id: "agent-" + i, color: ["#8b5cf6", "#3b82f6", "#10b981", "#f97316", "#e11d48"][i], state: i ? "idle" : "working" }))} />))}</div>
         </>
     );
 }
@@ -91,13 +89,4 @@ test("what is in an area stays where it is when the area begins to scroll", asyn
     // and even: as much room at the right of a row as at its left
     const sides = await page.evaluate(() => ["sidebar", "settings"].map((name) => { const row = document.querySelector(`[data-area=${name}] .nav-item`)!; const nav = row.closest("nav, aside")!.getBoundingClientRect(); const r = row.getBoundingClientRect(); return Math.abs((r.left - nav.left) - (nav.right - r.right)); }));
     for (const off of sides) expect(off).toBeLessThanOrEqual(1);
-});
-
-test("a group of agents: one alone is its avatar, two to four stand on one tile", async ({ page }) => {
-    await open(page);
-    const seen = await page.locator("#groups > *").evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); const cells = Array.from(el.querySelectorAll("[data-cells]"), (c) => c.getBoundingClientRect()); const left = Math.min(...cells.map((c) => c.left)) - r.left, right = r.right - Math.max(...cells.map((c) => c.right)); return [el.getAttribute("data-yunui"), r.width, cells.length, cells[0]!.width, Math.abs(left - right) <= 1]; }));
-    expect(seen).toEqual([
-        ["agent-avatar", 36, 1, 23, true], ["agent-avatar-group", 36, 2, 14, true], ["agent-avatar-group", 36, 3, 14, true], ["agent-avatar-group", 36, 4, 14, true],
-        ["agent-avatar", 64, 1, 42, true], ["agent-avatar-group", 64, 2, 20, true], ["agent-avatar-group", 64, 3, 20, true], ["agent-avatar-group", 64, 4, 20, true],
-    ]);
 });

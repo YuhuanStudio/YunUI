@@ -34,9 +34,17 @@ import { AgentAvatar } from "@yuhuanowo/yunui/ai";
 
 ## 群組
 
-把兩到四個 agent 拼在一個方塊裡，代表一個群組；只畫前四個，只有一個時就是它自己的 `AgentAvatar`。它是裝飾，群組名稱請寫在旁邊。
+群組的樣子由人數決定：兩到九個共用同一個九宮格，一人一種顏色；更多人時格子變密，相近的顏色排在一起；只有一個時就是它自己。指定 `lead` 後，領頭的畫完整，其他人變成角上的徽章。誰在工作，誰的格子就依序亮起。它是裝飾，群組名稱請寫在旁邊。
 
 <ComponentPreview title="AgentAvatarGroup">
   <AgentAvatarGroupDemo />
+</ComponentPreview>
+
+## 同一套方格還能說的事
+
+`progress` 讓格子隨進度填滿，`AgentHandoff` 表示工作從一個 agent 交給下一個，`AgentActivity` 顯示最近幾天有多忙。
+
+<ComponentPreview title="同一套方格還能說的事">
+  <AgentSquaresDemo />
 </ComponentPreview>
 

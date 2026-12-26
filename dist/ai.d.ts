@@ -1279,6 +1279,8 @@ interface AgentAvatarProps {
     color?: string;
     /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
+    /** How far a piece of work is, 0 to 1: the squares fill in reading order instead of drawing the mark, and one more is lit while `working`. */
+    progress?: number;
     /** Names the agent for assistive technology. Without it the mark is decoration. */
     label?: string;
     className?: string;
@@ -1288,24 +1290,64 @@ interface AgentAvatarProps {
  * meter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and
  * waiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
-declare function AgentAvatar({ seed, size, tone, color, state, label, className }: AgentAvatarProps): React.JSX.Element;
+declare function AgentAvatar({ seed, size, tone, color, state, progress, label, className }: AgentAvatarProps): React.JSX.Element;
+interface AgentAvatarGroupMember {
+    /** The seed of the member's mark and colour, as in `AgentAvatar`. */
+    id: string;
+    /** Its own colour, as any CSS colour. Left out, the one its seed gives. */
+    color?: string;
+    state?: AgentAvatarState;
+}
 interface AgentAvatarGroupProps {
-    /** The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`. */
-    agents: readonly {
-        id: string;
-        color?: string;
-        tone?: "ink" | "color";
-        state?: "idle" | "working";
-    }[];
+    /** The members, in order. Any number: the drawing grows with it. */
+    agents: readonly AgentAvatarGroupMember[];
+    /** `id` of the one who leads: drawn whole, with the rest as a badge on its corner. */
+    lead?: string;
     /** Side of the tile, in px. @defaultValue 36 */
     size?: number;
     className?: string;
 }
 /**
- * Two to four agents on one tile, for a group of them; one alone is its `AgentAvatar`. Decoration: the group's name
- * stands beside it as text. (`AvatarGroup` overlaps round pictures and would cover the marks.)
+ * A group of agents as one mark of the same squares, drawn by how many there are: one is itself; two to nine share the
+ * nine squares, a colour each; more grow a denser field with like colours side by side. A leader is drawn whole and
+ * wears the others as a badge. Whoever works has its squares lit, one member after another. Decoration: write the
+ * group's name beside it. (`AvatarGroup` overlaps round pictures.)
  */
-declare function AgentAvatarGroup({ agents, size, className }: AgentAvatarGroupProps): React.JSX.Element | null;
+declare function AgentAvatarGroup({ agents, lead, size, className }: AgentAvatarGroupProps): React.JSX.Element | null;
+
+interface AgentHandoffProps {
+    /** `id` (the seed) and colour of the agent that hands on. */
+    from: {
+        id: string;
+        color?: string;
+    };
+    /** Of the one that takes over. */
+    to: {
+        id: string;
+        color?: string;
+    };
+    /** Under way: the middle column carries it across. */
+    active?: boolean;
+    /** @defaultValue 36 */
+    size?: number;
+    /** Said to assistive technology ("Research hands on to Writer"). Without it the mark is decoration. */
+    label?: string;
+    className?: string;
+}
+/** Work passing from one agent to another, in nine squares: the one at the left, the one at the right, and what is on its way between. */
+declare function AgentHandoff({ from, to, active, size, label, className }: AgentHandoffProps): React.JSX.Element;
+interface AgentActivityProps {
+    /** How busy each day was, 0 to 1, oldest first. Up to 25 are drawn, the latest last. */
+    days: readonly number[];
+    color?: string;
+    /** @defaultValue 36 */
+    size?: number;
+    /** Said to assistive technology ("Busy on 12 of the last 25 days"). Without it the mark is decoration. */
+    label?: string;
+    className?: string;
+}
+/** The last days of an agent as one tile: a square a day, the busier the fuller. For a calendar one can read, see `ArchiveCalendar`. */
+declare function AgentActivity({ days, color, size, label, className }: AgentActivityProps): React.JSX.Element;
 
 type ConnectRequestState = "idle" | "connecting" | "connected" | "failed";
 interface ConnectRequestItem {
@@ -2030,4 +2072,4 @@ interface AgentScreenProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" 
  */
 declare function AgentScreen({ status, title, address, src, mediaType, children, aspectRatio, pointer, controlledBy, onTakeOver, onHandBack, recording, recordingStartedAt, onRecordingChange, onRetry, message, actions, open, defaultOpen, onOpenChange, labels, className, ...props }: AgentScreenProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentAnswer, AgentAnswerAttributes, AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, type AutomationRule, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type AutomationSuggestion, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, type FumadocsButtonVariant, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type Recommendation, RecommendationCard, type RecommendationCardLabels, type RecommendationCardProps, type RecommendationConfidence, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentActivity, type AgentActivityProps, AgentAnswer, AgentAnswerAttributes, AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupMember, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentHandoff, type AgentHandoffProps, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, type AutomationRule, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type AutomationSuggestion, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, type FumadocsButtonVariant, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type Recommendation, RecommendationCard, type RecommendationCardLabels, type RecommendationCardProps, type RecommendationConfidence, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

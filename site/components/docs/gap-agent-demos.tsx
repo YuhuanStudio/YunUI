@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import {
   AgentAvatar,
   AgentAvatarGroup,
+  AgentActivity,
+  AgentHandoff,
   ArtifactCard,
   ContextBreakdown,
   ContextMeter,
@@ -19,7 +21,7 @@ import {
   type AutomationPart,
   type AutomationRule,
 } from "yunui/ai";
-import { Badge, Button, Segmented } from "yunui";
+import { Badge, Button, Checkbox, Segmented, Slider } from "yunui";
 import { ChatComposer } from "yunui/chat";
 import { AppWindow, Camera, Globe } from "lucide-react";
 
@@ -273,17 +275,42 @@ export function ArtifactFilesDemo() {
   );
 }
 
+const CREW = ["research", "writer", "review", "release", "support", "legal", "finance", "design", "data", "ops", "sales", "infra", "people", "quality", "docs", "growth", "intl", "mobile", "web", "search", "voice", "video", "maps", "store", "press"];
+
 export function AgentAvatarGroupDemo() {
-  const agents = [{ id: "research", color: "#8b5cf6", state: "working" }, { id: "writer", color: "#3b82f6" }, { id: "review", color: "#10b981" }, { id: "release", color: "#f97316" }] as const;
+  const [count, setCount] = useState(5);
+  const [led, setLed] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const agents = CREW.slice(0, count).map((id, i) => ({ id, state: busy && i % 3 === 1 ? "working" as const : "idle" as const }));
   return (
-    <div className="flex flex-col gap-3">
-      {[2, 3, 4].map((count) => (
-        <div key={count} className="flex items-center gap-3">
-          <AgentAvatarGroup agents={agents.slice(0, count)} />
-          <AgentAvatarGroup size={64} agents={agents.slice(0, count)} />
-          <span className="text-ui text-soft">{["", "", "Research", "Newsletter", "Release team"][count]}</span>
-        </div>
-      ))}
+    <div className="flex w-full max-w-md flex-col gap-5">
+      <div className="flex items-end gap-4">
+        {[28, 36, 44, 64, 104].map((size) => <AgentAvatarGroup key={size} size={size} agents={agents} lead={led ? CREW[0] : undefined} />)}
+      </div>
+      <Slider aria-label="Members" min={1} max={25} value={[count]} onValueChange={([value]) => setCount(value ?? 1)} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-ui">
+        <span className="w-24 tabular-nums text-soft">{count} {count === 1 ? "agent" : "agents"}</span>
+        <label className="flex items-center gap-2"><Checkbox checked={led} onCheckedChange={(on) => setLed(on === true)} /> One leads</label>
+        <label className="flex items-center gap-2"><Checkbox checked={busy} onCheckedChange={(on) => setBusy(on === true)} /> At work</label>
+      </div>
+    </div>
+  );
+}
+
+export function AgentSquaresDemo() {
+  const [done, setDone] = useState(4);
+  const [handing, setHanding] = useState(true);
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-x-10 gap-y-6 text-xs text-muted-foreground">
+      <button type="button" className="flex flex-col items-center gap-2 rounded-xl p-2 focus-ring" onClick={() => setDone((done + 1) % 10)}>
+        <AgentAvatar seed="writer" tone="color" size={44} progress={done / 9} state={done < 9 ? "working" : "idle"} />{done} of 9 steps
+      </button>
+      <button type="button" className="flex flex-col items-center gap-2 rounded-xl p-2 focus-ring" onClick={() => setHanding(!handing)}>
+        <AgentHandoff size={44} from={{ id: "research" }} to={{ id: "writer" }} active={handing} />{handing ? "Handing on" : "Two agents"}
+      </button>
+      <span className="flex flex-col items-center gap-2 p-2">
+        <AgentActivity size={44} color="#3b82f6" days={Array.from({ length: 25 }, (_, i) => ((i * 7) % 11) / 10)} />The last 25 days
+      </span>
     </div>
   );
 }

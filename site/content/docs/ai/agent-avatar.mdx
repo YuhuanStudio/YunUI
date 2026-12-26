@@ -31,10 +31,18 @@ Sizes are 20, 28, 36, 44 and 104. `working` lights the squares in turn, as while
 
 ## A group
 
-Two to four agents on one tile, for a group of them; the first four are drawn, and one alone is its `AgentAvatar`. It is decoration: write the name of the group beside it.
+A group is drawn by how many there are. Two to nine share the nine squares of one mark, a colour each; more grow a denser field with like colours side by side; one alone is itself. Name a `lead` and that one is drawn whole, with the others as a badge. Whoever works is lit, one after another. It is decoration: write the name of the group beside it.
 
 <ComponentPreview title="AgentAvatarGroup">
   <AgentAvatarGroupDemo />
+</ComponentPreview>
+
+## More in the same squares
+
+`progress` fills an agent's squares as its work goes on, `AgentHandoff` carries work from one agent to the next, and `AgentActivity` shows its last days.
+
+<ComponentPreview title="More in the same squares">
+  <AgentSquaresDemo />
 </ComponentPreview>
 
 ## Props

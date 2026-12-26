@@ -20082,6 +20082,116 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentActivity",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-squares.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentActivity } from \"@yuhuanowo/yunui/ai\";",
+      "description": "The last days of an agent as one tile: a square a day, the busier the fuller. For a calendar one can read, see `ArchiveCalendar`.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ days, color, size, label, className }: AgentActivityProps): JSX.Element",
+      "props": "AgentActivityProps",
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "days",
+          "required": true,
+          "type": "readonly number[]",
+          "description": "How busy each day was, 0 to 1, oldest first. Up to 25 are drawn, the latest last.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to assistive technology (\"Busy on 12 of the last 25 days\"). Without it the mark is decoration.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx",
+          "default": "36"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentActivityProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-squares.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentActivityProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "days",
+          "required": true,
+          "type": "readonly number[]",
+          "description": "How busy each day was, 0 to 1, oldest first. Up to 25 are drawn, the latest last.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to assistive technology (\"Busy on 12 of the last 25 days\"). Without it the mark is decoration.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx",
+          "default": "36"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentAnswer",
       "kind": "type",
       "typeOnly": true,
@@ -20141,7 +20251,7 @@
           "route": "/docs/ai/agent-avatar"
         }
       },
-      "signature": "({ seed, size, tone, color, state, label, className }: AgentAvatarProps): JSX.Element",
+      "signature": "({ seed, size, tone, color, state, progress, label, className }: AgentAvatarProps): JSX.Element",
       "props": "AgentAvatarProps",
       "propsFields": [
         {
@@ -20163,6 +20273,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Names the agent for assistive technology. Without it the mark is decoration.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "progress",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How far a piece of work is, 0 to 1: the squares fill in reading order instead of drawing the mark, and one more is lit while `working`.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -20206,21 +20323,21 @@
       "source": "src/ai/agent-avatar.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import { AgentAvatarGroup } from \"@yuhuanowo/yunui/ai\";",
-      "description": "Two to four agents on one tile, for a group of them; one alone is its `AgentAvatar`. Decoration: the group's name\nstands beside it as text. (`AvatarGroup` overlaps round pictures and would cover the marks.)",
+      "description": "A group of agents as one mark of the same squares, drawn by how many there are: one is itself; two to nine share the\nnine squares, a colour each; more grow a denser field with like colours side by side. A leader is drawn whole and\nwears the others as a badge. Whoever works has its squares lit, one member after another. Decoration: write the\ngroup's name beside it. (`AvatarGroup` overlaps round pictures.)",
       "docs": {
         "overview": {
           "path": "site/content/docs/index.mdx",
           "route": "/docs"
         }
       },
-      "signature": "({ agents, size, className }: AgentAvatarGroupProps): JSX.Element | null",
+      "signature": "({ agents, lead, size, className }: AgentAvatarGroupProps): JSX.Element | null",
       "props": "AgentAvatarGroupProps",
       "propsFields": [
         {
           "name": "agents",
           "required": true,
-          "type": "readonly { id: string; color?: string; tone?: \"ink\" | \"color\"; state?: \"idle\" | \"working\"; }[]",
-          "description": "The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`.",
+          "type": "readonly AgentAvatarGroupMember[]",
+          "description": "The members, in order. Any number: the drawing grows with it.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -20231,12 +20348,58 @@
           "source": "src/ai/agent-avatar.tsx"
         },
         {
+          "name": "lead",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
           "name": "size",
           "required": false,
           "type": "number | undefined",
           "description": "Side of the tile, in px.",
           "source": "src/ai/agent-avatar.tsx",
           "default": "36"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatarGroupMember",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAvatarGroupMember } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Its own colour, as any CSS colour. Left out, the one its seed gives.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "description": "The seed of the member's mark and colour, as in `AgentAvatar`.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "AgentAvatarState | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx"
         }
       ]
     },
@@ -20259,8 +20422,8 @@
         {
           "name": "agents",
           "required": true,
-          "type": "readonly { id: string; color?: string; tone?: \"ink\" | \"color\"; state?: \"idle\" | \"working\"; }[]",
-          "description": "The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`.",
+          "type": "readonly AgentAvatarGroupMember[]",
+          "description": "The members, in order. Any number: the drawing grows with it.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -20268,6 +20431,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "lead",
+          "required": false,
+          "type": "string | undefined",
+          "description": "`id` of the one who leads: drawn whole, with the rest as a badge on its corner.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -20315,6 +20485,13 @@
           "required": false,
           "type": "string | undefined",
           "description": "Names the agent for assistive technology. Without it the mark is decoration.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "progress",
+          "required": false,
+          "type": "number | undefined",
+          "description": "How far a piece of work is, 0 to 1: the squares fill in reading order instead of drawing the mark, and one more is lit while `working`.",
           "source": "src/ai/agent-avatar.tsx"
         },
         {
@@ -21890,6 +22067,130 @@
           "type": "string",
           "description": "",
           "source": "src/ai/agent-row.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentHandoff",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-squares.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentHandoff } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Work passing from one agent to another, in nine squares: the one at the left, the one at the right, and what is on its way between.",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ from, to, active, size, label, className }: AgentHandoffProps): JSX.Element",
+      "props": "AgentHandoffProps",
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Under way: the middle column carries it across.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "from",
+          "required": true,
+          "type": "{ id: string; color?: string; }",
+          "description": "`id` (the seed) and colour of the agent that hands on.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to assistive technology (\"Research hands on to Writer\"). Without it the mark is decoration.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx",
+          "default": "36"
+        },
+        {
+          "name": "to",
+          "required": true,
+          "type": "{ id: string; color?: string; }",
+          "description": "Of the one that takes over.",
+          "source": "src/ai/agent-squares.tsx"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentHandoffProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-squares.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentHandoffProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "active",
+          "required": false,
+          "type": "boolean | undefined",
+          "description": "Under way: the middle column carries it across.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "from",
+          "required": true,
+          "type": "{ id: string; color?: string; }",
+          "description": "`id` (the seed) and colour of the agent that hands on.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string | undefined",
+          "description": "Said to assistive technology (\"Research hands on to Writer\"). Without it the mark is decoration.",
+          "source": "src/ai/agent-squares.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "",
+          "source": "src/ai/agent-squares.tsx",
+          "default": "36"
+        },
+        {
+          "name": "to",
+          "required": true,
+          "type": "{ id: string; color?: string; }",
+          "description": "Of the one that takes over.",
+          "source": "src/ai/agent-squares.tsx"
         }
       ]
     },

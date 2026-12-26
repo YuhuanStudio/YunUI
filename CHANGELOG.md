@@ -51,7 +51,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
-- `AgentAvatarGroup` (`/ai`): two to four agents on one tile, for a group of them.
+- `AgentAvatarGroup` (`/ai`): a group of agents as one mark, drawn by how many there are: two to nine share the nine squares, more grow a denser field, a `lead` is drawn whole and wears the others as a badge. `AgentAvatar` `progress`, `AgentHandoff` and `AgentActivity` speak in the same squares.
+- `AgentAvatar` `tone="color"` has clearer colours; yellow and green were muddy.
 - `YunUIProvider` `shadowRoots`: the shadow roots that hold YunUI components, so that `reducedMotion` stills their CSS too.
 - `useT("common.status")` with `info`, `success`, `warning`, `error`, `accent`, `neutral`, `loading` and `dismiss`: the kind an `Alert` or `Banner` says to screen readers, its dismiss button, and a bare `Spinner`, translated once for the app. English stands in for a key you do not have.
 - `AutomationSentence` can be written: `rules` (each with `prompt`, `missing`) or `suggest` offer the next words in faint ink and Tab takes them where they stand; `complete` decides when it can be switched on. Its values are words on a light ground, a time too. Editing in place needs Firefox 136 or later.
