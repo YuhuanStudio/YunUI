@@ -442,6 +442,7 @@ function SidebarCollapseDemo() {
   // pinned by its own `lg:translate-x-0` on desktop, so the toggle did nothing —
   // exactly the "doesn't actually collapse" report. The content area reflows to
   // full width when collapsed, giving the toggle a visible purpose.
+  const [path, setPath] = useState("#overview");
   const [collapsed, setCollapsed] = useState(false);
   return (
     <Stage height={360}>
@@ -450,12 +451,12 @@ function SidebarCollapseDemo() {
         logoSrc="/favicon.ico"
         homeHref="#"
         sections={sections}
-        currentPath="#overview"
+        currentPath={path}
         isOpen={!collapsed}
         collapsed={collapsed}
         onClose={() => setCollapsed(true)}
         onToggleCollapse={() => setCollapsed((c) => !c)}
-        onNavigate={() => {}}
+        onNavigate={setPath}
       />
       {/* Content area — offset by the sidebar width, reflowing to full width when
           collapsed. Inline margin (not an `lg:ml-*` utility): the lg breakpoint

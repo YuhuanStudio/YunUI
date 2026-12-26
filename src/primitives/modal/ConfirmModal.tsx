@@ -33,7 +33,7 @@ const variantConfig: Record<ConfirmModalVariant, {
     Icon: typeof Trash2;
 }> = {
     danger: { tone: "text-error", buttonVariant: "red", Icon: Trash2 },
-    warning: { tone: "text-warning", buttonVariant: "amber", Icon: RefreshCw },
+    warning: { tone: "text-warning", buttonVariant: "amber", Icon: AlertTriangle },
     info: { tone: "text-info", buttonVariant: "default", Icon: Info },
     success: { tone: "text-success", buttonVariant: "default", Icon: CheckCircle },
 };
@@ -165,6 +165,7 @@ export function RegenerateConfirmModal({
     return (
         <ConfirmModal
             variant="warning"
+            icon={<RefreshCw />}
             title={t('regenerateQuestion')}
             subtitle={t('actionCannotBeUndone')}
             confirmText={t('regenerate')}

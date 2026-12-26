@@ -416,7 +416,10 @@ interface AlertProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "title
     dismissLabel?: string;
     /** The body follows the title on the same line, in muted ink (under it on a phone). */
     titleInline?: boolean;
-    /** The word for the kind, heard by screen readers before the message (colour does not say it). */
+    /**
+     * The word for the kind, heard by screen readers before the message (colour does not say it).
+     * Left out, it comes from the host's `useT("common.status")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`.
+     */
     kindLabel?: string;
 }
 /** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
@@ -654,7 +657,7 @@ declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDi
 interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
     /** Size: `xs` (12px, beside small text), `sm` (16px), `md` (24px, default), or `lg` (32px). */
     size?: "xs" | "sm" | "md" | "lg";
-    /** What is being waited for, read by assistive technology. @defaultValue "Loading..." */
+    /** What is being waited for, read by assistive technology. @defaultValue "Loading…", or the host's `common.status` `loading` */
     label?: string;
 }
 /** Animated loading spinner with an accessible "Loading…" label. */

@@ -26,6 +26,16 @@ const ENGLISH: Record<string, Record<string, string>> = {
         yaml: "YAML",
         api: "API"
     },
+    "common.status": {
+        info: "Information",
+        success: "Success",
+        warning: "Warning",
+        error: "Error",
+        accent: "Important",
+        neutral: "Note",
+        loading: "Loading…",
+        dismiss: "Dismiss"
+    },
     "common.thinking": {
         label: "Thinking",
         active: "Live",

@@ -34,7 +34,7 @@ export function IconTile({ children, size = 36, shape = "rounded", bordered = fa
             role={label ? "img" : undefined}
             aria-label={label}
             className={cn(
-                "inline-flex shrink-0 items-center justify-center bg-tile text-muted-foreground",
+                "inline-flex shrink-0 items-center justify-center bg-tile text-soft",
                 shape === "circle" ? "rounded-full" : radius(px),
                 bordered && "border border-border",
                 className,

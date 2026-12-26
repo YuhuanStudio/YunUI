@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import { useYunUI } from "../adapters/context";
+import { withEnglish } from "../adapters/default-messages";
 import { cn } from "../lib/cn";
 import { IconAction } from "./parts";
 
@@ -21,26 +23,30 @@ interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">
     dismissLabel?: string;
     /** The body follows the title on the same line, in muted ink (under it on a phone). */
     titleInline?: boolean;
-    /** The word for the kind, heard by screen readers before the message (colour does not say it). */
+    /**
+     * The word for the kind, heard by screen readers before the message (colour does not say it).
+     * Left out, it comes from the host's `useT("common.status")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`.
+     */
     kindLabel?: string;
 }
 
 // The one tone table (`Banner` draws with it too): one quiet ground for every kind, and only the glyph carries the
 // colour. An error alone keeps a faint tint. The words say the kind to whoever does not see the colour.
 const TONES = {
-    info: { box: "bg-muted", ink: "text-info", Icon: Info, kind: "Information" },
-    success: { box: "bg-muted", ink: "text-success", Icon: CheckCircle2, kind: "Success" },
-    warning: { box: "bg-muted", ink: "text-warning", Icon: AlertTriangle, kind: "Warning" },
-    error: { box: "surface-error", ink: "text-error", Icon: AlertCircle, kind: "Error" },
-    accent: { box: "bg-muted", ink: "text-[color:var(--accent-ink,var(--accent))]", Icon: AlertCircle, kind: "Important" },
-    neutral: { box: "bg-muted", ink: "text-muted-foreground", Icon: Info, kind: "Note" },
+    info: { box: "bg-muted", ink: "text-info", Icon: Info },
+    success: { box: "bg-muted", ink: "text-success", Icon: CheckCircle2 },
+    warning: { box: "bg-muted", ink: "text-warning", Icon: AlertTriangle },
+    error: { box: "surface-error", ink: "text-error", Icon: AlertCircle },
+    accent: { box: "bg-muted", ink: "text-[color:var(--accent-ink,var(--accent))]", Icon: AlertCircle },
+    neutral: { box: "bg-muted", ink: "text-muted-foreground", Icon: Info },
 };
 
 /** A message of the app: info / success / warning / error, on a quiet ground with a coloured glyph. */
 export function Alert({ className, variant = "info", title, icon, meta, actions, onDismiss, dismissLabel, titleInline = false, kindLabel, children, ...props }: AlertProps) {
-    const { box, ink, Icon, kind } = TONES[variant];
+    const { box, ink, Icon } = TONES[variant];
+    const t = withEnglish(useYunUI().useT("common.status"), "common.status");
     const resolvedIcon = icon === undefined ? <Icon className="size-4" /> : icon;
-    const said = <span className="sr-only">{kindLabel ?? kind}: </span>;
+    const said = <span className="sr-only">{kindLabel ?? t(variant)}: </span>;
     // Urgent variants assert; info/success are polite status messages. A `role` that is passed, even as
     // `undefined`, is the caller's choice.
     const role = "role" in props ? props.role : variant === "error" || variant === "warning" ? "alert" : "status";
@@ -81,7 +87,7 @@ export function Alert({ className, variant = "info", title, icon, meta, actions,
                 <div className="min-w-0 flex-1 break-words">{text}</div>
             )}
             {onDismiss && (
-                <IconAction label={dismissLabel ?? "Dismiss"} onClick={onDismiss} className="-my-0.5">
+                <IconAction label={dismissLabel ?? t("dismiss")} onClick={onDismiss} className="-my-0.5">
                     <X />
                 </IconAction>
             )}

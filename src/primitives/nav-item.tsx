@@ -5,6 +5,7 @@ import { RailContext } from "../lib/rail-context";
 import { useOffScreen } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
+import { nameWhenCut } from "../lib/name-when-cut";
 
 export interface NavItemProps {
     /** The row's text. */
@@ -60,7 +61,7 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
         <>
             <span ref={line} className="nav-state-indicator" data-active={active ? "true" : "false"} data-running={running ? "true" : undefined} data-offscreen={offScreen ? "" : undefined} aria-hidden="true" />
             {icon}
-            <span className="yunui-nav-label min-w-0 flex-1 truncate" title={typeof label === "string" ? label : undefined}>{label}</span>
+            <span className="yunui-nav-label min-w-0 flex-1 truncate" onPointerEnter={nameWhenCut}>{label}</span>
             {running && <span className="sr-only">{runningLabel}</span>}
             {chevron && <span className="ml-auto flex shrink-0 items-center">{chevron}</span>}
         </>

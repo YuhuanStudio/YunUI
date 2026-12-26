@@ -36,6 +36,11 @@ for (const { name, url, vp } of targets) {
     await gotoChecked(p, url, { waitUntil: 'networkidle', timeout: 25000 }, name);
     assertExpectedPath(p, new URL(url).pathname, name);
     await p.waitForTimeout(1200);
+    // colours are measured once what fades in has come: halfway, a button is 1.7:1
+    await p.evaluate(() => Promise.race([
+      Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)),
+      new Promise((done) => setTimeout(done, 4000)),
+    ]).then(() => undefined));
     if (!await p.evaluate(() => Boolean(document.body?.innerText.trim()))) throw new Error('page body is empty');
     const r = await runAxe(p, AXE);
     assertNoPageErrors(errors, name);

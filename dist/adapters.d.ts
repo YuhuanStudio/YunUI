@@ -63,9 +63,11 @@ interface YunUIProviderProps {
      * otherwise the reader's system setting decides.
      */
     reducedMotion?: boolean;
+    /** The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach. */
+    shadowRoots?: readonly (ShadowRoot | null | undefined)[];
     children: React.ReactNode;
 }
-declare function YunUIProvider({ adapters, reducedMotion, children }: YunUIProviderProps): React.JSX.Element;
+declare function YunUIProvider({ adapters, reducedMotion, shadowRoots, children }: YunUIProviderProps): React.JSX.Element;
 declare function useYunUI(): YunUIAdapters;
 
 export { type TranslateFactory, type TranslateFn, type YunUIAdapters, YunUIContext, type YunUIImageProps, type YunUILinkProps, YunUIProvider, type YunUIRouter, useYunUI };

@@ -8,8 +8,9 @@ import { isComposingKey } from "../../lib/composing";
 // there are no lines: what is scrolled under the title fades out there.
 export const scrimClass = "bg-black/40";
 export const headerClass = "flex shrink-0 items-start gap-2 px-5 pb-1 pt-4";
-export const titleClass = "m-0 break-words text-base font-semibold leading-7";
-export const subtitleClass = "m-0 break-words text-ui leading-5 text-muted-foreground";
+// `anywhere`, not `break-words`: only it lets a file name without spaces count as narrow inside a flex row
+export const titleClass = "m-0 min-w-0 [overflow-wrap:anywhere] text-base font-semibold leading-7";
+export const subtitleClass = "m-0 min-w-0 [overflow-wrap:anywhere] text-ui leading-5 text-muted-foreground";
 /** For the scrolling body: its top edge fades while content is under the title. */
 export const underTitleClass = (on: boolean) => (on ? "yunui-under-fade" : "");
 /** The body's top padding: with a description in the head, 12px stand between it and the body (the head has 4). */

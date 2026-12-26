@@ -260,8 +260,8 @@ export interface ToolCallGroupProps {
   children: ReactNode;
   /** Overlapping marks of the tools used, shown in the header. */
   marks?: ReactNode;
-  /** Host-formatted total duration. */
-  duration?: string;
+  /** What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour). */
+  duration?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
