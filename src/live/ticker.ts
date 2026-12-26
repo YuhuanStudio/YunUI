@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../lib/motion-env";
+
 /**
  * One requestAnimationFrame loop for every live number, bar and chart. Subscribers run once per
  * frame with the frame time; the loop sleeps when nobody is subscribed. Nothing here touches React:
@@ -52,10 +54,7 @@ export class Ticker {
 export const ticker = new Ticker();
 
 /** prefers-reduced-motion: reduce. Read on every use, so a change in system settings applies live. */
-export const reducedMotion = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reducedMotion = prefersReducedMotion;
 
 /** Reports whether `el` is in view, so an endless loop can stop while nobody sees it. Returns the disposer. */
 export function onScreen(el: Element, change: (visible: boolean) => void): () => void {

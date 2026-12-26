@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useClientWidth } from "../lib/hooks";
 import { ChartEmpty, Swatch, TONE_VAR } from "./chart-parts";
 import { ScrollFade } from "./scroll-fade";
 import { linearTicks, niceMax } from "../lib/chart-math";
@@ -168,20 +169,11 @@ export function BarChart({
   );
   const max = Math.max(0, ...values.filter((value): value is number => value !== null));
   const scroller = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
   const id = useId().replace(/:/g, "");
   // Up to twelve named categories lie down, one row each, in a box too narrow for their names. A container query
   // does it, so the server's HTML is already right and nothing moves after load.
   const lies = !compact && data.length <= 12;
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el || lies) return;
-    setWidth(el.clientWidth);
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [data.length === 0, lies]);
+  const width = useClientWidth(scroller, !lies && data.length > 0);
   // Unmeasured (first paint, jsdom) keeps the roomy layout.
   const slot = compact ? BAR_SLOT_COMPACT_PX : BAR_SLOT_PX;
   const room = width > 0 ? Math.max(1, width - (showAxis ? BAR_GUTTER_PX : 0)) : Number.POSITIVE_INFINITY;
@@ -406,8 +398,9 @@ export function Heatmap({
     hover.current?.(null);
   }, [rowCount, columnCount]);
 
-  // Which ink can be read on a cell depends on its fill blended into what it stands on, which only the
-  // browser knows: paint both on one canvas pixel and take black or white, whichever has more contrast.
+  // A cell is written in the tone's own text colour where it is strong and in the foreground where it is faint. Which
+  // can be read depends on the fill blended into what it stands on, which only the browser knows: paint them on one
+  // canvas pixel and change the ink only where its contrast is under 4.5:1, to black or white.
   const gridRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<ReadonlyArray<string | undefined>>([]);
   // A host that builds `rows` inline gets a new array each render; the numbers in it are what matter.
@@ -426,26 +419,39 @@ export function Heatmap({
           break;
         }
       }
+      const paint = (...fills: string[]) => {
+        for (const fill of fills) {
+          context.fillStyle = fill;
+          context.fillRect(0, 0, 1, 1);
+        }
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((channel) => {
+          const c = channel / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const probe = grid.appendChild(document.createElement("span"));
+      const own = [TONE_TEXT[tone], "var(--color-foreground)"].map((color) => {
+        probe.style.color = color;
+        return getComputedStyle(probe).color;
+      });
+      probe.remove();
       // Cells of one figure share a fill, so each distinct fill is read and painted once.
-      const byFill = new Map<string, string>();
+      const byFill = new Map<string, string | undefined>();
       const next = refs.current.map((cell) => {
         const fill = cell?.style.backgroundColor;
         if (!cell || !fill) return undefined;
-        let ink = byFill.get(fill);
-        if (ink === undefined) {
-          context.fillStyle = surface;
-          context.fillRect(0, 0, 1, 1);
-          context.fillStyle = getComputedStyle(cell).backgroundColor;
-          context.fillRect(0, 0, 1, 1);
-          const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((channel) => {
-            const c = channel / 255;
-            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-          });
+        const strong = Number(cell.dataset.strength) >= 0.72;
+        const key = `${strong} ${fill}`;
+        if (!byFill.has(key)) {
+          const under = getComputedStyle(cell).backgroundColor;
+          const behind = paint(surface, under);
+          const ink = paint(surface, under, own[strong ? 0 : 1]!);
+          const contrast = (Math.max(behind, ink) + 0.05) / (Math.min(behind, ink) + 0.05);
           // 0.179 is where black and white give the same contrast
-          ink = 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? "black" : "white";
-          byFill.set(fill, ink);
+          byFill.set(key, contrast >= 4.5 ? undefined : behind > 0.179 ? "black" : "white");
         }
-        return ink;
+        return byFill.get(key);
       });
       setInks((before) => (before.length === next.length && before.every((ink, i) => ink === next[i]) ? before : next));
     };
@@ -540,6 +546,7 @@ export function Heatmap({
                       ? cn("aspect-square rounded-sm transition-[box-shadow] hover:ring-1 hover:ring-foreground/50", unavailable ? "border border-dashed border-hairline" : empty && "bg-muted")
                       : cn("h-9 min-w-12 rounded-md border border-hairline text-xs tabular-nums", unavailable ? "border-dashed bg-muted text-muted-foreground" : "hover:border-foreground/60"),
                   )}
+                  data-strength={opacity || undefined}
                   style={unavailable || (compact && empty) ? undefined : { backgroundColor: `color-mix(in srgb, ${color} ${opacity * 100}%, transparent)`, color: inks[index] ?? (opacity >= 0.72 ? TONE_TEXT[tone] : "var(--color-foreground)") }}
                   title={compact && showReadout ? undefined : label}
                 >

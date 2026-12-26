@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useKeptRef, useOpenState } from "../lib/lazy-overlay";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { PageShield } from "../lib/page-shield";
 import { fieldClass, panelClass, rowHeadingClass } from "./parts";
 
 /**
@@ -32,6 +33,7 @@ export function Select({ value, defaultValue, onValueChange, open: openProp, def
     const all = open || reached || props.name !== undefined || props.form !== undefined;
     return (
         <ReachContext.Provider value={setReached}>
+        <OpenContext.Provider value={open}>
             <ShutContext.Provider value={all ? null : { value: chosen }}>
                 <SelectPrimitive.Root
                     {...props}
@@ -45,11 +47,13 @@ export function Select({ value, defaultValue, onValueChange, open: openProp, def
                     }}
                 />
             </ShutContext.Provider>
+        </OpenContext.Provider>
         </ReachContext.Provider>
     );
 }
 /** Says that every option may be needed now: the trigger has the focus, or stands in a form. */
 const ReachContext = React.createContext<((reached: boolean) => void) | null>(null);
+const OpenContext = React.createContext(false);
 /** Set while only the chosen option is worth drawing. */
 const ShutContext = React.createContext<{ value: string | undefined } | null>(null);
 
@@ -127,10 +131,13 @@ export const SelectContent = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", ...props }, ref) => {
+    const open = React.useContext(OpenContext);
     const shut = React.useContext(ShutContext);
     const chosen = shut ? onlyChosen(children, shut.value) : UNKNOWN;
     const shown = chosen === UNKNOWN ? children : (chosen as React.ReactNode);
     return (
+    <>
+    {open && <PageShield />}
     <SelectPrimitive.Portal>
         <SelectPrimitive.Content
             ref={ref}
@@ -153,6 +160,7 @@ export const SelectContent = React.forwardRef<
             </SelectPrimitive.Viewport>
         </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
+    </>
     );
 });
 SelectContent.displayName = SelectPrimitive.Content.displayName;

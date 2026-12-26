@@ -81,7 +81,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Names the face for assistive technology. Without it the mark is decoration."
+      "description": "Names the agent for assistive technology. Without it the mark is decoration."
     },
     {
       "name": "seed",
@@ -5023,6 +5023,22 @@
       "description": "Accessible name for the zoom action. Defaults to a translated label plus the image alt text."
     }
   ],
+  "Formula": [
+    {
+      "name": "options",
+      "type": "KatexOptions",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tex",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ImageLightbox": [
     {
       "name": "actions",
@@ -5237,7 +5253,7 @@
       "name": "block",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
+      "defaultValue": null,
       "description": ""
     },
     {
@@ -5366,6 +5382,22 @@
       "required": false,
       "defaultValue": null,
       "description": "Tab / Shift+Tab from anywhere in the panel leaves it for the control after / the trigger (a select\nthat closes on Tab). By default only the first and last control of the panel hand focus across."
+    }
+  ],
+  "ElementProxy": [
+    {
+      "name": "element",
+      "type": "RefObject<HTMLElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "Unchanged": [
@@ -9692,6 +9724,15 @@
       "description": "The small label above a card."
     }
   ],
+  "AccordionContent": [
+    {
+      "name": "keepMounted",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Closed content stays in the page (server-rendered, found by crawlers), inert."
+    }
+  ],
   "Alert": [
     {
       "name": "actions",
@@ -12261,7 +12302,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Accessible name for the thumb. Radix gives it `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets."
+      "description": "Accessible name for the thumb. It has `role=\"slider\"`, and a\nslider with no name is announced as an unlabelled one — the value\nwithout any idea what it sets."
     },
     {
       "name": "size",
@@ -12342,15 +12383,6 @@
       "required": false,
       "defaultValue": "xs",
       "description": "`xs` (default) is the 12px label; `sm` is 13px, for denser forms\nwhere the label sits directly above a full-height input and 12px reads as\nan afterthought."
-    }
-  ],
-  "AccordionContent": [
-    {
-      "name": "keepMounted",
-      "type": "boolean",
-      "required": false,
-      "defaultValue": "false",
-      "description": "Closed content stays in the page (server-rendered, found by crawlers), inert."
     }
   ],
   "Flex": [
@@ -14696,6 +14728,15 @@
       "required": false,
       "defaultValue": "default",
       "description": "Checked-state color: `default`, `success`, `warning`, or `danger`."
+    }
+  ],
+  "TabsPill": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLSpanElement>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "TextShimmer": [

@@ -69,7 +69,12 @@ if (what === "catalog") {
     for (const w of ["dialog", "sheet", "palette"]) {
       await page.getByRole("button", { name: `Open ${w}` }).click();
       await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
+      // an Escape sent before the layer listens is counted and said, not waited on for ever
+      await page.waitForFunction(() => !document.querySelector("[role=dialog]"), null, { timeout: 5000 }).catch(async () => {
+        console.log(`  round ${rounds}: ${w} still open after Escape`);
+        await page.evaluate(() => window.__ops.closeAll());
+        await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
+      });
     }
     await page.getByRole("button", { name: "Open dialog" }).hover();
     await page.evaluate(() => { window.__ops.theme(); window.__ops.brand(); });

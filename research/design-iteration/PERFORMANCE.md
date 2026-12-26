@@ -20,7 +20,8 @@ the same 10 s stream at 200 messages). Chromium, CPU 4x, load 20-30, one run eac
 | Agent run, 150 tool rows, one data update: commit / components drawn over 10 updates | 6.4 ms / 14 150 | 2.1 ms / 2 260 |
 | IconButton x100: mount / parent rerender (plain button 6 / 1.8) | 74.5 / 40.0 ms | 8.0 / 4.6 ms |
 | Table, 1000 rows: check one row | 248 ms | 146 ms (menu in each row), 37 ms without the menu, 12 ms plain elements |
-| Dashboard: data update, commit (load 5) | 16.3 ms | 5.6 ms |
+| Dashboard: data update, commit (median of 3, load 10) | 14.8 ms | 4.2 ms |
+| Dashboard: hover across charts, dropped frames / longest task (median of 3) | 7 / 73 ms | 0 / none over 50 ms |
 
 ### Long transcripts
 
@@ -51,6 +52,9 @@ browser with no scroll anchoring, a row not drawn since the window changed width
   strength at once where it used to fade to it.
 - No line is longer than two points a pixel. Dashboard screenshots are byte-identical before and after (Chromium and
   WebKit, light and dark, with and without a hover).
+- `ColumnChart` past one column per 3 px lets a column stand for several samples, as high as the highest of them;
+  the pointer reads that sample, the arrow keys still step through all. Per pointer move at 4x: 5000 values 79 ms
+  before (10 047 elements, measured by another agent) and 3.1 ms after (528); 500 values 14 and 3.2 ms.
 
 ### Live values, floating panels, loaders
 
@@ -69,6 +73,217 @@ This is each component's own body running again, 0.05 to 0.34 ms an instance at 
 `memo`, which never matches for hosts that write data, labels and handlers inline, and these stand one or a few to a
 page (rows of a transcript sit behind `AgentChat`'s own memo). MetricChart's mount (143 ms for 100, plain 56) is its
 size observer, on-screen observer and group context per chart.
+
+### All screens, before and after
+
+**Production build.** `node medians.mjs`, three runs each in turns, medians. "Before" is the tree as this round found
+it, "after" includes other agents' work of the same night (lazy menus, light controls, code on demand), so a row is
+not one change's doing. Chromium at 4x and 1x, 390 px phone at 4x, WebKit (no throttle and no trace counts there).
+`busyPct` is main-thread time over wall time. "hidden tab" opens a second page over the streaming one, which
+headless Chromium does not fully treat as hidden.
+
+Median of 3; load average while running 5-30. Each cell: before / after.
+
+##### chromium4
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 503 / 605, nodes 6167 / 6367, listeners 14 / 14, observers 101 / 101 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 2 | 0 / 0 | 0 / 0 |
+| chat, type 30 keys | 12330 / 12930 | 0 / 0 | 0 / 0 | 64 / 32 | 34 / 33 | 32 / 32 | 17 / 23 |
+| chat, stream 80/s for 10 s | 346622 / 364513 | 1 / 2 | 0 / 0 | 0 / 0 | 88 / 93 | 228 / 250 | 296 / 348 |
+| chat, stream + typing | 219228 / 230329 | 1 / 0 | 0 / 0 | 40 / 32 | 95 / 93 | 208 / 195 | 261 / 245 |
+| chat, fast scroll 200 messages | 528 / 528 | 0 / 0 | 0 / 0 | 0 / 0 | 52 / 44 | 25 / 127 | 26 / 53 |
+| chat, hidden tab while streaming | 141075 / 148211 | 1 / 1 | 0 / 0 | 0 / 0 | 97 / 97 | 121 / 111 | 170 / 172 |
+| chat, scroll up and back | 16 / 16 | 6 / 7 | 0 / 0 | 56 / 48 | 42 / 35 | 10 / 34 | 101 / 113 |
+| agent, mount: mount 161 / 168, nodes 3360 / 3364, listeners 14 / 14, observers 1 / 1 | | | | | | | |
+| agent, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 17 / 13 |
+| agent, 10 data updates | 2260 / 2260 | 0 / 0 | 0 / 0 | 0 / 0 | 61 / 73 | 16 / 16 | 58 / 70 |
+| dashboard, mount: mount 186 / 176, nodes 1341 / 1342, listeners 14 / 14, observers 6 / 6 | | | | | | | |
+| dashboard, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| dashboard, 10 data updates | 1048 / 1048 | 10 / 3 | 0 / 0 | 0 / 0 | 60 / 51 | 47 / 52 | 119 / 148 |
+| dashboard, hover across charts | 729 / 729 | 9 / 1 | 80 / 0 | 56 / 56 | 41 / 28 | 88 / 87 | 197 / 45 |
+| lists, mount: mount 333 / 343, nodes 13023 / 13023, listeners 14 / 15, observers 4 / 4 | | | | | | | |
+| lists, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| lists, sort | 14011 / 13011 | 19 / 18 | 234 / 221 | 0 / 0 | 99 / 99 | 1 / 1 | 112 / 110 |
+| lists, filter, 3 keys | 29587 / 27476 | 23 / 21 | 86 / 83 | 96 / 96 | 51 / 50 | 4 / 4 | 3 / 4 |
+| lists, select all | 16011 / 15011 | 41 / 38 | 576 / 558 | 464 / 448 | 80 / 100 | 1 / 1 | 416 / 421 |
+| lists, check one row | 16009 / 15009 | 26 / 25 | 204 / 195 | 168 / 176 | 96 / 96 | 1 / 1 | 45 / 90 |
+| lists, hover sweep over rows | 0 / 0 | 11 / 2 | 0 / 0 | 48 / 40 | 98 / 97 | 0 / 0 | 42 / 34 |
+| lists, fast scroll | 0 / 0 | 37 / 34 | 0 / 0 | 40 / 32 | 66 / 65 | 0 / 0 | 70 / 67 |
+| lists, open a row menu | 176 / 175 | 56 / 48 | 490 / 458 | 552 / 504 | 79 / 80 | 3 / 3 | 354 / 342 |
+| forms, mount: mount 119 / 118, nodes 261 / 261, listeners 152 / 152, observers 11 / 1 | | | | | | | |
+| forms, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| forms, type 10 keys | 9410 / 5810 | 0 / 0 | 0 / 0 | 32 / 16 | 24 / 17 | 10 / 10 | 5 / 4 |
+| forms, toggle a switch | 941 / 581 | 0 / 0 | 0 / 0 | 24 / 16 | 51 / 48 | 0 / 0 | 5 / 3 |
+| shell, mount: mount 77 / 62, nodes 160 / 160, listeners 152 / 152, observers 2 / 2 | | | | | | | |
+| shell, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| shell, open dialog | 182 / 182 | 3 / 3 | 0 / 0 | 88 / 88 | 25 / 22 | 1 / 1 | 23 / 16 |
+| shell, open sheet | 105 / 105 | 0 / 0 | 0 / 0 | 16 / 16 | 12 / 9 | 2 / 2 | 11 / 9 |
+| shell, open palette | 109 / 109 | 2 / 1 | 0 / 0 | 16 / 16 | 30 / 25 | 3 / 3 | 35 / 30 |
+| shell, palette type + arrows | 944 / 944 | 0 / 0 | 0 / 0 | 32 / 24 | 34 / 28 | 11 / 11 | 16 / 14 |
+| shell, theme switch | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 61 / 78 | 0 / 0 | 14 / 13 |
+| shell, brand switch | 95 / 95 | 0 / 0 | 0 / 0 | 0 / 0 | 58 / 47 | 0 / 0 | 11 / 10 |
+
+##### chromium1
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 112 / 104, nodes 6167 / 6367, listeners 14 / 14, observers 101 / 101 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 1 | 0 / 0 | 0 / 0 |
+| chat, type 30 keys | 12330 / 12930 | 0 / 0 | 0 / 0 | 16 / 16 | 10 / 9 | 32 / 32 | 5 / 4 |
+| chat, stream 80/s for 10 s | 346484 / 364327 | 0 / 0 | 0 / 0 | 0 / 0 | 27 / 23 | 218 / 235 | 86 / 76 |
+| chat, stream + typing | 218528 / 230204 | 0 / 0 | 0 / 0 | 16 / 16 | 29 / 26 | 180 / 183 | 62 / 65 |
+| chat, fast scroll 200 messages | 464 / 464 | 0 / 0 | 0 / 0 | 0 / 0 | 14 / 11 | 28 / 103 | 8 / 15 |
+| chat, hidden tab while streaming | 140879 / 148070 | 0 / 0 | 0 / 0 | 0 / 0 | 30 / 25 | 103 / 105 | 42 / 40 |
+| chat, scroll up and back | 24 / 16 | 0 / 0 | 0 / 0 | 40 / 40 | 13 / 11 | 9 / 34 | 26 / 27 |
+| agent, mount: mount 39 / 38, nodes 3360 / 3364, listeners 14 / 14, observers 1 / 1 | | | | | | | |
+| agent, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 0 | 5 / 6 |
+| agent, 10 data updates | 2260 / 2260 | 0 / 0 | 0 / 0 | 0 / 0 | 15 / 18 | 10 / 11 | 14 / 16 |
+| dashboard, mount: mount 39 / 38, nodes 1341 / 1342, listeners 14 / 14, observers 6 / 6 | | | | | | | |
+| dashboard, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| dashboard, 10 data updates | 1054 / 1054 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 16 | 61 / 61 | 37 / 38 |
+| dashboard, hover across charts | 729 / 729 | 0 / 0 | 0 / 0 | 48 / 48 | 14 / 10 | 89 / 87 | 55 / 16 |
+| lists, mount: mount 80 / 88, nodes 13023 / 13023, listeners 14 / 15, observers 4 / 4 | | | | | | | |
+| lists, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| lists, sort | 14011 / 13011 | 2 / 3 | 0 / 53 | 0 / 0 | 97 / 97 | 1 / 1 | 26 / 26 |
+| lists, filter, 3 keys | 29587 / 27476 | 1 / 1 | 0 / 0 | 24 / 24 | 19 / 20 | 4 / 4 | 1 / 1 |
+| lists, select all | 16011 / 15011 | 6 / 6 | 119 / 129 | 0 / 112 | 99 / 98 | 1 / 1 | 91 / 91 |
+| lists, check one row | 16009 / 15009 | 7 / 8 | 0 / 0 | 56 / 64 | 97 / 94 | 1 / 1 | 57 / 51 |
+| lists, hover sweep over rows | 0 / 0 | 0 / 0 | 0 / 0 | 32 / 32 | 25 / 22 | 0 / 0 | 9 / 9 |
+| lists, fast scroll | 0 / 0 | 0 / 0 | 0 / 0 | 32 / 32 | 19 / 22 | 0 / 0 | 16 / 19 |
+| lists, open a row menu | 176 / 175 | 7 / 8 | 96 / 105 | 104 / 112 | 39 / 41 | 3 / 3 | 77 / 81 |
+| forms, mount: mount 30 / 27, nodes 261 / 261, listeners 152 / 152, observers 11 / 1 | | | | | | | |
+| forms, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| forms, type 10 keys | 9410 / 5810 | 0 / 0 | 0 / 0 | 16 / 16 | 6 / 6 | 10 / 10 | 1 / 1 |
+| forms, toggle a switch | 941 / 581 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 15 | 0 / 0 | 1 / 1 |
+| shell, mount: mount 17 / 15, nodes 160 / 160, listeners 152 / 152, observers 2 / 2 | | | | | | | |
+| shell, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| shell, open dialog | 182 / 182 | 0 / 0 | 0 / 0 | 48 / 48 | 12 / 11 | 1 / 1 | 5 / 4 |
+| shell, open sheet | 105 / 105 | 0 / 0 | 0 / 0 | 16 / 16 | 3 / 3 | 2 / 2 | 3 / 3 |
+| shell, open palette | 110 / 110 | 0 / 0 | 0 / 0 | 24 / 16 | 7 / 7 | 3 / 3 | 8 / 8 |
+| shell, palette type + arrows | 944 / 944 | 0 / 0 | 0 / 0 | 16 / 24 | 10 / 9 | 11 / 11 | 4 / 3 |
+| shell, theme switch | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 37 / 48 | 0 / 0 | 3 / 3 |
+| shell, brand switch | 95 / 95 | 0 / 0 | 0 / 0 | 0 / 0 | 27 / 29 | 0 / 0 | 2 / 2 |
+
+##### phone4
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 601 / 503, nodes 6233 / 6433, listeners 14 / 14, observers 102 / 102 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 3 | 0 / 0 | 0 / 0 |
+| chat, type 30 keys | 12330 / 12930 | 0 / 0 | 0 / 0 | 32 / 32 | 34 / 31 | 32 / 32 | 21 / 18 |
+| chat, stream 80/s for 10 s | 346950 / 364886 | 16 / 19 | 211 / 171 | 0 / 0 | 89 / 92 | 264 / 284 | 308 / 345 |
+| chat, stream + typing | 218839 / 230570 | 1 / 1 | 0 / 0 | 32 / 32 | 94 / 99 | 231 / 262 | 241 / 347 |
+| chat, fast scroll 200 messages | 552 / 560 | 0 / 0 | 0 / 0 | 0 / 0 | 40 / 53 | 28 / 139 | 22 / 58 |
+| chat, hidden tab while streaming | 141451 / 148592 | 5 / 0 | 0 / 0 | 0 / 0 | 98 / 99 | 164 / 156 | 213 / 200 |
+| chat, scroll up and back | 0 / 24 | 1 / 0 | 0 / 0 | 0 / 0 | 15 / 9 | 0 / 3 | 0 / 2 |
+| agent, mount: mount 173 / 180, nodes 3360 / 3364, listeners 14 / 14, observers 1 / 1 | | | | | | | |
+| agent, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 8 / 7 | 0 / 0 | 12 / 15 |
+| agent, 10 data updates | 2260 / 2260 | 1 / 0 | 0 / 0 | 0 / 0 | 97 / 93 | 19 / 19 | 73 / 63 |
+| dashboard, mount: mount 198 / 158, nodes 1323 / 1324, listeners 14 / 14, observers 6 / 6 | | | | | | | |
+| dashboard, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| dashboard, 10 data updates | 1048 / 1048 | 12 / 2 | 0 / 0 | 0 / 0 | 68 / 49 | 45 / 53 | 146 / 134 |
+| dashboard, hover across charts | 145 / 145 | 1 / 1 | 0 / 0 | 64 / 48 | 14 / 13 | 26 / 26 | 29 / 27 |
+| lists, mount: mount 371 / 363, nodes 13023 / 13023, listeners 14 / 15, observers 4 / 4 | | | | | | | |
+| lists, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 0 | 0 / 0 |
+| lists, sort | 14011 / 13011 | 21 / 22 | 263 / 270 | 0 / 0 | 99 / 99 | 1 / 1 | 130 / 132 |
+| lists, filter, 3 keys | 29587 / 27476 | 22 / 26 | 84 / 105 | 96 / 128 | 56 / 55 | 4 / 4 | 3 / 3 |
+| lists, select all | 16011 / 15011 | 43 / 41 | 607 / 599 | 0 / 0 | 100 / 99 | 1 / 1 | 430 / 426 |
+| lists, check one row | 16009 / 15009 | 45 / 43 | 257 / 260 | 216 / 216 | 96 / 96 | 1 / 1 | 108 / 103 |
+| lists, hover sweep over rows | 0 / 0 | 1 / 1 | 0 / 0 | 48 / 48 | 51 / 50 | 0 / 0 | 0 / 0 |
+| lists, fast scroll | 0 / 0 | 36 / 22 | 71 / 71 | 0 / 0 | 55 / 50 | 0 / 0 | 0 / 0 |
+| lists, open a row menu | 176 / 175 | 59 / 55 | 618 / 543 | 624 / 600 | 79 / 83 | 3 / 3 | 390 / 375 |
+| forms, mount: mount 146 / 107, nodes 261 / 261, listeners 152 / 152, observers 11 / 1 | | | | | | | |
+| forms, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| forms, type 10 keys | 9410 / 5810 | 0 / 0 | 0 / 0 | 32 / 24 | 22 / 19 | 10 / 10 | 5 / 4 |
+| forms, toggle a switch | 941 / 581 | 0 / 0 | 0 / 0 | 24 / 24 | 55 / 55 | 0 / 0 | 4 / 5 |
+| shell, mount: mount 70 / 66, nodes 160 / 160, listeners 152 / 152, observers 2 / 2 | | | | | | | |
+| shell, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| shell, open dialog | 182 / 182 | 2 / 2 | 0 / 0 | 72 / 72 | 22 / 24 | 1 / 1 | 12 / 16 |
+| shell, open sheet | 105 / 105 | 0 / 0 | 0 / 0 | 16 / 16 | 9 / 10 | 3 / 3 | 9 / 10 |
+| shell, open palette | 109 / 109 | 1 / 1 | 0 / 0 | 16 / 16 | 26 / 24 | 4 / 4 | 32 / 35 |
+| shell, palette type + arrows | 944 / 944 | 0 / 0 | 0 / 0 | 24 / 24 | 28 / 32 | 11 / 11 | 12 / 13 |
+| shell, theme switch | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 49 / 48 | 0 / 0 | 10 / 12 |
+| shell, brand switch | 95 / 95 | 0 / 0 | 0 / 0 | 0 / 0 | 79 / 68 | 0 / 0 | 11 / 13 |
+
+##### webkit
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 189 / 177, nodes 6167 / 6367, listeners 14 / 14, observers 101 / 101 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, type 30 keys | 12330 / 12930 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| chat, stream 80/s for 10 s | 346958 / 364867 | 2 / 2 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, stream + typing | 219402 / 230750 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| chat, fast scroll 200 messages | 520 / 120 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, hidden tab while streaming | 141270 / 148480 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, scroll up and back | 8 / 40 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| agent, mount: mount 48 / 55, nodes 3360 / 3364, listeners 14 / 14, observers 1 / 1 | | | | | | | |
+| agent, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| agent, 10 data updates | 2260 / 2260 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| dashboard, mount: mount 53 / 50, nodes 1341 / 1342, listeners 14 / 14, observers 6 / 6 | | | | | | | |
+| dashboard, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| dashboard, 10 data updates | 1054 / 1054 | 1 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| dashboard, hover across charts | 729 / 729 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| lists, mount: mount 169 / 178, nodes 13023 / 13023, listeners 14 / 15, observers 4 / 4 | | | | | | | |
+| lists, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| lists, sort | 14011 / 13011 | 9 / 9 | 0 / 0 | 0 / 0 |  |  |  |
+| lists, filter, 3 keys | 29587 / 27476 | 8 / 7 | 0 / 0 | 32 / 32 |  |  |  |
+| lists, select all | 16011 / 15011 | 7 / 7 | 0 / 0 | 0 / 152 |  |  |  |
+| lists, check one row | 16009 / 15009 | 2 / 1 | 0 / 0 | 64 / 40 |  |  |  |
+| lists, hover sweep over rows | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| lists, fast scroll | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| lists, open a row menu | 176 / 175 | 17 / 17 | 0 / 0 | 208 / 208 |  |  |  |
+| forms, mount: mount 38 / 30, nodes 261 / 261, listeners 152 / 152, observers 11 / 1 | | | | | | | |
+| forms, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| forms, type 10 keys | 9410 / 5810 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| forms, toggle a switch | 941 / 581 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| shell, mount: mount 21 / 20, nodes 160 / 160, listeners 152 / 152, observers 2 / 2 | | | | | | | |
+| shell, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| shell, open dialog | 182 / 182 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| shell, open sheet | 110 / 110 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| shell, open palette | 110 / 110 | 1 / 1 | 0 / 0 | 24 / 32 |  |  |  |
+| shell, palette type + arrows | 944 / 944 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+| shell, theme switch | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| shell, brand switch | 95 / 95 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+
+The same chat with 1000 messages:
+
+Median of 3; load average while running 9-21. Each cell: before / after.
+
+##### chromium4
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 2126 / 2124, nodes 30709 / 31709, listeners 14 / 14, observers 503 / 503 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| chat, type 30 keys | 60330 / 63330 | 26 / 32 | 54 / 64 | 104 / 112 | 65 / 68 | 32 / 32 | 16 / 19 |
+| chat, stream 80/s for 10 s | 1630859 / 1712992 | 1879 / 1185 | 63 / 68 | 0 / 0 | 100 / 100 | 596 / 598 | 768 / 786 |
+| chat, stream + typing | 1023949 / 1060853 | 1467 / 921 | 71 / 62 | 128 / 88 | 100 / 100 | 496 / 503 | 607 / 655 |
+| chat, fast scroll 200 messages | 776 / 760 | 114 / 56 | 54 / 0 | 0 / 0 | 98 / 98 | 44 / 181 | 32 / 124 |
+| chat, hidden tab while streaming | 656043 / 689082 | 941 / 620 | 58 / 57 | 0 / 0 | 100 / 100 | 313 / 317 | 375 / 419 |
+| chat, scroll up and back | 8 / 8 | 55 / 26 | 72 / 0 | 80 / 48 | 73 / 55 | 10 / 34 | 102 / 143 |
+
+##### webkit
+
+| screen, step | renders | dropped | longest | inp | busyPct | layouts | styleMs |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| chat, mount: mount 677 / 602, nodes 30709 / 31709, listeners 14 / 14, observers 503 / 503 | | | | | | | |
+| chat, idle 5 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, type 30 keys | 60330 / 63330 | 2 / 2 | 0 / 0 | 24 / 24 |  |  |  |
+| chat, stream 80/s for 10 s | 1606470 / 1708357 | 17 / 11 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, stream + typing | 1012267 / 1065247 | 21 / 11 | 0 / 0 | 48 / 40 |  |  |  |
+| chat, fast scroll 200 messages | 776 / 88 | 0 / 1 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, hidden tab while streaming | 654892 / 687819 | 5 / 5 | 0 / 0 | 0 / 0 |  |  |  |
+| chat, scroll up and back | 8 / 56 | 0 / 0 | 0 / 0 | 16 / 16 |  |  |  |
+
+### Ten minutes of opening and closing
+
+Production build, `MINUTES=10 node run.mjs <out> growth`: 731 rounds of dialog, sheet, palette, hover, theme and
+brand switch. Heap 5.3 MB at the start and 8.4-8.6 MB from minute 2 to the end, 223 nodes, 348 listeners (152 on the
+window), all flat. No Escape was missed in this run; one earlier run stopped at minute 6 on a layer that had not
+closed within 30 s, not reproduced.
 
 Found and not fixed yet:
 
@@ -733,3 +948,18 @@ same branch, not because of anything here.
 `node scripts/check-perf.mjs` (needs a built `dist`): gzip limits per entry and for the main components; no new
 selector whose last part names no class, id or attribute; no `transition: all`; no endless animation without an
 `endless: why` comment. Not yet in a CI workflow.
+
+## What one component does to the whole page
+
+A bench of one component on an empty page cannot see this. On a table of 1000 rows (27 000 elements, Chromium, 4x):
+
+| Step | Before | After |
+|---|---|---|
+| open a row menu: elements styled at once / longest task / dropped frames | 27 031 / 427 ms / 44 | 15 / 113 ms / 23 |
+| select all: longest task / dropped frames / transition events | 512 ms / 45 / 18 000 | 120 ms / 16 / none |
+
+- Radix writes `pointer-events: none` and an inherited custom property on the body. `src/lib/page-shield.tsx` and one
+  `@property` rule end both at the first level. A rule such as `[mark] > *` is no way out: changing the mark alone has
+  the browser look at every element.
+- `duration-*` without a `transition-*` on the same element means `transition: all`. Put both behind the same condition.
+- `site/visual/page-cost.spec.ts` opens every layer over a large page and counts the elements styled at once.

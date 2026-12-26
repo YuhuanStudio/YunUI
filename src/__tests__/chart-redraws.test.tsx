@@ -72,3 +72,16 @@ describe("charts with everything written inline", () => {
     expect(d.split("C").length).toBeLessThan(420);
   });
 });
+
+describe("more columns than a chart has room for", () => {
+  const data = Array.from({ length: 5000 }, (_, i) => ({ id: `c${i}`, label: `n${i}`, value: i === 1234 ? 900 : i % 50 }));
+
+  it("stand a few to a column, each as high as its highest", () => {
+    const { container, getByTestId } = render(<ColumnChart ariaLabel="c" data={data} />);
+    expect(container.querySelectorAll(".yunui-column-bar > g").length).toBeLessThan(400);
+    // the peak is kept and named
+    expect(container.textContent).toContain("900");
+    fireEvent.keyDown(getByTestId("column-overlay").closest('[data-yunui="column-chart"]')!, { key: "End" });
+    expect(container.querySelector('[data-yunui="column-tooltip"]')!.textContent).toContain("n4999");
+  });
+});

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../lib/motion-env";
 import { onScreen } from "../live/ticker";
 
 export interface StepSliderStep<T extends string = string> {
@@ -33,7 +34,6 @@ const noise = (x: number, y: number) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
     return n - Math.floor(n);
 };
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** What moves, outside React: 60 pictures a second are written straight to the elements. */
 interface Motion {
@@ -184,7 +184,7 @@ export function StepSlider<T extends string = string>({ label, steps, value, onV
         [clock, last, m, write],
     );
     const run = React.useCallback(() => {
-        if (reduced()) {
+        if (prefersReducedMotion()) {
             m.x = m.to;
             m.v = 0;
             m.over = 0;

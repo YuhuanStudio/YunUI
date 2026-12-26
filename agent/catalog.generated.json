@@ -33241,7 +33241,7 @@
         {
           "name": "kind",
           "required": false,
-          "type": "\"add\" | \"remove\" | \"context\" | \"highlight\" | undefined",
+          "type": "\"context\" | \"add\" | \"remove\" | \"highlight\" | undefined",
           "description": "",
           "source": "src/patterns/code-block.tsx"
         },
@@ -36306,7 +36306,7 @@
         {
           "name": "kind",
           "required": false,
-          "type": "\"add\" | \"remove\" | \"context\" | \"highlight\" | undefined",
+          "type": "\"context\" | \"add\" | \"remove\" | \"highlight\" | undefined",
           "description": "",
           "source": "src/patterns/code-block.tsx"
         },
