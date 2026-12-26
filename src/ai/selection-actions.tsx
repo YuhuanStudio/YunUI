@@ -295,7 +295,7 @@ export function SelectionActions({
                 <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-border" />
                 <div
                   data-yunui="selection-actions-scroll"
-                  className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]"
+                  className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
                   {(expanded ? actions : actions.slice(0, 2)).map(item => (
                     <Button

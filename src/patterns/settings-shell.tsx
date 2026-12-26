@@ -92,7 +92,7 @@ export function SettingsShell({
                 <nav
                     ref={pill.containerRef}
                     aria-label={navigationLabel}
-                    className="yunui-soft-edges relative min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-1"
+                    className="yunui-soft-edges relative min-h-0 flex-1 [overflow-y:var(--yunui-scroll,auto)] pb-4 pl-3 pr-[calc(0.75rem-var(--yunui-scrollbar,0px))] pt-1 [scrollbar-gutter:stable]"
                 >
                     <span ref={pill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                     {groups.map((group, groupIndex) => (

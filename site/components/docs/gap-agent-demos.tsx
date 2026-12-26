@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import {
   AgentAvatar,
+  AgentAvatarGroup,
   ArtifactCard,
   ContextBreakdown,
   ContextMeter,
@@ -268,6 +269,21 @@ export function ArtifactFilesDemo() {
         }))}
       />
       <p role="status" className="m-0 text-xs text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+
+export function AgentAvatarGroupDemo() {
+  const agents = [{ id: "research", color: "#8b5cf6", state: "working" }, { id: "writer", color: "#3b82f6" }, { id: "review", color: "#10b981" }, { id: "release", color: "#f97316" }] as const;
+  return (
+    <div className="flex flex-col gap-3">
+      {[2, 3, 4].map((count) => (
+        <div key={count} className="flex items-center gap-3">
+          <AgentAvatarGroup agents={agents.slice(0, count)} />
+          <AgentAvatarGroup size={64} agents={agents.slice(0, count)} />
+          <span className="text-ui text-soft">{["", "", "Research", "Newsletter", "Release team"][count]}</span>
+        </div>
+      ))}
     </div>
   );
 }

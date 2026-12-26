@@ -66,21 +66,47 @@ function mark(seed: string) {
     return { cells: SHAPES[Math.floor(next() * SHAPES.length)], hue: HUES[Math.floor(next() * HUES.length)] };
 }
 
+/** Whole pixels, or the squares blur. */
+const cellOf = (size: number) => (size <= 20 ? 4 : Math.round(size * 0.19));
+
+/** The nine squares alone, without a ground: `AgentAvatar` puts one under them, `AgentAvatarGroup` one under several. */
+function Cells({ seed, size, tone, color, working }: { seed: string; size: number; tone: "ink" | "color"; color?: string; working: boolean }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const { cells, hue } = useMemo(() => mark(seed), [seed]);
+    const moving = !useOffScreen(ref, working) && working;
+    const cell = cellOf(size);
+    return (
+        <span ref={ref} data-cells className="grid grid-cols-3" style={{ gap: Math.max(1, Math.round(size * 0.04)), ...inkOf(tone, color, hue) }}>
+            {cells.map((ink, i) => (
+                <span
+                    key={i}
+                    data-off={ink === 1 ? undefined : ""}
+                    // Where nothing may move, a working agent keeps its shape rather than fading to the squares' resting ink.
+                    className={cn("bg-current", moving && "yunui-pixel-cell motion-reduce:opacity-(--ink)!")}
+                    style={{
+                        width: cell,
+                        height: cell,
+                        borderRadius: Math.max(1, Math.round(cell * 0.25)),
+                        opacity: moving ? undefined : ink,
+                        ["--ink" as string]: ink,
+                        ["--yunui-pixel-dur" as string]: "1400ms",
+                        ["--yunui-pixel-delay" as string]: `${i * 100}ms`,
+                    }}
+                />
+            ))}
+        </span>
+    );
+}
+
+const inkOf = (tone: "ink" | "color", color: string | undefined, hue: number) => (color ? { color } : tone === "color" ? { color: `oklch(0.62 0.14 ${hue})` } : undefined);
+
 /**
  * An agent's mark, from a seed: a shape of its own out of nine squares, the squares of `AgentLoading` and the context
  * meter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and
  * waiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
 export function AgentAvatar({ seed, size = 28, tone = "ink", color, state = "idle", label, className }: AgentAvatarProps) {
-    const ref = useRef<HTMLSpanElement>(null);
-    const working = state === "working";
-    const { cells, hue } = useMemo(() => mark(seed), [seed]);
-
-    const offScreen = useOffScreen(ref, working);
-
-    // Whole pixels, or the squares blur.
-    const cell = size <= 20 ? 4 : Math.round(size * 0.19);
-    const gap = Math.max(1, Math.round(size * 0.04));
+    const hue = useMemo(() => mark(seed).hue, [seed]);
     const dot = Math.max(7, Math.min(16, Math.round(size * 0.26)));
     // The dot sits on the corner; the tile is cut away around it, so it needs no rim of any surface's colour.
     const at = Math.round(dot * 0.3);
@@ -88,7 +114,6 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", color, state = "idl
     const cut = waiting ? `radial-gradient(circle at ${size - at}px ${at}px, transparent ${dot / 2 + 1.5}px, #000 ${dot / 2 + 2}px)` : undefined;
     return (
         <span
-            ref={ref}
             data-yunui="agent-avatar"
             data-state={state}
             data-tone={tone}
@@ -96,34 +121,54 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", color, state = "idl
             aria-label={label}
             aria-hidden={label ? undefined : true}
             className={cn("relative inline-flex shrink-0 align-middle text-foreground", className)}
-            style={{ width: size, height: size, ...(color ? { color } : tone === "color" ? { color: `oklch(0.62 0.14 ${hue})` } : undefined) }}
+            style={{ width: size, height: size, ...inkOf(tone, color, hue) }}
         >
             <span
                 aria-hidden="true"
                 className={cn("flex size-full items-center justify-center bg-tile", size <= 20 ? "rounded-md" : size <= 36 ? "rounded-lg" : size <= 44 ? "rounded-xl" : "rounded-2xl")}
                 style={cut ? { maskImage: cut, WebkitMaskImage: cut } : undefined}
             >
-                <span data-cells className="grid grid-cols-3" style={{ gap }}>
-                    {cells.map((ink, i) => (
-                        <span
-                            key={i}
-                            data-off={ink === 1 ? undefined : ""}
-                            // Where nothing may move, a working agent keeps its shape rather than fading to the squares' resting ink.
-                            className={cn("bg-current", working && !offScreen && "yunui-pixel-cell motion-reduce:opacity-(--ink)!")}
-                            style={{
-                                width: cell,
-                                height: cell,
-                                borderRadius: Math.max(1, Math.round(cell * 0.25)),
-                                opacity: working && !offScreen ? undefined : ink,
-                                ["--ink" as string]: ink,
-                                ["--yunui-pixel-dur" as string]: "1400ms",
-                                ["--yunui-pixel-delay" as string]: `${i * 100}ms`,
-                            }}
-                        />
-                    ))}
-                </span>
+                <Cells seed={seed} size={size} tone={tone} color={color} working={state === "working"} />
             </span>
             {waiting ? <span data-dot className="absolute rounded-full bg-(--warning)" style={{ width: dot, height: dot, right: at - dot / 2, top: at - dot / 2 }} /> : null}
+        </span>
+    );
+}
+
+export interface AgentAvatarGroupProps {
+    /** The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`. */
+    agents: readonly { id: string; color?: string; tone?: "ink" | "color"; state?: "idle" | "working" }[];
+    /** Side of the tile, in px. @defaultValue 36 */
+    size?: number;
+    className?: string;
+}
+
+/**
+ * Two to four agents on one tile, for a group of them; one alone is its `AgentAvatar`. Decoration: the group's name
+ * stands beside it as text. (`AvatarGroup` overlaps round pictures and would cover the marks.)
+ */
+export function AgentAvatarGroup({ agents, size = 36, className }: AgentAvatarGroupProps) {
+    if (!agents.length) return null;
+    if (agents.length === 1) {
+        const [{ id, color, tone, state }] = agents;
+        return <AgentAvatar seed={id} color={color} tone={tone} state={state} size={size as AgentAvatarSize} className={className} />;
+    }
+    const large = size > 44;
+    const shown = agents.slice(0, 4);
+    const rows = shown.length === 2 ? [shown] : shown.length === 3 ? [shown.slice(0, 1), shown.slice(1)] : [shown.slice(0, 2), shown.slice(2)];
+    const gap = large ? "gap-1.5" : "gap-0.5";
+    return (
+        <span
+            data-yunui="agent-avatar-group"
+            aria-hidden="true"
+            className={cn("inline-flex shrink-0 flex-col items-center justify-center bg-tile align-middle text-foreground", large ? "rounded-2xl" : "rounded-lg", gap, className)}
+            style={{ width: size, height: size }}
+        >
+            {rows.map((row, i) => (
+                <span key={i} className={cn("flex", gap)}>
+                    {row.map((agent) => <Cells key={agent.id} seed={agent.id} size={large ? 32 : 16} tone={agent.tone ?? "ink"} color={agent.color} working={agent.state === "working"} />)}
+                </span>
+            ))}
         </span>
     );
 }

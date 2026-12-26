@@ -21,6 +21,7 @@ const failures = [];
 // 8.5 KB DataTable adds to it.
 // ChatComposer went 70.5 to 71.5: a tool's description, the host's own rows in the "+" menu, the send tooltip's hook.
 // Node's zlib differs by version: CI's Node 22 weighs about 0.4% more than Node 26. Leave more room than that.
+// `ai:*` 158 to 162 with AgentAvatarGroup and room for zlib.
 // DataTable 24.5 to 26 and ChatComposer to 73.5: Spinner reads the host's words, so the adapter module comes with a lone
 // import. A host with a YunUIProvider has it already.
 // `adapters:*` went 2 to 2.3 with the app's own less-motion switch.
@@ -31,7 +32,7 @@ const BUDGET = {
   "index:Button": 11, "index:Card": 10, "index:Input": 12, "index:Badge": 11.5, "index:Picker": 46.5, "index:Dialog": 4,
   "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:DataTable": 26, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
   "ai:AgentChat": 99, "chat:ChatComposer": 73.5, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 113,
-  "index:*": 172, "patterns:*": 136, "ai:*": 158, "chat:*": 96.5, "content:*": 128, "code:*": 20, "charts:*": 28,
+  "index:*": 172, "patterns:*": 136, "ai:*": 162, "chat:*": 96.5, "content:*": 128, "code:*": 20, "charts:*": 28,
   "pickers:*": 47, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "workflow:*": 20, "adapters:*": 2.3, "theme:*": 1.5,
 };
 

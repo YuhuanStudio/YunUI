@@ -51,6 +51,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `AgentAvatarGroup` (`/ai`): two to four agents on one tile, for a group of them.
 - `YunUIProvider` `shadowRoots`: the shadow roots that hold YunUI components, so that `reducedMotion` stills their CSS too.
 - `useT("common.status")` with `info`, `success`, `warning`, `error`, `accent`, `neutral`, `loading` and `dismiss`: the kind an `Alert` or `Banner` says to screen readers, its dismiss button, and a bare `Spinner`, translated once for the app. English stands in for a key you do not have.
 - `AutomationSentence` can be written: `rules` (each with `prompt`, `missing`) or `suggest` offer the next words in faint ink and Tab takes them where they stand; `complete` decides when it can be switched on. Its values are words on a light ground, a time too. Editing in place needs Firefox 136 or later.
@@ -159,6 +160,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `TabsList` never shows a scrollbar: one a few pixels too long had its tabs pressed into the upper half by it.
+- What is in a `ChatMessageList`, `ConversationList`, `Sidebar`, `SettingsShell` or `DialogContent` no longer moves when it grows past its height and a scrollbar comes. Hosts whose scrollbars are not YunUI's 6 px set `--yunui-scrollbar` to their width, and `--yunui-scroll: auto` for the system's own bars.
 - A date without a time (`"2026-01-15"`) is that day for every reader: `BlogCard`, `BlogPostHeader`, `formatDate`, `formatShortDate`, `formatLongDate` and `formatDateTime` showed the day before to readers in America.
 - `ConversationList`, `BlogCard`, `BlogPostHeader` and `Footer` no longer make React draw the page again when the reader's time zone is not the server's.
 - `Sidebar`: pressing a row, or Escape, no longer calls `onClose` on a wide screen, where the sidebar is no drawer; an app that collapses it there saw it shut at every press.

@@ -143,7 +143,7 @@ export {
 } from "./account-menu";
 export { ArtifactCard, ArtifactKindIcon, ArtifactKindTile, type ArtifactCardProps, type ArtifactChange, type ArtifactKind } from "./artifact-card";
 export { AgentPlan, type AgentPlanProps, type AgentPlanItem, type AgentPlanStatus, type AgentPlanRunStatus, type AgentPlanLabels } from "./agent-plan";
-export { AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState } from "./agent-avatar";
+export { AgentAvatar, AgentAvatarGroup, type AgentAvatarGroupProps, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState } from "./agent-avatar";
 export { ConnectRequest, type ConnectRequestProps, type ConnectRequestItem, type ConnectRequestState, type ConnectRequestLabels } from "./connect-request";
 export { AutomationSentence, type AutomationSentenceProps, type AutomationPart, type AutomationSentenceLabels, type AutomationRule, type AutomationSuggestion } from "./automation-sentence";
 export { RecommendationCard, type RecommendationCardProps, type Recommendation, type RecommendationConfidence, type RecommendationCardLabels } from "./recommendation-card";

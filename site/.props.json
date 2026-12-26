@@ -133,6 +133,29 @@
       "description": "Ink, or a colour of its own."
     }
   ],
+  "AgentAvatarGroup": [
+    {
+      "name": "agents",
+      "type": "readonly { id: string; color?: string | undefined; tone?: \"ink\" | \"color\" | undefined; state?: \"idle\" | \"working\" | undefined; }[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": "36",
+      "description": "Side of the tile, in px."
+    }
+  ],
   "AgentReply": [
     {
       "name": "actionBar",

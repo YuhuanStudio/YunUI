@@ -630,6 +630,30 @@ summary {
   height: 6px;
 }
 
+/* What such a bar takes of an area's width. Areas that may grow past their height keep that room from the start
+   (`scrollbar-gutter`) and take it off their own padding, so nothing in them moves and both sides stay even. A host
+   with bars of another width sets it. On touch, and in browsers without this pseudo-element, bars lie over the page. */
+:root {
+  --yunui-scrollbar: 0px;
+  --yunui-scroll: auto;
+}
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    :root {
+      --yunui-scrollbar: 6px;
+    }
+  }
+}
+/* Safari (26.5) keeps the gutter of a styled bar only once the bar is there. Its bar always stands, then: the track is
+   clear, so nothing shows until there is something to scroll. A host with the system's own bars sets `auto`. */
+@supports selector(::-webkit-scrollbar) and (font: -apple-system-body) {
+  @media (hover: hover) and (pointer: fine) {
+    :root {
+      --yunui-scroll: scroll;
+    }
+  }
+}
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
@@ -1340,6 +1364,9 @@ select.input:focus,
 .yunui-dt-strip {
   scrollbar-width: none;
 }
+.yunui-dt-strip::-webkit-scrollbar {
+  display: none;
+}
 /* chips that have gone off the start fade there too */
 .yunui-dt-strip[data-back] {
   mask-image: linear-gradient(to right, transparent, black 22px);
@@ -2037,9 +2064,6 @@ select.input option,
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tab-fade-left, 0px), #000 calc(100% - var(--tab-fade-right, 0px)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--tab-fade-left, 0px), #000 calc(100% - var(--tab-fade-right, 0px)), transparent);
 }
-/* the fade says what a scrollbar would, and a bar across a 36px pill cuts the tabs */
-[data-tabs-cut-left], [data-tabs-cut-right] { scrollbar-width: none; }
-[data-tabs-cut-left]::-webkit-scrollbar, [data-tabs-cut-right]::-webkit-scrollbar { display: none; }
 [data-tabs-cut-left] { --tab-fade-left: 24px; }
 [data-tabs-cut-right] { --tab-fade-right: 24px; }
 

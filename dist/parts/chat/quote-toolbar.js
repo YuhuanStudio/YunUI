@@ -95,7 +95,7 @@ function QuoteToolbar({ scroller, onQuote, actions, labels }) {
       "aria-label": labels?.selection ?? "Selected text",
       "data-yunui": "chat-selection-toolbar",
       onMouseDown: (event) => event.preventDefault(),
-      className: "absolute left-0 top-0 z-20 flex w-max select-none max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-popover p-0.5 text-foreground shadow-raised [scrollbar-width:none]",
+      className: "absolute left-0 top-0 z-20 flex w-max select-none max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-popover p-0.5 text-foreground shadow-raised [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       children: [
         onQuote ? /* @__PURE__ */ jsxs(TextAction, { size: "md", className: "gap-1.5 text-foreground [&_svg]:size-3.5", onClick: act(onQuote), children: [
           /* @__PURE__ */ jsx(TextQuote, { "aria-hidden": true }),

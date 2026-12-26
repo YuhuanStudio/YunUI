@@ -254,7 +254,7 @@ export function ChatMessageList({
             event.preventDefault();
             scroll.step(event.key === "ArrowUp" ? -1 : 1);
           }}
-          className={cn("yunui-soft-edges relative flex-1 overflow-y-auto [overflow-anchor:none] focus-ring-inset", className)}
+          className={cn("yunui-soft-edges relative flex-1 [overflow-y:var(--yunui-scroll,auto)] [overflow-anchor:none] [scrollbar-gutter:stable_both-edges] focus-ring-inset", className)}
         >
           {hasChildren ? (
             <>
