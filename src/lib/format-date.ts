@@ -15,9 +15,13 @@ function toDate(input: DateInput): Date {
   return input instanceof Date ? input : new Date(input);
 }
 
+/** "2026-01-05" is a day, not a moment: read as midnight in London it would be the 4th to a reader in America. */
+const zoneOf = (input: DateInput) => (typeof input === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input) ? { timeZone: "UTC" } : null);
+
 /** "Jan 5, 2026" */
 export function formatDate(input: DateInput, locale: string = DEFAULT_LOCALE): string {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -27,6 +31,7 @@ export function formatDate(input: DateInput, locale: string = DEFAULT_LOCALE): s
 /** "Jan 5, 2026, 3:45 PM" */
 export function formatDateTime(input: DateInput, locale: string = DEFAULT_LOCALE): string {
   return toDate(input).toLocaleString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -38,6 +43,7 @@ export function formatDateTime(input: DateInput, locale: string = DEFAULT_LOCALE
 /** "Jan 5" */
 export function formatShortDate(input: DateInput, locale: string = DEFAULT_LOCALE): string {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     month: "short",
     day: "numeric",
   });
@@ -46,6 +52,7 @@ export function formatShortDate(input: DateInput, locale: string = DEFAULT_LOCAL
 /** "January 5, 2026" */
 export function formatLongDate(input: DateInput, locale: string = DEFAULT_LOCALE): string {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "long",
     day: "numeric",

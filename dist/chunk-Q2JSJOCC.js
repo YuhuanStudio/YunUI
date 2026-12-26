@@ -4,8 +4,10 @@ var DEFAULT_LOCALE = "en-US";
 function toDate(input) {
   return input instanceof Date ? input : new Date(input);
 }
+var zoneOf = (input) => typeof input === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input) ? { timeZone: "UTC" } : null;
 function formatDate(input, locale = DEFAULT_LOCALE) {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "short",
     day: "numeric"
@@ -13,6 +15,7 @@ function formatDate(input, locale = DEFAULT_LOCALE) {
 }
 function formatDateTime(input, locale = DEFAULT_LOCALE) {
   return toDate(input).toLocaleString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -22,12 +25,14 @@ function formatDateTime(input, locale = DEFAULT_LOCALE) {
 }
 function formatShortDate(input, locale = DEFAULT_LOCALE) {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     month: "short",
     day: "numeric"
   });
 }
 function formatLongDate(input, locale = DEFAULT_LOCALE) {
   return toDate(input).toLocaleDateString(locale, {
+    ...zoneOf(input),
     year: "numeric",
     month: "long",
     day: "numeric"
@@ -56,5 +61,5 @@ var STEPS = [
 ];
 
 export { formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate };
-//# sourceMappingURL=chunk-CUHJ75UZ.js.map
-//# sourceMappingURL=chunk-CUHJ75UZ.js.map
+//# sourceMappingURL=chunk-Q2JSJOCC.js.map
+//# sourceMappingURL=chunk-Q2JSJOCC.js.map

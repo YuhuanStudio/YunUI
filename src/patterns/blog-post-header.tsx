@@ -83,7 +83,7 @@ export function BlogPostHeader({
         {formattedDate && (
           <span className="flex items-center gap-1">
             <Calendar size={14} />
-            {formattedDate}
+            <span suppressHydrationWarning>{formattedDate}</span>
           </span>
         )}
 

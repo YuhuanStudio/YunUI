@@ -138,7 +138,7 @@ export function Footer({
 
                     {/* Bottom: Copyright + Social Icons */}
                     <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted-foreground">
-                        <span>{copyrightText}</span>
+                        <span suppressHydrationWarning>{copyrightText}</span>
                         {/* The link is the target, not the 16px glyph. */}
                         <div className="-ml-2 flex items-center gap-1 sm:-mr-2 sm:ml-0">
                             {social.map((link, index) => (

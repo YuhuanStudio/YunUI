@@ -159,6 +159,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- A date without a time (`"2026-01-15"`) is that day for every reader: `BlogCard`, `BlogPostHeader`, `formatDate`, `formatShortDate`, `formatLongDate` and `formatDateTime` showed the day before to readers in America.
+- `ConversationList`, `BlogCard`, `BlogPostHeader` and `Footer` no longer make React draw the page again when the reader's time zone is not the server's.
 - `Sidebar`: pressing a row, or Escape, no longer calls `onClose` on a wide screen, where the sidebar is no drawer; an app that collapses it there saw it shut at every press.
 - `Sidebar` and `NavItem` show a row's name as a tooltip only while it is cut, not over words that can be read.
 - A dialog's title breaks a long name without spaces (a file) instead of running out of the window; `Sheet` and subtitles too.

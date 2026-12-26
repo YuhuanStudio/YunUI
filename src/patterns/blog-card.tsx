@@ -110,7 +110,8 @@ export function BlogCard({
             {formattedDate && (
               <span className="flex items-center gap-1">
                 <Calendar size={12} />
-                {formattedDate}
+                {/* a moment may fall on another day in the reader\'s zone than in the server\'s */}
+                <span suppressHydrationWarning>{formattedDate}</span>
               </span>
             )}
 

@@ -1,6 +1,6 @@
 "use client";
 import { Card } from './chunk-D7ROWNKN.js';
-import { formatDate } from './chunk-CUHJ75UZ.js';
+import { formatDate } from './chunk-Q2JSJOCC.js';
 import { Badge } from './chunk-4ZX2OXC5.js';
 import { useYunUI } from './chunk-5BLBDAAO.js';
 import { Newspaper, Calendar, Clock, User } from 'lucide-react';
@@ -43,7 +43,7 @@ function BlogCard({
       /* @__PURE__ */ jsxs("div", { className: "mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground", children: [
         formattedDate && /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1", children: [
           /* @__PURE__ */ jsx(Calendar, { size: 12 }),
-          formattedDate
+          /* @__PURE__ */ jsx("span", { suppressHydrationWarning: true, children: formattedDate })
         ] }),
         !!readingTime && /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1", children: [
           /* @__PURE__ */ jsx(Clock, { size: 12 }),
@@ -71,5 +71,5 @@ function BlogCard({
 }
 
 export { BlogCard, blogTagClass };
-//# sourceMappingURL=chunk-KYR3QP6Y.js.map
-//# sourceMappingURL=chunk-KYR3QP6Y.js.map
+//# sourceMappingURL=chunk-3T3NVNTL.js.map
+//# sourceMappingURL=chunk-3T3NVNTL.js.map

@@ -1,7 +1,7 @@
 "use client";
-import { blogTagClass } from './chunk-KYR3QP6Y.js';
+import { blogTagClass } from './chunk-3T3NVNTL.js';
 import { Avatar, AvatarImage, AvatarFallback } from './chunk-QTCHCCS3.js';
-import { formatLongDate } from './chunk-CUHJ75UZ.js';
+import { formatLongDate } from './chunk-Q2JSJOCC.js';
 import { Badge } from './chunk-4ZX2OXC5.js';
 import { useYunUI } from './chunk-5BLBDAAO.js';
 import { Calendar, Clock } from 'lucide-react';
@@ -35,7 +35,7 @@ function BlogPostHeader({
       ] }),
       formattedDate && /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1", children: [
         /* @__PURE__ */ jsx(Calendar, { size: 14 }),
-        formattedDate
+        /* @__PURE__ */ jsx("span", { suppressHydrationWarning: true, children: formattedDate })
       ] }),
       !!readingTime && /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1", children: [
         /* @__PURE__ */ jsx(Clock, { size: 14 }),
@@ -59,5 +59,5 @@ function BlogPostHeader({
 }
 
 export { BlogPostHeader };
-//# sourceMappingURL=chunk-3Y4ADGBH.js.map
-//# sourceMappingURL=chunk-3Y4ADGBH.js.map
+//# sourceMappingURL=chunk-DETFSPMJ.js.map
+//# sourceMappingURL=chunk-DETFSPMJ.js.map
