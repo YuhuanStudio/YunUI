@@ -19,6 +19,7 @@ export function ComponentPreview({
   contained,
   containedHeight = 220,
   compactPadding = false,
+  bleed = false,
 }: {
   title?: string;
   description?: string;
@@ -30,6 +31,8 @@ export function ComponentPreview({
   containedHeight?: number;
   /** Give full conversational workspaces the width they need on small screens. */
   compactPadding?: boolean;
+  /** A demo that has a frame and a ground of its own (a canvas) stands alone, without the dotted preview. */
+  bleed?: boolean;
 }) {
   const [view, setView] = useState<"preview" | "code">("preview");
   const showCode = view === "code" && !!code;
@@ -56,6 +59,8 @@ export function ComponentPreview({
 
       {showCode ? (
         <CodeBlock language="tsx" code={code!} />
+      ) : bleed ? (
+        <div>{children}</div>
       ) : (
         <div
           className={

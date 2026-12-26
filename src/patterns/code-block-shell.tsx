@@ -13,7 +13,7 @@ import {
     scheduleCodeBlockScrollRestore,
     type CodeBlockScrollSnapshot,
 } from "../lib/code-block";
-import { CopyAction } from "../primitives/copy-action";
+import { CopyButton } from "../primitives/copy-button";
 import { Chevron, disclosureClass } from "../primitives/parts";
 
 /**
@@ -131,7 +131,7 @@ export function useCodeBlock({ payload, foldable, defaultExpanded = false, regio
     return { copyState: state, copy, reset, expanded, toggle, onCodeKey, overflows, headerRef, copyRef, disclosureRef };
 }
 
-/** One 36px line: what it is, how long, what can be done with it. */
+/** One 36px line: what it is, how long, what can be done with it. Part of the block: no strip, no line. */
 export function CodeHeader({ headerRef, children, language, lineCount, scrollCue, actions }: {
     headerRef: React.Ref<HTMLDivElement>;
     /** The name, or the tabs. */
@@ -143,7 +143,7 @@ export function CodeHeader({ headerRef, children, language, lineCount, scrollCue
     actions: ReactNode;
 }) {
     return (
-        <div ref={headerRef} className="flex h-9 min-w-0 items-center gap-2 border-b border-hairline bg-muted pl-3 pr-1.5">
+        <div ref={headerRef} className="flex h-9 min-w-0 items-center gap-2 pl-4 pr-1.5 pt-0.5">
             <div className="flex min-w-0 flex-1 items-center gap-2">
                 {children}
                 {language && <span className="shrink-0 text-2xs text-muted-foreground max-sm:hidden">{language}</span>}
@@ -161,19 +161,19 @@ export const CodeName = ({ filename, language }: { filename?: string; language: 
 
 export function CodeCopy({ buttonRef, copied, onCopy, labels }: { buttonRef: React.Ref<HTMLButtonElement>; copied: boolean; onCopy: () => void; labels: { copy: string; copied: string; full: string; done: string } }) {
     return (
-        <CopyAction ref={buttonRef} size="md" copied={copied} onClick={onCopy} aria-label={copied ? labels.done : labels.full} className={cn("hover:bg-selected", copied ? "text-success hover:text-success" : "text-soft")}>
+        <CopyButton ref={buttonRef} size="md" copied={copied} onClick={onCopy} aria-label={copied ? labels.done : labels.full} className={cn("hover:bg-hover", copied ? "text-success hover:text-success" : "text-soft")}>
             {copied ? labels.copied : labels.copy}
-        </CopyAction>
+        </CopyButton>
     );
 }
 
 export const CodeCopyError = ({ children }: { children: string }) => (
-    <p role="alert" className="border-b border-hairline px-3 py-1.5 text-xs text-error">{children}</p>
+    <p role="alert" className="px-4 py-1.5 text-xs text-error">{children}</p>
 );
 
 export function CodeFold({ buttonRef, expanded, controls, onToggle, children }: { buttonRef: React.Ref<HTMLButtonElement>; expanded: boolean; controls: string; onToggle: () => void; children: string }) {
     return (
-        <button ref={buttonRef} type="button" aria-expanded={expanded} aria-controls={controls} onClick={onToggle} className={cn(disclosureClass, "rounded-none border-t border-hairline px-3 text-xs text-soft")}>
+        <button ref={buttonRef} type="button" aria-expanded={expanded} aria-controls={controls} onClick={onToggle} className={cn(disclosureClass, "mx-1 mb-1 w-[calc(100%-0.5rem)] px-3 text-xs text-soft")}>
             <span className="min-w-0 flex-1 truncate">{children}</span>
             <Chevron open={expanded} />
         </button>

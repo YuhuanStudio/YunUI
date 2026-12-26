@@ -1,8 +1,16 @@
 import * as reuseDemos from "@/components/docs/reuse-demos";
+import * as dataTableDemos from "@/components/docs/data-table-demos";
+import * as watchDemos from "@/components/docs/watch-demos";
+import * as gapDemos from "@/components/docs/gap-demos";
+import * as hostGapDemos from "@/components/docs/host-gap-demos";
+import * as chatRowDemos from "@/components/docs/chat-row-demos";
+import * as formDemos from "@/components/docs/form-demos";
 import * as libraryDemos from "@/components/docs/library-demos";
 import * as languageDemos from "@/components/docs/language-demos";
 import * as agentExtras from "@/components/docs/agent-extras-demos";
+import * as gapAgents from "@/components/docs/gap-agent-demos";
 import * as hostDemos from "@/components/docs/host-demos";
+import * as chatFlowDemos from "@/components/docs/chat-flow-demos";
 import * as tokenUsageDemos from "@/components/docs/token-usage-demos";
 import { StreamingTextDemo, ContextCardsDemo, SelectionActionsDemo, DiffTableDemo, ChatSourcesDemo, AgentReplyExtrasDemo, MessageEditDemo, ShortcutSheetDemo } from "@/components/docs/conversation-units";
 import type { MDXComponents } from "mdx/types";
@@ -268,6 +276,12 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     ToolCallWarningDemo: agentExtras.ToolCallWarningDemo,
     AgentJobStoppingDemo: agentExtras.AgentJobStoppingDemo,
     ApprovalQuestionPagesDemo: agentExtras.ApprovalQuestionPagesDemo,
+    AgentPlanProposalDemo: gapAgents.AgentPlanProposalDemo,
+    LapsedRequestsDemo: gapAgents.LapsedRequestsDemo,
+    ToolRowOptionsDemo: gapAgents.ToolRowOptionsDemo,
+    AgentPlanLongDemo: gapAgents.AgentPlanLongDemo,
+    AgentAvatarColorDemo: gapAgents.AgentAvatarColorDemo,
+    ApprovalOtherDemo: gapAgents.ApprovalOtherDemo,
     AgentTimelineHostDemo: hostDemos.AgentTimelineHostDemo,
     AgentReplyToolsDemo: hostDemos.AgentReplyToolsDemo,
     ChatComposerHostDemo: hostDemos.ChatComposerHostDemo,
@@ -277,6 +291,13 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     MessageSubmitDemo: hostDemos.MessageSubmitDemo,
     LightboxCaptionDemo: hostDemos.LightboxCaptionDemo,
     ...reuseDemos,
+    ...dataTableDemos,
+    ...watchDemos,
+    ...gapDemos,
+    ...hostGapDemos,
+    ...chatRowDemos,
+    ...chatFlowDemos,
+    ...formDemos,
     ...components,
   };
 }

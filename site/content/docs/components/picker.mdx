@@ -48,7 +48,7 @@ A search box appears from nine options (`searchable="auto"`). The chosen row has
 
 `filters` sit behind the button beside the search box; every active filter must pass. Passing `filters` shows the search row whatever the number of options. With several groups and more than eight options the groups are listed there too.
 
-`pinned` rows come first, under their own heading, on a thin rail where the line at the left would be; the chosen row is where the rail is thick and solid. `onTogglePin` adds a pin button at the far end of each row. It shows while the row is pointed at or the button has focus, and is always shown on touch screens.
+`pinned` rows come first, under their own heading. Their line at the left is always there, thin; it fills out where the row is pointed at and turns solid where it is chosen. `onTogglePin` adds a pin button at the far end of each row. It shows while the row is pointed at or the button has focus, and is always shown on touch screens.
 
 <ComponentPreview title="Filters and pinned rows">
   <PickerFilterDemo />
@@ -89,6 +89,16 @@ Arrow keys move and Enter chooses, with disabled rows skipped. With a search box
 ## Components built on it
 
 [CustomSelect](/docs/components/custom-select), [ModelSelect](/docs/ai/model-select) and [ModelMultiSelect](/docs/ai/model-multi-select) are `Picker` with their own prop names, and [Combobox](/docs/components/combobox) draws the same rows. They keep working. Replace any built-in text through `labels`.
+
+## Tags input
+
+`multiple` with `allowCustom` and no options is a field that is typed in: no list opens. Enter or a separator closes a value, a pasted list is cut at commas, spaces and lines, Backspace in the empty field removes the last one, and what is typed is taken when the field is left. `validate` returns why a value is wrong: it is not added, stays in the field to be put right, and the reason stands under it.
+
+With options the list works as before, and a list pasted into its search box becomes several values, cut at commas and lines only so that a name with spaces stays whole. `split` changes where text is cut.
+
+<ComponentPreview title="Tags input">
+  <TagsInputDemo />
+</ComponentPreview>
 
 ## Props
 

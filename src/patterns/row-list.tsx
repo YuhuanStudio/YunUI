@@ -12,6 +12,9 @@ export const useInRowList = () => useContext(InRowList);
 /** A row's own box, when no `RowList` draws one. Not exported from the package. */
 export const rowBoxClass = "rounded-2xl border border-border bg-card";
 
+/** A row inside a `RowList`: its fill is a 12px shape set in from the list, so the corners follow. */
+export const listedRowClass = "rounded-xl";
+
 export interface RowListProps {
     /** Rows: `LinkRow`, `ConnectedAccountRow`, or anything that reads `useInRowList`. */
     children?: ReactNode;
@@ -20,7 +23,7 @@ export interface RowListProps {
     className?: string;
 }
 
-/** Several rows on one surface, divided by hairlines. */
+/** Several rows on one surface. No lines: each row is a fill of its own, 4px in from the card. */
 export function RowList({ children, className, "aria-label": label }: RowListProps) {
     return (
         <InRowList.Provider value>
@@ -28,7 +31,7 @@ export function RowList({ children, className, "aria-label": label }: RowListPro
                 data-yunui="row-list"
                 role={label ? "group" : undefined}
                 aria-label={label}
-                className={cn(rowBoxClass, "divide-y divide-hairline overflow-hidden", className)}
+                className={cn(rowBoxClass, "flex flex-col p-1", className)}
             >
                 {children}
             </div>

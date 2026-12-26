@@ -47,7 +47,7 @@ export interface QuotaRowProps {
 /** One person's quota line: who they are, their limits (blank = the default) and a pause / resume button. */
 export function QuotaRow({ name, subtitle, badges, limits = [], blocked, onBlockedChange, blockLabel, blockText, resumeLabel, resumeText, pausedText, className }: QuotaRowProps) {
   return (
-    <div data-yunui="quota-row" data-blocked={blocked || undefined} className={cn("flex min-h-11 flex-wrap items-center gap-3 border-b border-hairline py-2 last:border-0", className)}>
+    <div data-yunui="quota-row" data-blocked={blocked || undefined} className={cn("flex min-h-11 flex-wrap items-center gap-3 py-2.5", className)}>
       <div className="min-w-0 flex-1 basis-48">
         <div className="flex min-w-0 items-center gap-2">
           {/* A paused person is still read: muted ink, never a dimmed row. */}
@@ -72,7 +72,7 @@ export function QuotaRow({ name, subtitle, badges, limits = [], blocked, onBlock
             placeholder={l.placeholder}
             aria-label={l.ariaLabel}
             // 16px on a phone keeps iOS from zooming into the field
-            className={cn("h-full min-w-0 rounded-l-full border-0 bg-transparent pl-3 text-base tabular-nums outline-none placeholder:text-muted-foreground md:text-xs", "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", l.unit != null ? "w-12" : "w-20")}
+            className={cn("h-full min-w-0 rounded-l-full border-0 bg-transparent pl-3 text-base tabular-nums outline-none placeholder:text-muted-foreground md:text-xs", "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", l.unit != null ? "w-12 text-right" : "w-20")}
             onBlur={(e) => l.onCommit(e.target.value === "" ? null : Number(e.target.value))}
           />
           {l.unit != null && <span className="whitespace-nowrap text-muted-foreground">{l.unit}</span>}

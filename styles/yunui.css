@@ -735,7 +735,7 @@ summary {
   flex-direction: column;
 }
 
-/* Footer pinned to the bottom of a `.card-col`, with the standard hairline rule.
+/* Footer pinned to the bottom of a `.card-col`.
    Add your own flex/justify utilities for the footer's inner layout. */
 /* Any margin utility of the host still wins: its layer is later than this one. `.card-col` stays outside `:where`
    so the browser can skip the `:has` on every element that is not in such a card. */
@@ -745,8 +745,6 @@ summary {
 
 .card-footer {
   margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-hairline);
 }
 
 .stat-card {
@@ -1148,6 +1146,354 @@ select.input:focus,
   }
 }
 
+/* Table: the fill of a row (`--row-fill`, set by the row) is painted by its cells, so that it has corners. In the
+   components layer, so a class on a cell still wins. */
+.yunui-table .yunui-td {
+  background-color: var(--row-fill, transparent);
+}
+.yunui-table .yunui-td:first-child {
+  border-start-start-radius: var(--radius-xl);
+  border-end-start-radius: var(--radius-xl);
+}
+.yunui-table .yunui-td:last-child {
+  border-start-end-radius: var(--radius-xl);
+  border-end-end-radius: var(--radius-xl);
+}
+
+/* Table `lines`: a hairline between rows of figures, from the text to the text. Drawn as a background, so that it
+   moves nothing. */
+.yunui-table-lines tbody > * + * > .yunui-td,
+.yunui-table-lines tbody ~ tbody > :first-child > .yunui-td {
+  background-image: linear-gradient(var(--border-hairline), var(--border-hairline));
+  background-size: 100% 1px;
+  background-position: top left;
+  background-repeat: no-repeat;
+}
+.yunui-table-lines tbody > * + * > .yunui-td:first-child,
+.yunui-table-lines tbody ~ tbody > :first-child > .yunui-td:first-child {
+  background-size: calc(100% - 0.75rem) 1px;
+  background-position: top right;
+}
+.yunui-table-lines tbody > * + * > .yunui-td:last-child,
+.yunui-table-lines tbody ~ tbody > :first-child > .yunui-td:last-child {
+  background-size: calc(100% - 0.75rem) 1px;
+}
+
+/* DataTable. A row has no lines; its fill is a rounded shape inside the card, painted by the cells (`--row-fill`). */
+.yunui-data-table .yunui-dt-row {
+  --row-fill: transparent;
+}
+@media (hover: hover) {
+  .yunui-data-table .yunui-dt-row:hover {
+    --row-fill: var(--color-hover);
+  }
+}
+.yunui-data-table table:not([data-locked]) .yunui-dt-row > .yunui-dt-end {
+  border-start-end-radius: var(--radius-xl);
+  border-end-end-radius: var(--radius-xl);
+}
+/* the header stays at the top of its own scroll, and pinned cells hide what passes behind them */
+.yunui-data-table .yunui-dt-head .yunui-dt-cell {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--color-card);
+}
+.yunui-data-table .yunui-dt-pin {
+  position: sticky;
+  z-index: 1;
+}
+.yunui-data-table .yunui-dt-head .yunui-dt-pin {
+  z-index: 3;
+}
+.yunui-data-table .yunui-dt-head .yunui-dt-pin:first-child {
+  z-index: 4;
+}
+/* A pinned cell is painted over what scrolls under it, so its corners are drawn inside it. */
+.yunui-data-table .yunui-dt-row > .yunui-dt-pin {
+  background-color: var(--color-card);
+  border-radius: 0;
+}
+.yunui-data-table .yunui-dt-row > .yunui-dt-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--row-fill);
+}
+.yunui-data-table .yunui-dt-row > .yunui-dt-pin:first-child::before {
+  border-start-start-radius: var(--radius-xl);
+  border-end-start-radius: var(--radius-xl);
+}
+/* No line at any edge: what goes under the pinned cells or the header fades away. The fade is a shadow of the card's
+   own colour, clipped to the side it belongs to. */
+.yunui-data-table table[data-scrolled] .yunui-dt-pin-last,
+.yunui-data-table table[data-scrolled][data-unpinned] .yunui-dt-pin.yunui-dt-select {
+  box-shadow: 18px 0 14px -6px var(--color-card);
+  clip-path: inset(0 -32px 0 0);
+}
+.yunui-data-table table[data-scrolled]:dir(rtl) .yunui-dt-pin-last {
+  box-shadow: -18px 0 14px -6px var(--color-card);
+  clip-path: inset(0 0 0 -32px);
+}
+.yunui-data-table table[data-scrolled-y] .yunui-dt-head .yunui-dt-cell {
+  box-shadow: 0 14px 12px -6px var(--color-card);
+  clip-path: inset(0 0 -24px 0);
+}
+.yunui-data-table table[data-scrolled][data-scrolled-y] .yunui-dt-head .yunui-dt-pin-last {
+  box-shadow: 18px 0 14px -6px var(--color-card), 0 14px 12px -6px var(--color-card);
+  clip-path: inset(0 -32px -24px 0);
+}
+.yunui-data-table table[data-unpinned] .yunui-dt-pin:not(.yunui-dt-select, .yunui-th) {
+  position: relative;
+  inset-inline-start: auto !important;
+  z-index: auto;
+  box-shadow: none;
+  clip-path: none;
+}
+.yunui-data-table table[data-unpinned] .yunui-dt-head .yunui-dt-pin[data-col] {
+  inset-inline-start: auto !important;
+}
+.yunui-data-table .yunui-dt-fill {
+  padding: 0;
+}
+/* The one line is for the row that is open or current. A chosen row has its box, and no second mark. */
+.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child:not(.yunui-dt-pin) {
+  position: relative;
+}
+.yunui-data-table .yunui-dt-row[data-active] > .yunui-dt-cell:first-child::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.1875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--line);
+  height: var(--line-length);
+  border-radius: var(--line-end);
+  background: var(--line-ink);
+}
+/* The focused row is framed cell by cell, round the same shape as its fill. */
+.yunui-data-table .yunui-dt-row:focus-visible {
+  outline: none;
+  --row-fill: var(--color-hover);
+}
+.yunui-data-table .yunui-dt-row:focus-visible > .yunui-dt-cell {
+  --ring-top: inset 0 1px 0 var(--line-ink);
+  box-shadow: var(--ring-top), inset 0 -1px 0 var(--line-ink);
+}
+.yunui-data-table .yunui-dt-row:focus-visible > .yunui-dt-cell:first-child {
+  box-shadow: var(--ring-top), inset 0 -1px 0 var(--line-ink), inset 1px 0 0 var(--line-ink);
+  border-start-start-radius: var(--radius-xl);
+  border-end-start-radius: var(--radius-xl);
+}
+.yunui-data-table .yunui-dt-row:focus-visible > .yunui-dt-cell:last-child,
+.yunui-data-table table:not([data-locked]) .yunui-dt-row:focus-visible > .yunui-dt-end {
+  box-shadow: var(--ring-top), inset 0 -1px 0 var(--line-ink), inset -1px 0 0 var(--line-ink);
+}
+.yunui-dt-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.yunui-dt-resize::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.625rem;
+  inset-inline-end: 0;
+  width: 1px;
+  background: transparent;
+}
+.yunui-dt-resize:focus-visible::after,
+.yunui-dt-resize[data-resizing]::after {
+  width: 2px;
+  background: var(--line-ink);
+}
+/* the edges of the columns come up while the headings are pointed at, and stay for a finger */
+@media (hover: hover) {
+  .yunui-dt-resize:hover::after {
+    width: 2px;
+    background: var(--line-ink);
+  }
+  .yunui-data-table .yunui-dt-head:hover .yunui-dt-resize:not(:hover)::after {
+    background: var(--border-subtle);
+  }
+}
+@media (pointer: coarse) {
+  .yunui-dt-resize {
+    width: 24px;
+  }
+  .yunui-dt-resize::after {
+    background: var(--border-subtle);
+  }
+  .yunui-dt-resize[data-resizing]::after {
+    background: var(--line-ink);
+  }
+}
+.yunui-dt-narrow,
+.yunui-data-table .yunui-dt-facts {
+  display: none;
+}
+.yunui-dt-strip {
+  scrollbar-width: none;
+}
+/* chips that have gone off the start fade there too */
+.yunui-dt-strip[data-back] {
+  mask-image: linear-gradient(to right, transparent, black 22px);
+}
+.yunui-dt-strip[data-back][data-more="true"] {
+  mask-image: linear-gradient(to right, transparent, black 22px, black calc(100% - 22px), transparent);
+}
+/* Cards: on a narrow screen a row is a thing with a name. The box and the name (and what stands at the end of the
+   first line, the state) lead; a line of its own for what needs one; the quiet facts in one line; labelled ones last.
+   No frame round a row: the card holds them all, and their fill and their room tell them apart. */
+@media (max-width: 768px) {
+  .yunui-data-table-cards .yunui-dt-table {
+    display: block;
+    min-width: 0 !important;
+  }
+  .yunui-data-table-cards .yunui-dt-head,
+  .yunui-data-table-cards .yunui-dt-cols,
+  .yunui-data-table-cards .yunui-dt-fill,
+  .yunui-data-table-cards .yunui-dt-cell[data-place="none"],
+  .yunui-data-table-cards .yunui-dt-wide {
+    display: none;
+  }
+  .yunui-data-table-cards .yunui-dt-narrow {
+    display: inline;
+  }
+  .yunui-data-table-cards .yunui-dt-body {
+    display: block;
+  }
+  .yunui-data-table-cards .yunui-dt-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-xl);
+    background: var(--row-fill);
+  }
+  /* ends the first line */
+  .yunui-data-table-cards .yunui-dt-row::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    margin-top: -0.25rem;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell {
+    position: static;
+    display: block;
+    order: 5;
+    min-width: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    clip-path: none;
+    /* over the cell's own utilities: on a card it is a piece of a line */
+    height: auto !important;
+    padding: 0 !important;
+    text-align: start !important;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell::before {
+    content: none;
+  }
+  /* the box stands in the margin, so every line of the row starts under the name */
+  .yunui-data-table-cards .yunui-dt-row:has(> .yunui-dt-select) {
+    padding-inline-start: 2.375rem;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-select {
+    position: absolute;
+    inset-inline-start: 0.75rem !important;
+    top: 0.625rem;
+    /* as tall as the first line, the box in its middle */
+    display: flex;
+    align-items: center;
+    height: 1.375rem !important;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="title"] {
+    order: -2;
+    flex: 1 1 0;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="aside"] {
+    order: -1;
+    flex: none;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-menu {
+    order: 0;
+    margin-block: -0.25rem;
+    margin-inline-end: -0.375rem;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="line"] {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="meta"] {
+    display: none;
+  }
+  /* The quiet facts, in one line that wraps. Every fact carries the dot before it, out in the gap; the one that starts
+     a line has its dot past the edge, where it is cut away: no line starts or ends in a dot. */
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-facts {
+    order: 3;
+    display: block;
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+  }
+  .yunui-data-table-cards .yunui-dt-facts > .yunui-dt-factline {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.875rem;
+    overflow: hidden;
+  }
+  .yunui-data-table-cards .yunui-dt-factline > .yunui-dt-fact {
+    position: relative;
+  }
+  .yunui-data-table-cards .yunui-dt-factline > .yunui-dt-fact::before {
+    content: "·";
+    position: absolute;
+    /* the width of the gap: its middle is the same whatever the glyph measures in a browser's font */
+    inset-inline-end: 100%;
+    width: 0.875rem;
+    text-align: center;
+  }
+  .yunui-data-table-cards .yunui-dt-row > .yunui-dt-cell[data-place="field"] {
+    order: 4;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-basis: 100%;
+  }
+  .yunui-data-table-cards .yunui-dt-cell[data-place="field"]::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+  }
+  .yunui-data-table-cards .yunui-dt-row[data-active] > .yunui-dt-cell:first-child::after {
+    content: none !important;
+  }
+  .yunui-data-table-cards .yunui-dt-row[data-active]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.1875rem;
+    /* level with the name, the first of the row's lines */
+    top: 0.75rem;
+    width: var(--line);
+    height: var(--line-length);
+    border-radius: var(--line-end);
+    background: var(--line-ink);
+  }
+  .yunui-data-table-cards .yunui-row-spacer {
+    display: block;
+  }
+}
+
 select.input option,
 .select option {
   background: var(--bg-card);
@@ -1444,9 +1790,19 @@ select.input option,
   }
 }
 
-/* A row with its own button: the two are siblings, and the row makes room while the button shows. */
+/* A row with its own buttons: they are siblings of the row, and it makes room for as many as there are while they show. */
 .nav-item-row {
   position: relative;
+  --nav-room: 2.25rem;
+}
+.nav-item-row:has(> .nav-item-action > :nth-child(2)) {
+  --nav-room: 3.75rem;
+}
+.nav-item-row:has(> .nav-item-action > :nth-child(3)) {
+  --nav-room: 5.25rem;
+}
+.nav-item-row:has(> .nav-item-action > :nth-child(4)) {
+  --nav-room: 6.75rem;
 }
 .nav-item-action {
   position: absolute;
@@ -1459,7 +1815,7 @@ select.input option,
 }
 .nav-item-row:focus-within > .nav-item,
 .nav-item-row:has(> .nav-item-action [aria-expanded="true"]) > .nav-item {
-  padding-right: 2.25rem;
+  padding-right: var(--nav-room);
   color: var(--text-primary);
 }
 .nav-item-row:focus-within > .nav-item-action,
@@ -1468,7 +1824,7 @@ select.input option,
 }
 @media (hover: hover) {
   .nav-item-row:hover > .nav-item {
-    padding-right: 2.25rem;
+    padding-right: var(--nav-room);
     color: var(--text-primary);
     background: var(--color-hover);
   }
@@ -1482,10 +1838,75 @@ select.input option,
 }
 @media (hover: none) {
   .nav-item-row > .nav-item {
-    padding-right: 2.25rem;
+    padding-right: var(--nav-room);
   }
   .nav-item-action {
     opacity: 1;
+  }
+}
+
+/* SettingRow arranges itself by its own width, so a field is not squashed in a narrow panel on a wide screen. */
+.yunui-setting-row {
+  container: yunui-setting / inline-size;
+}
+@container yunui-setting (min-width: 30rem) {
+  .yunui-setting-row:not([data-stack="never"]) > [data-setting-control] {
+    max-width: 60%;
+  }
+}
+@container yunui-setting (max-width: 29.99rem) {
+  .yunui-setting-row[data-stack="sm"] > [data-setting-control],
+  .yunui-setting-row[data-stack="auto"] > [data-setting-control]:has(input:not([type="checkbox"], [type="radio"]), textarea, select, [role="combobox"], [aria-haspopup="listbox"], [role="radiogroup"], [role="tablist"], [role="slider"]) {
+    flex-basis: 100%;
+  }
+}
+
+/* Sidebar `collapseMode="rail"`: everything below follows from the sidebar's own width, so the drawer of a phone, which
+   stays wide, is untouched. Icons keep their place (same left padding); names stay for screen readers. */
+.yunui-sidebar-rail {
+  container: yunui-sidebar / inline-size;
+  overflow: clip;
+}
+/* `!important`: these have to beat the display utility of the button or box they stand on. */
+.yunui-sidebar-rail .yunui-rail-only {
+  display: none !important;
+}
+.yunui-sidebar-rail .yunui-nav-label {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+@container yunui-sidebar (max-width: 5rem) {
+  .yunui-sidebar-rail .yunui-nav-label {
+    opacity: 0;
+  }
+  .yunui-sidebar-rail .yunui-rail-full,
+  .yunui-sidebar-rail .nav-item-action,
+  .yunui-sidebar-rail .nav-item > .ml-auto {
+    display: none !important;
+  }
+  .yunui-sidebar-rail .yunui-rail-only {
+    display: flex !important;
+  }
+  .yunui-sidebar-rail .nav-item {
+    --nav-depth: 0 !important;
+    padding-right: var(--row-x);
+    overflow: hidden;
+    min-height: 2.25rem;
+  }
+  .yunui-sidebar-rail .nav-section {
+    overflow: hidden;
+    white-space: nowrap;
+    color: transparent;
+  }
+  /* the logo stands over the icons' column */
+  .yunui-sidebar-rail .yunui-sidebar-brand {
+    padding-left: 0.5625rem !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+    overflow: hidden;
+  }
+  .yunui-sidebar-rail .yunui-sidebar-logo {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 }
 
@@ -1596,6 +2017,17 @@ select.input option,
   opacity: 1;
 }
 
+/* A row of tabs cut off at an edge (`useTabRow` says which) fades out there: more is that way. */
+[data-tabs-cut-left], [data-tabs-cut-right] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tab-fade-left, 0px), #000 calc(100% - var(--tab-fade-right, 0px)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--tab-fade-left, 0px), #000 calc(100% - var(--tab-fade-right, 0px)), transparent);
+}
+/* the fade says what a scrollbar would, and a bar across a 36px pill cuts the tabs */
+[data-tabs-cut-left], [data-tabs-cut-right] { scrollbar-width: none; }
+[data-tabs-cut-left]::-webkit-scrollbar, [data-tabs-cut-right]::-webkit-scrollbar { display: none; }
+[data-tabs-cut-left] { --tab-fade-left: 24px; }
+[data-tabs-cut-right] { --tab-fade-right: 24px; }
+
 /* When the active tab is also hovered, keep its bar full-size (not the faint
    hover width). */
 @media (hover: hover) {
@@ -1686,6 +2118,12 @@ select.input option,
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .group:hover > .yunui-shine {
+    transform: translateX(320%);
+    transition: transform var(--dur-sheen) var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible > .group > .yunui-shine {
     transform: translateX(320%);
     transition: transform var(--dur-sheen) var(--ease-out);
   }
@@ -1873,9 +2311,9 @@ select.input option,
   height: 18px;
 }
 
-/* Pinned rows hang on one rail in the place of the line: each row draws its stretch and they join. The chosen row is
-   where the rail is thick and solid. The pin itself comes at the far end while the row is pointed at, and the row's
-   marks move over for it. */
+/* A pinned row is told by the row's own line and nothing beside it: thin at rest, it fills out where the row is pointed
+   at and turns to ink where the row is chosen. One mark in three weights, never a second one under it. The pin button
+   comes at the far end while the row is pointed at, and the row's marks move over for it. */
 .yunui-pin-row {
   padding-right: var(--row-x);
   transition:
@@ -1883,26 +2321,21 @@ select.input option,
     background-color var(--dur-fast) var(--ease-standard),
     color var(--dur-fast) var(--ease-standard);
 }
-.yunui-pin-row[data-pinned]::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--line-x) + (var(--line) - 1px) / 2);
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  /* seen at rest, and clearly weaker than the chosen row's solid line */
-  background: color-mix(in srgb, var(--color-foreground) 40%, transparent);
-  pointer-events: none;
+.dropdown-item[data-pinned]:not(.active)::before,
+[data-pinned] > .nav-item > .nav-state-indicator:not([data-active="true"], [data-running="true"]) {
+  transform: translateY(-50%) scaleX(0.4);
+  opacity: 0.45;
 }
-.yunui-pin-row[data-pinned]:first-child::after,
-:not(.yunui-pin-row) + .yunui-pin-row[data-pinned]::after {
-  top: 10px;
+.dropdown-item[data-pinned][data-highlighted]:not(.active)::before {
+  transform: translateY(-50%);
+  opacity: var(--line-faint);
 }
-.yunui-pin-row[data-pinned]:last-child::after {
-  bottom: 10px;
-}
-.yunui-pin-row::before {
-  z-index: 1;
+@media (hover: hover) {
+  .dropdown-item[data-pinned]:hover:not(.active)::before,
+  .nav-item-row[data-pinned]:hover > .nav-item > .nav-state-indicator:not([data-active="true"], [data-running="true"]) {
+    transform: translateY(-50%);
+    opacity: var(--line-faint);
+  }
 }
 .yunui-pin-row > [data-pin] {
   opacity: 0;
@@ -1935,6 +2368,17 @@ select.input option,
 .yunui-pin-row {
   transition: none;
 }
+}
+
+/* ConversationList: a row with its menu and its pin beside it. */
+.yunui-conversation[data-pinnable]:focus-within > .nav-item,
+.yunui-conversation[data-pinnable]:has(> .nav-item-action [aria-expanded="true"]) > .nav-item {
+  padding-right: 3.75rem;
+}
+@media (hover: hover) {
+  .yunui-conversation[data-pinnable]:hover > .nav-item {
+    padding-right: 3.75rem;
+  }
 }
 
 /* ChatComposer while it listens. */
@@ -2007,6 +2451,18 @@ select.input option,
 .dropdown-item[data-highlighted]:not(.active, [data-state="checked"])::before {
   transform: translateY(-50%) translateX(0);
   opacity: var(--line-faint);
+}
+
+/* A list with its own cursor (the command palette): the pointer moves that cursor, so a row under a resting pointer
+   is not lit beside the keyboard's. Only one row is ever lit. */
+@media (hover: hover) {
+.dropdown-item[data-command-item]:hover:not([data-highlighted], .active) {
+  color: var(--text-secondary);
+  background: transparent;
+}
+.dropdown-item[data-command-item]:hover:not([data-highlighted], .active)::before {
+  opacity: 0;
+}
 }
 
 .dropdown-item[data-state="checked"] {
@@ -2631,14 +3087,12 @@ select.input option,
 
    The layered block above is kept as the single place to edit these values;
    this mirror exists purely to win the cascade. Keep the two in step. */
-/* `:root.true-black:not(.dark)` is (0,3,0), deliberately one step above
-   fumadocs' `:root:not(.dark)` at (0,2,0). Being unlayered is necessary but not
-   sufficient — a bare `.true-black` is only (0,1,0) and still lost. The
-   `:not(.dark)` is redundant by construction (next-themes sets exactly one
-   class) and is there to carry the specificity, and to say out loud which
-   selector this is fighting. */
-:root.true-black:not(.dark),
-:root[data-theme="true-black"]:not(.dark) {
+/* `:root:root.true-black` is (0,3,0), deliberately one step above fumadocs'
+   `:root:not(.dark)` at (0,2,0). Being unlayered is necessary but not
+   sufficient — a bare `.true-black` is only (0,1,0) and still lost. It holds
+   with `dark` beside `true-black` too, which a host may set. */
+:root:root.true-black,
+:root:root[data-theme="true-black"] {
   --color-fd-background: #000000;
   --color-fd-foreground: #d4d4d8;
   --color-fd-muted: #111111;
@@ -2665,9 +3119,24 @@ select.input option,
    component does both). Nothing here touches existing classes.
    ===================================================== */
 
+/* A list between a fixed head and foot: what scrolls away fades over 8px instead of meeting a line. The list keeps 8px of
+   room at both ends, so nothing is faded at rest. */
+.yunui-soft-edges {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+}
 .scroll-fade[data-more="true"] {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+}
+/* A window's body while something is scrolled under its title: it fades there instead of meeting a line. */
+.yunui-under-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px);
+  mask-image: linear-gradient(to bottom, transparent, #000 16px);
+}
+.scroll-fade.yunui-under-fade[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
 }
 .scroll-fade[data-axis="x"][data-more="true"] {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade-depth, 22px)), transparent);
@@ -2708,7 +3177,8 @@ select.input option,
   --text-secondary: oklch(from #52525b l calc(var(--tint-c) * 1.3) var(--tint-h));
   --text-tertiary: oklch(from #66666e l calc(var(--tint-c) * 1.3) var(--tint-h));
 }
-[data-neutral]:not([data-neutral="gray"]):is(.dark, [data-theme="dark"]) {
+/* `:not`: a host may set `dark` beside `true-black`, and this rule would win over the black page. */
+[data-neutral]:not([data-neutral="gray"]):is(.dark, [data-theme="dark"]):not(.true-black, [data-theme="true-black"]) {
   --bg-base: oklch(from #09090b l calc(var(--tint-c) * 0.7) var(--tint-h));
   --bg-window: oklch(from #0b0b0d l calc(var(--tint-c) * 0.7) var(--tint-h));
   --bg-card: oklch(from #141417 l calc(var(--tint-c) * 0.8) var(--tint-h));
@@ -3224,6 +3694,11 @@ body,
   [data-accent-source="brand"] .yunui-slider-pill.is-nav-underline::after {
     background: var(--brand-solid-strong);
   }
+  /* A closable tab has its cross at the end: the bar stays under the words. */
+  .yunui-slider-pill.is-nav-underline.is-closable::after,
+  .nav-tab.is-closable::after { margin-left: -0.625rem; }
+  .yunui-slider-pill.is-nav-underline.is-closable:dir(rtl)::after,
+  .nav-tab.is-closable:dir(rtl)::after { margin-left: 0.625rem; }
   /* The pill carries the active underline; the tab's own bar stays off. */
   .yunui-nav-tabs-slide .nav-tab.active::after {
     opacity: 0;

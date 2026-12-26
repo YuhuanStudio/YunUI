@@ -1,0 +1,1 @@
+{"version":3,"sources":["../src/lib/rail-context.ts"],"names":[],"mappings":";;;AAGO,IAAM,WAAA,GAAc,cAAc,KAAK","file":"chunk-Q56XPUAI.js","sourcesContent":["import { createContext } from \"react\";\n\n/** True inside a Sidebar that is narrowed to its rail of icons. */\nexport const RailContext = createContext(false);\n"]}

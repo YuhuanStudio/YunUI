@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerConnector, c as ChatComposerConnectorLabels, d as ChatComposerConnectors, e as ChatComposerEffort, f as ChatComposerLabels, g as ChatComposerMenuItem, h as ChatComposerMenuLabels, i as ChatComposerModel, j as ChatComposerModes, k as ChatComposerProps, l as ChatComposerTool, m as ChatSources, n as ChatSourcesLabels, o as ChatSourcesProps, M as MessageEditButton, p as MessageEditor, q as MessageEditorLabels, r as MessageEditorProps, s as MessageVersions, t as MessageVersionsLabels, u as MessageVersionsProps, S as SourceFavicon, v as SourceFaviconProps, w as StreamingAction, x as StreamingSource, y as StreamingText, z as StreamingTextLabels, A as StreamingTextProps, B as StreamingTextState, D as StreamingToken, E as citationHref, F as parseCitationHref } from './chat-sources-CA01_kWN.js';
+export { C as ChatComposer, a as ChatComposerCommand, b as ChatComposerConnector, c as ChatComposerConnectorLabels, d as ChatComposerConnectors, e as ChatComposerEffort, f as ChatComposerLabels, g as ChatComposerLongPaste, h as ChatComposerMenuItem, i as ChatComposerMenuLabels, j as ChatComposerModel, k as ChatComposerModes, l as ChatComposerPaste, m as ChatComposerProps, n as ChatComposerQueue, o as ChatComposerQueueItem, p as ChatComposerQueueLabels, q as ChatComposerQuote, r as ChatComposerTool, s as ChatMarker, t as ChatMarkerKind, u as ChatMarkerLabels, v as ChatMarkerProps, w as ChatMessageList, x as ChatMessageListHandle, y as ChatMessageListLabels, z as ChatMessageListProps, A as ChatSelection, B as ChatSelectionAction, D as ChatSources, E as ChatSourcesLabels, F as ChatSourcesProps, J as JumpToLatest, G as JumpToLatestProps, M as MessageActions, H as MessageActionsItem, I as MessageActionsLabels, K as MessageActionsProps, L as MessageEditButton, N as MessageEditor, O as MessageEditorLabels, P as MessageEditorProps, Q as MessageRating, R as MessageVersions, S as MessageVersionsLabels, T as MessageVersionsProps, U as ReplyNotice, V as ReplyNoticeLabels, W as ReplyNoticeProps, X as ReplyNoticeReason, Y as SourceFavicon, Z as SourceFaviconProps, _ as StreamingAction, $ as StreamingSource, a0 as StreamingText, a1 as StreamingTextLabels, a2 as StreamingTextProps, a3 as StreamingTextState, a4 as StreamingToken, a5 as citationHref, a6 as parseCitationHref } from './chat-sources-citRAIiV.js';
+export { f as formatCostUsd, a as formatTokenCount } from './format-DtzacNxY.js';
+import './use-reorder-bCD8_3mE.js';
 
 type ChatRole = "user" | "assistant" | "system";
 interface ChatMessageProps {
@@ -30,6 +32,21 @@ interface ChatMessageProps {
      * inline notice such as a nudge from the assistant.
      */
     variant?: "default" | "inline" | "note";
+    /**
+     * The speaker of the message above goes on: the avatar and the name are left out and the text stays in line with it.
+     * Badges and the time are kept.
+     */
+    continued?: boolean;
+    /**
+     * A user message only: a text longer than this many lines is folded behind "Show more". It is left whole when
+     * folding would hide no more than two lines.
+     */
+    foldLines?: number;
+    /** The words of the fold. @defaultValue { showMore: "Show more", showLess: "Show less" } */
+    foldLabels?: {
+        showMore?: string;
+        showLess?: string;
+    };
 }
 /**
  * A single chat message row: avatar, header (name + badges + timestamp), body,
@@ -39,31 +56,21 @@ interface ChatMessageProps {
  * (e.g. `<MarkdownRenderer content={…} />` from `@yuhuanowo/yunui/content`) and
  * pass badges/actions/footer as your app sees fit.
  */
-declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, }: ChatMessageProps): React.JSX.Element;
+declare function ChatMessage({ role, name, avatar, timestamp, badges, actions, footer, className, children, density, variant, foldLines, foldLabels, continued, }: ChatMessageProps): React.JSX.Element;
 
-interface ChatMessageListProps {
-    /** The message rows (e.g. <ChatMessage/> elements). */
-    children?: React.ReactNode;
-    /** Shown centered when there are no messages. */
-    empty?: React.ReactNode;
-    /**
-     * Auto-stick to the bottom as content grows — but only while the user is
-     * already near the bottom, so scrolling up to read isn't interrupted.
-     * @defaultValue true
-     */
-    autoScroll?: boolean;
-    /** Distance (px) from the bottom still considered "at the bottom". @defaultValue 120 */
-    stickThreshold?: number;
-    /** Label of the pill that returns to the newest message. @defaultValue "Jump to latest" */
-    jumpToLatestLabel?: string;
+interface ChatQuoteProps {
+    /** The passage, as it was selected. Two lines of it are shown. */
+    text: string;
+    /** The message it came from: inside a `ChatMessageList` the quote then leads back to it. */
+    messageId?: string;
+    /** Read before the passage. @defaultValue "Quote" */
+    label?: string;
+    /** Name of the button that leads back. @defaultValue "Go to the quoted message" */
+    openLabel?: string;
     className?: string;
 }
-/**
- * Scrollable message container with smart stick-to-bottom. Marks itself with
- * `data-scroll-container="true"` so lazy content images (from
- * `@yuhuanowo/yunui/content`) use it as their IntersectionObserver root.
- */
-declare function ChatMessageList({ children, empty, autoScroll, stickThreshold, jumpToLatestLabel, className, }: ChatMessageListProps): React.JSX.Element;
+/** A quoted passage standing on the message that answers it. */
+declare function ChatQuote({ text, messageId, label, openLabel, className }: ChatQuoteProps): React.JSX.Element;
 
 interface ChatHeaderProps {
     /** Left cluster — sidebar toggle, title, model selector, … */
@@ -82,11 +89,6 @@ interface ChatHeaderProps {
  * chips and toggles into the slots.
  */
 declare function ChatHeader({ left, status, actions, className, children, }: ChatHeaderProps): React.JSX.Element;
-
-/** 2570 → "2.57K", 1_200_000 → "1.20M". The running figure. */
-declare function formatTokenCount(n: number): string;
-/** 0.0123 → "$0.0123", 0 → "$0.0000"; `null`/`undefined` (no price known) → "—". */
-declare function formatCostUsd(usd: number | null | undefined, digits?: number): string;
 
 interface GenerationStatsDetail {
     label: ReactNode;
@@ -160,7 +162,7 @@ interface GenerationStatsProps {
     /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
     estimated?: boolean;
     /**
-     * `chips` (default): one Badge per metric. `inline`: muted text split by "·" on the message's
+     * `chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by "·" on the message's
      * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
      */
     variant?: "chips" | "inline";
@@ -193,10 +195,9 @@ interface GenerationStatsProps {
 /** Minimum time between two drawn values of one live reading (about 4 Hz: readable, not frozen). */
 declare const LIVE_READING_INTERVAL_MS = 240;
 /**
- * Metric chips for an assistant turn — token counts, throughput, latency, and
- * optionally cache, model, first-token time and cost. Each metric is a YunUI
- * `Badge`, so a generation stat reads as a peer of every other chip in the
- * system; with `compact` it collapses into one info button with a tooltip.
+ * The readings of an assistant turn — token counts, throughput, latency, and
+ * optionally cache, model, first-token time and cost. The model is a `Badge`;
+ * the readings are quiet words beside it. With `compact` it collapses into one info button with a tooltip.
  * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
  * Presentational and data-driven; pass labels for i18n (defaults are English).
  * Renders nothing when there's no data.
@@ -250,7 +251,7 @@ interface ContextChunk {
     badge?: string;
     /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
     domain?: string;
-    /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
+    /** The card's leading mark, drawn bare at 14px (a file-type icon, a globe). A generic text mark by default. */
     icon?: React.ReactNode;
     chars?: React.ReactNode;
     href?: string;
@@ -392,4 +393,4 @@ interface StreamRevealOptions {
  */
 declare function useStreamReveal(text: string, { active, intervalMs, wordsPerCommit, drainMs, holdMs }: StreamRevealOptions): string;
 
-export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, ChatMessageList, type ChatMessageListProps, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsLabels, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, formatCostUsd, formatTokenCount, nextRevealEnd, useStreamReveal };
+export { ChatAttachment, ChatAttachmentList, type ChatAttachmentListProps, type ChatAttachmentProps, type ChatAttachmentStatus, ChatEmptyState, type ChatEmptyStateProps, ChatHeader, type ChatHeaderProps, ChatMessage, type ChatMessageProps, type ChatNudgeAction, type ChatNudgeAnchor, ChatNudgeBubble, type ChatNudgeBubbleProps, ChatQuote, type ChatQuoteProps, type ChatRole, ContextCards, type ContextCardsLabels, type ContextCardsProps, type ContextChunk, GenerationStats, type GenerationStatsDetail, type GenerationStatsLabels, type GenerationStatsProps, LIVE_READING_INTERVAL_MS, type StreamRevealOptions, nextRevealEnd, useStreamReveal };

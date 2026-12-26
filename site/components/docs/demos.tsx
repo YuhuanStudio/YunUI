@@ -508,7 +508,7 @@ export function SidebarDemo() {
         className="h-full flex flex-col transition-[margin] duration-200 ease-in-out"
         style={{ marginLeft: collapsed ? 0 : 256 }}
       >
-        <div className="flex items-center gap-3 px-4 h-14 border-b border-border shrink-0">
+        <div className="flex items-center gap-3 px-4 h-14 shrink-0">
           {/* Re-open button: lives in the header and slides in once collapsed (the
               in-sidebar collapse button went off-canvas with the panel). */}
           <div
@@ -584,9 +584,9 @@ export function BlogPaginationDemo() {
 }
 
 const NOTIF_SEED = [
-  { id: "1", icon: MessageSquare, tint: "bg-muted text-foreground", title: "New reply from Alex", body: "Thanks — that fixed it!", time: "2m", unread: true },
-  { id: "2", icon: CreditCard, tint: "bg-success-soft text-success", title: "Payment received", body: "$20.00 added to your balance.", time: "1h", unread: true },
-  { id: "3", icon: ShieldAlert, tint: "bg-warning-soft text-warning", title: "New sign-in", body: "Chrome on macOS · Taipei", time: "3h", unread: false },
+  { id: "1", icon: MessageSquare, tint: "text-foreground", title: "New reply from Alex", body: "Thanks — that fixed it!", time: "2m", unread: true },
+  { id: "2", icon: CreditCard, tint: "text-success", title: "Payment received", body: "$20.00 added to your balance.", time: "1h", unread: true },
+  { id: "3", icon: ShieldAlert, tint: "text-warning", title: "New sign-in", body: "Chrome on macOS · Taipei", time: "3h", unread: false },
 ];
 
 export function SessionItemDemo() {
@@ -855,12 +855,12 @@ export function ModelManagerCardDemo() {
           </>
         }
         fields={[
-          { label: "Provider", value: <span className="text-sm text-muted-foreground">Anthropic</span> },
-          { label: "Type", value: <span className="text-sm">Chat</span> },
-          { label: "Context", value: <span className="text-sm text-muted-foreground">200K</span> },
-          { label: "Max output", value: <span className="text-sm text-muted-foreground">128K</span> },
+          { label: "Provider", value: "Anthropic" },
+          { label: "Type", value: "Chat" },
+          { label: "Context", value: "200K" },
+          { label: "Max output", value: "128K" },
           { label: "Status", value: <Badge variant="success" icon={<CheckCircle />}>Approved</Badge> },
-          { label: "Price (in / out)", value: <span className="font-mono text-sm text-muted-foreground">$5 / $25 per M</span>, full: true },
+          { label: "Price (in / out)", value: "$5 / $25 per M" },
         ]}
         capabilities={{
           label: "Capabilities",
@@ -924,15 +924,16 @@ type ModelSelectDemoModel = {
   aliases?: string[];
   tier?: "pro";
   deprecated?: boolean;
+  price?: string;
 };
 const MODEL_SELECT_DEMO_MODELS: ModelSelectDemoModel[] = [
-  { id: "claude-opus-4-8", name: "Claude Opus 4.8", provider: "anthropic", providerLabel: "Anthropic", caps: ["streaming", "vision", "thinking", "functions"], context: "200K", aliases: ["opus-latest"], tier: "pro" },
-  { id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6", provider: "anthropic", providerLabel: "Anthropic", caps: ["streaming", "vision", "functions"], context: "200K" },
-  { id: "gpt-5", name: "GPT-5", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision", "thinking", "functions"], context: "256K", tier: "pro" },
-  { id: "gpt-5-mini", name: "GPT-5 mini", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision", "functions"], context: "128K" },
-  { id: "gpt-4o", name: "GPT-4o", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision"], context: "128K", deprecated: true },
-  { id: "gemini-2-5-pro", name: "Gemini 2.5 Pro", provider: "google", providerLabel: "Google", caps: ["streaming", "vision", "thinking", "functions"], context: "1M" },
-  { id: "deepseek-r1", name: "DeepSeek R1", provider: "deepseek", providerLabel: "DeepSeek", caps: ["streaming", "thinking"], context: "64K" },
+  { id: "claude-opus-4-8", name: "Claude Opus 4.8", provider: "anthropic", providerLabel: "Anthropic", caps: ["streaming", "vision", "thinking", "functions"], context: "200K", aliases: ["opus-latest"], tier: "pro", price: "$15 / $75" },
+  { id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6", provider: "anthropic", providerLabel: "Anthropic", caps: ["streaming", "vision", "functions"], context: "200K", price: "$3 / $15" },
+  { id: "gpt-5", name: "GPT-5", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision", "thinking", "functions"], context: "256K", tier: "pro", price: "$10 / $30" },
+  { id: "gpt-5-mini", name: "GPT-5 mini", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision", "functions"], context: "128K", price: "$0.25 / $2" },
+  { id: "gpt-4o", name: "GPT-4o", provider: "openai", providerLabel: "OpenAI", caps: ["streaming", "vision"], context: "128K", deprecated: true, price: "$2.5 / $10" },
+  { id: "gemini-2-5-pro", name: "Gemini 2.5 Pro", provider: "google", providerLabel: "Google", caps: ["streaming", "vision", "thinking", "functions"], context: "1M", price: "$1.25 / $10" },
+  { id: "deepseek-r1", name: "DeepSeek R1", provider: "deepseek", providerLabel: "DeepSeek", caps: ["streaming", "thinking"], context: "64K", price: "$0.55 / $2.19" },
 ];
 
 export function ModelSelectDemo() {
@@ -956,15 +957,9 @@ export function ModelSelectDemo() {
         {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-muted-foreground shrink-0" /></span>}
       </>
     ),
-    detail: (
-      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-        <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
-        <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
-        {(m.aliases ?? []).map((a) => (
-          <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-full text-2xs text-muted-foreground">{a}</span>
-        ))}
-      </div>
-    ),
+    detail: `${m.context} context`,
+    // Input and output as a column at the right; the footer says the unit once.
+    meta: m.price,
   }));
   const has = (id: string, cap: ModelSelectDemoCap) =>
     MODEL_SELECT_DEMO_MODELS.find((m) => m.id === id)?.caps.includes(cap) ?? false;
@@ -982,7 +977,7 @@ export function ModelSelectDemo() {
           { key: "thinking", title: "Thinking", node: <CapabilityIcon capability="thinking" />, match: (o) => has(o.id, "thinking") },
           { key: "functions", title: "Function calling", node: <CapabilityIcon capability="function_calling" />, match: (o) => has(o.id, "functions") },
         ]}
-        renderFooter={(count) => <span>{count} models</span>}
+        renderFooter={(count) => <span className="flex justify-between gap-3"><span>{count} models</span><span>In / out, per 1M tokens</span></span>}
       />
     </div>
   );
@@ -1092,14 +1087,14 @@ export function PageLayoutDemo() {
         transparentBg
         mainClassName="flex-1 p-4 overflow-auto"
         navbar={
-          <div className="h-12 shrink-0 border-b border-border flex items-center gap-2 px-4">
+          <div className="h-12 shrink-0 flex items-center gap-2 px-4">
             <div className="w-5 h-5 rounded-md bg-muted" />
             <span className="text-sm font-semibold">navbar slot</span>
             <div className="ml-auto h-3.5 w-24 rounded-md bg-muted" />
           </div>
         }
         footer={
-          <div className="h-10 shrink-0 border-t border-border flex items-center px-4 text-xs text-muted-foreground">
+          <div className="h-10 shrink-0 flex items-center px-4 text-xs text-muted-foreground">
             footer slot
           </div>
         }
@@ -1585,7 +1580,6 @@ export function ChatDemo() {
         <AgentChat
           header={
             <ChatHeader
-              className="border-b"
               left={
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="min-w-0">

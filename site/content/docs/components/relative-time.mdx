@@ -1,0 +1,35 @@
+"3 minutes ago" that stays true, with the full date as its tooltip.
+
+## Import
+
+```tsx
+import { RelativeTime, formatRelativeTime, formatDate, formatDateTime } from "@yuhuanowo/yunui";
+```
+
+## Usage
+
+Give it a date. The words come from `Intl` in the page's language (or `locale`), so there is nothing to translate. `format` picks how short they are.
+
+<ComponentPreview title="RelativeTime">
+  <RelativeTimeDemo />
+</ComponentPreview>
+
+## Formatters
+
+The same words as a string, and the date formats the library uses itself. They default to `en-US` so that a server and a browser write the same text; pass the reader's locale.
+
+```ts
+formatRelativeTime(date, { locale: "zh-TW" }); // "3 分鐘前"
+formatDate(date, "en-GB"); // "5 Jan 2026"
+formatDateTime(date, locale);
+```
+
+## Behaviour
+
+- One timer serves every date on the page. Only the ones in view are repainted, written straight into the element, and with none in view there is no timer.
+- The server draws the date; the distance appears in the browser, which alone knows the current time.
+- A change of `<html lang>` rewrites them.
+
+## Props
+
+<PropsTable name="RelativeTime" />

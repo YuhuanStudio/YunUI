@@ -7,7 +7,6 @@ import { mergeLabels } from "../lib/merge-labels";
 import { Badge } from "../primitives/badge";
 import { Button } from "../primitives/button";
 import { Chevron, FieldError, IconAction, TextAction } from "../primitives/parts";
-import { IconTile } from "../primitives/icon-tile";
 import { TextShimmer } from "../primitives/text-shimmer";
 
 export type ConnectRequestState = "idle" | "connecting" | "connected" | "failed";
@@ -137,7 +136,12 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
         <div ref={root} data-yunui="connect-request" role="region" aria-label={L.region} onKeyDown={onKeyDown} className={cn("w-full min-w-0 max-w-lg", className)}>
             {!isOpen ? unsettled === 0 ? null : (
                 <Button type="button" variant="secondary" size="sm" data-focus-first aria-expanded={false} onClick={() => setOpen(true)} className={cn("max-w-full", enter)}>
-                    <Plug aria-hidden className="size-3.5 shrink-0" />
+                    {/* Whose they are: up to three marks, or the plug where a request brought none. */}
+                    <span aria-hidden className="flex shrink-0 items-center gap-0.5 [&_img]:size-3.5 [&_svg]:size-3.5">
+                        {requests.some((request) => request.icon != null && request.state !== "connected")
+                            ? requests.filter((request) => request.icon != null && request.state !== "connected").slice(0, 3).map((request) => <span key={request.id} className="flex size-3.5 items-center justify-center">{request.icon}</span>)
+                            : <Plug />}
+                    </span>
                     <span className="truncate">{L.pill(unsettled)}</span>
                 </Button>
             ) : (
@@ -161,7 +165,7 @@ export function ConnectRequest({ requests, activeId, onActiveChange, onConnect, 
                     <section key={front.id} aria-label={front.title} aria-busy={state === "connecting" || undefined} className={cn("relative rounded-2xl border border-border bg-card p-4", enter)}>
                         {/* One column beside the mark, so every line of it starts at the same x. */}
                         <div className="flex min-w-0 items-start gap-2">
-                            <IconTile size={28}>{front.icon ?? <Plug aria-hidden />}</IconTile>
+                            <span className="flex h-5 w-4 shrink-0 items-center justify-center text-muted-foreground [&_img]:size-4 [&_svg]:size-4">{front.icon ?? <Plug aria-hidden />}</span>
                             <div className="min-w-0 flex-1">
                                 <div className="flex min-w-0 items-start gap-2">
                                     <h3 className="m-0 min-w-0 flex-1 break-words text-sm font-semibold text-foreground">{front.title}</h3>

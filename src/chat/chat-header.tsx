@@ -31,7 +31,7 @@ export function ChatHeader({
     <div
       data-yunui="chat-header"
       className={cn(
-        "flex min-h-[54px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-background px-3 py-2.5 text-sm sm:h-[62px] sm:flex-nowrap sm:px-6 sm:py-0",
+        "flex min-h-[54px] relative z-1 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent px-3 py-2.5 text-sm sm:h-[62px] sm:flex-nowrap sm:px-6 sm:py-0",
         className,
       )}
     >

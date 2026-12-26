@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useContext, useRef, type CSSProperties, type ReactNode } from "react";
+import { RailContext } from "../lib/rail-context";
 import { useOffScreen } from "../lib/hooks";
 import { useYunUI } from "../adapters/context";
 import { cn } from "../lib/cn";
@@ -35,6 +36,7 @@ export interface NavItemProps {
     /**
      * A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,
      * comes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.
+     * Several buttons (a fragment) stand side by side; the row makes room for as many as there are, up to four.
      */
     action?: ReactNode;
     className?: string;
@@ -47,6 +49,8 @@ export interface NavItemProps {
  */
 export function NavItem({ label, icon, href, onClick, active = false, expanded, chevron, depth = 0, running = false, runningLabel = "Running", action, className }: NavItemProps) {
     const { Link } = useYunUI();
+    // in a sidebar narrowed to its icons the name is out of sight: the row carries it as a tooltip
+    const tip = useContext(RailContext) && typeof label === "string" ? label : undefined;
     const line = useRef<HTMLSpanElement>(null);
     // the row, not the line: the line waits beside its place with a transform
     const offScreen = useOffScreen(line, running, true);
@@ -56,20 +60,21 @@ export function NavItem({ label, icon, href, onClick, active = false, expanded, 
         <>
             <span ref={line} className="nav-state-indicator" data-active={active ? "true" : "false"} data-running={running ? "true" : undefined} data-offscreen={offScreen ? "" : undefined} aria-hidden="true" />
             {icon}
-            <span className="min-w-0 flex-1 truncate" title={typeof label === "string" ? label : undefined}>{label}</span>
+            <span className="yunui-nav-label min-w-0 flex-1 truncate" title={typeof label === "string" ? label : undefined}>{label}</span>
             {running && <span className="sr-only">{runningLabel}</span>}
             {chevron && <span className="ml-auto flex shrink-0 items-center">{chevron}</span>}
         </>
     );
 
     const row = href ? (
-        <Link href={href} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
+        <Link href={href} title={tip} className={cls} style={style} aria-current={active ? "page" : undefined} aria-expanded={expanded} aria-busy={running || undefined}>
             {content}
         </Link>
     ) : (
         <button
             type="button"
             onClick={onClick}
+            title={tip}
             className={cls}
             style={style}
             aria-current={active ? "true" : undefined}

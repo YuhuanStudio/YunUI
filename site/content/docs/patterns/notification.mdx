@@ -60,7 +60,7 @@ The pieces are deliberately separate so the host owns the dropdown:
 
 - **`NotificationBell`** — the trigger. Wire `onClick` to your open state; `count` shows the unread badge (`max` caps it, e.g. `99+`).
 - **`NotificationPanel`** — wrap it in your own `relative` / absolutely-positioned container. Drive `loading` / `empty` from your fetch state; put a "view all" `Link` in `footer`.
-- **`NotificationItem`** — render one per notification. The host maps a notification type to the `icon` + `iconClassName` tint; `href` makes the row a link, `dismissible` + `onDismiss` adds the dismiss button.
+- **`NotificationItem`** — render one per notification. The host maps a notification type to the `icon` + `iconClassName` colour (the icon stands bare; no background); `href` makes the row a link, `dismissible` + `onDismiss` adds the dismiss button.
 
 ## Props
 

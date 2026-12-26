@@ -48,7 +48,7 @@ const options: PickerOption[] = [
 
 `filters` 收在搜索框旁的按钮里，启用的条件须全部符合。传入 `filters` 就会显示搜索行，与选项数量无关。分组不止一个且选项超过八个时，分组也列在那里。
 
-`pinned` 的行排在最前，归在自己的标题下，挂在左侧线位置的一条细轨上；选中的行处，细轨变成粗实线。`onTogglePin` 在每行末端加置顶按钮。指针指向该行或按钮获得焦点时显示，触屏上一直显示。
+`pinned` 的行排在最前，归在自己的标题下。左侧的线一直都在，平时是细的；指到那一行时变粗，选中时变成实心。`onTogglePin` 在每行末端加置顶按钮。指针指向该行或按钮获得焦点时显示，触屏上一直显示。
 
 <ComponentPreview title="筛选与置顶">
   <PickerFilterDemo />
@@ -89,6 +89,16 @@ const options: PickerOption[] = [
 ## 建立在它之上的组件
 
 [CustomSelect](/docs/components/custom-select)、[ModelSelect](/docs/ai/model-select) 和 [ModelMultiSelect](/docs/ai/model-multi-select) 就是换了 prop 名称的 `Picker`，[Combobox](/docs/components/combobox) 画的是同样的行。它们照常可用。内置文字都能用 `labels` 替换。
+
+## 标签输入
+
+`multiple` 加 `allowCustom` 且没有选项时，就是一个直接输入的字段，不弹出列表。按 Enter 或输入分隔符结束一个值；粘贴的清单按逗号、空格和换行切开；在空字段按 Backspace 删除最后一个；离开字段时已输入的内容会收下。`validate` 返回值有问题的原因：该值不会加入，留在字段里供修改，原因显示在下方。
+
+有选项时列表照常工作，粘贴到搜索框的清单会变成多个值，只按逗号和换行切开，带空格的名称保持完整。`split` 可改变切分位置。
+
+<ComponentPreview title="Tags input">
+  <TagsInputDemo lang="zh-CN" />
+</ComponentPreview>
 
 ## 属性
 

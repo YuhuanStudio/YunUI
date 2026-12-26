@@ -63,6 +63,14 @@ import { Input } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 字段内部
+
+`prefix` 在输入内容之前，`unit` 在之后，`suffix` 放在最末端、内容不限。它们共用字段的边框和焦点环，前缀和单位会随字段一起读出。`clearable` 增加清空按钮，`onChange` 会像输入一样收到通知。使用其中任一项时，`className` 作用于外框。
+
+<ComponentPreview title="Prefix, unit, suffix, clear">
+  <InputSlotsDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="Input" />

@@ -63,6 +63,14 @@ import { Input } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## Inside the field
+
+`prefix` stands before what is typed, `unit` after it, and `suffix` takes anything at the very end. They share the field's border and focus ring, and the prefix and unit are read with the field. `clearable` adds a button that empties it; `onChange` hears of that as of typing. With any of these, `className` styles the box.
+
+<ComponentPreview title="Prefix, unit, suffix, clear">
+  <InputSlotsDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="Input" />

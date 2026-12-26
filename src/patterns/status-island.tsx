@@ -310,10 +310,10 @@ export interface StatusIslandCardProps {
     "data-testid"?: string;
 }
 
-/** A section of the island under a hairline: the unit of its layout. */
+/** A section of the island, told apart by its title and the space above it: the unit of its layout. */
 export function StatusIslandCard({ title, note, children, className, ...rest }: StatusIslandCardProps) {
     return (
-        <section className={cn("shrink-0 border-t border-hairline px-2 pb-1 pt-2 first:border-t-0", className)} data-island-card="" {...rest}>
+        <section className={cn("shrink-0 px-2 pb-1 pt-3 first:pt-2", className)} data-island-card="" {...rest}>
             {(title != null || note != null) && (
                 <header className="mb-1 flex items-baseline justify-between gap-3">
                     <h3 className="m-0 text-2xs font-medium text-muted-foreground">{title}</h3>
@@ -355,13 +355,13 @@ export function StatusIslandMetric({ label, value, unit, title, className }: Sta
 
 const GroupContext = createContext(false);
 
-/** Several nav rows as one section, under a single hairline. */
+/** Several nav rows as one section. */
 export function StatusIslandNavGroup({ children, className }: { children?: ReactNode; className?: string }) {
     return (
         <GroupContext.Provider value={true}>
             <div
                 data-island-group=""
-                className={cn("shrink-0 border-t border-hairline pt-1 first:border-t-0", className)}
+                className={cn("shrink-0 pt-2 first:pt-0", className)}
             >
                 {children}
             </div>
@@ -402,6 +402,6 @@ export function StatusIslandNavRow({ label, detail, href, onClick, className }: 
                 {body}
             </button>
         );
-    // A row on its own is its own section and draws the hairline; in a group the group does.
-    return grouped ? row : <div className="shrink-0 border-t border-hairline pt-1 first:border-t-0">{row}</div>;
+    // A row on its own is its own section and stands off what is above it; in a group the group does.
+    return grouped ? row : <div className="shrink-0 pt-2 first:pt-0">{row}</div>;
 }

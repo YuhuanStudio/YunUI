@@ -173,7 +173,7 @@ describe("agent surfaces", () => {
   });
   it("ChatMessageList keeps the jump pill out of the tab order until the person scrolls away", () => {
     render(<ChatMessageList><div>hello</div></ChatMessageList>);
-    const pill = screen.getByText("Jump to latest").closest("button")!;
+    const pill = document.querySelector("[aria-label='Jump to latest']") as HTMLButtonElement;
     expect(pill).toHaveAttribute("aria-hidden", "true");
     expect(pill.tabIndex).toBe(-1);
   });

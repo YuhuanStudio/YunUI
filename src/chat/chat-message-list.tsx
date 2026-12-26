@@ -1,10 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useCallback, useState } from "react";
-import { ArrowDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "../lib/cn";
-import { TextAction } from "../primitives/parts";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { onDemand } from "../lib/on-demand";
+import { IconAction, TextAction } from "../primitives/parts";
+import { SpinnerGlyph } from "../primitives/spinner";
+import { ChatListContext } from "./chat-quote";
+import type { ChatSelection, ChatSelectionAction } from "./quote-toolbar";
 
 /**
  * A row (`.yunui-chat-row`, as `AgentChat` wraps each message) is drawn whole once and from then on neither styled,
@@ -44,6 +49,48 @@ function useSkipFarRows(scroller: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => () => { cancelAnimationFrame(state.current.frame); state.current.frame = 0; }, []);
 }
 
+// only a list whose host does something with a selection fetches the bar for it
+const toolbar = onDemand(() => import("./quote-toolbar"));
+
+function Toolbar(props: React.ComponentProps<typeof import("./quote-toolbar").default>) {
+  const Bar = React.use(toolbar())?.default;
+  return Bar ? <Bar {...props} /> : null;
+}
+
+/** One of the reader's own messages. */
+const OWN = '[data-yunui="chat-message"][data-role="user"]';
+/** Any message, the reader's or not; a marker is not one. */
+const SAID = '[data-yunui="chat-message"]';
+/** Room left above a turn brought to the top. */
+const GAP = 8;
+
+export interface ChatMessageListHandle {
+  /** Brings the message to the top of the view. The row carries `data-message-id`. False when it is not here (load older ones first). */
+  scrollToMessage: (id: string) => boolean;
+  /** To the newest message, and follow it again. */
+  scrollToLatest: () => void;
+  /**
+   * The reader has just sent: their next message comes into view even if they had scrolled away. Call it from the
+   * composer's send, not for a message that arrives by itself (a queued one, another person's).
+   */
+  pinNextTurn: () => void;
+}
+
+export interface ChatMessageListLabels {
+  /** @defaultValue "Previous question" */
+  previousTurn?: string;
+  /** @defaultValue "Next question" */
+  nextTurn?: string;
+  /** @defaultValue "Loading earlier messages" */
+  loadingOlder?: string;
+  /** Name of the bar over selected words. @defaultValue "Selected text" */
+  selection?: string;
+  /** @defaultValue "Quote" */
+  quote?: string;
+  /** Said with "Jump to latest" when messages arrived below. @defaultValue (count) => `${count} new` */
+  newMessages?: (count: number) => string;
+}
+
 export interface ChatMessageListProps {
   /** The message rows (e.g. <ChatMessage/> elements). */
   children?: React.ReactNode;
@@ -55,11 +102,73 @@ export interface ChatMessageListProps {
    * @defaultValue true
    */
   autoScroll?: boolean;
+  /**
+   * Where a newly sent turn goes. `bottom`: the list follows the newest words. `top`: the reader's message comes to the
+   * top of the view and stays while the reply grows under it, so it is read from its first line. A reader who has
+   * scrolled away is left where they are. @defaultValue "bottom"
+   */
+  turnAnchor?: "bottom" | "top";
+  /** The reader is at the top: load earlier messages and put them in front. The view keeps its place. Asked once per first row. */
+  onReachTop?: () => void;
+  /** Says that they are on their way. */
+  loadingOlder?: boolean;
+  /**
+   * While scrolled away, two arrows beside "Jump to latest" step between the reader's own messages. Alt + Up / Down do
+   * the same from inside the list. @defaultValue false
+   */
+  turnNavigation?: boolean;
+  /**
+   * Selecting words in a reply offers "Quote": give it to the composer's `quote`. Messages are told apart by
+   * `data-role="assistant"`, as `ChatMessage` draws them.
+   */
+  onQuote?: (selection: ChatSelection) => void;
+  /** The host's own actions on the same bar. */
+  selectionActions?: readonly ChatSelectionAction[];
+  ref?: React.Ref<ChatMessageListHandle>;
   /** Distance (px) from the bottom still considered "at the bottom". @defaultValue 120 */
   stickThreshold?: number;
-  /** Label of the pill that returns to the newest message. @defaultValue "Jump to latest" */
+  /** Name of the arrow that returns to the newest message. @defaultValue "Jump to latest" */
   jumpToLatestLabel?: string;
+  labels?: ChatMessageListLabels;
   className?: string;
+}
+
+/** What the reader's place is measured by: the element at the top of the view, its row, and how far down the content each is. */
+type Mark = { node: Element; row: Element; at: number; rowAt: number };
+
+export interface JumpToLatestProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  /** Hidden, it leaves the tab order and is not read. @defaultValue true */
+  visible?: boolean;
+  /** Its name, for screen readers and on hover. @defaultValue "Jump to latest" */
+  label?: string;
+  /** Messages that arrived while reading above: shown beside the arrow. */
+  count?: number;
+  /** What the count says aloud. @defaultValue (count) => `${count} new` */
+  countLabel?: (count: number) => string;
+}
+
+/**
+ * The round arrow that leads back to the newest message, for a list the host scrolls itself. `ChatMessageList` draws
+ * this one. It is small so that it covers as little of the words as it can.
+ */
+export function JumpToLatest({ visible = true, label = "Jump to latest", count = 0, countLabel = (n) => `${n} new`, className, ...props }: JumpToLatestProps) {
+  const name = count ? `${label}, ${countLabel(count)}` : label;
+  return (
+    <TextAction
+      size="md"
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      aria-label={name}
+      title={name}
+      data-yunui="jump-to-latest"
+      data-visible={visible}
+      className={cn("h-7 min-w-7 gap-1 border border-border bg-popover px-0 text-foreground shadow-raised [&_svg]:size-3.5 data-[visible=false]:pointer-events-none data-[visible=false]:opacity-0", count > 0 && "pl-2 pr-2.5", className)}
+      {...props}
+    >
+      <ArrowDown aria-hidden />
+      {count > 0 ? <span aria-hidden className="tabular-nums">{count > 99 ? "99+" : count}</span> : null}
+    </TextAction>
+  );
 }
 
 /**
@@ -71,122 +180,400 @@ export function ChatMessageList({
   children,
   empty,
   autoScroll = true,
+  turnAnchor = "bottom",
+  onReachTop,
+  loadingOlder = false,
+  turnNavigation = false,
+  onQuote,
+  selectionActions,
   stickThreshold = 120,
   jumpToLatestLabel = "Jump to latest",
+  labels,
   className,
+  ref,
 }: ChatMessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const stickRef = useRef(true);
-  const lastTopRef = useRef(0);
-  const frameRef = useRef(0);
+  const spacerRef = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
+  const [fresh, setFresh] = useState(0);
   const hasChildren = React.Children.count(children) > 0;
 
   useSkipFarRows(scrollRef);
 
-  const atBottom = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return true;
-    return el.scrollHeight - el.scrollTop - el.clientHeight <= stickThreshold;
-  }, [stickThreshold]);
+  // the scrolling is one object for the life of the list; it reads the newest props from here
+  const props = useRef({ autoScroll, turnAnchor, onReachTop, loadingOlder, stickThreshold });
+  useIsomorphicLayoutEffect(() => { props.current = { autoScroll, turnAnchor, onReachTop, loadingOlder, stickThreshold }; });
+  const [scroll] = useState(() => createScroll(scrollRef, spacerRef, props, setAway, setFresh));
 
-  const handleScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    // Our own steps only ever move down; a move up is the person reading back.
-    const movedUp = el.scrollTop < lastTopRef.current - 2;
-    lastTopRef.current = el.scrollTop;
-    if (movedUp || !stickRef.current) stickRef.current = atBottom();
-    setAway((prev) => (prev === !stickRef.current ? prev : !stickRef.current));
-  }, [atBottom]);
-
-  // Follow new content on a soft lerp so text glides up instead of jumping a line at a
-  // time. Scrolling up releases the pin; reaching the bottom again takes it back.
-  const follow = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el || frameRef.current) return;
-    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const step = () => {
-      frameRef.current = 0;
-      if (!stickRef.current) return;
-      const target = el.scrollHeight - el.clientHeight;
-      const dist = target - el.scrollTop;
-      if (dist < 1) return;
-      const next = reduce || dist < 2 ? target : el.scrollTop + Math.max(1, dist * 0.22);
-      el.scrollTop = next;
-      lastTopRef.current = el.scrollTop;
-      if (next < target) frameRef.current = requestAnimationFrame(step);
-    };
-    frameRef.current = requestAnimationFrame(step);
-  }, []);
+  React.useImperativeHandle(ref, () => scroll.handle, [scroll]);
 
   useEffect(() => {
-    if (!autoScroll) return;
     const el = scrollRef.current;
     if (!el) return;
-    // Pin the list's OWN scroll container to the bottom. Never use
-    // `scrollIntoView` here: it scrolls every scrollable ancestor including the
-    // document, so on a long page (e.g. the showcase) the whole window jumps
+    // Pin the list's OWN scroll container to the bottom. Never use `scrollIntoView` here: it scrolls every
+    // scrollable ancestor including the document, so on a long page (e.g. the showcase) the whole window jumps
     // down to this chat instead of only the chat scrolling internally.
-    if (stickRef.current) {
-      el.scrollTop = el.scrollHeight;
-      lastTopRef.current = el.scrollTop;
-    }
-    const observer = new ResizeObserver(() => {
-      if (stickRef.current) follow();
-    });
+    scroll.start();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(scroll.settle);
     observer.observe(el);
     // Observe the growing inner content too.
     const inner = el.firstElementChild;
     if (inner) observer.observe(inner);
     return () => {
       observer.disconnect();
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
-      frameRef.current = 0;
+      scroll.stop();
     };
-  }, [autoScroll, hasChildren, follow]);
+  }, [autoScroll, hasChildren, scroll]);
 
-  const jumpToLatest = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    // the pill is about to hide: a keyboard user's focus goes to the list, not to nothing
-    if (document.activeElement === event.currentTarget) el.focus({ preventScroll: true });
-    stickRef.current = true;
-    setAway(false);
-    follow();
+  const press = (event: React.MouseEvent<HTMLButtonElement>, act: () => void) => {
+    // the control is about to hide: a keyboard user's focus goes to the list, not to nothing
+    if (document.activeElement === event.currentTarget) scrollRef.current?.focus({ preventScroll: true });
+    act();
   };
+  const previous = labels?.previousTurn ?? "Previous question";
+  const next = labels?.nextTurn ?? "Next question";
+  const floating = "border border-border bg-popover text-foreground shadow-raised";
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <div
-        ref={scrollRef}
-        data-scroll-container="true"
-        tabIndex={-1}
-        onScroll={handleScroll}
-        className={cn("relative flex-1 overflow-y-auto focus-ring-inset", className)}
-      >
-        {hasChildren ? (
-          <div>{children}</div>
-        ) : (
-          empty && (
-            <div className="h-full flex items-center justify-center">{empty}</div>
-          )
-        )}
-      </div>
-      {autoScroll && hasChildren ? (
-        <TextAction
-          size="md"
-          onClick={jumpToLatest}
-          tabIndex={away ? 0 : -1}
-          aria-hidden={!away}
-          data-yunui="jump-to-latest"
-          data-visible={away}
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 gap-1.5 rounded-full border border-border bg-popover px-3 text-foreground shadow-raised transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) [&_svg]:size-3.5 data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none"
+    <ChatListContext.Provider value={scroll.handle}>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          ref={scrollRef}
+          data-scroll-container="true"
+          // the arrow keys scroll it, also where nothing in it can take the focus
+          tabIndex={0}
+          onScroll={scroll.scrolled}
+          // the reader takes over: a turn held at the top is let go
+          onWheel={scroll.touched}
+          onTouchStart={scroll.touched}
+          onPointerDown={scroll.touched}
+          onKeyDown={(event) => {
+            scroll.touched();
+            if (!turnNavigation || !event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+            event.preventDefault();
+            scroll.step(event.key === "ArrowUp" ? -1 : 1);
+          }}
+          className={cn("yunui-soft-edges relative flex-1 overflow-y-auto [overflow-anchor:none] focus-ring-inset", className)}
         >
-          <ArrowDown aria-hidden />
-          {jumpToLatestLabel}
-        </TextAction>
-      ) : null}
-    </div>
+          {hasChildren ? (
+            <>
+              <div>{children}</div>
+              {/* room under a short reply, so that its turn can stand at the top */}
+              <div ref={spacerRef} aria-hidden data-yunui="chat-turn-room" style={{ overflowAnchor: "none" }} />
+            </>
+          ) : (
+            empty && (
+              <div className="h-full flex items-center justify-center">{empty}</div>
+            )
+          )}
+        </div>
+        {loadingOlder && hasChildren ? (
+          <div role="status" data-yunui="chat-loading-older" className={cn("pointer-events-none absolute left-1/2 top-2 flex h-7 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs", floating)}>
+            <SpinnerGlyph className="size-3.5 text-muted-foreground" />
+            {labels?.loadingOlder ?? "Loading earlier messages"}
+          </div>
+        ) : null}
+        {(onQuote || selectionActions?.length) && hasChildren ? (
+          <React.Suspense>
+            <Toolbar scroller={scrollRef} onQuote={onQuote} actions={selectionActions} labels={labels} />
+          </React.Suspense>
+        ) : null}
+        {autoScroll && hasChildren ? (
+          <div
+            data-yunui="chat-list-jumps"
+            data-visible={away}
+            className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 transition-[opacity,transform] duration-(--dur-spring) ease-(--ease-spring) data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 motion-reduce:transition-none [&[data-visible=true]>*]:pointer-events-auto"
+          >
+            {turnNavigation ? (
+              <div className={cn("flex h-7 items-center rounded-full px-px", floating)}>
+                <IconAction label={previous} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(-1)}><ArrowUp aria-hidden /></IconAction>
+                <IconAction label={next} tabIndex={away ? 0 : -1} aria-hidden={!away} onClick={() => scroll.step(1)}><ArrowDown aria-hidden /></IconAction>
+              </div>
+            ) : null}
+            <JumpToLatest
+              visible={away}
+              count={away ? fresh : 0}
+              countLabel={labels?.newMessages}
+              label={jumpToLatestLabel}
+              onClick={(event) => press(event, scroll.handle.scrollToLatest)}
+            />
+          </div>
+        ) : null}
+      </div>
+    </ChatListContext.Provider>
   );
+}
+
+/**
+ * Where the list stands, kept outside React: nothing renders while it scrolls. Three states: following the newest
+ * words (`stick`), holding a turn at the top (`held`), or left to the reader.
+ */
+function createScroll(
+  scroller: React.RefObject<HTMLDivElement | null>,
+  spacer: React.RefObject<HTMLDivElement | null>,
+  props: React.RefObject<{ autoScroll: boolean; turnAnchor: "bottom" | "top"; onReachTop?: () => void; loadingOlder: boolean; stickThreshold: number }>,
+  setAway: (away: boolean) => void,
+  setFresh: (count: number) => void,
+) {
+  let stick = true;
+  let held = false;
+  /** The reader has just sent. */
+  let pinned = false;
+  /** The newest words were in view when last looked: the reader has not gone elsewhere. */
+  let atEnd = true;
+  let lastTop = 0;
+  let frame = 0;
+  let room = 0;
+  let turn: Element | null = null;
+  let first: Element | null = null;
+  let last: Element | null = null;
+  let asked: Element | null = null;
+  let mark: Mark | null = null;
+  let marked: HTMLCollectionOf<Element> | null = null;
+  let markedIn: Element | null = null;
+
+  /** `AgentChat` boxes each message; a list given plain rows has them as its own children. */
+  const rows = (): ArrayLike<Element> => {
+    const el = scroller.current!;
+    if (markedIn !== el) marked = (markedIn = el).getElementsByClassName("yunui-chat-row");
+    return marked!.length ? marked! : el.firstElementChild?.children ?? [];
+  };
+  const own = (row: Element) => (row.matches(OWN) ? row : row.querySelector(OWN));
+  const box = (node: Element) => node.closest(".yunui-chat-row") ?? node;
+  const offset = (node: Element) => node.getBoundingClientRect().top - scroller.current!.getBoundingClientRect().top;
+  /** The scroll position that stands `node` at the top. */
+  const top = (node: Element) => Math.max(0, offset(node) + scroller.current!.scrollTop - GAP);
+  /** Where the words end, without the room kept under them. */
+  const end = () => scroller.current!.scrollHeight - room - scroller.current!.clientHeight;
+  const near = () => end() - scroller.current!.scrollTop <= props.current!.stickThreshold;
+  const still = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const put = (value: number) => {
+    const el = scroller.current!;
+    el.scrollTop = value;
+    lastTop = el.scrollTop;
+  };
+  /** The last row there was when the newest was in view: the messages after it are new to the reader. */
+  let seen: Element | null = null;
+  const tally = () => {
+    const all = rows();
+    let count = 0;
+    for (let i = all.length - 1; i >= 0 && all[i] !== seen; i--) if (all[i]!.matches(SAID) || all[i]!.querySelector(SAID)) count += 1;
+    // the row looked for is gone (another thread): nothing is known to be new
+    setFresh(seen?.isConnected ? count : 0);
+  };
+  const show = () => {
+    atEnd = near();
+    if (stick || atEnd) {
+      const all = rows();
+      seen = all[all.length - 1] ?? null;
+      setFresh(0);
+    }
+    setAway(!stick && !atEnd);
+  };
+
+  // Follow on a soft lerp so text glides up instead of jumping a line at a time.
+  const aim = () => (held && turn?.isConnected ? top(turn) : stick ? Math.max(end(), scroller.current!.scrollTop) : null);
+  const tick = () => {
+    frame = 0;
+    const el = scroller.current;
+    const target = el && aim();
+    if (!el || target == null) return;
+    const distance = Math.min(target, el.scrollHeight - el.clientHeight) - el.scrollTop;
+    if (Math.abs(distance) < 1) return;
+    const before = el.scrollTop;
+    put(still() || Math.abs(distance) < 2 ? before + distance : before + Math.sign(distance) * Math.max(1, Math.abs(distance) * 0.22));
+    if (el.scrollTop !== before) frame = requestAnimationFrame(tick);
+    else show();
+  };
+  const glide = () => { frame ||= requestAnimationFrame(tick); };
+
+  /**
+   * The browser's own scroll anchoring is off (WebKit has none, and Chromium's would correct a second time), so the
+   * list keeps the place itself: by the element under the top edge, or by its row once that element is gone.
+   */
+  const remember = () => {
+    const el = scroller.current;
+    // following or holding, the list knows where it goes without a mark
+    if (!el || stick || held) return;
+    const all = rows();
+    // rows have come or gone and not been accounted for yet: what was marked is what counts
+    if (first && all[0] !== first) return;
+    const view = el.getBoundingClientRect();
+    let low = 0, high = all.length - 1;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (all[mid]!.getBoundingClientRect().bottom > view.top) high = mid;
+      else low = mid + 1;
+    }
+    let row = all[low];
+    if (!row) return void (mark = null);
+    const after = all[low + 1];
+    if (after && row.getBoundingClientRect().top < view.top && after.getBoundingClientRect().top < view.bottom) row = after;
+    const hit = document.elementFromPoint?.(view.left + view.width / 2, view.top + 4);
+    const node = hit && row.contains(hit) ? hit : row;
+    mark = { node, row, at: offset(node) + el.scrollTop, rowAt: offset(row) + el.scrollTop };
+  };
+  let marking = 0;
+  /**
+   * Once the scrolling rests, so that nothing is measured while it runs: the mark is a place in the content, not in
+   * the view, and one from before the scroll still tells what grew above it.
+   */
+  const rememberSoon = () => {
+    window.clearTimeout(marking);
+    marking = window.setTimeout(remember, 120);
+  };
+  const keepPlace = () => {
+    const el = scroller.current!;
+    const node = mark?.node.isConnected ? mark.node : mark?.row;
+    if (!mark || !node?.isConnected) return;
+    const grew = offset(node) + el.scrollTop - (node === mark.node ? mark.at : mark.rowAt);
+    if (Math.abs(grew) >= 1) put(el.scrollTop + grew);
+  };
+
+  const reach = () => {
+    const el = scroller.current;
+    const { onReachTop, loadingOlder } = props.current!;
+    if (!el || !onReachTop || !first) return;
+    if (el.scrollTop > 400) asked = null;
+    else if (el.scrollTop <= 200 && asked !== first && !loadingOlder) {
+      asked = first;
+      onReachTop();
+    }
+  };
+
+  /** Room under the words so that the held turn can reach the top; it gives way as the reply grows. */
+  const fit = () => {
+    const el = scroller.current!;
+    const inner = el.firstElementChild as HTMLElement | null;
+    const next = turn?.isConnected && inner ? Math.max(0, Math.ceil(top(turn) + el.clientHeight - inner.offsetHeight)) : 0;
+    if (next === room || !spacer.current) return;
+    room = next;
+    spacer.current.style.height = next ? `${next}px` : "";
+  };
+
+  /** Rows came at the end: is one of them the reader's own, newly sent? */
+  const arrived = (all: ArrayLike<Element>, previous: Element | null) => {
+    // a thread opened, or another one put in its place, is not a send; the first message of a new one is
+    if (!previous?.isConnected && !(pinned && all.length <= 2)) return null;
+    for (let i = all.length - 1; i >= 0 && all[i] !== previous && i >= all.length - 4; i--) {
+      if (own(all[i]!)) return all[i]!;
+    }
+    return null;
+  };
+
+  /** Runs when the list or what is in it changes size, before that is painted. */
+  const settle = () => {
+    const el = scroller.current;
+    if (!el) return;
+    const all = rows();
+    const head = all[0] ?? null;
+    const tail = all[all.length - 1] ?? null;
+    // another thread was put in this one's place
+    if (first && !first.isConnected && !last?.isConnected) {
+      turn = null;
+      held = false;
+      stick = true;
+    }
+    // earlier messages put in front, or something above grown: what was being read stays where it was
+    if (!stick && !held) keepPlace();
+    else if (head !== first && first && stick) put(el.scrollHeight);
+    first = head;
+    if (tail !== last) {
+      const previous = last;
+      last = tail;
+      // the host gave the sent message its real id: it is the same turn
+      if (turn && !turn.isConnected) turn = Array.from({ length: Math.min(4, all.length) }, (_, i) => all[all.length - 1 - i]!).find(own) ?? null;
+      if (!stick && !atEnd) tally();
+      const sent = tail ? arrived(all, previous) : null;
+      if (sent && (pinned || atEnd || stick)) {
+        pinned = false;
+        if (props.current!.turnAnchor === "top" && props.current!.autoScroll) { turn = sent; held = true; stick = false; }
+        else stick = true;
+      }
+    }
+    fit();
+    if (held && turn?.isConnected) {
+      if (!frame) glide();
+    } else if (stick && props.current!.autoScroll) glide();
+    show();
+    reach();
+    remember();
+  };
+  const jump = (node: Element) => {
+    stick = false;
+    held = false;
+    put(top(node));
+    // rows that were not drawn take their real height now: look again
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!node.isConnected || !scroller.current) return;
+      put(top(node));
+      show();
+      remember();
+    }));
+    show();
+  };
+
+  const scrollToLatest = () => {
+    held = false;
+    stick = true;
+    atEnd = true;
+    setAway(false);
+    glide();
+  };
+
+  return {
+    settle,
+    start: () => {
+      const el = scroller.current;
+      if (!el) return;
+      room = spacer.current?.offsetHeight ?? 0;
+      if (stick && props.current!.autoScroll) put(el.scrollHeight);
+      settle();
+    },
+    stop: () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(marking);
+      frame = marking = 0;
+    },
+    scrolled: () => {
+      const el = scroller.current;
+      if (!el) return;
+      // moved by someone else (find in page, a scrollbar, the host): a held turn is let go
+      if (held && !frame && Math.abs(el.scrollTop - lastTop) > 2) held = false;
+      // Our own steps only ever move down while following; a move up is the person reading back.
+      const movedUp = el.scrollTop < lastTop - 2;
+      lastTop = el.scrollTop;
+      if (!held && (movedUp || !stick)) stick = near();
+      show();
+      reach();
+      rememberSoon();
+    },
+    touched: () => {
+      held = false;
+      pinned = false;
+    },
+    step: (by: -1 | 1) => {
+      const el = scroller.current;
+      if (!el) return;
+      const turns = Array.from(el.querySelectorAll(OWN), box);
+      const here = el.scrollTop;
+      let found: Element | undefined;
+      if (by < 0) {
+        for (let i = turns.length - 1; i >= 0 && !found; i--) if (top(turns[i]!) < here - 4) found = turns[i];
+      } else found = turns.find((node) => top(node) > here + 4);
+      if (found && (by < 0 || here < el.scrollHeight - el.clientHeight - 1)) jump(found);
+      else if (by > 0) scrollToLatest();
+    },
+    handle: {
+      scrollToLatest,
+      pinNextTurn: () => { pinned = true; },
+      scrollToMessage: (id: string) => {
+        const node = scroller.current?.querySelector(`[data-message-id="${id.replace(/["\\]/g, "\\$&")}"]`);
+        if (node) jump(node);
+        return Boolean(node);
+      },
+    } satisfies ChatMessageListHandle,
+  };
 }

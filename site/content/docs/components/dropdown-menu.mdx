@@ -83,6 +83,14 @@ The demo opens the menu with `defaultOpen` so you can see the content inline:
   </DropdownMenu>
 </ComponentPreview>
 
+## A searchable menu, and text fields
+
+`DropdownMenuSearch` is a search row for the top of a menu or a submenu. It takes the focus when the menu opens, the down arrow goes to the items and Enter takes the first one. Your code filters the items. Any other text field inside a menu also keeps the focus while you type. `DropdownMenuContent portal={false}` draws the panel where it is written, for a fullscreen element or a shadow root.
+
+<ComponentPreview title="A searchable menu, and text fields">
+  <SearchableMenuDemo />
+</ComponentPreview>
+
 ## Parts
 
 | Part | Role |

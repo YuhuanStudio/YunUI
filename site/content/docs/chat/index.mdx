@@ -59,6 +59,20 @@ Each block is exported standalone so you can assemble your own layout:
 - [SelectionActions](/docs/ai/selection-actions)
 - [DiffTable](/docs/ai/diff-table)
 
+## Message rows
+
+- [Message actions](/docs/chat/message-actions), [Reply notice](/docs/chat/reply-notice) and [Chat marker](/docs/chat/chat-marker).
+- A user row takes `name`, `badges`, `avatar` and `timestamp` (a `Date` is written as a time). A long message folds after 12 lines (`foldUserAfter`, 0 for never).
+- A reader's `name` is shown only when the thread has more than one author.
+- `groupSpeakers` leaves out the avatar and name while the same speaker goes on; `continued` sets it per row.
+- A reasoning block takes `open` and `onOpenChange`.
+- `followUps` with `onFollowUp` puts suggestions under the newest reply.
+- Leave `composer` out to show a shared thread that cannot be written to.
+
+<ComponentPreview compactPadding title="Rows, actions and markers">
+  <ChatRowsDemo />
+</ComponentPreview>
+
 ## AgentChat props
 
 <PropsTable name="AgentChat" />

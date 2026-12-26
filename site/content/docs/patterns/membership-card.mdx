@@ -1,7 +1,7 @@
 import { MembershipCard } from "yunui/patterns";
 import { Award, GraduationCap } from "lucide-react";
 
-A membership card as an object: a graphite face with a lit edge, a watermark bled off the corner, a light sweep on hover, and a row of figures along the bottom.
+A membership card as an object: a graphite face under one light, with a brighter top edge, a watermark bled off the corner, and a row of figures along the bottom.
 
 Extracted from Yunxin's Fellows landing page, where it is the centrepiece of the pitch.
 
@@ -34,7 +34,7 @@ Every region is optional: pass only `brand` and `status` for a plain card, or fi
 
 ## Why it looks the way it does
 
-- **One card in every theme.** A graphite face with a lit edge: dark enough for a white page, lifted enough for a black one.
+- **One card in every theme.** A graphite face with a lit edge: dark enough for a white page, edged enough for a black one.
 - **`aspect-[1.586/1]`** is the real credit-card ratio. The element is a `grid` with `mx-auto` rather than a flex child, so a flex parent cannot stretch or collapse that box.
 - **No chip unless asked.** An empty rounded rectangle reads as a missing image; `chip` draws a real one.
 - **`tabular-nums` on the figures**, so three stats side by side line up instead of jittering as the numbers load.

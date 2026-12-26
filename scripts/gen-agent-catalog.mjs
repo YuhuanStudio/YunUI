@@ -15,6 +15,8 @@ const entries = [
   { entry: "./ai", source: "src/ai/index.ts", docsGroup: "ai" },
   { entry: "./content", source: "src/content/index.ts", docsGroup: "content" },
   { entry: "./chat", source: "src/chat/index.ts", docsGroup: "chat" },
+  { entry: "./conversations", source: "src/chat/conversations.ts", docsGroup: "chat" },
+  { entry: "./workflow", source: "src/workflow.ts", docsGroup: "patterns" },
 ];
 
 const compilerOptions = {

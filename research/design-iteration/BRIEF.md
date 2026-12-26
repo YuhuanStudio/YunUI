@@ -17,7 +17,7 @@ Do not only fix what is listed for you; the list is where someone already looked
 - Edit only files in your list, their own tests in `src/__tests__`, and your ledger. Others are working in the same folder at the same time: never run git commands that change anything (no add, commit, stash, checkout, reset), never build, never touch `dist/`, `styles/`, `site/` (unless your list has it), `src/index.ts` or an `index.ts`. If you need one of those changed, write it under "Requests" in your ledger.
 - Never remove or rename an exported name or prop. New props are optional.
 - Tests: when one only pins an old class name, update it. When one pins behaviour, the behaviour stays. Do not delete a test or weaken it to get it green.
-- "Leave as it is" in RULES.md is binding. If a code comment explains a look, keep the look.
+- No component is exempt from the rules. A comment that explains a look explains it; it does not protect it.
 - No new dependency. Comments short, about why.
 
 ## Check

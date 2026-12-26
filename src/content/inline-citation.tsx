@@ -52,7 +52,7 @@ export function InlineCitation({
       content={
           <div className="flex min-w-0 items-start gap-2">
             {icon ? (
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-tile">
+              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center overflow-hidden text-muted-foreground [&>*]:max-h-4 [&>*]:max-w-4">
                 {icon}
               </span>
             ) : null}

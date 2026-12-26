@@ -5,13 +5,14 @@ import { Loader2 } from "lucide-react";
 import { cn } from "../lib/cn";
 
 interface SpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
-    size?: "sm" | "md" | "lg";
+    /** Size: `xs` (12px, beside small text), `sm` (16px), `md` (24px, default), or `lg` (32px). */
+    size?: "xs" | "sm" | "md" | "lg";
     /** What is being waited for, read by assistive technology. @defaultValue "Loading..." */
     label?: string;
 }
 
 const spinnerSizes = {
+    xs: "w-3 h-3",
     sm: "w-4 h-4",
     md: "w-6 h-6",
     lg: "w-8 h-8",

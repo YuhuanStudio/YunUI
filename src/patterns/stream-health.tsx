@@ -61,7 +61,7 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
                 </div>
                 {action != null && <div className="shrink-0">{action}</div>}
             </header>
-            <dl className="m-0 divide-y divide-hairline border-t border-hairline">
+            <dl className="m-0">
                 {rows.map((r, i) => (
                     <div key={i} className="flex min-h-8 items-center justify-between gap-3 text-ui">
                         <dt className="min-w-0 truncate text-muted-foreground">
@@ -75,7 +75,7 @@ export function StreamHealth({ title, state, stateLabel, rows, note, action, cla
                     </div>
                 ))}
             </dl>
-            {note != null && <p className="m-0 border-t border-hairline pt-2 text-2xs text-muted-foreground">{note}</p>}
+            {note != null && <p className="m-0 text-2xs text-muted-foreground">{note}</p>}
         </section>
     );
 }

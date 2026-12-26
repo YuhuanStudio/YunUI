@@ -23,11 +23,11 @@ export interface RankedListProps {
   className?: string;
 }
 
-/** A numbered, divided ranking ("top users"): rank, title and subtitle, badges, value. */
+/** A numbered ranking ("top users"): rank, title and subtitle, badges, value. */
 export function RankedList({ items, ariaLabel, empty, className }: RankedListProps) {
   if (!items.length) return empty != null ? <StateMessage size="line" title={empty} className={className} /> : null;
   return (
-    <ol data-yunui="ranked-list" aria-label={ariaLabel} className={cn("m-0 flex list-none flex-col divide-y divide-hairline p-0", className)}>
+    <ol data-yunui="ranked-list" aria-label={ariaLabel} className={cn("m-0 flex list-none flex-col p-0", className)}>
       {items.map((it, i) => (
         <li key={it.id} className={cn("flex items-center gap-3 py-1.5 text-ui", it.subtitle != null ? "min-h-11" : "min-h-8")}>
           <span aria-hidden className="w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>

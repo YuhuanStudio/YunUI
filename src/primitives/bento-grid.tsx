@@ -43,27 +43,20 @@ export const BentoCard = ({
         <div
             className={cn(
                 "row-span-1 relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-border bg-card p-4 group/bento",
-                // The house hover, matching `.card-interactive`: a single-pixel
-                // lift and one step up the shadow ramp. Content stays put —
-                // sliding or scaling it (the stock bento-grid trick this card
-                // used to carry) reads as jitter and matches nothing else here.
-                // The richer glow treatment belongs to `FeatureCard`, which is a
-                // faithful extraction of Yunxin's marketing tile; keeping it out
-                // of here stops the two from competing.
-                "transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) hover:-translate-y-px hover:shadow-raised",
+                "transition-[border-color] duration-(--dur-fast) ease-(--ease-standard) hover:border-edge motion-reduce:transition-none",
                 className
             )}
         >
-            {/* Top hairline — catches the light along the card's upper edge. */}
+            {/* A faint light catching the top edge. */}
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-foreground/15 to-transparent"
             />
             {header}
-            <div className="relative min-w-0 break-words">
-                {icon && <div className="mb-3 text-foreground">{icon}</div>}
-                <div className="mb-1 text-base font-semibold text-foreground">{title}</div>
-                <div className="text-ui leading-relaxed text-soft">{description}</div>
+            <div className="min-w-0 break-words">
+                {icon && <div className="mb-3 text-foreground [&_svg]:size-4">{icon}</div>}
+                <div className="mb-1 text-sm font-semibold text-foreground">{title}</div>
+                <div className="text-ui leading-relaxed text-muted-foreground">{description}</div>
             </div>
         </div>
     );

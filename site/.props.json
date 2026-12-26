@@ -77,6 +77,13 @@
       "description": ""
     },
     {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "A colour the host gives this agent, as any CSS colour; wins over `tone`."
+    },
+    {
       "name": "label",
       "type": "string",
       "required": false,
@@ -114,6 +121,13 @@
   ],
   "AgentReply": [
     {
+      "name": "actionBar",
+      "type": "MessageActionsProps",
+      "required": false,
+      "defaultValue": null,
+      "description": "The ready-made bar (`MessageActions`): copy, try again, rating, read aloud, share, more. It comes after `actions`."
+    },
+    {
       "name": "actions",
       "type": "ReactNode",
       "required": false,
@@ -138,7 +152,7 @@
       "name": "content",
       "type": "string",
       "required": false,
-      "defaultValue": "",
+      "defaultValue": null,
       "description": "The answer text. Paced for display while `streaming`."
     },
     {
@@ -161,6 +175,13 @@
       "required": false,
       "defaultValue": null,
       "description": "The message this reply belongs to; `renderContent` is given it, so one function serves every row."
+    },
+    {
+      "name": "notice",
+      "type": "ReplyNoticeProps",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why the reply is not there or not whole (`ReplyNotice`): a rate limit, a lost connection, stopped part way."
     },
     {
       "name": "onApprove",
@@ -236,7 +257,7 @@
       "name": "streaming",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
+      "defaultValue": null,
       "description": "The answer is still arriving."
     },
     {
@@ -286,9 +307,9 @@
     {
       "name": "composer",
       "type": "ChatComposerProps",
-      "required": true,
+      "required": false,
       "defaultValue": null,
-      "description": "The composer; value, models, commands, sources and attachments are all host state."
+      "description": "The composer; value, models, commands, sources and attachments are all host state. Leave it out to show a thread read-only."
     },
     {
       "name": "data-testid",
@@ -319,11 +340,32 @@
       "description": "Shown while there is nothing to show."
     },
     {
+      "name": "foldLabels",
+      "type": "{ showMore?: string; showLess?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "foldUserAfter",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "A user message longer than this many lines is folded behind \"Show more\"; 0 folds nothing."
+    },
+    {
       "name": "footnote",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
       "description": "A line under the composer."
+    },
+    {
+      "name": "groupSpeakers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leave out the avatar and the name when the same speaker goes on: the row above has the same role, name and avatar,\nwith no marker in between."
     },
     {
       "name": "header",
@@ -347,8 +389,29 @@
       "description": "Sit the empty state a little above the middle (a full page); off inside a dialog."
     },
     {
+      "name": "list",
+      "type": "Omit<ChatMessageListProps, \"className\" | \"children\" | \"empty\" | \"jumpToLatestLabel\" | \"ref\">",
+      "required": false,
+      "defaultValue": null,
+      "description": "Turn anchor, loading older, question steps: passed to the `ChatMessageList`."
+    },
+    {
+      "name": "listRef",
+      "type": "Ref<ChatMessageListHandle>",
+      "required": false,
+      "defaultValue": null,
+      "description": "`scrollToMessage`, `scrollToLatest`."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The language of times and days. Defaults to the page's `lang`."
+    },
+    {
       "name": "messages",
-      "type": "readonly AgentChatMessage[]",
+      "type": "readonly AgentChatEntry[]",
       "required": true,
       "defaultValue": null,
       "description": ""
@@ -366,6 +429,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "renderActionBar",
+      "type": "((id: string) => MessageActionsProps)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The bar of an assistant row with no `actionBar` of its own."
     },
     {
       "name": "renderActions",
@@ -577,6 +647,43 @@
       "description": ""
     }
   ],
+  "AgentPlanEditor": [
+    {
+      "name": "items",
+      "type": "readonly AgentPlanItem[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "AgentPlanLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "list",
+      "type": "(rows: ReactNode) => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Draws the list around the rows."
+    },
+    {
+      "name": "onItemsChange",
+      "type": "(items: AgentPlanItem[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "row",
+      "type": "(item: AgentPlanItem, index: number, slots: PlanRowSlots) => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "AgentPlan": [
     {
       "name": "className",
@@ -600,6 +707,13 @@
       "description": ""
     },
     {
+      "name": "editing",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled editing; pair with `onEditingChange`."
+    },
+    {
       "name": "elapsedMs",
       "type": "number",
       "required": false,
@@ -621,8 +735,57 @@
       "description": ""
     },
     {
+      "name": "maxHeight",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "The steps scroll past this height; the header stays where it is. A number is pixels."
+    },
+    {
+      "name": "onApprove",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The yes of a waiting step."
+    },
+    {
+      "name": "onEditingChange",
+      "type": "((editing: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onItemsChange",
+      "type": "((items: AgentPlanItem[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Puts Edit there while the plan is proposed or stopped: steps not yet run can be renamed, added, removed and\ndragged into another order. A step whose `label` is not a string can be moved and removed only."
+    },
+    {
       "name": "onOpenChange",
       "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRun",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Puts Run plan at the end of the header while `status` is \"proposed\"."
+    },
+    {
+      "name": "onRunAgain",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Puts Run again there once the plan is stopped, finished or failed."
+    },
+    {
+      "name": "onSkip",
+      "type": "((id: string) => void)",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -643,7 +806,7 @@
     },
     {
       "name": "status",
-      "type": "\"running\" | \"waiting\" | \"stopped\" | \"done\" | \"failed\"",
+      "type": "\"proposed\" | \"running\" | \"waiting\" | \"stopped\" | \"done\" | \"failed\"",
       "required": false,
       "defaultValue": null,
       "description": "A status word in the header; `done` also says the plan is complete."
@@ -848,6 +1011,13 @@
       "description": ""
     },
     {
+      "name": "denyShown",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "False where there is no way to refuse: nothing is drawn, rather than a dead button."
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "required": false,
@@ -856,10 +1026,10 @@
     },
     {
       "name": "keyHints",
-      "type": "boolean",
+      "type": "AgentKeyHints",
       "required": false,
       "defaultValue": null,
-      "description": "Draws each answer's number key."
+      "description": "Draws each answer's number key, or the host's own hint."
     },
     {
       "name": "onAllow",
@@ -918,6 +1088,227 @@
       "required": false,
       "defaultValue": "thinking",
       "description": ""
+    }
+  ],
+  "AgentScreenViewer": [
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "heading",
+      "type": "(title: ReactNode) => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "opener",
+      "type": "RefObject<HTMLButtonElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": "Takes the focus back when the viewer closes."
+    },
+    {
+      "name": "ratio",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "screen",
+      "type": "HTMLElement | null",
+      "required": true,
+      "defaultValue": null,
+      "description": "The element that holds the screen, drawn from outside this tree."
+    },
+    {
+      "name": "slot",
+      "type": "Ref<HTMLDivElement>",
+      "required": true,
+      "defaultValue": null,
+      "description": "Where the screen goes."
+    },
+    {
+      "name": "status",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "AgentScreen": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons, beside Take over and Record in the viewer."
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The page's address."
+    },
+    {
+      "name": "aspectRatio",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Width over height of the screen. A picture or video reports its own."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A live element instead of `src`: a canvas, a video fed by a stream, an iframe. It is built once and moved between the card and the viewer."
+    },
+    {
+      "name": "controlledBy",
+      "type": "\"agent\" | \"user\"",
+      "required": false,
+      "defaultValue": "agent",
+      "description": "Who drives: shows Take over or Hand back."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "Partial<AgentScreenLabels>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "mediaType",
+      "type": "\"image\" | \"video\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "When the address does not end in a video's extension."
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why it failed or ended."
+    },
+    {
+      "name": "onHandBack",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRecordingChange",
+      "type": "((recording: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draws the Record and Stop button."
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onTakeOver",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pointer",
+      "type": "{ x: number; y: number; } | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Where the pointer is, as fractions of the screen from its top left; `null` for none."
+    },
+    {
+      "name": "recording",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "recordingStartedAt",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "When the recording began (epoch ms), so the clock survives a remount. Otherwise it counts from when this component first saw it."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "A picture or a video of the screen."
+    },
+    {
+      "name": "status",
+      "type": "\"connecting\" | \"live\" | \"paused\" | \"ended\" | \"failed\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The window's title, or whose screen it is."
     }
   ],
   "AgentTimeline": [
@@ -1085,6 +1476,13 @@
       "description": ""
     },
     {
+      "name": "lapsed",
+      "type": "\"expired\" | \"timedout\" | \"failed\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "Nobody answered in time, the agent went on, or the answers did not go through: they are kept, and `onAskAgain` is the one way on."
+    },
+    {
       "name": "numberKeys",
       "type": "boolean",
       "required": false,
@@ -1102,6 +1500,13 @@
       "name": "onAnswersChange",
       "type": "(answers: Readonly<Record<string, ApprovalQuestionAnswer>>) => void",
       "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onAskAgain",
+      "type": "(() => void)",
+      "required": false,
       "defaultValue": null,
       "description": ""
     },
@@ -1190,7 +1595,7 @@
     },
     {
       "name": "changeLabels",
-      "type": "{ added?: string; removed?: string; showAll?: ((lines: number) => string) | undefined; } | undefined",
+      "type": "{ added?: string; removed?: string; showAll?: ((lines: number) => string) | undefined; moreFiles?: ((files: number) => string) | undefined; } | undefined",
       "required": false,
       "defaultValue": null,
       "description": "What a screen reader hears before a changed line."
@@ -1200,7 +1605,7 @@
       "type": "readonly ArtifactChange[]",
       "required": false,
       "defaultValue": null,
-      "description": "The changed files, for `kind=\"diff\"`: each with its counts, line numbers and marked lines. `card` only."
+      "description": "The changed files, for `kind=\"diff\"`: a row each with its counts, which opens on its lines. `card` only."
     },
     {
       "name": "className",
@@ -1224,11 +1629,18 @@
       "description": "What it is (document, code, web, data, image…): its default mark. `icon` wins when both are given."
     },
     {
+      "name": "maxFiles",
+      "type": "number",
+      "required": false,
+      "defaultValue": "5",
+      "description": "Files shown before \"Show more\"."
+    },
+    {
       "name": "meta",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "\"Report · 12 sections\""
+      "description": "\"Report · 12 sections\". Stands after the title, and under it where there is no room."
     },
     {
       "name": "onOpen",
@@ -1263,7 +1675,7 @@
       "type": "\"card\" | \"row\"",
       "required": false,
       "defaultValue": "card",
-      "description": "`card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint."
+      "description": "`card` (default) is a bordered card; `row` is a borderless line for a list."
     }
   ],
   "AutomationSentence": [
@@ -2301,7 +2713,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Row actions (edit / enable / inspect / delete …) — sit at the right of the\ntop control bar (no footer rule)."
+      "description": "Row actions (edit / enable / inspect / delete …), at the\ntop right corner."
     },
     {
       "name": "capabilities",
@@ -2322,7 +2734,7 @@
       "type": "ModelManagerField[]",
       "required": false,
       "defaultValue": null,
-      "description": "Labelled specs — provider, developer, type, status, context/resolution,\nmax output, price, … — laid out in a 2-column grid."
+      "description": "Labelled specs — provider, developer, type, status, context/resolution,\nmax output, price: a name and a reading to a line."
     },
     {
       "name": "icon",
@@ -2357,14 +2769,14 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Mark the row selected (a ring + tint)."
+      "description": "Mark the card selected (a darker border and a tint)."
     },
     {
       "name": "selectSlot",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Row-select control (a checkbox). Sits at the left of the top control bar."
+      "description": "Row-select control (a checkbox). Leads the identity line."
     },
     {
       "name": "variant",
@@ -3310,6 +3722,13 @@
       "description": ""
     },
     {
+      "name": "returnFocusRef",
+      "type": "RefObject<HTMLElement | null>",
+      "required": false,
+      "defaultValue": null,
+      "description": "What takes the focus when the dialog closes, for one opened from something that is gone by then (a row of a\nmenu). Without it the focus goes back to what had it before."
+    },
+    {
       "name": "totals",
       "type": "UsageTotals",
       "required": false,
@@ -3677,6 +4096,13 @@
       "description": ""
     },
     {
+      "name": "longPaste",
+      "type": "ChatComposerLongPaste",
+      "required": false,
+      "defaultValue": null,
+      "description": "Turns a very long paste into an attachment. The host makes the file from the text."
+    },
+    {
       "name": "maxRows",
       "type": "number",
       "required": false,
@@ -3703,6 +4129,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Rows the empty textarea shows. Without it the prompt keeps its roomy\nthree-row default; `1` gives a single line that grows as you type."
+    },
+    {
+      "name": "modelAnchorRef",
+      "type": "RefObject<HTMLButtonElement | null>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Set to the model button, so that a panel of the host's own can stand on it (`PopoverAnchor virtualRef`)."
     },
     {
       "name": "modelFooter",
@@ -3808,6 +4241,20 @@
       "required": false,
       "defaultValue": null,
       "description": "0..1 progress of the running reply, drawn as a thin ring around the stop button. Host-owned: omit unless the engine reports it."
+    },
+    {
+      "name": "queue",
+      "type": "ChatComposerQueue",
+      "required": false,
+      "defaultValue": null,
+      "description": "Messages waiting while a reply runs, over the prompt."
+    },
+    {
+      "name": "quote",
+      "type": "ChatComposerQuote",
+      "required": false,
+      "defaultValue": null,
+      "description": "The passage being answered, as a chip over the prompt."
     },
     {
       "name": "recording",
@@ -4040,6 +4487,108 @@
       "description": "Center status cluster — mode indicator, feature chips, … (optional)."
     }
   ],
+  "ChatMarker": [
+    {
+      "name": "also",
+      "type": "readonly Omit<ChatMarkerProps, \"also\" | \"className\">[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Other things that happened at the same point: they share the line, so that several do not stack up. `AgentChat`\ndoes this for model, compacted and checkpoint markers that follow one another."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "date",
+      "type": "string | number | Date",
+      "required": false,
+      "defaultValue": null,
+      "description": "`date` only: written as a day in the page's language."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Written as `data-message-id` on its words, so that a list can scroll to a marker that shares a line."
+    },
+    {
+      "name": "kind",
+      "type": "\"date\" | \"model\" | \"compacted\" | \"checkpoint\" | \"unread\"",
+      "required": true,
+      "defaultValue": null,
+      "description": "What the line marks."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words, instead of the default for `kind`."
+    },
+    {
+      "name": "labels",
+      "type": "ChatMarkerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The language of `date`. Defaults to the page's `lang`."
+    },
+    {
+      "name": "onRestore",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "`checkpoint` only: go back to here. The host restores."
+    },
+    {
+      "name": "summary",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "`compacted` only: what was kept of the earlier messages, opened from the line."
+    }
+  ],
+  "JumpToLatest": [
+    {
+      "name": "count",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "Messages that arrived while reading above: shown beside the arrow."
+    },
+    {
+      "name": "countLabel",
+      "type": "((count: number) => string)",
+      "required": false,
+      "defaultValue": "(n) => `${n} new`",
+      "description": "What the count says aloud."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Jump to latest",
+      "description": "Its name, for screen readers and on hover."
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Hidden, it leaves the tab order and is not read."
+    }
+  ],
   "ChatMessageList": [
     {
       "name": "autoScroll",
@@ -4074,7 +4623,49 @@
       "type": "string",
       "required": false,
       "defaultValue": "Jump to latest",
-      "description": "Label of the pill that returns to the newest message."
+      "description": "Name of the arrow that returns to the newest message."
+    },
+    {
+      "name": "labels",
+      "type": "ChatMessageListLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loadingOlder",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Says that they are on their way."
+    },
+    {
+      "name": "onQuote",
+      "type": "((selection: ChatSelection) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Selecting words in a reply offers \"Quote\": give it to the composer's `quote`. Messages are told apart by\n`data-role=\"assistant\"`, as `ChatMessage` draws them."
+    },
+    {
+      "name": "onReachTop",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The reader is at the top: load earlier messages and put them in front. The view keeps its place. Asked once per first row."
+    },
+    {
+      "name": "ref",
+      "type": "Ref<ChatMessageListHandle>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "selectionActions",
+      "type": "readonly ChatSelectionAction[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own actions on the same bar."
     },
     {
       "name": "stickThreshold",
@@ -4082,6 +4673,20 @@
       "required": false,
       "defaultValue": "120",
       "description": "Distance (px) from the bottom still considered \"at the bottom\"."
+    },
+    {
+      "name": "turnAnchor",
+      "type": "\"bottom\" | \"top\"",
+      "required": false,
+      "defaultValue": "bottom",
+      "description": "Where a newly sent turn goes. `bottom`: the list follows the newest words. `top`: the reader's message comes to the\ntop of the view and stays while the reply grows under it, so it is read from its first line. A reader who has\nscrolled away is left where they are."
+    },
+    {
+      "name": "turnNavigation",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "While scrolled away, two arrows beside \"Jump to latest\" step between the reader's own messages. Alt + Up / Down do\nthe same from inside the list."
     }
   ],
   "ChatMessage": [
@@ -4121,11 +4726,32 @@
       "description": ""
     },
     {
+      "name": "continued",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The speaker of the message above goes on: the avatar and the name are left out and the text stays in line with it.\nBadges and the time are kept."
+    },
+    {
       "name": "density",
       "type": "\"compact\" | \"comfortable\"",
       "required": false,
       "defaultValue": "comfortable",
       "description": "Vertical rhythm for dense transcripts and more spacious assistants."
+    },
+    {
+      "name": "foldLabels",
+      "type": "{ showMore?: string; showLess?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words of the fold."
+    },
+    {
+      "name": "foldLines",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "A user message only: a text longer than this many lines is folded behind \"Show more\". It is left whole when\nfolding would hide no more than two lines."
     },
     {
       "name": "footer",
@@ -4249,6 +4875,43 @@
       "description": "`bubble` floats by `anchor` (a dock icon) with an arrow, over everything; `inline` is a\ncard inside the conversation thread."
     }
   ],
+  "ChatQuote": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Quote",
+      "description": "Read before the passage."
+    },
+    {
+      "name": "messageId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The message it came from: inside a `ChatMessageList` the quote then leads back to it."
+    },
+    {
+      "name": "openLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Go to the quoted message",
+      "description": "Name of the button that leads back."
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "The passage, as it was selected. Two lines of it are shown."
+    }
+  ],
   "SourceFavicon": [
     {
       "name": "className",
@@ -4328,6 +4991,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Cited pages, in citation order. Reuses the `StreamingText` source shape."
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The same after the sources control: actions that are out of sight most of the time leave no gap before it."
     }
   ],
   "StreamingText": [
@@ -4444,6 +5114,15 @@
       "description": "Optional host-controlled prefix length while streaming."
     }
   ],
+  "ChatTime": [
+    {
+      "name": "at",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ComposerConnectorList": [
     {
       "name": "connectors",
@@ -4502,6 +5181,370 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    }
+  ],
+  "ComposerQueue": [
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatComposerQueueLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "queue",
+      "type": "ChatComposerQueue",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ComposerQuote": [
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatComposerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "quote",
+      "type": "ChatComposerQuote",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ComposerPastes": [
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatComposerLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPutBack",
+      "type": "(paste: ChatComposerPaste) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "(id: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pastes",
+      "type": "readonly ChatComposerPaste[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "removeLabel",
+      "type": "(name: string) => string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ConversationMenu": [
+    {
+      "name": "at",
+      "type": "{ top: number; left: number; width: number; height: number; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "items",
+      "type": "readonly ConversationMenuItem[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "(chosen?: ConversationMenuItem | undefined) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "RenameField": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDone",
+      "type": "(title: string | null) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "UndoLine": [
+    {
+      "name": "dismiss",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDismiss",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onUndo",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "undo",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ConversationList": [
+    {
+      "name": "actions",
+      "type": "((conversation: Conversation) => readonly ConversationMenuItem[])",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own rows in a conversation's menu: export, share, move."
+    },
+    {
+      "name": "activeId",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filter",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "False when the host searches (a server): `items` are then shown as given, and only the words are marked."
+    },
+    {
+      "name": "groupBy",
+      "type": "\"day\" | \"group\" | \"none\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "`day` when the items have times, else their `group`, else one run."
+    },
+    {
+      "name": "hasMore",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Over the list: a \"New chat\" button."
+    },
+    {
+      "name": "items",
+      "type": "readonly Conversation[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ConversationListLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "loadingMore",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": "en-US",
+      "description": "For month names."
+    },
+    {
+      "name": "now",
+      "type": "number | Date",
+      "required": false,
+      "defaultValue": null,
+      "description": "What \"today\" is measured from."
+    },
+    {
+      "name": "onArchive",
+      "type": "((id: string, archived: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDelete",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onLoadMore",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Also asked by itself when the end comes into view."
+    },
+    {
+      "name": "onPin",
+      "type": "((id: string, pinned: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onQueryChange",
+      "type": "((query: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRename",
+      "type": "((id: string, title: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Leaving a callback out removes what would call it."
+    },
+    {
+      "name": "onRestore",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Gives the deleted one back: the list then offers \"Undo\". The host should keep it until then."
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "searchable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "A search field over the list."
     }
   ],
   "GenerationStats": [
@@ -4671,7 +5714,7 @@
       "type": "\"chips\" | \"inline\"",
       "required": false,
       "defaultValue": "chips",
-      "description": "`chips` (default): one Badge per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
+      "description": "`chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by \"·\" on the message's\nheader line (\"in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s\"), the way chat apps show it."
     },
     {
       "name": "waitingLabel",
@@ -4679,6 +5722,266 @@
       "required": false,
       "defaultValue": null,
       "description": "Shown first while `live` and no `ttftMs` yet (\"waiting for the first token\")."
+    }
+  ],
+  "RetryRows": [
+    {
+      "name": "labels",
+      "type": "MessageActionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "models",
+      "type": "readonly { id: string; label: string; hint?: string | undefined; }[] | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onBranch",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(modelId?: string | undefined) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MoreRows": [
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "MessageActionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "more",
+      "type": "readonly MessageActionsItem[] | undefined",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onBranch",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRate",
+      "type": "((rating: MessageRating) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onReadAloud",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onShare",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "plain",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "rated",
+      "type": "MessageRating | null",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "speaking",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "Reasons": [
+    {
+      "name": "anchor",
+      "type": "RefObject<HTMLDivElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "MessageActionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSend",
+      "type": "(detail: { reason?: string | undefined; comment?: string | undefined; }) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "reasons",
+      "type": "readonly string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MessageActions": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons, at the end of the bar."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "copy",
+      "type": "string | { markdown: string; text?: string; }",
+      "required": false,
+      "defaultValue": null,
+      "description": "The message as text. A string is what the button copies (the Markdown of a reply); with `text` the \"more\" menu\nalso offers the plain form."
+    },
+    {
+      "name": "defaultRating",
+      "type": "MessageRating | null",
+      "required": false,
+      "defaultValue": "null",
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Stop retry and branch, e.g. while a reply streams."
+    },
+    {
+      "name": "labels",
+      "type": "MessageActionsLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "more",
+      "type": "readonly MessageActionsItem[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows of the \"more\" menu."
+    },
+    {
+      "name": "onBranch",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Start a new thread from this message."
+    },
+    {
+      "name": "onRate",
+      "type": "((rating: MessageRating | null, detail?: { reason?: string; comment?: string; } | undefined) => void) | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "The thumbs are drawn when given. Called with `null` when a rating is taken back, and again with a `reason` and\n`comment` if the reader adds them after a thumbs down."
+    },
+    {
+      "name": "onReadAloud",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Start or stop reading aloud; the host does the speaking and sets `speaking`."
+    },
+    {
+      "name": "onRetry",
+      "type": "((modelId?: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Ask for another answer. `modelId` is set when one of `retryModels` was chosen."
+    },
+    {
+      "name": "onShare",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "quiet",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Out of sight until the message is pointed at or has the focus; always shown where there is no hover. It keeps its\nplace, so nothing moves. In `AgentChat` every reply but the last is quiet by default."
+    },
+    {
+      "name": "rating",
+      "type": "MessageRating | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Controlled rating; `null` is none."
+    },
+    {
+      "name": "reasons",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Reasons offered after a thumbs down. Without them no question is asked."
+    },
+    {
+      "name": "retryModels",
+      "type": "readonly { id: string; label: string; hint?: string; }[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Models to try again with: the retry button then opens a menu."
+    },
+    {
+      "name": "speaking",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The host is reading this message aloud."
     }
   ],
   "MessageVersions": [
@@ -4790,6 +6093,115 @@
       "required": false,
       "defaultValue": "Edit message",
       "description": ""
+    }
+  ],
+  "quotetoolbar": [
+    {
+      "name": "actions",
+      "type": "readonly ChatSelectionAction[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "ChatMessageListLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onQuote",
+      "type": "((selection: ChatSelection) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "scroller",
+      "type": "RefObject<HTMLDivElement | null>",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ReplyNotice": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "detail",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More about it: a limit, which model, what the provider said."
+    },
+    {
+      "name": "labels",
+      "type": "ReplyNoticeLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onContinue",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDismiss",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onUseAnother",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "placement",
+      "type": "\"inline\" | \"dock\"",
+      "required": false,
+      "defaultValue": "inline",
+      "description": "`dock` is a box for the space above the composer; `inline` is a line under a reply."
+    },
+    {
+      "name": "reason",
+      "type": "\"rate-limit\" | \"reconnecting\" | \"offline\" | \"unavailable\" | \"refused\" | \"stopped\" | \"failed\"",
+      "required": true,
+      "defaultValue": null,
+      "description": "What happened. It picks the dot and the default words."
+    },
+    {
+      "name": "retryAt",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "When a rate limit lifts, in epoch milliseconds. It counts down, and `onRetry` waits for it."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words beside the dot, instead of the default for `reason`."
     }
   ],
   "SourceMark": [
@@ -5076,6 +6488,13 @@
       "description": "The item shown on each opening when `index` is not given."
     },
     {
+      "name": "download",
+      "type": "boolean | ((item: LightboxItem, index: number) => void)",
+      "required": false,
+      "defaultValue": "true",
+      "description": "`false` takes the download button away; a function replaces what it does."
+    },
+    {
       "name": "index",
       "type": "number",
       "required": false,
@@ -5104,6 +6523,13 @@
       "description": "Accessible dialog name; defaults to alt or the host's content translation."
     },
     {
+      "name": "loadSrc",
+      "type": "((item: LightboxItem, index: number) => string | Promise<string>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The address of an item, asked for only when it is needed: the one shown and its two neighbours. For signed or\nfetched pictures. Until it answers, `item.src` is shown as a stand-in (a thumbnail, or \"\" for none).\nAnswers are kept until the viewer shuts."
+    },
+    {
       "name": "onClose",
       "type": "() => void",
       "required": true,
@@ -5116,6 +6542,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "preload",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "!!loadSrc",
+      "description": "Fetch the two neighbours' pictures ahead."
     },
     {
       "name": "src",
@@ -5418,11 +6851,39 @@
   ],
   "RowBlock": [
     {
+      "name": "as",
+      "type": "\"div\" | \"tbody\"",
+      "required": false,
+      "defaultValue": "div",
+      "description": "`tbody` for the rows of a table, where the room of an unmounted block is held by one spacer row."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columns",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Cells the spacer row spans."
+    },
+    {
       "name": "count",
       "type": "number",
       "required": true,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "estimate",
+      "type": "number",
+      "required": false,
+      "defaultValue": "56",
+      "description": "Height assumed for a row not yet seen, in px."
     },
     {
       "name": "keep",
@@ -5444,6 +6905,13 @@
       "required": true,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "startShown",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Draw the block before the observer has spoken (the first one, which is in sight)."
     }
   ],
   "HeldText": [
@@ -5821,6 +7289,136 @@
       "description": ""
     }
   ],
+  "ActionBar": [
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Buttons at the end."
+    },
+    {
+      "name": "announcement",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "What is read out, politely, when it changes."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of the group."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the bar says."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Shown, or away with its room kept."
+    },
+    {
+      "name": "tone",
+      "type": "\"neutral\" | \"warning\" | \"error\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "Colour of the dot before the words; no dot without it."
+    }
+  ],
+  "UnsavedBar": [
+    {
+      "name": "changes",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Names of what is unsaved, listed after the count."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "How many things are unsaved."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why the last save failed; the save button offers to try again."
+    },
+    {
+      "name": "guard",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Ask the browser to confirm leaving the page while something is unsaved."
+    },
+    {
+      "name": "labels",
+      "type": "UnsavedBarLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSave",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "There is something unsaved."
+    },
+    {
+      "name": "saveDisabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Save is off, e.g. while a field is wrong."
+    },
+    {
+      "name": "saving",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    }
+  ],
   "ArchiveCalendar": [
     {
       "name": "className",
@@ -5923,6 +7521,13 @@
       "description": "Localized `aria-label`s for the controls (defaults are English)."
     },
     {
+      "name": "peaks",
+      "type": "readonly number[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Loudness 0..1 along the sound: the seek bar becomes its waveform."
+    },
+    {
       "name": "src",
       "type": "string",
       "required": true,
@@ -5935,6 +7540,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Optional title shown above the controls."
+    },
+    {
+      "name": "waveform",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Without `peaks`: work them out from the file once the player is in view. The file is fetched a second time, so its\naddress has to allow that; where it cannot be read the plain seek bar stays."
     }
   ],
   "AuthShell": [
@@ -6783,11 +8395,18 @@
   ],
   "ConnectedAccountRow": [
     {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Where the host puts its own control: a \"Connect\" button, a switch. Beside the disconnect button when both are given."
+    },
+    {
       "name": "avatarUrl",
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Avatar image URL; falls back to `icon` in a ring."
+      "description": "Avatar image URL; falls back to `icon`."
     },
     {
       "name": "badge",
@@ -6815,7 +8434,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image."
+      "description": "Provider glyph or brand mark, standing bare when there's no avatar image."
     },
     {
       "name": "name",
@@ -6961,6 +8580,457 @@
       "description": "Section title."
     }
   ],
+  "SelectionBar": [
+    {
+      "name": "actions",
+      "type": "{ id: string; label: string; icon?: ReactNode; disabled?: boolean | undefined; destructive?: boolean | undefined; run: () => void; }[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "clear",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "count",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "{ clear: string; more: string; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ColumnMenu": [
+    {
+      "name": "cards",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "Cards have no headings, so sorting is offered here on a narrow screen."
+    },
+    {
+      "name": "columns",
+      "type": "MenuColumn[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "hidden",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onHidden",
+      "type": "(ids: string[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPinned",
+      "type": "(ids: string[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onReset",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSort",
+      "type": "(column: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pinned",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "sort",
+      "type": "{ column: string; direction: \"asc\" | \"desc\"; } | null",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "{ shownColumns: string; pinnedColumns: string; sortBy: string; resetColumns: string; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "MoreMenu": [
+    {
+      "name": "actions",
+      "type": "{ id: string; label: string; icon?: ReactNode; disabled?: boolean | undefined; destructive?: boolean | undefined; run: () => void; }[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "RowMenu": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "render",
+      "type": "() => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "DataTable": [
+    {
+      "name": "activeRow",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The id of the row that is open or current, such as the one a side panel shows: the line marks it."
+    },
+    {
+      "name": "bulkActions",
+      "type": "DataTableAction[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "What can be done with the chosen rows. What does not fit on the bar goes into its \"more\" menu."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columnMenu",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The menu that shows, hides and pins columns."
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<Row>[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "columnWidths",
+      "type": "Record<string, number>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Widths set by resizing, in px by column id."
+    },
+    {
+      "name": "defaultColumnWidths",
+      "type": "Record<string, number>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultFilter",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultHiddenColumns",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultPinnedColumns",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultSelected",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultSort",
+      "type": "DataTableSort",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "emptyState",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What stands in place of the rows when there are none."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filter",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "filtered",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host has narrowed `rows` itself (a search field), so having none means no match, not an empty table."
+    },
+    {
+      "name": "filters",
+      "type": "DataTableFilter<Row>[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Under the rows, inside the frame: paging, totals."
+    },
+    {
+      "name": "hiddenColumns",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name of the table."
+    },
+    {
+      "name": "labels",
+      "type": "DataTableLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "lines",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A hairline between rows, for dense figures that would run together."
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loadingRows",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "manualSort",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host orders the rows (server-side sorting): the table only shows which column is sorted."
+    },
+    {
+      "name": "maxHeight",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Height of the scrolling area (a number is px). The header then stays at its top."
+    },
+    {
+      "name": "onColumnWidthsChange",
+      "type": "((widths: Record<string, number>) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onFilterChange",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onHiddenColumnsChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onPinnedColumnsChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetryCell",
+      "type": "((rowId: string, columnId: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A cell in the error state gets a retry button."
+    },
+    {
+      "name": "onRowClick",
+      "type": "((row: Row) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSelectedChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onSortChange",
+      "type": "((sort: DataTableSort) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "pinnedColumns",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Columns held at the left while scrolling sideways."
+    },
+    {
+      "name": "responsive",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows become labelled cards on narrow screens, as `Table responsive`."
+    },
+    {
+      "name": "rowId",
+      "type": "((row: Row) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A stable name for a row."
+    },
+    {
+      "name": "rowLabel",
+      "type": "((row: Row) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Words that name a row to assistive technology."
+    },
+    {
+      "name": "rowMenu",
+      "type": "((row: Row) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Items of the menu at the end of a row (`DropdownMenuItem`s). Asked for when the menu opens."
+    },
+    {
+      "name": "rows",
+      "type": "Row[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "selectable",
+      "type": "boolean | ((row: Row) => boolean)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Rows can be chosen. A function says which."
+    },
+    {
+      "name": "selected",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "sort",
+      "type": "DataTableSort",
+      "required": false,
+      "defaultValue": null,
+      "description": "`null` is unsorted. Pass with `onSortChange` to hold it."
+    },
+    {
+      "name": "toolbar",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Host controls at the start of the toolbar, such as a search field."
+    },
+    {
+      "name": "virtualize",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draw only the rows near the screen."
+    }
+  ],
   "DetailRow": [
     {
       "name": "className",
@@ -6968,6 +9038,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "copyValue",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The text behind a copy button after the value."
     },
     {
       "name": "label",
@@ -6978,7 +9055,7 @@
     },
     {
       "name": "labels",
-      "type": "{ showAll?: string; showLess?: string; } | undefined",
+      "type": "({ showAll?: string; showLess?: string; } & CopyButtonLabels) | undefined",
       "required": false,
       "defaultValue": null,
       "description": "The words of the button that opens a cut value."
@@ -7326,6 +9403,189 @@
       "description": ""
     }
   ],
+  "InsightCards": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The pager's name to a screen reader; needed when `title` is not a string."
+    },
+    {
+      "name": "autoPlay",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Turns the page by itself every so many milliseconds. Off unless given. It waits while the pointer or the focus\nis on the pager, while the pager is out of sight and under reduced motion, and there is a button to stop it."
+    },
+    {
+      "name": "defaultPage",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "insights",
+      "type": "Insight[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "Partial<InsightCardsLabels>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Next from the last page goes to the first. Always so while it rotates."
+    },
+    {
+      "name": "onPageChange",
+      "type": "((page: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "page",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "The page shown, from 0. Leave it out and the pager keeps its own."
+    },
+    {
+      "name": "status",
+      "type": "\"ready\" | \"loading\" | \"error\"",
+      "required": false,
+      "defaultValue": "ready",
+      "description": ""
+    }
+  ],
+  "InspectorSection": [
+    {
+      "name": "columns",
+      "type": "1 | 2",
+      "required": false,
+      "defaultValue": "2",
+      "description": "Controls side by side."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "InspectorRow": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the far end of the label's line: a link, a small action."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode | ((control: FieldControlProps) => ReactNode)",
+      "required": true,
+      "defaultValue": null,
+      "description": "One control, or a function that spreads the attributes on a control of the host's own."
+    },
+    {
+      "name": "count",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Count the characters of the text control inside; its `maxLength` is the limit."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The one message of a field that is wrong; the control turns invalid and draws no message of its own."
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A line under the control. An `error` takes its place."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The control's id, when the host needs to know it."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "FieldLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "A limit that does not stop the typing: the count turns red past it."
+    },
+    {
+      "name": "optional",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The word \"Optional\" beside the label: for a form where most fields are required."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "An asterisk, and `aria-required` on the control."
+    }
+  ],
+  "Inspector": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the end of the title's line."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What is being edited."
+    }
+  ],
   "LinkRow": [
     {
       "name": "className",
@@ -7437,11 +9697,32 @@
       "description": ""
     },
     {
+      "name": "defaultSelectedIds",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "empty",
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
       "description": "Rendered in place of the grid when `items` is empty."
+    },
+    {
+      "name": "groupByDate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Headings by the day of `item.date`, in the order the items come."
+    },
+    {
+      "name": "itemActions",
+      "type": "((item: MediaResult, view: \"grid\" | \"list\") => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons for a picture, beside download and delete. They stand on the dark in the grid: `<IconAction tone=\"onDark\" size=\"md\">`."
     },
     {
       "name": "items",
@@ -7486,11 +9767,39 @@
       "description": "Show a retry control on a failed or expired item."
     },
     {
+      "name": "onSelectionChange",
+      "type": "((ids: string[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onToggleFavorite",
+      "type": "((item: MediaResult) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Show a favourite button per completed item; the host flips `item.favorite`."
+    },
+    {
       "name": "onViewModeChange",
       "type": "((mode: \"grid\" | \"list\") => void)",
       "required": false,
       "defaultValue": null,
       "description": "Called when the built-in grid/list toggle is used (renders the toggle)."
+    },
+    {
+      "name": "selectedIds",
+      "type": "readonly string[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Ids of the selected items (controlled). Giving this, `defaultSelectedIds` or `onSelectionChange` turns selecting on."
+    },
+    {
+      "name": "selectionActions",
+      "type": "((ids: string[]) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's buttons for the selection (\"Delete\", \"Download\"), in the header while something is selected."
     },
     {
       "name": "title",
@@ -7677,7 +9986,7 @@
       "type": "{ label: ReactNode; icon?: ReactNode; }",
       "required": false,
       "defaultValue": null,
-      "description": "Tier pill, top-right."
+      "description": "Tier, top right."
     },
     {
       "name": "brand",
@@ -8018,7 +10327,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Divider text. Omit (or pass null) to drop the divider row."
+      "description": "The words above the buttons. Omit (or pass null) to drop them."
     },
     {
       "name": "loadingId",
@@ -8065,11 +10374,18 @@
       "description": ""
     },
     {
+      "name": "mark",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A mark before the title: an icon, a brand mark or an avatar, up to 28px."
+    },
+    {
       "name": "title",
-      "type": "string",
+      "type": "ReactNode",
       "required": true,
       "defaultValue": null,
-      "description": ""
+      "description": "The page's name: words, or a node (a name with a badge, a rename field)."
     }
   ],
   "PageLayout": [
@@ -8543,6 +10859,13 @@
       "description": "The action button's icon (default: log-out)."
     },
     {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own buttons (rename, trust), before the sign-out button; shown for the current session too."
+    },
+    {
       "name": "className",
       "type": "string",
       "required": false,
@@ -8604,6 +10927,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Every string this row renders. See CONTRIBUTING.md — a component\nneeding more than one auxiliary string groups them here."
+    },
+    {
+      "name": "minHeight",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Holds the row at least this tall (a number is pixels), its contents in the middle: for lists whose rows carry different numbers of lines."
     },
     {
       "name": "name",
@@ -8703,7 +11033,7 @@
       "type": "boolean",
       "required": false,
       "defaultValue": null,
-      "description": "Whether the control drops under the text below `sm`. Left out, the control decides: a switch, checkbox\nor button stays at the right at every width, and only a wide one (an input, a select, a slider, a\nsegmented choice) goes under, so it never squeezes the label. Pass `true` or `false` to decide yourself."
+      "description": "Whether the control drops under the text where the row itself is narrow (under 30rem, whatever the screen\nmeasures). Left out, the control decides: a switch, checkbox or button stays at the right at every width, and\nonly a wide one (an input, a select, a slider, a segmented choice) goes under, so it never squeezes the label.\nPass `true` or `false` to decide yourself."
     },
     {
       "name": "title",
@@ -8889,6 +11219,13 @@
       "description": "Accessible name for the Sidebar landmark."
     },
     {
+      "name": "border",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "The line at the right edge."
+    },
+    {
       "name": "children",
       "type": "ReactNode",
       "required": false,
@@ -8914,7 +11251,14 @@
       "type": "boolean",
       "required": false,
       "defaultValue": "false",
-      "description": "Desktop collapse state (hides the sidebar off-canvas)."
+      "description": "Desktop collapse state: what it looks like is `collapseMode`."
+    },
+    {
+      "name": "collapseMode",
+      "type": "\"offcanvas\" | \"rail\"",
+      "required": false,
+      "defaultValue": "offcanvas",
+      "description": "`offcanvas` slides the collapsed sidebar away. `rail` narrows it to its icons on a wide screen (the drawer of a\nphone stays whole): names become tooltips, section headings a gap."
     },
     {
       "name": "currentPath",
@@ -8922,6 +11266,13 @@
       "required": false,
       "defaultValue": "",
       "description": "Used to compute the active item."
+    },
+    {
+      "name": "expandLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Expand",
+      "description": "Name of the button that widens a rail again."
     },
     {
       "name": "footer",
@@ -8999,6 +11350,20 @@
       "required": false,
       "defaultValue": null,
       "description": "Called to toggle the desktop collapse state (also renders the collapse button when set)."
+    },
+    {
+      "name": "railFooter",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "In the rail, in place of `footer` (which is hidden there)."
+    },
+    {
+      "name": "railHeader",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "In the rail, in place of `header` (which is hidden there)."
     },
     {
       "name": "role",
@@ -9636,6 +12001,64 @@
       "description": "`\"timeline\"` (default) or the accessible `\"table\"` fallback."
     }
   ],
+  "Waveform": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name."
+    },
+    {
+      "name": "live",
+      "type": "MediaStream | (() => number) | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Draw levels as they happen instead: a recording `MediaStream`, or a function asked for the level (0..1) about\ntwenty times a second. New bars come in at the right. The host owns the stream and stops it."
+    },
+    {
+      "name": "onSeek",
+      "type": "((fraction: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "With it the drawing is a slider: click, drag and the arrow keys."
+    },
+    {
+      "name": "peaks",
+      "type": "readonly number[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "Loudness 0..1 along the sound, any number of them (`audioPeaks` makes them from a file)."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": "How much has played, 0..1."
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0.05",
+      "description": "One arrow key's step, as a fraction."
+    },
+    {
+      "name": "valueText",
+      "type": "((fraction: number) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Spoken for a position, e.g. a time."
+    }
+  ],
   "WorkspaceLayout": [
     {
       "name": "className",
@@ -10140,6 +12563,20 @@
       "description": "Any day inside the month (or week) to show."
     },
     {
+      "name": "months",
+      "type": "1 | 2",
+      "required": false,
+      "defaultValue": "1",
+      "description": "Months side by side, from `month` on. In `week` view there is one."
+    },
+    {
+      "name": "onDayHover",
+      "type": "((day: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The day under the pointer or the focus, for a preview of a range; null when the pointer leaves."
+    },
+    {
       "name": "onMonthChange",
       "type": "(month: string) => void",
       "required": true,
@@ -10152,6 +12589,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Called when a day is picked (click, Enter / Space)."
+    },
+    {
+      "name": "range",
+      "type": "{ start?: string; end?: string; } | null | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": "Days chosen from one to another; either end may still be missing. `selected` is not needed with it."
     },
     {
       "name": "selected",
@@ -10849,7 +13293,7 @@
       "name": "isLoading",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
+      "defaultValue": null,
       "description": "Whether action is in progress"
     },
     {
@@ -10884,7 +13328,7 @@
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"full\"",
       "required": false,
-      "defaultValue": "sm",
+      "defaultValue": null,
       "description": "Modal size"
     },
     {
@@ -10905,7 +13349,7 @@
       "name": "variant",
       "type": "\"danger\" | \"warning\" | \"info\" | \"success\"",
       "required": false,
-      "defaultValue": "warning",
+      "defaultValue": null,
       "description": "Variant affects icon and button colors"
     }
   ],
@@ -11053,25 +13497,190 @@
       "description": "Optional subtitle displayed below title"
     }
   ],
-  "CopyAction": [
+  "confirm": [
+    {
+      "name": "action",
+      "type": "(() => unknown)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Work done on Confirm while the dialog shows it is busy. The dialog closes when it resolves; when it rejects the\ndialog stays, says why, and Confirm tries again."
+    },
+    {
+      "name": "cancelText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "confirmText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "errorText",
+      "type": "((error: unknown) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "What to say when `action` rejects."
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "variant",
+      "type": "\"danger\" | \"warning\" | \"info\" | \"success\"",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "CopyButton": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Own words in place of \"Copy\" and \"Copied\"."
+    },
     {
       "name": "copied",
       "type": "boolean",
-      "required": true,
+      "required": false,
+      "defaultValue": null,
+      "description": "Set when the host keeps the copied state and copies in `onClick`; `value` is then not used."
+    },
+    {
+      "name": "iconOnly",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The glyph alone, named by its label."
+    },
+    {
+      "name": "labels",
+      "type": "CopyButtonLabels",
+      "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "onCopied",
+      "type": "((copied: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "After a copy of `value`: whether the text is on the clipboard."
     },
     {
       "name": "size",
       "type": "\"sm\" | \"md\"",
       "required": false,
-      "defaultValue": null,
+      "defaultValue": "sm",
       "description": ""
     },
     {
       "name": "tone",
-      "type": "\"default\" | \"danger\" | \"onDark\"",
+      "type": "\"default\" | \"onDark\" | \"danger\"",
       "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string | (() => void | Promise<void>)",
+      "required": false,
+      "defaultValue": null,
+      "description": "What to copy, or a function that writes the clipboard itself."
+    }
+  ],
+  "CopyField": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "More actions after the copy button."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Accessible name. Inside a `Field`, the field's label names it."
+    },
+    {
+      "name": "labels",
+      "type": "CopyFieldLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "mono",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Monospaced, for keys and ids."
+    },
+    {
+      "name": "onCopied",
+      "type": "((copied: boolean) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "secret",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Drawn as dots until revealed. Copying copies the value either way."
+    },
+    {
+      "name": "showOnce",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The value cannot be read again: says so under the field."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": ""
+    },
+    {
+      "name": "tail",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6",
+      "description": "Characters kept at the end when the middle is cut."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
       "defaultValue": null,
       "description": ""
     }
@@ -11164,6 +13773,13 @@
   ],
   "DatePicker": [
     {
+      "name": "aria-describedby",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "aria-label",
       "type": "string",
       "required": false,
@@ -11181,7 +13797,7 @@
       "name": "clearable",
       "type": "boolean",
       "required": false,
-      "defaultValue": "false",
+      "defaultValue": null,
       "description": "A small ✕ in the field empties it."
     },
     {
@@ -11200,10 +13816,17 @@
     },
     {
       "name": "formatValue",
-      "type": "((day: string) => string)",
+      "type": "((value: string) => string)",
       "required": false,
       "defaultValue": null,
-      "description": "How the picked day reads in the field."
+      "description": "How a picked value reads in the field."
+    },
+    {
+      "name": "hourCycle",
+      "type": "12 | 24",
+      "required": false,
+      "defaultValue": null,
+      "description": "12 or 24 hour clock."
     },
     {
       "name": "id",
@@ -11224,28 +13847,42 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "For the field, the month heading and the calendar."
+      "description": "For the field, the month heading, the calendar and the clock."
     },
     {
       "name": "max",
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Latest day that can be picked (`YYYY-MM-DD`)."
+      "description": "Latest day, or day and time, that can be picked (local)."
     },
     {
       "name": "min",
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "Earliest day that can be picked (`YYYY-MM-DD`)."
+      "description": "Earliest day, or day and time, that can be picked (local)."
+    },
+    {
+      "name": "minuteStep",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Minutes the time moves in and is rounded to."
+    },
+    {
+      "name": "mode",
+      "type": "\"range\" | \"single\"",
+      "required": false,
+      "defaultValue": null,
+      "description": "A start and an end. Two months where there is room, one on a phone."
     },
     {
       "name": "onChange",
-      "type": "(value: string) => void",
+      "type": "((value: string) => void) | ((value: DateRange) => void)",
       "required": true,
       "defaultValue": null,
-      "description": "Called with the picked day, or `\"\"` when cleared."
+      "description": "Called with the picked value, or `\"\"` when cleared.\nCalled once both ends are picked, and with two empty strings when cleared."
     },
     {
       "name": "placeholder",
@@ -11255,18 +13892,25 @@
       "description": "Shown when there's no value."
     },
     {
+      "name": "presets",
+      "type": "readonly DateRangePreset[]",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
       "name": "size",
       "type": "\"sm\" | \"md\"",
       "required": false,
-      "defaultValue": "md",
+      "defaultValue": null,
       "description": "`sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input."
     },
     {
       "name": "value",
-      "type": "string | null | undefined",
+      "type": "string | DateRange | null | undefined",
       "required": true,
       "defaultValue": null,
-      "description": "The picked day, `YYYY-MM-DD`, or empty."
+      "description": "The picked day (`YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with `withTime`), or empty."
     },
     {
       "name": "weekdays",
@@ -11281,6 +13925,13 @@
       "required": false,
       "defaultValue": null,
       "description": "First column, 0 is Sunday."
+    },
+    {
+      "name": "withTime",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A time of day with the day: the value is `YYYY-MM-DDTHH:mm`."
     }
   ],
   "DialogContent": [
@@ -11543,6 +14194,36 @@
       "description": ""
     }
   ],
+  "DropdownMenuSearch": [
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ search?: string; clear?: string; } | undefined",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The text (controlled). The host filters its items by it."
+    }
+  ],
   "DropdownMenuSubTrigger": [
     {
       "name": "inset",
@@ -11550,6 +14231,15 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    }
+  ],
+  "DropdownMenuContent": [
+    {
+      "name": "portal",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "`false` draws the panel where it is written instead of on `<body>`: for a menu inside a fullscreen element\nor a shadow root. A modal menu then blocks the page the Radix way, without the shield on `<body>`."
     }
   ],
   "DropdownMenuItem": [
@@ -11630,6 +14320,92 @@
       "description": "Longer explanation, available as the tooltip and to assistive tech. Defaults to `label` when it is a string."
     }
   ],
+  "Field": [
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "At the far end of the label's line: a link, a small action."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode | ((control: FieldControlProps) => ReactNode)",
+      "required": true,
+      "defaultValue": null,
+      "description": "One control, or a function that spreads the attributes on a control of the host's own."
+    },
+    {
+      "name": "count",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Count the characters of the text control inside; its `maxLength` is the limit."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The one message of a field that is wrong; the control turns invalid and draws no message of its own."
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A line under the control. An `error` takes its place."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The control's id, when the host needs to know it."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "FieldLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "layout",
+      "type": "\"row\" | \"stacked\" | \"check\"",
+      "required": false,
+      "defaultValue": "stacked",
+      "description": "`stacked`: label over control. `row`: control at the far end (a Switch). `check`: control first (a Checkbox)."
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "A limit that does not stop the typing: the count turns red past it."
+    },
+    {
+      "name": "optional",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "The word \"Optional\" beside the label: for a form where most fields are required."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "An asterisk, and `aria-required` on the control."
+    }
+  ],
   "FileDropzone": [
     {
       "name": "accept",
@@ -11674,11 +14450,46 @@
       "description": "Leading icon shown above the label (ignored when `children` is set)."
     },
     {
+      "name": "items",
+      "type": "UploadItem[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The files the host holds, listed under the zone."
+    },
+    {
       "name": "label",
       "type": "ReactNode",
       "required": false,
       "defaultValue": "Drop a file here, or click to browse",
       "description": "Primary call-to-action text (ignored when `children` is set)."
+    },
+    {
+      "name": "labels",
+      "type": "FileDropzoneLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "For sizes."
+    },
+    {
+      "name": "maxFiles",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Most files held: the ones in `items` count."
+    },
+    {
+      "name": "maxSize",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Largest file taken, in bytes."
     },
     {
       "name": "multiple",
@@ -11693,6 +14504,80 @@
       "required": true,
       "defaultValue": null,
       "description": "Called with the selected/dropped files (already filtered to a File[])."
+    },
+    {
+      "name": "onReject",
+      "type": "((files: RefusedFile[]) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The files turned away, with why. They are also listed under the zone."
+    },
+    {
+      "name": "onRemove",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "paste",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Take files pasted anywhere on the page, except into a text field."
+    }
+  ],
+  "FileName": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "FileRow": [
+    {
+      "name": "item",
+      "type": "UploadItem",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "FileListLabels",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "((id: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
     }
   ],
   "Gauge": [
@@ -12068,6 +14953,20 @@
   ],
   "Input": [
     {
+      "name": "clearable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A button that empties the field while it holds something. `onChange` hears of it as of any typing."
+    },
+    {
+      "name": "clearLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of that button."
+    },
+    {
       "name": "error",
       "type": "string",
       "required": false,
@@ -12080,15 +14979,50 @@
       "required": false,
       "defaultValue": null,
       "description": "Leading icon rendered inside the field on the left."
+    },
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Fixed text before what is typed, such as `https://` or `$`. Read with the field."
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Anything at the very end: words, a mark or an `IconButton`."
+    },
+    {
+      "name": "unit",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "What the number is in, such as `USD` or `ms`, at the end of the field. Read with the field."
     }
   ],
   "Textarea": [
+    {
+      "name": "autoGrow",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "As tall as its text: from `rows` (2 by default) up to `maxRows`, scrolling beyond."
+    },
     {
       "name": "error",
       "type": "string",
       "required": false,
       "defaultValue": null,
       "description": "Error message shown below the field; also switches the border to a red error style."
+    },
+    {
+      "name": "maxRows",
+      "type": "number",
+      "required": false,
+      "defaultValue": "10",
+      "description": "With `autoGrow`."
     }
   ],
   "PasswordInput": [
@@ -12151,11 +15085,46 @@
       "description": "Called with the next clamped value."
     },
     {
+      "name": "scrub",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "Drag sideways to change the value: a grip at the start of the field, or `scrubLabel` itself."
+    },
+    {
+      "name": "scrubLabel",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "A short name inside the field (\"W\", \"Radius\") that is dragged sideways; implies `scrub`."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": false,
+      "defaultValue": "md",
+      "description": "`sm` is 28 px tall (inspectors, toolbars); `md` 36 px like Input."
+    },
+    {
       "name": "step",
       "type": "number",
       "required": false,
       "defaultValue": "1",
-      "description": "Increment/decrement step."
+      "description": "Increment/decrement step. Shift with an arrow or a drag takes ten of them."
+    },
+    {
+      "name": "steppers",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The − and + buttons."
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "After the number: \"px\", \"%\", \"ms\". Read with the field."
     },
     {
       "name": "value",
@@ -12163,6 +15132,43 @@
       "required": false,
       "defaultValue": null,
       "description": "Current value (controlled)."
+    }
+  ],
+  "useFieldControl": [
+    {
+      "name": "aria-describedby",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "defaultValue",
+      "type": "unknown",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "unknown",
+      "required": false,
+      "defaultValue": null,
+      "description": "For a text control, so the field can count it."
     }
   ],
   "SearchInput": [
@@ -12344,6 +15350,22 @@
       "description": "Draw a raised indicator behind the active trigger that slides to the next one (0.15 s\nease-out, none on first paint, instant under reduced motion). The active trigger then\nneeds no fill of its own. Reads `--tray-selected` / `--tray-selected-ring` when defined."
     }
   ],
+  "TabsTrigger": [
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of the button that closes the chosen tab for screen readers."
+    },
+    {
+      "name": "onClose",
+      "type": "(() => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the\nmouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`."
+    }
+  ],
   "Spinner": [
     {
       "name": "label",
@@ -12354,10 +15376,10 @@
     },
     {
       "name": "size",
-      "type": "\"sm\" | \"md\" | \"lg\"",
+      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
       "required": false,
       "defaultValue": "md",
-      "description": "Size: `sm` (16px), `md` (24px, default), or `lg` (32px)."
+      "description": "Size: `xs` (12px, beside small text), `sm` (16px), `md` (24px, default), or `lg` (32px)."
     }
   ],
   "PageLoader": [
@@ -12684,6 +15706,13 @@
       "description": "Class applied to the outer scroll/overflow wrapper."
     },
     {
+      "name": "lines",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "A hairline between rows, for dense figures that would run together. It starts and ends at the text."
+    },
+    {
       "name": "responsive",
       "type": "boolean",
       "required": false,
@@ -12712,6 +15741,13 @@
       "required": false,
       "defaultValue": null,
       "description": ""
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Drawn after the heading and outside its sort button, for a second control such as a resize handle."
     },
     {
       "name": "uppercase",
@@ -12809,6 +15845,80 @@
       "description": "Total number of pages. Leave it out when it is unknown: the control is then previous, \"Page n\" and next."
     }
   ],
+  "RelativeTime": [
+    {
+      "name": "date",
+      "type": "string | number | Date",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "format",
+      "type": "\"long\" | \"short\" | \"narrow\"",
+      "required": false,
+      "defaultValue": "long",
+      "description": "How short Intl words it: \"3 minutes ago\", \"3 min. ago\", \"3m ago\"."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "JsonInput": [
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "JsonInputLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "maxRows",
+      "type": "number",
+      "required": false,
+      "defaultValue": "16",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "((text: string, state: JsonState) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The text, and what it says."
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6",
+      "description": "Rows shown, growing up to `maxRows`."
+    },
+    {
+      "name": "validate",
+      "type": "((value: unknown) => string | readonly JsonIssue[] | null)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The host's own rules (a schema), run on a text that parses."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
   "ListItem": [
     {
       "name": "asChild",
@@ -12816,6 +15926,13 @@
       "required": false,
       "defaultValue": null,
       "description": "Render the single child element with the row styling instead of a <button> (e.g. a routing link)."
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": "The chosen row: the line at its left, and `aria-current`."
     }
   ],
   "Marquee": [
@@ -13141,6 +16258,136 @@
       "description": "The headline value. `null`/`undefined` renders an em dash."
     }
   ],
+  "MiddleCut": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "tail",
+      "type": "number",
+      "required": false,
+      "defaultValue": "6",
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "ConfirmShell": [
+    {
+      "name": "cancelText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Text for cancel button"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Additional CSS classes"
+    },
+    {
+      "name": "confirmText",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Text for confirm button"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "Custom icon (overrides variant default)"
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Whether action is in progress"
+    },
+    {
+      "name": "isOpen",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": "Whether the modal is open"
+    },
+    {
+      "name": "layer",
+      "type": "ModalLayer",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "Main message content"
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Callback when modal should close"
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": "Called when user confirms"
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"5xl\" | \"6xl\" | \"full\"",
+      "required": false,
+      "defaultValue": "sm",
+      "description": "Modal size"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Optional subtitle displayed below title"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "Modal title (required for accessibility)"
+    },
+    {
+      "name": "variant",
+      "type": "\"danger\" | \"warning\" | \"info\" | \"success\"",
+      "required": false,
+      "defaultValue": "warning",
+      "description": "Variant affects icon and button colors"
+    }
+  ],
   "ModalShell": [
     {
       "name": "children",
@@ -13197,6 +16444,13 @@
       "required": true,
       "defaultValue": null,
       "description": "Whether the modal is open"
+    },
+    {
+      "name": "layer",
+      "type": "ModalLayer",
+      "required": false,
+      "defaultValue": null,
+      "description": "Puts the window on another library's stack of layers, for one that opens over that library's dialog."
     },
     {
       "name": "mark",
@@ -13347,7 +16601,7 @@
       "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,\ncomes with the pointer or the keyboard, stays while its menu is open, and is always there on touch."
+      "description": "A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,\ncomes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.\nSeveral buttons (a fragment) stand side by side; the row makes room for as many as there are, up to four."
     },
     {
       "name": "active",
@@ -13450,6 +16704,13 @@
       "description": ""
     },
     {
+      "name": "closeLabel",
+      "type": "((tab: string) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Name of a close button."
+    },
+    {
       "name": "onChange",
       "type": "((key: string) => void)",
       "required": false,
@@ -13457,11 +16718,83 @@
       "description": "Called for button-mode (in-page) tabs. Ignored when tabs use `href`."
     },
     {
+      "name": "onClose",
+      "type": "((key: string, next: string) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the\nmouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button\nmode `onChange(next)` is called for that already."
+    },
+    {
       "name": "tabs",
       "type": "NavTab[]",
       "required": true,
       "defaultValue": null,
       "description": "The tabs to render."
+    }
+  ],
+  "Pager": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "The pager's name to a screen reader; needed when `title` is not a string."
+    },
+    {
+      "name": "autoPlay",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "Turns the page by itself every so many milliseconds. Off unless given. It waits while the pointer or the focus\nis on the pager, while the pager is out of sight and under reduced motion, and there is a button to stop it."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": "One page each."
+    },
+    {
+      "name": "defaultPage",
+      "type": "number",
+      "required": false,
+      "defaultValue": "0",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "Partial<PagerLabels>",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Next from the last page goes to the first. Always so while it rotates."
+    },
+    {
+      "name": "onPageChange",
+      "type": "((page: number) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "page",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "The page shown, from 0. Leave it out and the pager keeps its own."
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words at the start of the header."
     }
   ],
   "PaletteSwatches": [
@@ -13830,11 +17163,32 @@
       "description": "`md` 36px, `sm` 28px."
     },
     {
+      "name": "split",
+      "type": "false | RegExp",
+      "required": false,
+      "defaultValue": null,
+      "description": "`allowCustom`: where typed or pasted text is cut into several values; `false` keeps it whole.\nsemicolons and lines, and spaces too when there are no options"
+    },
+    {
+      "name": "trigger",
+      "type": "((attrs: { ref: (node: HTMLElement | null) => void; open: boolean; disabled: boolean; onClick: () => void; \"aria-haspopup\": \"listbox\"; \"aria-expanded\": boolean; \"aria-controls\": string; }) => ReactNode)",
+      "required": false,
+      "defaultValue": null,
+      "description": "@internal A host component draws the single-value trigger itself (words in a sentence); the list stays ours."
+    },
+    {
       "name": "triggerMark",
       "type": "string",
       "required": false,
       "defaultValue": null,
       "description": "@internal Marks the field for a host component's own styles and tests."
+    },
+    {
+      "name": "validate",
+      "type": "TagCheck",
+      "required": false,
+      "defaultValue": null,
+      "description": "`allowCustom`: why a typed or pasted value is wrong, or nothing when it is fine."
     },
     {
       "name": "value",
@@ -14331,6 +17685,78 @@
       "description": "`lg` (44px) for a hero."
     }
   ],
+  "SortableList": [
+    {
+      "name": "canMove",
+      "type": "((item: T) => boolean)",
+      "required": false,
+      "defaultValue": null,
+      "description": "False pins a row: it cannot be picked up and no row passes it."
+    },
+    {
+      "name": "defaultItems",
+      "type": "readonly T[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The order to start with, when the list keeps its own."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": ""
+    },
+    {
+      "name": "getKey",
+      "type": "((item: T) => string)",
+      "required": false,
+      "defaultValue": "(item: unknown) => (item as { id: string }).id",
+      "description": ""
+    },
+    {
+      "name": "getName",
+      "type": "((item: T) => string)",
+      "required": false,
+      "defaultValue": null,
+      "description": "The words a row is spoken and its handle named by."
+    },
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The rows in their order (controlled). Pair with `onReorder`."
+    },
+    {
+      "name": "labels",
+      "type": "SortableListLabels",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onReorder",
+      "type": "((items: T[], move: ReorderMove) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A row was dropped somewhere else: here is the new order."
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: T, index: number) => ReactNode",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "variant",
+      "type": "\"rows\" | \"cards\"",
+      "required": false,
+      "defaultValue": "rows",
+      "description": "`rows`: quiet rows. `cards`: each row in its own border."
+    }
+  ],
   "Sparkline": [
     {
       "name": "area",
@@ -14739,6 +18165,210 @@
       "description": ""
     }
   ],
+  "TagChip": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "() => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "removeLabel",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "wrong",
+      "type": "string | false | null",
+      "required": false,
+      "defaultValue": null,
+      "description": "Why the value is wrong; marked with a dot."
+    }
+  ],
+  "TagReasons": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "refused",
+      "type": "Refused[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TagField": [
+    {
+      "name": "allow",
+      "type": "(text: string) => boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "{ removeChip: (label: string) => string; clearAll: string; maxReached: string; notAllowed: string; selectedCount: (n: number) => string; }",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string[]) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "split",
+      "type": "false | RegExp",
+      "required": false,
+      "defaultValue": "/[\\s,;，；、]+/",
+      "description": ""
+    },
+    {
+      "name": "validate",
+      "type": "TagCheck",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    }
+  ],
+  "TagList": [
+    {
+      "name": "moreLabel",
+      "type": "((count: number, tags: string[]) => string)",
+      "required": false,
+      "defaultValue": "(count: number, tags: string[]) => `${count} more: ${tags.join(\", \")}`",
+      "description": "Words for the count of tags that did not fit, for assistive technology."
+    },
+    {
+      "name": "renderTag",
+      "type": "((tag: string) => ReactNode)",
+      "required": false,
+      "defaultValue": "(tag: string) => <Badge variant=\"outline\">{tag}</Badge>",
+      "description": "Draws one tag."
+    },
+    {
+      "name": "tags",
+      "type": "string[]",
+      "required": true,
+      "defaultValue": null,
+      "description": "The tags, in the order they are kept: the first ones are the ones shown."
+    }
+  ],
   "TextShimmer": [
     {
       "name": "active",
@@ -14776,6 +18406,64 @@
       "required": false,
       "defaultValue": null,
       "description": "@deprecated No effect: both are the same round 36px ghost button."
+    }
+  ],
+  "TimeField": [
+    {
+      "name": "className",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "twelve",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "defaultValue": null,
+      "description": "`HH:mm`."
     }
   ],
   "TimeSeriesChart": [
@@ -15036,6 +18724,92 @@
       "required": true,
       "defaultValue": null,
       "description": "The figure, already formatted by the host (\"3.3\", \"1,204\")."
+    }
+  ],
+  "WorkflowCanvas": [
+    {
+      "name": "defaultSelected",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": "null",
+      "description": ""
+    },
+    {
+      "name": "editable",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "false",
+      "description": "Steps can be moved, by dragging and with Shift and the arrows."
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "required": false,
+      "defaultValue": "420",
+      "description": ""
+    },
+    {
+      "name": "labels",
+      "type": "(Partial<Omit<WorkflowLabels, \"status\">> & { status?: Partial<Record<AgentRowState, string>>; })",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "links",
+      "type": "readonly WorkflowLink[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "onMove",
+      "type": "((id: string, position: WorkflowPoint) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": "A step was moved: told once, when it is let go."
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string | null) => void)",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "positions",
+      "type": "Readonly<Record<string, WorkflowPoint>>",
+      "required": false,
+      "defaultValue": null,
+      "description": "Places by step id. A step with none here and no `x`/`y` of its own is placed by `layoutWorkflow`."
+    },
+    {
+      "name": "selected",
+      "type": "string | null",
+      "required": false,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly WorkflowStep[]",
+      "required": true,
+      "defaultValue": null,
+      "description": ""
+    },
+    {
+      "name": "stepWidth",
+      "type": "number",
+      "required": false,
+      "defaultValue": null,
+      "description": "A card's width."
+    },
+    {
+      "name": "wheel",
+      "type": "\"page\" | \"zoom\"",
+      "required": false,
+      "defaultValue": "page",
+      "description": "What a plain wheel does. `page` leaves it to the page, and Ctrl or Cmd with the wheel (or a pinch) zooms;\n`zoom` zooms with the wheel alone, for a canvas that fills its window."
     }
   ]
 }

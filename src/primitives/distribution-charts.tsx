@@ -234,14 +234,15 @@ export function BarChart({
         {showAxis && !figured && (
           <div aria-hidden="true" data-bars-rule="" className="pointer-events-none absolute inset-x-0 bottom-9 top-6 text-2xs tabular-nums text-muted-foreground">
             {linearTicks(0, top, 2).filter((tick) => tick > 0).map((tick) => (
-              <span key={tick} className="absolute inset-x-0 border-t border-hairline" style={{ bottom: `${(tick / top) * 100}%` }}>
+              <span key={tick} className="absolute inset-x-0 border-t border-hairline" // design-ok: a gridline of the plot
+               style={{ bottom: `${(tick / top) * 100}%` }}>
                 <span className="absolute left-0 top-0 -translate-y-1/2 pr-1">{valueText(tick, formatValue)}</span>
               </span>
             ))}
             <span className="absolute bottom-0 left-0 translate-y-1/2 pr-1">0</span>
           </div>
         )}
-        <span aria-hidden="true" data-bars-rule="" className={cn("absolute inset-x-0 border-t border-border", compact ? "bottom-6" : "bottom-9")} />
+        <span aria-hidden="true" data-bars-rule="" className={cn("absolute inset-x-0 border-t border-border" /* design-ok: the plot's baseline */, compact ? "bottom-6" : "bottom-9")} />
         <div data-bars-list="" className={cn("flex h-full min-w-0 items-end", compact ? "gap-1.5" : cn("px-2", showAxis && !figured && "pl-10", fits ? "gap-3" : "gap-1"))}>
         {data.map((datum, index) => {
           const { value, unavailable, percent, text, style, props } = bar(datum, index);
@@ -499,7 +500,7 @@ export function Heatmap({
           style={{ gridTemplateColumns: compact ? `auto repeat(${columnCount}, minmax(0.625rem, 1fr))` : `minmax(4rem,auto) repeat(${columnCount}, minmax(3.25rem, 1fr))` }}
         >
           <div role="row" className="contents">
-            <span role="columnheader" className={cn(compact ? "" : "sticky left-0 z-10 border-b border-hairline bg-card p-2")} />
+            <span role="columnheader" className={cn(compact ? "" : "sticky left-0 z-10 bg-card p-2")} />
             {columns.map((column, index) => (
               <span
                 key={`${column}:${index}`}
@@ -507,7 +508,7 @@ export function Heatmap({
                 aria-label={column}
                 className={cn(
                   "text-2xs font-medium tabular-nums text-muted-foreground",
-                  compact ? "overflow-visible pb-1 leading-none whitespace-nowrap" : "border-b border-hairline p-2 text-center",
+                  compact ? "overflow-visible pb-1 leading-none whitespace-nowrap" : "p-2 text-center",
                 )}
               >
                 {/* a label overflows to the right: none on the last column or two, where it would run off the card */}
@@ -516,7 +517,7 @@ export function Heatmap({
             ))}
           </div>
           {rows.map((row, rowIndex) => <div key={`${row}:${rowIndex}`} role="row" className="contents">
-            <span role="rowheader" className={cn("flex items-center text-2xs font-medium text-muted-foreground", !compact && "sticky left-0 z-10 bg-card", compact ? "pr-1.5 leading-none" : "px-2 py-1", !compact && rowIndex < rowCount - 1 && "border-b border-hairline")}>{compact && rowLabels === "alternate" && rowIndex % 2 === 0 ? <span className="sr-only">{row}</span> : row}</span>
+            <span role="rowheader" className={cn("flex items-center text-2xs font-medium text-muted-foreground", !compact && "sticky left-0 z-10 bg-card", compact ? "pr-1.5 leading-none" : "px-2 py-1")}>{compact && rowLabels === "alternate" && rowIndex % 2 === 0 ? <span className="sr-only">{row}</span> : row}</span>
             {columns.map((column, columnIndex) => {
               const index = rowIndex * columnCount + columnIndex;
               const value = values[index];
@@ -524,7 +525,7 @@ export function Heatmap({
               const label = `${row}, ${column}: ${unavailable ? unavailableLabel : valueText(value, formatValue)}`;
               const opacity = unavailable || maxMagnitude === 0 ? 0 : Math.max(0.12, Math.abs(value) / maxMagnitude);
               const empty = !unavailable && value === 0;
-              return <div key={`${rowIndex}:${columnIndex}`} className={cn("group relative", !compact && "p-1", !compact && rowIndex < rowCount - 1 && "border-b border-hairline")}>
+              return <div key={`${rowIndex}:${columnIndex}`} className={cn("group relative", !compact && "p-1")}>
                 <button
                   ref={(node) => { refs.current[index] = node; }}
                   type="button"

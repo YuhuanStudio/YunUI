@@ -7,8 +7,8 @@ import { Spinner } from "../primitives/spinner";
 
 // =====================================================
 // OAUTH BUTTONS
-// The "or continue with" row under a sign-in form: a hairline divider with a
-// label, then one round button per provider showing its brand mark. Extracted
+// The "or continue with" row under a sign-in form: the words, then one round
+// button per provider showing its brand mark. Extracted
 // from Yunxin's OAuthButtons (class for class); presentation only — the host
 // lists the providers it has configured and owns the redirect.
 // =====================================================
@@ -28,7 +28,7 @@ export interface OAuthButtonsProps {
     onSelect: (id: string) => void;
     /** The provider currently redirecting; every button is disabled meanwhile. */
     loadingId?: string | null;
-    /** Divider text. Omit (or pass null) to drop the divider row. */
+    /** The words above the buttons. Omit (or pass null) to drop them. */
     dividerLabel?: ReactNode;
     /** Accessible name / tooltip per provider. @defaultValue name => name */
     buttonLabel?: (name: string) => string;
@@ -40,13 +40,8 @@ export function OAuthButtons({ providers, onSelect, loadingId = null, dividerLab
     return (
         <div className={cn("space-y-3", className)}>
             {dividerLabel != null && (
-                // two rules with the label between them: no background patch to hide the line,
-                // so it sits right on any surface (card, dialog, glass, page)
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <div className="h-px flex-1 bg-border" />
-                    <span>{dividerLabel}</span>
-                    <div className="h-px flex-1 bg-border" />
-                </div>
+                // words and space set the other ways in apart; no rules across the form
+                <div className="pt-1 text-center text-xs text-muted-foreground">{dividerLabel}</div>
             )}
             <div className="flex flex-wrap items-center justify-center gap-3">
                 {providers.map((p) => {

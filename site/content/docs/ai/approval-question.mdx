@@ -83,6 +83,14 @@ An `ApprovalQuestion` collects a response or clarification. Dismiss only closes 
   <ApprovalKeysDemo />
 </ComponentPreview>
 
+`lapsed="expired" | "timedout" | "failed"` keeps the answers, turns the choices off and offers one button (`onAskAgain`).
+
+Choosing "Other" puts the cursor in its field. There Enter goes on (or sends, on the last question), and Cmd or Ctrl+Enter sends once every required question is answered, also from the notes field. Keys pressed while an input method composes are left to it.
+
+<ComponentPreview title="Other">
+  <ApprovalOtherDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ApprovalQuestion" />

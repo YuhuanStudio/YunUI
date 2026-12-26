@@ -41,6 +41,21 @@ import { ChatMessageList } from "@yuhuanowo/yunui/chat";
   </div>
 </ComponentPreview>
 
+## 對話的流動
+
+- `turnAnchor="top"`：送出的訊息移到畫面頂端，回覆在它下面增長。預設值 `"bottom"` 跟隨最新文字。已經捲走的讀者不會被拉動；請在送出時呼叫 `ref.current.pinNextTurn()`，讓自己送的訊息仍能把他帶過去。
+- `onReachTop` 搭配 `loadingOlder`：把更早的訊息放在前面，畫面位置不變，Safari 也一樣。
+- `ref.current.scrollToMessage(id)`：列上需帶 `data-message-id`（`AgentChat` 已帶）。
+- `turnNavigation`：捲離末端時，「跳到最新」旁的箭頭可在自己的提問間跳轉；Alt + 上下鍵相同。
+- `onQuote` 與 `selectionActions`：在回覆中選字會出現小工具列。把引用交給輸入框的 `quote`，並用 `ChatQuote` 顯示在送出的訊息上。
+- `JumpToLatest` 單獨匯出，供自行捲動的清單使用。
+
+`AgentChat` 用 `list={{ … }}` 接收這些設定，用 `listRef` 接收控制代碼。
+
+<ComponentPreview compactPadding title="Around the messages">
+  <ChatFlowDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="ChatMessageList" />

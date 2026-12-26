@@ -39,6 +39,16 @@ import { FileDropzone } from "@yuhuanowo/yunui";
   <FileDropzoneDemo />
 </ComponentPreview>
 
+## 限制与上传列表
+
+`maxSize`、`maxFiles` 和 `accept`（拖放与粘贴的文件也会检查）会拒收文件，每个都列出原因，并回传给 `onReject`。`paste` 接收在文本框以外任何地方粘贴的文件。
+
+上传由宿主完成：传回带 `progress`、`status`、`error` 的 `items`，它们会连同进度条、重试和移除按钮列出。图片带预览。只有数据变化的那一行会重画。
+
+<ComponentPreview title="Upload queue">
+  <UploadQueueDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="FileDropzone" />

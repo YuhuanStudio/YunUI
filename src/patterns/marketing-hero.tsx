@@ -91,13 +91,13 @@ export function MarketingHero({
                 )}
                 {facts && facts.length > 0 && (
                     <div
-                        className="mt-8 flex animate-enter flex-wrap items-center justify-center gap-2"
+                        className="mt-8 flex animate-enter flex-wrap items-center justify-center gap-x-5 gap-y-1"
                         style={{ animationDelay: "500ms" }}
                     >
                         {facts.map((fact, i) => (
                             <span
                                 key={i}
-                                className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground"
+                                className="text-xs text-muted-foreground"
                             >
                                 {fact}
                             </span>

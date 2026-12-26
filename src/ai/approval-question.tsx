@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { isComposingKey } from "../lib/composing";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { ArrowRight, X } from "lucide-react";
 import { Button, Checkbox, RadioGroup, RadioGroupItem } from "../primitives";
 import { fieldClass, IconAction } from "../primitives/parts";
@@ -54,6 +56,10 @@ export interface ApprovalQuestionLabels {
     notes?: string;
     /** Name of a page mark. */
     page?: (number: number, title: string) => string;
+    /** The line of a lapsed request. Defaults "Expired · nobody answered in time", "Timed out · the agent went on without it", "Failed · it did not go through". */
+    lapsed?: Partial<Record<"expired" | "timedout" | "failed", string>>;
+    /** The one way on. Defaults "Ask again", "Resume", "Retry". */
+    wayOn?: Partial<Record<"expired" | "timedout" | "failed", string>>;
     /** Name of the row of page marks. */
     pages?: string;
 }
@@ -84,11 +90,20 @@ export interface ApprovalQuestionProps {
     footer?: ReactNode;
     /** Host-controlled read-only state. */
     disabled?: boolean;
+    /** Nobody answered in time, the agent went on, or the answers did not go through: they are kept, and `onAskAgain` is the one way on. */
+    lapsed?: "expired" | "timedout" | "failed";
+    onAskAgain?: () => void;
     labels?: ApprovalQuestionLabels;
     className?: string;
 }
 
-const DEFAULT_LABELS: Required<Omit<ApprovalQuestionLabels, "progress" | "page" | "pages" | "notes">> = {
+const LAPSED = {
+    expired: ["Expired · nobody answered in time", "Ask again"],
+    timedout: ["Timed out · the agent went on without it", "Resume"],
+    failed: ["Failed · it did not go through", "Retry"],
+} as const;
+
+const DEFAULT_LABELS: Required<Omit<ApprovalQuestionLabels, "progress" | "page" | "pages" | "notes" | "lapsed" | "wayOn">> = {
     dismiss: "Dismiss questions",
     back: "Back",
     next: "Next",
@@ -130,6 +145,8 @@ export function ApprovalQuestion({
     footer,
     labels,
     className,
+    lapsed,
+    onAskAgain,
 }: ApprovalQuestionProps) {
     const generatedId = useId();
     const questionIndex = questions.findIndex((question) => question.id === activeQuestionId);
@@ -140,6 +157,15 @@ export function ApprovalQuestion({
     const advance = useRef<ReturnType<typeof setTimeout>>(undefined);
     const arrowed = useRef(false);
     const refocus = useRef(false);
+    // "Other" was just chosen: the field it opens takes the typing, once the host has drawn it.
+    const wantOther = useRef(false);
+    useIsomorphicLayoutEffect(() => {
+        if (!wantOther.current) return;
+        const field = root.current?.querySelector<HTMLInputElement>("[data-other-field]");
+        if (!field) return;
+        wantOther.current = false;
+        field.focus();
+    });
     useEffect(() => {
         setConfirming(undefined);
         if (refocus.current) root.current?.querySelector<HTMLElement>("fieldset [role=radio], fieldset [role=checkbox]")?.focus({ preventScroll: true });
@@ -177,6 +203,8 @@ export function ApprovalQuestion({
         if ((!option && !isOtherOption) || option?.disabled) return;
         const current = answer.optionIds;
         const selected = current.includes(optionId);
+        // (passing over it with the arrow keys also selects, and must not leave the list)
+        if (isOtherOption && !arrowed.current && (question.type === "single" || !selected)) wantOther.current = true;
         const optionIds = question.type === "single"
             ? [optionId]
             : selected ? current.filter((id) => id !== optionId) : [...current, optionId];
@@ -195,7 +223,7 @@ export function ApprovalQuestion({
         if (onActiveQuestionChange) onActiveQuestionChange(questions[questionIndex + 1].id);
     };
 
-    const locked = disabled || submitting;
+    const locked = disabled || submitting || Boolean(lapsed);
     const single = question.type === "single";
     // One press answers a plain single choice, so it goes on by itself. Never from the last question (that would send),
     // and not where there is still something to write.
@@ -220,11 +248,20 @@ export function ApprovalQuestion({
         const option = question.options.find((item) => item.id === id);
         if (id === undefined || option?.disabled) return;
         event.preventDefault();
-        toggleOption(id);
         arrowed.current = false;
+        toggleOption(id);
         if (single) choose(id);
-        // the field it opens is where the typing goes
-        if (id === question.other?.id) requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>("[data-other-field]")?.focus());
+    };
+
+    // Enter in the field goes on as the button would; Cmd or Ctrl+Enter sends, once everything required is answered.
+    const sendKey = (event: KeyboardEvent, plain: boolean) => {
+        const command = event.metaKey || event.ctrlKey;
+        if (event.key !== "Enter" || isComposingKey(event) || event.shiftKey || event.altKey || !(plain || command)) return;
+        event.preventDefault();
+        if (locked || event.repeat) return;
+        clearTimeout(advance.current);
+        if (command && onSubmit && questions.every(complete)) onSubmit(answers);
+        else continueQuestion();
     };
 
     // Both kinds read as the same rows; the radio or checkbox is the only mark of a chosen one.
@@ -241,7 +278,7 @@ export function ApprovalQuestion({
             <div key={option.id} data-confirming={confirming === option.id || undefined} className={cn("rounded-xl transition-colors", !off && "hover:bg-hover", confirming === option.id && "bg-selected hover:bg-selected")}>
                 <label htmlFor={inputId} className={cn("flex min-h-8 cursor-pointer items-start gap-2 px-2 py-1.5", off && "cursor-not-allowed opacity-50")}>
                     {single
-                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" onClick={() => choose(option.id)} onKeyDown={(event) => { if (event.key !== "Enter") return; arrowed.current = false; if (!checked) toggleOption(option.id); choose(option.id); }} />
+                        ? <RadioGroupItem id={inputId} value={option.id} disabled={off} aria-labelledby={labelId} className="mt-0.5" onClick={() => choose(option.id)} onKeyDown={(event) => { if (event.key !== "Enter") return; arrowed.current = false; if (option.other) wantOther.current = true; if (!checked) toggleOption(option.id); choose(option.id); }} />
                         : <Checkbox id={inputId} checked={checked} disabled={off} onCheckedChange={() => toggleOption(option.id)} aria-labelledby={labelId} className="mt-0.5" />}
                     <span id={labelId} className="min-w-0 flex-1 break-words text-ui text-foreground">
                         <span className="block">{option.label}</span>
@@ -253,6 +290,7 @@ export function ApprovalQuestion({
                     <div className="pb-1.5 pl-8 pr-2">
                         <input
                             data-other-field=""
+                            onKeyDown={(event) => sendKey(event, true)}
                             value={answer.otherText ?? ""}
                             disabled={locked}
                             onChange={(event) => updateAnswer({ ...answer, otherText: event.target.value })}
@@ -343,12 +381,18 @@ export function ApprovalQuestion({
                         disabled={locked}
                         placeholder={typeof question.notes === "object" ? question.notes.placeholder : undefined}
                         onChange={(event) => updateAnswer({ ...answer, notes: event.target.value })}
+                        onKeyDown={(event) => sendKey(event, false)}
                         className={cn(fieldClass({ size: "sm" }), "mt-1 block h-auto min-h-14 resize-none rounded-2xl py-2 text-base text-foreground md:text-xs")}
                     />
                 </label>
             ) : null}
 
-            {showBack || showSkip || showSubmitEarly || showNext || footer != null ? (
+            {lapsed ? (
+                <div data-yunui="approval-question-lapsed" data-state={lapsed} className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <p role="status" className="m-0 min-w-0 text-xs text-muted-foreground">{labels?.lapsed?.[lapsed] ?? LAPSED[lapsed][0]}</p>
+                    {onAskAgain ? <Button type="button" variant="secondary" size="sm" onClick={onAskAgain}>{labels?.wayOn?.[lapsed] ?? LAPSED[lapsed][1]}</Button> : null}
+                </div>
+            ) : showBack || showSkip || showSubmitEarly || showNext || footer != null ? (
                 // Only what can be used is drawn. Ghost buttons hang out by their padding, so their words keep the column.
                 <div className="mt-3 flex flex-wrap items-center justify-end gap-x-1 gap-y-2">
                     {showBack ? (

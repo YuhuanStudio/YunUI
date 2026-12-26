@@ -35,8 +35,10 @@ export const Table = React.forwardRef<
          * horizontal scroll. Pair with `<TableCell label="…">` to label each value.
          */
         responsive?: boolean;
+        /** A hairline between rows, for dense figures that would run together. It starts and ends at the text. */
+        lines?: boolean;
     }
->(({ className, containerClassName, responsive, scrollLabel, ...props }, ref) => {
+>(({ className, containerClassName, responsive, lines, scrollLabel, ...props }, ref) => {
     // The wrapper fades its right edge while columns are past it, and is a tab stop only then: Safari and
     // Firefox do not focus scroll containers on their own, and a permanent tabIndex would be a dead stop.
     const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -47,12 +49,14 @@ export const Table = React.forwardRef<
         ref={scrollRef}
         role={scrolls && scrollLabel ? "region" : undefined}
         aria-label={scrolls ? scrollLabel : undefined}
-        className={cn("relative w-full rounded-lg", containerClassName)}
+        className={cn("relative w-full rounded-2xl p-1", containerClassName)}
     >
         <table
             ref={ref}
             className={cn(
-                "yunui-table w-full caption-bottom border-collapse text-ui",
+                // cells apart, so that the fill of a row can have corners
+                "yunui-table w-full caption-bottom border-separate border-spacing-0 text-ui",
+                lines && "yunui-table-lines",
                 responsive && "yunui-table-responsive",
                 className
             )}
@@ -70,42 +74,39 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <thead
         ref={ref}
-        className={cn("[&_tr]:border-b [&_tr]:border-border [&_tr]:hover:bg-transparent", className)}
+        className={className}
         {...props}
     />
 ));
 TableHeader.displayName = "TableHeader";
 
-/** Table body group (`<tbody>`); rows are divided by subtle borders. */
+/** Table body group (`<tbody>`). */
 export const TableBody = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
     <tbody
         ref={ref}
-        className={cn("[&_tr:last-child]:border-0", className)}
+        className={className}
         {...props}
     />
 ));
 TableBody.displayName = "TableBody";
 
-/** Table footer group (`<tfoot>`); a muted summary row band. */
+/** Table footer group (`<tfoot>`): a summary row, told by its weight and the room above it. */
 export const TableFooter = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
     <tfoot
         ref={ref}
-        className={cn(
-            "border-t border-border bg-muted-soft font-medium [&>tr]:last:border-b-0",
-            className
-        )}
+        className={cn("font-semibold [&_td]:pt-4 [&_tr]:hover:[--row-fill:transparent]", className)}
         {...props}
     />
 ));
 TableFooter.displayName = "TableFooter";
 
-/** Table row (`<tr>`) with a divider and hover highlight. */
+/** Table row (`<tr>`) with a hover fill, which its cells paint so that it has corners. */
 export const TableRow = React.forwardRef<
     HTMLTableRowElement,
     React.HTMLAttributes<HTMLTableRowElement>
@@ -113,7 +114,7 @@ export const TableRow = React.forwardRef<
     <tr
         ref={ref}
         className={cn(
-            "border-b border-hairline hover:transition-colors hover:duration-(--dur-fast) hover:bg-hover aria-selected:bg-selected data-[state=selected]:bg-selected",
+            "[--row-fill:transparent] hover:[--row-fill:var(--color-hover)] aria-selected:[--row-fill:var(--color-selected)] data-[state=selected]:[--row-fill:var(--color-selected)]",
             className
         )}
         {...props}
@@ -137,8 +138,10 @@ export const TableHead = React.forwardRef<
         align?: "left" | "right" | "center";
         /** `true` sets capitals with tracking. @defaultValue false */
         uppercase?: boolean;
+        /** Drawn after the heading and outside its sort button, for a second control such as a resize handle. */
+        trailing?: React.ReactNode;
     }
->(({ className, onSort, sortDirection, align = "left", uppercase = false, children, ...props }, ref) => {
+>(({ className, onSort, sortDirection, align = "left", uppercase = false, trailing, children, ...props }, ref) => {
     const alignClass =
         align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
     const caseClass = uppercase
@@ -148,7 +151,7 @@ export const TableHead = React.forwardRef<
     const head = cn(
         // whitespace-nowrap: header labels are short and must never wrap — CJK labels in
         // particular would otherwise break mid-word (能力 → 能/力) in narrow columns / WebKit.
-        "yunui-th h-9 whitespace-nowrap px-4 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "yunui-th h-9 whitespace-nowrap px-3 align-middle text-muted-foreground [&:has([role=checkbox])]:pr-0",
         caseClass,
         alignClass,
         className
@@ -158,6 +161,7 @@ export const TableHead = React.forwardRef<
         return (
             <th ref={ref} className={head} {...props}>
                 {children}
+                {trailing}
             </th>
         );
     }
@@ -175,7 +179,7 @@ export const TableHead = React.forwardRef<
             <TextAction
                 onClick={onSort}
                 className={cn(
-                    "hit-area -mx-1.5",
+                    "hit-area -mx-1.5 max-w-[calc(100%+0.75rem)]",
                     // design-ok: as its heading
                     uppercase ? "uppercase tracking-wider" : "text-xs font-medium normal-case tracking-normal",
                 )}
@@ -183,6 +187,7 @@ export const TableHead = React.forwardRef<
                 {children}
                 <Icon aria-hidden className={cn("shrink-0", sortDirection ? "text-foreground" : "opacity-60")} />
             </TextAction>
+            {trailing}
         </th>
     );
 });
@@ -200,7 +205,7 @@ export const TableCell = React.forwardRef<
     <td
         ref={ref}
         data-label={label}
-        className={cn("yunui-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className)}
+        className={cn("yunui-td px-3 py-2.5 align-middle [&:has([role=checkbox])]:pr-0 [&[align=right]]:tabular-nums", className)}
         {...props}
     />
 ));

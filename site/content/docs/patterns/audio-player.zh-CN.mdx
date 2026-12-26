@@ -23,6 +23,18 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <AudioPlayerDemo />
 </ComponentPreview>
 
+## 波形
+
+`peaks`（响度 0 到 1）把进度条变成声音的波形；`waveform` 在播放器进入视野后从文件算出峰值，文件读不到时（跨源且没有 CORS）保留普通进度条。可点按、拖动，或用方向键（每次五秒）、Home 和 End。
+
+`Waveform` 也能单独使用。给 `live` 传录音的 `MediaStream` 或返回音量的函数，就实时绘制音量。`audioPeaks(file)` 返回 `Blob` 或 URL 的峰值，可随文件保存。
+
+<ComponentPreview title="Waveform">
+  <WaveformDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="AudioPlayer" />
+
+<PropsTable name="Waveform" />

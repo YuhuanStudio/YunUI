@@ -114,7 +114,7 @@ export const learning: Scenario<typeof en> = {
               labels={c.quizLabels}
             />
             {missed.length > 0 && (
-              <div className="divide-y divide-hairline">
+              <div className="flex flex-col gap-3">
                 <p className="pb-1 text-sm">{c.mistakes.lead}</p>
                 {missed.map((r) => (
                   <MistakeCard key={r.id} prompt={right[r.id][0]} given={given[r.id]} answer={right[r.id][1]} explanation={r.explanation} meta={c.mistakes.meta} onResolve={() => set({ learned: [...(state.learned ?? []), r.id] })} labels={c.mistakes} />

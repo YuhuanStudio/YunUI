@@ -247,6 +247,7 @@ function BubbleBody({
           <span
             aria-hidden
             data-arrow
+            // design-ok: the two outer edges of the bubble's arrow
             className={cn("absolute size-3 -translate-x-1/2 rotate-45 border-border bg-popover", pos?.side === "bottom" ? "-top-[7px] border-l border-t" : "-bottom-[7px] border-b border-r")}
             style={{ left: pos?.arrowLeft ?? 0 }}
           />

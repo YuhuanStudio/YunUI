@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useFieldControl } from "../lib/field-context";
 import { cn } from "../lib/cn";
 import { useKeptRef, useOpenState } from "../lib/lazy-overlay";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
@@ -91,7 +92,9 @@ export const SelectTrigger = React.forwardRef<
         /** `md` (default) is the 36 px trigger; `sm` is a 28 px compact trigger for dense toolbars. */
         size?: "md" | "sm";
     }
->(({ className, children, size = "md", onFocus, onBlur, ...props }, ref) => {
+>(({ className, children, size = "md", onFocus, onBlur, id, "aria-describedby": describedBy, ...props }, ref) => {
+    const control = useFieldControl({ id, "aria-describedby": describedBy });
+    const inField = control.field;
     const reach = React.useContext(ReachContext);
     const node = React.useRef<HTMLButtonElement>(null);
     // before paint: in a form the native select needs every option from the start
@@ -101,6 +104,9 @@ export const SelectTrigger = React.forwardRef<
     return (
     <SelectPrimitive.Trigger
         ref={useKeptRef(node, ref)}
+        id={inField ? control.id : id}
+        aria-describedby={control.describedBy}
+        {...(inField ? { "aria-labelledby": `${inField.labelId} ${control.id}`, "aria-invalid": inField.invalid || undefined, "aria-required": inField.required || undefined } : {})}
         onFocus={(event) => {
             onFocus?.(event);
             reach?.(true);
@@ -205,7 +211,7 @@ export const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <SelectPrimitive.Separator
         ref={ref}
-        className={cn("-mx-1 my-1 h-px bg-border", className)}
+        className={cn("h-2", className)}
         {...props}
     />
 ));

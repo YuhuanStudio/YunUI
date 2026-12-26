@@ -3,43 +3,31 @@ import { describe, expect, it } from "vitest";
 import { SettingRow } from "../patterns/setting-row";
 
 describe("SettingRow", () => {
-  it("lets the control decide by default: only a wide one goes under the title below sm", () => {
+  // Where the control goes is CSS by the row's own width (`.yunui-setting-row`); site/visual/host-gaps.spec.ts looks at it.
+  const WIDE = ':has(input:not([type="checkbox"], [type="radio"]), textarea, select, [role="combobox"], [aria-haspopup="listbox"], [role="radiogroup"], [role="tablist"], [role="slider"])';
+  const control = (row: Element) => row.querySelector("[data-setting-control]")!;
+
+  it("lets the control decide by default: only a wide one goes under the title", () => {
     render(<SettingRow title="Token" description="Sent as a bearer token" control={<input aria-label="token" />} />);
     const row = screen.getByText("Token").closest("[data-stack]")!;
     expect(row.getAttribute("data-stack")).toBe("auto");
-    // side by side unless the selector for wide controls matches
-    expect(row.className.split(" ")).not.toContain("flex-col");
-    const wide = row.className.split(" ").find((c) => c.startsWith("max-sm:has-") && c.endsWith(":flex-col"))!;
-    const selector = wide.slice("max-sm:has-[".length, -"]:flex-col".length).replaceAll("_", " ");
-    expect(row.matches(`:has(${selector})`)).toBe(true);
+    expect(row.classList.contains("yunui-setting-row")).toBe(true);
+    expect(control(row).matches(WIDE)).toBe(true);
   });
 
-  it("keeps a switch or a button at the right without being told", () => {
+  it("keeps a switch or a checkbox at the right without being told", () => {
     const { container } = render(
       <>
         <SettingRow title="A" control={<button type="button" role="switch" aria-checked="true">on</button>} />
         <SettingRow title="B" control={<input type="checkbox" aria-label="b" />} />
       </>,
     );
-    for (const row of container.querySelectorAll("[data-stack]")) {
-      const wide = row.className.split(" ").find((c) => c.startsWith("max-sm:has-") && c.endsWith(":flex-col"))!;
-      expect(row.matches(`:has(${wide.slice("max-sm:has-[".length, -"]:flex-col".length).replaceAll("_", " ")})`)).toBe(false);
-    }
+    for (const row of container.querySelectorAll("[data-stack]")) expect(control(row).matches(WIDE)).toBe(false);
   });
 
-  it("stacks whatever the control with stack={true}", () => {
+  it("says stack={true} for the narrow row to act on", () => {
     render(<SettingRow stack title="Token" control={<button type="button">Change</button>} />);
-    const row = screen.getByText("Token").closest("[data-stack]")!;
-    expect(row.getAttribute("data-stack")).toBe("sm");
-    expect(row.className).toContain("flex-col");
-    expect(row.className).toContain("sm:flex-row");
-  });
-
-  it("caps a stacked control at 60% of the row from sm up and lets its child shrink", () => {
-    render(<SettingRow title="Token" control={<input aria-label="token" />} />);
-    const cls = screen.getByLabelText("token").parentElement!.className;
-    expect(cls).toContain("sm:max-w-[60%]");
-    expect(cls).toContain("[&>*]:max-w-full");
+    expect(screen.getByText("Token").closest("[data-stack]")!.getAttribute("data-stack")).toBe("sm");
   });
 
   it("keeps a small control inline when stack is false", () => {

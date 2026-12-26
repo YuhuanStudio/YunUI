@@ -340,7 +340,7 @@ export function ToolCallGroup({ children, marks, duration, open, defaultOpen, on
         }}
       />
       <AgentDisclosure id={listId} open={isOpen}>
-        <div className="mt-1 border-t border-hairline pl-[1.375rem] pt-1">
+        <div className="mt-1 pl-[1.375rem]">
           {calls.map((call, i) => (
             <div key={call.key ?? i} className={isOpen ? "yunui-stagger-in" : undefined} style={{ ["--i" as string]: i }}>
               <Fragment>{call}</Fragment>

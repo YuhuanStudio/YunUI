@@ -1,0 +1,45 @@
+Put a value on the clipboard and say so. `CopyField` shows the value on one line; `CopyButton` is the button on its own.
+
+## Import
+
+```tsx
+import { CopyButton, CopyField, useCopy } from "@yuhuanowo/yunui";
+```
+
+## Copy field
+
+A value that does not fit is cut in the middle, so both ends stay readable. `secret` draws dots until the reader reveals it, and copying works without revealing. `showOnce` says under the field that the value will not be shown again.
+
+<ComponentPreview title="CopyField">
+  <CopyFieldDemo />
+</ComponentPreview>
+
+## Copy button
+
+The words and the glyph change once the text is on the clipboard, and the button keeps its width. `iconOnly` keeps the glyph alone. `DetailRow` takes `copyValue` for the same button after a value.
+
+<ComponentPreview title="CopyButton">
+  <CopyButtonDemo />
+</ComponentPreview>
+
+## useCopy
+
+The state behind both, for a control of your own. `copy` takes the text, or a function that writes the clipboard itself.
+
+```tsx
+const { state, copy } = useCopy();
+// state: "idle" | "copied" | "failed"
+<button onClick={() => copy(text)}>{state === "copied" ? "Copied" : "Copy"}</button>
+```
+
+## Notes
+
+- Every word can be replaced through `labels`.
+- The result is announced politely. On a page without a clipboard (plain HTTP) a fallback is used; if that fails too, the button says so and a secret is revealed so that it can be selected by hand.
+- Selecting a cut value and copying by hand gives the whole value.
+
+## Props
+
+<PropsTable name="CopyField" />
+
+<PropsTable name="CopyButton" />

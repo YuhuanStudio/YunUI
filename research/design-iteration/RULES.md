@@ -1,6 +1,6 @@
 # YunUI design rules
 
-Every component follows these. Where one says otherwise, the component is wrong, unless it is listed under "Leave as it is".
+Every component follows these. Where one says otherwise, the component is wrong.
 
 ## Names
 Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
@@ -15,7 +15,7 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - **Shape says what a thing is** (owner's choice, 2026-12-25). `rounded-full`: everything pressed or filled in on one line, and the labels beside it (button, input, select, chip, tag, tab, icon action). `rounded-2xl` 18: what holds things (card, panel, dialog, alert, content block) and fields of several lines; a 36px capsule turns on the same 18. `rounded-xl` 12: a row, or a box, inside one of those, and any box under about 64px tall. `rounded-lg` 8: the tile behind an icon (12 above 36px). `rounded-md` 6: marks (checkbox, key, inline code).
 - Type `text-2xs` 11, `text-xs` 12, `text-ui` 13 (interface text), `text-sm` 14 (reading text, titles in a card), `text-base` 16 section titles. Titles `font-semibold`, controls `font-medium`.
 - Icons 12 in fine print, 14 beside 12-13px text and in rows, 16 beside 14px text. Stroke stays default.
-- A row about a thing (a person, device, account, message) starts with a 28px tile; a row that goes somewhere or does something starts with a bare 14px glyph.
+- **No grey square behind an icon.** An icon stands bare: 16px in muted ink beside a title, 14px in a row, level with the first line of text. Only a thing with a picture of its own has a ground: a brand mark, an avatar, a cover. (Owner, 2026-12-26: the tiles are the old look.)
 - Spacing steps 4, 6, 8, 12, 16, 20, 24. Card padding 16 (dense 12). Things that belong together are closer than things that do not.
 - Pointer target at least 24px (`hit-area` when the drawing is smaller).
 
@@ -24,8 +24,8 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 - Control: `Button`; `IconAction` (glyph only, needs `label`); `TextAction` (quiet words). Public `IconButton` when a rich tooltip is wanted.
 - Row: class `dropdown-item` (menus, lists) or `nav-item`; `active` when chosen, `data-highlighted` for the keyboard. The line at the left is the ONLY mark of a chosen row: no check, no extra fill.
 - Overlay: `panelClass`, `dialogClass`, `rowHeadingClass`.
-- Windows (Dialog, Modal, ConfirmModal, Sheet) share `modal/anatomy.tsx`: 16px title level with the close button, words under it, buttons at the right, no lines but one under the title while content is scrolled. Cancel is `secondary`. A title is never cut.
-- Pinned rows hang on one thin rail in the place of the line; the chosen row is where the rail is thick and solid. The pin button is at the far end, comes with the pointer, and the row's marks move over for it. No pin glyph at rest, no characters or mascots anywhere.
+- Windows (Dialog, Modal, ConfirmModal, Sheet) share `modal/anatomy.tsx`: 16px title level with the close button, words under it, buttons at the right, no lines; scrolled content fades under the title. Cancel is `secondary`. A title is never cut.
+- Pinned: the row's own line, thin at rest; it fills out when the row is pointed at and turns to ink when chosen. One mark in three weights; never a rail or a glyph under or beside it (the two layers showed through each other, owner 2026-12-26). The pin button is at the far end, comes with the pointer, and the row's marks move over for it.
 - Disclosure: `disclosureClass` + `Chevron`.
 - Empty, loading, error: `StateMessage`. Status: `Badge` with a status variant, drawn as a coloured dot (or `icon`) and words in ordinary ink. Never a tinted box behind a status word. Other labels: `Badge` default or outline.
 - Choosing: `Picker`, `Segmented`, `Chip`. Pages: `Pagination`.
@@ -33,7 +33,10 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 
 ## Composition
 - One solid button per view. The rest are `secondary` or `ghost`.
-- No box in a box: inside a card, separate with space or a hairline.
+- No box in a box. **A card is one piece: no line runs through it from edge to edge**, not above a foot, not under a head, not between rows. A head is told by its weight, a foot by its quiet ink, both by space (12 to 16px). Rows that can be pressed have no lines: their fill is a 12px-rounded shape set 4px in from the card, so its corners follow the card's. Only rows of figures or settings that would run together may have a hairline, and it starts at the text and ends before the edge. What scrolls under a fixed head fades (`ScrollFade`); it gets no line. A progress bar is a short capsule inside the padding, never the card's divider. (Owner, 2026-12-26.)
+- **The left line is an island, not a notch**: at `--line-x` from the inner edge, clear on all sides. It never touches or covers a border.
+- **Think what the thing is before choosing a part.** A capsule, a card or a list is right only where the thing is one. A value in a sentence is words, so it is marked like words (ink, a light ground hugging the text) and nothing moves when it is taken; it does not become a select. Repeating the same glyph or label in every row says nothing: say it once, over them. An action is offered when it makes sense, not before (no "On" beside half a sentence). (Owner, 2026-12-26: "really think, do not apply without a brain".)
+- What does not fit is arranged anew, not cut: at most ONE part of a row may end in an ellipsis. Figures, prices and units are never cut; they stand at the right, in columns, and their unit is said once.
 - Borders or shadow, not both: cards have a border, floating things have `shadow-raised`.
 - Words are in sentence case; no capitals with tracking, in labels, table heads or section names. A figure is a `StatCard`: bare icon and label, number, note; colour only on the number.
 - One page colour: every page and its header and footer stand on `bg-background`.
@@ -48,5 +51,8 @@ Only these utilities, no other spelling (`styles/yunui.css`, "THE NAMES"):
 ## API
 - `size: "sm" | "md" | "lg"`, `tone: "neutral" | "success" | "warning" | "error" | "info"`, `open` / `onOpenChange`, `labels={{…}}`. New names are added beside old ones; an existing prop is never removed or renamed. Every English default can be replaced.
 
-## Leave as it is (the owner tuned these)
-The left line and the bar under a tab; sliding highlights (Segmented, Sidebar, NavTabs); rolling digits; StepSlider pixels; the light on the top edge of FeatureCard and BentoCard; the button sheen; streaming text fade and caret; TextShimmer; hand-drawn Mermaid; StatusPill; ModelCard, ModelManagerCard, the coloured glyphs of CapabilitySelector. When a code comment gives a reason for a look, keep the look.
+## Nothing is exempt
+Every component is up for renewal (owner, 2026-12-26: "all components have to be updated"). There is no list of things to leave alone; "it was tuned once", an old test or a code comment is no reason to keep a look that breaks these rules.
+One thing is identity and stays, renewed but never removed: the short line at the left (and lying down, under a tab).
+"Already right" needs a reason that says what the thing is and why this form fits it. "No lines", "is a capsule" or "follows the rules" is no reason.
+A picture of something being typed in shows its caret (`screenshot({ caret: "initial" })`; Playwright hides it otherwise). The caret is part of the design: it stands clear of a ground's edge, or well inside it, and is never taller than it.

@@ -1,0 +1,36 @@
+---
+title: 对话分隔行
+description: 消息之间的一行：日期、换了模型、检查点。
+---
+
+`ChatMarker` 在对话中标记一个位置。作为 `role: "marker"` 的条目放进 `AgentChat` 的 `messages`。
+
+## 导入
+
+```tsx
+import { ChatMarker } from "@yuhuanowo/yunui/chat";
+```
+
+## 互动示例
+
+<ComponentPreview compactPadding title="ChatMarker">
+  <ChatMarkerDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 在对话中
+
+```tsx
+messages={[
+  { id: "d", role: "marker", kind: "date", date: new Date() },
+  { id: "m", role: "marker", kind: "model", label: "Model changed to Sonnet" },
+  { id: "c", role: "marker", kind: "compacted", summary: "…" },
+  { id: "p", role: "marker", kind: "checkpoint", onRestore },
+  { id: "n", role: "marker", kind: "unread" },
+]}
+```
+
+`date` 按页面语言书写。`compacted` 可以展开摘要，`checkpoint` 调用 `onRestore`；还原由应用完成。接连出现的换模型、上下文压缩和检查点共用一行；日期和“新消息”单独成行。
+
+## 属性
+
+<PropsTable name="ChatMarker" />

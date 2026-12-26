@@ -22,6 +22,12 @@ import { AgentAvatar } from "@yuhuanowo/yunui/ai";
 
 `tone="color"` 用同一个种子给记号配一个颜色。它用于代理；人用 `Avatar`，模型或供应商的标志用 `ModelIcon` 或 `ProviderIcon`。
 
+`color` 可为某个 Agent 指定你自己的颜色（任意 CSS 颜色），优先于 `tone`。
+
+<ComponentPreview title="自定义颜色">
+  <AgentAvatarColorDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="AgentAvatar" />

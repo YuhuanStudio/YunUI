@@ -1,0 +1,31 @@
+The reader's past conversations. The host holds the data and does the work; the list draws it, groups it, searches it and asks for changes. It is its own entry, so a page without it does not load it.
+
+## Import
+
+```tsx
+import { ConversationList } from "@yuhuanowo/yunui/conversations";
+```
+
+## Example
+
+<ComponentPreview title="ConversationList">
+  <ConversationListDemo />
+</ComponentPreview>
+
+It fills the height of what holds it and scrolls inside, so give it a column: under a button in a sidebar, or in a `Sheet` on a phone. Two thousand conversations are fine: rows away from view are not built.
+
+## What the host gives
+
+- `items`: `id` and `title`, and optionally `updatedAt` (grouped by day), `group` (your own headings), `text` (searched besides the title), `pinned`, `archived`, `running`, `unread`, `icon`.
+- A callback per thing a reader may do: `onRename`, `onDelete`, `onPin`, `onArchive`. Leave one out and its button or menu row is not drawn. `actions` adds your own rows to the menu.
+- Undo: give `onRestore` as well as `onDelete` and a line with "Undo" appears after a deletion. Keep the deleted conversation until then.
+- Searching on a server: pass `query`, `onQueryChange` and `filter={false}`, and give the matches as `items`.
+- Pages: `hasMore`, `onLoadMore`, `loadingMore`. The next page is also asked for when the end comes into view.
+
+## Keyboard
+
+The list is one tab stop. Up, Down, Home and End move between rows, Enter opens, F2 renames, Delete deletes, Shift + F10 opens the menu. Tab from a row reaches its two buttons.
+
+## Props
+
+<PropsTable name="ConversationList" />

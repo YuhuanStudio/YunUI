@@ -39,7 +39,7 @@ export interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** The sentence behind the two words: shown as a tooltip and read by assistive tech. */
     help?: ReactNode;
     /**
-     * Flat reading: no capsule border or fill, the value in the body face with tabular digits
+     * Flat reading: no capsule fill, the value in the body face with tabular digits
      * (mono stays for ids and code). A dot plus plain muted text, for a bottom status band.
      */
     flat?: boolean;
@@ -69,7 +69,7 @@ export function StatusPill({
     const color = toneColor[tone];
     const rootClass = cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
-        flat ? "text-xs" : "rounded-full border border-border bg-muted px-2.5 py-1 text-2xs yunui-fine-print",
+        flat ? "text-xs" : "rounded-full bg-muted px-2.5 py-1 text-2xs yunui-fine-print",
         className
     );
     const content = (

@@ -40,12 +40,28 @@ import { AgentPlan } from "@yuhuanowo/yunui/ai";
   <AgentPlanRunDemo />
 </ComponentPreview>
 
+## 待确认的计划
+
+`status="proposed"` 时，`onRun` 会在标题栏放上“运行计划”。传入 `onItemsChange` 后出现“编辑”（已停止的计划也有）：还没执行的步骤可以改名、新增、删除，也可以拖动把手或用键盘调整顺序（在把手上按空格拿起，方向键移动，再按空格放下）。回车在下方新增，空步骤里按退格删除，Esc 结束编辑。已完成的步骤位置不变。
+
+`status: "waiting"` 的步骤会显示它的 `ask`，并给出批准与跳过（`onApprove`、`onSkip`）。`onStop` 与 `onRunAgain` 出现在标题栏的同一位置，所以列表不会跳动。实际工作与步骤数据都由宿主负责。
+
+<ComponentPreview title="提出、修改、执行">
+  <AgentPlanProposalDemo />
+</ComponentPreview>
+
 ## 长步骤
 
 设 `wrap: true` 的项目，标题与备注会换行，不再截断。
 
 <ComponentPreview title="长步骤">
   <AgentPlanWrapDemo />
+</ComponentPreview>
+
+计划较长时，`maxHeight` 让步骤在固定的标题栏下滚动，并让正在处理的步骤保持可见。
+
+<ComponentPreview title="较长的计划">
+  <AgentPlanLongDemo />
 </ComponentPreview>
 
 ## 属性

@@ -16,13 +16,18 @@ const failures = [];
 
 /* ---------- weight: KB gzipped, imported alone, React and Next outside ---------- */
 // About 5% over what it weighed when set. Raise one only with the reason in the commit.
+// DataTable has a line of its own (23.3 KB alone; its body is not fetched late, since whoever renders a table shows it,
+// and only its two menus are). `patterns:*`, an import of everything that no host makes, went 122 to 130.5 by the
+// 8.5 KB DataTable adds to it.
+// The gap work: Input carries prefix, unit, suffix and clear; Picker typed tags; ChatComposer the queue, long paste and
+// quote. The other `*` lines grew by the new components in them, each of which a host only pays for when it imports it.
 const BUDGET = {
   // [entry file, export or "*"]: limit
-  "index:Button": 11, "index:Card": 10, "index:Input": 11.5, "index:Badge": 11.5, "index:Picker": 45, "index:Dialog": 4,
-  "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
-  "ai:AgentChat": 99, "chat:ChatComposer": 68, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 113,
-  "index:*": 147, "patterns:*": 122, "ai:*": 139, "chat:*": 86, "content:*": 128, "code:*": 20, "charts:*": 28,
-  "pickers:*": 46, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "adapters:*": 2, "theme:*": 1.5,
+  "index:Button": 11, "index:Card": 10, "index:Input": 12, "index:Badge": 11.5, "index:Picker": 46.5, "index:Dialog": 4,
+  "index:DropdownMenu": 8, "index:Select": 8.5, "patterns:StatCard": 12, "patterns:DataTable": 24.5, "patterns:Sidebar": 14.5, "ai:Navbar": 19.5,
+  "ai:AgentChat": 99, "chat:ChatComposer": 70.5, "chat:ChatMessage": 12, "model:ModelEntity": 14, "code:CodeBlock": 20, "content:MarkdownRenderer": 113,
+  "index:*": 172, "patterns:*": 136, "ai:*": 158, "chat:*": 96.5, "content:*": 128, "code:*": 20, "charts:*": 28,
+  "pickers:*": 47, "model:*": 22, "model-card:*": 16.5, "language:*": 15, "motion:*": 42.5, "workflow:*": 20, "adapters:*": 2, "theme:*": 1.5,
 };
 
 async function weigh(entry, name) {
@@ -31,6 +36,9 @@ async function weigh(entry, name) {
   const result = await esbuild.build({
     stdin: { contents, resolveDir: repo, loader: "js" }, bundle: true, minify: true, format: "esm", write: false,
     metafile: true, splitting: true, outdir: "out", logLevel: "silent", platform: "browser",
+    // Our own late parts stand outside: esbuild puts what they share with an entry into a chunk the entry then imports,
+    // whether it uses it or not (a lone ChatMessage counted the composer's menus). Vite and Next do not.
+    plugins: [{ name: "late-parts", setup: (b) => b.onResolve({ filter: /\/parts\// }, (a) => (a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined)) }],
     external: ["react", "react-dom", "next"], define: { "process.env.NODE_ENV": '"production"' }, loader: { ".css": "empty" },
   });
   // the first load only: what is behind an `import()` arrives when it is needed

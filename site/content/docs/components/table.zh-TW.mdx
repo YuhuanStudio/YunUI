@@ -2,6 +2,8 @@ import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableC
 
 一個語義化、純展示型、基於設計系統權杖構建的表格元件族。`Table` 會把 `<table>` 包裹在一個溢出容器中，使寬表格捲動而不破壞佈局。用 `TableHeader`、`TableBody`、`TableRow`、`TableHead` 和 `TableCell` 來組合它（短別名 `Thead`、`Tbody`、`Tfoot`、`Tr`、`Th`、`Td` 也都有匯出）。
 
+讀者要對列動手時（選取、排序、篩選、調整欄寬、數百列），用 [`DataTable`](/docs/components/data-table)。
+
 ## 匯入
 
 ```tsx
@@ -10,6 +12,8 @@ import {
   TableRow, TableHead, TableCell, TableCaption,
 } from "@yuhuanowo/yunui";
 ```
+
+列之間沒有線，靠指標下的底色區分。密集的數字可傳 `lines`，線從文字起、到文字止。
 
 ## 基本用法
 

@@ -1,7 +1,7 @@
 import { ModelManagerCard, ProviderIcon } from "yunui/ai";
 import { IDBadge } from "yunui/model";
 
-將一列密集的**管理後台「模型列」渲染成卡片**。它承載模型管理表格所需的每一欄——選擇控制項、圖示、帶狀態徽章的名稱、id 標籤、兩欄式帶標籤的規格網格（供應商、開發者、類型、狀態、上下文**或**解析度、最大輸出、價格（輸入/輸出））、能力徽章和列操作——自上而下排佈，因此模型管理在任意寬度下都可閱讀，而不必橫向捲動寬表格。
+將一列密集的**管理後台「模型列」渲染成卡片**。它承載模型管理表格所需的每一欄——選擇控制項、圖示、帶狀態徽章的名稱、id 標籤、帶標籤的規格清單（名稱在左、數值在右）（供應商、開發者、類型、狀態、上下文**或**解析度、最大輸出、價格（輸入/輸出））、能力徽章和列操作——自上而下排佈，因此模型管理在任意寬度下都可閱讀，而不必橫向捲動寬表格。
 
 它是**領域無關**的：每個值都是消費方填充的插槽，因此沒有應用類型、定價或 i18n 滲入設計系統。
 
@@ -13,7 +13,7 @@ import { ModelManagerCard } from "@yuhuanowo/yunui/ai";
 
 ## 範例
 
-`selectSlot` 和 `actions` 都是插槽；範例將一個受控的 `Checkbox` 接入選擇插槽，並為操作渲染圖示按鈕。`fields` 是一個 `{ label, value, full? }` 陣列（設定 `full` 可橫跨兩欄）。
+`selectSlot` 和 `actions` 都是插槽；範例將一個受控的 `Checkbox` 接入選擇插槽，並為操作渲染圖示按鈕。`fields` 是一個 `{ label, value, full? }` 陣列（`full` 已無作用：每項各佔一行）。
 
 <ComponentPreview
   title="ModelManagerCard"

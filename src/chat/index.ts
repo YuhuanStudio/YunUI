@@ -14,7 +14,14 @@ export {
 export {
   ChatMessageList,
   type ChatMessageListProps,
+  type ChatMessageListHandle,
+  type ChatMessageListLabels,
+  JumpToLatest,
+  type JumpToLatestProps,
 } from "./chat-message-list";
+export { ChatQuote, type ChatQuoteProps } from "./chat-quote";
+export type { ChatSelection, ChatSelectionAction } from "./quote-toolbar";
+export type { ChatComposerQueue, ChatComposerQueueItem, ChatComposerQueueLabels } from "./composer-extras";
 
 export {
   ChatComposer,
@@ -27,6 +34,9 @@ export {
   type ChatComposerTool,
   type ChatComposerEffort,
   type ChatComposerModes,
+  type ChatComposerPaste,
+  type ChatComposerLongPaste,
+  type ChatComposerQuote,
 } from "./chat-composer";
 
 export {
@@ -107,3 +117,7 @@ export {
   type StreamRevealOptions,
 } from "./use-stream-reveal";
 export type { ChatComposerConnector, ChatComposerConnectors, ChatComposerConnectorLabels } from "./composer-connectors";
+
+export { MessageActions, type MessageActionsProps, type MessageActionsLabels, type MessageActionsItem, type MessageRating } from "./message-actions";
+export { ReplyNotice, type ReplyNoticeProps, type ReplyNoticeReason, type ReplyNoticeLabels } from "./reply-notice";
+export { ChatMarker, type ChatMarkerProps, type ChatMarkerKind, type ChatMarkerLabels } from "./chat-marker";

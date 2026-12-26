@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { CopyButton, type CopyButtonLabels } from "../primitives/copy-button";
 import { TextAction } from "../primitives/parts";
 
 // =====================================================
@@ -42,7 +43,9 @@ export interface DetailRowProps {
     /** Tooltip with the full text. Defaults to the value when it is a string or number. */
     title?: string;
     /** The words of the button that opens a cut value. @defaultValue "Show all" / "Show less" */
-    labels?: { showAll?: string; showLess?: string };
+    labels?: { showAll?: string; showLess?: string } & CopyButtonLabels;
+    /** The text behind a copy button after the value. */
+    copyValue?: string;
     className?: string;
 }
 
@@ -66,7 +69,7 @@ function useClamped(open: boolean, value: ReactNode) {
 }
 
 /** One caption/value line. Use inside `DetailList`. */
-export function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, labels, className }: DetailRowProps) {
+export function DetailRow({ label, value, tone = "neutral", mono = true, maxLines = 3, title, labels, copyValue, className }: DetailRowProps) {
     const fullText = title ?? (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
     const [open, setOpen] = useState(false);
     const [ref, clamped] = useClamped(open, value);
@@ -82,9 +85,15 @@ export function DetailRow({ label, value, tone = "neutral", mono = true, maxLine
             >
                 {value}
             </dd>
+            {/* beside the value, never inside it: inside the clamp the button would count as a line too many */}
+            {copyValue !== undefined && (
+                <dd className={cn("m-0 -my-[3px] -ml-2 flex self-start", (clamped || open) && "order-1 ml-auto")}>
+                    <CopyButton iconOnly value={copyValue} labels={labels} />
+                </dd>
+            )}
             {/* On the caption's line, which a cut value has left free: appearing after load, it moves nothing. */}
             {(clamped || open) && (
-                <dd className="order-1 -my-1 m-0 ml-auto self-center">
+                <dd className={cn("order-1 -my-1 m-0 self-baseline", copyValue === undefined && "ml-auto")}>
                     <TextAction aria-expanded={open} onClick={() => setOpen(!open)} className="-mr-2 text-foreground">
                         {open ? (labels?.showLess ?? "Show less") : (labels?.showAll ?? "Show all")}
                     </TextAction>

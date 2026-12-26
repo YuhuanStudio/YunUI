@@ -45,6 +45,7 @@ export const ScrollBar = React.forwardRef<
       orientation === "vertical" &&
         "h-full w-2.5 border-l border-l-transparent p-[1px]",
       orientation === "horizontal" &&
+        // design-ok: clear space around the thumb
         "h-2.5 flex-col border-t border-t-transparent p-[1px]",
       className,
     )}

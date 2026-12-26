@@ -30,3 +30,15 @@ export function formatPercent(percent: number, digits: number): string {
 export function formatCallCount(n: number): string {
     return `${n.toLocaleString()} ${n === 1 ? "call" : "calls"}`;
 }
+
+/** 1_536_000 → "1.5 MB", in the locale's digits and unit names. Steps of 1000, as file managers count. */
+export function formatBytes(bytes: number, locale: string = "en-US"): string {
+    const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+    let at = 0;
+    let value = Math.max(0, bytes || 0);
+    while (value >= 999.5 && at < units.length - 1) {
+        value /= 1000;
+        at += 1;
+    }
+    return new Intl.NumberFormat(locale, { style: "unit", unit: units[at], unitDisplay: at ? "short" : "long", maximumFractionDigits: value < 10 && at ? 1 : 0 }).format(value);
+}

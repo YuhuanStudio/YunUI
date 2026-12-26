@@ -125,13 +125,13 @@ export function ModelCard({
       {/* Header: icon + capability chips */}
       <div className="flex items-start justify-between mb-3">
         {icon}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {shownCaps.map((cap) => {
             const { icon: Icon, color } = CAPABILITY_ICONS[cap]!;
             return (
-              <div key={cap} className="p-1 rounded-md bg-muted" title={cap}>
-                <Icon size={12} className={color} />
-              </div>
+              <span key={cap} title={cap} className="flex">
+                <Icon size={14} className={color} />
+              </span>
             );
           })}
         </div>
@@ -160,23 +160,21 @@ export function ModelCard({
         {description ?? <span>{labels?.noDescription ?? "No description"}</span>}
       </div>
 
-      {/* Footer: developer + context/tier/price */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-2xs text-muted-foreground pt-3 border-t border-hairline">
-        <span className="flex items-center gap-1.5 min-w-0">
+      {/* Foot: who made it at the left, the figures at the right, in one quiet line */}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5">
           {developer?.iconUrl && (
-            <span className="shrink-0 overflow-hidden rounded-md bg-muted" style={{ width: 12, height: 12 }}>
-              <Image src={developer.iconUrl} alt={developer.label} width={12} height={12} className="object-cover" />
+            <span className="size-3.5 shrink-0 overflow-hidden rounded-md">
+              <Image src={developer.iconUrl} alt={developer.label} width={14} height={14} className="object-cover" />
             </span>
           )}
-          {developer?.label && <span className="truncate min-w-0">{developer.label}</span>}
+          {developer?.label && <span className="min-w-0 truncate" title={developer.label}>{developer.label}</span>}
         </span>
-        <div className="flex min-h-5 items-center gap-2">
-          {context && <Badge>{context}</Badge>}
-          {tier && tier !== "free" && (
-            <Badge variant="outline">{tier}</Badge>
-          )}
-          {price != null && <span className="font-mono">{price}</span>}
-        </div>
+        <span className="flex shrink-0 items-center gap-3 tabular-nums">
+          {tier && tier !== "free" && <span className="capitalize">{tier}</span>}
+          {context && <span>{context}</span>}
+          {price != null && <span className="font-medium text-foreground">{price}</span>}
+        </span>
       </div>
       </div>
     </div>

@@ -32,16 +32,30 @@ export function RowBlock({
     keep,
     onShown,
     children,
+    as = "div",
+    estimate = ROW_ESTIMATE,
+    startShown = false,
+    columns,
+    className,
 }: {
     listRef: RefObject<HTMLElement | null>;
     count: number;
     keep: boolean;
     onShown: (shown: boolean) => void;
     children: () => ReactNode;
+    /** `tbody` for the rows of a table, where the room of an unmounted block is held by one spacer row. */
+    as?: "div" | "tbody";
+    /** Height assumed for a row not yet seen, in px. */
+    estimate?: number;
+    /** Draw the block before the observer has spoken (the first one, which is in sight). */
+    startShown?: boolean;
+    /** Cells the spacer row spans. */
+    columns?: number;
+    className?: string;
 }) {
-    const ref = useRef<HTMLDivElement>(null);
-    const height = useRef(count * ROW_ESTIMATE);
-    const [near, setNear] = useState(false);
+    const ref = useRef<HTMLDivElement & HTMLTableSectionElement>(null);
+    const height = useRef(count * estimate);
+    const [near, setNear] = useState(startShown);
     const shown = near || keep;
 
     useEffect(() => {
@@ -81,8 +95,16 @@ export function RowBlock({
         return () => report.current(false);
     }, [shown]);
 
+    if (as === "tbody") {
+        return (
+            <tbody ref={ref} className={className}>
+                {shown ? children() : <tr aria-hidden="true" className="yunui-row-spacer"><td colSpan={columns} style={{ height: height.current, padding: 0, border: 0 }} /></tr>}
+            </tbody>
+        );
+    }
+
     return (
-        <div ref={ref} role="presentation" style={shown ? undefined : { height: height.current }}>
+        <div ref={ref} role="presentation" className={className} style={shown ? undefined : { height: height.current }}>
             {shown && children()}
         </div>
     );

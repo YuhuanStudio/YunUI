@@ -58,6 +58,14 @@ const [open, setOpen] = useState(false);
   <LightboxCaptionDemo />
 </ComponentPreview>
 
+## 按需载入图片
+
+`loadSrc` 只为当前图片和前后两张调用。`download={false}` 去掉下载按钮，传入函数则替换下载行为。
+
+<ComponentPreview title="按需载入图片">
+  <LightboxLoadDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="ImageLightbox" />

@@ -112,6 +112,13 @@ const modelItems: ChatComposerModel[] = [
   <ChatComposerHostDemo />
 </ComponentPreview>
 
+## 排队、长文本粘贴与引用
+
+- `queue`：回复进行中等待发送的消息，每条一行，超过三条会折叠。按你支持的功能提供 `onEdit`、`onRemove`、`onSendNow`、`onReorder`。配合 `sendWhileLoading`，在 `onSend` 中加入队列。
+- `longPaste={{ over, items, onPaste, onRemove }}`：超过 `over` 个字符的粘贴交给 `onPaste`，不进输入框。由你生成文件并把项目传回；它的标签提供“放回为文字”（`labels.putBack`）。
+- `quote={{ text, onRemove }}`：正在回应的段落。
+- `modelAnchorRef`：指向模型按钮，方便把你自己的面板放在它上面。
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

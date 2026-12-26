@@ -1,0 +1,48 @@
+---
+title: Message actions
+description: Copy, try again, rate, read aloud and share, under a message.
+---
+
+`MessageActions` is the row of things to do with a message. A control is drawn only when you give what it needs, and your app does the work: nothing is sent, spoken or shared by the component. In `AgentChat` give a row an `actionBar`, or give every reply one with `renderActionBar`.
+
+## Import
+
+```tsx
+import { MessageActions } from "@yuhuanowo/yunui/chat";
+```
+
+## Interactive example
+
+<ComponentPreview compactPadding title="MessageActions">
+  <MessageActionsDemo />
+</ComponentPreview>
+
+## In a chat
+
+```tsx
+<AgentChat
+  messages={[{
+    id: "a1",
+    role: "assistant",
+    content: answer,
+    actionBar: {
+      copy: { markdown: answer, text: plainAnswer },
+      onRetry: (modelId) => regenerate("a1", modelId),
+      retryModels: [{ id: "opus", label: "Opus" }],
+      onBranch: () => branchFrom("a1"),
+      onRate: (rating, detail) => rate("a1", rating, detail),
+      reasons: ["Not correct", "Too long"],
+    },
+  }]}
+  composer={composer}
+/>
+```
+
+- The last reply shows its bar. Older replies and your own messages show it when pointed at or reached with the keyboard. It always keeps its place, so nothing moves. On a touch screen it is always shown.
+- While a reply is arriving the bar is out of sight but its line is held.
+- Under 640px the bar holds copy, try again and more; rating moves into the menu.
+- Read aloud: set `speaking` while your app reads; the bar then shows a stop button.
+
+## Props
+
+<PropsTable name="MessageActions" />

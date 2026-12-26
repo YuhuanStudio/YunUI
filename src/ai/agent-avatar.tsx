@@ -14,6 +14,8 @@ export interface AgentAvatarProps {
     size?: AgentAvatarSize;
     /** Ink, or a colour of its own. @defaultValue "ink" */
     tone?: "ink" | "color";
+    /** A colour the host gives this agent, as any CSS colour; wins over `tone`. */
+    color?: string;
     /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
     /** Names the agent for assistive technology. Without it the mark is decoration. */
@@ -69,7 +71,7 @@ function mark(seed: string) {
  * meter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and
  * waiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
-export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", label, className }: AgentAvatarProps) {
+export function AgentAvatar({ seed, size = 28, tone = "ink", color, state = "idle", label, className }: AgentAvatarProps) {
     const ref = useRef<HTMLSpanElement>(null);
     const working = state === "working";
     const { cells, hue } = useMemo(() => mark(seed), [seed]);
@@ -94,7 +96,7 @@ export function AgentAvatar({ seed, size = 28, tone = "ink", state = "idle", lab
             aria-label={label}
             aria-hidden={label ? undefined : true}
             className={cn("relative inline-flex shrink-0 align-middle text-foreground", className)}
-            style={{ width: size, height: size, ...(tone === "color" ? { color: `oklch(0.62 0.14 ${hue})` } : undefined) }}
+            style={{ width: size, height: size, ...(color ? { color } : tone === "color" ? { color: `oklch(0.62 0.14 ${hue})` } : undefined) }}
         >
             <span
                 aria-hidden="true"

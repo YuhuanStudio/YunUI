@@ -1,0 +1,42 @@
+看看会操作电脑或浏览器的助手眼前是什么。页面上是一张卡片，点开成为大画面。画面永远完整显示，不裁切。
+
+## 导入
+
+```tsx
+import { AgentScreen } from "@yuhuanowo/yunui/ai";
+```
+
+## 示例
+
+切换状态、移动指针、接手与录制。这里没有连接任何真实电脑。
+
+<ComponentPreview compactPadding title="AgentScreen">
+  <AgentScreenDemo locale="zh-CN" />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<AgentScreen
+  status={status}
+  title="Research browser"
+  address={session.url}
+  src={session.screenshotUrl}
+  controlledBy={session.paused ? "user" : "agent"}
+  onTakeOver={() => pause(session.id)}
+  onHandBack={() => resume(session.id)}
+  onRetry={reconnect}
+/>
+```
+
+- **画面**可以是图片或视频地址（`src`），也可以是你自己的实时元素（例如 canvas）放在 children。该元素只建立一次，在卡片与大画面之间移动，串流不会断。
+- **状态：**`connecting`、`live`、`paused`、`ended`、`failed`。传了 `onRetry`，失败时会出现重试；`message` 说明原因。
+- **指针：**传 `pointer={{ x, y }}`，是从画面左上角算起的比例。
+- **按钮：**接手、交还、录制只在你传了对应回调时出现；自己的按钮放在 `actions`。
+- **录制时间**在大画面关闭后继续计时。若重新载入后也要保留，传 `recordingStartedAt`。
+- **录制中会话失败或结束**时，时间停住并显示已停止，同时调用一次 `onRecordingChange(false)`。
+- 用 canvas 等元素时，请给 `aspectRatio`（宽除以高）；图片和视频会自己回报。
+
+## 属性
+
+<PropsTable name="AgentScreen" />

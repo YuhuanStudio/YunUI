@@ -59,6 +59,20 @@ import {
 - [SelectionActions](/docs/ai/selection-actions)
 - [DiffTable](/docs/ai/diff-table)
 
+## 消息行
+
+- [消息操作](/docs/chat/message-actions)、[回复提示](/docs/chat/reply-notice)、[对话分隔行](/docs/chat/chat-marker)。
+- 用户行支持 `name`、`badges`、`avatar` 和 `timestamp`（传 `Date` 会写成时间）。长消息超过 12 行会折叠（`foldUserAfter`，0 为不折叠）。
+- 只有对话中不止一位用户时才显示用户的 `name`。
+- `groupSpeakers` 在同一人连续发言时省略头像和名字；`continued` 可逐行指定。
+- 思考区块支持 `open` 与 `onOpenChange`。
+- `followUps` 配合 `onFollowUp` 在最新回复下方给出后续建议。
+- 不传 `composer` 即可展示只读的分享对话。
+
+<ComponentPreview compactPadding title="消息行、操作与分隔">
+  <ChatRowsDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## AgentChat props
 
 <PropsTable name="AgentChat" />

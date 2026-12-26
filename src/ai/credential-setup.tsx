@@ -6,7 +6,6 @@ import { cn } from "../lib/cn";
 import { mergeLabels } from "../lib/merge-labels";
 import { Badge } from "../primitives/badge";
 import { Button } from "../primitives/button";
-import { IconTile } from "../primitives/icon-tile";
 import { FieldError } from "../primitives/parts";
 import { PasswordInput } from "../primitives/password-input";
 import { Input } from "../primitives/input";
@@ -144,7 +143,7 @@ export function CredentialSetup({ title, description, icon, fields, status = "id
     return (
         <section data-yunui="credential-setup" data-status={status} aria-labelledby={`${uid}-title`} className={cn("w-full min-w-0 max-w-md rounded-2xl border border-border bg-card p-4", className)}>
             <div className="flex min-w-0 items-start gap-2">
-                <IconTile size={28}>{icon ?? <KeyRound aria-hidden />}</IconTile>
+                <span className="flex h-5 w-4 shrink-0 items-center justify-center text-muted-foreground [&_img]:size-4 [&_svg]:size-4">{icon ?? <KeyRound aria-hidden />}</span>
                 <div className="min-w-0 flex-1">
                     <h3 id={`${uid}-title`} className="m-0 break-words text-sm font-semibold text-foreground">{title}</h3>
                     {description != null ? <p className="m-0 mt-0.5 text-xs text-muted-foreground">{description}</p> : null}

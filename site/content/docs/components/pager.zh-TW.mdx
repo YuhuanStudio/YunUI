@@ -1,0 +1,30 @@
+一次顯示一頁，帶上一個、下一個與頁數。適合卡片、導覽步驟或圖文輪播。
+
+## 匯入
+
+```tsx
+import { Pager } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+滑動、點箭頭，或按方向鍵、Home、End。
+
+<ComponentPreview compactPadding title="Pager">
+  <PagerDemo locale="zh-TW" />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Pager title="Getting started" loop>
+  <Card>Connect a source.</Card>
+  <Card>Choose what to watch.</Card>
+</Pager>
+```
+
+除非傳 `autoPlay`（毫秒），否則不會自己翻頁。自動翻頁時，指標或焦點停留、離開視野或減少動態效果時會暫停，並提供停止按鈕。頁面在第一次與目前頁相鄰時才建立。清單的數字分頁請用 `Pagination`。
+
+## 屬性
+
+<PropsTable name="Pager" />

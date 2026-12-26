@@ -34,6 +34,39 @@ import { DatePicker, Calendar } from "@yuhuanowo/yunui";
 
 The month heading, the weekday initials and the first column come from `locale`, which defaults to the page's `lang`; `formatMonth`, `weekdays` and `weekStartsOn` replace them. Where Intl does not say which day starts a week, it is Monday.
 
+## A time
+
+`withTime` adds a time under the calendar. The value is `YYYY-MM-DDTHH:mm`, the format of `<input type="datetime-local">`. The time is typed ("930", "21:30", "9pm") and the arrows step it by `minuteStep` (Shift: by an hour). The clock is 12 or 24 hour as the locale writes it; `hourCycle` overrides it.
+
+<ComponentPreview title="withTime">
+  <DateTimeDemo />
+</ComponentPreview>
+
+## A range
+
+`mode="range"` takes `{ start, end }` and calls `onChange` once both are picked. The days between the first pick and the pointer are previewed. From 640 px wide there are two months side by side, on a phone one. `presets` are the host's own, with the days already worked out.
+
+<ComponentPreview title="Range">
+  <DateRangeDemo />
+</ComponentPreview>
+
+## Local time and UTC
+
+Every value is local time with no zone. To send an instant to a server:
+
+```ts
+new Date("2026-12-26T09:30").toISOString(); // the browser reads it as local time
+new Date(`${day}T00:00`).toISOString();     // add the time: a bare day would be read as UTC
+```
+
+And back, format the instant's local parts, not `toISOString()`:
+
+```ts
+const d = new Date(utc);
+const p = (n: number) => String(n).padStart(2, "0");
+const value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+```
+
 ## Props
 
 ### DatePicker

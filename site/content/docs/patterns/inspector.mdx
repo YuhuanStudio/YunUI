@@ -1,0 +1,33 @@
+A small card of properties to adjust: number fields two to a line, segmented choices and labelled rows. The host holds every value.
+
+## Import
+
+```tsx
+import { Inspector, InspectorSection, InspectorRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+<ComponentPreview title="Inspector">
+  <InspectorDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<Inspector title="Card">
+  <InspectorSection title="Size">
+    <NumberInput size="sm" scrubLabel="W" value={width} onChange={setWidth} />
+    <NumberInput size="sm" scrubLabel="H" value={height} onChange={setHeight} />
+    <InspectorRow label="Type">
+      <Picker size="sm" value={type} onChange={setType} options={types} />
+    </InspectorRow>
+  </InspectorSection>
+</Inspector>
+```
+
+A section lays its children out in pairs (`columns={1}` for one under another). An `InspectorRow` takes a whole line and is a `Field`, so its label is tied to the control. The fields are dragged sideways, see [Number Input](/docs/components/number-input).
+
+## Props
+
+<PropsTable name="Inspector" />

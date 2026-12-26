@@ -83,6 +83,14 @@ import {
   </DropdownMenu>
 </ComponentPreview>
 
+## 可搜索的菜单与输入框
+
+`DropdownMenuSearch` 是放在菜单或子菜单顶部的搜索行。菜单打开时它取得焦点，向下方向键进入菜单项，Enter 选取第一项。过滤菜单项由你的代码完成。菜单里的其他输入框在打字时也会保住焦点。`DropdownMenuContent portal={false}` 让面板画在原地，用于全屏元素或 shadow root。
+
+<ComponentPreview title="可搜索的菜单与输入框">
+  <SearchableMenuDemo />
+</ComponentPreview>
+
 ## 组成部分
 
 | 部分 | 作用 |

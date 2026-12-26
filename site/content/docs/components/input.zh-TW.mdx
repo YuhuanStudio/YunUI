@@ -63,6 +63,14 @@ import { Input } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 欄位內部
+
+`prefix` 在輸入內容之前，`unit` 在之後，`suffix` 放在最末端、內容不限。它們共用欄位的邊框和焦點環，前綴和單位會隨欄位一起讀出。`clearable` 增加清空按鈕，`onChange` 會像輸入一樣收到通知。使用其中任一項時，`className` 作用於外框。
+
+<ComponentPreview title="Prefix, unit, suffix, clear">
+  <InputSlotsDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="Input" />

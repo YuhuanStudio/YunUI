@@ -6,7 +6,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, ZoomIn, ZoomOut, RotateCw, Download, ChevronLeft, ChevronRight } from "lucide-react";
 import { useContentT } from "./use-content-t";
 import { useBodyScrollLock } from "../lib/hooks";
-import { IconAction } from "../primitives/parts";
+import { IconAction, TextAction } from "../primitives/parts";
+import { SpinnerGlyph } from "../primitives/spinner";
 
 export interface LightboxItem {
   src: string;
@@ -18,6 +19,9 @@ export interface LightboxItem {
   /** Words under this item. */
   caption?: React.ReactNode;
 }
+
+/** What `loadSrc` has said about one item. */
+type Loaded = { url: string } | { failed: true } | { pending: true };
 
 export interface ImageLightboxProps {
   /** A list to page through, instead of `src`: buttons, arrow keys and "2 of 5". */
@@ -37,6 +41,16 @@ export interface ImageLightboxProps {
   alt?: string;
   /** Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown. */
   caption?: React.ReactNode;
+  /**
+   * The address of an item, asked for only when it is needed: the one shown and its two neighbours. For signed or
+   * fetched pictures. Until it answers, `item.src` is shown as a stand-in (a thumbnail, or "" for none).
+   * Answers are kept until the viewer shuts.
+   */
+  loadSrc?: (item: LightboxItem, index: number) => string | Promise<string>;
+  /** Fetch the two neighbours' pictures ahead. @defaultValue true with `loadSrc`, else false */
+  preload?: boolean;
+  /** `false` takes the download button away; a function replaces what it does. @defaultValue true */
+  download?: boolean | ((item: LightboxItem, index: number) => void);
   /** Accessible dialog name; defaults to alt or the host's content translation. */
   label?: string;
   isOpen: boolean;
@@ -53,12 +67,18 @@ export interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions }: ImageLightboxProps) {
+export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex = 0, onIndexChange, type: ownType = "image", actions, loadSrc, preload = !!loadSrc, download = true }: ImageLightboxProps) {
   const [ownIndex, setOwnIndex] = useState(defaultIndex);
   const count = items?.length ?? 0;
   const at = Math.min(Math.max(0, index ?? ownIndex), Math.max(0, count - 1));
   const item = items?.[at];
-  const src = item ? item.src : ownSrc;
+  // one entry per place and address, so a new list asks again
+  const keyOf = (i: number) => `${i} ${items?.[i]?.src ?? ""}`;
+  const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
+  const answer = loadSrc && item ? loaded[keyOf(at)] : undefined;
+  const waiting = !!loadSrc && !!item && !(answer && ("url" in answer || "failed" in answer));
+  const failed = !!answer && "failed" in answer;
+  const src = item ? (answer && "url" in answer ? answer.url : item.src) : ownSrc;
   const alt = item ? item.alt ?? "" : ownAlt;
   const caption = item?.caption ?? ownCaption;
   const video = !children && (item ? item.type : ownType) === "video";
@@ -97,6 +117,44 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
       setRotation(0);
     }
   }, [isOpen, at]);
+
+  const asked = React.useRef(new Set<string>());
+  const near = paged ? [at, (at + 1) % count, (at - 1 + count) % count] : [at];
+  const ask = (i: number) => {
+    const one = items?.[i];
+    const key = keyOf(i);
+    if (!loadSrc || !one || asked.current.has(key)) return;
+    asked.current.add(key);
+    setLoaded((now) => ({ ...now, [key]: { pending: true } }));
+    Promise.resolve()
+      .then(() => loadSrc(one, i))
+      .then((url) => setLoaded((now) => ({ ...now, [key]: { url } })), () => setLoaded((now) => ({ ...now, [key]: { failed: true } })));
+  };
+  const retry = () => {
+    asked.current.delete(keyOf(at));
+    ask(at);
+  };
+  useEffect(() => {
+    if (!isOpen) {
+      asked.current.clear();
+      setLoaded({});
+      return;
+    }
+    near.forEach(ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the item shown and the list say what is needed
+  }, [isOpen, at, count, items]);
+  // the neighbours' pictures, fetched by the browser ahead of the arrow
+  const ahead = isOpen && preload
+    ? near.slice(1).map((i) => {
+      const one = items?.[i];
+      const got = loaded[keyOf(i)];
+      if (!one || one.type === "video") return "";
+      return loadSrc ? (got && "url" in got ? got.url : "") : one.src;
+    }).join("\n")
+    : "";
+  useEffect(() => {
+    for (const url of ahead.split("\n")) if (url) new Image().src = url;
+  }, [ahead]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -143,6 +201,7 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
   const handleRotate = () => setRotation((r) => (r + 90) % 360);
 
   const handleDownload = async () => {
+    if (typeof download === "function") return download(item ?? { src: src ?? "", alt, type: video ? "video" : "image" }, at);
     if (!src) return;
     try {
       const response = await fetch(src);
@@ -202,7 +261,7 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
               <RotateCw aria-hidden />
             </IconAction>
             </>)}
-            {src && (
+            {download !== false && (typeof download === "function" || (src && !waiting)) && (
               <IconAction size="lg" tone="onDark" label={t("download", "Download")} onClick={handleDownload}>
                 <Download aria-hidden />
               </IconAction>
@@ -220,7 +279,17 @@ export function ImageLightbox({ src: ownSrc, alt: ownAlt = "", caption: ownCapti
             </div>
           ))}
 
-          {children ? (
+          {waiting && !failed && !children && (
+            <span role="status" aria-label={t("loading", "Loading")} className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-3 text-white">
+              <SpinnerGlyph size={20} />
+            </span>
+          )}
+          {failed && !children ? (
+            <div role="alert" className="flex flex-col items-center gap-3 text-ui text-white" onClick={(e) => e.stopPropagation()}>
+              {t("loadFailed", "This picture did not load")}
+              <TextAction size="md" onClick={retry} className="bg-white/15 text-white hover:bg-white/25 hover:text-white">{t("retry", "Retry")}</TextAction>
+            </div>
+          ) : !src && !children ? null : children ? (
             <div
               onClick={(e) => e.stopPropagation()}
               className="max-w-[92vw] max-h-[90vh] overflow-auto transition-transform duration-(--dur-base) motion-reduce:transition-none cursor-default"

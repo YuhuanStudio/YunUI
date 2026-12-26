@@ -1,0 +1,109 @@
+`DataTable` 用两样东西画出一组记录：`columns` 与 `rows`。数据由宿主持有：表格只对拿到的内容排序和筛选，并回报读者做了什么。
+
+## 用 Table 还是 DataTable
+
+只用来阅读的少量行（价目、对照、汇总）用 [`Table`](/docs/components/table)。行由你自己写，不附带其他功能。
+
+读者要对行动手时用 `DataTable`：选取多行后一起处理、排序、筛选、调整或隐藏列，或行数有几百上千。
+
+## 引入
+
+```tsx
+import { DataTable, TagList, type DataTableColumn } from "@yuhuanowo/yunui/patterns";
+```
+
+## 记录
+
+<ComponentPreview title="客户列表">
+  <DataTableDemo />
+</ComponentPreview>
+
+```tsx
+const columns: DataTableColumn<Account>[] = [
+  { id: "name", header: "客户", width: 220, sortable: true, cell: (row) => row.name },
+  { id: "tags", header: "标签", cell: (row) => <TagList tags={row.tags} /> },
+  { id: "seats", header: "席位", align: "right", sortable: true, cell: (row) => row.seats },
+];
+
+<DataTable
+  columns={columns}
+  rows={accounts}
+  selectable
+  rowLabel={(row) => row.name}
+  bulkActions={[{ id: "export", label: "导出", onSelect: (ids) => exportRows(ids) }]}
+/>
+```
+
+行以 `row.id` 识别；字段名不同时传 `rowId`。数据变化时请给表格新的行对象，就像 React 状态一样。
+
+## 选取
+
+表头的复选框表示未选、部分、全选。按住 Shift 点击可选一段。选中行时，数量、清除与你的操作会盖在筛选标签原来的位置，表格不会移动。操作以数据给出（`id`、`label`、`onSelect`）：一行放不下的会整个收进“更多”菜单。
+
+选中的行只用复选框标示。左侧短线留给 `activeRow`，即当前打开的那一行。
+
+## 排序
+
+`sortable` 的表头依次为升序、降序、不排序。默认按 `sortValue` 或 `row[id]` 排序。由服务器排序时，传 `manualSort` 以及 `sort`、`onSortChange`。
+
+## 列
+
+拖动表头边缘调整宽度，双击则贴合内容。键盘操作时先聚焦边缘：方向键调宽（按住 Shift 更快），Home 与 End 到两端，Enter 贴合。横向滚动时第一列固定。“列”菜单可显示、隐藏与固定。以下状态都可由宿主持有：`columnWidths`、`hiddenColumns`、`pinnedColumns`。
+
+## 计算中的单元格
+
+设了 `pending` 的列，在 `state(row)` 给出其他结果之前，每个单元格都显示处理中。`state` 返回 `"ready"`、`"pending"`、`"error"` 或 `{ error: "原因" }`；传了 `onRetryCell` 时，失败的单元格带重试按钮。
+
+<ComponentPreview title="逐行填入的一列">
+  <DataTableWorkingDemo />
+</ComponentPreview>
+
+## 加载、空与失败
+
+<ComponentPreview title="状态">
+  <DataTableStatesDemo />
+</ComponentPreview>
+
+`filtered` 告诉表格行是你自己缩小过的（例如搜索框），没有行时就显示“无匹配”。
+
+## 大量行
+
+达到 100 行起，只绘制屏幕附近的行。设了 `maxHeight` 时表格在自身内滚动，表头保持在顶部。未绘制的行无法用浏览器的页内查找找到；请提供搜索框，或传 `virtualize={false}`。
+
+<ComponentPreview title="一千行">
+  <DataTableLargeDemo />
+</ComponentPreview>
+
+## 窄屏
+
+默认横向滚动。设 `responsive` 后，768px 以下每行变成一个有名称的小区块，本身没有边框。`card` 决定某列放在哪里：`title`（默认第一列）、`aside`（首行末尾，适合状态）、`line`（独占一行）、`meta`（一行弱化的信息）、`field`（左标签右值，默认）或 `none`。`cardCell` 给出卡片上的说法，例如“6 个席位”。
+
+## 分隔线
+
+行之间没有线，靠指针下的底色区分。密集的数字容易连成一片时，传 `lines`。
+
+## 属性
+
+<PropsTable
+  rows={[
+    { name: "columns", type: "DataTableColumn<Row>[]", description: "id、header、cell；label、icon、align、width、minWidth、sortable、sortValue、pinnable、hideable、resizable、pending、state。" },
+    { name: "rows", type: "Row[]", description: "要显示的记录。" },
+    { name: "rowId / rowLabel", type: "(row) => string", defaultValue: "row.id", description: "行的稳定标识，以及念给辅助技术的名称。" },
+    { name: "sort / defaultSort / onSortChange", type: "{ column, direction } | null", description: "排序。manualSort 时顺序由宿主决定。" },
+    { name: "selectable", type: "boolean | (row) => boolean", defaultValue: "false", description: "可否选取。" },
+    { name: "selected / defaultSelected / onSelectedChange", type: "string[]", description: "已选行的 id。" },
+    { name: "bulkActions", type: "DataTableAction[]", description: "id、label、icon、disabled、destructive、onSelect(ids, clear)。" },
+    { name: "activeRow / lines", type: "string / boolean", description: "当前打开的行（以左侧短线标示）；行间细线。" },
+    { name: "filters / filter / onFilterChange", type: "DataTableFilter<Row>[]", description: "带圆点与数量的筛选标签。match 决定保留哪些行；省略则由宿主筛选。" },
+    { name: "hiddenColumns、pinnedColumns、columnWidths", type: "string[] / Record", description: "列的排布，各有默认值与变更回调。" },
+    { name: "columnMenu / toolbar", type: "boolean / ReactNode", description: "“列”菜单，以及放在筛选标签旁的自有控件。" },
+    { name: "onRowClick / rowMenu", type: "(row) => void / (row) => ReactNode", description: "打开一行，以及行菜单里的 DropdownMenuItem。" },
+    { name: "onRetryCell", type: "(rowId, columnId) => void", description: "失败单元格的重试。" },
+    { name: "loading、loadingRows、error、onRetry、emptyState、filtered", type: "", description: "没有行时显示什么。" },
+    { name: "footer", type: "ReactNode", description: "行下方，放 Pagination 或合计。" },
+    { name: "maxHeight / responsive / virtualize", type: "number | string / boolean / boolean", description: "自身滚动与固定表头、窄屏卡片、只绘制可见行。" },
+    { name: "labels", type: "DataTableLabels", description: "表格显示或念出的所有文字。" },
+  ]}
+/>
+
+`TagList` 接收 `tags`、`renderTag` 与 `moreLabel`：一行内显示放得下的标签，其余以数量表示。

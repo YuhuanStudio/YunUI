@@ -23,6 +23,18 @@ import { AudioPlayer } from "@yuhuanowo/yunui/patterns";
   <AudioPlayerDemo />
 </ComponentPreview>
 
+## Waveform
+
+`peaks` (loudness 0 to 1) turns the seek bar into the shape of the sound; `waveform` works the peaks out from the file once the player is in view, and keeps the plain bar if the file cannot be read (another origin without CORS). Press, drag, or use the arrows (five seconds), Home and End.
+
+`Waveform` also stands alone. With `live` it draws levels as they happen, from a recording `MediaStream` or a function that returns the level. `audioPeaks(file)` returns the peaks of a `Blob` or a URL, to store with the file.
+
+<ComponentPreview title="Waveform">
+  <WaveformDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="AudioPlayer" />
+
+<PropsTable name="Waveform" />

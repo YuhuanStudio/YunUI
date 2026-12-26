@@ -184,11 +184,10 @@ export function Navbar({
             /* Centered with inset-x-0 + mx-auto, NOT -translate-x-1/2: a transformed ancestor
                is a backdrop root, so a transform here would kill any backdrop-filter nested
                below. (Note that this bar's OWN backdrop-blur is already a backdrop root for
-               anything inside it — which is why the mobile menu above is opaque rather than
-               frosted. Verified by measurement, not by eye.) */
+               anything inside it — which is why the mobile menu is opaque rather than frosted.) */
             aria-label={label}
             // design-ok: the bar floats over the page it belongs to; the one blur in the library
-            className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-raised flex items-center justify-between${className ? ` ${className}` : ""}`}
+                        className={`@container/yunui-nav fixed inset-x-0 mx-auto z-50 px-6 py-2.5 max-w-6xl w-[calc(100%-48px)] bg-background/80 backdrop-blur-xl border border-border rounded-full shadow-raised flex items-center justify-between${className ? ` ${className}` : ""}`}
         >
             {/* Logo */}
             <Link href={homeHref} className="flex items-center gap-2 min-w-0 rounded-full px-2 py-1 -mx-2 hover:bg-hover transition-colors duration-(--dur-base)">
@@ -268,8 +267,6 @@ export function Navbar({
                 )}
             </div>
 
-            {/* Mobile menu. Opaque and with no blur of its own: inside the bar's backdrop filter a nested one samples
-                nothing, and a translucent fill would let the page read through. */}
             {variant === "public" && menuOpen && (
                 <div className={cn(panelClass, "absolute left-0 right-0 top-full mt-2 flex max-h-[calc(100dvh-7rem)] flex-col overflow-y-auto p-1 @min-[720px]/yunui-nav:hidden")}>
                     {mobileMenuHeader}
@@ -283,7 +280,7 @@ export function Navbar({
                             <span className="min-w-0 truncate">{link.label}</span>
                         </Link>
                     ))}
-                    <div className="my-1 border-t border-hairline" />
+                    <div role="separator" className="h-2" />
                     {mobileMenuFooter ??
                         (languageSwitcher && (
                             <div className="px-2 py-1">{languageSwitcher}</div>

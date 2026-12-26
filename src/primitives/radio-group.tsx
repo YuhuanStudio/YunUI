@@ -9,6 +9,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { mirrorKey } from "../lib/roving";
 import { useKeptRef } from "../lib/lazy-overlay";
+import { useFieldControl } from "../lib/field-context";
 
 type Group = {
     value: string | null;
@@ -45,6 +46,8 @@ export const RadioGroup = React.forwardRef<
     forwarded,
 ) {
     const direction = useDirection(dir);
+    const control = useFieldControl({ id: props.id, "aria-describedby": props["aria-describedby"] });
+    const field = control.field;
     const [own, setOwn] = React.useState<string | null>(defaultValue ?? null);
     const value = valueProp ?? own;
     const latest = React.useRef(value);
@@ -90,7 +93,9 @@ export const RadioGroup = React.forwardRef<
                 aria-orientation={orientation}
                 data-disabled={disabled ? "" : undefined}
                 dir={direction}
+                {...(field ? { "aria-labelledby": field.labelId, "aria-invalid": field.invalid || undefined, "aria-required": field.required || required } : {})}
                 {...props}
+                {...(field ? { id: control.id, "aria-describedby": control.describedBy } : {})}
                 className={cn("grid gap-2", className)}
                 tabIndex={leaving ? -1 : 0}
                 style={{ outline: "none", ...style }}

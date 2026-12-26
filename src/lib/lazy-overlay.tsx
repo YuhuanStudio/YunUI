@@ -79,7 +79,7 @@ export function useKeptRef<T>(kept: React.RefObject<T | null>, forwarded: React.
 }
 
 /** The host's handler first; ours unless it prevented the default. */
-export function chain<E extends React.SyntheticEvent>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
+export function chain<E extends { defaultPrevented: boolean }>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
     return (event: E) => {
         theirs?.(event);
         if (!event.defaultPrevented) ours(event);

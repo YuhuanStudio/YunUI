@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { TextAction } from "../primitives/parts";
-import { CopyAction } from "../primitives/copy-action";
+import { CopyButton } from "../primitives/copy-button";
 import { useCopy } from "../lib/use-copy";
 
 export interface JsonViewLabels {
@@ -116,7 +116,7 @@ export function JsonView({ value, defaultDepth = 2, labels, invalid, onCopy, cla
             <TextAction onClick={() => { setDepth(0); setVersion((v) => v + 1); }}>{copy.collapseAll}</TextAction>
           </>
         ) : null}
-        <CopyAction copied={copied} onClick={doCopy}>{copied ? copy.copied : copy.copy}</CopyAction>
+        <CopyButton copied={copied} onClick={doCopy}>{copied ? copy.copied : copy.copy}</CopyButton>
       </div>
       {parsed.ok ? (
         <div className="overflow-x-auto font-mono text-xs leading-6" key={version}>

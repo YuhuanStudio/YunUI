@@ -1,0 +1,59 @@
+A list put in order by dragging a row's handle, with a mouse, a finger, a pen or the keyboard. The host gets the new order.
+
+## Import
+
+```tsx
+import { SortableList, useReorder } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+<ComponentPreview title="SortableList">
+  <SortableListDemo />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<SortableList
+  items={providers}
+  onReorder={setProviders}
+  getName={(p) => p.name}
+  renderItem={(p) => p.name}
+/>
+```
+
+Rows are keyed by `item.id`; give `getKey` for something else. `getName` names the handle and the spoken positions. `canMove` pins a row: it has no handle and no other row passes it. With `defaultItems` the list keeps its own order.
+
+Set the new order straight away in `onReorder`. If saving it fails, set the old one back.
+
+## Keyboard
+
+With the handle focused, Space or Enter picks the row up, Up, Down, Home and End move it, Space or Enter drops it and Escape puts it back. Each step is spoken. Leaving the handle also puts the row back.
+
+## Your own list
+
+`useReorder` is the behaviour without the look, for rows you draw yourself.
+
+```tsx
+const reorder = useReorder({ ids, onReorder: setOrder });
+
+<ul>
+  {ids.map((id) => (
+    <li key={id} {...reorder.item(id)}>
+      <button type="button" aria-label={`Move ${id}`} {...reorder.handle(id)}>⋮⋮</button>
+    </li>
+  ))}
+</ul>
+{reorder.status}
+```
+
+Rows are moved with `transform` while dragging, so nothing renders until the drop. Do not set `transform` or `transition` in a row's `style`. The moved row has `data-reorder="active"`.
+
+## Words
+
+`labels={{ handle, empty, instructions, pickedUp, moved, dropped, cancelled }}` replaces the English defaults.
+
+## Props
+
+<PropsTable name="SortableList" />

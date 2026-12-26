@@ -112,6 +112,22 @@ A file with `lines` is drawn as a diff, like `CodeBlock` (a written `+ ` or `- `
   <AgentTimelineHostDemo />
 </ComponentPreview>
 
+## Requests that lapsed
+
+A decision of `expired`, `timedout` or `failed` ends a request with one way on through `onAskAgain`: Ask again, Resume or Retry. `expiresIn` is a line the host counts down while the request waits.
+
+<ComponentPreview title="Lapsed requests">
+  <LapsedRequestsDemo />
+</ComponentPreview>
+
+## More on a tool row
+
+A tool entry can be `pending`, say its state in its own words (`statusText`), and end with `tags` and line counts (`additions`, `deletions`). `expandable: true` lets a row open whose content you show elsewhere (`onToggleRow` tells you when); `false` keeps it shut. An answer takes a `tabIndex` through `answerAttributes` or its own `attributes`, and `keyHints` can be a map from answer id to your own hint.
+
+<ComponentPreview title="Tool row options">
+  <ToolRowOptionsDemo />
+</ComponentPreview>
+
 ## Props
 
 For rendered tool content, the additive `AgentTimelineToolEntryBlock.outputContent`

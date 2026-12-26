@@ -4,12 +4,14 @@ import * as React from "react";
 // The types are Radix's; the parts are the library's own, with the markup, keys and focus of Radix's Tabs.
 import type * as TabsPrimitive from "@radix-ui/react-tabs";
 import { useDirection } from "@radix-ui/react-direction";
+import { X } from "lucide-react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/cn";
 import { useKeptRef } from "../lib/lazy-overlay";
 import { mirrorKey, rovingIndex } from "../lib/roving";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { useSlidingPill } from "../lib/use-sliding-pill";
+import { useTabRow } from "../lib/use-tab-row";
 
 type State = {
     value: string;
@@ -26,7 +28,9 @@ function useTabs(part: string) {
     return tabs;
 }
 /** What the list keeps for its tabs: which one Tab goes back to. */
-const ListContext = React.createContext<{ stop: string | null; setStop: (value: string) => void; leave: () => void; loop: boolean } | null>(null);
+const ListContext = React.createContext<{ stop: string | null; setStop: (value: string) => void; leave: () => void; loop: boolean; offer: (closer: Closer | null) => void } | null>(null);
+/** How the chosen tab is closed by someone who cannot reach its cross or a Delete key. */
+type Closer = { label: string; close: () => void };
 
 /** Manages the active tab. Compose with TabsList/TabsTrigger/TabsContent. */
 export const Tabs = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>>(function Tabs(
@@ -110,12 +114,14 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
         const tabs = useTabs("TabsList");
         const { containerRef, pillRef } = useSlidingPill<HTMLDivElement, HTMLSpanElement>('[data-state="active"]', [indicator], "data-state");
         const setRef = useKeptRef(containerRef, forwarded);
+        useTabRow(containerRef, '[role="tab"]', '[role="tab"][data-state="active"]');
         const [stop, setStop] = React.useState<string | null>(null);
         const [leaving, setLeaving] = React.useState(false);
         const byMouse = React.useRef(false);
+        const [closer, offer] = React.useState<Closer | null>(null);
         const Comp = asChild ? Slot : "div";
         return (
-            <ListContext.Provider value={{ stop, setStop, leave: () => setLeaving(true), loop }}>
+            <ListContext.Provider value={{ stop, setStop, leave: () => setLeaving(true), loop, offer }}>
                 <Comp
                     ref={setRef}
                     role="tablist"
@@ -145,6 +151,9 @@ export const TabsList = React.forwardRef<React.ComponentRef<typeof TabsPrimitive
                     {indicator && !asChild && <TabsPill ref={pillRef} />}
                     {children}
                 </Comp>
+                {/* A touch screen reader has no Delete key and cannot press a picture inside a tab: this is its button.
+                    Beside the list, since a list of tabs holds only tabs, and out of the Tab order. */}
+                {closer && <button type="button" tabIndex={-1} data-tab-closer="" className="sr-only focus-ring" onClick={closer.close}>{closer.label}</button>}
             </ListContext.Provider>
         );
     }
@@ -156,16 +165,60 @@ const enabledTabs = (list: Element) => Array.from(list.querySelectorAll<HTMLElem
 /** Clickable tab that activates its matching TabsContent. */
 export const TabsTrigger = React.forwardRef<
     React.ComponentRef<typeof TabsPrimitive.Trigger>,
-    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, value, disabled = false, asChild, onMouseDown, onKeyDown, onFocus, ...props }, ref) => {
+    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
+        /**
+         * Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the
+         * mouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`.
+         */
+        onClose?: () => void;
+        /** Name of the button that closes the chosen tab for screen readers. @defaultValue "Close {tab}" */
+        closeLabel?: string;
+    }
+>(({ className, value, disabled = false, asChild, onMouseDown, onKeyDown, onFocus, onClick, onAuxClick, onClose, closeLabel, children, ...props }, ref) => {
     const tabs = useTabs("TabsTrigger");
     const list = React.useContext(ListContext);
     if (!list) throw new Error("`TabsTrigger` must be used within `TabsList`");
     const on = tabs.value === value;
     const Comp = asChild ? Slot : "button";
+    const closable = !!onClose && !asChild && !disabled;
+    const node = React.useRef<HTMLButtonElement>(null);
+    /** The neighbour that takes the focus when this tab, which had it, is removed. */
+    const heir = React.useRef<HTMLElement | null>(null);
+    useIsomorphicLayoutEffect(() => () => {
+        const next = heir.current;
+        // after the commit that removes it: by then the focus has fallen to the page
+        if (next) queueMicrotask(() => {
+            if (next.isConnected && (!document.activeElement || document.activeElement === document.body)) next.focus();
+        });
+    }, []);
+    const close = () => {
+        const owner = node.current?.closest('[role="tablist"]');
+        if (!owner) return;
+        const items = enabledTabs(owner);
+        const at = items.indexOf(node.current!);
+        const next = items[at + 1] ?? items[at - 1];
+        const from = document.activeElement;
+        // from the screen reader's button: off it first, so that the neighbour takes the focus and not the button,
+        // which is about to name another tab
+        const asked = from instanceof HTMLElement && from.hasAttribute("data-tab-closer");
+        if (asked) from.blur();
+        heir.current = asked || owner.contains(from) ? next ?? null : null;
+        if (on && next) tabs.choose(next.id.slice(`${tabs.baseId}-trigger-`.length));
+        onClose!();
+    };
+    const latestClose = React.useRef(close);
+    latestClose.current = close;
+    const offer = list.offer;
+    React.useEffect(() => {
+        if (!on || !closable) return;
+        offer({ label: closeLabel ?? `Close ${node.current?.textContent ?? ""}`, close: () => latestClose.current() });
+        return () => offer(null);
+    }, [on, closable, closeLabel, offer, value]);
+    const onCross = (event: React.SyntheticEvent) => closable && !!(event.target as Element).closest?.("[data-tab-close]");
     return (
         <Comp
             type="button"
+            aria-keyshortcuts={closable ? "Delete" : undefined}
             role="tab"
             aria-selected={on}
             aria-controls={`${tabs.baseId}-content-${value}`}
@@ -176,11 +229,23 @@ export const TabsTrigger = React.forwardRef<
             data-orientation={tabs.orientation}
             {...props}
             tabIndex={(list.stop ?? tabs.value) === value ? 0 : -1}
-            ref={ref}
+            ref={useKeptRef(node, ref)}
             className={tabsTriggerClass(className)}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+                onClick?.(event);
+                if (!event.defaultPrevented && onCross(event)) close();
+            }}
+            onAuxClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+                onAuxClick?.(event);
+                if (event.defaultPrevented || !closable || event.button !== 1) return;
+                event.preventDefault();
+                close();
+            }}
             onMouseDown={(event: React.MouseEvent<HTMLButtonElement>) => {
                 onMouseDown?.(event);
                 if (event.defaultPrevented) return;
+                // the cross does not choose the tab it closes, and the middle button does not start an auto-scroll
+                if (onCross(event) || (closable && event.button === 1)) return event.preventDefault();
                 if (disabled) return event.preventDefault();
                 list.setStop(value);
                 if (event.button === 0 && !event.ctrlKey) tabs.choose(value);
@@ -196,6 +261,10 @@ export const TabsTrigger = React.forwardRef<
                 onKeyDown?.(event);
                 if (event.defaultPrevented) return;
                 if (event.key === " " || event.key === "Enter") return tabs.choose(value);
+                if (closable && (event.key === "Delete" || event.key === "Backspace")) {
+                    event.preventDefault();
+                    return close();
+                }
                 if (event.key === "Tab" && event.shiftKey) return list.leave();
                 if (event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                 let key = event.key === "PageUp" ? "Home" : event.key === "PageDown" ? "End" : event.key;
@@ -211,7 +280,18 @@ export const TabsTrigger = React.forwardRef<
                 if (!list.loop && key.startsWith("Arrow") && Math.abs(to - at) > 1) to = at;
                 items[to]?.focus();
             }}
-        />
+        >
+            {closable ? (
+                <>
+                    {children}
+                    {/* a picture, not a button: a tab holds no controls, and the keys above do the same. Above the tab's own
+                        grown touch target, which would otherwise take the tap */}
+                    <span aria-hidden data-tab-close="" className="relative z-10 -me-1.5 inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hit-area hover:bg-hover hover:text-foreground">
+                        <X className="size-3" />
+                    </span>
+                </>
+            ) : children}
+        </Comp>
     );
 });
 TabsTrigger.displayName = "TabsTrigger";

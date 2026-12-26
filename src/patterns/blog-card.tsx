@@ -42,9 +42,9 @@ export interface BlogLabels {
   readingTime?: (minutes: number) => string;
 }
 
-/** A tag that goes somewhere: 24px, quiet. Shared with `BlogPostHeader`. */
+/** A tag that goes somewhere: quiet words in a 24px target, so the category keeps the only pill. Shared with `BlogPostHeader`. */
 export const blogTagClass =
-  "inline-flex h-6 max-w-full items-center truncate rounded-full bg-hover px-2.5 text-xs text-soft transition-colors hover:bg-selected hover:text-foreground focus-ring";
+  "inline-flex h-6 max-w-full items-center truncate rounded-full text-xs text-muted-foreground transition-colors hover:text-foreground focus-ring";
 
 /** Blog post preview card with cover image, category, meta (date/reading time/author), and tags. */
 export function BlogCard({
@@ -82,7 +82,7 @@ export function BlogCard({
               loading="lazy"
               decoding="async"
               alt=""
-              className="h-full w-full object-cover transition-transform duration-(--dur-slow) group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+              className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-faint">
@@ -132,7 +132,7 @@ export function BlogCard({
           {/* Tags — sit above the stretched link (z-10) and route through the
               adapter Link instead of a full-page reload. */}
           {tags && tags.length > 0 && (
-            <div className="relative z-10 flex flex-wrap gap-1 mt-3">
+            <div className="relative z-10 mt-2 flex flex-wrap gap-x-3">
               {tags.slice(0, 3).map((tag) => (
                 <Link
                   key={tag}

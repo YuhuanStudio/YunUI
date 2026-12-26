@@ -1,0 +1,45 @@
+把一个值放进剪贴板并告知用户。`CopyField` 在一行里显示值；`CopyButton` 是单独的按钮。
+
+## 导入
+
+```tsx
+import { CopyButton, CopyField, useCopy } from "@yuhuanowo/yunui";
+```
+
+## 复制字段
+
+放不下的值从中间截断，两端都看得到。`secret` 在用户显示之前只画圆点，不显示也可以复制。`showOnce` 在字段下方说明该值之后不会再显示。
+
+<ComponentPreview title="CopyField">
+  <CopyFieldDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 复制按钮
+
+文本进入剪贴板后，文字和图标随之改变，按钮宽度不变。`iconOnly` 只保留图标。`DetailRow` 提供 `copyValue`，在值后面放同一个按钮。
+
+<ComponentPreview title="CopyButton">
+  <CopyButtonDemo lang="zh-CN" />
+</ComponentPreview>
+
+## useCopy
+
+两者背后的状态，可用于自定义控件。`copy` 接收文本，或一个自行写剪贴板的函数。
+
+```tsx
+const { state, copy } = useCopy();
+// state: "idle" | "copied" | "failed"
+<button onClick={() => copy(text)}>{state === "copied" ? "Copied" : "Copy"}</button>
+```
+
+## 说明
+
+- 所有文字都可以通过 `labels` 替换。
+- 结果会以礼貌方式读出。没有剪贴板接口的页面（纯 HTTP）使用后备方法；仍然失败时按钮会说明，机密值会显示出来以便手动选取。
+- 手动选中被截断的值并复制，得到的是完整的值。
+
+## 属性
+
+<PropsTable name="CopyField" />
+
+<PropsTable name="CopyButton" />

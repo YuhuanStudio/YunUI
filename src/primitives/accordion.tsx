@@ -65,7 +65,7 @@ export const Accordion = React.forwardRef<
     const group: Group = { open: many ? (value as string[]) : value ? [value as string] : [], set, collapsible: many || collapsible, disabled, orientation };
     return (
         <GroupContext.Provider value={group}>
-            {/* One surface with hairlines, as `FAQ` and every other list of rows. The rows were separate cards once, so
+            {/* One surface, no lines, as `FAQ` and every other list of rows. The rows were separate cards once, so
                 hosts still pass `space-y-*`, which would now push the first line of each row down. */}
             <div
                 ref={ref}

@@ -125,7 +125,7 @@ function SubJobs({ jobs, depth, labels }: { jobs: readonly AgentSubJob[]; depth:
 }
 
 /**
- * A long job an assistant runs in the background. One line says what it is and where it has got to, a hairline shows how
+ * A long job an assistant runs in the background. One line says what it is and where it has got to, a short bar shows how
  * far, and the steps and sub-agents sit under it: open until it is over, then folded. Presentational: the host runs the
  * job, reports `status` / `done` / `total` / `steps`, and handles stop, pause and resume.
  */
@@ -153,10 +153,10 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
       aria-label={typeof title === "string" ? title : undefined}
       className={cn("min-w-0 text-ui", !compact && "overflow-hidden rounded-2xl border border-border bg-card text-foreground", className)}
     >
-      <div className={cn("flex min-h-11 items-center gap-1", !compact && "pl-(--row-x) pr-(--row-x)")}>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 py-1">
+      <div className={cn("flex min-h-11 gap-1", compact ? "items-center" : "items-start pl-(--row-x) pr-2 pt-2")}>
+        <div className={cn("flex min-w-0 flex-1", compact ? "flex-wrap items-center gap-x-3 py-1" : "flex-col items-start pb-2 pt-1")}>
           {!compact && (
-            <span className="flex min-w-0 max-w-full items-center gap-2 font-medium">
+            <span className="flex min-w-0 max-w-full items-center gap-2 text-sm font-semibold">
               {icon != null && <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">{icon}</span>}
               <span title={typeof title === "string" ? title : undefined} className="truncate">{title}</span>
             </span>
@@ -167,7 +167,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
               <span title={statusText} className={cn("truncate", status === "waiting" && "font-medium text-foreground")}>{statusText ?? L[status] ?? HELD_WORDS[status]}</span>
             </span>
           ) : !isHeld(status) && (statusText != null || stopping) ? (
-            <AgentRunStatus label={statusText ?? L.stopping ?? "Stopping…"} phase={PHASE[status]} active={running || stopping} className="min-h-0 min-w-0 py-0 text-xs" />
+            <AgentRunStatus label={statusText ?? L.stopping ?? "Stopping…"} phase={PHASE[status]} active={running || stopping} className={cn("min-h-0 min-w-0 py-0 text-xs [&_*]:font-normal", running && hasBody && !compact && "[&_[data-run-status-indicator]]:hidden")} />
           ) : null}
         </div>
         {running && onPause && <IconAction size="md" label={L.pause ?? "Pause"} onClick={onPause}><Pause aria-hidden /></IconAction>}
@@ -179,7 +179,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
           </IconAction>
         )}
       </div>
-      {!over && status !== "queued" && total > 0 && <Progress value={pct} className="h-0.5 rounded-none bg-selected" aria-label={L.progress ?? "Progress"} />}
+      {!over && status !== "queued" && total > 0 && <Progress value={pct} className={cn("h-1", !compact && "mx-(--row-x) mb-2.5 w-auto")} aria-label={L.progress ?? "Progress"} />}
       {hasBody && (
         <div
           id={stepsId}
@@ -188,7 +188,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
           className={cn("grid transition-[grid-template-rows,opacity] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
         >
           <div className={cn("min-h-0 overflow-hidden", compact && open && "max-h-48 overflow-y-auto")}>
-            <ul className={cn(!compact && "py-1")}>
+            <ul className={cn(!compact && "pb-2")}>
               {steps.map((step) => (
                 <li key={step.id} data-status={step.status} className="relative flex min-h-8 min-w-0 items-start gap-2 py-1.5 pl-(--row-x) pr-(--row-x) leading-5">
                   {step.status === "running" && <NavStateIndicator active running />}
@@ -206,7 +206,7 @@ export function AgentJobCard({ title, icon, status, done = 0, total = 0, statusT
           </div>
         </div>
       )}
-      {result != null && <div className={cn(!compact && "border-t border-hairline p-2")}>{result}</div>}
+      {result != null && <div className={cn(!compact && "px-0.5 pb-1.5")}>{result}</div>}
     </div>
   );
 }

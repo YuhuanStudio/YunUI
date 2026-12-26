@@ -8,7 +8,7 @@ import {
 import { cn } from "../lib/cn";
 import { CodeLines, type CodeLine } from "../patterns/code-block";
 import { IconTile } from "../primitives/icon-tile";
-import { TextAction } from "../primitives/parts";
+import { Chevron, TextAction } from "../primitives/parts";
 
 /** What an assistant produced or used; picks its default mark. A kind the component does not know gets the document mark. */
 export type ArtifactKind =
@@ -39,35 +39,49 @@ export function ArtifactKindIcon({ kind }: { kind: ArtifactKind }) {
   return <Icon />;
 }
 
-/** The mark of an artifact kind in YunUI's rounded-square tile. */
+/** The mark of an artifact kind on a ground of its own, for a grid of covers. In a row or a card an icon stands bare. */
 export function ArtifactKindTile({ kind, size = 36, className }: { kind: ArtifactKind; size?: number; className?: string }) {
   return (
+    // design-ok: a cover in a grid is a picture of its own, so it has a ground
     <IconTile size={size} className={className}>
       <ArtifactKindIcon kind={kind} />
     </IconTile>
   );
 }
 
-/** One file of a change, as lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`). */
+/** One file of a change. */
 export interface ArtifactChange {
+  /** Its path: the folder is drawn quieter than the file's own name. */
   name: string;
-  lines: readonly CodeLine[];
+  /** Lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`). With them the file opens. */
+  lines?: readonly CodeLine[];
+  /** Counts, where the lines are not given or are only a part. */
+  added?: number;
+  removed?: number;
+  /** A word beside the counts: "New", "Renamed", "Deleted". */
+  tag?: React.ReactNode;
+  /** Opens the file in the host instead of its lines here. */
+  onOpen?: () => void;
+  /** Whether its lines are drawn at first. Default: when it is the only file, or the whole change is short (60 lines). */
+  defaultOpen?: boolean;
 }
 
 export interface ArtifactCardProps {
   title: React.ReactNode;
   /** What it is (document, code, web, data, image…): its default mark. `icon` wins when both are given. */
   kind?: ArtifactKind;
-  /** `card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint. */
+  /** `card` (default) is a bordered card; `row` is a borderless line for a list. */
   variant?: "card" | "row";
-  /** "Report · 12 sections" */
+  /** "Report · 12 sections". Stands after the title, and under it where there is no room. */
   meta?: React.ReactNode;
   /** A look inside, under the title: a thumbnail or a few lines. Clipped to a short block; `card` only. */
   preview?: React.ReactNode;
-  /** The changed files, for `kind="diff"`: each with its counts, line numbers and marked lines. `card` only. */
+  /** The changed files, for `kind="diff"`: a row each with its counts, which opens on its lines. `card` only. */
   changes?: readonly ArtifactChange[];
+  /** Files shown before "Show more". @defaultValue 5 */
+  maxFiles?: number;
   /** What a screen reader hears before a changed line. @defaultValue "Added:" and "Removed:" */
-  changeLabels?: { added?: string; removed?: string; showAll?: (lines: number) => string };
+  changeLabels?: { added?: string; removed?: string; showAll?: (lines: number) => string; moreFiles?: (files: number) => string };
   /** The leading mark (an icon); a document icon by default. */
   icon?: React.ReactNode;
   /** Host actions (open, export…). */
@@ -77,34 +91,84 @@ export interface ArtifactCardProps {
   className?: string;
 }
 
-/** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
 /** Lines of a change drawn before "Show all": a generated file can bring thousands. */
 const LINES_SHOWN = 200;
+/** A change of at most this many lines is drawn open. */
+const SHORT = 60;
 
-export function ArtifactCard({ title, kind, variant = "card", meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps) {
-  const row = variant === "row";
+function counts(file: ArtifactChange) {
+  let added = 0;
+  let removed = 0;
+  for (const line of file.lines ?? []) {
+    if (line.kind === "add") added += 1;
+    else if (line.kind === "remove") removed += 1;
+  }
+  return { added: file.added ?? added, removed: file.removed ?? removed };
+}
+
+function Counts({ added, removed }: { added: number; removed: number }) {
+  if (!added && !removed) return null;
+  return (
+    <span className="flex shrink-0 gap-1.5 text-xs tabular-nums">
+      {added > 0 && <span className="text-success">+{added}</span>}
+      {removed > 0 && <span className="text-error">−{removed}</span>}
+    </span>
+  );
+}
+
+function ChangedFile({ file, short, labels }: { file: ArtifactChange; short: boolean; labels: ArtifactCardProps["changeLabels"] }) {
+  const lines = file.lines ?? [];
+  const [open, setOpen] = React.useState(file.defaultOpen ?? short);
   const [all, setAll] = React.useState(false);
-  const total = changes?.reduce((sum, file) => sum + file.lines.length, 0) ?? 0;
-  let room = all ? Infinity : LINES_SHOWN;
-  const name = typeof title === "string" ? title : undefined;
-  const words = (
+  const id = React.useId();
+  const folds = lines.length > 0 && !file.onOpen;
+  const shown = open && folds;
+  const cut = file.name.lastIndexOf("/") + 1;
+  const row = (
     <>
-      <span title={name} className={cn("block truncate", row ? "text-ui font-medium" : "text-sm font-semibold")}>{title}</span>
-      {meta != null && <span className="block truncate text-xs text-muted-foreground">{meta}</span>}
+      <span aria-hidden className="flex w-4 shrink-0 justify-center text-muted-foreground">{folds ? <Chevron open={open} /> : <File className="size-3.5" />}</span>
+      <span title={file.name} className="flex min-w-0 flex-1 font-mono text-xs">
+        <span className="min-w-0 truncate text-muted-foreground">{file.name.slice(0, cut)}</span>
+        <span className="max-w-full shrink-0 truncate text-foreground">{file.name.slice(cut)}</span>
+      </span>
+      {file.tag != null && <span className="shrink-0 text-xs text-muted-foreground">{file.tag}</span>}
+      <Counts {...counts(file)} />
     </>
   );
-  const head = (
-    <div className={cn("flex items-center gap-3", row ? "min-h-11 px-2 py-1.5" : "p-3")}>
-      <IconTile size={row ? 32 : 36}>{icon ?? (kind ? <ArtifactKindIcon kind={kind} /> : <FileText />)}</IconTile>
-      {onOpen ? (
-        <button type="button" onClick={onOpen} aria-label={openLabel} className="flex min-h-6 min-w-0 flex-1 flex-col justify-center rounded-md text-left focus-ring">
-          {words}
-        </button>
-      ) : (
-        <div className="min-w-0 flex-1">{words}</div>
+  const look = "flex h-8 w-full min-w-0 items-center gap-2 rounded-xl px-3 text-left";
+  return (
+    <section aria-label={file.name}>
+      {folds || file.onOpen ? (
+        <button type="button" onClick={file.onOpen ?? (() => setOpen(!open))} aria-expanded={folds ? open : undefined} aria-controls={shown ? id : undefined} className={cn(look, "transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")}>{row}</button>
+      ) : <div className={look}>{row}</div>}
+      {shown && (
+        <div id={id} className="mx-3 mb-2 mt-0.5 overflow-hidden rounded-xl bg-muted-soft">
+          <pre tabIndex={0} aria-label={file.name} className="m-0 max-h-72 overflow-auto px-3 py-2 text-xs leading-5 focus-ring-inset">
+            <CodeLines lines={all ? lines : lines.slice(0, LINES_SHOWN)} showLineNumbers marks={{ add: labels?.added ?? "Added:", remove: labels?.removed ?? "Removed:", highlight: "" }} />
+          </pre>
+          {!all && lines.length > LINES_SHOWN && <TextAction onClick={() => setAll(true)} className="mx-3 mb-1">{labels?.showAll?.(lines.length) ?? `Show all ${lines.length} lines`}</TextAction>}
+        </div>
       )}
-      {actions != null && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
-    </div>
+    </section>
+  );
+}
+
+/** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
+export function ArtifactCard({ title, kind, variant = "card", meta, preview, changes, maxFiles = 5, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps) {
+  const row = variant === "row";
+  const files = row ? [] : changes ?? [];
+  const [everyFile, setEveryFile] = React.useState(false);
+  // "Show 1 more" takes the room of the one it hides
+  const listed = everyFile || files.length <= maxFiles + 1 ? files : files.slice(0, maxFiles);
+  const short = files.length === 1 || files.reduce((sum, file) => sum + (file.lines?.length ?? 0), 0) <= SHORT;
+  const sum = files.map(counts).reduce((a, b) => ({ added: a.added + b.added, removed: a.removed + b.removed }), { added: 0, removed: 0 });
+  const name = typeof title === "string" ? title : undefined;
+  const words = (
+    // the note stands after the title, or under it where the card is narrow
+    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+      <span title={name} className={cn("max-w-full truncate", row ? "text-ui font-medium" : "text-sm font-semibold")}>{title}</span>
+      {meta != null && <span className="max-w-full truncate text-xs text-muted-foreground">{meta}</span>}
+    </span>
   );
   return (
     <div
@@ -112,43 +176,27 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, cha
       data-yunui="artifact-card"
       data-variant={variant}
     >
-      {head}
-      {!row && changes && changes.length > 0 && (
-        <div data-yunui="artifact-changes" className="max-h-80 overflow-y-auto border-t border-hairline">
-          {changes.map((file) => {
-            // counts are the whole file's, the lines drawn are what is left of the card's share
-            let added = 0;
-            let removed = 0;
-            for (const line of file.lines) {
-              if (line.kind === "add") added += 1;
-              else if (line.kind === "remove") removed += 1;
-            }
-            const shown = file.lines.length <= room ? file.lines : file.lines.slice(0, room);
-            room -= shown.length;
-            return (
-              <section key={file.name} aria-label={file.name} className="[&+&]:border-t [&+&]:border-hairline">
-                <div className="sticky top-0 z-10 flex h-8 items-center gap-3 bg-card px-3 text-xs">
-                  <span title={file.name} className="min-w-0 flex-1 truncate font-mono text-soft">{file.name}</span>
-                  <span className="flex shrink-0 gap-1.5 tabular-nums">
-                    {added > 0 && <span className="text-success">+{added}</span>}
-                    {removed > 0 && <span className="text-error">−{removed}</span>}
-                  </span>
-                </div>
-                <pre tabIndex={0} aria-label={file.name} className="m-0 overflow-x-auto px-3 pb-2 text-xs leading-5 focus-ring-inset">
-                  <CodeLines lines={shown} showLineNumbers marks={{ add: changeLabels?.added ?? "Added:", remove: changeLabels?.removed ?? "Removed:", highlight: "" }} />
-                </pre>
-              </section>
-            );
-          })}
-          {!all && total > LINES_SHOWN ? (
-            <div className="border-t border-hairline px-3 py-1">
-              <TextAction onClick={() => setAll(true)}>{changeLabels?.showAll?.(total) ?? `Show all ${total} lines`}</TextAction>
-            </div>
-          ) : null}
+      <div className={cn("flex items-start gap-2", row ? "min-h-8 px-3 py-1.5" : "px-4", !row && (files.length > 0 ? "pb-1 pt-3" : "py-3"))}>
+        <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4">{icon ?? (kind ? <ArtifactKindIcon kind={kind} /> : <FileText />)}</span>
+        {onOpen ? (
+          <button type="button" onClick={onOpen} aria-label={openLabel} className="flex min-w-0 flex-1 rounded-md text-left focus-ring">{words}</button>
+        ) : words}
+        {files.length > 1 && <span className="flex h-5 items-center"><Counts {...sum} /></span>}
+        {actions != null && <div className="-my-1 flex shrink-0 items-center gap-1">{actions}</div>}
+      </div>
+      {files.length > 0 && (
+        <div data-yunui="artifact-changes" className="px-1 pb-1">
+          {listed.map((file) => <ChangedFile key={file.name} file={file} short={short} labels={changeLabels} />)}
+          {listed.length < files.length && (
+            // design-ok: a row of the list, set in like the files above it
+            <button type="button" onClick={() => setEveryFile(true)} className="flex h-8 w-full items-center rounded-xl pl-9 pr-3 text-left text-xs text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring-inset">
+              {changeLabels?.moreFiles?.(files.length - listed.length) ?? `Show ${files.length - listed.length} more`}
+            </button>
+          )}
         </div>
       )}
       {!row && preview != null && (
-        <div data-yunui="artifact-preview" className="max-h-40 overflow-hidden border-t border-hairline p-3 text-xs text-muted-foreground [&_img]:w-full [&_img]:rounded-lg">
+        <div data-yunui="artifact-preview" className="max-h-40 overflow-hidden px-4 pb-4 pl-10 text-xs text-muted-foreground [&_img]:w-full [&_img]:rounded-xl">
           {preview}
         </div>
       )}

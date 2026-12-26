@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { useFieldControl } from "../lib/field-context";
 
 export interface SwitchProps extends Omit<
     ButtonHTMLAttributes<HTMLButtonElement>,
@@ -69,7 +70,8 @@ const variantClasses = {
 
 /** Controlled on/off toggle rendered as an accessible switch button. */
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
-    ({ checked, onCheckedChange, disabled = false, size = "sm", variant = "default", className = "", id, label, ...props }, ref) => {
+    ({ checked, onCheckedChange, disabled = false, size = "sm", variant = "default", className = "", id, label, "aria-describedby": describedBy, ...props }, ref) => {
+        const control = useFieldControl({ id, "aria-describedby": describedBy });
         const sizeClass = sizeClasses[size];
         const variantClass = variantClasses[variant];
 
@@ -84,7 +86,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 // unconditional `aria-label={label}` would blank out an
                 // aria-label the caller passed directly.
                 {...(label ? { "aria-label": label } : {})}
-                id={id}
+                id={control.field ? control.id : id}
+                aria-describedby={control.describedBy}
+                {...(control.field ? { "aria-invalid": control.field.invalid || undefined, "aria-required": control.field.required || undefined } : {})}
                 onClick={() => !disabled && onCheckedChange(!checked)}
                 disabled={disabled}
                 // the pressable area is at least 24px tall, and reaches further for a finger
@@ -92,7 +96,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                     relative after:absolute after:inset-x-0 after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     yunui-switch ${sizeClass.track} rounded-full border-2 flex items-center px-0.5
                     transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
-                    focus-ring
+                    focus-ring aria-[invalid=true]:border-(--error)
                     ${checked ? variantClass.checkedTrack : variantClass.uncheckedTrack}
                     ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                     ${className}

@@ -22,7 +22,7 @@ export interface ContextChunk {
   badge?: string;
   /** A web page's host. Without a `badge`, the source chip is marked with the site's initial (or a globe for an IP or localhost). */
   domain?: string;
-  /** The card's leading mark, drawn in a rounded-square tile (a file-type icon, a globe). A generic text mark by default. */
+  /** The card's leading mark, drawn bare at 14px (a file-type icon, a globe). A generic text mark by default. */
   icon?: React.ReactNode;
   chars?: React.ReactNode;
   href?: string;
@@ -122,7 +122,7 @@ export function ContextCards({
         return (
           <article key={chunk.id} aria-labelledby={titleId} data-selected={chunk.selected ? "true" : undefined} className={cn("flex min-w-0 flex-col rounded-2xl border border-border bg-card", compact ? "gap-1.5 p-3" : "gap-2 p-4", chunk.selected && "border-ring")}>
             <div className="flex min-w-0 items-center gap-2">
-              <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-tile text-muted-foreground [&_svg]:size-3.5">{chunk.icon ?? <AlignLeft />}</span>
+              <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5">{chunk.icon ?? <AlignLeft />}</span>
               <span id={titleId} title={chunk.title} className="min-w-0 truncate text-ui font-medium text-foreground">{chunk.title}</span>
               {chunk.chars != null ? <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">{chunk.chars}</span> : null}
             </div>

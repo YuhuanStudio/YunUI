@@ -76,7 +76,9 @@ export {
 } from "./primitives/segment-meter";
 export { ScrollFade, SCROLL_FADE_DEPTH, hasMoreBelow, type ScrollFadeProps } from "./primitives/scroll-fade";
 export { balancedBreaks } from "./lib/balanced-breaks";
-export { FileDropzone, type FileDropzoneProps } from "./primitives/file-dropzone";
+export { FileDropzone, type FileDropzoneProps, type FileDropzoneLabels, type FileRefusal, type RefusedFile } from "./primitives/file-dropzone";
+export { type UploadItem } from "./primitives/file-list";
+export { formatBytes } from "./lib/format";
 export {
   AreaChart,
   type AreaChartProps,
@@ -102,6 +104,8 @@ export {
 } from "./primitives/distribution-charts";
 export { MetricChartGroup, useMetricGroup, type MetricChartGroupProps } from "./primitives/metric-group";
 export { Toaster, toast, type ToastAction, type ToastOptions } from "./primitives/toast";
+
+export { Pager, type PagerProps, type PagerLabels } from "./primitives/pager";
 
 // Utilities
 export { cn } from "./lib/cn";
@@ -143,3 +147,5 @@ export {
   type CommandPaletteProps,
   type CommandPaletteItem,
 } from "./primitives/command-palette";
+export { SortableList, type SortableListProps, type SortableListLabels } from "./primitives/sortable-list";
+export { useReorder, type UseReorder, type UseReorderOptions, type ReorderMove, type ReorderLabels, type ReorderItemProps, type ReorderHandleProps } from "./lib/use-reorder";

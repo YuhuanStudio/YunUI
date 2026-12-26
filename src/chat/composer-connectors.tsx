@@ -72,7 +72,7 @@ export function ComposerConnectorList({ connectors, labels }: { connectors: Chat
         })}
       </ul>
       {connectors.onManage && (
-        <div className="mt-1 border-t border-hairline pt-1">
+        <div className="mt-2">
           <button type="button" onClick={connectors.onManage} className="dropdown-item min-h-8 w-full text-left focus-ring-inset">{labels?.manageConnectors ?? "Manage connectors"}</button>
         </div>
       )}

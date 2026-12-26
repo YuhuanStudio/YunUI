@@ -39,6 +39,16 @@ import { FileDropzone } from "@yuhuanowo/yunui";
   <FileDropzoneDemo />
 </ComponentPreview>
 
+## Limits and the upload list
+
+`maxSize`, `maxFiles` and `accept` (checked for dropped and pasted files too) turn files away, each listed with its reason and reported to `onReject`. `paste` takes files pasted anywhere outside a text field.
+
+The host uploads: hand back `items` with `progress`, `status` and `error`, and they are listed with a bar, a retry and a remove button. Images get a preview. Only the row whose item changed is drawn again.
+
+<ComponentPreview title="Upload queue">
+  <UploadQueueDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="FileDropzone" />

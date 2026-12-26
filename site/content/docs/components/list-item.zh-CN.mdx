@@ -1,6 +1,6 @@
 import { ListItem } from "yunui";
 
-用于搜索结果、选择列表等结果列表的全宽、左对齐可选行，采用 `.dropdown-item` 样式，高度至少 32px，纯字符串过长时以省略号截断。把每一行放进 `divide-y` 列表的 `<li>` 中。使用 `asChild` 可把链接样式化为一行。
+用于搜索结果、选择列表等结果列表的全宽、左对齐可选行，采用 `.dropdown-item` 样式，高度至少 32px，纯字符串过长时以省略号截断。把每一行放进 `<li>`，行与行之间不画线。使用 `asChild` 可把链接样式化为一行。
 
 ## 导入
 
@@ -12,13 +12,13 @@ import { ListItem } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="结果列表"
-  code={`<ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  code={`<ul className="rounded-2xl border border-border bg-card p-1">
   <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
   <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
   <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
 </ul>`}
 >
-  <ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  <ul className="rounded-2xl border border-border bg-card p-1">
     <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
     <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
     <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
@@ -29,7 +29,7 @@ import { ListItem } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="作为链接"
-  code={`<ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  code={`<ul className="rounded-2xl border border-border bg-card p-1">
   <li>
     <ListItem asChild>
       <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
@@ -37,13 +37,21 @@ import { ListItem } from "@yuhuanowo/yunui";
   </li>
 </ul>`}
 >
-  <ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  <ul className="rounded-2xl border border-border bg-card p-1">
     <li>
       <ListItem asChild>
         <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
       </ListItem>
     </li>
   </ul>
+</ComponentPreview>
+
+## 选中的行
+
+`selected` 画出左侧短线，并设置 `aria-current`。
+
+<ComponentPreview title="选中的行">
+  <ListSelectedDemo />
 </ComponentPreview>
 
 ## 属性

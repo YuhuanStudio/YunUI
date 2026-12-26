@@ -112,3 +112,7 @@ export const disclosureClass = "group/disclosure flex min-h-7 w-full min-w-0 ite
 export function Chevron({ open, className }: { open?: boolean; className?: string }) {
     return <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none", open && "rotate-180", className)} />;
 }
+
+/** The search row at the top of a list panel (Picker, searchable menu). 16px on a phone: iOS zooms into anything smaller. */
+export const searchRowClass = "flex h-8 shrink-0 items-center gap-2 rounded-full bg-muted pl-3 pr-1";
+export const searchFieldClass = "h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui";

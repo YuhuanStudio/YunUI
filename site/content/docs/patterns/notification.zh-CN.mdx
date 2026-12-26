@@ -60,7 +60,7 @@ function Example() {
 
 - **`NotificationBell`** —— 触发器。把 `onClick` 接到你的开关状态;`count` 显示未读徽章(`max` 设上限,如 `99+`)。
 - **`NotificationPanel`** —— 用你自己的 `relative` / 绝对定位容器包裹它。用 fetch 状态驱动 `loading` / `empty`;把"查看全部"的 `Link` 放进 `footer`。
-- **`NotificationItem`** —— 每条通知渲染一个。宿主把通知类型映射到 `icon` + `iconClassName` 配色;`href` 让整行成为链接,`dismissible` + `onDismiss` 加上删除按钮。
+- **`NotificationItem`** —— 每条通知渲染一个。宿主把通知类型映射到 `icon` + `iconClassName` 颜色（图标不带底色）;`href` 让整行成为链接,`dismissible` + `onDismiss` 加上删除按钮。
 
 ## 属性
 

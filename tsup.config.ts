@@ -22,8 +22,12 @@ const PUBLIC = {
   content: "src/content/index.ts",
   code: "src/content/code.ts",
   chat: "src/chat/index.ts",
+  // The history of conversations: a sidebar or a sheet shows it, not every chat page.
+  conversations: "src/chat/conversations.ts",
   motion: "src/motion.ts",
   charts: "src/charts.ts",
+  // The workflow canvas: only an editor or a run view draws one.
+  workflow: "src/workflow.ts",
 };
 
 /**
@@ -84,9 +88,23 @@ export default defineConfig({
     // from the root sends every component to the browser (Next 16.3: 299 KB gzipped for the page instead of 178).
     const isBarrel = (name, code) => name.replace(/\.js$/, "") in PUBLIC &&
       /^(?:\s|\/\/[^\n]*|(?:import|export)\s*(?:\*|\{[^}]*\})?\s*(?:from\s*)?['"]\.\/[^'"]+['"];|export\s*\{[^}]*\};|import\s*\{[^}]*\}\s*from\s*['"]\.\/[^'"]+['"];|"use client";)*$/.test(code);
-    // Only there to give each module its own chunk: nothing imports them.
-    await rm(`${OUT}/${PARTS}`, { recursive: true, force: true });
     const files = (await readdir(OUT)).filter((f) => f.endsWith(".js"));
+    // The parts are there to give each module its own chunk. Only those a module fetches by `import()` stay: esbuild
+    // writes such an import with the part's own path, since the module it names is an entry.
+    const fetched = new Set<string>();
+    for (const name of files) {
+      for (const [, path] of (await readFile(`${OUT}/${name}`, "utf8")).matchAll(/import\(\s*["']\.\/(parts\/[^"']+\.js)["']\s*\)/g)) fetched.add(path);
+    }
+    const parts = (await readdir(`${OUT}/${PARTS}`, { recursive: true }).catch(() => [])).map((f) => String(f).replaceAll("\\", "/"));
+    for (const part of parts) {
+      const path = `${PARTS}/${part}`;
+      if (!/\.[a-z]+(\.map)?$/.test(part)) continue;
+      if (!fetched.has(path.replace(/\.map$/, ""))) await rm(`${OUT}/${path}`, { force: true });
+      else if (path.endsWith(".js")) {
+        const code = await readFile(`${OUT}/${path}`, "utf8");
+        if (!code.startsWith('"use client";')) await writeFile(`${OUT}/${path}`, '"use client";\n' + code);
+      }
+    }
     for (const name of files) {
       const file = `${OUT}/${name}`;
       const code = await readFile(file, "utf8");

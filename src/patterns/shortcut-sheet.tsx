@@ -41,7 +41,7 @@ export function ShortcutSheet({ open, onOpenChange, title, description, closeLab
           {groups.map((group, g) => (
             <section key={g} className="min-w-0">
               <h3 className="m-0 pb-1 text-2xs font-medium text-muted-foreground">{group.title}</h3>
-              <dl className="m-0 divide-y divide-hairline">
+              <dl className="m-0">
                 {group.items.map((item, i) => (
                   <div key={i} className="flex min-h-8 items-center justify-between gap-3 py-1">
                     <dt className="min-w-0 text-foreground">{item.label}</dt>

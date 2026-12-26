@@ -1,0 +1,39 @@
+有未儲存內容時停在頁面或面板底部的工具列，帶「儲存」和「捨棄」。
+
+## 匯入
+
+```tsx
+import { UnsavedBar, ActionBar } from "@yuhuanowo/yunui/patterns";
+```
+
+## 用法
+
+把它放在可捲動的表單或面板的最後。給它 `count` 或 `changes`（名稱列在數量後面），請求進行中給 `saving`，失敗時給 `error`，儲存按鈕隨即變為重試。
+
+<ComponentPreview title="UnsavedBar">
+  <UnsavedBarDemo lang="zh-TW" />
+</ComponentPreview>
+
+```tsx
+<form>
+  {fields}
+  <UnsavedBar changes={dirtyFieldNames} saving={saving} error={error} guard onSave={save} onDiscard={reset} />
+</form>
+```
+
+## ActionBar
+
+下層的通用工具列，用於其他需要停在底部的內容，例如對選取項目的操作：文字、狀態圓點和按鈕。
+
+## 行為
+
+- 收起時仍保留位置，出現和離開都不會讓頁面跳動。
+- 它排在內容之後，最後一個欄位不會被蓋住。在它背後取得焦點的欄位會被捲動出來。
+- 未儲存內容、儲存中、失敗和「已儲存」會以禮貌方式讀出。所有字樣都可以用 `labels` 替換。
+- `guard` 讓瀏覽器在離開頁面前確認。應用內的跳轉由路由處理。
+
+## 屬性
+
+<PropsTable name="UnsavedBar" />
+
+<PropsTable name="ActionBar" />

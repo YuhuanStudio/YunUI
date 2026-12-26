@@ -44,12 +44,16 @@ interface RowProps extends Omit<CodeLine, "key"> {
     diff: boolean;
     mark?: string;
     wrap?: boolean;
+    /** The first and the last of a run of marked lines: the run is one rounded shape. */
+    opens?: boolean;
+    closes?: boolean;
 }
 
-const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark, wrap }: RowProps) {
+const Row = memo(function Row({ content, number, oldNumber, kind = "context", showNumber, showOld, digits, diff, mark, wrap, opens, closes }: RowProps) {
     const width = { width: `${digits}ch` };
     return (
-        <span data-line-kind={kind} className={cn("-mx-3 flex min-h-[1.5em] items-baseline px-3", LINE_TINT[kind])}>
+        // set 4px in from the block's edges (the code region pads 12px)
+        <span data-line-kind={kind} className={cn("-mx-2 flex min-h-[1.5em] items-baseline px-2", LINE_TINT[kind], opens && "rounded-t-md", closes && "rounded-b-md")}>
             {showOld && <span aria-hidden="true" className={numberClass} style={width}>{oldNumber}</span>}
             {showNumber && <span aria-hidden="true" className={numberClass} style={width}>{number}</span>}
             {diff && (
@@ -62,6 +66,8 @@ const Row = memo(function Row({ content, number, oldNumber, kind = "context", sh
         </span>
     );
 });
+
+const marked = (kind: CodeLine["kind"]) => !!kind && kind !== "context";
 
 /** The rows of ready-highlighted code, shared by both code blocks. A row is redrawn only when its own line changes. */
 export function CodeLines({ lines, showLineNumbers, marks, wrap }: { lines: readonly CodeLine[]; showLineNumbers?: boolean; marks: CodeLineMarks; wrap?: boolean }) {
@@ -81,6 +87,8 @@ export function CodeLines({ lines, showLineNumbers, marks, wrap }: { lines: read
                     diff={diff}
                     wrap={wrap}
                     mark={line.kind && line.kind !== "context" ? marks[line.kind] : undefined}
+                    opens={marked(line.kind) && !marked(lines[i - 1]?.kind)}
+                    closes={marked(line.kind) && !marked(lines[i + 1]?.kind)}
                 />
             ))}
         </code>

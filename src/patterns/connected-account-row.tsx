@@ -3,7 +3,6 @@
 import { isValidElement, type ReactNode } from "react";
 import { SpinnerGlyph } from "../primitives/spinner";
 import { cn } from "../lib/cn";
-import { IconTile } from "../primitives/icon-tile";
 import { TextAction } from "../primitives/parts";
 import { rowBoxClass, useInRowList } from "./row-list";
 
@@ -16,11 +15,11 @@ import { rowBoxClass, useInRowList } from "./row-list";
 // =====================================================
 
 export interface ConnectedAccountRowProps {
-    /** Provider glyph, shown in YunUI's rounded-square tile when there's no avatar image. */
+    /** Provider glyph or brand mark, standing bare when there's no avatar image. */
     icon?: ReactNode;
     /** Small provider badge overlaid bottom-right. Left out when it would only repeat `icon`. */
     badge?: ReactNode;
-    /** Avatar image URL; falls back to `icon` in a ring. */
+    /** Avatar image URL; falls back to `icon`. */
     avatarUrl?: string;
     name: ReactNode;
     /** A faint "· extra" after the name. */
@@ -35,6 +34,8 @@ export interface ConnectedAccountRowProps {
     unlinkLabel?: string;
     /** The words on the button, when `unlinkLabel` says more ("Disconnect GitHub"). */
     unlinkText?: string;
+    /** Where the host puts its own control: a "Connect" button, a switch. Beside the disconnect button when both are given. */
+    action?: ReactNode;
     className?: string;
 }
 
@@ -50,6 +51,7 @@ export function ConnectedAccountRow({
     unlinking,
     unlinkLabel,
     unlinkText,
+    action,
     className,
 }: ConnectedAccountRowProps) {
     const listed = useInRowList();
@@ -66,7 +68,7 @@ export function ConnectedAccountRow({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt="" className="size-8 rounded-full object-cover ring-1 ring-border" />
                 ) : (
-                    <IconTile size="sm" className="text-foreground">{icon}</IconTile>
+                    <span className="flex size-8 items-center justify-center text-foreground [&>svg]:size-5">{icon}</span>
                 )}
                 {badge != null && !repeats && (
                     <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border border-border bg-popover [&>svg]:size-2.5">
@@ -76,21 +78,25 @@ export function ConnectedAccountRow({
             </div>
             <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-1.5", stacks && "@max-[22rem]:col-span-2")}>
                 <span title={typeof name === "string" ? name : undefined} className="min-w-0 max-w-full shrink-0 truncate text-ui font-medium capitalize text-foreground">{name}</span>
-                {subname != null && <span className="min-w-0 truncate text-2xs text-muted-foreground">· {subname}</span>}
+                {subname != null && <span className="min-w-0 truncate text-xs text-muted-foreground">· {subname}</span>}
             </div>
             {detail != null && (
                 // one line when narrow: an address is cut with an ellipsis, never broken
-                <div title={whole} className="col-start-2 row-start-2 min-w-0 line-clamp-2 break-words text-2xs text-muted-foreground @max-[22rem]:col-span-2 @max-[22rem]:block @max-[22rem]:truncate">{detail}</div>
+                <div title={whole} className="col-start-2 row-start-2 min-w-0 line-clamp-2 break-words text-xs text-muted-foreground @max-[22rem]:col-span-2 @max-[22rem]:block @max-[22rem]:truncate">{detail}</div>
             )}
             {time != null && (
-                <div title={typeof time === "string" ? time : undefined} className="col-start-2 row-start-3 min-w-0 truncate text-2xs tabular-nums text-muted-foreground @max-[17rem]:invisible @max-[17rem]:h-0">{time}</div>
+                <div title={typeof time === "string" ? time : undefined} className="col-start-2 row-start-3 min-w-0 truncate text-xs tabular-nums text-muted-foreground @max-[17rem]:invisible @max-[17rem]:h-0">{time}</div>
             )}
-            {onUnlink && (
-                <TextAction size="md" tone="danger" aria-label={unlinkText ? unlinkLabel : undefined} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}
-                    className={cn("col-start-3 row-span-3 row-start-1 -mr-1 justify-self-end", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
-                    {unlinking && <SpinnerGlyph />}
-                    {unlinkText ?? unlinkLabel ?? "Disconnect"}
-                </TextAction>
+            {(onUnlink || action != null) && (
+                <div className={cn("col-start-3 row-span-3 row-start-1 flex items-center gap-2 justify-self-end", onUnlink && "-mr-1", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
+                    {action}
+                    {onUnlink && (
+                        <TextAction size="md" tone="danger" aria-label={unlinkText ? unlinkLabel : undefined} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}>
+                            {unlinking && <SpinnerGlyph />}
+                            {unlinkText ?? unlinkLabel ?? "Disconnect"}
+                        </TextAction>
+                    )}
+                </div>
             )}
         </div>
     );

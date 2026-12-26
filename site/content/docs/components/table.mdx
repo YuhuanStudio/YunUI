@@ -2,6 +2,8 @@ import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableC
 
 A semantic, presentational table family built on design-system tokens. `Table` wraps a `<table>` in an overflow container so wide tables scroll instead of breaking layout. Compose it from `TableHeader`, `TableBody`, `TableRow`, `TableHead` and `TableCell` (short aliases `Thead`, `Tbody`, `Tfoot`, `Tr`, `Th`, `Td` are also exported).
 
+For rows the reader works on (selection, sorting, filters, resizable columns, hundreds of rows), use [`DataTable`](/docs/components/data-table).
+
 ## Import
 
 ```tsx
@@ -10,6 +12,8 @@ import {
   TableRow, TableHead, TableCell, TableCaption,
 } from "@yuhuanowo/yunui";
 ```
+
+Rows have no lines between them: the fill under the pointer tells them apart. For dense figures, pass `lines`; the line starts and ends at the text.
 
 ## Basic
 
@@ -125,10 +129,10 @@ The sub-components forward the props of their underlying table elements (`<thead
 
 <PropsTable
   rows={[
-    { name: "TableHeader", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <thead>; column-header rows are divided by a subtle border." },
-    { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tbody>; rows are divided by subtle borders." },
-    { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tfoot>; a muted summary-row band." },
-    { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a divider and hover highlight." },
+    { name: "TableHeader", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <thead>; the column headings, with no line under them." },
+    { name: "TableBody", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tbody>; holds the rows." },
+    { name: "TableFooter", type: "HTMLAttributes<HTMLTableSectionElement>", description: "Renders <tfoot>; a summary row, told by its weight and the room above it." },
+    { name: "TableRow", type: "HTMLAttributes<HTMLTableRowElement>", description: "Renders <tr> with a rounded hover fill." },
     { name: "TableHead", type: "ThHTMLAttributes<HTMLTableCellElement>", description: "Column header cell <th>: left-aligned, muted, small." },
     { name: "TableCell", type: "TdHTMLAttributes<HTMLTableCellElement>", description: "Standard data cell <td>." },
     { name: "TableCaption", type: "HTMLAttributes<HTMLTableCaptionElement>", description: "Caption rendered below the table; muted helper text." },

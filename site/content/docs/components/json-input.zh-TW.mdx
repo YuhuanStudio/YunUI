@@ -1,0 +1,27 @@
+用於 JSON 的文字欄位：指出錯在哪裡、排版，並顯示你自己的規則查出的問題。它是一個 `Textarea`，不是程式碼編輯器，不增加相依套件。
+
+## 匯入
+
+```tsx
+import { JsonInput } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+`onChange` 給出文字以及它的含義：`valid`、解析出的 `value` 和 `issues`。`validate` 是你的 schema：回傳訊息，每條帶上相關的 `path`，行號由此找到。
+
+<ComponentPreview title="JsonInput">
+  <JsonInputDemo lang="zh-TW" />
+</ComponentPreview>
+
+## 行為
+
+- 輸入過程中，尚未能解析的文字要等停止輸入或離開欄位才會判錯；改對後訊息立即消失。
+- 第一處出錯的行旁有標記；點按訊息會把游標移過去。
+- `格式化` 以兩個空格縮排，所有名稱和數字保持原樣，長編號不會掉位數。
+- 無效文字會阻止外層表單送出。放在 `Field` 裡時使用欄位的標籤。
+- 所有訊息、行號和按鈕文字都可以用 `labels` 替換。
+
+## 屬性
+
+<PropsTable name="JsonInput" />

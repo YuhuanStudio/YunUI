@@ -34,6 +34,39 @@ import { DatePicker, Calendar } from "@yuhuanowo/yunui";
 
 月份標題、星期縮寫和第一欄取自 `locale`（預設是頁面的 `lang`）；可用 `formatMonth`、`weekdays`、`weekStartsOn` 覆寫。Intl 無法得知每週從哪天開始時用週一。
 
+## 時間
+
+`withTime` 在日曆下加上時間。值為 `YYYY-MM-DDTHH:mm`，即 `<input type="datetime-local">` 的格式。時間直接輸入（"930"、"21:30"、"9pm"），方向鍵依 `minuteStep` 步進（Shift 為一小時）。12 或 24 小時制依語言環境，`hourCycle` 可覆寫。
+
+<ComponentPreview title="withTime">
+  <DateTimeDemo />
+</ComponentPreview>
+
+## 區間
+
+`mode="range"` 的值是 `{ start, end }`，兩端都選好才呼叫 `onChange`。選了第一天後會預覽到指標所在那天。寬度 640 px 起並排顯示兩個月，手機上一個月。`presets` 由應用程式提供，日期由應用程式算好。
+
+<ComponentPreview title="Range">
+  <DateRangeDemo />
+</ComponentPreview>
+
+## 本地時間與 UTC
+
+所有值都是不帶時區的本地時間。送到伺服器時：
+
+```ts
+new Date("2026-12-26T09:30").toISOString(); // 瀏覽器以本地時間解讀
+new Date(`${day}T00:00`).toISOString();     // 要補上時間：只有日期會被當作 UTC
+```
+
+反過來，用該時刻的本地欄位組出值，不要用 `toISOString()`：
+
+```ts
+const d = new Date(utc);
+const p = (n: number) => String(n).padStart(2, "0");
+const value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+```
+
 ## 屬性
 
 ### DatePicker

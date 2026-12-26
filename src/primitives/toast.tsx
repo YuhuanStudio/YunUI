@@ -3,9 +3,10 @@
 import {
     Toaster as SonnerToaster,
     toast as sonnerToast,
+    type ExternalToast,
     type ToasterProps,
 } from "sonner";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CheckCircle2, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { SpinnerGlyph } from "./spinner";
 
@@ -14,12 +15,15 @@ import { SpinnerGlyph } from "./spinner";
 // =====================================================
 
 // Sonner's own sheet is outside every layer and beats a utility class; `!` is what wins over it.
+// The mark stands level with the first line; the action is a quiet capsule, never a second solid button on the page.
 const defaultClassNames = {
-    toast: "bg-popover border border-border rounded-2xl shadow-raised p-3",
+    toast: "bg-popover border border-border rounded-2xl shadow-raised py-3 pl-4 pr-3",
+    icon: "self-start mt-0.5",
     title: "text-ui font-medium",
     description: "text-xs !text-muted-foreground",
-    actionButton: "h-7! shrink-0! rounded-full! bg-foreground! px-2.5! text-xs! font-medium! text-background!",
-    cancelButton: "h-7! shrink-0! rounded-full! bg-transparent! px-2.5! text-xs! font-medium! text-muted-foreground! hover:bg-hover!",
+    // above the stretched press area of `onPress`
+    actionButton: "relative z-1 h-7! shrink-0! rounded-full! bg-muted! px-3! text-xs! font-medium! text-foreground! hover:bg-selected!",
+    cancelButton: "relative z-1 h-7! shrink-0! rounded-full! bg-transparent! px-2.5! text-xs! font-medium! text-muted-foreground! hover:bg-hover!",
 };
 
 export function Toaster({
@@ -42,7 +46,7 @@ export function Toaster({
                 "--normal-bg": "var(--color-popover)",
                 "--normal-border": "var(--color-border)",
                 "--normal-text": "var(--color-foreground)",
-                "--border-radius": "14px",
+                "--border-radius": "18px",
                 ...style,
             } as CSSProperties}
             position={position}
@@ -80,6 +84,41 @@ export interface ToastOptions {
     duration?: number;
     /** Reuse an id to replace a toast instead of stacking a new one. */
     id?: string | number;
+    /**
+     * Pressing anywhere on the toast does this and closes it; its buttons still work by themselves. The message is
+     * then a button, so the keyboard reaches it too.
+     */
+    onPress?: () => void;
+}
+
+/**
+ * Shows a toast; with `onPress` its message is a button whose press area is the whole toast. Sonner has no press of
+ * its own for a toast, and it keeps the action and close buttons beside the message, so they stay buttons of their own.
+ */
+function show(
+    send: (title: ReactNode, data: ExternalToast) => string | number,
+    message: string,
+    data: ExternalToast,
+    onPress?: () => void,
+) {
+    if (!onPress) return send(message, data);
+    let id: string | number | undefined = data.id;
+    const title = (
+        // design-ok: the focus ring is drawn on the stretched press area, round the whole toast
+        <button
+            type="button"
+            data-yunui="toast-press"
+            className="cursor-pointer text-left font-medium after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-(--border-strong)"
+            onClick={() => {
+                onPress();
+                sonnerToast.dismiss(id);
+            }}
+        >
+            {message}
+        </button>
+    );
+    id = send(title, data);
+    return id;
 }
 
 const extras = (options?: ToastOptions) => ({
@@ -92,47 +131,47 @@ const extras = (options?: ToastOptions) => ({
 
 export const toast = {
     success: (message: string, description?: string, options?: ToastOptions) => {
-        sonnerToast.success(message, {
+        show(sonnerToast.success, message, {
             description,
             ...extras(options),
             icon: <CheckCircle2 className="size-4 text-success" />,
-        });
+        }, options?.onPress);
     },
 
     error: (message: string, description?: string, options?: ToastOptions) => {
-        sonnerToast.error(message, {
+        show(sonnerToast.error, message, {
             description,
             ...extras(options),
             icon: <AlertCircle className="size-4 text-error" />,
-        });
+        }, options?.onPress);
     },
 
     info: (message: string, description?: string, options?: ToastOptions) => {
-        sonnerToast.info(message, {
+        show(sonnerToast.info, message, {
             description,
             ...extras(options),
             icon: <Info className="size-4 text-info" />,
-        });
+        }, options?.onPress);
     },
 
     warning: (message: string, description?: string, options?: ToastOptions) => {
-        sonnerToast.warning(message, {
+        show(sonnerToast.warning, message, {
             description,
             ...extras(options),
             icon: <AlertTriangle className="size-4 text-warning" />,
-        });
+        }, options?.onPress);
     },
 
     /**
      * A message with an Undo button, for something done at once that can still be taken back
      * (the caller does the real work only when `onUndo` was not called by the time it closes).
      */
-    undo: (message: string, onUndo: () => void, options?: { label?: string; duration?: number; description?: string }) => {
-        return sonnerToast.message(message, {
+    undo: (message: string, onUndo: () => void, options?: { label?: string; duration?: number; description?: string; onPress?: () => void }) => {
+        return show(sonnerToast.message, message, {
             description: options?.description,
             duration: options?.duration ?? 6000,
             action: { label: options?.label ?? "Undo", onClick: onUndo },
-        });
+        }, options?.onPress);
     },
 
     loading: (message: string) => {

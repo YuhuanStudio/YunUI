@@ -98,7 +98,7 @@ export function ChartTooltip({ head, rows, foot, className, ...props }: Omit<HTM
                     <span className="shrink-0 pl-1 text-right font-semibold tabular-nums">{row.value}</span>
                 </div>
             ))}
-            {foot != null && <div className="mt-1 border-t border-hairline pt-1 text-soft">{foot}</div>}
+            {foot != null && <div className="mt-2 text-soft">{foot}</div>}
         </div>
     );
 }

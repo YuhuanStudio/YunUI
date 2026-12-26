@@ -1,0 +1,35 @@
+保持准确的「3分钟前」，完整日期作为提示。
+
+## 导入
+
+```tsx
+import { RelativeTime, formatRelativeTime, formatDate, formatDateTime } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+给它一个日期。文字来自 `Intl`，使用页面语言（或 `locale`），没有需要翻译的内容。`format` 决定长短。
+
+<ComponentPreview title="RelativeTime">
+  <RelativeTimeDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 格式化函数
+
+同样文字的字符串版本，以及组件库自身使用的日期格式。默认 `en-US`，让服务器和浏览器写出相同文本；请传入读者的语言。
+
+```ts
+formatRelativeTime(date, { locale: "zh-TW" }); // "3 分鐘前"
+formatDate(date, "en-GB"); // "5 Jan 2026"
+formatDateTime(date, locale);
+```
+
+## 行为
+
+- 页面上所有日期共用一个定时器。只重画可见的，直接写进元素；没有可见的就没有定时器。
+- 服务器渲染日期本身；相对时间在浏览器中出现，只有浏览器知道现在的时间。
+- `<html lang>` 改变时会重写。
+
+## 属性
+
+<PropsTable name="RelativeTime" />

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AgentChat, AgentReply, type AgentChatMessage } from "../ai/agent-chat";
@@ -83,8 +83,10 @@ describe("AgentReply extras", () => {
     expect(screen.getByText("Plain answer")).toBeInTheDocument();
   });
 
-  it("shows the token confidence view with the host's labels", () => {
-    render(
+  it("shows the token confidence view with the host's labels", async () => {
+    // fetched when a reply first has it
+    await import("../patterns/token-confidence");
+    await act(async () => { render(
       <AgentReply
         content="Hi"
         confidence={{
@@ -92,8 +94,8 @@ describe("AgentReply extras", () => {
           labels: { title: "Confidence", summary: "1 token", legend: { high: "high", medium: "medium", low: "low", veryLow: "very low" }, describe: (t) => `${t.token} 95%`, note: "n" },
         }}
       />,
-    );
-    expect(screen.getByText("Confidence")).toBeInTheDocument();
+    ); });
+    expect(await screen.findByText("Confidence")).toBeInTheDocument();
     expect(screen.getByTestId("token-confidence-text").querySelector("[title='Hi 95%']")).not.toBeNull();
   });
 
@@ -102,7 +104,7 @@ describe("AgentReply extras", () => {
     const { rerender } = render(<AgentReply content={json} streaming structured={{}} />);
     expect(screen.queryByText("Copy")).toBeNull();
     rerender(<AgentReply content={json} structured={{ defaultDepth: 1 }} />);
-    expect(screen.getByText('"yunshu"')).toBeInTheDocument();
+    expect(await screen.findByText('"yunshu"')).toBeInTheDocument();
     const nested = screen.getByRole("button", { name: /"nested"/ });
     expect(nested).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(nested);

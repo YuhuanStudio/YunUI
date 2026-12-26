@@ -59,6 +59,20 @@ import {
 - [SelectionActions](/docs/ai/selection-actions)
 - [DiffTable](/docs/ai/diff-table)
 
+## 訊息列
+
+- [訊息操作](/docs/chat/message-actions)、[回覆提示](/docs/chat/reply-notice)、[對話分隔列](/docs/chat/chat-marker)。
+- 使用者列支援 `name`、`badges`、`avatar` 和 `timestamp`（傳 `Date` 會寫成時間）。長訊息超過 12 行會收合（`foldUserAfter`，0 為不收合）。
+- 只有對話中不只一位使用者時才顯示使用者的 `name`。
+- `groupSpeakers` 在同一人連續發言時省略頭像和名字；`continued` 可逐列指定。
+- 思考區塊支援 `open` 與 `onOpenChange`。
+- `followUps` 搭配 `onFollowUp` 在最新回覆下方給出後續建議。
+- 不傳 `composer` 即可展示唯讀的分享對話。
+
+<ComponentPreview compactPadding title="訊息列、操作與分隔">
+  <ChatRowsDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## AgentChat props
 
 <PropsTable name="AgentChat" />

@@ -24,7 +24,9 @@ export { Button } from "./button";
 export { Input } from "./input";
 export { Textarea } from "./textarea";
 export { PasswordInput } from "./password-input";
-export { NumberInput } from "./number-input";
+export { NumberInput, type NumberInputProps } from "./number-input";
+export { Field, type FieldProps, type FieldLabels, type FieldControlProps } from "./field";
+export { useFieldControl, type FieldControlOptions } from "../lib/field-context";
 export { Kbd } from "./kbd";
 export { SearchInput } from "./search-input";
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./card";
@@ -52,7 +54,7 @@ export { fadeIn, staggerContainer, staggerItem } from "./motion-presets";
 export { IconButton } from "./icon-button";
 export { Pressable } from "./pressable";
 export { type LabelProps, Label } from "./label";
-export { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuPortal, DropdownMenuSub, DropdownMenuRadioGroup, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut } from "./dropdown-menu";
+export { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuPortal, DropdownMenuSub, DropdownMenuRadioGroup, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSearch, type DropdownMenuSearchProps } from "./dropdown-menu";
 
 // =====================================================
 // RE-EXPORT COMBOBOX
@@ -79,4 +81,13 @@ export {
 } from "./breadcrumb";
 export { Pagination, type PaginationProps } from "./pagination";
 export { Calendar, calendarDay, type CalendarProps, type CalendarLabels, type CalendarDay } from "./calendar";
-export { DatePicker, type DatePickerProps, type DatePickerLabels } from "./date-picker";
+export { DatePicker, type DatePickerProps, type DateRangePickerProps, type DateRange, type DateRangePreset, type DatePickerLabels } from "./date-picker";
+export { CopyButton, type CopyButtonProps, type CopyButtonLabels } from "./copy-button";
+export { CopyField, type CopyFieldProps, type CopyFieldLabels } from "./copy-field";
+export { useCopy, type CopyState } from "../lib/use-copy";
+export { copyToClipboard } from "../lib/clipboard";
+export { confirm, ConfirmHost, type ConfirmOptions } from "./confirm";
+export { RelativeTime, type RelativeTimeProps } from "./relative-time";
+export { formatDate, formatDateTime, formatShortDate, formatLongDate, formatRelativeTime } from "../lib/format-date";
+export { JsonInput, type JsonInputProps, type JsonInputLabels, type JsonIssue, type JsonState } from "./json-input";
+export type { JsonErrorCode, JsonPath } from "../lib/json-check";

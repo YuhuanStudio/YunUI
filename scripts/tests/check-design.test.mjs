@@ -49,3 +49,43 @@ test("check-design lets the shared menus and tab triggers be", () => {
         "src/b.tsx": 'export const B = () => <button type="button" className={tabsTriggerClass(segment)}>b</button>;',
     }).status, 0);
 });
+
+const LINE = "line across a surface";
+const TILE = "tile behind an icon";
+
+for (const [rule, text] of [
+    [LINE, 'const a = <div className="border-t border-hairline pt-2" />;'],
+    [LINE, 'const a = <div className="border-b" />;'],
+    [LINE, 'const a = <ul className="divide-y divide-hairline" />;'],
+    [LINE, 'const a = <thead className="[&_tr]:border-b [&_tr]:border-border" />;'],
+    [LINE, "const a = <Separator />;"],
+    ["line drawn as a bar", 'const a = <div className="my-1 h-px bg-hairline" />;'],
+    [TILE, "const a = <IconTile size={32}><Bot /></IconTile>;"],
+    [TILE, 'const a = <span className="flex size-7 items-center justify-center rounded-lg bg-tile">{icon}</span>;'],
+    [TILE, 'const a = <span className="bg-error-soft grid h-10 w-10 place-items-center rounded-xl">{icon}</span>;'],
+]) {
+    test(`check-design fails on: ${rule} (${text.slice(10, 60)})`, () => {
+        for (const path of ["src/x.tsx", "site/components/x.tsx"]) {
+            const { status, stdout } = check({ "src/keep.ts": "", [path]: text });
+            assert.equal(status, 1, stdout);
+            assert.match(stdout, new RegExp(rule));
+            assert.equal(check({ "src/keep.ts": "", [path]: `// design-ok: a reason\n${text}` }).status, 0);
+        }
+    });
+}
+
+test("check-design leaves side rules, spinner arcs, round grounds and the parts themselves alone", () => {
+    const { status, stdout } = check({
+        "src/a.tsx": 'const a = <div className="border-l border-border border-t-transparent divide-x h-px w-4 bg-foreground" />;',
+        "src/b.tsx": 'const b = <span className="flex size-7 items-center justify-center rounded-full bg-tile">YH</span>;',
+        "src/c.tsx": 'const c = <button type="button" className="focus-ring flex size-8 items-center justify-center rounded-full hover:bg-hover" />;',
+        "src/primitives/separator.tsx": 'const d = <div className="h-px w-full bg-border" />;',
+    });
+    assert.equal(status, 0, stdout);
+});
+
+test("check-design looks for lines in the artwork files too", () => {
+    const { status, stdout } = check({ "src/patterns/oauth-buttons.tsx": 'const a = <div className="h-px flex-1 bg-border" />;' });
+    assert.equal(status, 1, stdout);
+    assert.match(stdout, /line drawn as a bar/);
+});

@@ -41,6 +41,24 @@ export function ConfirmModalDemo() {
 }
 ```
 
+## 從程式碼裡提問
+
+`await confirm(...)` 取代瀏覽器的 `confirm()`。在 `<Toaster />` 旁掛載一次 `<ConfirmHost />`，任何程式碼都能提問。傳字串時它就是問題本身，呼叫處只需改一行。已有對話框開啟時的呼叫會排隊，關閉後焦點回到開啟它的位置。
+
+```tsx
+import { confirm, ConfirmHost } from "@yuhuanowo/yunui";
+
+if (!(await confirm("Delete this provider?"))) return;
+
+await confirm({ title: "Revoke the key?", variant: "danger", confirmText: "Revoke", action: () => api.revoke(id) });
+```
+
+提供 `action` 時，對話框在 Promise 完成前顯示處理中。失敗時對話框保留並說明原因（用 `errorText` 改寫），「確定」即為重試。按鈕和標題與 `ConfirmModal` 使用相同的轉接器字樣，也可用 `title`、`confirmText`、`cancelText` 指定。沒有掛載宿主時使用瀏覽器自帶的對話框。
+
+<ComponentPreview title="confirm()">
+  <ConfirmHostDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="ConfirmModal" />
