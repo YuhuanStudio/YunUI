@@ -30,17 +30,18 @@ export function sameData(kept: unknown, now: unknown, depth = 0): boolean {
 
 /**
  * Whether two things would draw the same: data as above, and elements by their type and props, all the way down.
- * A function is the same only by identity, so anything that can act differently counts as changed.
+ * A function is the same only by identity, so anything that can act differently counts as changed; with `looks`, two
+ * functions are the same: the answer is then whether a reader would see a difference.
  */
-export function sameNode(a: unknown, b: unknown, depth = 0): boolean {
-    if (Object.is(a, b)) return true;
+export function sameNode(a: unknown, b: unknown, depth = 0, looks = false): boolean {
+    if (Object.is(a, b) || (looks && typeof a === "function" && typeof b === "function")) return true;
     if (depth > DEPTH * 2) return false;
-    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameNode(item, b[i], depth + 1));
+    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameNode(item, b[i], depth + 1, looks));
     if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-    if (isValidElement(a)) return isValidElement(b) && a.type === b.type && a.key === b.key && sameNode({ ...(a.props as object) }, { ...(b.props as object) }, depth + 1);
+    if (isValidElement(a)) return isValidElement(b) && a.type === b.type && a.key === b.key && sameNode({ ...(a.props as object) }, { ...(b.props as object) }, depth + 1, looks);
     if (!plain(a) || !plain(b)) return false;
     const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => key in b && sameNode((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1));
+    return keys.length === Object.keys(b).length && keys.every((key) => key in b && sameNode((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1, looks));
 }
 
 /** The element of the last render while it would draw the same: React then leaves everything under it alone. */
