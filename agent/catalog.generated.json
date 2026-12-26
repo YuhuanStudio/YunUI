@@ -27190,7 +27190,7 @@
         {
           "name": "color",
           "required": false,
-          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"primary\" | null | undefined",
+          "type": "FumadocsButtonVariant | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         },
@@ -27204,7 +27204,7 @@
         {
           "name": "variant",
           "required": false,
-          "type": "\"ghost\" | \"secondary\" | \"outline\" | \"primary\" | null | undefined",
+          "type": "FumadocsButtonVariant | null | undefined",
           "description": "",
           "source": "src/ai/fumadocs-button.tsx"
         }
@@ -29116,6 +29116,23 @@
       "source": "src/ai/fumadocs-button.tsx",
       "declarationFile": "dist/ai.d.ts",
       "import": "import type { FumadocsButtonSize } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "inheritsExternalProps": true
+    },
+    {
+      "entry": "./ai",
+      "name": "FumadocsButtonVariant",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/fumadocs-button.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { FumadocsButtonVariant } from \"@yuhuanowo/yunui/ai\";",
       "description": "",
       "docs": {
         "overview": {
@@ -33752,7 +33769,7 @@
           "route": "/docs"
         }
       },
-      "signature": "(props?: (ConfigVariants<{ variant: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-muted disabled:text-soft\"; readonly outline: \"border border-border hover:bg-hover hover:text-foreground\"; readonly ghost: \"hover:bg-hover hover:text-foreground\"; readonly secondary: \"border border-border bg-muted text-soft hover:bg-hover hover:text-foreground\"; }; color: { readonly primary: \"bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-muted disabled:text-soft\"; readonly outline: \"border border-border hover:bg-hover hover:text-foreground\"; readonly ghost: \"hover:bg-hover hover:text-foreground\"; readonly secondary: \"border border-border bg-muted text-soft hover:bg-hover hover:text-foreground\"; }; size: Record<FumadocsButtonSize, string>; }> & ClassProp) | undefined): string"
+      "signature": "(props?: (ConfigVariants<{ variant: Record<FumadocsButtonVariant, string>; color: Record<FumadocsButtonVariant, string>; size: Record<FumadocsButtonSize, string>; }> & ClassProp) | undefined): string"
     },
     {
       "entry": "./ai",
