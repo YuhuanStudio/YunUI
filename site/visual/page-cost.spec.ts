@@ -37,7 +37,7 @@ for (const [path, name] of LAYERS) {
     const cdp = await page.context().newCDPSession(page);
     const styled: number[] = [];
     cdp.on("Tracing.dataCollected", ({ value }) => {
-      for (const event of value as { name: string; args?: { elementCount?: number } }[]) if (event.name === "UpdateLayoutTree") styled.push(event.args?.elementCount ?? 0);
+      for (const event of value as unknown as { name: string; args?: { elementCount?: number } }[]) if (event.name === "UpdateLayoutTree") styled.push(event.args?.elementCount ?? 0);
     });
     await cdp.send("Tracing.start", { categories: "devtools.timeline", transferMode: "ReportEvents" });
     await trigger.hover();
