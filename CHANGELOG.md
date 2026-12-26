@@ -114,6 +114,7 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `AgentChat` shows a user's message with the line breaks it was typed with; several lines ran together into one.
 - `AgentChat`: rows far from the screen no longer draw again only because the host wrote new handlers. They take them when they come near, are pressed or focused, or when renders pause. In a thread of 1000 messages (4x slowed), typing while a reply streams drops 4 frames instead of 77.
 - Opening or closing a `DropdownMenu`, `Select` or `Dialog` no longer styles the whole host page again: 27,000 elements twice on a table of 1000 rows, now about 15.
 - On a touch screen, a tap beside an open `DropdownMenu` or `Select` closes it and no longer presses what lies under it.
