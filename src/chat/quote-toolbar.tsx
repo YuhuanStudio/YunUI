@@ -131,7 +131,7 @@ export default function QuoteToolbar({ scroller, onQuote, actions, labels }: {
       // The press must not take the selection with it. On mousedown: WebKit drops the click of a tap whose pointerdown
       // was prevented.
       onMouseDown={(event) => event.preventDefault()}
-      className="absolute left-0 top-0 z-20 flex w-max select-none max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-popover p-0.5 text-foreground shadow-raised [scrollbar-width:none]"
+      className="absolute left-0 top-0 z-20 flex w-max select-none max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-popover p-0.5 text-foreground shadow-raised [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {onQuote ? <TextAction size="md" className="gap-1.5 text-foreground [&_svg]:size-3.5" onClick={act(onQuote)}><TextQuote aria-hidden />{labels?.quote ?? "Quote"}</TextAction> : null}
       {actions?.map((action) => (

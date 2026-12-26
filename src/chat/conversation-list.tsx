@@ -456,7 +456,7 @@ export function ConversationList({
           onKeyDown={(event) => { if (event.key === "ArrowDown" && order[0]) { event.preventDefault(); focusRow(order[0]); } }}
         />
       )}
-      <div ref={list} role="group" aria-label={labels?.list ?? "Conversations"} aria-busy={loading || undefined} onKeyDown={onKeyDown} className="yunui-soft-edges min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]">
+      <div ref={list} role="group" aria-label={labels?.list ?? "Conversations"} aria-busy={loading || undefined} onKeyDown={onKeyDown} className="yunui-soft-edges -mr-(--yunui-scrollbar,0px) min-h-0 flex-1 [overflow-y:var(--yunui-scroll,auto)] overscroll-contain [overflow-anchor:none] [scrollbar-gutter:stable]">
         {loading && nothing ? (
           <StateMessage status="loading" size="panel" title={labels?.loading ?? "Loading…"} />
         ) : error && nothing ? (

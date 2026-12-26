@@ -1,5 +1,5 @@
 "use client";
-import { Dialog, DialogContent, DialogTitle } from '../../chunk-B6HCAGZJ.js';
+import { Dialog, DialogContent, DialogTitle } from '../../chunk-S6UDQG3F.js';
 import '../../chunk-WCEVHKYU.js';
 import '../../chunk-UE634CBM.js';
 import '../../chunk-YDO5NCZ7.js';

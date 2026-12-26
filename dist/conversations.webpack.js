@@ -1,6 +1,6 @@
 "use client";
 import './chunk-GBKJUCYP.js';
-export { ConversationList } from './chunk-LDGGCZPT.js';
+export { ConversationList } from './chunk-AGNN6QGG.js';
 import './chunk-ZKCJNDIN.js';
 import './chunk-EUSU4WPY.js';
 import './chunk-OBMVXKQI.js';

@@ -319,7 +319,7 @@ export function CodeBlock({
                 actions={copyable && <CodeCopy buttonRef={copyRef} copied={copied} onCopy={handleCopy} labels={{ copy: copyText, copied: copiedText, full: text.copyFull, done: copiedText }} />}
             >
                 {hasTabs ? (
-                    <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
+                    <div role="group" aria-label={tabGroupLabel} className="-ml-1.5 flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {tabs!.map((tab) => (
                             <TextAction
                                 key={tab.id}

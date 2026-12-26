@@ -20200,6 +20200,88 @@
     },
     {
       "entry": "./ai",
+      "name": "AgentAvatarGroup",
+      "kind": "component",
+      "typeOnly": false,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import { AgentAvatarGroup } from \"@yuhuanowo/yunui/ai\";",
+      "description": "Two to four agents on one tile, for a group of them; one alone is its `AgentAvatar`. Decoration: the group's name\nstands beside it as text. (`AvatarGroup` overlaps round pictures and would cover the marks.)",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "signature": "({ agents, size, className }: AgentAvatarGroupProps): JSX.Element | null",
+      "props": "AgentAvatarGroupProps",
+      "propsFields": [
+        {
+          "name": "agents",
+          "required": true,
+          "type": "readonly { id: string; color?: string; tone?: \"ink\" | \"color\"; state?: \"idle\" | \"working\"; }[]",
+          "description": "The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Side of the tile, in px.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "36"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
+      "name": "AgentAvatarGroupProps",
+      "kind": "type",
+      "typeOnly": true,
+      "source": "src/ai/agent-avatar.tsx",
+      "declarationFile": "dist/ai.d.ts",
+      "import": "import type { AgentAvatarGroupProps } from \"@yuhuanowo/yunui/ai\";",
+      "description": "",
+      "docs": {
+        "overview": {
+          "path": "site/content/docs/index.mdx",
+          "route": "/docs"
+        }
+      },
+      "propsFields": [
+        {
+          "name": "agents",
+          "required": true,
+          "type": "readonly { id: string; color?: string; tone?: \"ink\" | \"color\"; state?: \"idle\" | \"working\"; }[]",
+          "description": "The members, in order; the first four are drawn. `id` is the seed of a mark, as in `AgentAvatar`.",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "type": "string | undefined",
+          "description": "",
+          "source": "src/ai/agent-avatar.tsx"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "type": "number | undefined",
+          "description": "Side of the tile, in px.",
+          "source": "src/ai/agent-avatar.tsx",
+          "default": "36"
+        }
+      ]
+    },
+    {
+      "entry": "./ai",
       "name": "AgentAvatarProps",
       "kind": "type",
       "typeOnly": true,

@@ -77,7 +77,7 @@ export const tabsListClass = (indicator: boolean, className?: string) =>
         // strip grows past its parent and drags the page sideways on narrow
         // screens instead of engaging its own overflow-x-auto.
         // `safe`: a strip too long to fit starts at its first tab, so none is cut off out of reach.
-        "inline-flex h-9 max-w-full items-center [justify-content:safe_center] rounded-full bg-(--tray-track,var(--bg-elevated)) p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain",
+        "inline-flex h-9 max-w-full items-center [justify-content:safe_center] rounded-full bg-(--tray-track,var(--bg-elevated)) p-1 flex-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         indicator && "relative",
         className
     );

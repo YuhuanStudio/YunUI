@@ -67,7 +67,9 @@ export const DialogContent = React.forwardRef<
             ref={ref}
             className={cn(
                 "fixed left-[50%] top-[50%] z-50 w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%]",
-                "max-h-[85dvh] overflow-y-auto px-5 pb-5 pt-4",
+                "max-h-[85dvh] px-5 pb-5 pt-4",
+                // not where the host lays the window out itself: the room is kept under `overflow-hidden` too
+                !/(^|\s)!?(p-|px-|pr-|overflow-)/.test(className ?? "") ? "[overflow-y:var(--yunui-scroll,auto)] pr-[calc(1.25rem-var(--yunui-scrollbar,0px))] [scrollbar-gutter:stable]" : "overflow-y-auto",
                 // Dialogs may be nested above another modal. Keep the content
                 // surface opaque so labels and controls below never bleed through.
                 dialogClass,

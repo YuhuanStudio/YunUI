@@ -277,6 +277,7 @@ export function useMDXComponents(components?: MDXComponents): MDXComponents {
     AgentJobStoppingDemo: agentExtras.AgentJobStoppingDemo,
     ApprovalQuestionPagesDemo: agentExtras.ApprovalQuestionPagesDemo,
     AgentPlanProposalDemo: gapAgents.AgentPlanProposalDemo,
+    AgentAvatarGroupDemo: gapAgents.AgentAvatarGroupDemo,
     AutomationWritingDemo: gapAgents.AutomationWritingDemo,
     RecommendationCardDemo: gapAgents.RecommendationCardDemo,
     LapsedRequestsDemo: gapAgents.LapsedRequestsDemo,

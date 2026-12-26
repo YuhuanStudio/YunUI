@@ -307,7 +307,7 @@ export function Sidebar({
                         (navRef as { current: HTMLElement | null }).current = node;
                         (navPill.containerRef as { current: HTMLElement | null }).current = node;
                     }}
-                    className="relative flex-1 overflow-y-auto py-3 px-3"
+                    className="relative flex-1 [overflow-y:var(--yunui-scroll,auto)] py-3 pl-3 pr-[calc(0.75rem-var(--yunui-scrollbar,0px))] [scrollbar-gutter:stable]"
                 >
                     <span ref={navPill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                     {loading ? (
