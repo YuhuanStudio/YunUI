@@ -4,7 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "./button";
-import { Spinner } from "./spinner";
+import { Spinner, SpinnerGlyph } from "./spinner";
 
 export interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
     /** Why there is no content: nothing here, on its way, or it failed. @defaultValue "empty" */
@@ -58,8 +58,10 @@ export function StateMessage({
     ...props
 }: StateMessageProps) {
     const line = size === "line";
+    const said = title != null || description != null;
     const mark = status === "loading"
-        ? <Spinner size={line ? "sm" : "md"} />
+        // with words beside it the mark is silent: the message itself is the status that is read
+        ? (said ? <SpinnerGlyph className={cn("shrink-0 text-muted-foreground", line ? "size-4" : "size-6")} /> : <Spinner size={line ? "sm" : "md"} />)
         : line
             ? (icon ?? (status === "error" ? <AlertCircle size={14} aria-hidden /> : null))
             : (icon != null || status === "error") && (
@@ -72,7 +74,7 @@ export function StateMessage({
             data-yunui="state-message"
             data-status={status}
             data-size={size}
-            role={status === "error" ? "alert" : undefined}
+            role={status === "error" ? "alert" : status === "loading" && said ? "status" : undefined}
             aria-busy={status === "loading" || undefined}
             className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-2", size === "screen" && "max-w-none", className)}
             {...props}

@@ -138,7 +138,8 @@ function ChangedFile({ file, short, labels }: { file: ArtifactChange; short: boo
       {/* one string, cut in the folder: the name stays whole and the two meet at the ellipsis */}
       <MiddleCut text={file.name} tail={cut ? file.name.length - cut + 1 : 6} quietUpTo="/" className="flex-1 font-mono text-xs text-foreground" />
       {file.tag != null && <span className="shrink-0 text-xs text-muted-foreground">{file.tag}</span>}
-      <Counts {...counts(file)} />
+      {/* with buttons of its own the counts stand after them, so they stay in one column with the other rows' */}
+      {file.actions == null && <Counts {...counts(file)} />}
     </>
   );
   const look = "flex h-8 w-full min-w-0 items-center gap-2 rounded-xl px-3 text-left";
@@ -163,9 +164,10 @@ function ChangedFile({ file, short, labels }: { file: ArtifactChange; short: boo
     <section aria-label={file.name}>
       {/* a file's own controls stand beside its row, never inside it */}
       {file.actions != null ? (
-        <div className="flex min-w-0 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-2 pr-3">
           <div className="min-w-0 flex-1">{hinted}</div>
-          <div data-yunui="artifact-file-actions" className="flex shrink-0 items-center gap-1 pr-2">{file.actions}</div>
+          <div data-yunui="artifact-file-actions" className="flex shrink-0 items-center gap-1">{file.actions}</div>
+          <Counts {...counts(file)} />
         </div>
       ) : hinted}
       {shown && (

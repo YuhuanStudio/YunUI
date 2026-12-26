@@ -31,7 +31,7 @@ export interface BannerProps {
     onDismiss?: () => void;
     /** Name of the dismiss button. @defaultValue "Dismiss" */
     dismissLabel?: string;
-    /** The word for the tone, heard by screen readers before the title. */
+    /** The word for the tone, heard by screen readers before the title. Left out, see `Alert`. */
     kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";

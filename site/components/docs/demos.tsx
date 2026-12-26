@@ -465,6 +465,7 @@ export function SidebarDemo() {
   // (visible), and collapsed=true forces -translate-x-full (off-canvas). This
   // sidesteps the lg: breakpoint, which keys off the viewport — not this bounded
   // demo box — and previously left the desktop preview unable to collapse.
+  const [path, setPath] = useState("#overview");
   const [collapsed, setCollapsed] = useState(false);
   const sections: SidebarSection[] = [
     {
@@ -493,12 +494,12 @@ export function SidebarDemo() {
         logoSrc="/favicon.ico"
         homeHref="#"
         sections={sections}
-        currentPath="#overview"
+        currentPath={path}
         isOpen={!collapsed}
         collapsed={collapsed}
         onClose={() => setCollapsed(true)}
         onToggleCollapse={() => setCollapsed((c) => !c)}
-        onNavigate={() => {}}
+        onNavigate={setPath}
       />
       {/* Content area — offset by the sidebar width, and reflowing to full width
           when collapsed, so the toggle has a visible purpose (more room) instead

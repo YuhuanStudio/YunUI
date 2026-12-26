@@ -13,6 +13,13 @@
       "required": false,
       "defaultValue": "false",
       "description": "The app's own \"less motion\" setting. `true` stills YunUI's movement, made by scripts and by CSS, on the whole page;\notherwise the reader's system setting decides."
+    },
+    {
+      "name": "shadowRoots",
+      "type": "readonly (ShadowRoot | null)[]",
+      "required": false,
+      "defaultValue": null,
+      "description": "The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach."
     }
   ],
   "AISearchTrigger": [
@@ -2122,7 +2129,7 @@
   "buttonVariants": [
     {
       "name": "color",
-      "type": "\"primary\" | \"outline\" | \"ghost\" | \"secondary\" | null",
+      "type": "FumadocsButtonVariant | null",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -2136,7 +2143,7 @@
     },
     {
       "name": "variant",
-      "type": "\"primary\" | \"outline\" | \"ghost\" | \"secondary\" | null",
+      "type": "FumadocsButtonVariant | null",
       "required": false,
       "defaultValue": null,
       "description": ""
@@ -4023,10 +4030,10 @@
     },
     {
       "name": "duration",
-      "type": "string",
+      "type": "ReactNode",
       "required": false,
       "defaultValue": null,
-      "description": "Host-formatted total duration."
+      "description": "What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour)."
     },
     {
       "name": "labels",
@@ -7951,7 +7958,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "The word for the tone, heard by screen readers before the title."
+      "description": "The word for the tone, heard by screen readers before the title. Left out, see `Alert`."
     },
     {
       "name": "meta",
@@ -11498,7 +11505,7 @@
       "type": "(() => void)",
       "required": false,
       "defaultValue": null,
-      "description": "Called to close the mobile drawer."
+      "description": "Called to close the mobile drawer: its button, the page beside it, Escape, or a row pressed in it. Never for a row or Escape on a wide screen, where the sidebar stands beside the page."
     },
     {
       "name": "onNavigate",
@@ -12346,7 +12353,7 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "The word for the kind, heard by screen readers before the message (colour does not say it)."
+      "description": "The word for the kind, heard by screen readers before the message (colour does not say it).\nLeft out, it comes from the host's `useT(\"common.status\")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`."
     },
     {
       "name": "meta",
@@ -15652,7 +15659,7 @@
       "name": "label",
       "type": "string",
       "required": false,
-      "defaultValue": "Loading...",
+      "defaultValue": null,
       "description": "What is being waited for, read by assistive technology."
     },
     {

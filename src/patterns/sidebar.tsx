@@ -7,6 +7,7 @@ import { IconAction } from "../primitives/parts";
 import { useYunUI } from "../adapters/context";
 import { NavStateIndicator } from "./nav-state-indicator";
 import { cn } from "../lib/cn";
+import { nameWhenCut } from "../lib/name-when-cut";
 import { useSlidingPill } from "../lib/use-sliding-pill";
 
 export interface SidebarNavItem {
@@ -42,7 +43,7 @@ export interface SidebarProps {
     currentPath?: string;
     /** Mobile drawer open state. */
     isOpen?: boolean;
-    /** Called to close the mobile drawer. */
+    /** Called to close the mobile drawer: its button, the page beside it, Escape, or a row pressed in it. Never for a row or Escape on a wide screen, where the sidebar stands beside the page. */
     onClose?: () => void;
     /** Desktop collapse state: what it looks like is `collapseMode`. */
     collapsed?: boolean;
@@ -110,6 +111,9 @@ function matchStrength(item: SidebarNavItem, currentPath: string, homeHref: stri
     return best;
 }
 
+/** From `lg` up a fixed sidebar stands beside the page and is no drawer, so nothing in it closes it but its own button. */
+const standsBeside = () => window.matchMedia?.("(min-width: 64rem)").matches === true;
+
 /** App navigation sidebar: logo, grouped nav sections with active-state matching, a mobile drawer, desktop collapse, and a footer slot. */
 export function Sidebar({
     appName,
@@ -150,6 +154,7 @@ export function Sidebar({
     const Outer = (role === "navigation" ? "nav" : "aside") as "aside";
     const Inner = (role === "navigation" ? "div" : "nav") as "nav";
 
+    const closeDrawer = () => { if (layout !== "fixed" || !standsBeside()) onClose?.(); };
     const renderItem = (item: SidebarNavItem) => {
         const active = strongestMatch >= 0 && matchStrength(item, currentPath, homeHref) === strongestMatch;
         const Icon = item.icon;
@@ -159,7 +164,7 @@ export function Sidebar({
                 {Icon && <Icon size={14} aria-hidden className="shrink-0" />}
                 {/* a row without an icon shows its first letter in the rail */}
                 {!Icon && railable && <span aria-hidden className="yunui-rail-only w-3.5 shrink-0 justify-center">{Array.from(item.label)[0]}</span>}
-                <span className="yunui-nav-label flex-1 min-w-0 truncate" title={item.label}>{item.label}</span>
+                <span className="yunui-nav-label flex-1 min-w-0 truncate" onPointerEnter={nameWhenCut}>{item.label}</span>
             </>
         );
         const itemClass = cn("nav-item", active && "active");
@@ -174,14 +179,14 @@ export function Sidebar({
                 onClick={(e) => {
                     e.preventDefault();
                     onNavigate(item.href);
-                    onClose?.();
+                    closeDrawer();
                 }}
                 className={itemClass}
             >
                 {content}
             </a>
         ) : (
-            <Link key={item.href} href={item.href} title={tip} aria-current={current} onClick={() => onClose?.()} className={itemClass}>
+            <Link key={item.href} href={item.href} title={tip} aria-current={current} onClick={closeDrawer} className={itemClass}>
                 {content}
             </Link>
         );
@@ -191,7 +196,7 @@ export function Sidebar({
     useEffect(() => {
         if (!isOpen || !onClose || layout !== "fixed") return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.key !== "Escape" || e.defaultPrevented) return;
+            if (e.key !== "Escape" || e.defaultPrevented || standsBeside()) return;
             e.preventDefault();
             onClose();
         };
@@ -273,7 +278,7 @@ export function Sidebar({
                         {/* --row-x: the logo starts where the rows' icons do */}
                         <Link href={homeHref} aria-label={rail ? appName : undefined} className="yunui-sidebar-brand flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-(--row-x) pr-(--row-x) hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
                             <Image src={logoSrc} alt="" width={28} height={28} className="yunui-sidebar-logo shrink-0" />
-                            <span className="yunui-nav-label truncate text-base font-semibold" title={appName}>{appName}</span>
+                            <span className="yunui-nav-label truncate text-base font-semibold" onPointerEnter={nameWhenCut}>{appName}</span>
                         </Link>
                         {onToggleCollapse && (
                             <IconAction label={closeLabel} size="lg" onClick={onToggleCollapse} className="yunui-rail-full max-lg:hidden">

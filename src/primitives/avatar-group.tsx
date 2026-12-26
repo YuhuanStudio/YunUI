@@ -29,7 +29,7 @@ export function AvatarGroup({ className, max, children, ...props }: AvatarGroupP
             ))}
             {overflow > 0 && (
                 <div
-                    className={cn("flex h-10 w-10 items-center justify-center text-xs font-medium tabular-nums", sized, "shrink-0 rounded-full bg-muted text-muted-foreground")}
+                    className={cn("flex h-10 w-10 items-center justify-center text-xs font-medium tabular-nums", sized, "shrink-0 rounded-full bg-muted text-soft")}
                     style={ring}
                 >
                     +{overflow}

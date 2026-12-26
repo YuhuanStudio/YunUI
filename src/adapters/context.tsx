@@ -133,11 +133,18 @@ export interface YunUIProviderProps {
    * otherwise the reader's system setting decides.
    */
   reducedMotion?: boolean;
+  /** The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach. */
+  shadowRoots?: readonly (ShadowRoot | null | undefined)[];
   children: React.ReactNode;
 }
 
-export function YunUIProvider({ adapters, reducedMotion = false, children }: YunUIProviderProps) {
-  useIsomorphicLayoutEffect(() => (reducedMotion ? askForLessMotion() : undefined), [reducedMotion]);
+export function YunUIProvider({ adapters, reducedMotion = false, shadowRoots, children }: YunUIProviderProps) {
+  // by what is in it: hosts write the array inline
+  const kept = React.useRef<ShadowRoot[]>([]);
+  const shadows = (shadowRoots ?? []).filter((root): root is ShadowRoot => Boolean(root));
+  if (shadows.length !== kept.current.length || shadows.some((root, i) => root !== kept.current[i])) kept.current = shadows;
+  const inside = kept.current;
+  useIsomorphicLayoutEffect(() => (reducedMotion ? askForLessMotion(inside) : undefined), [reducedMotion, inside]);
   const { Link, Image, useRouter, useT, iconBasePath } = { ...DEFAULT_ADAPTERS, ...adapters };
   // By its parts: hosts write `adapters={{ … }}` inline, and a new object would redraw everything that reads this.
   const value = React.useMemo<YunUIAdapters>(

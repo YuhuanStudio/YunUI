@@ -78,7 +78,7 @@ export function SourceMark({ src, name, size = 16, round = false, className, siz
     return <Image src={image} alt="" width={size} height={size} className={cn("source-avatar object-cover", box)} style={style} onError={() => setFailed(image)} />;
   const initial = (Array.from(name ?? "")[0] ?? "").toUpperCase();
   return (
-    <span aria-hidden="true" className={cn("inline-flex items-center justify-center text-2xs font-semibold leading-none text-muted-foreground", box)} style={style}>
+    <span aria-hidden="true" className={cn("inline-flex items-center justify-center text-2xs font-semibold leading-none text-soft", box)} style={style}>
       {initial || <Globe className="size-3" />}
     </span>
   );

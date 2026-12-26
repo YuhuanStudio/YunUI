@@ -212,7 +212,7 @@
           "name": "kindLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "The word for the kind, heard by screen readers before the message (colour does not say it).",
+          "description": "The word for the kind, heard by screen readers before the message (colour does not say it).\nLeft out, it comes from the host's `useT(\"common.status\")`: `info`, `success`, `warning`, `error`, `accent`, `neutral`.",
           "source": "src/primitives/alert.tsx"
         },
         {
@@ -15691,7 +15691,7 @@
           "type": "string | undefined",
           "description": "What is being waited for, read by assistive technology.",
           "source": "src/primitives/spinner.tsx",
-          "default": "\"Loading...\""
+          "default": "\"Loading…\", or the host's `common.status` `loading`"
         },
         {
           "name": "size",
@@ -19773,7 +19773,7 @@
           "route": "/docs"
         }
       },
-      "signature": "({ adapters, reducedMotion, children }: YunUIProviderProps): React.JSX.Element",
+      "signature": "({ adapters, reducedMotion, shadowRoots, children }: YunUIProviderProps): React.JSX.Element",
       "props": "YunUIProviderProps",
       "propsFields": [
         {
@@ -19795,6 +19795,13 @@
           "required": false,
           "type": "boolean | undefined",
           "description": "The app's own \"less motion\" setting. `true` stills YunUI's movement, made by scripts and by CSS, on the whole page;\notherwise the reader's system setting decides.",
+          "source": "src/adapters/context.tsx"
+        },
+        {
+          "name": "shadowRoots",
+          "required": false,
+          "type": "readonly (ShadowRoot | null | undefined)[] | undefined",
+          "description": "The shadow roots that hold YunUI components: `reducedMotion` stills their CSS too, which the document's rules cannot reach.",
           "source": "src/adapters/context.tsx"
         }
       ]
@@ -32580,8 +32587,8 @@
         {
           "name": "duration",
           "required": false,
-          "type": "string | undefined",
-          "description": "Host-formatted total duration.",
+          "type": "ReactNode",
+          "description": "What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour).",
           "source": "src/ai/tool-call.tsx"
         },
         {
@@ -32715,8 +32722,8 @@
         {
           "name": "duration",
           "required": false,
-          "type": "string | undefined",
-          "description": "Host-formatted total duration.",
+          "type": "ReactNode",
+          "description": "What stands at the end of the header once finished: a host-formatted total time, or a node (`+9 −1` in colour).",
           "source": "src/ai/tool-call.tsx"
         },
         {
@@ -44252,7 +44259,7 @@
           "name": "kindLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "The word for the tone, heard by screen readers before the title.",
+          "description": "The word for the tone, heard by screen readers before the title. Left out, see `Alert`.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -44355,7 +44362,7 @@
           "name": "kindLabel",
           "required": false,
           "type": "string | undefined",
-          "description": "The word for the tone, heard by screen readers before the title.",
+          "description": "The word for the tone, heard by screen readers before the title. Left out, see `Alert`.",
           "source": "src/patterns/banner.tsx"
         },
         {
@@ -54462,7 +54469,7 @@
           "name": "onClose",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Called to close the mobile drawer.",
+          "description": "Called to close the mobile drawer: its button, the page beside it, Escape, or a row pressed in it. Never for a row or Escape on a wide screen, where the sidebar stands beside the page.",
           "source": "src/patterns/sidebar.tsx"
         },
         {
@@ -54714,7 +54721,7 @@
           "name": "onClose",
           "required": false,
           "type": "(() => void) | undefined",
-          "description": "Called to close the mobile drawer.",
+          "description": "Called to close the mobile drawer: its button, the page beside it, Escape, or a row pressed in it. Never for a row or Escape on a wide screen, where the sidebar stands beside the page.",
           "source": "src/patterns/sidebar.tsx"
         },
         {

@@ -77,7 +77,7 @@ export function ModelEntity({
                 className={cn(
                     "inline-flex shrink-0 items-center justify-center overflow-hidden",
                     ICON_BOX[size],
-                    !hasIcon && "bg-tile text-muted-foreground",
+                    !hasIcon && "bg-tile text-soft",
                 )}
             >
                 {hasIcon ? icon : (fallbackIcon ?? <Box size={FALLBACK_GLYPH[size]} aria-hidden="true" />)}

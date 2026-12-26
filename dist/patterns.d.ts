@@ -227,7 +227,7 @@ interface SidebarProps {
     currentPath?: string;
     /** Mobile drawer open state. */
     isOpen?: boolean;
-    /** Called to close the mobile drawer. */
+    /** Called to close the mobile drawer: its button, the page beside it, Escape, or a row pressed in it. Never for a row or Escape on a wide screen, where the sidebar stands beside the page. */
     onClose?: () => void;
     /** Desktop collapse state: what it looks like is `collapseMode`. */
     collapsed?: boolean;
@@ -799,7 +799,7 @@ interface BannerProps {
     onDismiss?: () => void;
     /** Name of the dismiss button. @defaultValue "Dismiss" */
     dismissLabel?: string;
-    /** The word for the tone, heard by screen readers before the title. */
+    /** The word for the tone, heard by screen readers before the title. Left out, see `Alert`. */
     kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";

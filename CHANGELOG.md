@@ -13,6 +13,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- `ConfirmModal` `warning` (the default) shows a warning triangle, as `Alert` does, not the arrows of a refresh; `icon` replaces it.
+- `ToolCallGroup` `duration` takes a node, for a coloured `+9 −1`.
 - `AgentPlan`: "Run plan" and "Edit" stand under the steps while it is proposed. `DiffTable` writes its rows as "Remove …" and "Add …"; name a column to keep the table. `ConnectRequest` says how many more wait in words. In `ApprovalQuestion` the "Other" row is itself the field.
 - `NavTabs` and `TabsTrigger` call `onClose` first and choose the neighbour after it; return `false`, or a promise of `false`, to keep the tab ("save first?").
 - `CalloutBlock` has no box: a line in the kind's colour stands beside it. It is no longer an `Alert`; style it through `data-yunui="callout"`.
@@ -49,6 +51,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `YunUIProvider` `shadowRoots`: the shadow roots that hold YunUI components, so that `reducedMotion` stills their CSS too.
+- `useT("common.status")` with `info`, `success`, `warning`, `error`, `accent`, `neutral`, `loading` and `dismiss`: the kind an `Alert` or `Banner` says to screen readers, its dismiss button, and a bare `Spinner`, translated once for the app. English stands in for a key you do not have.
 - `AutomationSentence` can be written: `rules` (each with `prompt`, `missing`) or `suggest` offer the next words in faint ink and Tab takes them where they stand; `complete` decides when it can be switched on. Its values are words on a light ground, a time too. Editing in place needs Firefox 136 or later.
 - `RecommendationCard` (`/ai`): what the agent suggests, why and how sure it is, with the other options under it.
 - `ChatComposer`: a tooltip on the send button, `description` on a tool, `addItems` for the host's own rows in the "+" menu. `ContextMeter` and `ContextBreakdown` without a `limit` show the count alone. `ArtifactCard`: "Show less", and `actions` and `hint` on a file.
@@ -155,6 +159,11 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `Sidebar`: pressing a row, or Escape, no longer calls `onClose` on a wide screen, where the sidebar is no drawer; an app that collapses it there saw it shut at every press.
+- `Sidebar` and `NavItem` show a row's name as a tooltip only while it is cut, not over words that can be read.
+- A dialog's title breaks a long name without spaces (a file) instead of running out of the window; `Sheet` and subtitles too.
+- A loading `StateMessage` is read as its own words, not as "Loading...". Letters and glyphs in an `IconTile`, a source's mark and `ModelEntity` have a contrast of at least 4.5 on grey grounds.
+- `ArtifactCard`: the counts of a file with its own buttons stand in one column with the others.
 - Short centred text (`EmptyState`, `ChatEmptyState`, `StateMessage`) no longer leaves one word on its last line.
 - A submenu with no room beside its menu takes the menu's place, with a way back, instead of being cut off at a phone's edge. Arrow keys work in a menu inside a shadow root.
 - `MediaGallery` leaves selecting mode when the selection props go, and draws label functions whose result changed. Counts in chosen tabs are readable.
