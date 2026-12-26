@@ -11,17 +11,19 @@
  */
 import { cva, type VariantProps } from 'class-variance-authority';
 
-const variants = {
+// Named, as the sizes below are, so the built d.ts prints them by name: an inferred union prints in checker order,
+// which varied across identical builds (dist/ai.d.ts) and failed CI's "dist reproduces" by chance.
+export type FumadocsButtonVariant = 'primary' | 'outline' | 'ghost' | 'secondary';
+
+const variants: Record<FumadocsButtonVariant, string> = {
   primary:
     'bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-muted disabled:text-soft',
   outline: 'border border-border hover:bg-hover hover:text-foreground',
   ghost: 'hover:bg-hover hover:text-foreground',
   secondary:
     'border border-border bg-muted text-soft hover:bg-hover hover:text-foreground',
-} as const;
+};
 
-// Named so the built d.ts prints this union by name: an inferred union prints in
-// checker order, which varied across identical builds (dist/ai.d.ts).
 export type FumadocsButtonSize = 'sm' | 'icon' | 'icon-sm' | 'icon-xs';
 
 const sizes: Record<FumadocsButtonSize, string> = {
