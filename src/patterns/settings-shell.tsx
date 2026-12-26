@@ -79,19 +79,20 @@ export function SettingsShell({
         <div className={cn("flex h-full min-h-0", className)}>
             <aside
                 className={cn(
-                    "hidden w-56 shrink-0 flex-col border-r border-border bg-muted-soft sm:flex",
+                    "hidden w-56 shrink-0 flex-col bg-muted-soft sm:flex",
                     sidebarClassName,
                 )}
             >
                 {/* the list's 12px and --row-x: the heading starts where the rows' text does */}
-                <div className={cn("flex shrink-0 items-center justify-between gap-2 pb-3 pl-6.5 pt-4", close ? "pr-3" : "pr-4")}>
+                {/* the close button stays in the corner, level with the title, however tall the head is (a search field under it) */}
+                <div className={cn("flex shrink-0 items-start justify-between gap-2 pb-2 pl-6.5 pt-4", close ? "pr-3" : "pr-4")}>
                     <div className="min-w-0 flex-1">{header}</div>
                     {close}
                 </div>
                 <nav
                     ref={pill.containerRef}
                     aria-label={navigationLabel}
-                    className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+                    className="yunui-soft-edges relative min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-1"
                 >
                     <span ref={pill.pillRef} aria-hidden="true" className="yunui-slider-pill is-nav-bg" data-ready="false" />
                     {groups.map((group, groupIndex) => (
@@ -130,12 +131,12 @@ export function SettingsShell({
                         </section>
                     ))}
                 </nav>
-                {footer != null && <div className="shrink-0 border-t border-hairline px-3 py-3">{footer}</div>}
+                {footer != null && <div className="shrink-0 px-3 py-3">{footer}</div>}
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <div className="shrink-0 border-b border-border px-4 pb-3 pt-4 sm:hidden">
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="shrink-0 px-4 pb-3 pt-4 sm:hidden">
+                    <div className="mb-3 flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">{header}</div>
                         {close}
                     </div>
@@ -167,7 +168,7 @@ export function SettingsShell({
                 <div className={cn("min-h-0 flex-1 overflow-hidden", contentClassName)}>
                     {children}
                 </div>
-                {footer != null && <div className="shrink-0 border-t border-hairline px-4 py-3 sm:hidden">{footer}</div>}
+                {footer != null && <div className="shrink-0 px-4 py-3 sm:hidden">{footer}</div>}
             </div>
         </div>
     );

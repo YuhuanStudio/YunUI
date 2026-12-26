@@ -123,10 +123,10 @@ describe("ModelManagerCard row variant", () => {
 });
 
 describe("page states, compact and tiled", () => {
-  it("compact shrinks the room and the icon sits in a rounded tile", () => {
+  it("compact shrinks the room and the icon stands bare", () => {
     const { container } = render(<PageEmptyState compact icon={() => <svg data-testid="i" />} title="Nothing" />);
     expect(container.firstElementChild!.className).toContain("py-5");
-    expect(screen.getByTestId("i").closest('[data-yunui="icon-tile"]')).not.toBeNull();
+    expect(screen.getByTestId("i").closest('[data-yunui="icon-tile"]')).toBeNull();
     render(<PageLoadingState compact message="Loading" />);
     expect(screen.getByText("Loading")).toBeInTheDocument();
   });

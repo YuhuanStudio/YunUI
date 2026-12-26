@@ -40,6 +40,8 @@ export interface ChatSourcesProps {
   labels?: ChatSourcesLabels;
   /** Answer actions (copy, retry, feedback) shown on the same row, before the sources control. */
   leading?: React.ReactNode;
+  /** The same after the sources control: actions that are out of sight most of the time leave no gap before it. */
+  trailing?: React.ReactNode;
   className?: string;
 }
 
@@ -56,6 +58,7 @@ export function ChatSources({
   onOpenChange,
   labels,
   leading,
+  trailing,
   className,
   ...props
 }: ChatSourcesProps & Omit<React.HTMLAttributes<HTMLDivElement>, "children">) {
@@ -93,6 +96,7 @@ export function ChatSources({
           <span className="tabular-nums">{summary}</span>
           <Chevron open={isOpen} />
         </TextAction>
+        {trailing}
       </div>
       <div
         id={listId}

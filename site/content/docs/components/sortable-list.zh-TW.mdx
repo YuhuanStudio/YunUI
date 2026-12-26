@@ -1,0 +1,59 @@
+拖曳列首的把手來排序，支援滑鼠、手指、觸控筆與鍵盤。新順序交給應用程式。
+
+## 匯入
+
+```tsx
+import { SortableList, useReorder } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="SortableList">
+  <SortableListDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<SortableList
+  items={providers}
+  onReorder={setProviders}
+  getName={(p) => p.name}
+  renderItem={(p) => p.name}
+/>
+```
+
+列以 `item.id` 作為鍵；其他情況請給 `getKey`。`getName` 用於把手名稱與朗讀的位置。`canMove` 可以固定一列：它沒有把手，其他列也不能越過它。使用 `defaultItems` 時清單自己保存順序。
+
+請在 `onReorder` 裡立刻設定新順序；儲存失敗時再改回原本的。
+
+## 鍵盤
+
+焦點在把手上時，空白鍵或 Enter 拿起這一列，上、下、Home、End 移動，空白鍵或 Enter 放下，Esc 放回原處。每一步都會讀出。焦點離開把手也會放回原處。
+
+## 自己的清單
+
+`useReorder` 是不帶外觀的行為，用於自己繪製的列。
+
+```tsx
+const reorder = useReorder({ ids, onReorder: setOrder });
+
+<ul>
+  {ids.map((id) => (
+    <li key={id} {...reorder.item(id)}>
+      <button type="button" aria-label={`移動 ${id}`} {...reorder.handle(id)}>⋮⋮</button>
+    </li>
+  ))}
+</ul>
+{reorder.status}
+```
+
+拖曳時直接用 `transform` 移動各列，放下前不會重新繪製。請不要在列的 `style` 裡設定 `transform` 或 `transition`。被移動的列帶有 `data-reorder="active"`。
+
+## 文字
+
+用 `labels={{ handle, empty, instructions, pickedUp, moved, dropped, cancelled }}` 取代英文預設值。
+
+## 屬性
+
+<PropsTable name="SortableList" />

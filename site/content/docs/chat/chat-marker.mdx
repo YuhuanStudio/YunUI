@@ -1,0 +1,36 @@
+---
+title: Chat marker
+description: A line between messages: a day, another model, a checkpoint.
+---
+
+`ChatMarker` marks a place in a thread. Put it in `AgentChat`'s `messages` as an entry with `role: "marker"`, where it belongs.
+
+## Import
+
+```tsx
+import { ChatMarker } from "@yuhuanowo/yunui/chat";
+```
+
+## Interactive example
+
+<ComponentPreview compactPadding title="ChatMarker">
+  <ChatMarkerDemo />
+</ComponentPreview>
+
+## In a chat
+
+```tsx
+messages={[
+  { id: "d", role: "marker", kind: "date", date: new Date() },
+  { id: "m", role: "marker", kind: "model", label: "Model changed to Sonnet" },
+  { id: "c", role: "marker", kind: "compacted", summary: "…" },
+  { id: "p", role: "marker", kind: "checkpoint", onRestore },
+  { id: "n", role: "marker", kind: "unread" },
+]}
+```
+
+A `date` is written in the page's language. `compacted` can open a summary, and `checkpoint` calls `onRestore`; your app restores. Model, compacted and checkpoint markers that follow one another share one line; a date and "New messages" stand alone.
+
+## Props
+
+<PropsTable name="ChatMarker" />

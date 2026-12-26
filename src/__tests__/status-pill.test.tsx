@@ -36,7 +36,7 @@ describe("StatusPill", () => {
         rerender(<StatusPillBar live><StatusPill label="x" /></StatusPillBar>);
         expect(screen.getByRole("status")).toBeTruthy();
     });
-    it("the default is YunDesign's pill: elevated fill, full border, capsule, 6px dot carrying the tone", () => {
+    it("the default is YunDesign's pill: elevated fill, no border, capsule, 6px dot carrying the tone", () => {
         const { container } = render(
             <StatusPillBar>
                 <StatusPill label="Running" tone="success" />
@@ -44,7 +44,7 @@ describe("StatusPill", () => {
         );
         const item = screen.getByRole("listitem");
         expect(item.className).toContain("rounded-full");
-        expect(item.className).toContain("border-border");
+        expect(item.className).not.toContain("border");
         expect(item.className).toContain("bg-muted");
         const dot = container.querySelector("li > span[aria-hidden]") as HTMLElement;
         expect(dot.className).toContain("size-1.5");
@@ -84,7 +84,7 @@ describe("StatusPill", () => {
         const btn = screen.getByRole("button", { name: /Engine/ });
         expect(btn.tagName).toBe("BUTTON");
         expect(btn.className).toContain("rounded-full");
-        expect(btn.className).toContain("border-border");
+        expect(btn.className).toContain("bg-muted");
         expect(btn.getAttribute("data-tone")).toBe("success");
         expect(screen.queryByText("ignored child text")).toBeNull();
         fireEvent.click(btn);

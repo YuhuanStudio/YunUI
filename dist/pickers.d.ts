@@ -18,9 +18,9 @@ interface ModelSelectOption {
     groupIcon?: ReactNode;
     /** Inline capability glyphs shown after the name. */
     badges?: ReactNode;
-    /** Secondary line under the name (ids/aliases/pricing). */
+    /** The quiet second line: one or two short facts (context, id). Its end is cut when the row is narrow. */
     detail?: ReactNode;
-    /** Right-aligned meta chip(s) (context length / max tokens). */
+    /** Figures at the right of the name, never cut (a price as "$15 / $75"): say the unit once, in the footer. */
     meta?: ReactNode;
     disabled?: boolean;
 }

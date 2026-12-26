@@ -1,0 +1,33 @@
+Findings one at a time: a sentence, the chart that shows it, and an optional follow-up button.
+
+## Import
+
+```tsx
+import { InsightCards } from "@yuhuanowo/yunui/patterns";
+```
+
+## Example
+
+Swipe, use the arrows, or press the arrow keys.
+
+<ComponentPreview compactPadding title="InsightCards">
+  <InsightCardsDemo locale="en" />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<InsightCards
+  insights={findings.map((finding) => ({
+    id: finding.id,
+    text: finding.sentence,
+    visual: <BarChart density="compact" ariaLabel={finding.chartName} data={finding.data} />,
+  }))}
+/>
+```
+
+It is a `Pager` of cards, so paging, keyboard and `autoPlay` behave as they do there. Pass `status="loading"` or `status="error"` with `onRetry` while you fetch.
+
+## Props
+
+<PropsTable name="InsightCards" />

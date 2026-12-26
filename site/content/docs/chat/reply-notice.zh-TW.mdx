@@ -1,0 +1,34 @@
+---
+title: 回覆提示
+description: 回覆為何沒有出現或不完整，以及可以做什麼。
+---
+
+`ReplyNotice` 用來說明達到限流、連線中斷、模型無法使用、模型拒答，或回覆中途停止。由你的應用決定是哪一種；元件畫出圓點、文字和你給的操作。
+
+## 匯入
+
+```tsx
+import { ReplyNotice } from "@yuhuanowo/yunui/chat";
+```
+
+## 互動範例
+
+<ComponentPreview compactPadding title="ReplyNotice">
+  <ReplyNoticeDemo lang="zh-TW" />
+</ComponentPreview>
+
+## 放在哪裡
+
+```tsx
+// under a reply
+{ id: "a1", role: "assistant", content: partial, notice: { reason: "stopped", onContinue } }
+
+// above the composer
+<AgentChat notices={<ReplyNotice placement="dock" reason="rate-limit" retryAt={limit.resetsAt} onRetry={retry} />} />
+```
+
+`retryAt` 是毫秒時間戳。倒數每秒只改自己的文字，不觸發任何渲染，時間到之前「重試」不能按。
+
+## 屬性
+
+<PropsTable name="ReplyNotice" />

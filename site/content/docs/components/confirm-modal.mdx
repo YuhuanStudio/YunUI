@@ -41,6 +41,24 @@ export function ConfirmModalDemo() {
 }
 ```
 
+## Asking from code
+
+`await confirm(...)` takes the place of the browser's `confirm()`. Mount `<ConfirmHost />` once, beside `<Toaster />`; then any code can ask. A string is the question itself, so a call site changes in one line. Calls made while one is open wait their turn, and the focus goes back to what opened the dialog.
+
+```tsx
+import { confirm, ConfirmHost } from "@yuhuanowo/yunui";
+
+if (!(await confirm("Delete this provider?"))) return;
+
+await confirm({ title: "Revoke the key?", variant: "danger", confirmText: "Revoke", action: () => api.revoke(id) });
+```
+
+With `action` the dialog shows it is busy until the promise settles. When it rejects, the dialog stays and says why (`errorText` words it), and Confirm tries again. The buttons and the title come from the same adapter strings as `ConfirmModal`, or from `title`, `confirmText` and `cancelText`. Without a mounted host the browser's own dialog is used.
+
+<ComponentPreview title="confirm()">
+  <ConfirmHostDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ConfirmModal" />

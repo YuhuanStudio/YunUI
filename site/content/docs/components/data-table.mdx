@@ -1,0 +1,109 @@
+`DataTable` draws a list of records from two things, `columns` and `rows`. The host owns the data: the table sorts and filters what it is given, and reports what the reader did.
+
+## Table or DataTable
+
+Use [`Table`](/docs/components/table) for a few rows that are only read: a price list, a comparison, a summary. You write the rows yourself and nothing else comes with them.
+
+Use `DataTable` when the reader works on the rows: chooses several and acts on them, sorts, filters, resizes or hides columns, or when there are hundreds of them.
+
+## Import
+
+```tsx
+import { DataTable, TagList, type DataTableColumn } from "@yuhuanowo/yunui/patterns";
+```
+
+## Records
+
+<ComponentPreview title="Accounts">
+  <DataTableDemo />
+</ComponentPreview>
+
+```tsx
+const columns: DataTableColumn<Account>[] = [
+  { id: "name", header: "Account", width: 220, sortable: true, cell: (row) => row.name },
+  { id: "tags", header: "Tags", cell: (row) => <TagList tags={row.tags} /> },
+  { id: "seats", header: "Seats", align: "right", sortable: true, cell: (row) => row.seats },
+];
+
+<DataTable
+  columns={columns}
+  rows={accounts}
+  selectable
+  rowLabel={(row) => row.name}
+  bulkActions={[{ id: "export", label: "Export", onSelect: (ids) => exportRows(ids) }]}
+/>
+```
+
+A row is named by `row.id`; pass `rowId` when yours is called something else. Give the table new row objects when the data changes, as React state does.
+
+## Selection
+
+The header box shows none, some or all. Shift and a click choose a range. While rows are chosen, a bar with the count, Clear and your actions lies where the filter chips were, so the table does not move. Actions are data (`id`, `label`, `onSelect`): those that do not fit on the line go into a "more" menu, whole.
+
+A chosen row is marked by its box alone. The line at the left is for `activeRow`, the one that is open or current.
+
+## Sorting
+
+A `sortable` heading goes through ascending, descending and none. By default the table sorts by `sortValue`, or by `row[id]`. When the server sorts, pass `manualSort` with `sort` and `onSortChange`.
+
+## Columns
+
+Drag the edge of a heading to resize it, or double click to fit it to what is drawn. From the keyboard, focus the edge: arrows resize (with Shift, faster), Home and End go to the limits, Enter fits. The first column is pinned while scrolling sideways. The Columns menu shows, hides and pins them. Each of these can be held by the host: `columnWidths`, `hiddenColumns`, `pinnedColumns`.
+
+## Cells being worked out
+
+A column with `pending` shows every cell as working until its `state(row)` says otherwise. `state` returns `"ready"`, `"pending"`, `"error"` or `{ error: "reason" }`; with `onRetryCell` a failed cell has a retry button.
+
+<ComponentPreview title="A column filled row by row">
+  <DataTableWorkingDemo />
+</ComponentPreview>
+
+## Loading, empty and failed
+
+<ComponentPreview title="States">
+  <DataTableStatesDemo />
+</ComponentPreview>
+
+`filtered` tells the table that you narrowed the rows yourself, with a search field for instance, so that no rows reads as no match.
+
+## Many rows
+
+From 100 rows on, only those near the screen are drawn. With `maxHeight` the table scrolls inside itself and the header stays at the top. Rows that are not drawn are not found by the browser's own page search; offer a search field, or pass `virtualize={false}`.
+
+<ComponentPreview title="A thousand rows">
+  <DataTableLargeDemo />
+</ComponentPreview>
+
+## Narrow screens
+
+The table scrolls sideways. With `responsive`, up to 768px each row becomes a small block with a name, and no frame of its own. `card` says where a column stands in it: `title` (the first column by default), `aside` (end of the first line, for a state), `line`, `meta` (one quiet line of facts), `field` (label left, value right; the default) or `none`. `cardCell` words a value for the card, such as "6 seats".
+
+## Lines
+
+Rows have no lines; the fill under the pointer tells them apart. For dense figures that would run together, pass `lines`.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "columns", type: "DataTableColumn<Row>[]", description: "id, header, cell; label, icon, align, width, minWidth, sortable, sortValue, pinnable, hideable, resizable, pending, state." },
+    { name: "rows", type: "Row[]", description: "The records to show." },
+    { name: "rowId / rowLabel", type: "(row) => string", defaultValue: "row.id", description: "Stable name of a row, and the words that name it to assistive technology." },
+    { name: "sort / defaultSort / onSortChange", type: "{ column, direction } | null", description: "Sorting. manualSort leaves the order to the host." },
+    { name: "selectable", type: "boolean | (row) => boolean", defaultValue: "false", description: "Rows can be chosen." },
+    { name: "selected / defaultSelected / onSelectedChange", type: "string[]", description: "Chosen row ids." },
+    { name: "bulkActions", type: "DataTableAction[]", description: "id, label, icon, disabled, destructive, onSelect(ids, clear)." },
+    { name: "activeRow / lines", type: "string / boolean", description: "The open row, marked with the line; hairlines between rows." },
+    { name: "filters / filter / onFilterChange", type: "DataTableFilter<Row>[]", description: "Chips with a dot and a count. match keeps rows; without it the host filters." },
+    { name: "hiddenColumns, pinnedColumns, columnWidths", type: "string[] / Record", description: "Column arrangement, each with a default and a change callback." },
+    { name: "columnMenu / toolbar", type: "boolean / ReactNode", description: "The Columns menu, and your own controls beside the chips." },
+    { name: "onRowClick / rowMenu", type: "(row) => void / (row) => ReactNode", description: "Opening a row, and the DropdownMenuItems of its menu." },
+    { name: "onRetryCell", type: "(rowId, columnId) => void", description: "Retry for a failed cell." },
+    { name: "loading, loadingRows, error, onRetry, emptyState, filtered", type: "", description: "What stands in place of the rows." },
+    { name: "footer", type: "ReactNode", description: "Under the rows, for Pagination or totals." },
+    { name: "maxHeight / responsive / virtualize", type: "number | string / boolean / boolean", description: "Own scrolling with a sticky header, cards on narrow screens, drawing only rows in sight." },
+    { name: "labels", type: "DataTableLabels", description: "Every word the table shows or says." },
+  ]}
+/>
+
+`TagList` takes `tags`, `renderTag` and `moreLabel`: it shows as many tags as fit on one line, then the number of the rest.

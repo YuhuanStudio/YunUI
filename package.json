@@ -111,10 +111,20 @@
       "webpack": "./dist/charts.webpack.js",
       "import": "./dist/charts.js"
     },
+    "./workflow": {
+      "types": "./dist/workflow.d.ts",
+      "webpack": "./dist/workflow.webpack.js",
+      "import": "./dist/workflow.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "webpack": "./dist/chat.webpack.js",
       "import": "./dist/chat.js"
+    },
+    "./conversations": {
+      "types": "./dist/conversations.d.ts",
+      "webpack": "./dist/conversations.webpack.js",
+      "import": "./dist/conversations.js"
     },
     "./css": "./styles/yunui.css",
     "./styles/yunui.css": "./styles/yunui.css",

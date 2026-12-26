@@ -50,6 +50,22 @@ import { NavTabs } from "@yuhuanowo/yunui";
 />
 ```
 
+## 標籤放不下時
+
+比所在位置寬的標籤列會自行捲動。選中的標籤會被帶入視野（只捲動這一列，不捲動頁面），標籤被截斷的一側淡出。原本就看得到的標籤停在原處；讀者滑動過的位置會保留，直到選中另一個標籤。
+
+<ComponentPreview title="Overflow">
+  <OverflowTabsDemo lang="zh-TW" />
+</ComponentPreview>
+
+## 可關閉的標籤
+
+給 `NavTabs` 傳入 `onClose`，每個標籤就有關閉按鈕；在取得焦點的標籤上按 Delete 或 Backspace、或用滑鼠中鍵點按效果相同。標籤由宿主移除。如果關閉的是目前標籤，會先用相鄰標籤呼叫 `onChange`（連結型標籤則由 `onClose` 的第二個參數給出相鄰標籤）。焦點移到遞補的標籤上。`closable: false` 的標籤會保留。
+
+<ComponentPreview title="Closable">
+  <ClosableTabsDemo lang="zh-TW" />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable name="NavTabs" />

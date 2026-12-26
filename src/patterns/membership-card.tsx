@@ -13,7 +13,7 @@ export interface MembershipCardStat {
 export interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
     /** Programme name, top-left — e.g. "Yunxin Fellows". */
     brand?: ReactNode;
-    /** Tier pill, top-right. */
+    /** Tier, top right. */
     badge?: { label: ReactNode; icon?: ReactNode };
     /**
      * A large glyph bled off the bottom-right corner at 6% opacity. Pass a
@@ -31,15 +31,13 @@ export interface MembershipCardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * A membership card as an object: a graphite face with an edge that catches the light, a watermark bled off
- * the corner, a light sweep on hover and a row of figures.
+ * A membership card as an object: a graphite face under one light, a brighter top edge, a faint watermark off
+ * the corner and a row of figures.
  *
  * It is the same card in every theme, as a card in the hand is: dark enough to stand on a white page, and
- * lifted and edged enough to stand on a black one.
+ * edged enough to stand on a black one.
  *
- * The outer element is a `grid` with `mx-auto`, not a flex child, so the `aspect-[1.586/1]` box (the real
- * credit-card ratio) cannot be stretched or collapsed by a flex parent, and its content fills it in every
- * engine even where `min-h` makes it taller than the ratio.
+ * `aspect-[1.586/1]` is the real credit-card ratio; `min-h` wins over it where the figures need room.
  */
 export function MembershipCard({
     brand,
@@ -56,68 +54,56 @@ export function MembershipCard({
         <div
             data-yunui="membership-card"
             className={cn(
-                "group @container relative mx-auto grid w-full max-w-md min-h-52 aspect-[1.586/1] rounded-2xl lg:mx-0",
-                "bg-[linear-gradient(135deg,#33333b_0%,#1c1c21_42%,#17171b_70%,#25252c_100%)] text-white",
-                // the hairline all round, the brighter top edge, and the shadow of a thing lying on the page
-                "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09),inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.3),0_16px_32px_-16px_rgba(0,0,0,0.45)]",
-                "overflow-hidden select-none animate-enter",
-                "transition-transform duration-(--dur-slow) hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                "@container relative mx-auto flex w-full max-w-md min-h-52 aspect-[1.586/1] flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5 text-white select-none animate-enter sm:p-6 lg:mx-0",
+                // the card is an object with a face of its own, the same graphite in every theme; a brighter top edge and a
+                // design-ok: shadow lift it off the page, and both are part of that face
+                "border border-white/12 bg-[linear-gradient(160deg,#2b2b32,#18181c_60%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_36px_-18px_rgba(0,0,0,0.55)]",
                 className,
             )}
             {...props}
         >
-            {/* light falling across the face, and along its top edge */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(255,255,255,0.10),transparent_55%)]" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)]" />
-
-            {/* Light sweep on hover. */}
-            <div aria-hidden className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 translate-x-[-200%] bg-[rgba(255,255,255,0.10)] blur-xl transition-transform duration-[900ms] ease-out group-hover:translate-x-[450%] motion-reduce:hidden" />
-
-            <div className="relative flex min-w-0 flex-col justify-between">
-                {/* everything above the figures; the watermark lives in here, so it can never run behind them */}
-                <div className="relative flex flex-1 flex-col justify-between gap-4 overflow-hidden px-5 py-5 sm:px-6 sm:pt-6">
-                {watermark != null && (
-                    // faint, off the right edge, under the badge and clear of the status; a narrow card has no room for it
-                    <div aria-hidden className="pointer-events-none absolute -right-14 top-12 opacity-[0.05] @max-[22rem]:hidden">
-                        {watermark}
-                    </div>
-                )}
-                <div className="relative flex items-start justify-between gap-3">
-                    <span className="min-w-0 break-words text-sm font-semibold tracking-tight">{brand}</span>
-                    {badge != null && (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(255,255,255,0.15)] bg-[rgba(255,255,255,0.08)] px-2 py-0.5 text-2xs font-medium">
-                            {badge.icon}
-                            {badge.label}
-                        </span>
-                    )}
+            {/* one light, from the top left, in the brand's colour when there is one */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_100%_at_8%_0%,color-mix(in_srgb,var(--brand-ink,var(--color-white))_22%,transparent),transparent_60%)]" />
+            {watermark != null && (
+                // faint, off the right edge and clear of the words; a narrow card has no room for it
+                <div aria-hidden className="pointer-events-none absolute -right-14 top-12 opacity-[0.05] @max-[22rem]:hidden">
+                    {watermark}
                 </div>
-
-                <div className="relative flex items-end justify-between gap-4">
-                    <div className="min-w-0">
-                        {label != null && <div className="mb-1 text-2xs text-[rgba(255,255,255,0.65)]">{label}</div>}
-                        {status != null && <div className="break-words text-lg font-medium leading-tight">{status}</div>}
-                    </div>
-                    {chip && (
-                        <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9 shrink-0 text-[rgba(255,255,255,0.45)]" fill="none" stroke="currentColor">
-                            <rect x="0.5" y="0.5" width="35" height="27" rx="5.5" fill="currentColor" fillOpacity="0.25" />
-                            <path d="M0 9.5h11a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H0M36 9.5H25a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h11M14 12.5V0M22 12.5V0M14 15.5V28M22 15.5V28" />
-                        </svg>
-                    )}
-                </div>
-
-                </div>
-
-                {stats.length > 0 && (
-                    <div className="mx-5 flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-[rgba(255,255,255,0.10)] pb-5 pt-3 sm:mx-6 sm:pb-6">
-                        {stats.map((stat, i) => (
-                            <div key={i}>
-                                <div className="text-base font-semibold leading-none tabular-nums">{stat.value}</div>
-                                <div className="mt-1 text-2xs text-[rgba(255,255,255,0.65)]">{stat.label}</div>
-                            </div>
-                        ))}
-                    </div>
+            )}
+            <div className="relative flex items-center justify-between gap-3">
+                <span className="min-w-0 break-words text-sm font-semibold tracking-tight">{brand}</span>
+                {badge != null && (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-white/70 [&>svg]:size-3.5">
+                        {badge.icon}
+                        {badge.label}
+                    </span>
                 )}
             </div>
+
+            <div className="relative flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                    {label != null && <div className="mb-1 text-2xs text-white/65">{label}</div>}
+                    {status != null && <div className="break-words text-lg font-medium leading-tight tracking-tight">{status}</div>}
+                </div>
+                {chip && (
+                    <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9 shrink-0 text-white/45" fill="none" stroke="currentColor">
+                        <rect x="0.5" y="0.5" width="35" height="27" rx="5.5" fill="currentColor" fillOpacity="0.25" />
+                        <path d="M0 9.5h11a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H0M36 9.5H25a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h11M14 12.5V0M22 12.5V0M14 15.5V28M22 15.5V28" />
+                    </svg>
+                )}
+            </div>
+
+            {stats.length > 0 && (
+                // the figures stand in equal columns, so they share their left edges with the words above
+                <div className="relative grid grid-cols-3 gap-3">
+                    {stats.map((stat, i) => (
+                        <div key={i} className="min-w-0">
+                            <div className="text-base font-semibold leading-none tracking-tight tabular-nums">{stat.value}</div>
+                            <div className="mt-1 text-2xs text-white/65">{stat.label}</div>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

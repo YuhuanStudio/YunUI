@@ -36,11 +36,11 @@ describe("brand icons", () => {
     expect(detail.className.split(" ")).not.toContain("truncate");
   });
 
-  it("ConnectedAccountRow shows a glyph in a rounded square, not a circle", () => {
+  it("ConnectedAccountRow shows a glyph bare, on no tile", () => {
     const { container } = render(<ConnectedAccountRow icon={<svg />} name="Spotify" />);
-    const tile = container.querySelector("svg")!.closest('[data-yunui="icon-tile"]')!;
-    expect(tile.className).toContain("rounded-lg");
-    expect(tile.className).not.toContain("rounded-full");
+    const holder = container.querySelector("svg")!.parentElement!;
+    expect(holder.closest('[data-yunui="icon-tile"]')).toBeNull();
+    expect(holder.className).not.toMatch(/(^| )bg-/);
   });
 });
 

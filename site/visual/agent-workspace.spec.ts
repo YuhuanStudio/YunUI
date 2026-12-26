@@ -41,7 +41,12 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await open(page, width, theme);
     const ws = workspace(page);
     await clean(page, "empty");
-    const scenario = (name: string) => ws.getByRole("navigation", { name: "Scenario" }).getByRole("button", { name, exact: true });
+    // each run is a conversation in the history: beside the chat, or in a sheet where there is no room
+    const scenario = async (title: string) => {
+      if (width < 1024) await ws.getByRole("button", { name: "History" }).click();
+      const list = width < 1024 ? page.getByRole("dialog", { name: "History" }) : ws;
+      await list.getByRole("button", { name: new RegExp(`^${title}`) }).click();
+    };
 
     // coding, the first shown: a plan, edits, a failing test, a fix, a permission to push
     await ws.getByRole("button", { name: "The date range picker drops the last day. Fix it." }).click();
@@ -71,7 +76,7 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await clean(page, "report");
 
     // operations: a query, a chart, a change that waits, then a rollout
-    await scenario("Operations").click();
+    await scenario("Jobs piling up");
     await ws.getByRole("button", { name: "Jobs are piling up since this morning. Find out why." }).click();
     await ws.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15_000 });
     await expect(ws.getByRole("progressbar", { name: "Rollout progress" })).toBeVisible();
@@ -79,7 +84,7 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await clean(page, "rolled out");
 
     // browsing: pictures of the page, a question in the middle
-    await scenario("Browsing").click();
+    await scenario("Meeting room on Thursday");
     await ws.getByRole("button", { name: "Book a meeting room for Thursday afternoon." }).click();
     const room = ws.getByRole("radio", { name: /Large room/ });
     await expect(room).toBeVisible({ timeout: 15_000 });
@@ -90,7 +95,7 @@ for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1
     await clean(page, "booked");
 
     // learning: a cited answer, a quiz with one mistake, then the nudge
-    await scenario("Learning").click();
+    await scenario("Why two tides a day");
     await ws.getByRole("button", { name: "Why are there two high tides a day? Then quiz me." }).click();
     await expect(ws.getByRole("button", { name: /2 sources/ })).toBeVisible({ timeout: 20_000 });
     await expect(ws.getByText("Thought for 2.2 s")).toBeVisible();

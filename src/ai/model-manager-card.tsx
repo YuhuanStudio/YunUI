@@ -16,7 +16,7 @@ import { cn } from "../lib/cn";
 export interface ModelManagerField {
     label: ReactNode;
     value: ReactNode;
-    /** Span both grid columns (e.g. a long price line). */
+    /** @deprecated No effect: every field has a line of its own. */
     full?: boolean;
 }
 
@@ -29,17 +29,17 @@ export interface ModelManagerCardProps {
     nameBadges?: ReactNode;
     /** Id / alias chips rendered under the name. */
     ids?: ReactNode;
-    /** Row-select control (a checkbox). Sits at the left of the top control bar. */
+    /** Row-select control (a checkbox). Leads the identity line. */
     selectSlot?: ReactNode;
-    /** Row actions (edit / enable / inspect / delete …) — sit at the right of the
-     *  top control bar (no footer rule). */
+    /** Row actions (edit / enable / inspect / delete …), at the
+     *  top right corner. */
     actions?: ReactNode;
     /** Labelled specs — provider, developer, type, status, context/resolution,
-     *  max output, price, … — laid out in a 2-column grid. */
+     *  max output, price: a name and a reading to a line. */
     fields?: ModelManagerField[];
     /** Capability badges + an optional label. */
     capabilities?: { label?: ReactNode; value: ReactNode };
-    /** Mark the row selected (a ring + tint). */
+    /** Mark the card selected (a darker border and a tint). */
     selected?: boolean;
     /**
      * `card` (default) is the full admin card. `row` is one lean line for a long list inside a
@@ -50,7 +50,7 @@ export interface ModelManagerCardProps {
     className?: string;
 }
 
-/** A model-management row as a card (all admin columns, top-to-bottom). */
+/** A model-management row as a card: identity first, then its facts. */
 export function ModelManagerCard({
     icon,
     name,
@@ -85,62 +85,42 @@ export function ModelManagerCard({
             </div>
         );
     }
+    // One thing leads (who the model is); what is known about it is a quiet list, names at the left and readings at the
+    // right on one edge.
     return (
         <div
-            className={cn(
-                "card p-4 transition-shadow hover:shadow-raised",
-                selected && "ring-2 ring-primary/40 bg-muted-soft",
-                className,
-            )}
+            data-yunui="model-manager-card"
+            data-selected={selected || undefined}
+            className={cn("rounded-2xl border border-border bg-card p-4", selected && "border-edge bg-muted-soft", className)}
         >
-            {/* Top control bar — ONLY when a row-select control is present
-                (multi-select admin mode): checkbox left, actions right. Without a
-                select control this band would be empty on the left with the actions
-                floating alone top-right, leaving a dead gap above the icon/name —
-                so in that case the actions ride on the identity row instead. */}
-            {selectSlot && (
-                <div className="flex items-center justify-between gap-2 -mt-2 mb-3 min-h-7">
-                    <div className="flex items-center">{selectSlot}</div>
-                    {actions && <div className="flex items-center gap-0.5 -mr-1.5 text-muted-foreground">{actions}</div>}
-                </div>
-            )}
-
-            {/* Identity: icon · name + status badges · id chips (+ actions, right,
-                when there's no select bar to host them). */}
-            <div className="flex items-start gap-3">
+            {/* where there is no room beside the name, the actions take the next line rather than squeeze it */}
+            <div className="flex flex-wrap items-start gap-3">
+                {selectSlot && <div className="flex h-9 shrink-0 items-center">{selectSlot}</div>}
                 {icon && <div className="shrink-0">{icon}</div>}
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-x-2 gap-y-1 flex-wrap min-w-0">
-                            <span className="min-w-0 break-words text-sm font-semibold leading-5">{name}</span>
-                            {nameBadges}
-                        </div>
-                        {!selectSlot && actions && (
-                            <div className="shrink-0 -mr-1.5 -mt-1 flex items-center gap-0.5 text-muted-foreground">{actions}</div>
-                        )}
+                <div className="min-w-36 flex-1">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="min-w-0 break-words text-sm font-semibold leading-5">{name}</span>
+                        {nameBadges}
                     </div>
-                    {ids && <div className="flex flex-wrap items-center gap-1 mt-1.5">{ids}</div>}
+                    {ids && <div className="mt-1 flex flex-wrap items-center gap-1">{ids}</div>}
                 </div>
+                {actions && <div className="-mr-1.5 -mt-1 ml-auto flex shrink-0 items-center gap-0.5 text-muted-foreground">{actions}</div>}
             </div>
 
-            {/* Specs grid (provider/developer/type/status/context/max-output/price…) */}
             {fields && fields.length > 0 && (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 mt-4 text-ui">
+                <dl className="m-0 mt-4 flex flex-col gap-1.5 text-ui">
                     {fields.map((f, i) => (
-                        <div key={i} className={cn("min-w-0", f.full && "col-span-2")}>
-                            <dt className="text-xs font-medium text-muted-foreground">{f.label}</dt>
-                            <dd className="mt-1">{f.value}</dd>
+                        <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                            <dt className="text-muted-foreground">{f.label}</dt>
+                            <dd className="m-0 ml-auto min-w-0 break-words text-right tabular-nums">{f.value}</dd>
                         </div>
                     ))}
                 </dl>
             )}
 
-            {/* Capabilities */}
             {capabilities && (
                 <div className="mt-3">
-                    {capabilities.label && (
-                        <div className="text-xs font-medium text-muted-foreground mb-1.5">{capabilities.label}</div>
-                    )}
+                    {capabilities.label && <div className="mb-1.5 text-xs text-muted-foreground">{capabilities.label}</div>}
                     <div className="flex flex-wrap gap-1.5">{capabilities.value}</div>
                 </div>
             )}

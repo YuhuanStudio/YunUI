@@ -83,7 +83,7 @@ export interface GenerationStatsProps {
   /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
   estimated?: boolean;
   /**
-   * `chips` (default): one Badge per metric. `inline`: muted text split by "·" on the message's
+   * `chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by "·" on the message's
    * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
    */
   variant?: "chips" | "inline";
@@ -178,10 +178,9 @@ function LiveReading({ text }: { text: string }) {
 }
 
 /**
- * Metric chips for an assistant turn — token counts, throughput, latency, and
- * optionally cache, model, first-token time and cost. Each metric is a YunUI
- * `Badge`, so a generation stat reads as a peer of every other chip in the
- * system; with `compact` it collapses into one info button with a tooltip.
+ * The readings of an assistant turn — token counts, throughput, latency, and
+ * optionally cache, model, first-token time and cost. The model is a `Badge`;
+ * the readings are quiet words beside it. With `compact` it collapses into one info button with a tooltip.
  * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
  * Presentational and data-driven; pass labels for i18n (defaults are English).
  * Renders nothing when there's no data.
@@ -363,46 +362,47 @@ export function GenerationStats({
   }
 
   return (
-    <div data-yunui="generation-stats" className={cn("flex flex-wrap items-center gap-1.5", className)}>
+    // one pill, the model's name; the readings are quiet words beside it, not a row of pills
+    <div data-yunui="generation-stats" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground", className)}>
       {model ? <Badge>{model}</Badge> : null}
       {has(inputTokens) && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {compactNumber(inputTokens)} {labels?.inputTokens ?? "in"}
-        </Badge>
+        </span>
       )}
       {has(promptTokens) && !has(cachedTokens) && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {compactNumber(promptTokens)} {labels?.prompt ?? "prompt"}
-        </Badge>
+        </span>
       )}
       {cacheText && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {cacheText} {labels?.cached ?? "cached"}
-        </Badge>
+        </span>
       )}
       {out != null && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {estimated ? "~" : ""}
           {compactNumber(out)} {labels?.tokens ?? "tokens"}
-        </Badge>
+        </span>
       )}
       {speed != null && Number.isFinite(speed) && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {speed.toFixed(1)} {labels?.speed ?? "tok/s"}
-        </Badge>
+        </span>
       )}
       {has(ttftMs) && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {labels?.ttft ?? "TTFT"} {ms(ttftMs, 2)}
-        </Badge>
+        </span>
       )}
-      {has(latencyMs) && <Badge>{ms(latencyMs)}</Badge>}
+      {has(latencyMs) && <span className="whitespace-nowrap">{ms(latencyMs)}</span>}
       {has(firstTokenMs) && (
-        <Badge>
+        <span className="whitespace-nowrap">
           {labels?.firstToken ?? "First token"} {ms(firstTokenMs, 2)}
-        </Badge>
+        </span>
       )}
-      {has(costUsd) && <Badge>{usd(costUsd)}</Badge>}
+      {has(costUsd) && <span className="whitespace-nowrap">{usd(costUsd)}</span>}
     </div>
   );
 }

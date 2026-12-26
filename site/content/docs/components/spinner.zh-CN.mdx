@@ -1,6 +1,6 @@
 import { Spinner } from "yunui";
 
-一个带有内置、仅供屏幕阅读器朗读的「Loading…」标签的加载旋转图标。提供三种尺寸（16、24、32px），使用柔和的文字色。用 `label` 替换标签文字。
+一个带有内置、仅供屏幕阅读器朗读的「Loading…」标签的加载旋转图标。提供四种尺寸（12、16、24、32px，`xs` 用于小字旁），使用柔和的文字色。用 `label` 替换标签文字。
 
 ## 导入
 
@@ -12,11 +12,13 @@ import { Spinner } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="尺寸"
-  code={`<Spinner size="sm" />
+  code={`<Spinner size="xs" />
+<Spinner size="sm" />
 <Spinner size="md" />
 <Spinner size="lg" />`}
 >
   <div className="flex items-center gap-6">
+    <Spinner size="xs" />
     <Spinner size="sm" />
     <Spinner size="md" />
     <Spinner size="lg" />

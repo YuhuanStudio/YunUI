@@ -116,6 +116,22 @@ const blocks: AgentTimelineEntry[] = [
   <AgentTimelineHostDemo />
 </ComponentPreview>
 
+## 过期与失败的请求
+
+决定为 `expired`、`timedout` 或 `failed` 时，请求结束并只给一条出路（`onAskAgain`）：重新询问、继续或重试。`expiresIn` 是等待期间由宿主倒数的一行文字。
+
+<ComponentPreview title="过期与失败">
+  <LapsedRequestsDemo />
+</ComponentPreview>
+
+## 工具行的其他选项
+
+工具条目可以是 `pending`，用 `statusText` 自定义状态文字，并在行尾显示 `tags` 与增删行数（`additions`、`deletions`）。内容在别处展示时，`expandable: true` 让该行仍可点开（由 `onToggleRow` 通知你），`false` 则保持收起。回答按钮可通过 `answerAttributes` 或自身的 `attributes` 设置 `tabIndex`；`keyHints` 也可以是“回答 id 到自定义提示”的对照表。
+
+<ComponentPreview title="工具行选项">
+  <ToolRowOptionsDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="AgentTimeline" />

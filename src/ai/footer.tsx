@@ -137,10 +137,10 @@ export function Footer({
                     </div>
 
                     {/* Bottom: Copyright + Social Icons */}
-                    <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+                    <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted-foreground">
                         <span>{copyrightText}</span>
                         {/* The link is the target, not the 16px glyph. */}
-                        <div className="flex items-center gap-1">
+                        <div className="-ml-2 flex items-center gap-1 sm:-mr-2 sm:ml-0">
                             {social.map((link, index) => (
                                 <a
                                     key={`${index}:${link.label}:${link.href}`}

@@ -1,0 +1,47 @@
+步骤是点阵画布上的卡片，以连线相接。一个步骤可以通往多个步骤，每条线上可以有标签。它有独立的入口，不画流程的页面不会载入。
+
+## 导入
+
+```tsx
+import { WorkflowCanvas, layoutWorkflow } from "@yuhuanowo/yunui/workflow";
+```
+
+## 示例
+
+拖动卡片与画布，捏合或用按钮缩放，再逐一查看执行状态。
+
+<ComponentPreview bleed title="WorkflowCanvas">
+  <WorkflowDemo locale="zh-CN" />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<WorkflowCanvas
+  editable
+  steps={[
+    { id: "start", title: "New order", kind: "Trigger" },
+    { id: "check", title: "Over 100?", status: "running" },
+    { id: "review", title: "Ask a person" },
+  ]}
+  links={[
+    { from: "start", to: "check" },
+    { from: "check", to: "review", label: "Yes" },
+  ]}
+  onMove={(id, position) => savePosition(id, position)}
+  onSelect={setSelected}
+/>
+```
+
+- **位置**来自 `positions`，或步骤上的 `x`、`y`。两者都没有的步骤由上而下自动排版；`layoutWorkflow` 可在组件外做同样的事。
+- **可编辑**时可以拖动步骤，或用 Shift 加方向键微移。放开后调用一次 `onMove`。
+- **键盘：**方向键沿连线移动，回车选取，加号和减号缩放，0 适应画面。
+- **缩放：**捏合，或按住 Ctrl、Cmd 滚动。单独滚轮仍然滚动页面；整窗编辑器可传 `wheel="zoom"`。
+- **触控：**只读画布上单指滚动页面，两指移动与缩放；点一下之后或 `editable` 时，单指操作画布。
+- **初始画面：**显示整个流程，最小缩到 70%；更长的流程从开头显示。
+- **内容：**`step.body` 可放任何东西，其中的按钮与输入框照常使用，不会拖动卡片。
+- **屏幕阅读器**读到的是带编号的步骤清单与各步骤的去向。
+
+## 属性
+
+<PropsTable name="WorkflowCanvas" />

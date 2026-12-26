@@ -1,0 +1,39 @@
+有未保存内容时停在页面或面板底部的工具条，带「保存」和「放弃」。
+
+## 导入
+
+```tsx
+import { UnsavedBar, ActionBar } from "@yuhuanowo/yunui/patterns";
+```
+
+## 用法
+
+把它放在可滚动的表单或面板的最后。给它 `count` 或 `changes`（名称列在数量后面），请求进行中给 `saving`，失败时给 `error`，保存按钮随即变为重试。
+
+<ComponentPreview title="UnsavedBar">
+  <UnsavedBarDemo lang="zh-CN" />
+</ComponentPreview>
+
+```tsx
+<form>
+  {fields}
+  <UnsavedBar changes={dirtyFieldNames} saving={saving} error={error} guard onSave={save} onDiscard={reset} />
+</form>
+```
+
+## ActionBar
+
+下层的通用工具条，用于其他需要停在底部的内容，例如对选中项的操作：文字、状态圆点和按钮。
+
+## 行为
+
+- 收起时仍保留位置，出现和离开都不会让页面跳动。
+- 它排在内容之后，最后一个字段不会被盖住。在它背后获得焦点的字段会被滚动出来。
+- 未保存内容、保存中、失败和「已保存」会以礼貌方式读出。所有文字都可以用 `labels` 替换。
+- `guard` 让浏览器在离开页面前确认。应用内的跳转由路由处理。
+
+## 属性
+
+<PropsTable name="UnsavedBar" />
+
+<PropsTable name="ActionBar" />

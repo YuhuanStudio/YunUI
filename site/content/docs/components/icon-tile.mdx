@@ -1,7 +1,6 @@
 import { IconTile } from "yunui";
-import { Gauge } from "lucide-react";
 
-A small tile that carries one glyph (an icon, a provider mark, an initial): the leading slot of a section header, a table entity cell or a list row. `size` takes px or a step (`"md"` 36 px, `"sm"` 28 px), `shape` a soft square or a circle, `bordered` adds a hairline. Leave it unnamed next to a visible label.
+The ground under a mark that is a picture of its own: a provider or brand mark, an initial, a cover. A plain interface icon does not sit on it; it stands bare beside its words. `size` takes px or a step (`"md"` 36 px, `"sm"` 28 px), `shape` a soft square or a circle, `bordered` adds a hairline. Leave it unnamed next to a visible label.
 
 ## Import
 
@@ -11,13 +10,13 @@ import { IconTile } from "@yuhuanowo/yunui";
 
 ## Usage
 
-<ComponentPreview title="Example" code={`<IconTile><Gauge size={17} /></IconTile>
-<IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
-<IconTile bordered><Gauge size={17} /></IconTile>`}>
+<ComponentPreview title="Example" code={`<IconTile>Q</IconTile>
+<IconTile size="sm" shape="circle">Q</IconTile>
+<IconTile bordered>Q</IconTile>`}>
   <div className="flex items-center gap-3">
-    <IconTile><Gauge size={17} /></IconTile>
-    <IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
-    <IconTile bordered><Gauge size={17} /></IconTile>
+    <IconTile>Q</IconTile>
+    <IconTile size="sm" shape="circle">Q</IconTile>
+    <IconTile bordered>Q</IconTile>
   </div>
 </ComponentPreview>
 

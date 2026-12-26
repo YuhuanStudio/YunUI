@@ -73,7 +73,7 @@ describe("ModelSelect (on Picker)", () => {
     const detail = (await screen.findByText("an-id")).closest("span")!;
     expect(detail.className).toMatch(/whitespace-nowrap/);
     expect(detail.className).toContain("[&_*]:text-2xs");
-    expect(screen.getByText("18.9 GB").closest("span")!.className).toContain("[&_*]:text-2xs");
+    expect(screen.getByText("18.9 GB").closest("span")!.className).toContain("[&_*]:text-xs");
   });
   it("the filter menu lists the providers and narrows to one", async () => {
     render(<Single filters={FILTERS} />);

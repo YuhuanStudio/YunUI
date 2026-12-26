@@ -49,6 +49,14 @@ import { Textarea } from "@yuhuanowo/yunui";
   </div>
 </ComponentPreview>
 
+## 随内容增高
+
+`autoGrow` 让输入框随文字增高，从 `rows`（2）到 `maxRows`（10），超过后滚动。它使用 `field-sizing: content`，浏览器不支持时改为测量。标签、提示、错误和字数见 [Field](/docs/components/field)。
+
+<ComponentPreview title="autoGrow">
+  <AutoGrowDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="Textarea" />

@@ -3,7 +3,7 @@
 import { ExternalLink, FileText } from "lucide-react";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useCopy } from "../lib/use-copy";
-import { CopyAction } from "../primitives/copy-action";
+import { CopyButton } from "../primitives/copy-button";
 import { TextAction } from "../primitives/parts";
 
 // The look of `TextAction`, for the two of these that are links.
@@ -36,9 +36,9 @@ export function LLMCopyButton({ markdownUrl, labels }: LLMCopyButtonProps) {
   }, [markdownUrl, copy]);
 
   return (
-    <CopyAction copied={copied} onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"}>
+    <CopyButton copied={copied} onClick={handleCopy} title={labels?.title ?? "Copy as Markdown for LLM"}>
       {copied ? (labels?.copied ?? "Copied") : (labels?.copy ?? "Copy")}
-    </CopyAction>
+    </CopyButton>
   );
 }
 

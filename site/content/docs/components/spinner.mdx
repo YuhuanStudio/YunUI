@@ -1,6 +1,6 @@
 import { Spinner } from "yunui";
 
-An animated loading spinner with a built-in, screen-reader-only "Loading…" label. It comes in three sizes (16, 24 and 32px) in muted ink. Replace the label with `label`.
+An animated loading spinner with a built-in, screen-reader-only "Loading…" label. It comes in four sizes (12, 16, 24 and 32px; `xs` is for beside small text) in muted ink. Replace the label with `label`.
 
 ## Import
 
@@ -12,11 +12,13 @@ import { Spinner } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="Sizes"
-  code={`<Spinner size="sm" />
+  code={`<Spinner size="xs" />
+<Spinner size="sm" />
 <Spinner size="md" />
 <Spinner size="lg" />`}
 >
   <div className="flex items-center gap-6">
+    <Spinner size="xs" />
     <Spinner size="sm" />
     <Spinner size="md" />
     <Spinner size="lg" />

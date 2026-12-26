@@ -193,8 +193,8 @@ export function CommandPalette({
                     className,
                 )}
             >
-                {/* The picker's search box: 40px, no border of its own, a hairline under it. */}
-                <div className="flex h-10 items-center gap-2 border-b border-hairline pl-4 pr-2">
+                {/* The picker's search box: a filled capsule set in from the window, no line under it. */}
+                <div className="mx-1.5 mt-1.5 flex h-9 items-center gap-2 rounded-full bg-muted pl-3 pr-1">
                     <Search aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                     <input
                         ref={inputRef}
@@ -224,7 +224,7 @@ export function CommandPalette({
                     id={listId}
                     role="listbox"
                     aria-label={labels?.title ?? "Search"}
-                    className="max-h-[55vh] p-1"
+                    className="max-h-[55vh] px-1 py-2 yunui-soft-edges"
                     tabIndex={-1}
                 >
                     {loading && items.length === 0 ? (
@@ -308,7 +308,7 @@ export function CommandPalette({
 
                 {footer != null && (
                     // A legend of keys is no use without a keyboard, and takes room from the list.
-                    <div className="flex items-center justify-between gap-3 [@media(hover:none)]:has-[kbd]:hidden border-t border-hairline px-4 py-2 text-xs text-muted-foreground">
+                    <div className="flex items-center justify-between gap-3 [@media(hover:none)]:has-[kbd]:hidden px-4 pb-2.5 pt-1.5 text-xs text-muted-foreground">
                         {footer}
                     </div>
                 )}

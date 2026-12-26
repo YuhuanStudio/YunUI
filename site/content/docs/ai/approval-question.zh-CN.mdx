@@ -83,6 +83,14 @@ const [questionOpen, setQuestionOpen] = useState(true);
   <ApprovalKeysDemo />
 </ComponentPreview>
 
+`lapsed="expired" | "timedout" | "failed"` 保留已填的回答、停用选项，并只给一个按钮（`onAskAgain`）。
+
+选择“其他”后光标会进入它的输入框。在框内按回车继续（最后一题则提交）；必填题都答完后，按 Cmd 或 Ctrl+回车直接提交，备注框里同样可用。输入法组字期间的按键不受影响。
+
+<ComponentPreview title="其他选项">
+  <ApprovalOtherDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="ApprovalQuestion" />

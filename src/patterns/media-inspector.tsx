@@ -38,7 +38,7 @@ export interface MediaInspectorProps {
 export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChange, labels, caption, className }: MediaInspectorProps) {
     const hasBoxes = !!boxes && boxes.length > 0;
     return (
-        <div data-yunui="media-inspector" className={cn("grid divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0", className)}>
+        <div data-yunui="media-inspector" className={cn("grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2", className)}>
             <section className="min-w-0 p-4">
                 <h3 className="m-0 mb-2 text-sm font-semibold">{labels.preview}</h3>
                 <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl">
@@ -66,7 +66,7 @@ export function MediaInspector({ src, alt, result, boxes, activeId, onActiveChan
                 </div>
                 {caption != null && <p className="m-0 mt-2 text-2xs tabular-nums text-muted-foreground">{caption}</p>}
             </section>
-            <section className="min-w-0 p-4">
+            <section className="min-w-0 p-4 pt-1 sm:pl-2 sm:pt-4">
                 <h3 className="m-0 mb-2 text-sm font-semibold">{labels.result}</h3>
                 <div className="max-h-80 overflow-y-auto break-words text-ui leading-6">{result}</div>
                 {!hasBoxes && labels.noBoxes != null && <p className="m-0 mt-2 text-2xs text-muted-foreground">{labels.noBoxes}</p>}

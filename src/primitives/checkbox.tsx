@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { useFieldControl } from "../lib/field-context";
 import { Check, Minus } from "lucide-react";
 
 export interface CheckboxProps
@@ -30,7 +31,8 @@ export interface CheckboxProps
 /** Controlled checkbox rendered as an accessible toggle button. Supports an
  *  `indeterminate` state (dash) for partial select-all. */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-    ({ checked = false, onCheckedChange, disabled = false, className = "", id, ...props }, ref) => {
+    ({ checked = false, onCheckedChange, disabled = false, className = "", id, "aria-describedby": describedBy, ...props }, ref) => {
+        const control = useFieldControl({ id, "aria-describedby": describedBy });
         const filled = checked === true || checked === "indeterminate";
         return (
             <button
@@ -43,7 +45,9 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 type="button"
                 role="checkbox"
                 aria-checked={checked === "indeterminate" ? "mixed" : checked}
-                id={id}
+                id={control.field ? control.id : id}
+                aria-describedby={control.describedBy}
+                {...(control.field ? { "aria-invalid": control.field.invalid || undefined, "aria-required": control.field.required || undefined } : {})}
                 onClick={() => !disabled && onCheckedChange?.(checked !== true)}
                 disabled={disabled}
                 // Only the box at hand fades: "select all" over a thousand rows ran some six transitions in every one of
@@ -53,7 +57,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                     relative after:absolute after:-inset-[5px] after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     size-[18px] shrink-0 rounded-md border-2 flex items-center justify-center
                     [&:is(:hover,:focus,:active)]:transition-[color,background-color,border-color,box-shadow,transform] [&:is(:hover,:focus,:active)]:duration-(--dur-fast) [&:is(:hover,:focus,:active)]:ease-(--ease-standard)
-                    focus-ring
+                    focus-ring aria-[invalid=true]:border-(--error)
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"
                         : "border-edge bg-transparent enabled:hover:border-primary"

@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, MoveHorizontal, Plus } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useFieldControl } from "../lib/field-context";
 import { FieldError, fieldBoxClass, IconAction } from "./parts";
 
-interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type"> {
+export interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type" | "size"> {
     /** Current value (controlled). */
     value?: number;
     /** Starting value of a field the host does not control; the field then keeps its own. */
@@ -14,17 +15,34 @@ interface NumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEleme
     onChange?: (value: number) => void;
     min?: number;
     max?: number;
-    /** Increment/decrement step. @defaultValue 1 */
+    /** Increment/decrement step. Shift with an arrow or a drag takes ten of them. @defaultValue 1 */
     step?: number;
     /** Error message shown below the field; also switches the border to a red error style. */
     error?: string;
+    /** After the number: "px", "%", "ms". Read with the field. */
+    unit?: string;
+    /** `sm` is 28 px tall (inspectors, toolbars); `md` 36 px like Input. @defaultValue "md" */
+    size?: "sm" | "md";
+    /** Drag sideways to change the value: a grip at the start of the field, or `scrubLabel` itself. */
+    scrub?: boolean;
+    /** A short name inside the field ("W", "Radius") that is dragged sideways; implies `scrub`. */
+    scrubLabel?: React.ReactNode;
+    /** The − and + buttons. @defaultValue true, and false with `scrub` */
+    steppers?: boolean;
     /** Accessible labels for the steppers (English defaults). */
     labels?: { increment?: string; decrement?: string };
 }
 
-/** Numeric field with −/+ steppers, min/max clamping, and the Input error API. */
+/** Pixels of drag for one step. */
+const PER_STEP = 3;
+const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
+
+/**
+ * Numeric field with −/+ steppers, min/max clamping, and the Input error API. With `scrub` it is dragged sideways like
+ * a field of a design tool (after Beautiful UI's `FineTuneCard`, commit d89776f, MIT).
+ */
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
-    ({ className, value: valueProp, defaultValue, onChange: onChangeProp, min, max, step = 1, error, disabled, labels, id, "aria-describedby": describedBy, ...props }, ref) => {
+    ({ className, value: valueProp, defaultValue, onChange: onChangeProp, min, max, step = 1, error, unit, size = "md", scrub: scrubProp, scrubLabel, steppers: steppersProp, disabled, readOnly, labels, id, "aria-describedby": describedBy, "aria-label": ariaLabel, onKeyDown, onBlur, ...props }, ref) => {
         const [own, setOwn] = React.useState(defaultValue);
         const uncontrolled = valueProp === undefined && defaultValue !== undefined;
         const value = uncontrolled ? own : valueProp;
@@ -32,48 +50,160 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             if (uncontrolled) setOwn(next);
             onChangeProp?.(next);
         };
-        const reactId = React.useId();
-        const fieldId = id ?? reactId;
-        const errorId = error ? `${fieldId}-error` : undefined;
-        const describedByIds = [describedBy, errorId].filter(Boolean).join(" ") || undefined;
+        const { field, id: fieldId, describedBy: described } = useFieldControl({ id, "aria-describedby": describedBy });
+        const shownError = field?.messaged ? undefined : error;
+        const invalid = !!error || !!field?.invalid;
+        const errorId = shownError ? `${fieldId}-error` : undefined;
+        const unitId = unit ? `${fieldId}-unit` : undefined;
+        const describedByIds = [described, unitId, errorId].filter(Boolean).join(" ") || undefined;
         const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
         const base = typeof value === "number" && !Number.isNaN(value) ? value : 0;
-        const bump = (delta: number) => onChange(clamp(base + delta));
+        /** Stepped from a value, without the tail that adding fractions leaves (0.1 + 0.2). */
+        const stepped = (from: number, steps: number) => clamp(Number((from + steps * step).toFixed(Math.max(decimals(step), decimals(from)))));
+        const bump = (steps: number) => onChange(stepped(base, steps));
+        const scrub = scrubProp || scrubLabel != null;
+        const steppers = steppersProp ?? !scrub;
+        const sm = size === "sm";
         const atMin = min != null && base <= min;
         const atMax = max != null && base >= max;
+        const off = disabled || readOnly;
+        // below `min` while it is still being typed ("1" on the way to "15"): kept as text until it fits or is left
+        const [draft, setDraft] = React.useState<string>();
+        const drag = React.useRef<(() => void) | null>(null);
+        React.useEffect(() => () => drag.current?.(), []);
+
+        const startScrub = (event: React.PointerEvent<HTMLElement>) => {
+            if (off || event.button !== 0) return;
+            event.preventDefault();
+            drag.current?.();
+            setDraft(undefined);
+            const handle = event.currentTarget;
+            const from = base;
+            const sign = getComputedStyle(handle).direction === "rtl" ? -1 : 1;
+            let x = event.clientX;
+            let steps = 0;
+            let last = from;
+            let rest = 0;
+            const move = (e: PointerEvent) => {
+                // counted as it goes, so pressing Shift mid-drag does not jump
+                rest += (e.clientX - x) * sign;
+                x = e.clientX;
+                const whole = Math.trunc(rest / PER_STEP);
+                if (!whole) return;
+                rest -= whole * PER_STEP;
+                steps += whole * (e.shiftKey ? 10 : 1);
+                const next = stepped(from, steps);
+                // past an end, turning back answers at once
+                if ((max != null && next >= max) || (min != null && next <= min)) steps = Math.round((next - from) / step);
+                if (next !== last) onChange((last = next));
+            };
+            const cursor = document.documentElement.style.cursor;
+            const stop = () => {
+                drag.current = null;
+                document.documentElement.style.cursor = cursor;
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", stop);
+                window.removeEventListener("pointercancel", stop);
+                window.removeEventListener("keydown", keys, true);
+            };
+            // Escape puts the value back
+            const keys = (e: KeyboardEvent) => {
+                if (e.key !== "Escape") return;
+                e.preventDefault();
+                e.stopPropagation();
+                stop();
+                if (last !== from) onChange(from);
+            };
+            document.documentElement.style.cursor = "ew-resize";
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", stop);
+            window.addEventListener("pointercancel", stop);
+            window.addEventListener("keydown", keys, true);
+            drag.current = stop;
+        };
+
+        const handle = scrub ? (
+            <span
+                aria-hidden="true"
+                data-scrub=""
+                onPointerDown={startScrub}
+                className={cn(
+                    "flex h-full shrink-0 touch-none select-none items-center rounded-full text-muted-foreground",
+                    !off && "cursor-ew-resize hover:text-foreground",
+                    scrubLabel != null ? cn("whitespace-nowrap font-medium", sm ? "pl-2.5 pr-1 text-xs" : "pl-3.5 pr-1.5 text-ui") : sm ? "pl-2 pr-1" : "pl-3 pr-1",
+                )}
+            >
+                {scrubLabel ?? <MoveHorizontal className={sm ? "size-3" : "size-3.5"} />}
+            </span>
+        ) : null;
+
         return (
-            <div>
-                <div
-                    className={cn(
-                        fieldBoxClass({ invalid: !!error, disabled }),
-                        className
-                    )}
-                >
-                    <IconAction label={labels?.decrement ?? "Decrease"} onClick={() => bump(-step)} disabled={disabled || atMin} className="mx-1">
-                        <Minus aria-hidden />
-                    </IconAction>
+            <div className="min-w-0">
+                <div className={cn(fieldBoxClass({ size, invalid, disabled }), className)}>
+                    {steppers ? (
+                        <IconAction label={labels?.decrement ?? "Decrease"} onClick={() => bump(-1)} disabled={off || atMin} className={sm ? "mx-0.5" : "mx-1"}>
+                            <Minus aria-hidden />
+                        </IconAction>
+                    ) : null}
+                    {handle}
                     <input
                         ref={ref}
                         id={fieldId}
                         type="number"
-                        inputMode="numeric"
-                        value={typeof value === "number" ? value : ""}
-                        onChange={(e) => onChange(e.target.value === "" ? base : clamp(Number(e.target.value)))}
+                        inputMode={decimals(step) ? "decimal" : "numeric"}
+                        value={draft ?? (typeof value === "number" ? value : "")}
+                        onChange={(e) => {
+                            const text = e.target.value;
+                            const n = Number(text);
+                            if (text !== "" && min != null && min > 0 && n >= 0 && n < min) return setDraft(text);
+                            setDraft(undefined);
+                            onChange(text === "" ? base : clamp(n));
+                        }}
+                        onBlur={(e) => {
+                            if (draft !== undefined) {
+                                setDraft(undefined);
+                                onChange(clamp(Number(draft)));
+                            }
+                            onBlur?.(e);
+                        }}
+                        onKeyDown={(e) => {
+                            onKeyDown?.(e);
+                            // the arrows alone are the browser's own step
+                            if (e.defaultPrevented || off || !e.shiftKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                            e.preventDefault();
+                            setDraft(undefined);
+                            bump(e.key === "ArrowUp" ? 10 : -10);
+                        }}
                         min={min}
                         max={max}
                         step={step}
                         disabled={disabled}
-                        aria-invalid={error ? true : undefined}
+                        readOnly={readOnly}
+                        aria-label={ariaLabel ?? (typeof scrubLabel === "string" && !field ? scrubLabel : undefined)}
+                        aria-invalid={invalid || undefined}
+                        aria-required={field?.required || undefined}
                         aria-describedby={describedByIds}
-                        className="yunui-number h-full w-full min-w-0 bg-transparent px-1 text-center text-base md:text-sm outline-none"
+                        className={cn(
+                            "yunui-number h-full w-full min-w-0 bg-transparent px-1 outline-none",
+                            sm ? "text-base md:text-xs tabular-nums" : "text-base md:text-sm",
+                            scrub ? "text-right" : "text-center",
+                            !steppers && !unit && (sm ? "pr-2.5" : "pr-3.5"),
+                        )}
                         {...props}
                     />
-                    <IconAction label={labels?.increment ?? "Increase"} onClick={() => bump(step)} disabled={disabled || atMax} className="mx-1">
-                        <Plus aria-hidden />
-                    </IconAction>
+                    {unit ? (
+                        <span id={unitId} className={cn("shrink-0 text-muted-foreground", sm ? "text-2xs" : "text-xs", !steppers && (sm ? "pr-2.5" : "pr-3.5"))}>
+                            {unit}
+                        </span>
+                    ) : null}
+                    {steppers ? (
+                        <IconAction label={labels?.increment ?? "Increase"} onClick={() => bump(1)} disabled={off || atMax} className={sm ? "mx-0.5" : "mx-1"}>
+                            <Plus aria-hidden />
+                        </IconAction>
+                    ) : null}
                 </div>
-                {error && (
-                    <FieldError id={errorId}>{error}</FieldError>
+                {shownError && (
+                    <FieldError id={errorId}>{shownError}</FieldError>
                 )}
             </div>
         );

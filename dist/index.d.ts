@@ -1,6 +1,8 @@
 import * as React$1 from 'react';
-import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, ReactElement, RefObject } from 'react';
+import { ReactNode, ButtonHTMLAttributes, HTMLAttributes, TimeHTMLAttributes, TextareaHTMLAttributes, ReactElement, RefObject } from 'react';
 import { ClassValue } from 'clsx';
+import { W as WeekStart, C as CopyButtonLabels } from './pager-BQ9oZ_Zu.js';
+export { c as CopyButton, d as CopyButtonProps, e as Field, f as FieldControlProps, g as FieldLabels, F as FieldProps, I as IconTile, b as IconTileProps, h as Pager, a as PagerLabels, P as PagerProps } from './pager-BQ9oZ_Zu.js';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import * as SliderPrimitive from '@radix-ui/react-slider';
@@ -11,9 +13,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
-import { W as WeekStart } from './icon-tile-0LB7qnLE.js';
-export { I as IconTile, a as IconTileProps } from './icon-tile-0LB7qnLE.js';
-export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-BICZ1uRl.js';
+export { a as Picker, b as PickerFilter, c as PickerLabels, d as PickerMultipleProps, P as PickerOption, e as PickerProps, f as PickerSingleProps } from './picker-CxbPJmA2.js';
 import { LucideIcon } from 'lucide-react';
 import { YunUIPalette } from './theme.js';
 export { YUNUI_PALETTES, YUNUI_THEME_PRESETS, YunUIAccentSource, YunUIColorScheme, YunUISolid, YunUISurface, YunUITheme, YunUIThemePreset, YunUIThemePresetName, applyTheme, readTheme, useYunUITheme } from './theme.js';
@@ -24,7 +24,10 @@ export { M as MetricChartGroup, a as MetricChartGroupProps, d as Sparkline, e as
 import * as Primitive from '@radix-ui/react-collapsible';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+export { b as formatBytes } from './format-DtzacNxY.js';
 import { ToasterProps } from 'sonner';
+import { a as ReorderMove, R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
+export { b as ReorderHandleProps, c as ReorderItemProps, U as UseReorder, d as UseReorderOptions, u as useReorder } from './use-reorder-bCD8_3mE.js';
 
 /**
  * Modal Size Classes
@@ -135,7 +138,7 @@ interface RegenerateConfirmModalProps extends Omit<ConfirmModalProps, "variant" 
 
 declare function Modal(props: ModalProps): React$1.JSX.Element;
 
-declare function ConfirmModal({ isOpen, title, subtitle, message, variant, confirmText, cancelText, isLoading, onConfirm, onClose, className, icon, size, }: ConfirmModalProps): React$1.JSX.Element;
+declare function ConfirmModal(props: ConfirmModalProps): React$1.JSX.Element;
 /**
  * Quick confirm dialog for delete actions
  */
@@ -220,23 +223,37 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
 /** Primary action button with style variants, sizes, a loading spinner, and `asChild` slotting. */
 declare const Button: React$1.ForwardRefExoticComponent<ButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
 
-interface InputProps extends React$1.InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "prefix"> {
     /** Leading icon rendered inside the field on the left. */
     icon?: React$1.ReactNode;
     /** Error message shown below the field; also switches the border to a red error style. */
     error?: string;
+    /** Fixed text before what is typed, such as `https://` or `$`. Read with the field. */
+    prefix?: React$1.ReactNode;
+    /** What the number is in, such as `USD` or `ms`, at the end of the field. Read with the field. */
+    unit?: React$1.ReactNode;
+    /** Anything at the very end: words, a mark or an `IconButton`. */
+    suffix?: React$1.ReactNode;
+    /** A button that empties the field while it holds something. `onChange` hears of it as of any typing. */
+    clearable?: boolean;
+    /** Name of that button. @defaultValue "Clear" */
+    clearLabel?: string;
 }
-/** Single-line text input with an optional leading icon and inline error message. */
+/** Single-line text input, with room beside the text for an icon, a prefix, a unit, actions and an error message. */
 declare const Input: React$1.ForwardRefExoticComponent<InputProps & React$1.RefAttributes<HTMLInputElement>>;
 
 interface TextareaProps extends React$1.TextareaHTMLAttributes<HTMLTextAreaElement> {
     /** Error message shown below the field; also switches the border to a red error style. */
     error?: string;
+    /** As tall as its text: from `rows` (2 by default) up to `maxRows`, scrolling beyond. */
+    autoGrow?: boolean;
+    /** With `autoGrow`. @defaultValue 10 */
+    maxRows?: number;
 }
 /** Multi-line text input with an inline error message. */
 declare const Textarea: React$1.ForwardRefExoticComponent<TextareaProps & React$1.RefAttributes<HTMLTextAreaElement>>;
 
-interface PasswordInputProps extends Omit<InputProps, "icon" | "type"> {
+interface PasswordInputProps extends Omit<InputProps, "icon" | "type" | "prefix" | "unit" | "suffix" | "clearable" | "clearLabel"> {
     /** Accessible labels for the reveal toggle (English defaults). */
     labels?: {
         show?: string;
@@ -246,7 +263,7 @@ interface PasswordInputProps extends Omit<InputProps, "icon" | "type"> {
 /** Password field with a show/hide reveal toggle; same styling + error API as Input. */
 declare const PasswordInput: React$1.ForwardRefExoticComponent<PasswordInputProps & React$1.RefAttributes<HTMLInputElement>>;
 
-interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type"> {
+interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "defaultValue" | "type" | "size"> {
     /** Current value (controlled). */
     value?: number;
     /** Starting value of a field the host does not control; the field then keeps its own. */
@@ -255,18 +272,63 @@ interface NumberInputProps extends Omit<React$1.InputHTMLAttributes<HTMLInputEle
     onChange?: (value: number) => void;
     min?: number;
     max?: number;
-    /** Increment/decrement step. @defaultValue 1 */
+    /** Increment/decrement step. Shift with an arrow or a drag takes ten of them. @defaultValue 1 */
     step?: number;
     /** Error message shown below the field; also switches the border to a red error style. */
     error?: string;
+    /** After the number: "px", "%", "ms". Read with the field. */
+    unit?: string;
+    /** `sm` is 28 px tall (inspectors, toolbars); `md` 36 px like Input. @defaultValue "md" */
+    size?: "sm" | "md";
+    /** Drag sideways to change the value: a grip at the start of the field, or `scrubLabel` itself. */
+    scrub?: boolean;
+    /** A short name inside the field ("W", "Radius") that is dragged sideways; implies `scrub`. */
+    scrubLabel?: React$1.ReactNode;
+    /** The − and + buttons. @defaultValue true, and false with `scrub` */
+    steppers?: boolean;
     /** Accessible labels for the steppers (English defaults). */
     labels?: {
         increment?: string;
         decrement?: string;
     };
 }
-/** Numeric field with −/+ steppers, min/max clamping, and the Input error API. */
+/**
+ * Numeric field with −/+ steppers, min/max clamping, and the Input error API. With `scrub` it is dragged sideways like
+ * a field of a design tool (after Beautiful UI's `FineTuneCard`, commit d89776f, MIT).
+ */
 declare const NumberInput: React$1.ForwardRefExoticComponent<NumberInputProps & React$1.RefAttributes<HTMLInputElement>>;
+
+/** What a `Field` gives the one control inside it. */
+interface FieldContextValue {
+    id: string;
+    labelId: string | undefined;
+    describedBy: string | undefined;
+    invalid: boolean;
+    /** The field draws the message, so the control draws none of its own. */
+    messaged: boolean;
+    required: boolean;
+    /** Set while the field counts characters. */
+    report: ((length: number, max: number | undefined) => void) | undefined;
+    /** The control came with an `id` of its own: the label follows it. */
+    adopt: (id: string) => void;
+}
+interface FieldControlOptions {
+    id?: string;
+    "aria-describedby"?: string;
+    /** For a text control, so the field can count it. */
+    value?: unknown;
+    defaultValue?: unknown;
+    maxLength?: number;
+}
+/**
+ * For a control: the id and the descriptions it takes from the `Field` around it. `field` is null outside one, and then
+ * `id` and `describedBy` are the control's own. A host's own control can use it too.
+ */
+declare function useFieldControl({ id, "aria-describedby": describedBy, value, defaultValue, maxLength }?: FieldControlOptions): {
+    field: FieldContextValue | null;
+    id: string;
+    describedBy: string | undefined;
+};
 
 /** Inline keyboard-key / shortcut display, e.g. `<Kbd>⌘</Kbd><Kbd>K</Kbd>`. */
 declare function Kbd({ className, ...props }: React$1.HTMLAttributes<HTMLElement>): React$1.JSX.Element;
@@ -548,7 +610,15 @@ declare const TabsList: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.Tab
     indicator?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
 /** Clickable tab that activates its matching TabsContent. */
-declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & {
+    /**
+     * Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the
+     * mouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`.
+     */
+    onClose?: () => void;
+    /** Name of the button that closes the chosen tab for screen readers. @defaultValue "Close {tab}" */
+    closeLabel?: string;
+} & React$1.RefAttributes<HTMLButtonElement>>;
 /** Panel shown when its matching TabsTrigger is active. */
 declare const TabsContent: React$1.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
@@ -579,8 +649,8 @@ declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<TooltipPrim
 declare function Skeleton({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
 
 interface SpinnerProps extends React$1.HTMLAttributes<HTMLDivElement> {
-    /** Size: `sm` (16px), `md` (24px, default), or `lg` (32px). */
-    size?: "sm" | "md" | "lg";
+    /** Size: `xs` (12px, beside small text), `sm` (16px), `md` (24px, default), or `lg` (32px). */
+    size?: "xs" | "sm" | "md" | "lg";
     /** What is being waited for, read by assistive technology. @defaultValue "Loading..." */
     label?: string;
 }
@@ -713,8 +783,15 @@ declare const DropdownMenuSubTrigger: React$1.ForwardRefExoticComponent<Omit<Dro
 } & React$1.RefAttributes<HTMLDivElement>>;
 /** The panel for a nested submenu. */
 declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-/** Portalled, animated dropdown menu panel holding the items. */
-declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+/** Animated dropdown menu panel holding the items, portalled unless `portal` is false. */
+declare const DropdownMenuContent: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
+    /**
+     * `false` draws the panel where it is written instead of on `<body>`: for a menu inside a fullscreen element
+     * or a shadow root. A modal menu then blocks the page the Radix way, without the shield on `<body>`.
+     * @defaultValue true
+     */
+    portal?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>>;
 /** A clickable menu action. `inset` adds left padding to line up with rows that have an icon. */
 declare const DropdownMenuItem: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuItemProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & {
     /** Indent to align with checkbox/radio items. */
@@ -729,13 +806,30 @@ declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<Dropdown
     /** Indent to align with checkbox/radio items. */
     inset?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
-/** Thin divider between groups of menu items. */
+/** Space between groups of menu items. */
 declare const DropdownMenuSeparator: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 /** Right-aligned keyboard-shortcut hint shown inside a menu item. */
 declare const DropdownMenuShortcut: {
     ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): React$1.JSX.Element;
     displayName: string;
 };
+interface DropdownMenuSearchProps extends Omit<React$1.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> {
+    /** The text (controlled). The host filters its items by it. */
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    /** @defaultValue "Search…" and "Clear search" */
+    labels?: {
+        search?: string;
+        clear?: string;
+    };
+}
+/**
+ * The search row of a searchable menu, first in a `DropdownMenuContent` or `DropdownMenuSubContent`. It takes the
+ * focus when the menu opens (`autoFocus={false}` to leave it), ArrowDown and ArrowUp go to the items and Enter takes
+ * the first one. The items are the host's: filter them by the text.
+ */
+declare function DropdownMenuSearch({ value, defaultValue, onValueChange, labels, className, autoFocus, onKeyDown, ...props }: DropdownMenuSearchProps): React$1.JSX.Element;
 
 interface ComboboxOption {
     /** The value reported to `onChange` when selected. */
@@ -930,14 +1024,16 @@ declare const Table: React$1.ForwardRefExoticComponent<React$1.TableHTMLAttribut
      * horizontal scroll. Pair with `<TableCell label="…">` to label each value.
      */
     responsive?: boolean;
+    /** A hairline between rows, for dense figures that would run together. It starts and ends at the text. */
+    lines?: boolean;
 } & React$1.RefAttributes<HTMLTableElement>>;
 /** Table header group (`<thead>`); contains the column-header row(s). */
 declare const TableHeader: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableSectionElement> & React$1.RefAttributes<HTMLTableSectionElement>>;
-/** Table body group (`<tbody>`); rows are divided by subtle borders. */
+/** Table body group (`<tbody>`). */
 declare const TableBody: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableSectionElement> & React$1.RefAttributes<HTMLTableSectionElement>>;
-/** Table footer group (`<tfoot>`); a muted summary row band. */
+/** Table footer group (`<tfoot>`): a summary row, told by its weight and the room above it. */
 declare const TableFooter: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableSectionElement> & React$1.RefAttributes<HTMLTableSectionElement>>;
-/** Table row (`<tr>`) with a divider and hover highlight. */
+/** Table row (`<tr>`) with a hover fill, which its cells paint so that it has corners. */
 declare const TableRow: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLTableRowElement> & React$1.RefAttributes<HTMLTableRowElement>>;
 /**
  * Column header cell (`<th>`): muted, small.
@@ -953,6 +1049,8 @@ declare const TableHead: React$1.ForwardRefExoticComponent<React$1.ThHTMLAttribu
     align?: "left" | "right" | "center";
     /** `true` sets capitals with tracking. @defaultValue false */
     uppercase?: boolean;
+    /** Drawn after the heading and outside its sort button, for a second control such as a resize handle. */
+    trailing?: React$1.ReactNode;
 } & React$1.RefAttributes<HTMLTableCellElement>>;
 /** Standard data cell (`<td>`). */
 declare const TableCell: React$1.ForwardRefExoticComponent<React$1.TdHTMLAttributes<HTMLTableCellElement> & {
@@ -1073,12 +1171,25 @@ interface CalendarLabels {
     grid?: string;
     /** Names a day button, e.g. `(day, marks) => "December 9, 2 events"`. @defaultValue the ISO date */
     day?: (day: CalendarDay, markCount: number) => string;
+    /** After the name of the first day of a `range`. @defaultValue "start of range" */
+    rangeStart?: string;
+    /** After the name of its last day. @defaultValue "end of range" */
+    rangeEnd?: string;
 }
 interface CalendarProps {
     /** Any day inside the month (or week) to show. */
     month: CalendarDay;
     /** Called with a day inside the month / week the user moved to. */
     onMonthChange: (month: CalendarDay) => void;
+    /** Days chosen from one to another; either end may still be missing. `selected` is not needed with it. */
+    range?: {
+        start?: CalendarDay | "";
+        end?: CalendarDay | "";
+    } | null;
+    /** The day under the pointer or the focus, for a preview of a range; null when the pointer leaves. */
+    onDayHover?: (day: CalendarDay | null) => void;
+    /** Months side by side, from `month` on. In `week` view there is one. @defaultValue 1 */
+    months?: 1 | 2;
     /** The selected day. */
     selected?: CalendarDay | null;
     /** Called when a day is picked (click, Enter / Space). */
@@ -1125,28 +1236,53 @@ declare const calendarDay: {
 interface DatePickerLabels extends CalendarLabels {
     /** Clears the value (shown when `clearable`). @defaultValue "Clear" */
     clear?: string;
+    /** Shuts a picker that has a time. @defaultValue "Done" */
+    done?: string;
+    /** @defaultValue "Time" */
+    time?: string;
+    /** Before the two times of a range. @defaultValue "Start" */
+    start?: string;
+    /** @defaultValue "End" */
+    end?: string;
+    /** The names of the two time fields. @defaultValue "Start time" / "End time" */
+    startTime?: string;
+    endTime?: string;
+    /** The name of the list of presets. @defaultValue "Quick ranges" */
+    presets?: string;
 }
-interface DatePickerProps {
-    /** The picked day, `YYYY-MM-DD`, or empty. */
-    value: CalendarDay | "" | null | undefined;
-    /** Called with the picked day, or `""` when cleared. */
-    onChange: (value: CalendarDay | "") => void;
+/** A range as two values in the picker's own format; both empty when there is none. */
+interface DateRange {
+    start: CalendarDay | "";
+    end: CalendarDay | "";
+}
+/** A range the host offers by name ("Last 7 days"). The host works out the days. */
+interface DateRangePreset {
+    label: string;
+    value: DateRange;
+}
+interface SharedProps {
     /** Shown when there's no value. */
     placeholder?: string;
-    /** Earliest day that can be picked (`YYYY-MM-DD`). */
+    /** Earliest day, or day and time, that can be picked (local). */
     min?: CalendarDay;
-    /** Latest day that can be picked (`YYYY-MM-DD`). */
+    /** Latest day, or day and time, that can be picked (local). */
     max?: CalendarDay;
-    /** How the picked day reads in the field. @defaultValue the locale's short date */
-    formatValue?: (day: CalendarDay) => string;
+    /** How a picked value reads in the field. @defaultValue the locale's short date (and time) */
+    formatValue?: (value: string) => string;
     /** Weekday headings, Sunday first (passed to Calendar). */
     weekdays?: readonly string[];
     /** Month heading (passed to Calendar). */
     formatMonth?: (year: number, month: number) => string;
     /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
     weekStartsOn?: WeekStart;
-    /** For the field, the month heading and the calendar. @defaultValue the page's `lang` */
+    /** For the field, the month heading, the calendar and the clock. @defaultValue the page's `lang` */
     locale?: string;
+    /** A time of day with the day: the value is `YYYY-MM-DDTHH:mm`. */
+    withTime?: boolean;
+    /** Minutes the time moves in and is rounded to. @defaultValue 1 */
+    minuteStep?: number;
+    /** 12 or 24 hour clock. @defaultValue the locale's */
+    hourCycle?: 12 | 24;
     /** A small ✕ in the field empties it. */
     clearable?: boolean;
     /** `sm` is 28 px tall (cards, widgets, toolbars); `md` 36 px like Input. @defaultValue "md" */
@@ -1154,11 +1290,187 @@ interface DatePickerProps {
     disabled?: boolean;
     id?: string;
     "aria-label"?: string;
+    "aria-describedby"?: string;
     labels?: DatePickerLabels;
     className?: string;
 }
-/** Pick a day from a calendar in a popover; keyboard: the calendar's own (arrows, PageUp/Down, Enter), Escape closes. */
-declare const DatePicker: React$1.ForwardRefExoticComponent<DatePickerProps & React$1.RefAttributes<HTMLButtonElement>>;
+interface DatePickerProps extends SharedProps {
+    mode?: "single";
+    /** The picked day (`YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with `withTime`), or empty. */
+    value: CalendarDay | "" | null | undefined;
+    /** Called with the picked value, or `""` when cleared. */
+    onChange: (value: CalendarDay | "") => void;
+}
+interface DateRangePickerProps extends SharedProps {
+    /** A start and an end. Two months where there is room, one on a phone. */
+    mode: "range";
+    value: DateRange | null | undefined;
+    /** Called once both ends are picked, and with two empty strings when cleared. */
+    onChange: (value: DateRange) => void;
+    presets?: readonly DateRangePreset[];
+}
+/**
+ * Pick a day, a day and a time, or a range from a calendar in a popover; keyboard: the calendar's own (arrows,
+ * PageUp/Down, Enter), Escape closes.
+ */
+declare const DatePicker: React$1.ForwardRefExoticComponent<(DatePickerProps | DateRangePickerProps) & React$1.RefAttributes<HTMLButtonElement>>;
+
+interface CopyFieldLabels extends CopyButtonLabels {
+    show?: string;
+    hide?: string;
+    /** Under a `showOnce` field. */
+    warning?: string;
+}
+interface CopyFieldProps {
+    value: string;
+    /** Accessible name. Inside a `Field`, the field's label names it. */
+    label?: string;
+    /** Drawn as dots until revealed. Copying copies the value either way. */
+    secret?: boolean;
+    /** The value cannot be read again: says so under the field. */
+    showOnce?: boolean;
+    size?: "sm" | "md";
+    /** Monospaced, for keys and ids. @defaultValue true */
+    mono?: boolean;
+    /** Characters kept at the end when the middle is cut. @defaultValue 6 */
+    tail?: number;
+    onCopied?: (copied: boolean) => void;
+    labels?: CopyFieldLabels;
+    /** More actions after the copy button. */
+    children?: ReactNode;
+    className?: string;
+}
+/** A value on one line, cut in the middle when it does not fit, with a copy button. */
+declare function CopyField({ value, label, secret, showOnce, size, mono, tail, onCopied, labels, children, className }: CopyFieldProps): React$1.JSX.Element;
+
+type CopyState = "idle" | "copied" | "failed";
+/**
+ * "Copied" for a moment after a copy. `copy` takes the text, or a function that writes it (a host's own
+ * clipboard); a later press or `reset` drops the answer of an earlier one that is still on its way.
+ */
+declare function useCopy(ms?: number, { revertFailed }?: {
+    revertFailed?: boolean;
+}): {
+    state: CopyState;
+    copy: (what: string | (() => void | Promise<void>)) => Promise<boolean>;
+    reset: () => void;
+};
+
+/**
+ * Copy text to the clipboard and report whether it actually succeeded.
+ *
+ * The native `navigator.clipboard` API is only available in secure contexts
+ * (HTTPS / localhost). On plain-HTTP origins — common when an admin opens the
+ * dashboard over a LAN IP — it is `undefined` and `writeText` throws. Callers
+ * that fired a "Copied!" toast unconditionally would lie to the user. This
+ * helper falls back to the legacy `execCommand("copy")` path and returns a
+ * boolean so the caller can show an accurate toast.
+ */
+declare function copyToClipboard(text: string): Promise<boolean>;
+
+interface ConfirmOptions {
+    /** @defaultValue "Are you sure?" */
+    title?: string;
+    message?: ReactNode;
+    /** @defaultValue "warning" */
+    variant?: ConfirmModalVariant;
+    confirmText?: string;
+    cancelText?: string;
+    /**
+     * Work done on Confirm while the dialog shows it is busy. The dialog closes when it resolves; when it rejects the
+     * dialog stays, says why, and Confirm tries again.
+     */
+    action?: () => unknown;
+    /** What to say when `action` rejects. @defaultValue the error's message */
+    errorText?: (error: unknown) => ReactNode;
+}
+/**
+ * Asks, and resolves `true` on Confirm and `false` on Cancel, Escape or the backdrop. A string is the question itself,
+ * so `confirm("Delete it?")` reads as the browser's did. Needs a mounted `<ConfirmHost />`; without one the browser's
+ * own dialog is used.
+ */
+declare function confirm(question: string | ConfirmOptions): Promise<boolean>;
+/** Mount once, near the root, beside `<Toaster />`. */
+declare function ConfirmHost(): React$1.JSX.Element | null;
+
+interface RelativeTimeProps extends Omit<TimeHTMLAttributes<HTMLTimeElement>, "children" | "dateTime"> {
+    date: string | number | Date;
+    /** @defaultValue the page's `lang`, else the browser's language */
+    locale?: string;
+    /** How short Intl words it: "3 minutes ago", "3 min. ago", "3m ago". @defaultValue "long" */
+    format?: Intl.RelativeTimeFormatStyle;
+}
+/**
+ * "3 minutes ago", kept current, with the full date as its tooltip. The words are Intl's, in the page's language. The
+ * server draws the date itself, since it cannot know how long the page will take to arrive.
+ */
+declare function RelativeTime({ date, locale, format, title, ...props }: RelativeTimeProps): React$1.JSX.Element | null;
+
+/**
+ * Centralized date formatting utilities.
+ *
+ * The `locale` defaults to a FIXED value ("en-US") rather than the runtime
+ * default so server and client render identically — otherwise SSR hydration
+ * mismatches occur when the Node server's locale differs from the browser's.
+ * Pass an explicit locale (e.g. the user's) for localized output.
+ */
+type DateInput = string | number | Date;
+/** "Jan 5, 2026" */
+declare function formatDate(input: DateInput, locale?: string): string;
+/** "Jan 5, 2026, 3:45 PM" */
+declare function formatDateTime(input: DateInput, locale?: string): string;
+/** "Jan 5" */
+declare function formatShortDate(input: DateInput, locale?: string): string;
+/** "January 5, 2026" */
+declare function formatLongDate(input: DateInput, locale?: string): string;
+/** How far off a date is, in the words Intl has for the locale: "3 min. ago", "yesterday", "in 2 weeks". */
+declare function formatRelativeTime(input: DateInput, { locale, now, style }?: {
+    locale?: string;
+    now?: number;
+    style?: Intl.RelativeTimeFormatStyle;
+}): string;
+
+type JsonErrorCode = "value" | "name" | "colon" | "comma" | "string" | "escape" | "number" | "end" | "depth";
+type JsonPath = readonly (string | number)[];
+
+interface JsonIssue {
+    message: string;
+    /** Where it is, e.g. `["limits", 0, "rate"]`: its line is shown. */
+    path?: JsonPath;
+}
+interface JsonState {
+    /** The text parses and `validate` found nothing. An empty field is valid. */
+    valid: boolean;
+    /** The parsed value; `undefined` while the text does not parse or is empty. */
+    value: unknown;
+    issues: (JsonIssue & {
+        line: number;
+    })[];
+}
+interface JsonInputLabels {
+    format?: string;
+    line?: (line: number) => string;
+    /** Why the text does not parse. */
+    syntax?: (code: JsonErrorCode) => string;
+}
+interface JsonInputProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value" | "defaultValue"> {
+    value?: string;
+    defaultValue?: string;
+    /** The text, and what it says. */
+    onChange?: (text: string, state: JsonState) => void;
+    /** The host's own rules (a schema), run on a text that parses. */
+    validate?: (value: unknown) => readonly JsonIssue[] | string | null | undefined;
+    /** Rows shown, growing up to `maxRows`. @defaultValue 6 */
+    rows?: number;
+    /** @defaultValue 16 */
+    maxRows?: number;
+    labels?: JsonInputLabels;
+}
+/**
+ * A `Textarea` for JSON: says the line where it goes wrong, lays it out, and shows what the host's `validate` finds.
+ * An invalid text also stops a form from being sent.
+ */
+declare const JsonInput: React$1.ForwardRefExoticComponent<JsonInputProps & React$1.RefAttributes<HTMLTextAreaElement>>;
 
 interface SelectOption {
     /** The value reported to `onChange` when selected. */
@@ -1752,6 +2064,8 @@ interface NavTab {
     label: ReactNode;
     /** When set, the tab renders as a route Link instead of a button. */
     href?: string;
+    /** With `onClose`, `false` keeps this tab: no close button. @defaultValue true */
+    closable?: boolean;
 }
 interface NavTabsProps {
     /** The tabs to render. */
@@ -1763,6 +2077,14 @@ interface NavTabsProps {
     className?: string;
     /** Accessible label for the tab `<nav>`. */
     ariaLabel?: string;
+    /**
+     * Makes the tabs closable: a button on each, Delete or Backspace on a focused one, and the middle button of the
+     * mouse. The host removes the tab. `next` is the neighbour to show if the closed tab was the active one; in button
+     * mode `onChange(next)` is called for that already.
+     */
+    onClose?: (key: string, next: string | undefined) => void;
+    /** Name of a close button. @defaultValue "Close {tab}" */
+    closeLabel?: (tab: string) => string;
 }
 /**
  * The canonical horizontal tab bar. Each tab owns its indicator (the `.nav-tab`
@@ -1774,7 +2096,7 @@ interface NavTabsProps {
  * section navigation. For tab panels that show/hide content, use `Tabs` (Radix,
  * with `TabsList`/`TabsTrigger`/`TabsContent`).
  */
-declare function NavTabs({ tabs, activeKey, onChange, className, ariaLabel }: NavTabsProps): React$1.JSX.Element;
+declare function NavTabs({ tabs, activeKey, onChange, className, ariaLabel, onClose, closeLabel }: NavTabsProps): React$1.JSX.Element;
 
 interface NavItemProps {
     /** The row's text. */
@@ -1806,6 +2128,7 @@ interface NavItemProps {
     /**
      * A button or a menu for this row (more, delete). It sits beside the row's own button, never inside it,
      * comes with the pointer or the keyboard, stays while its menu is open, and is always there on touch.
+     * Several buttons (a fragment) stand side by side; the row makes room for as many as there are, up to four.
      */
     action?: ReactNode;
     className?: string;
@@ -1820,10 +2143,12 @@ declare function NavItem({ label, icon, href, onClick, active, expanded, chevron
 interface ListItemProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Render the single child element with the row styling instead of a <button> (e.g. a routing link). */
     asChild?: boolean;
+    /** The chosen row: the line at its left, and `aria-current`. */
+    selected?: boolean;
 }
 /**
  * A full-width, left-aligned selectable row on the `.dropdown-item` style, for result lists
- * (search hits, pick lists). Put it inside an `<li>` in a `divide-y` list.
+ * (search hits, pick lists). Put it inside an `<li>`; rows that can be pressed have no lines between them.
  */
 declare const ListItem: React$1.ForwardRefExoticComponent<ListItemProps & React$1.RefAttributes<HTMLButtonElement>>;
 
@@ -2275,6 +2600,46 @@ declare const ScrollFade: React$1.ForwardRefExoticComponent<ScrollFadeProps & Re
  */
 declare function balancedBreaks(widths: readonly number[], maxWidth: number, spacing: number, balanced: boolean): number[][];
 
+interface UploadItem {
+    id: string;
+    /** @defaultValue the name of `file` */
+    name?: string;
+    /** Bytes. @defaultValue the size of `file` */
+    size?: number;
+    /** The file itself: an image gets a picture of it. */
+    file?: File;
+    /** A picture that is already somewhere. */
+    previewUrl?: string;
+    /** @defaultValue "uploading" while `progress` is given, else "done" */
+    status?: "queued" | "uploading" | "done" | "error";
+    /** 0 to 100. Without it an upload shows a bar that only says it is moving. */
+    progress?: number;
+    /** Why it failed. */
+    error?: string;
+}
+interface FileListLabels {
+    queued: string;
+    uploading: string;
+    done: string;
+    failed: string;
+    remove: (name: string) => string;
+    retry: (name: string) => string;
+    list: string;
+}
+
+type FileRefusal = "type" | "size" | "count";
+interface RefusedFile {
+    file: File;
+    code: FileRefusal;
+    reason: string;
+}
+interface FileDropzoneLabels extends Partial<FileListLabels> {
+    /** Why a file was turned away. */
+    wrongType?: string;
+    tooLarge?: (limit: string) => string;
+    tooMany?: (max: number) => string;
+    dismiss?: (name: string) => string;
+}
 interface FileDropzoneProps {
     /** Called with the selected/dropped files (already filtered to a File[]). */
     onFiles: (files: File[]) => void;
@@ -2293,13 +2658,28 @@ interface FileDropzoneProps {
     /** Replace the entire inner content. */
     children?: ReactNode;
     className?: string;
+    /** Largest file taken, in bytes. */
+    maxSize?: number;
+    /** Most files held: the ones in `items` count. */
+    maxFiles?: number;
+    /** The files turned away, with why. They are also listed under the zone. */
+    onReject?: (files: RefusedFile[]) => void;
+    /** Take files pasted anywhere on the page, except into a text field. */
+    paste?: boolean;
+    /** The files the host holds, listed under the zone. */
+    items?: UploadItem[];
+    onRemove?: (id: string) => void;
+    onRetry?: (id: string) => void;
+    /** For sizes. @defaultValue the page's `lang` */
+    locale?: string;
+    labels?: FileDropzoneLabels;
 }
 /**
  * A dashed drop target that accepts files by drag-and-drop or click. Reports
  * selections through `onFiles`; style it via `className` or replace its body
  * with `children`.
  */
-declare function FileDropzone({ onFiles, accept, multiple, disabled, icon, label, hint, children, className, }: FileDropzoneProps): React$1.JSX.Element;
+declare function FileDropzone({ onFiles, accept, multiple, disabled, icon, label, hint, children, className, maxSize, maxFiles, onReject, paste, items, onRemove, onRetry, locale, labels, }: FileDropzoneProps): React$1.JSX.Element;
 
 type AreaChartTone = "accent" | "success" | "warning" | "error" | "info" | "neutral";
 interface AreaChartPoint {
@@ -2510,6 +2890,11 @@ interface ToastOptions {
     duration?: number;
     /** Reuse an id to replace a toast instead of stacking a new one. */
     id?: string | number;
+    /**
+     * Pressing anywhere on the toast does this and closes it; its buttons still work by themselves. The message is
+     * then a button, so the keyboard reaches it too.
+     */
+    onPress?: () => void;
 }
 declare const toast: {
     success: (message: string, description?: string, options?: ToastOptions) => void;
@@ -2524,6 +2909,7 @@ declare const toast: {
         label?: string;
         duration?: number;
         description?: string;
+        onPress?: () => void;
     }) => string | number;
     loading: (message: string) => string | number;
     dismiss: (id?: string | number) => void;
@@ -2824,4 +3210,35 @@ declare function CommandPalette({ open, onClose, query, onQueryChange, items, lo
  */
 declare function useCommandPaletteShortcut(onOpen: () => void): void;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmModal, type ConfirmModalVariant, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, FileDropzone, type FileDropzoneProps, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, RegenerateConfirmModal, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, fadeIn, hasMoreBelow, mayAnimate, meterPosition, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useDismissOnOutside, useEscapeKey, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };
+interface SortableListLabels extends ReorderLabels {
+    /** The handle of a row; `name` is what `getName` gave, or its place in the list. @defaultValue "Move {name}" */
+    handle?: (name: string) => string;
+    /** A list with no rows. @defaultValue "Nothing to sort" */
+    empty?: string;
+}
+interface SortableListProps<T> extends Omit<React$1.HTMLAttributes<HTMLUListElement>, "children" | "onDrop"> {
+    /** The rows in their order (controlled). Pair with `onReorder`. */
+    items?: readonly T[];
+    /** The order to start with, when the list keeps its own. */
+    defaultItems?: readonly T[];
+    /** A row was dropped somewhere else: here is the new order. */
+    onReorder?: (items: T[], move: ReorderMove) => void;
+    /** @defaultValue `item.id` */
+    getKey?: (item: T) => string;
+    /** The words a row is spoken and its handle named by. */
+    getName?: (item: T) => string;
+    /** False pins a row: it cannot be picked up and no row passes it. */
+    canMove?: (item: T) => boolean;
+    renderItem: (item: T, index: number) => React$1.ReactNode;
+    /** `rows`: quiet rows. `cards`: each row in its own border. @defaultValue "rows" */
+    variant?: "rows" | "cards";
+    disabled?: boolean;
+    labels?: SortableListLabels;
+}
+/**
+ * A list put in order by dragging a row's handle: mouse, touch, pen and keyboard (Space, arrows, Space; Escape puts it
+ * back). Built on `useReorder`, which other lists can use for themselves.
+ */
+declare function SortableList<T>({ items: itemsProp, defaultItems, onReorder, getKey, getName, canMove, renderItem, variant, disabled, labels, className, ...props }: SortableListProps<T>): React$1.JSX.Element;
+
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AnimatedNumber, type AnimatedNumberProps, AreaChart, type AreaChartPoint, type AreaChartProps, type AreaChartTone, Avatar, AvatarFallback, AvatarGroup, AvatarImage, Badge, BarChart, type BarChartProps, BarModel, BentoCard, BentoGrid, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BurstGovernor, Button, Calendar, type CalendarDay, type CalendarLabels, type CalendarProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type ChartDatum, type ChartTone, Checkbox, type CheckboxProps, Chip, ChoiceCard, type ChoiceCardProps, type Clock, Collapsible, CollapsibleContent, type CollapsibleContentProps, type CollapsibleProps, CollapsibleTrigger, type CollapsibleTriggerProps, Column, Combobox, type ComboboxOption, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmHost, ConfirmModal, type ConfirmModalVariant, type ConfirmOptions, CopyButtonLabels, CopyField, type CopyFieldLabels, type CopyFieldProps, type CopyState, CustomSelect, DatePicker, type DatePickerLabels, type DatePickerProps, type DateRange, type DateRangePickerProps, type DateRangePreset, DeleteConfirmModal, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DonutChart, type DonutChartProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSearch, type DropdownMenuSearchProps, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, EmptyValue, type EmptyValueProps, type FieldControlOptions, FileDropzone, type FileDropzoneLabels, type FileDropzoneProps, type FileRefusal, Flex, type FlexProps, type FloatingOptions, FloatingPanel, type FloatingPanelProps, type FloatingPosition, Gauge, type GaugeProps, type GaugeTone, Grid, type GridCount, type GridProps, Heatmap, type HeatmapProps, HeldText, type HeldTextProps, HoldButton, type HoldButtonProps, HugWidth, type HugWidthProps, IconButton, InlineCode, InlineStatus, type InlineStatusKind, Input, type JsonErrorCode, JsonInput, type JsonInputLabels, type JsonInputProps, type JsonIssue, type JsonPath, type JsonState, Kbd, Label, type LabelProps, ListItem, type ListItemProps, LiveBar, type LiveBarFixedSegment, type LiveBarProps, LiveNumber, type LiveNumberProps, LiveSparkline, type LiveSparklineProps, Marquee, MetricHero, type MetricHeroProps, type MetricHeroState, Modal, MotionNumber, type MotionNumberProps, NavItem, type NavItemProps, type NavTab, NavTabs, NumberInput, type NumberInputProps, PageLoader, Pagination, type PaginationProps, PaletteSwatches, type PaletteSwatchesProps, PasswordInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Presence, type PresenceProps, Pressable, Progress, READOUT_MS, RadioGroup, RadioGroupItem, Readout, type RefusedFile, RegenerateConfirmModal, RelativeTime, type RelativeTimeProps, ReorderLabels, ReorderMove, Row, SCROLL_FADE_DEPTH, ScrollArea, ScrollBar, ScrollFade, type ScrollFadeProps, SearchInput, type SegmentBand, SegmentMeter, type SegmentMeterCurve, type SegmentMeterProps, type SegmentMeterTone, SegmentTone, Segmented, type SegmentedItem, SegmentedMultiSelect, type SegmentedMultipleProps, type SegmentedOption, type SegmentedProps, SegmentedSelect, type SegmentedSingleProps, SegmentedTray, type SegmentedTrayOption, type SegmentedTrayProps, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, type SelectOption, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, ShinyButton, Skeleton, SkeletonSwap, type SkeletonSwapProps, Slider, SortableList, type SortableListLabels, type SortableListProps, type SpacingScale, SparklineTone, Spinner, StableHeight, type StableHeightProps, Stack, StackedProgress, type StackedProgressProps, type StackedProgressSegment, type StackedProgressTone, StateMessage, type StateMessageProps, StatusIndicator, StepSlider, type StepSliderProps, type StepSliderStep, Steps, Switch, type SwitchProps, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TableBody as Tbody, TableCell as Td, TextShimmer, type TextShimmerProps, Textarea, TableFooter as Tfoot, TableHead as Th, TableHeader as Thead, ThemeToggle, Ticker, TimeSeriesChart, type TimeSeriesChartProps, type TimeSeriesDefinition, type TimeSeriesPoint, type TimeSeriesTone, type TimedPoint, type ToastAction, type ToastOptions, Toaster, Toolbar, ToolbarItem, type ToolbarItemProps, type ToolbarProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TableRow as Tr, UnitValue, type UnitValueProps, type UploadItem, type ViewTransitionKind, WidthRatchet, YunUIPalette, balancedBreaks, calendarDay, cn, confirm, copyToClipboard, fadeIn, formatDate, formatDateTime, formatLongDate, formatRelativeTime, formatShortDate, hasMoreBelow, mayAnimate, meterPosition, reducedMotion, runViewTransition, segmentBand, slide, sparkGeometry, stackedFractions, staggerContainer, staggerItem, ticker, toast, useAnchoredPosition, useBodyScrollLock, useCommandPaletteShortcut, useCopy, useDismissOnOutside, useEscapeKey, useFieldControl, useFloatingPosition, useFocusTrap, useModalBehavior, usePresence, useScrollableTabStop, useSlidingPill, useViewTransition };

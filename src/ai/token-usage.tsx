@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 import { formatCallCount, formatCostUsd, formatPercent as defaultPercent, formatTokensShort as defaultTokens } from "../lib/format";
 import { CellColumns, CellField, CellGlyph, cellInk, CellMark, type CellPart } from "../primitives/cells";
 import { TONE_VAR } from "../primitives/chart-parts";
@@ -314,6 +315,11 @@ export interface UsageDialogProps extends UsageFormatters {
   limits?: readonly UsagePlanLimit[];
   history?: readonly UsageDay[];
   labels?: UsageLabels;
+  /**
+   * What takes the focus when the dialog closes, for one opened from something that is gone by then (a row of a
+   * menu). Without it the focus goes back to what had it before.
+   */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -389,8 +395,10 @@ function Days({ history, text, formatTokens }: { history: readonly UsageDay[]; t
 }
 
 /** The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out. */
-export function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }: UsageDialogProps) {
+export function UsageDialog({ open, onOpenChange, returnFocusRef, context, totals, models, limits, history, labels, formatTokens = defaultTokens, formatPercent = defaultPercent, formatCost = (v) => formatCostUsd(v, 2), className }: UsageDialogProps) {
   const text = { ...EN, ...labels };
+  const opener = React.useRef<Element | null>(null);
+  useIsomorphicLayoutEffect(() => { if (open) opener.current = document.activeElement; }, [open]);
   const t = totals ?? {};
   const cached = amount(t.cacheRead);
   const into = [
@@ -412,6 +420,13 @@ export function UsageDialog({ open, onOpenChange, context, totals, models, limit
         closeLabel={text.close}
         aria-describedby={undefined}
         data-yunui="usage-dialog"
+        // it has no trigger of its own, so the dialog underneath would drop the focus on the page
+        onCloseAutoFocus={(event) => {
+          const to = returnFocusRef?.current ?? (opener.current as HTMLElement | null);
+          if (!to?.isConnected || to === document.body) return;
+          event.preventDefault();
+          to.focus();
+        }}
         className={cn(
           "flex flex-col overflow-hidden pb-0 sm:max-w-3xl",
           "max-sm:bottom-2 max-sm:top-auto max-sm:max-h-[92dvh] max-sm:w-[calc(100%-1rem)] max-sm:translate-y-0",

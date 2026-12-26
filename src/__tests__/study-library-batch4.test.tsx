@@ -91,9 +91,9 @@ describe("ModelUsageRow narrow layout", () => {
 
 describe("ContextCards icon, domain mark and compact density", () => {
   const base = { id: "a", title: "T", body: "B", source: "x" };
-  it("draws the host's icon in a rounded tile, and a page chip has no letter", () => {
+  it("draws the host's icon bare, and a page chip has no letter", () => {
     const { container } = render(<ContextCards showHeader={false} chunks={[{ ...base, icon: <svg data-testid="ic" />, source: "Page 2" }]} />);
-    expect(screen.getByTestId("ic").parentElement!.className).toContain("rounded-lg");
+    expect(screen.getByTestId("ic").parentElement!.className).not.toContain("bg-tile");
     expect(container.querySelector(".text-\\[7px\\]")).toBeNull();
     expect(screen.getByText("Page 2")).toBeInTheDocument();
   });

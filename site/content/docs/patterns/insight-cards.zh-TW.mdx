@@ -1,0 +1,33 @@
+一次看一則發現：一句話、呈現它的圖表，以及可選的追問按鈕。
+
+## 匯入
+
+```tsx
+import { InsightCards } from "@yuhuanowo/yunui/patterns";
+```
+
+## 範例
+
+滑動、點箭頭或按方向鍵。
+
+<ComponentPreview compactPadding title="InsightCards">
+  <InsightCardsDemo locale="zh-TW" />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<InsightCards
+  insights={findings.map((finding) => ({
+    id: finding.id,
+    text: finding.sentence,
+    visual: <BarChart density="compact" ariaLabel={finding.chartName} data={finding.data} />,
+  }))}
+/>
+```
+
+它是裝著卡片的 `Pager`，翻頁、鍵盤與 `autoPlay` 行為相同。取資料時傳 `status="loading"`，或 `status="error"` 加 `onRetry`。
+
+## 屬性
+
+<PropsTable name="InsightCards" />

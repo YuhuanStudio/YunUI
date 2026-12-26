@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { ReactNode, HTMLAttributes, ElementType } from 'react';
-import { x as StreamingSource, n as ChatSourcesLabels, q as MessageEditorLabels, u as MessageVersionsProps, k as ChatComposerProps } from './chat-sources-CA01_kWN.js';
+import { a as AgentAnswer, b as AgentExtraAnswer, c as AgentAnswerAttributes, d as AgentKeyHints } from './agent-row-CWeK0WEF.js';
+import { $ as StreamingSource, E as ChatSourcesLabels, K as MessageActionsProps, W as ReplyNoticeProps, O as MessageEditorLabels, T as MessageVersionsProps, v as ChatMarkerProps, m as ChatComposerProps, z as ChatMessageListProps, x as ChatMessageListHandle } from './chat-sources-citRAIiV.js';
+import { R as ReorderLabels } from './use-reorder-bCD8_3mE.js';
 import { C as CodeLine } from './code-block-CPEYKppD.js';
 import { T as TokenConfidenceProps } from './footer-eUlRYWdO.js';
 export { D as DiscordIcon, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, G as GithubIcon, I as InstagramIcon, N as NavLink, e as Navbar } from './footer-eUlRYWdO.js';
@@ -8,7 +10,7 @@ import * as class_variance_authority_types from 'class-variance-authority/types'
 import { VariantProps } from 'class-variance-authority';
 export { P as ProviderAvatar, e as ProviderIcon, f as ProviderNames, h as getDeveloperIconPath, i as getIconPath, j as getProviderIconOptions, n as normalizeProviderId } from './provider-icons-bgBTnami.js';
 export { LanguageOption, LanguageSwitcher } from './language.js';
-import { P as PickerOption } from './picker-BICZ1uRl.js';
+import { P as PickerOption } from './picker-CxbPJmA2.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 /** A host-owned step in an agent reasoning/search/coding trace. */
@@ -59,21 +61,6 @@ interface ThinkingBlockProps {
  */
 declare function ThinkingBlock({ content, isStreaming, doneLabel, defaultOpen, open, onOpenChange, steps, selectedStepId, onStepSelect, labels, renderContent, }: ThinkingBlockProps): React.JSX.Element;
 
-type AgentAnswer = "allow" | "always" | "deny";
-/** Attributes a host hangs on an answer's button, for its own styles, tests and analytics. */
-type AgentAnswerAttributes = {
-    [key: `data-${string}`]: string | undefined;
-    [key: `aria-${string}`]: string | boolean | undefined;
-};
-/** An answer of the host's own, beside allow, always and deny. */
-interface AgentExtraAnswer {
-    /** Reported with the request's id; also the button's `data-agent-answer`. */
-    id: string;
-    label: string;
-    disabled?: boolean;
-    attributes?: AgentAnswerAttributes;
-}
-
 /**
  * AgentTimeline — host-fed activity, tool and task rows. The compact summary,
  * disclosure, inline detail and diff-chip interactions adapt Beautiful UI's
@@ -92,7 +79,7 @@ type AgentTimelineToolStatus = "running" | "done" | "error";
 type AgentTimelineTaskStatus = "pending" | "running" | "paused" | "done" | "failed" | "cancelled";
 type AgentTimelineDiffTone = "add" | "del" | "context";
 /** A tool entry's states: a run's three, plus `cancelled`, `warning` (finished, not cleanly) and `waiting` (for the person). */
-type AgentTimelineToolEntryStatus = AgentTimelineToolStatus | "cancelled" | "warning" | "waiting";
+type AgentTimelineToolEntryStatus = AgentTimelineToolStatus | "pending" | "cancelled" | "warning" | "waiting";
 interface AgentTimelineToolDetail {
     id: string;
     text: ReactNode;
@@ -154,9 +141,14 @@ type AgentTimelineBlock = {
     denyLabel: string;
     /** Optional third choice ("allow for this conversation"); needs `onApproveAlways` on the timeline. */
     alwaysLabel?: string;
-    /** `expired`: nobody answered in time; offers `onAskAgain`. */
-    decision?: "approved" | "rejected" | "expired";
+    /**
+     * `expired` (nobody answered in time), `timedout` (the agent moved on) and `failed` (the answer did not go
+     * through) offer one way on through `onAskAgain`: "Ask again", "Resume" or "Retry".
+     */
+    decision?: "approved" | "rejected" | "expired" | "timedout" | "failed";
     decidedLabel?: string;
+    /** While it waits, how long it still will, host-formatted and counted: "Expires in 0:12". */
+    expiresIn?: ReactNode;
     /** Host-controlled in-flight acknowledgement; does not imply a decision. */
     busy?: boolean;
     /** Host may disable the decision controls while retaining the request. */
@@ -174,8 +166,8 @@ type AgentTimelineBlock = {
         current: number;
         total: number;
     };
-    /** Draws each answer's number key. */
-    keyHints?: boolean;
+    /** Draws each answer's number key, or the host's own hint by answer id. */
+    keyHints?: AgentKeyHints;
     /** When it was asked, host-formatted; shown once expired. */
     askedAt?: string;
 };
@@ -203,6 +195,18 @@ type AgentTimelineToolEntryBlock = Omit<Extract<AgentTimelineBlock, {
     /** A host mark in place of the built-in glyph (e.g. an `IconTile` with the tool's own icon); at most 20px. */
     iconNode?: ReactNode;
     status: AgentTimelineToolEntryStatus;
+    /** This row's own words for its state ("Queued behind 2"), seen on the row in every state. */
+    statusText?: string;
+    /** Short labels at the end of the row (a `Badge`, a `TagList`). Not for controls: they stand inside the row's button. */
+    tags?: ReactNode;
+    /** Lines added and removed by the call, at the end of the row. */
+    additions?: number;
+    deletions?: number;
+    /**
+     * Whether the row can be pressed open. `true` for a row whose content the host shows elsewhere (`onToggleRow`
+     * says when); `false` to keep it shut. Without it, a row opens when it has content here.
+     */
+    expandable?: boolean;
     /** Host-formatted time the call took ("1.2s"), at the end of the row. */
     duration?: string;
     /** Additive rich host output slot; takes precedence over the legacy text output. */
@@ -223,7 +227,9 @@ interface AgentTimelineToolApproval {
     denyLabel: string;
     /** Third answer, shown only with `onApproveAlways`. */
     alwaysLabel?: string;
-    decision?: "approved" | "rejected" | "expired";
+    decision?: "approved" | "rejected" | "expired" | "timedout" | "failed";
+    /** While it waits, how long it still will, host-formatted and counted: "Expires in 0:12". */
+    expiresIn?: ReactNode;
     decidedLabel?: string;
     /** The host is delivering the answer. */
     busy?: boolean;
@@ -238,7 +244,7 @@ interface AgentTimelineToolApproval {
         current: number;
         total: number;
     };
-    keyHints?: boolean;
+    keyHints?: AgentKeyHints;
     askedAt?: string;
 }
 /** Use this additive entry when a tool call is explicitly cancelled. */
@@ -277,6 +283,16 @@ interface AgentTimelineLabels {
     expired?: string;
     /** The line under an expired request. @defaultValue "Expired · nobody answered in time" */
     expiredDetail?: string;
+    /** @defaultValue "Timed out" */
+    timedout?: string;
+    /** @defaultValue "Timed out · the agent went on without it" */
+    timedoutDetail?: string;
+    /** @defaultValue "Failed · it did not go through" */
+    failedDetail?: string;
+    /** The way on after a time-out. @defaultValue "Resume" */
+    resume?: string;
+    /** The way on after a failure. @defaultValue "Retry" */
+    retry?: string;
     /** @defaultValue "Asked 2:41 PM" */
     askedAt?: (when: string) => string;
     /** @defaultValue "Ask again" */
@@ -379,7 +395,7 @@ interface AgentJobCardProps {
     className?: string;
 }
 /**
- * A long job an assistant runs in the background. One line says what it is and where it has got to, a hairline shows how
+ * A long job an assistant runs in the background. One line says what it is and where it has got to, a short bar shows how
  * far, and the steps and sub-agents sit under it: open until it is over, then folded. Presentational: the host runs the
  * job, reports `status` / `done` / `total` / `steps`, and handles stop, pause and resume.
  */
@@ -431,6 +447,10 @@ interface ApprovalQuestionLabels {
     notes?: string;
     /** Name of a page mark. */
     page?: (number: number, title: string) => string;
+    /** The line of a lapsed request. Defaults "Expired · nobody answered in time", "Timed out · the agent went on without it", "Failed · it did not go through". */
+    lapsed?: Partial<Record<"expired" | "timedout" | "failed", string>>;
+    /** The one way on. Defaults "Ask again", "Resume", "Retry". */
+    wayOn?: Partial<Record<"expired" | "timedout" | "failed", string>>;
     /** Name of the row of page marks. */
     pages?: string;
 }
@@ -460,6 +480,9 @@ interface ApprovalQuestionProps {
     footer?: ReactNode;
     /** Host-controlled read-only state. */
     disabled?: boolean;
+    /** Nobody answered in time, the agent went on, or the answers did not go through: they are kept, and `onAskAgain` is the one way on. */
+    lapsed?: "expired" | "timedout" | "failed";
+    onAskAgain?: () => void;
     labels?: ApprovalQuestionLabels;
     className?: string;
 }
@@ -470,9 +493,9 @@ interface ApprovalQuestionProps {
  * executes a tool. Upstream MIT attribution is preserved in
  * `licenses/beautiful-ui-MIT.txt`.
  */
-declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, numberKeys, keyHints, footer, labels, className, }: ApprovalQuestionProps): React.JSX.Element | null;
+declare function ApprovalQuestion({ questions, activeQuestionId, answers, onAnswersChange, onActiveQuestionChange, onSkip, onSubmit, onDismiss, submitting, disabled, pageMarks, canSubmitAnytime, numberKeys, keyHints, footer, labels, className, lapsed, onAskAgain, }: ApprovalQuestionProps): React.JSX.Element | null;
 
-type AgentPlanStatus = "pending" | "active" | "done" | "skipped" | "failed";
+type AgentPlanStatus = "pending" | "active" | "waiting" | "done" | "skipped" | "failed";
 interface AgentPlanItem {
     id: string;
     label: React.ReactNode;
@@ -483,9 +506,11 @@ interface AgentPlanItem {
     result?: React.ReactNode;
     /** A long label and note wrap instead of being cut off. */
     wrap?: boolean;
+    /** What the step asks before it goes on; shown with Approve and Skip while its `status` is "waiting". */
+    ask?: React.ReactNode;
 }
 /** How the run as a whole stands. */
-type AgentPlanRunStatus = "running" | "waiting" | "stopped" | "done" | "failed";
+type AgentPlanRunStatus = "proposed" | "running" | "waiting" | "stopped" | "done" | "failed";
 interface AgentPlanLabels {
     /** Default "Plan". */
     title?: string;
@@ -497,6 +522,7 @@ interface AgentPlanLabels {
     done?: string;
     skipped?: string;
     failed?: string;
+    waiting?: string;
     /** The status word in the header. Defaults "Running", "Waiting for you", "Stopped", "Finished", "Failed". */
     status?: Partial<Record<AgentPlanRunStatus, string>>;
     /** @deprecated Not drawn: the count in the header says it. */
@@ -509,6 +535,30 @@ interface AgentPlanLabels {
     steps?: (done: number, total: number) => string;
     /** Default "Stop". */
     stop?: string;
+    /** Default "Run plan". */
+    run?: string;
+    /** Default "Run again". */
+    runAgain?: string;
+    /** Default "Edit". */
+    edit?: string;
+    /** Ends editing. Default "Done". */
+    finishEditing?: string;
+    /** Default "Add step". */
+    addStep?: string;
+    /** In an empty step. Default "Describe the step". */
+    placeholder?: string;
+    /** Name of a step's field. Default "Step 2". */
+    field?: (position: number) => string;
+    /** Default "Move step 2". */
+    move?: (position: number) => string;
+    /** Default "Remove step 2". */
+    remove?: (position: number) => string;
+    /** Default "Approve". */
+    approve?: string;
+    /** Default "Skip". */
+    skip?: string;
+    /** What is spoken while a step is dragged. */
+    reorder?: ReorderLabels;
 }
 interface AgentPlanProps {
     items: readonly AgentPlanItem[];
@@ -525,15 +575,33 @@ interface AgentPlanProps {
     status?: AgentPlanRunStatus;
     /** Puts Stop at the end of the header while the plan runs or waits. */
     onStop?: () => void;
+    /** Puts Run plan at the end of the header while `status` is "proposed". */
+    onRun?: () => void;
+    /** Puts Run again there once the plan is stopped, finished or failed. */
+    onRunAgain?: () => void;
+    /**
+     * Puts Edit there while the plan is proposed or stopped: steps not yet run can be renamed, added, removed and
+     * dragged into another order. A step whose `label` is not a string can be moved and removed only.
+     */
+    onItemsChange?: (items: AgentPlanItem[]) => void;
+    /** Controlled editing; pair with `onEditingChange`. */
+    editing?: boolean;
+    onEditingChange?: (editing: boolean) => void;
+    /** The yes of a waiting step. */
+    onApprove?: (id: string) => void;
+    onSkip?: (id: string) => void;
+    /** The steps scroll past this height; the header stays where it is. A number is pixels. */
+    maxHeight?: number | string;
     /** A complete plan (`status="done"`, or a timed one with every step done or skipped) folds to one line. @defaultValue true */
     collapseWhenDone?: boolean;
 }
 /**
  * The to-do list an agent keeps while it works: one line an item with an optional note, and how many are done.
  * Presentational: the host owns the items, their status and the time. It folds; a click wins.
- * The run's time, results, foot and one-line finish adapt Beautiful UI's `TaskRowsPlan.tsx` (commit d89776f, MIT).
+ * With `onRun` and `onItemsChange` it is first a proposal that can be edited; a waiting step asks in its own row.
+ * The proposal, the editing, the ask, the run's time, results and one-line finish adapt Beautiful UI's `TaskRowsPlan.tsx` (commit d89776f, MIT).
  */
-declare function AgentPlan({ items, open, defaultOpen, onOpenChange, labels, className, elapsedMs, status, onStop, collapseWhenDone }: AgentPlanProps): React.JSX.Element | null;
+declare function AgentPlan({ items, open, defaultOpen, onOpenChange, labels, className, elapsedMs, status, onStop, collapseWhenDone, onRun, onRunAgain, onItemsChange, editing, onEditingChange, onApprove, onSkip, maxHeight }: AgentPlanProps): React.JSX.Element | null;
 
 type AgentRunPhase = "thinking" | "acting" | "observing" | "reflecting" | "responding" | "waiting";
 type AgentRunTerminalPhase = "completed" | "failed" | "cancelled";
@@ -566,34 +634,48 @@ type ArtifactKind = "document" | "code" | "web" | "data" | "image" | "video" | "
 declare function ArtifactKindIcon({ kind }: {
     kind: ArtifactKind;
 }): React.JSX.Element;
-/** The mark of an artifact kind in YunUI's rounded-square tile. */
+/** The mark of an artifact kind on a ground of its own, for a grid of covers. In a row or a card an icon stands bare. */
 declare function ArtifactKindTile({ kind, size, className }: {
     kind: ArtifactKind;
     size?: number;
     className?: string;
 }): React.JSX.Element;
-/** One file of a change, as lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`). */
+/** One file of a change. */
 interface ArtifactChange {
+    /** Its path: the folder is drawn quieter than the file's own name. */
     name: string;
-    lines: readonly CodeLine[];
+    /** Lines the host has marked `add`, `remove` or `context` (see `CodeBlock` `lines`). With them the file opens. */
+    lines?: readonly CodeLine[];
+    /** Counts, where the lines are not given or are only a part. */
+    added?: number;
+    removed?: number;
+    /** A word beside the counts: "New", "Renamed", "Deleted". */
+    tag?: React.ReactNode;
+    /** Opens the file in the host instead of its lines here. */
+    onOpen?: () => void;
+    /** Whether its lines are drawn at first. Default: when it is the only file, or the whole change is short (60 lines). */
+    defaultOpen?: boolean;
 }
 interface ArtifactCardProps {
     title: React.ReactNode;
     /** What it is (document, code, web, data, image…): its default mark. `icon` wins when both are given. */
     kind?: ArtifactKind;
-    /** `card` (default) is a bordered card; `row` is a borderless line for a list, with a smaller mark and a hover tint. */
+    /** `card` (default) is a bordered card; `row` is a borderless line for a list. */
     variant?: "card" | "row";
-    /** "Report · 12 sections" */
+    /** "Report · 12 sections". Stands after the title, and under it where there is no room. */
     meta?: React.ReactNode;
     /** A look inside, under the title: a thumbnail or a few lines. Clipped to a short block; `card` only. */
     preview?: React.ReactNode;
-    /** The changed files, for `kind="diff"`: each with its counts, line numbers and marked lines. `card` only. */
+    /** The changed files, for `kind="diff"`: a row each with its counts, which opens on its lines. `card` only. */
     changes?: readonly ArtifactChange[];
+    /** Files shown before "Show more". @defaultValue 5 */
+    maxFiles?: number;
     /** What a screen reader hears before a changed line. @defaultValue "Added:" and "Removed:" */
     changeLabels?: {
         added?: string;
         removed?: string;
         showAll?: (lines: number) => string;
+        moreFiles?: (files: number) => string;
     };
     /** The leading mark (an icon); a document icon by default. */
     icon?: React.ReactNode;
@@ -603,7 +685,8 @@ interface ArtifactCardProps {
     openLabel?: string;
     className?: string;
 }
-declare function ArtifactCard({ title, kind, variant, meta, preview, changes, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element;
+/** A compact card for something an assistant produced or used: a document, a change, a page, a data set, an image. */
+declare function ArtifactCard({ title, kind, variant, meta, preview, changes, maxFiles, changeLabels, icon, actions, onOpen, openLabel, className }: ArtifactCardProps): React.JSX.Element;
 
 interface JsonViewLabels {
     copy?: string;
@@ -648,6 +731,10 @@ interface AgentChatReasoning {
     doneLabel?: string;
     steps?: readonly ThinkingBlockStep[];
     labels?: ThinkingBlockLabels;
+    /** Set it to hold the block open or shut. Left out, it is open while it streams with no answer yet, and a click wins. */
+    open?: boolean;
+    /** A click asked for this state. */
+    onOpenChange?: (open: boolean) => void;
 }
 /**
  * One piece of a reply that alternates between words and work. `id` must be stable: it keeps a part's open state and
@@ -707,6 +794,10 @@ interface AgentReplyProps {
     sourcesLabels?: ChatSourcesLabels;
     /** Answer actions (copy, retry, feedback) on the same row as the sources control. */
     actions?: React.ReactNode;
+    /** The ready-made bar (`MessageActions`): copy, try again, rating, read aloud, share, more. It comes after `actions`. */
+    actionBar?: MessageActionsProps;
+    /** Why the reply is not there or not whole (`ReplyNotice`): a rate limit, a lost connection, stopped part way. */
+    notice?: ReplyNoticeProps;
     /** Per-token probabilities for the answer (a `logprobs` reply): shaded text with the top alternatives on hover. */
     confidence?: Pick<TokenConfidenceProps, "tokens" | "labels">;
     /** The answer is structured JSON: once the reply has finished, show it as a collapsible tree with copy instead of text. */
@@ -729,18 +820,30 @@ interface AgentReplyProps {
  * The body of an assistant reply: reasoning, tool timeline, answer text (or ordered `parts`) and the answer row (actions plus "N sources").
  * Used by `AgentChat` for each message, and on its own wherever a reply is shown outside a transcript (a compare column).
  */
-declare function AgentReply({ parts, content, streaming, reasoning, tools, toolsLabels, onApprove, onReject, onApproveAlways, questions, sources, sourcesLabels, actions, confidence, structured, footer, emptyText, renderContent, renderReasoning, messageId, className, }: AgentReplyProps): React.JSX.Element;
+declare function AgentReply({ actionBar, ...reply }: AgentReplyProps): React.JSX.Element;
 /** A transcript row. An assistant row carries the same fields as `AgentReply`; its `renderContent` overrides the chat-wide one. */
 interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     id: string;
     role: "user" | "assistant";
+    /** When it was sent: a `Date` is written as a time in the page's language, anything else as given. */
+    timestamp?: React.ReactNode | Date;
+    /** Next things to ask, under the newest message once it has finished. */
+    followUps?: readonly string[];
+    onFollowUp?: (text: string, index: number) => void;
     name?: React.ReactNode;
+    /** The speaker of the row above goes on: no avatar and no name again. `groupSpeakers` works this out by itself. */
+    continued?: boolean;
     /** This row's avatar, for a thread with more than one assistant; wins over `assistantAvatar`. */
     avatar?: React.ReactNode;
     /** Chips after the name (generation stats, model, mode). */
     badges?: React.ReactNode;
     /** The run-status badge beside the name. */
     status?: AgentChatStatus;
+    /** A user row only: the passage this message answers. */
+    quote?: {
+        text: string;
+        messageId?: string;
+    };
     /** A user message's attachments (images, documents), above its text. */
     attachments?: React.ReactNode;
     /** A user row only: shows the edit pencil; saving calls `onSubmit` with the new text and the host resends. */
@@ -749,6 +852,17 @@ interface AgentChatMessage extends Omit<AgentReplyProps, "className"> {
     versions?: MessageVersionsProps;
     className?: string;
 }
+/**
+ * A line between messages, in `messages` where it belongs: a day, another model, a checkpoint. See `ChatMarker`.
+ * It names every field of a message as absent, so code that reads `messages[i].content` still compiles.
+ */
+type AgentChatMarker = ChatMarkerProps & {
+    id: string;
+    role: "marker";
+} & {
+    [Field in Exclude<keyof AgentChatMessage, keyof ChatMarkerProps | "id" | "role">]?: undefined;
+};
+type AgentChatEntry = AgentChatMessage | AgentChatMarker;
 interface AgentChatEdit {
     onSubmit: (text: string) => void;
     /** Adds "Save" beside "Save and send": keep the text without resending. */
@@ -777,13 +891,13 @@ interface AgentChatProps {
     onEditingChange?: (id: string | null) => void;
     /** A ChatHeader (or any node) above the transcript. */
     header?: React.ReactNode;
-    messages: readonly AgentChatMessage[];
+    messages: readonly AgentChatEntry[];
     /** More rows after the messages, or the whole transcript when the host lays it out itself (a compare grid). */
     children?: React.ReactNode;
     /** Shown while there is nothing to show. */
     empty?: AgentChatEmptyState | React.ReactNode;
-    /** The composer; value, models, commands, sources and attachments are all host state. */
-    composer: ChatComposerProps;
+    /** The composer; value, models, commands, sources and attachments are all host state. Leave it out to show a thread read-only. */
+    composer?: ChatComposerProps;
     /** Notices pinned between the transcript and the composer. */
     notices?: React.ReactNode;
     /** A line under the composer. */
@@ -794,9 +908,28 @@ interface AgentChatProps {
     renderActions?: (id: string) => React.ReactNode;
     /** The same for the chips after the name. */
     renderBadges?: (id: string) => React.ReactNode;
+    /** The bar of an assistant row with no `actionBar` of its own. */
+    renderActionBar?: (id: string) => MessageActionsProps | undefined;
+    /**
+     * Leave out the avatar and the name when the same speaker goes on: the row above has the same role, name and avatar,
+     * with no marker in between. @defaultValue false
+     */
+    groupSpeakers?: boolean;
+    /** A user message longer than this many lines is folded behind "Show more"; 0 folds nothing. @defaultValue 12 */
+    foldUserAfter?: number;
+    foldLabels?: {
+        showMore?: string;
+        showLess?: string;
+    };
+    /** The language of times and days. Defaults to the page's `lang`. */
+    locale?: string;
     /** The assistant's avatar; the default is YunUI's. */
     assistantAvatar?: React.ReactNode;
     jumpToLatestLabel?: string;
+    /** Turn anchor, loading older, question steps: passed to the `ChatMessageList`. */
+    list?: Omit<ChatMessageListProps, "children" | "empty" | "className" | "jumpToLatestLabel" | "ref">;
+    /** `scrollToMessage`, `scrollToLatest`. */
+    listRef?: React.Ref<ChatMessageListHandle>;
     /** A wider column for side-by-side replies. */
     wide?: boolean;
     /** Extra classes of the composer dock: a host with its own bottom bar adds the clearance it needs here. */
@@ -813,7 +946,7 @@ interface AgentChatProps {
  * Compose it from public pieces: ChatHeader, ChatMessageList, ChatMessage, ChatComposer, AgentRunStatus, ThinkingBlock,
  * AgentTimeline, ApprovalQuestion, ChatSources.
  */
-declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, renderActions, renderBadges, assistantAvatar, jumpToLatestLabel, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
+declare function AgentChat({ header, messages, children, empty, composer, notices, footnote, renderContent, renderReasoning, renderActions, renderBadges, renderActionBar, groupSpeakers, foldUserAfter, foldLabels, locale, assistantAvatar, jumpToLatestLabel, list, listRef, wide, liftEmpty, dockClassName, editingId: editingControlled, onEditingChange, className, "data-testid": testId, }: AgentChatProps): React.JSX.Element;
 
 interface AgentCompareColumn {
     id: string;
@@ -985,7 +1118,7 @@ declare function SelectionActions({ lead, selectedText, resultText, state, actio
 interface ModelManagerField {
     label: ReactNode;
     value: ReactNode;
-    /** Span both grid columns (e.g. a long price line). */
+    /** @deprecated No effect: every field has a line of its own. */
     full?: boolean;
 }
 interface ModelManagerCardProps {
@@ -997,20 +1130,20 @@ interface ModelManagerCardProps {
     nameBadges?: ReactNode;
     /** Id / alias chips rendered under the name. */
     ids?: ReactNode;
-    /** Row-select control (a checkbox). Sits at the left of the top control bar. */
+    /** Row-select control (a checkbox). Leads the identity line. */
     selectSlot?: ReactNode;
-    /** Row actions (edit / enable / inspect / delete …) — sit at the right of the
-     *  top control bar (no footer rule). */
+    /** Row actions (edit / enable / inspect / delete …), at the
+     *  top right corner. */
     actions?: ReactNode;
     /** Labelled specs — provider, developer, type, status, context/resolution,
-     *  max output, price, … — laid out in a 2-column grid. */
+     *  max output, price: a name and a reading to a line. */
     fields?: ModelManagerField[];
     /** Capability badges + an optional label. */
     capabilities?: {
         label?: ReactNode;
         value: ReactNode;
     };
-    /** Mark the row selected (a ring + tint). */
+    /** Mark the card selected (a darker border and a tint). */
     selected?: boolean;
     /**
      * `card` (default) is the full admin card. `row` is one lean line for a long list inside a
@@ -1020,7 +1153,7 @@ interface ModelManagerCardProps {
     variant?: "card" | "row";
     className?: string;
 }
-/** A model-management row as a card (all admin columns, top-to-bottom). */
+/** A model-management row as a card: identity first, then its facts. */
 declare function ModelManagerCard({ icon, name, nameBadges, ids, selectSlot, actions, fields, capabilities, selected, variant, className, }: ModelManagerCardProps): React.JSX.Element;
 
 interface CapabilitySelectorProps {
@@ -1131,6 +1264,8 @@ interface AgentAvatarProps {
     size?: AgentAvatarSize;
     /** Ink, or a colour of its own. @defaultValue "ink" */
     tone?: "ink" | "color";
+    /** A colour the host gives this agent, as any CSS colour; wins over `tone`. */
+    color?: string;
     /** `working` lights the squares in turn while on screen; `waiting` adds a dot. @defaultValue "idle" */
     state?: AgentAvatarState;
     /** Names the agent for assistive technology. Without it the mark is decoration. */
@@ -1142,7 +1277,7 @@ interface AgentAvatarProps {
  * meter. At work the full ones light in turn, as while loading. The idea of a seeded mark with idle, working and
  * waiting states follows Beautiful UI's `AgentAvatar.tsx` (commit d89776f, MIT); the drawing is YunUI's own.
  */
-declare function AgentAvatar({ seed, size, tone, state, label, className }: AgentAvatarProps): React.JSX.Element;
+declare function AgentAvatar({ seed, size, tone, color, state, label, className }: AgentAvatarProps): React.JSX.Element;
 
 type ConnectRequestState = "idle" | "connecting" | "connected" | "failed";
 interface ConnectRequestItem {
@@ -1453,7 +1588,7 @@ interface MemoryListProps {
     ariaLabel?: string;
     className?: string;
 }
-/** A divided list of `MemoryItem`s, with an empty line. */
+/** A list of `MemoryItem`s, with an empty line. */
 declare function MemoryList({ children, empty, ariaLabel, className }: MemoryListProps): React.JSX.Element | null;
 interface MemoryGroupProps {
     /** The section label ("Preferences", "Goals"). */
@@ -1679,9 +1814,83 @@ interface UsageDialogProps extends UsageFormatters {
     limits?: readonly UsagePlanLimit[];
     history?: readonly UsageDay[];
     labels?: UsageLabels;
+    /**
+     * What takes the focus when the dialog closes, for one opened from something that is gone by then (a row of a
+     * menu). Without it the focus goes back to what had it before.
+     */
+    returnFocusRef?: React.RefObject<HTMLElement | null>;
     className?: string;
 }
 /** The whole of usage in a window of its own: context, plan limits, tokens, days and models. What has no data is left out. */
-declare function UsageDialog({ open, onOpenChange, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element;
+declare function UsageDialog({ open, onOpenChange, returnFocusRef, context, totals, models, limits, history, labels, formatTokens, formatPercent, formatCost, className }: UsageDialogProps): React.JSX.Element;
 
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, type AgentAnswer, type AgentAnswerAttributes, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, type AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };
+type AgentScreenStatus = "connecting" | "live" | "paused" | "ended" | "failed";
+interface AgentScreenLabels {
+    connecting: string;
+    live: string;
+    paused: string;
+    ended: string;
+    failed: string;
+    retry: string;
+    open: string;
+    close: string;
+    takeOver: string;
+    handBack: string;
+    /** Beside the status while the person drives. */
+    inControl: string;
+    record: string;
+    stopRecording: string;
+    recording: string;
+    /** The short word beside the clock. */
+    rec: string;
+    /** The same when the session failed or ended while recording. */
+    recStopped: string;
+    /** What the picture is, to a screen reader. */
+    screen: string;
+    pointer: string;
+}
+interface AgentScreenProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
+    status: AgentScreenStatus;
+    /** The window's title, or whose screen it is. */
+    title: string;
+    /** The page's address. */
+    address?: string;
+    /** A picture or a video of the screen. */
+    src?: string;
+    /** When the address does not end in a video's extension. */
+    mediaType?: "image" | "video";
+    /** A live element instead of `src`: a canvas, a video fed by a stream, an iframe. It is built once and moved between the card and the viewer. */
+    children?: ReactNode;
+    /** Width over height of the screen. A picture or video reports its own. @defaultValue 1.6 */
+    aspectRatio?: number;
+    /** Where the pointer is, as fractions of the screen from its top left; `null` for none. */
+    pointer?: {
+        x: number;
+        y: number;
+    } | null;
+    /** Who drives: shows Take over or Hand back. @defaultValue "agent" */
+    controlledBy?: "agent" | "user";
+    onTakeOver?: () => void;
+    onHandBack?: () => void;
+    recording?: boolean;
+    /** When the recording began (epoch ms), so the clock survives a remount. Otherwise it counts from when this component first saw it. */
+    recordingStartedAt?: number;
+    /** Draws the Record and Stop button. */
+    onRecordingChange?: (recording: boolean) => void;
+    onRetry?: () => void;
+    /** Why it failed or ended. */
+    message?: ReactNode;
+    /** The host's own buttons, beside Take over and Record in the viewer. */
+    actions?: ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    labels?: Partial<AgentScreenLabels>;
+}
+/**
+ * What an agent that uses a computer or a browser sees: a resting card that opens into a large viewer. The screen is
+ * always whole, never cropped. Connecting to it, recording it and driving it are the host's; this draws them.
+ */
+declare function AgentScreen({ status, title, address, src, mediaType, children, aspectRatio, pointer, controlledBy, onTakeOver, onHandBack, recording, recordingStartedAt, onRecordingChange, onRetry, message, actions, open, defaultOpen, onOpenChange, labels, className, ...props }: AgentScreenProps): React.JSX.Element;
+
+export { AccountMenu, type AccountMenuItem, type AccountMenuProps, type AccountMenuUser, AgentAnswer, AgentAnswerAttributes, AgentAvatar, type AgentAvatarProps, type AgentAvatarSize, type AgentAvatarState, AgentChat, type AgentChatEdit, type AgentChatEmptyState, type AgentChatEntry, type AgentChatMarker, type AgentChatMessage, type AgentChatProps, type AgentChatReasoning, type AgentChatStatus, AgentCompare, type AgentCompareColumn, type AgentCompareProps, AgentExtraAnswer, AgentJobCard, type AgentJobCardLabels, type AgentJobCardProps, type AgentJobStatus, AgentKeyHints, AgentLoading, type AgentLoadingProps, type AgentLoadingVariant, AgentPlan, type AgentPlanItem, type AgentPlanLabels, type AgentPlanProps, type AgentPlanRunStatus, type AgentPlanStatus, AgentReply, type AgentReplyPart, type AgentReplyProps, type AgentRunPhase, type AgentRunState, AgentRunStatus, type AgentRunStatusProps, type AgentRunTerminalPhase, AgentScreen, type AgentScreenLabels, type AgentScreenProps, type AgentScreenStatus, type AgentSubJob, AgentTimeline, type AgentTimelineBlock, type AgentTimelineCancelledToolBlock, type AgentTimelineDiffLine, type AgentTimelineDiffTone, type AgentTimelineEntry, type AgentTimelineEntryIconName, type AgentTimelineFileChange, type AgentTimelineIconName, type AgentTimelineLabels, type AgentTimelineProps, type AgentTimelineSummary, type AgentTimelineTaskBlock, type AgentTimelineTaskDetail, type AgentTimelineTaskStatus, type AgentTimelineToolApproval, type AgentTimelineToolDetail, type AgentTimelineToolEntryBlock, type AgentTimelineToolEntryStatus, type AgentTimelineToolStatus, ApprovalQuestion, type ApprovalQuestionAnswer, type ApprovalQuestionAnswers, type ApprovalQuestionData, type ApprovalQuestionLabels, type ApprovalQuestionOption, type ApprovalQuestionOtherOption, type ApprovalQuestionProps, ArtifactCard, type ArtifactCardProps, type ArtifactChange, type ArtifactKind, ArtifactKindIcon, ArtifactKindTile, type AutomationPart, AutomationSentence, type AutomationSentenceLabels, type AutomationSentenceProps, type ButtonProps, CapabilitySelector, ConnectRequest, type ConnectRequestItem, type ConnectRequestLabels, type ConnectRequestProps, type ConnectRequestState, ContextBreakdown, type ContextBreakdownProps, ContextMeter, type ContextMeterProps, type ContextSegment, type CredentialField, CredentialSetup, type CredentialSetupLabels, type CredentialSetupProps, type CredentialSetupStatus, DiffTable, type DiffTableCategoryTone, type DiffTableChange, type DiffTableLabels, type DiffTableProps, type DiffTableRow, type DiffTableState, type FumadocsButtonSize, JsonView, type JsonViewLabels, type JsonViewProps, MemoryGroup, type MemoryGroupProps, MemoryItem, type MemoryItemProps, MemoryList, type MemoryListProps, MistakeCard, type MistakeCardLabels, type MistakeCardProps, ModelManagerCard, type ModelManagerCardProps, type ModelManagerField, ModelTypeIcon, ModelUsageRow, type ModelUsageRowLabels, type ModelUsageRowProps, PROVIDER_ICON_SLUGS, ProviderIconImg, type QuizAnswer, QuizCard, type QuizCardLabels, type QuizCardProps, type QuizQuestionView, type QuizResultItem, type SelectionAction, SelectionActions, type SelectionActionsLabels, type SelectionActionsProps, type SelectionActionsState, ThinkingBlock, type ThinkingBlockLabels, type ThinkingBlockProps, type ThinkingBlockStep, type ThinkingStepStatus, ToolCall, ToolCallGroup, type ToolCallGroupLabels, type ToolCallGroupProps, type ToolCallLabels, type ToolCallProps, type ToolCallStatus, type UsageDay, UsageDialog, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals, buttonVariants };

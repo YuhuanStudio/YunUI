@@ -1,0 +1,34 @@
+---
+title: Reply notice
+description: Why a reply is not there or not whole, and what can be done.
+---
+
+`ReplyNotice` says that a rate limit was reached, the connection was lost, a model cannot be used, the model declined, or a reply stopped part way. Your app decides which; the component draws a dot, words and the actions you give it.
+
+## Import
+
+```tsx
+import { ReplyNotice } from "@yuhuanowo/yunui/chat";
+```
+
+## Interactive example
+
+<ComponentPreview compactPadding title="ReplyNotice">
+  <ReplyNoticeDemo />
+</ComponentPreview>
+
+## Where it goes
+
+```tsx
+// under a reply
+{ id: "a1", role: "assistant", content: partial, notice: { reason: "stopped", onContinue } }
+
+// above the composer
+<AgentChat notices={<ReplyNotice placement="dock" reason="rate-limit" retryAt={limit.resetsAt} onRetry={retry} />} />
+```
+
+`retryAt` is a time in epoch milliseconds. The countdown writes its own text each second without rendering anything, and "Try again" waits for it.
+
+## Props
+
+<PropsTable name="ReplyNotice" />

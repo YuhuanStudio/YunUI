@@ -1,0 +1,59 @@
+拖动行首的把手来排序，支持鼠标、手指、触控笔和键盘。新顺序交给应用。
+
+## 导入
+
+```tsx
+import { SortableList, useReorder } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="SortableList">
+  <SortableListDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<SortableList
+  items={providers}
+  onReorder={setProviders}
+  getName={(p) => p.name}
+  renderItem={(p) => p.name}
+/>
+```
+
+行以 `item.id` 作为键；其他情况请给 `getKey`。`getName` 用于把手名称和朗读的位置。`canMove` 可以固定一行：它没有把手，其他行也不能越过它。使用 `defaultItems` 时列表自己保存顺序。
+
+请在 `onReorder` 里立刻设置新顺序；保存失败时再改回原来的。
+
+## 键盘
+
+焦点在把手上时，空格或回车拿起这一行，上、下、Home、End 移动，空格或回车放下，Esc 放回原处。每一步都会读出。焦点离开把手也会放回原处。
+
+## 自己的列表
+
+`useReorder` 是不带外观的行为，用于自己绘制的行。
+
+```tsx
+const reorder = useReorder({ ids, onReorder: setOrder });
+
+<ul>
+  {ids.map((id) => (
+    <li key={id} {...reorder.item(id)}>
+      <button type="button" aria-label={`移动 ${id}`} {...reorder.handle(id)}>⋮⋮</button>
+    </li>
+  ))}
+</ul>
+{reorder.status}
+```
+
+拖动时直接用 `transform` 移动各行，放下前不会重新渲染。请不要在行的 `style` 里设置 `transform` 或 `transition`。被移动的行带有 `data-reorder="active"`。
+
+## 文字
+
+用 `labels={{ handle, empty, instructions, pickedUp, moved, dropped, cancelled }}` 替换英文默认值。
+
+## 属性
+
+<PropsTable name="SortableList" />

@@ -24,6 +24,14 @@ import { NumberInput } from "@yuhuanowo/yunui";
   <NumberInputErrorDemo />
 </ComponentPreview>
 
+## 拖曳、單位與緊湊尺寸
+
+`scrub` 在欄位裡放一個可左右拖曳的把手；`scrubLabel="W"` 則用欄位內的短名稱當把手。每拖 3 px 走一步，按住 Shift 走十步，Esc 還原。兩者都會省去 −/+ 按鈕（`steppers` 可加回）。Shift 加方向鍵走十步。`unit` 顯示在數字後面並一起朗讀，`size="sm"` 高 28 px。
+
+<ComponentPreview title="Scrubbing">
+  <ScrubDemo />
+</ComponentPreview>
+
 ## 說明
 
 - 輸入框在行動裝置為 `text-base`，`md` 以上才是 `text-sm`。這是刻意的：iOS Safari 在聚焦的輸入框字級小於 16px 時會縮放整個頁面。

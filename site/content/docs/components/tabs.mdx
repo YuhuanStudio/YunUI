@@ -83,6 +83,24 @@ import {
   </Tabs>
 </ComponentPreview>
 
+## More tabs than fit
+
+A row wider than its place scrolls by itself. The chosen tab is brought into view (the row alone scrolls, never the page), and an edge where tabs are cut off fades. A tab already in sight stays put, and a row the reader has swiped is left there until another tab is chosen.
+
+<ComponentPreview title="Overflow">
+  <OverflowTabsDemo />
+</ComponentPreview>
+
+## Closable tabs
+
+`TabsTrigger` takes its own `onClose`; leave it out for a tab that stays. The cross is a picture inside the tab, since a tab holds no controls, so the keyboard closes with Delete. For a touch screen reader the chosen tab also has a button beside the list, seen only by the reader, named by `closeLabel`.
+
+Give `NavTabs` an `onClose` and each tab gets a close button; Delete or Backspace on a focused tab and the middle mouse button do the same. The host removes the tab. If it was the active one, `onChange` is called with its neighbour first (for tabs that are links, `onClose` gets the neighbour as its second argument). The focus moves to the tab that took its place. `closable: false` keeps a tab.
+
+<ComponentPreview title="Closable">
+  <ClosableTabsDemo />
+</ComponentPreview>
+
 ## Sliding indicator
 
 The list is a 36px capsule and the active tab is a raised capsule inside it. A list too long for its row scrolls, starting at its first tab. Add `indicator` to `TabsList` to have the highlight slide to the next tab.

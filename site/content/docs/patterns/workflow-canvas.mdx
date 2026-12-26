@@ -1,0 +1,47 @@
+Steps as cards on a dotted canvas, joined by lines. One step can lead to several, with a label on each line. It has its own entry, so pages that draw no workflow do not load it.
+
+## Import
+
+```tsx
+import { WorkflowCanvas, layoutWorkflow } from "@yuhuanowo/yunui/workflow";
+```
+
+## Example
+
+Drag cards and the canvas, pinch or use the buttons to zoom, and run through the states.
+
+<ComponentPreview bleed title="WorkflowCanvas">
+  <WorkflowDemo locale="en" />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<WorkflowCanvas
+  editable
+  steps={[
+    { id: "start", title: "New order", kind: "Trigger" },
+    { id: "check", title: "Over 100?", status: "running" },
+    { id: "review", title: "Ask a person" },
+  ]}
+  links={[
+    { from: "start", to: "check" },
+    { from: "check", to: "review", label: "Yes" },
+  ]}
+  onMove={(id, position) => savePosition(id, position)}
+  onSelect={setSelected}
+/>
+```
+
+- **Places** come from `positions`, or from `x` and `y` on a step. Steps without either are laid out from the top down; `layoutWorkflow` does the same outside the component.
+- **Editable** canvases let steps be dragged, and nudged with Shift and the arrow keys. `onMove` is called once, when a step is let go.
+- **Keyboard:** arrow keys move along the lines, Enter selects, plus and minus zoom, 0 fits.
+- **Zoom:** pinch, or Ctrl or Cmd with the wheel. A plain wheel scrolls your page; pass `wheel="zoom"` for a full-window editor.
+- **Touch:** on a canvas that only shows, one finger scrolls your page and two fingers move and zoom; after a tap, or when `editable`, one finger works the canvas.
+- **First view:** the whole flow, down to 70%. A longer one starts at its top.
+- **Body:** anything in `step.body`. Its buttons and fields work as usual and do not drag the card.
+- **Screen readers** get a numbered list of the steps with what each leads to.
+
+## Props
+
+<PropsTable name="WorkflowCanvas" />

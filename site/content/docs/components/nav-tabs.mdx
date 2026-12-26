@@ -50,6 +50,22 @@ When a tab supplies an `href`, it renders as a routing link (through the host's 
 />
 ```
 
+## More tabs than fit
+
+A row wider than its place scrolls by itself. The chosen tab is brought into view (the row alone scrolls, never the page), and an edge where tabs are cut off fades. A tab already in sight stays put, and a row the reader has swiped is left there until another tab is chosen.
+
+<ComponentPreview title="Overflow">
+  <OverflowTabsDemo />
+</ComponentPreview>
+
+## Closable tabs
+
+Give `NavTabs` an `onClose` and each tab gets a close button; Delete or Backspace on a focused tab and the middle mouse button do the same. The host removes the tab. If it was the active one, `onChange` is called with its neighbour first (for tabs that are links, `onClose` gets the neighbour as its second argument). The focus moves to the tab that took its place. `closable: false` keeps a tab.
+
+<ComponentPreview title="Closable">
+  <ClosableTabsDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="NavTabs" />

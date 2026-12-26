@@ -38,6 +38,7 @@ export {
     type AgentTimelineToolEntryStatus,
     type AgentAnswerAttributes,
     type AgentExtraAnswer,
+    type AgentKeyHints,
     type AgentTimelineToolEntryBlock,
     type AgentTimelineToolApproval,
     type AgentTimelineTaskStatus,
@@ -65,6 +66,8 @@ export {
     AgentReply,
     type AgentChatProps,
     type AgentChatMessage,
+    type AgentChatMarker,
+    type AgentChatEntry,
     type AgentChatStatus,
     type AgentChatReasoning,
     type AgentChatEmptyState,
@@ -161,3 +164,4 @@ export {
 } from "./tool-call";
 
 export { ContextBreakdown, ContextMeter, UsageDialog, type ContextBreakdownProps, type ContextMeterProps, type ContextSegment, type UsageDay, type UsageDialogProps, type UsageFormatters, type UsageLabels, type UsageModel, type UsagePlanLimit, type UsageTotals } from "./token-usage";
+export { AgentScreen, type AgentScreenProps, type AgentScreenStatus, type AgentScreenLabels } from "./agent-screen";

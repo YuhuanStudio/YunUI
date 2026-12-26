@@ -105,7 +105,7 @@ export function BlogPostHeader({
 
       {/* Tags */}
       {tags && tags.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-x-3">
           {tags.map((tag) => (
             <Link
               key={tag}

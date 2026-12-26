@@ -41,6 +41,21 @@ Pass an `empty` node to show a centered placeholder when there are no messages.
   </div>
 </ComponentPreview>
 
+## The flow of a chat
+
+- `turnAnchor="top"`: a sent message comes to the top of the view and the reply grows under it. The default, `"bottom"`, follows the newest words. A reader who has scrolled away is left there; call `ref.current.pinNextTurn()` from your send so that their own message still brings them.
+- `onReachTop` with `loadingOlder`: put earlier messages in front and the view keeps its place, also in Safari.
+- `ref.current.scrollToMessage(id)`: the row carries `data-message-id` (`AgentChat` does this).
+- `turnNavigation`: while scrolled away, arrows beside "Jump to latest" step between your own questions; Alt + Up and Down do the same.
+- `onQuote` and `selectionActions`: selecting words in a reply offers a small bar. Give the quote to the composer's `quote` and show it on the sent message with `ChatQuote`.
+- `JumpToLatest` is exported by itself for a list you scroll yourself.
+
+`AgentChat` takes these as `list={{ … }}`, and the handle as `listRef`.
+
+<ComponentPreview compactPadding title="Around the messages">
+  <ChatFlowDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="ChatMessageList" />

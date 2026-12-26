@@ -2,6 +2,11 @@
 
 import { useState, useMemo, useEffect, type ReactNode } from "react";
 import { AgentWorkspaceDemo } from "@/components/docs/agent-workspace";
+import { ChatFlowDemo, ConversationListDemo } from "@/components/docs/chat-flow-demos";
+import { AgentScreenDemo, InsightCardsDemo, WorkflowDemo } from "@/components/docs/watch-demos";
+import { AgentPlanProposalDemo, LapsedRequestsDemo } from "@/components/docs/gap-agent-demos";
+import { CopyButtonDemo, CopyFieldDemo, UnsavedBarDemo, ConfirmHostDemo, OverflowTabsDemo, ClosableTabsDemo, TagsInputDemo, RelativeTimeDemo, InputSlotsDemo, WaveformDemo, UploadQueueDemo, JsonInputDemo } from "@/components/docs/gap-demos";
+import { DataTableDemo } from "@/components/docs/data-table-demos";
 import { useTranslations } from "next-intl";
 import {
   Button,
@@ -264,6 +269,8 @@ import {
   Music2,
 } from "lucide-react";
 
+import { DateRangeDemo, DateTimeDemo, FieldDemo, InspectorDemo, SortableListDemo } from "@/components/docs/form-demos";
+
 // ---- layout helpers -------------------------------------------------------
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
@@ -324,7 +331,7 @@ function ChoiceCardDemo() {
   );
 }
 
-function Demo({ title, description, code, children }: { title: string; description?: string; code?: string; children: ReactNode }) {
+function Demo({ title, description, code, bleed, children }: { title: string; description?: string; code?: string; bleed?: boolean; children: ReactNode }) {
   const t = useTranslations("showcase");
   const [view, setView] = useState<"preview" | "code">("preview");
   const showCode = view === "code" && !!code;
@@ -347,6 +354,8 @@ function Demo({ title, description, code, children }: { title: string; descripti
       </div>
       {showCode ? (
         <CodeBlock language="tsx" code={code!} />
+      ) : bleed ? (
+        <div>{children}</div>
       ) : (
         <div
           className="rounded-2xl border border-border p-10 flex flex-wrap items-center justify-center gap-4 min-h-[150px]"
@@ -455,7 +464,7 @@ function SidebarCollapseDemo() {
         className="h-full flex flex-col transition-[margin] duration-200 ease-in-out"
         style={{ marginLeft: collapsed ? 0 : 256 }}
       >
-        <div className="flex items-center gap-3 px-4 h-14 border-b border-border shrink-0">
+        <div className="flex items-center gap-3 px-4 h-14 shrink-0">
           {/* Re-open button slides into the header once the sidebar (and its own
               collapse button) goes off-canvas. */}
           <div
@@ -613,55 +622,39 @@ function NewInputsDemo() {
   );
 }
 
-function ProviderCardGridDemo() {
-  const Card = ({
-    provider, name, latency, latencyClass, models, badges,
-  }: { provider: string; name: string; latency: string; latencyClass: string; models: number; badges: ReactNode }) => (
-    <div className="card card-col p-5">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <ProviderIcon provider={provider} size={40} rounded />
-          <div className="min-w-0">
-            <h3 className="font-semibold truncate">{name}</h3>
-            <div className="flex items-center gap-2 text-xs mt-0.5">
-              <Badge variant="success">Healthy</Badge>
-              <span className={`flex items-center gap-1 ${latencyClass}`}><Zap size={11} />{latency}</span>
-            </div>
+// One provider: its mark and name lead; how it does stands under the name; the rest is one quiet line and a foot.
+function ProviderCard({ provider, name, facts, latency, slow, models }: { provider: string; name: string; facts: string[]; latency: string; slow?: boolean; models: number }) {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="card card-col p-4">
+      <div className="flex items-start gap-3">
+        <ProviderIcon provider={provider} size={32} rounded />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-semibold leading-5" title={name}>{name}</h3>
+          <div className="flex items-center gap-2 text-xs leading-4 text-muted-foreground">
+            <Badge variant={!on ? "default" : slow ? "warning" : "success"}>{!on ? "Off" : slow ? "Slow" : "Healthy"}</Badge>
+            {on && <span className="tabular-nums">{latency}</span>}
           </div>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="-mr-1 -mt-1 flex shrink-0 items-center">
           <IconButton size="sm" label="Test connection" icon={<Activity />} />
           <IconButton size="sm" label="Edit provider" icon={<Pencil />} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">{badges}</div>
-      <div className="card-footer flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{models} models</span>
-        <Badge variant="success" icon={<Power />}>Enabled</Badge>
+      <p className="mt-3 truncate text-xs text-muted-foreground" title={facts.join(" · ")}>{facts.join(" · ")}</p>
+      <div className="card-footer flex items-center justify-between text-xs">
+        <span className="tabular-nums text-soft">{models} models</span>
+        <Switch size="sm" checked={on} onCheckedChange={setOn} aria-label={`Use ${name}`} />
       </div>
     </div>
   );
+}
+
+function ProviderCardGridDemo() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-3xl">
-      <Card
-        provider="anthropic" name="Claude Code" latency="50ms" latencyClass="text-success" models={10}
-        badges={
-          <>
-            <Badge icon={<Server />}>Local Provider</Badge>
-            <Badge icon={<Cpu />}>Built-in adapter</Badge>
-          </>
-        }
-      />
-      <Card
-        provider="cloudflare" name="Cloudflare Worker" latency="1588ms" latencyClass="text-error" models={95}
-        badges={
-          <>
-            <Badge variant="success" icon={<KeyRound />}>Key Configured</Badge>
-            <Badge icon={<Globe />} className="max-w-44" title="https://api.cloudflare.com/…"><span className="truncate">https://api.cloudflare.com/…</span></Badge>
-            <Badge icon={<Cpu />}>Built-in adapter</Badge>
-          </>
-        }
-      />
+    <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <ProviderCard provider="anthropic" name="Claude Code" facts={["Local", "Built-in adapter"]} latency="50 ms" models={10} />
+      <ProviderCard provider="cloudflare" name="Cloudflare Worker" facts={["Key set", "Built-in adapter", "api.cloudflare.com/client/v4"]} latency="1,588 ms" slow models={95} />
     </div>
   );
 }
@@ -709,7 +702,7 @@ const DEMO_MODELS: DemoModel[] = [
 function ModelSelectDemo() {
   const [value, setValue] = useState("claude-opus-4-8");
   const [pinned, setPinned] = useState<string[]>(["gpt-5"]);
-  const [showPricing, setShowPricing] = useState(false);
+  const [showPricing, setShowPricing] = useState(true);
   const options: ModelSelectOption[] = DEMO_MODELS.map((m) => ({
     id: m.id,
     label: m.name,
@@ -730,26 +723,9 @@ function ModelSelectDemo() {
         {m.tier === "pro" && <span title="Pro tier"><Crown size={14} className="text-muted-foreground shrink-0" /></span>}
       </>
     ),
-    detail: (
-      <>
-          <span className="bg-muted px-1.5 py-0.5 rounded-full font-medium" title="Context window">{m.context}</span>
-        <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-          <span className="font-mono bg-muted px-1.5 py-0.5 rounded-full text-2xs">{m.id}</span>
-          {(m.aliases ?? []).map((a) => (
-            <span key={a} className="font-mono bg-muted-soft px-1.5 py-0.5 rounded-full text-2xs text-muted-foreground">{a}</span>
-          ))}
-        </div>
-        {/* Specs line: context window first, then pricing when toggled on. */}
-        <div className="text-2xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-          {showPricing && m.price && (
-            <>
-              <span>In: ${m.price.in}/M</span>
-              <span>Out: ${m.price.out}/M</span>
-            </>
-          )}
-        </div>
-      </>
-    ),
+    detail: `${m.context} context`,
+    // Input and output as a column at the right; the footer says the unit once.
+    meta: showPricing && m.price ? `$${m.price.in} / $${m.price.out}` : undefined,
   }));
   const has = (id: string, cap: DemoCap) => DEMO_MODELS.find((m) => m.id === id)?.caps.includes(cap) ?? false;
   return (
@@ -766,7 +742,7 @@ function ModelSelectDemo() {
           { key: "thinking", title: "Thinking", node: <CapabilityIcon capability="thinking" />, match: (o) => has(o.id, "thinking") },
           { key: "functions", title: "Function calling", node: <CapabilityIcon capability="function_calling" />, match: (o) => has(o.id, "functions") },
         ]}
-        renderFooter={(count) => <span>{count} models</span>}
+        renderFooter={(count) => <span className="flex justify-between gap-3"><span>{count} models</span>{showPricing && <span>In / out, per 1M tokens</span>}</span>}
       />
       <div className="flex items-center gap-2 text-caption">
         <Checkbox checked={showPricing} onCheckedChange={(v) => setShowPricing(v === true)} aria-label="Show pricing in rows" />
@@ -1199,6 +1175,38 @@ export default function Showcase() {
             <SearchInputDemo />
           </div>
         </Demo>
+        <Demo title="CopyField and CopyButton" description="A value on one line, cut in the middle, with a copy button; secrets stay dots until revealed.">
+          <CopyFieldDemo />
+          <CopyButtonDemo />
+        </Demo>
+        <Demo title="Field" description="Label, hint, error and count tied to one control.">
+          <FieldDemo />
+        </Demo>
+        <Demo title="DatePicker: a time and a range" description="Typed times, two months side by side, presets from the host.">
+          <DateTimeDemo />
+          <DateRangeDemo />
+        </Demo>
+        <Demo title="SortableList" description="Drag by the handle, or Space, arrows and Space.">
+          <SortableListDemo />
+        </Demo>
+        <Demo title="Inspector" description="Number fields dragged sideways, segmented choices and rows.">
+          <InspectorDemo />
+        </Demo>
+        <Demo title="await confirm()" description="The browser's confirm() as a promise: queued, busy while it runs, and above a dialog that is already open.">
+          <ConfirmHostDemo />
+        </Demo>
+        <Demo title="UnsavedBar" description="Stays at the foot of a form while something is unsaved; its room is kept, so nothing moves.">
+          <UnsavedBarDemo />
+        </Demo>
+        <Demo title="Tags input" description="Picker with free values: paste a list, each value checked, the wrong ones kept with their reason.">
+          <TagsInputDemo />
+        </Demo>
+        <Demo title="Input slots" description="Prefix, unit, suffix and a clear button inside one field.">
+          <InputSlotsDemo />
+        </Demo>
+        <Demo title="JsonInput" description="Checking, the line of the error, format and the host's schema errors, without a code editor.">
+          <JsonInputDemo />
+        </Demo>
         <Demo title="Password, number & keys">
           <NewInputsDemo />
         </Demo>
@@ -1328,6 +1336,9 @@ export default function Showcase() {
               <RadioGroupItem value="spacious" id="sc-r3" /> Spacious
             </label>
           </RadioGroup>
+        </Demo>
+        <Demo title="Upload queue" description="Limits with a reason per refused file, and the host's uploads with progress, retry and remove.">
+          <UploadQueueDemo />
         </Demo>
         <Demo title="FileDropzone" description="Drag-and-drop (or click-to-browse) upload target. Reports files via onFiles; the host owns the upload.">
           <FileDropzoneDemo />
@@ -1527,6 +1538,9 @@ export default function Showcase() {
             </TableBody>
           </Table>
         </Demo>
+        <Demo title="DataTable">
+          <DataTableDemo />
+        </Demo>
         <Demo title={t("demos.modelAdmin.cardTitle")} description={t("demos.modelAdmin.cardDescription")}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             {/* Faithful to Yunxin admin/models/components/table-row.tsx — the real
@@ -1637,6 +1651,9 @@ export default function Showcase() {
             ))}
           </Marquee>
         </Demo>
+        <Demo title="RelativeTime" description="How long ago, in the page's language, kept current by one shared timer.">
+          <RelativeTimeDemo />
+        </Demo>
         <Demo title="Accordion" description="Collapsible sections — single or multiple open.">
           <Accordion type="single" collapsible className="w-full max-w-md text-left">
             <AccordionItem value="a">
@@ -1704,8 +1721,23 @@ export default function Showcase() {
         <Demo title="AudioPlayer" description="A controls bar around an HTML5 audio element — play/pause, seek, time, download. For TTS output and ASR inputs.">
           <AudioPlayerDemo />
         </Demo>
+        <Demo title="Waveform" description="The seek bar as the shape of the sound, and live levels while recording; one path, not hundreds of elements.">
+          <WaveformDemo />
+        </Demo>
         <Demo title="Media Gallery" description="A unified grid/list of generated media results with per-item status, progress, expiry handling, and download/delete/preview controls.">
           <MediaGalleryDemo />
+        </Demo>
+      </Section>
+
+      <Section id="watch" title="Watch and follow">
+        <Demo title="AgentScreen" description="What a computer-using agent sees: a resting card that opens into a viewer.">
+          <AgentScreenDemo />
+        </Demo>
+        <Demo bleed title="WorkflowCanvas" description="Steps on a dotted canvas with branches, pan, zoom and run states.">
+          <WorkflowDemo />
+        </Demo>
+        <Demo title="InsightCards" description="Findings one at a time, each with its chart.">
+          <InsightCardsDemo />
         </Demo>
       </Section>
 
@@ -1845,6 +1877,7 @@ export default function Showcase() {
               <Tag>streaming</Tag>
               <Tag onRemove={() => {}}>function-calling</Tag>
             </div>
+            {/* design-ok: the Separator demo itself */}
             <Separator />
             <AvatarGroup max={3}>
               <Avatar><AvatarFallback>YH</AvatarFallback></Avatar>
@@ -1864,7 +1897,6 @@ export default function Showcase() {
               <StatusIndicator status="offline">Offline</StatusIndicator>
             </div>
             <p className="text-sm">Install with <InlineCode>pnpm add @yuhuanowo/yunui</InlineCode></p>
-            <Separator />
             <Steps
               current={1}
               steps={[
@@ -1904,6 +1936,12 @@ export default function Showcase() {
               { value: "ja", label: "日本語" },
             ]}
           />
+        </Demo>
+        <Demo title="Tabs wider than the screen" description="The chosen tab is brought into view and cut edges fade.">
+          <OverflowTabsDemo />
+        </Demo>
+        <Demo title="Closable tabs" description="A cross on each tab; Delete and the middle button close too.">
+          <ClosableTabsDemo />
         </Demo>
         <Demo title="Breadcrumb" description="Accessible trail — nav landmark + aria-current.">
           <Breadcrumb>
@@ -1983,7 +2021,7 @@ export default function Showcase() {
           <div className="space-y-5 w-full max-w-2xl">
             <div>
               <p className="text-label mb-2">ProviderAvatar</p>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {["openai", "anthropic", "google", "deepseek", "mistral", "groq", "cohere"].map((p) => (
                   <ProviderAvatar key={p} provider={p} size={36} />
                 ))}
@@ -2247,6 +2285,10 @@ export default function Showcase() {
           <p className="max-w-2xl text-caption">{t("demos.chatDemo.description")}</p>
           <AgentWorkspaceDemo />
         </div>
+        <Demo title="Around the messages" description="The new turn comes to the top, a queue while it replies, long pastes, quoting and earlier messages."><ChatFlowDemo /></Demo>
+        <Demo title="ConversationList" description="By day, searched, pinned, renamed and taken back."><ConversationListDemo /></Demo>
+        <Demo title="AgentPlan" description="Proposed, edited, then run."><AgentPlanProposalDemo /></Demo>
+        <Demo title="Lapsed requests" description="Expired, timed out and failed."><LapsedRequestsDemo /></Demo>
       </Section>
     </div>
   );

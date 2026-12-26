@@ -102,7 +102,9 @@ const ENGLISH: Record<string, Record<string, string>> = {
         regenerate: "Regenerate",
         regenerateQuestion: "Regenerate?",
         regenerateMessage: "Are you sure you want to regenerate \"{item}\"? The old value will be immediately invalidated.",
-        actionCannotBeUndone: "This action cannot be undone"
+        actionCannotBeUndone: "This action cannot be undone",
+        confirmTitle: "Are you sure?",
+        failed: "Something went wrong. Try again."
     },
     "components.modal": {
         close: "Close",

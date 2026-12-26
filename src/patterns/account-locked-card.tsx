@@ -3,7 +3,6 @@
 import { type ReactNode, useEffect } from "react";
 import { Button } from "../primitives/button";
 import { useYunUI } from "../adapters/context";
-import { IconTile } from "../primitives/icon-tile";
 import { AuthShell } from "./auth-shell";
 
 /**
@@ -55,7 +54,7 @@ export function AccountLockedCard({
           <span className="text-sm font-semibold">{appName}</span>
         </>
       }
-      icon={<IconTile size={40} aria-hidden="true" className="bg-error-soft text-error">{icon}</IconTile>}
+      icon={<span aria-hidden="true" className="flex text-error [&_svg]:size-5">{icon}</span>}
       title={title}
       subtitle={subtitle}
       centered

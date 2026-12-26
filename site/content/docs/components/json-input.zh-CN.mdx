@@ -1,0 +1,27 @@
+用于 JSON 的文本字段：指出错在哪里、排版，并显示你自己的规则查出的问题。它是一个 `Textarea`，不是代码编辑器，不增加依赖。
+
+## 导入
+
+```tsx
+import { JsonInput } from "@yuhuanowo/yunui";
+```
+
+## 用法
+
+`onChange` 给出文本以及它的含义：`valid`、解析出的 `value` 和 `issues`。`validate` 是你的 schema：返回消息，每条带上相关的 `path`，行号由此找到。
+
+<ComponentPreview title="JsonInput">
+  <JsonInputDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 行为
+
+- 输入过程中，尚未能解析的文本要等停止输入或离开字段才会判错；改对后消息立即消失。
+- 第一处出错的行旁有标记；点按消息会把光标移过去。
+- `格式化` 以两个空格缩进，所有名称和数字保持原样，长编号不会丢位数。
+- 无效文本会阻止外层表单提交。放在 `Field` 里时使用字段的标签。
+- 所有消息、行号和按钮文字都可以用 `labels` 替换。
+
+## 属性
+
+<PropsTable name="JsonInput" />

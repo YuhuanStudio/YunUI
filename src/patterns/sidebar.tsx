@@ -1,7 +1,8 @@
 "use client";
 
 import { type ElementType, type ReactNode, useEffect, useMemo, useRef } from "react";
-import { X, PanelLeftClose } from "lucide-react";
+import { X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { RailContext } from "../lib/rail-context";
 import { IconAction } from "../primitives/parts";
 import { useYunUI } from "../adapters/context";
 import { NavStateIndicator } from "./nav-state-indicator";
@@ -24,6 +25,8 @@ export interface SidebarSection {
     title?: string;
     /** Nav items in this section. */
     items: SidebarNavItem[];
+    /** A button beside the heading ("New project"). A 24px icon button keeps the heading's height. */
+    action?: ReactNode;
 }
 
 export interface SidebarProps {
@@ -41,8 +44,22 @@ export interface SidebarProps {
     isOpen?: boolean;
     /** Called to close the mobile drawer. */
     onClose?: () => void;
-    /** Desktop collapse state (hides the sidebar off-canvas). */
+    /** Desktop collapse state: what it looks like is `collapseMode`. */
     collapsed?: boolean;
+    /**
+     * `offcanvas` slides the collapsed sidebar away. `rail` narrows it to its icons on a wide screen (the drawer of a
+     * phone stays whole): names become tooltips, section headings a gap.
+     * @defaultValue "offcanvas"
+     */
+    collapseMode?: "offcanvas" | "rail";
+    /** In the rail, in place of `header` (which is hidden there). */
+    railHeader?: ReactNode;
+    /** In the rail, in place of `footer` (which is hidden there). */
+    railFooter?: ReactNode;
+    /** Name of the button that widens a rail again. @defaultValue "Expand" */
+    expandLabel?: string;
+    /** The line at the right edge. @defaultValue true */
+    border?: boolean;
     /** Called to toggle the desktop collapse state (also renders the collapse button when set). */
     onToggleCollapse?: () => void;
     /**
@@ -103,6 +120,11 @@ export function Sidebar({
     isOpen = false,
     onClose,
     collapsed = false,
+    collapseMode = "offcanvas",
+    railHeader,
+    railFooter,
+    expandLabel = "Expand",
+    border = true,
     onToggleCollapse,
     onNavigate,
     footer,
@@ -118,10 +140,12 @@ export function Sidebar({
     ariaLabel = "Main navigation",
 }: SidebarProps) {
     const { Link, Image } = useYunUI();
+    const railable = collapseMode === "rail";
+    const rail = railable && collapsed;
     const navRef = useRef<HTMLElement>(null);
     // One selection pill slides between items (the nav and the footer list each carry one).
-    const navPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
-    const footerPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading]);
+    const navPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading, rail]);
+    const footerPill = useSlidingPill<HTMLDivElement, HTMLSpanElement>(".nav-item.active", [currentPath, loading, rail]);
     // A navigation sidebar is one <nav> landmark (no aside+role, no nested nav).
     const Outer = (role === "navigation" ? "nav" : "aside") as "aside";
     const Inner = (role === "navigation" ? "div" : "nav") as "nav";
@@ -133,15 +157,19 @@ export function Sidebar({
             <>
                 <NavStateIndicator active={active} />
                 {Icon && <Icon size={14} aria-hidden className="shrink-0" />}
-                <span className="flex-1 min-w-0 truncate" title={item.label}>{item.label}</span>
+                {/* a row without an icon shows its first letter in the rail */}
+                {!Icon && railable && <span aria-hidden className="yunui-rail-only w-3.5 shrink-0 justify-center">{Array.from(item.label)[0]}</span>}
+                <span className="yunui-nav-label flex-1 min-w-0 truncate" title={item.label}>{item.label}</span>
             </>
         );
         const itemClass = cn("nav-item", active && "active");
         const current = active ? ("page" as const) : undefined;
+        const tip = rail ? item.label : undefined;
         return onNavigate ? (
             <a
                 key={item.href}
                 href={item.href}
+                title={tip}
                 aria-current={current}
                 onClick={(e) => {
                     e.preventDefault();
@@ -153,7 +181,7 @@ export function Sidebar({
                 {content}
             </a>
         ) : (
-            <Link key={item.href} href={item.href} aria-current={current} onClick={() => onClose?.()} className={itemClass}>
+            <Link key={item.href} href={item.href} title={tip} aria-current={current} onClick={() => onClose?.()} className={itemClass}>
                 {content}
             </Link>
         );
@@ -207,7 +235,7 @@ export function Sidebar({
     }, [scrollStorageKey]);
 
     return (
-        <>
+        <RailContext.Provider value={rail}>
             {/* Mobile overlay */}
             {layout === "fixed" && isOpen && (
                 <div
@@ -221,15 +249,18 @@ export function Sidebar({
                 role={role === "navigation" ? undefined : role}
                 aria-label={ariaLabel}
                 className={cn(
-                    "min-w-64 w-64 bg-(--bg-window) border-r border-hairline flex flex-col",
+                    "bg-(--bg-window) flex flex-col",
+                    border && "border-r border-hairline",
+                    railable && "yunui-sidebar-rail",
+                    !rail ? "min-w-64 w-64" : layout === "fixed" ? "min-w-64 w-64 lg:min-w-0 lg:w-[4.125rem]" : "w-[4.125rem] shrink-0",
                     layout === "fixed"
-                        ? "fixed inset-y-0 left-0 z-50 h-dvh transition-[translate,visibility] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none"
-                        : "relative z-0 h-full min-w-0 w-full",
+                        ? cn("fixed inset-y-0 left-0 z-50 h-dvh duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none", railable ? "transition-[translate,visibility,width,min-width]" : "transition-[translate,visibility]")
+                        : cn("relative z-0 h-full", !rail && "min-w-0 w-full", railable && "transition-[width] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transition-none"),
                     layout === "fixed" && (
                         isOpen
                             ? "translate-x-0"
                             // off canvas is also out of the tab order
-                            : collapsed
+                            : collapsed && !railable
                                 ? "-translate-x-full invisible"
                                 : "-translate-x-full max-lg:invisible lg:translate-x-0"
                     ),
@@ -237,21 +268,27 @@ export function Sidebar({
                 )}
             >
                 {/* Logo */}
-                {header !== undefined ? header : <div className="shrink-0 p-3">
-                    <div className="flex items-center gap-1">
+                {header !== undefined ? (railable ? <><div className="yunui-rail-full">{header}</div>{railHeader != null && <div className="yunui-rail-only shrink-0 flex-col items-center py-3">{railHeader}</div>}</> : header) : <div className="shrink-0 p-3">
+                    <div className="relative flex items-center gap-1">
                         {/* --row-x: the logo starts where the rows' icons do */}
-                        <Link href={homeHref} className="flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-(--row-x) pr-(--row-x) hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
-                            <Image src={logoSrc} alt="" width={28} height={28} className="shrink-0" />
-                            <span className="truncate text-base font-semibold" title={appName}>{appName}</span>
+                        <Link href={homeHref} aria-label={rail ? appName : undefined} className="yunui-sidebar-brand flex min-h-11 flex-1 min-w-0 items-center gap-2 rounded-xl pl-(--row-x) pr-(--row-x) hover:bg-hover transition-colors duration-(--dur-base) focus-ring-inset">
+                            <Image src={logoSrc} alt="" width={28} height={28} className="yunui-sidebar-logo shrink-0" />
+                            <span className="yunui-nav-label truncate text-base font-semibold" title={appName}>{appName}</span>
                         </Link>
                         {onToggleCollapse && (
-                            <IconAction label={closeLabel} size="lg" onClick={onToggleCollapse} className="max-lg:hidden">
+                            <IconAction label={closeLabel} size="lg" onClick={onToggleCollapse} className="yunui-rail-full max-lg:hidden">
                                 <PanelLeftClose />
                             </IconAction>
                         )}
                         {onClose && (
                             <IconAction label={closeLabel} size="lg" onClick={onClose} className="lg:hidden">
                                 <X />
+                            </IconAction>
+                        )}
+                        {/* in the rail the logo gives way to this under the pointer or the keyboard (on touch it is simply there) */}
+                        {rail && onToggleCollapse && (
+                            <IconAction label={expandLabel} size="lg" onClick={onToggleCollapse} className="yunui-rail-only absolute left-0.5 top-1 bg-(--bg-window) opacity-0 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+                                <PanelLeftOpen />
                             </IconAction>
                         )}
                     </div>
@@ -278,7 +315,12 @@ export function Sidebar({
                     sections.map((section, i) => (
                         <div key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-2")}>
                             {/* the heading starts where the rows' text does */}
-                            {section.title && <div className="nav-section pl-(--row-x)! pt-2! pb-1!">{section.title}</div>}
+                            {section.action != null ? (
+                                <div className="nav-section flex items-center gap-2 pl-(--row-x)! pr-1! pt-2! pb-1!">
+                                    <span className="min-w-0 flex-1 truncate">{section.title}</span>
+                                    <span className="yunui-rail-full -my-1 flex shrink-0 items-center">{section.action}</span>
+                                </div>
+                            ) : section.title && <div className="nav-section pl-(--row-x)! pt-2! pb-1!">{section.title}</div>}
                             {section.items.map(renderItem)}
                         </div>
                     )))}
@@ -291,8 +333,9 @@ export function Sidebar({
                         {footerItems.map(renderItem)}
                     </div>
                 )}
-                {footer && <div className="p-3 shrink-0">{footer}</div>}
+                {footer && <div className={cn("p-3 shrink-0", railable && "yunui-rail-full")}>{footer}</div>}
+                {railable && railFooter != null && <div className="yunui-rail-only shrink-0 flex-col items-center py-3">{railFooter}</div>}
             </Outer>
-        </>
+        </RailContext.Provider>
     );
 }

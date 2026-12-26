@@ -17,7 +17,7 @@ export default function ChangelogPage() {
     // A <div>, not a <main>: the marketing Shell already wraps every page in
     // <main>, and nesting a second one gives /changelog two "main" landmarks.
     <div className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
-      <header className="mb-10 border-b border-border pb-8">
+      <header className="mb-12">
         <Eyebrow className="mb-3">v{PKG_VERSION}</Eyebrow>
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{t("title")}</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">{t("subtitle")}</p>

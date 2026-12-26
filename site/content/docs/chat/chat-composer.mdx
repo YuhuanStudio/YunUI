@@ -112,6 +112,13 @@ With `sendWhileLoading`, Enter (and a send button beside Stop) calls `onSend` wh
   <ChatComposerHostDemo />
 </ComponentPreview>
 
+## Queue, long pastes and quotes
+
+- `queue`: messages waiting while a reply runs, one line each, three shown before the rest folds. Give `onEdit`, `onRemove`, `onSendNow`, `onReorder` as you support them. Add them from `onSend` with `sendWhileLoading`.
+- `longPaste={{ over, items, onPaste, onRemove }}`: a paste longer than `over` characters goes to `onPaste` instead of the prompt. You make the file and give the item back; its chip offers "Put back as text".
+- `quote={{ text, onRemove }}`: the passage being answered.
+- `modelAnchorRef`: set to the model button, for a panel of your own standing on it.
+
 ## Props
 
 <PropsTable name="ChatComposer" />

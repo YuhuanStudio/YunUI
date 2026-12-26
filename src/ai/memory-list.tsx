@@ -67,12 +67,12 @@ export interface MemoryListProps {
   className?: string;
 }
 
-/** A divided list of `MemoryItem`s, with an empty line. */
+/** A list of `MemoryItem`s, with an empty line. */
 export function MemoryList({ children, empty, ariaLabel, className }: MemoryListProps) {
   const items = React.Children.toArray(children);
   if (!items.length) return empty != null ? <div data-yunui="memory-list-empty" className="py-3 text-ui text-muted-foreground">{empty}</div> : null;
   return (
-    <ul data-yunui="memory-list" aria-label={ariaLabel} className={cn("m-0 list-none divide-y divide-hairline p-0", className)}>
+    <ul data-yunui="memory-list" aria-label={ariaLabel} className={cn("m-0 list-none p-0", className)}>
       {items.map((c, i) => (
         <li key={React.isValidElement(c) && c.key != null ? c.key : i}>{c}</li>
       ))}

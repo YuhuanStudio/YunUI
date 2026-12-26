@@ -26,6 +26,14 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
 
 `labels.failedShort` 与 `labels.expiredShort` 是窄格子放不下长句时用的状态字样。
 
+## 选择、收藏与日期分组
+
+给出 `selectedIds` 或 `defaultSelectedIds` 即开启选择，按住 Shift 可连选。`onToggleFavorite` 显示爱心，`item.favorite` 决定是否实心。`groupByDate` 按 `item.date` 为每天加标题。`itemActions` 为每张图加入你自己的按钮。
+
+<ComponentPreview title="选择、收藏与日期分组">
+  <GallerySelectDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="MediaGallery" />

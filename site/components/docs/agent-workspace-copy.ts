@@ -1,4 +1,6 @@
 import type { UsageLabels } from "yunui/ai";
+import type { ChatComposerLabels, ChatMarkerLabels, MessageActionsLabels, ReplyNoticeLabels } from "yunui/chat";
+import type { ConversationListLabels } from "yunui/conversations";
 import type { Locale } from "@/i18n/config";
 
 /** The words of the workspace around the scripted runs; each scenario keeps its own in `agent-scenarios/`. */
@@ -38,11 +40,39 @@ const en = {
   builtIn: "Built-in tools",
   plan: { five: "5-hour limit", week: "Weekly limit", soon: "in 3 h", monday: "Monday 09:00" },
   day: (date: Date) => date.toLocaleDateString("en", { month: "short", day: "numeric" }), today: "Today",
+  history: "History", searchHistory: "Search conversations", disconnect: "Simulate a lost connection", offlineDetail: "What you send now waits and goes when the connection is back.",
+  pastedText: "Pasted text", characters: (n: number) => `${n.toLocaleString("en")} characters`, branchOf: (title: string) => `${title} (branch)`,
+  reasons: ["Not correct", "Too long", "Did not follow the request"],
+  chats: { coding: "Date range drops a day", research: "Caching the API", operations: "Jobs piling up", browsing: "Meeting room on Thursday", learning: "Why two tides a day", notes: "Release notes for 4.2", invoice: "Wording for the late invoice" } as Record<string, string>,
+  saved: { notes: ["Draft the release notes for 4.2.", "Three changes worth naming: the date picker keeps the last day, exports run in the background, and sign-in remembers the workspace."], invoice: ["Make this reminder about the late invoice polite but clear.", "Invoice 2041 was due on 3 March. Could you arrange payment this week, or tell us if something is holding it up?"] } as Record<string, [string, string]>,
+  follow: { coding: ["Write the pull request description", "Keeps the last day in the date range. The end of the range is now inclusive, with a test for a one-day range."], research: ["Which should we try first?", "Start with caching by key at the edge: it needs no change to the callers, and you can turn it off with one flag."], operations: ["Draft a note for the team", "Jobs backed up this morning because the workers ran out of connections. The limit is raised and the queue has drained."], browsing: ["Invite the design team", "I would add the four people on the design list to the booking. Say the word and I will send it."], learning: ["Explain spring tides again", "At new and full moon the Sun and the Moon pull along one line, so their two bulges add up and the tides are larger."] } as Record<string, [string, string]>,
+  actionLabels: {} as MessageActionsLabels,
+  markerLabels: {} as ChatMarkerLabels,
+  noticeLabels: {} as ReplyNoticeLabels,
+  offline: "You are offline",
+  listLabels: {} as ConversationListLabels,
+  composerExtra: {} as Partial<ChatComposerLabels>,
+  quoteLabel: "Quote", quoteRemove: "Remove quote",
+  modelNow: (name: string) => `Model changed to ${name}`,
   usageLabels: {} as UsageLabels,
 };
 export type AgentWorkspaceCopy = typeof en;
 
 const zhTW: AgentWorkspaceCopy = {
+  history: "紀錄", searchHistory: "搜尋對話", disconnect: "模擬斷線", offlineDetail: "現在送出的訊息會先排隊，恢復連線後送出。",
+  pastedText: "貼上的文字", characters: (n) => `${n.toLocaleString("zh-TW")} 個字元`, branchOf: (title) => `${title}（分支）`,
+  reasons: ["內容不對", "太長", "沒照要求做"],
+  chats: { coding: "日期範圍少一天", research: "API 快取", operations: "工作越積越多", browsing: "週四的會議室", learning: "為什麼一天兩次漲潮", notes: "4.2 版本說明", invoice: "逾期帳款的措辭" },
+  saved: { notes: ["幫我擬 4.2 的版本說明。", "值得寫的有三項：日期選擇器保留最後一天、匯出改在背景執行、登入會記住工作區。"], invoice: ["把這封催款信改得客氣但清楚。", "2041 號帳款已於 3 月 3 日到期。能否在本週安排付款？如有狀況也請告訴我們。"] },
+  follow: { coding: ["寫一下 PR 說明", "日期範圍保留最後一天。結束日改為包含在內，並加上單日範圍的測試。"], research: ["先試哪一個？", "先在邊緣節點按鍵值快取：呼叫端不用改，一個開關就能關掉。"], operations: ["幫我寫給團隊的說明", "今早工作堆積是因為 worker 連線數用完。上限已調高，佇列已清空。"], browsing: ["邀請設計團隊", "我會把設計名單上的四個人加到這個預約，你說一聲就送出。"], learning: ["再解釋一次大潮", "新月和滿月時太陽與月亮在同一直線上拉引，兩個隆起相加，潮差就更大。"] },
+  actionLabels: { group: "訊息操作", up: "回答得好", down: "回答得不好", reasonTitle: "哪裡不好？", comment: "補充說明（選填）", send: "送出", more: "更多", retryWith: "換模型重試", branch: "從這裡分支", copy: "複製回覆", copied: "已複製", copyFailed: "複製失敗", retry: "重新產生" },
+  markerLabels: { checkpoint: "檢查點" },
+  noticeLabels: { retry: "重新連線" },
+  offline: "目前離線",
+  listLabels: { list: "對話", search: "搜尋對話", today: "今天", yesterday: "昨天", week: "前 7 天", month: "前 30 天", pinned: "已釘選", running: "執行中", more: "更多", pin: "釘選", unpin: "取消釘選", rename: "重新命名", renameField: "對話標題", delete: "刪除", deleted: (t: string) => `已刪除「${t}」`, undo: "復原", dismiss: "關閉", noMatches: "沒有符合的對話" },
+  composerExtra: { queue: "等待中", sendNow: "立即送出", editQueued: "編輯", removeQueued: "刪除", putBack: "放回輸入框" },
+  quoteLabel: "引用", quoteRemove: "移除引用",
+  modelNow: (name) => `模型已換成 ${name}`,
   assistant: "助理",
   title: "代理",
   subtitle: "腳本示範，不會送出任何請求",
@@ -86,6 +116,20 @@ const zhTW: AgentWorkspaceCopy = {
 };
 
 const zhCN: AgentWorkspaceCopy = {
+  history: "记录", searchHistory: "搜索对话", disconnect: "模拟断线", offlineDetail: "现在发送的消息会先排队，恢复连接后发出。",
+  pastedText: "粘贴的文本", characters: (n) => `${n.toLocaleString("zh-CN")} 个字符`, branchOf: (title) => `${title}（分支）`,
+  reasons: ["内容不对", "太长", "没按要求做"],
+  chats: { coding: "日期范围少一天", research: "API 缓存", operations: "任务越积越多", browsing: "周四的会议室", learning: "为什么一天两次涨潮", notes: "4.2 版本说明", invoice: "逾期账款的措辞" },
+  saved: { notes: ["帮我起草 4.2 的版本说明。", "值得写的有三项：日期选择器保留最后一天、导出改为后台执行、登录会记住工作区。"], invoice: ["把这封催款信改得客气但清楚。", "2041 号账款已于 3 月 3 日到期。能否在本周安排付款？如有情况也请告诉我们。"] },
+  follow: { coding: ["写一下 PR 说明", "日期范围保留最后一天。结束日改为包含在内，并加上单日范围的测试。"], research: ["先试哪一个？", "先在边缘节点按键缓存：调用方不用改，一个开关就能关掉。"], operations: ["帮我写给团队的说明", "今早任务堆积是因为 worker 连接数用完。上限已调高，队列已清空。"], browsing: ["邀请设计团队", "我会把设计名单上的四个人加到这个预订，你说一声就发出。"], learning: ["再解释一次大潮", "新月和满月时太阳与月亮在同一直线上拉引，两个隆起相加，潮差就更大。"] },
+  actionLabels: { group: "消息操作", up: "回答得好", down: "回答得不好", reasonTitle: "哪里不好？", comment: "补充说明（可选）", send: "发送", more: "更多", retryWith: "换模型重试", branch: "从这里分支", copy: "复制回复", copied: "已复制", copyFailed: "复制失败", retry: "重新生成" },
+  markerLabels: { checkpoint: "检查点" },
+  noticeLabels: { retry: "重新连接" },
+  offline: "当前离线",
+  listLabels: { list: "对话", search: "搜索对话", today: "今天", yesterday: "昨天", week: "前 7 天", month: "前 30 天", pinned: "已置顶", running: "运行中", more: "更多", pin: "置顶", unpin: "取消置顶", rename: "重命名", renameField: "对话标题", delete: "删除", deleted: (t: string) => `已删除“${t}”`, undo: "撤销", dismiss: "关闭", noMatches: "没有匹配的对话" },
+  composerExtra: { queue: "排队中", sendNow: "立即发送", editQueued: "编辑", removeQueued: "删除", putBack: "放回输入框" },
+  quoteLabel: "引用", quoteRemove: "移除引用",
+  modelNow: (name) => `模型已换为 ${name}`,
   assistant: "助手",
   title: "代理",
   subtitle: "脚本演示，不会发送任何请求",

@@ -1,6 +1,6 @@
 import { ListItem } from "yunui";
 
-A full-width, left-aligned selectable row for result lists such as search hits or pick lists. It uses the `.dropdown-item` style, is at least 32px tall, and cuts a plain string with an ellipsis. Put each row in an `<li>` inside a `divide-y` list. Use `asChild` to style a link as a row.
+A full-width, left-aligned selectable row for result lists such as search hits or pick lists. It uses the `.dropdown-item` style, is at least 32px tall, and cuts a plain string with an ellipsis. Put each row in an `<li>`; rows have no lines between them. Use `asChild` to style a link as a row.
 
 ## Import
 
@@ -12,13 +12,13 @@ import { ListItem } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="Result list"
-  code={`<ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  code={`<ul className="rounded-2xl border border-border bg-card p-1">
   <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
   <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
   <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
 </ul>`}
 >
-  <ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  <ul className="rounded-2xl border border-border bg-card p-1">
     <li><ListItem>Qwen3.5-9B-MLX-4bit</ListItem></li>
     <li><ListItem>Qwen3.5-2B-MLX-bf16</ListItem></li>
     <li><ListItem>Qwen2.5-0.5B-Instruct-4bit</ListItem></li>
@@ -29,7 +29,7 @@ import { ListItem } from "@yuhuanowo/yunui";
 
 <ComponentPreview
   title="As a link"
-  code={`<ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  code={`<ul className="rounded-2xl border border-border bg-card p-1">
   <li>
     <ListItem asChild>
       <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
@@ -37,13 +37,21 @@ import { ListItem } from "@yuhuanowo/yunui";
   </li>
 </ul>`}
 >
-  <ul className="divide-y divide-hairline overflow-hidden rounded-2xl border border-border bg-card">
+  <ul className="rounded-2xl border border-border bg-card p-1">
     <li>
       <ListItem asChild>
         <a href="/docs/list-item">Qwen3.5-9B-MLX-4bit</a>
       </ListItem>
     </li>
   </ul>
+</ComponentPreview>
+
+## The chosen row
+
+`selected` draws the line at the left and sets `aria-current`.
+
+<ComponentPreview title="The chosen row">
+  <ListSelectedDemo />
 </ComponentPreview>
 
 ## Props

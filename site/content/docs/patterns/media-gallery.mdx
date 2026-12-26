@@ -26,6 +26,14 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
 
 `labels.failedShort` and `labels.expiredShort` name the state on a tile too narrow for the longer words.
 
+## Selecting, favourites and dates
+
+`selectedIds` or `defaultSelectedIds` turns selecting on; Shift takes a range. `onToggleFavorite` shows a heart and `item.favorite` fills it. `groupByDate` heads each day from `item.date`. `itemActions` adds your own buttons to each picture.
+
+<ComponentPreview title="Selecting, favourites and dates">
+  <GallerySelectDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable name="MediaGallery" />

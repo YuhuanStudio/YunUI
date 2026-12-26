@@ -149,7 +149,7 @@ const Lane = memo(function Lane({ track: t, row, openIds, tabbable, axis, marker
   const open = row.filter((s) => ids.includes(s.id));
   const pct = (at: number) => Math.min(100, Math.max(0, (at / axis) * 100));
   return (
-                  <div className="border-t border-hairline py-1.5">
+                  <div className="py-1.5">
                     <div className="flex items-center gap-3">
                       <div className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
                         {t.label}
@@ -201,7 +201,9 @@ const Lane = memo(function Lane({ track: t, row, openIds, tabbable, axis, marker
                               onKeyDown={(e) => actions.keyDown(e, s)}
                               className={cn(
                                 // design-ok: a bar on a time axis, square so its ends mark its times
-                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md border-l-2 text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                "yunui-fine-print @container absolute bottom-0 z-2 flex h-6 min-w-0 items-center overflow-hidden rounded-md text-left text-2xs font-medium text-foreground transition-colors focus-ring",
+                                // the mark that says where it starts: an island inside the bar, never on its edge
+                                "before:absolute before:inset-y-1 before:left-0.5 before:w-0.5 before:rounded-full before:bg-(--span-ink)",
                                 s.end == null && "border-r border-dashed",
                                 expandable ? "cursor-pointer" : "cursor-default",
                               )}
@@ -209,12 +211,13 @@ const Lane = memo(function Lane({ track: t, row, openIds, tabbable, axis, marker
                                 left: `${left}%`,
                                 width: `${width}%`,
                                 borderColor: c,
+                                ["--span-ink" as string]: c,
                                 // opaque, so the text keeps one contrast and marker lines stay behind it
                                 backgroundColor: `color-mix(in srgb, ${c} ${isOpen ? 26 : 14}%, var(--color-card))`,
                               }}
                             >
                               {/* too narrow for a word: the name stays in the label and tooltip */}
-                              <span className="truncate px-1.5 @max-[2.5rem]:hidden">{s.label}</span>
+                              <span className="truncate pl-2 pr-1.5 @max-[2.5rem]:hidden">{s.label}</span>
                             </button>
                           );
                         })}

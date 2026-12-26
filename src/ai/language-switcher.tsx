@@ -66,7 +66,7 @@ export function LanguageSwitcher({
                     ref={triggerRef}
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected border border-hairline text-soft hover:text-foreground disabled:opacity-50 focus-ring"
+                    className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard) bg-muted hover:bg-selected text-soft hover:text-foreground disabled:opacity-50 focus-ring"
                     disabled={pending}
                     aria-label={`${label}: ${currentLabel}`}
                     aria-expanded={isOpen}

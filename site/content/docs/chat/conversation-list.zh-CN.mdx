@@ -1,0 +1,31 @@
+读者过去的对话。数据由 host 保存和处理；列表负责绘制、分组、搜索，并提出修改请求。它是独立的入口，用不到它的页面不会加载它。
+
+## 导入
+
+```tsx
+import { ConversationList } from "@yuhuanowo/yunui/conversations";
+```
+
+## 示例
+
+<ComponentPreview title="ConversationList">
+  <ConversationListDemo />
+</ComponentPreview>
+
+它会填满容器的高度并在内部滚动，所以请给它一列空间：侧栏按钮下方，或手机上的 `Sheet`。两千条对话也没问题：看不到的行不会生成。
+
+## host 需要提供
+
+- `items`：`id` 与 `title`，以及可选的 `updatedAt`（按日期分组）、`group`（自定义标题）、`text`（与标题一起搜索）、`pinned`、`archived`、`running`、`unread`、`icon`。
+- 读者能做的每件事对应一个回调：`onRename`、`onDelete`、`onPin`、`onArchive`。不给就不会画出对应的按钮或菜单项。`actions` 可在菜单里加入自己的项目。
+- 撤销：同时提供 `onDelete` 和 `onRestore`，删除后会出现带“撤销”的一行。在那之前请保留被删除的对话。
+- 服务器端搜索：传入 `query`、`onQueryChange` 和 `filter={false}`，把结果作为 `items`。
+- 分页：`hasMore`、`onLoadMore`、`loadingMore`。滚到末尾时也会自动请求下一页。
+
+## 键盘
+
+整个列表只占一个 Tab 停靠点。上、下、Home、End 在行间移动，Enter 打开，F2 改名，Delete 删除，Shift + F10 打开菜单。从某行按 Tab 可到达它的两个按钮。
+
+## Props
+
+<PropsTable name="ConversationList" />

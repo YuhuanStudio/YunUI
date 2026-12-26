@@ -83,6 +83,24 @@ import {
   </Tabs>
 </ComponentPreview>
 
+## 标签放不下时
+
+比所在位置宽的标签行会自行滚动。选中的标签会被带入视野（只滚动这一行，不滚动页面），标签被截断的一侧淡出。本来就看得到的标签原地不动；读者滑动过的位置会保留，直到选中另一个标签。
+
+<ComponentPreview title="Overflow">
+  <OverflowTabsDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 可关闭的标签
+
+`TabsTrigger` 有自己的 `onClose`；不传则该标签不可关闭。叉号只是标签里的图形（标签内不放控件），键盘用 Delete 关闭。触屏读屏另有一个列表旁的按钮用于关闭当前标签，只有读屏能看到，名称由 `closeLabel` 指定。
+
+给 `NavTabs` 传入 `onClose`，每个标签就有关闭按钮；在聚焦的标签上按 Delete 或 Backspace、或用鼠标中键点击效果相同。标签由宿主移除。如果关闭的是当前标签，会先用相邻标签调用 `onChange`（链接型标签则通过 `onClose` 的第二个参数给出相邻标签）。焦点移到补位的标签上。`closable: false` 的标签保留。
+
+<ComponentPreview title="Closable">
+  <ClosableTabsDemo lang="zh-CN" />
+</ComponentPreview>
+
 ## 滑动指示器
 
 列表是 36px 高的胶囊底槽，当前标签是其中凸起的胶囊。放不下时列表可滚动，并从第一个标签开始。给 `TabsList` 加 `indicator`，高亮块会滑到下一个标签。

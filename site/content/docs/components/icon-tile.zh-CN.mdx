@@ -1,7 +1,6 @@
 import { IconTile } from "yunui";
-import { Gauge } from "lucide-react";
 
-承载单一符号（图标、供应商标志、首字母）的小方块：分区标题、表格实体单元格或列表行的前导位置。`size` 接受像素值或档位（`"md"` 36 px、`"sm"` 28 px），`shape` 选择圆角方形或圆形，`bordered` 添加细边框。旁边已有可见文字时不需要命名。
+自带图像的标记（供应商或品牌标志、首字母、封面）下面的底色。一般的界面图标不放在上面，而是直接放在文字旁边。`size` 接受像素值或档位（`"md"` 36 px、`"sm"` 28 px），`shape` 选择圆角方形或圆形，`bordered` 添加细边框。旁边已有可见文字时不需要命名。
 
 ## 导入
 
@@ -11,13 +10,13 @@ import { IconTile } from "@yuhuanowo/yunui";
 
 ## 用法
 
-<ComponentPreview title="示例" code={`<IconTile><Gauge size={17} /></IconTile>
-<IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
-<IconTile bordered><Gauge size={17} /></IconTile>`}>
+<ComponentPreview title="示例" code={`<IconTile>Q</IconTile>
+<IconTile size="sm" shape="circle">Q</IconTile>
+<IconTile bordered>Q</IconTile>`}>
   <div className="flex items-center gap-3">
-    <IconTile><Gauge size={17} /></IconTile>
-    <IconTile size="sm" shape="circle"><Gauge size={14} /></IconTile>
-    <IconTile bordered><Gauge size={17} /></IconTile>
+    <IconTile>Q</IconTile>
+    <IconTile size="sm" shape="circle">Q</IconTile>
+    <IconTile bordered>Q</IconTile>
   </div>
 </ComponentPreview>
 

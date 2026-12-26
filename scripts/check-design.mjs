@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Keeps the design rules (research/design-iteration/RULES.md) true: fails when a component spells a colour, size or
 // button its own way. `node scripts/check-design.mjs [--all]`. A line that must differ says why: `design-ok: reason`.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const RULES = [
     ["ink by its old name", /(?<![\w-])text-(?:\(--text-|\[var\(--text-|(?:popover|card|secondary)-foreground)/],
@@ -22,9 +22,21 @@ const RULES = [
     ["layout effect helper written again (lib/motion-env)", /\? (?:React\.)?use(?:Layout)?Effect : (?:React\.)?use(?:Layout)?Effect/],
     ["control that is not a capsule", /(?<![\w-])(?:h-(?:6|7|8|9|11)|size-(?:6|7|8|9)) (?:[^"`']* )?rounded-(?:md|lg|xl)\b(?=[^"`']*(?:focus-ring|hover:bg-))/],
 ];
+// A surface is one piece and an icon stands bare (RULES.md, Scale and Composition). These two hold for the site's own
+// chrome and demos too, which is why they are apart. A line that stays is inset and says why: `design-ok: reason`.
+const SURFACE_RULES = [
+    ["line across a surface (space; a fade under a fixed head; rows of figures: an inset rule with design-ok)",
+        /(?<![\w-])(?:border-[tby](?:-(?:hairline|border|edge|\d|\[[^\]]*\]))?|divide-y)(?![\w-])|<Separator\b|<hr\b|\bborder(?:Top|Bottom)\b\s*:/],
+    ["line drawn as a bar (space, not a 1px block)",
+        /^(?=.*(?<![\w-])h-(?:px|\[1px\])(?![\w.-]))(?=.*(?<![\w-])bg-(?:border|hairline|edge)(?![\w-]))/],
+    ["tile behind an icon (an icon stands bare; only a picture has a ground)",
+        /<IconTile\b|^(?=.*(?:justify-center|place-items-center))(?=.*(?<![\w-])(?:size|w)-(?:[5-9]|1\d)(?![\w./]))(?=.*(?<![\w-])rounded-(?:md|lg|xl|2xl|3xl)(?![\w-]))(?=.*(?<![\w:-])bg-(?:tile|muted(?:-soft)?|hover|selected|[a-z]+-soft)(?![\w-]))/],
+];
+// The divider, the tile and the brand mark that are themselves these things.
+const SURFACE_HOME = /primitives\/(?:separator|icon-tile)\.tsx$|patterns\/brand-icons\.tsx$/;
 const BUTTON_OK = /focus-ring|focusRing|FOCUS|focusCls|miniButton|chipClass|rowClass|sourceChip|\{\.\.\.shared\}|disclosureClass|dropdown-item|nav-item|nav-tab|tabsTriggerClass|field|btn\b|classes|motion\b|navButton|className=\{(?:cls|row|rowClass|trigger\w*)\}/;
 // Drawings with colours of their own: brand marks, provider artwork, content rendered on a photograph.
-const SKIP = /__tests__|_deferred|brand-icons|provider-icons|oauth-buttons|capability-colors|icon-slugs|mermaid-diagram|membership-card/;
+const SKIP = /__tests__|_deferred|brand-icons|provider-icons|oauth-buttons|capability-colors|icon-slugs|mermaid-diagram/;
 
 // The one place each of these is written.
 const HOME = {
@@ -37,9 +49,23 @@ const HOME = {
 
 const files = readdirSync("src", { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !SKIP.test(f)).sort();
 const found = [];
+const bare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/^[ \t]*\/\/.*$/gm, "");
+const siteFiles = ["site/app", "site/components"].filter((dir) => existsSync(dir)).flatMap((dir) =>
+    readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => `${dir}/${f}`)).sort();
+// Artwork may keep its own colours, but not draw lines or tiles of its own.
+const drawn = readdirSync("src", { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !/__tests__|_deferred/.test(f)).sort();
+for (const path of [...drawn.map((f) => `src/${f}`), ...siteFiles]) {
+    if (SURFACE_HOME.test(path)) continue;
+    const text = readFileSync(path, "utf8");
+    const raw = text.split("\n");
+    bare(text).split("\n").forEach((line, i) => {
+        if (/design-ok:/.test(raw[i]) || /design-ok:/.test(raw[i - 1] ?? "")) return;
+        for (const [name, pattern] of SURFACE_RULES) if (pattern.test(line)) found.push([name, `${path}:${i + 1}`, line.trim().slice(0, 110)]);
+    });
+}
 for (const file of files) {
     const text = readFileSync(`src/${file}`, "utf8");
-    const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/^[ \t]*\/\/.*$/gm, "");
+    const code = bare(text);
     const raw = text.split("\n");
     code.split("\n").forEach((line, i) => {
         if (/design-ok:/.test(raw[i]) || /design-ok:/.test(raw[i - 1] ?? "")) return;

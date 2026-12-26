@@ -40,12 +40,28 @@ Pass `elapsedMs`, `status`, an item's `result` and `onStop` to show the run: tim
   <AgentPlanRunDemo />
 </ComponentPreview>
 
+## A proposed plan
+
+With `status="proposed"`, `onRun` puts Run plan in the header. `onItemsChange` adds Edit (also on a stopped plan): a step not yet run can be renamed, added, removed, and moved by dragging its handle or with the keyboard (Space on the handle, arrows, Space). Enter adds a step below, Backspace in an empty step removes it, Escape ends editing. Finished steps stay where they are.
+
+A step with `status: "waiting"` shows its `ask` with Approve and Skip (`onApprove`, `onSkip`). `onStop` and `onRunAgain` sit in the same place in the header, so the list does not move. The host does all the work and owns the steps.
+
+<ComponentPreview title="Propose, edit, run">
+  <AgentPlanProposalDemo />
+</ComponentPreview>
+
 ## Long steps
 
 An item with `wrap: true` wraps its label and note instead of cutting them off.
 
 <ComponentPreview title="Long steps">
   <AgentPlanWrapDemo />
+</ComponentPreview>
+
+For a long plan, `maxHeight` scrolls the steps under a header that stays, and keeps the step being worked on in sight.
+
+<ComponentPreview title="A long plan">
+  <AgentPlanLongDemo />
 </ComponentPreview>
 
 ## Props

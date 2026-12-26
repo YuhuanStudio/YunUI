@@ -1,0 +1,30 @@
+One page at a time, with previous, next and a count. A carousel for cards, steps of a tour or pictures with words.
+
+## Import
+
+```tsx
+import { Pager } from "@yuhuanowo/yunui";
+```
+
+## Example
+
+Swipe, use the arrows, or press the arrow keys, Home and End.
+
+<ComponentPreview compactPadding title="Pager">
+  <PagerDemo locale="en" />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<Pager title="Getting started" loop>
+  <Card>Connect a source.</Card>
+  <Card>Choose what to watch.</Card>
+</Pager>
+```
+
+It does not rotate by itself unless you pass `autoPlay` (milliseconds). Then it waits while the pointer or focus is on it, while it is off screen and under reduced motion, and shows a button to stop. A page is built when it is first next to the one shown. For numbered pages of a list, use `Pagination`.
+
+## Props
+
+<PropsTable name="Pager" />

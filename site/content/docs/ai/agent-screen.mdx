@@ -1,0 +1,42 @@
+Watch what an agent that uses a computer or a browser sees. A card rests on the page and opens into a large viewer. The screen is always shown whole, never cropped.
+
+## Import
+
+```tsx
+import { AgentScreen } from "@yuhuanowo/yunui/ai";
+```
+
+## Example
+
+Switch between the states, move the pointer, take over, and record. Nothing here talks to a real computer.
+
+<ComponentPreview compactPadding title="AgentScreen">
+  <AgentScreenDemo locale="en" />
+</ComponentPreview>
+
+## Usage
+
+```tsx
+<AgentScreen
+  status={status}
+  title="Research browser"
+  address={session.url}
+  src={session.screenshotUrl}
+  controlledBy={session.paused ? "user" : "agent"}
+  onTakeOver={() => pause(session.id)}
+  onHandBack={() => resume(session.id)}
+  onRetry={reconnect}
+/>
+```
+
+- **The screen** is a picture or video address (`src`), or a live element of your own as children, such as a canvas. That element is built once and moved between the card and the viewer, so a stream stays connected.
+- **States:** `connecting`, `live`, `paused`, `ended` and `failed`. A failed screen shows Retry when you pass `onRetry`; `message` says why.
+- **Pointer:** pass `pointer={{ x, y }}` as fractions of the screen, from its top left.
+- **Buttons:** Take over, Hand back and Record appear only when you pass their handlers. Put your own in `actions`.
+- **Recording time** keeps counting while the viewer is closed. Pass `recordingStartedAt` if it must survive a reload.
+- **A session that fails or ends** while recording shows the time stopped and calls `onRecordingChange(false)` once.
+- With a canvas or another element, give `aspectRatio` (width over height). A picture or video reports its own.
+
+## Props
+
+<PropsTable name="AgentScreen" />

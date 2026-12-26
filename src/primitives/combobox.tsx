@@ -3,6 +3,7 @@
 import { isComposingKey } from "../lib/composing";
 import { useState, useRef, useCallback, useEffect, useId, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { X, Plus } from "lucide-react";
+import { useFieldControl } from "../lib/field-context";
 import { cn } from "../lib/cn";
 import { Chevron, fieldClass, IconAction, panelClass } from "./parts";
 import { PickerRow, rowDomId } from "./picker";
@@ -202,6 +203,8 @@ export function Combobox({
 
     const icon = (src: string) => <Image src={src} alt="" aria-hidden="true" width={16} height={16} className="rounded object-cover" unoptimized />;
 
+    const control = useFieldControl();
+    const inField = control.field;
     const windowed = canWindow(filteredOptions.length);
     const row = (option: ComboboxOption, i: number) => (
         <PickerRow
@@ -228,14 +231,18 @@ export function Combobox({
                     onFocus={() => !disabled && setIsOpen(true)}
                     onKeyDown={handleKeyDown}
                     placeholder={resolvedPlaceholder}
-                    aria-label={resolvedPlaceholder}
+                    id={inField ? control.id : undefined}
+                    aria-label={inField ? undefined : resolvedPlaceholder}
+                    aria-describedby={control.describedBy}
+                    aria-invalid={inField?.invalid || undefined}
+                    aria-required={inField?.required || undefined}
                     role="combobox"
                     aria-expanded={isOpen}
                     aria-controls={listboxId}
                     aria-autocomplete="list"
                     aria-activedescendant={activeValue === undefined ? undefined : rowDomId(listboxId, activeValue)}
                     disabled={disabled}
-                    className={cn(fieldClass(), "truncate", selectedIconPath && "pl-10", clearable && inputValue && !disabled ? "pr-14" : "pr-8")}
+                    className={cn(fieldClass({ invalid: inField?.invalid }), "truncate", selectedIconPath && "pl-10", clearable && inputValue && !disabled ? "pr-14" : "pr-8")}
                 />
                 {/* Clear button */}
                 {clearable && inputValue && !disabled && (

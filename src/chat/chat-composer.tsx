@@ -5,7 +5,10 @@ import { useClientWidth } from "../lib/hooks";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, AtSign, Brain, Mic, Paperclip, Plug, Plus, Square, SquareSlash, X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { fitHeight, sizesItself } from "../lib/fit-textarea";
 import { mergeLabels } from "../lib/merge-labels";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
+import { onDemand } from "../lib/on-demand";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { IconAction, panelClass, TextAction } from "../primitives/parts";
 import { Picker } from "../primitives/picker";
@@ -14,6 +17,22 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../primi
 import { StepSlider } from "../primitives/step-slider";
 import { ChatAttachment } from "./chat-attachment";
 import { ComposerConnectorList, isConnectorOn, type ChatComposerConnectorLabels, type ChatComposerConnectors } from "./composer-connectors";
+import type { ChatComposerQueue, ChatComposerQueueLabels } from "./composer-extras";
+
+// Fetched when a host has something for them to show. Read with `use`, so that once it is here it is drawn at once
+// (`lazy` would still show its fallback for a turn); until then the room it will take is held.
+const extras = onDemand(() => import("./composer-extras"));
+
+function Fetched<T>({ from, draw }: { from: () => Promise<T | undefined>; draw: (part: T) => React.ReactNode }) {
+  const part = React.use(from());
+  return part ? <>{draw(part)}</> : null;
+}
+
+const fetched = <T,>(from: () => Promise<T | undefined>, height: number, draw: (part: T) => React.ReactNode) => (
+  <React.Suspense fallback={<div aria-hidden style={{ height }} />}>
+    <Fetched from={from} draw={draw} />
+  </React.Suspense>
+);
 
 /** A host-owned item shown in the Composer's source or model menu. */
 export interface ChatComposerMenuItem {
@@ -77,6 +96,33 @@ export interface ChatComposerEffort {
   label?: string;
 }
 
+/** A long text that was pasted and set aside, as the host holds it. */
+export interface ChatComposerPaste {
+  id: string;
+  /** "Pasted text", a file name. */
+  name: string;
+  /** Under the name: "12,400 characters". */
+  meta?: React.ReactNode;
+  /** What was pasted, so that it can be put back. */
+  text: string;
+}
+
+export interface ChatComposerLongPaste {
+  /** A paste longer than this many characters is handed to `onPaste` and not typed into the prompt. */
+  over: number;
+  onPaste: (text: string) => void;
+  /** Those set aside: each is a chip over the prompt. */
+  items: readonly ChatComposerPaste[];
+  /** Removed, or put back into the prompt. */
+  onRemove: (id: string) => void;
+}
+
+/** A passage the next message answers. */
+export interface ChatComposerQuote {
+  text: string;
+  onRemove: () => void;
+}
+
 export interface ChatComposerMenuLabels {
   prompt?: string;
   sources?: string;
@@ -94,7 +140,13 @@ export interface ChatComposerMenuLabels {
   removeSource?: (label: string) => string;
 }
 
-export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposerConnectorLabels {
+export interface ChatComposerLabels extends ChatComposerMenuLabels, ChatComposerConnectorLabels, ChatComposerQueueLabels {
+  /** On the chip of a long paste. @defaultValue "Put back as text" */
+  putBack?: string;
+  /** Read before the quoted passage. @defaultValue "Replying to" */
+  quoting?: string;
+  /** @defaultValue "Remove quote" */
+  removeQuote?: string;
   /** Send button. @defaultValue "Send" */
   send?: string;
   /** Stop-generating button. @defaultValue "Stop" */
@@ -130,6 +182,12 @@ export interface ChatComposerProps {
   sendWhileLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  /** Messages waiting while a reply runs, over the prompt. */
+  queue?: ChatComposerQueue;
+  /** Turns a very long paste into an attachment. The host makes the file from the text. */
+  longPaste?: ChatComposerLongPaste;
+  /** The passage being answered, as a chip over the prompt. */
+  quote?: ChatComposerQuote;
   /** Attachment chips / previews, rendered above the textarea. The host owns the content and its actions. */
   attachments?: React.ReactNode;
   /** Left-aligned host controls, after the attach, `@`, `/` and tool buttons. */
@@ -167,6 +225,8 @@ export interface ChatComposerProps {
   onModelChange?: (id: string) => void;
   /** At the foot of the model menu, e.g. an "All models…" row (`className="dropdown-item w-full"`). Pressing a button or link in it closes the menu. */
   modelFooter?: React.ReactNode;
+  /** Set to the model button, so that a panel of the host's own can stand on it (`PopoverAnchor virtualRef`). */
+  modelAnchorRef?: React.RefObject<HTMLButtonElement | null>;
   /** Shows the drop surface, controlled by a host that watches a larger area (the whole page). Leave out to let the composer manage it. */
   dragging?: boolean;
   /** Files entered or left the composer. */
@@ -320,6 +380,9 @@ export function ChatComposer({
   sendWhileLoading = false,
   disabled = false,
   placeholder = "Send a message…",
+  queue,
+  longPaste,
+  quote,
   attachments,
   toolbar,
   attach,
@@ -339,6 +402,7 @@ export function ChatComposer({
   selectedModelId,
   onModelChange,
   modelFooter,
+  modelAnchorRef,
   dragging: draggingProp,
   onDraggingChange,
   sendDisabled = false,
@@ -419,7 +483,8 @@ export function ChatComposer({
     : undefined;
   // The character that only calls a menu is not yet a message.
   const onlyTrigger = (value.trim() === "@" && sourceItems !== undefined) || (value.trim() === "/" && commandItems !== undefined);
-  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0);
+  const pastes = longPaste?.items ?? [];
+  const canSend = !disabled && !sendDisabled && !onlyTrigger && (allowSendEmpty || value.trim().length > 0 || pastes.length > 0);
   const sendButtonLabel = labels?.send ?? sendLabel ?? "Send";
   const stopButtonLabel = labels?.stop ?? stopLabel ?? "Stop";
 
@@ -429,13 +494,10 @@ export function ChatComposer({
   const resize = useCallback(() => {
     const el = textareaRef.current;
     // asked here, not while rendering: the server would answer differently and the style would not hydrate
-    if (!el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
+    if (!el || sizesItself()) return;
     lineHeight.current ||= parseFloat(getComputedStyle(el).lineHeight) || 20;
     const max = lineHeight.current * maxRows;
-    el.style.height = "auto";
-    const height = el.scrollHeight;
-    el.style.height = `${Math.min(height, max)}px`;
-    el.style.overflowY = height > max ? "auto" : "hidden";
+    fitHeight(el, max);
   }, [maxRows]);
 
   useEffect(() => { resize(); }, [value, resize]);
@@ -575,9 +637,34 @@ export function ChatComposer({
   const hasFiles = (event: React.DragEvent) => Boolean(onFiles) && !disabled && Array.from(event.dataTransfer?.types ?? []).includes("Files");
   const onPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const files = Array.from(event.clipboardData?.files ?? []);
-    if (!onFiles || disabled || files.length === 0) return;
+    if (disabled) return;
+    if (onFiles && files.length > 0) {
+      event.preventDefault();
+      onFiles(files);
+      return;
+    }
+    const text = longPaste ? event.clipboardData?.getData("text/plain") ?? "" : "";
+    if (!longPaste || text.length <= longPaste.over) return;
     event.preventDefault();
-    onFiles(files);
+    void extras();
+    longPaste.onPaste(text);
+  };
+
+  /** A pasted text goes back where the caret is. */
+  const putBack = (paste: ChatComposerPaste) => {
+    const input = textareaRef.current;
+    const start = input?.selectionStart ?? value.length;
+    const caret = start + paste.text.length;
+    const next = `${value.slice(0, start)}${paste.text}${value.slice(input?.selectionEnd ?? value.length)}`;
+    setSelection({ start: caret, end: caret });
+    pendingSelectionRef.current = { value: next, previousValue: value, start: caret, end: caret };
+    onChange(next);
+    longPaste?.onRemove(paste.id);
+    input?.focus();
+  };
+
+  const fetchAhead = () => {
+    if (queue || longPaste || quote) void extras();
   };
 
   const openMenu = (kind: MenuKind) => {
@@ -619,6 +706,9 @@ export function ChatComposer({
     // Only what can change a width: without the list this forced a layout on every keystroke.
   }, [foldKey, fold, maxFold, meter, onVoice, !!modelItems, !!effort, toolbar]);
 
+  useIsomorphicLayoutEffect(() => {
+    if (modelAnchorRef) modelAnchorRef.current = rootRef.current?.querySelector<HTMLButtonElement>("[data-model-trigger]") ?? null;
+  });
   const pickFiles = () => fileRef.current?.click();
   const attachLabel = labels?.attach ?? "Add files";
   const plusLabel = attach ? (labels?.more ?? "Add files and tools") : (labels?.tools ?? "Tools");
@@ -688,6 +778,9 @@ export function ChatComposer({
       data-promptbar
       data-dragging={dragging ? "" : undefined}
       ref={rootRef}
+      // what may soon be shown is fetched while the hand is on its way
+      onPointerEnter={fetchAhead}
+      onFocus={fetchAhead}
       onDragEnter={(event) => { if (!hasFiles(event)) return; event.preventDefault(); dragDepth.current += 1; setDragging(true); }}
       onDragOver={(event) => { if (hasFiles(event)) event.preventDefault(); }}
       onDragLeave={(event) => { if (!hasFiles(event)) return; dragDepth.current = Math.max(0, dragDepth.current - 1); if (dragDepth.current === 0) setDragging(false); }}
@@ -705,7 +798,13 @@ export function ChatComposer({
           {labels?.drop ?? "Drop files to attach"}
         </div>
       )}
-      {((sourceChips && selectedSourceIds.length > 0) || attachments) && (
+      {queue && queue.items.length > 0 && fetched(extras, 28 + 28 * Math.min(queue.items.length, 3) + (queue.items.length > 3 ? 24 : 0), ({ ComposerQueue }) => (
+        <ComposerQueue queue={queue} labels={labels} disabled={disabled} />
+      ))}
+      {quote && fetched(extras, 36, ({ ComposerQuote }) => (
+        <ComposerQuote quote={quote} labels={labels} disabled={disabled} onRemove={() => { quote.onRemove(); textareaRef.current?.focus(); }} />
+      ))}
+      {((sourceChips && selectedSourceIds.length > 0) || attachments || pastes.length > 0) && (
         <div className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5 pt-0.5">
           {sourceChips && selectedSourceIds.map((id) => {
             const item = sourceItemsResolved.find((source) => source.id === id);
@@ -725,6 +824,9 @@ export function ChatComposer({
             );
           })}
           {attachments}
+          {pastes.length > 0 && fetched(extras, 42, ({ ComposerPastes }) => (
+            <ComposerPastes pastes={pastes} labels={labels} disabled={disabled} removeLabel={menuLabels.removeSource} onPutBack={putBack} onRemove={(id) => { longPaste?.onRemove(id); textareaRef.current?.focus(); }} />
+          ))}
         </div>
       )}
 
@@ -751,7 +853,7 @@ export function ChatComposer({
               setDismissed(true);
             }
           }}
-          onPaste={onFiles ? onPaste : undefined}
+          onPaste={onFiles || longPaste ? onPaste : undefined}
           rows={1}
           disabled={disabled}
           placeholder={placeholder}
@@ -760,7 +862,7 @@ export function ChatComposer({
           aria-controls={menu === "sources" || menu === "commands" ? textListId : undefined}
           aria-activedescendant={activeTextOptionId}
           style={{ ...(minRows ? { minHeight: minRows * 20 + 8 } : undefined), fieldSizing: "content", maxHeight: `min(40vh, ${maxRows * 1.25}rem)` } as React.CSSProperties}
-          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", disabled && "cursor-not-allowed")}
+          className={cn("block w-full max-h-[40vh] resize-none bg-transparent px-0 py-1 text-base leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm", !minRows && "min-h-[68px]", minRows === 1 && "placeholder:truncate placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap", disabled && "cursor-not-allowed")}
         />
       </div>
 
@@ -844,8 +946,9 @@ export function ChatComposer({
               disabled={disabled}
               labels={{ placeholder: menuLabels.model, search: menuLabels.searchModels, noResults: modelItems.length ? menuLabels.noMatchingModels : menuLabels.noModels }}
               footer={modelFooter == null ? undefined : (
-                // Out to the rows' own edges. The menu closes first, so what the press opens takes the focus from the trigger.
-                <div className="-mx-[calc(var(--row-x)+0.25rem)] -my-2 px-1" onClickCapture={(event) => {
+                // Out to the rows' own edges. The menu closes after the press has reached the host's button: closing on the
+                // way down took the button away before its click. What the press opens still takes the focus.
+                <div className="-mx-[calc(var(--row-x)+0.25rem)] -my-2 px-1" onClick={(event) => {
                   if ((event.target as Element).closest("button, a")) rootRef.current?.querySelector<HTMLButtonElement>("[data-model-trigger]")?.click();
                 }}>
                   {modelFooter}

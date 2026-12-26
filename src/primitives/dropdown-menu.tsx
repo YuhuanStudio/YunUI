@@ -3,11 +3,12 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { isComposingKey } from "../lib/composing";
 import { chain, ElementProxy, useKeptRef, useLatch, useOpenState } from "../lib/lazy-overlay";
 import { PageShield } from "../lib/page-shield";
-import { panelClass, rowHeadingClass } from "./parts";
+import { IconAction, panelClass, rowHeadingClass, searchFieldClass, searchRowClass } from "./parts";
 
 type RootProps = React.ComponentProps<typeof DropdownMenuPrimitive.Root>;
 type Menu = {
@@ -130,6 +131,74 @@ export const DropdownMenuTrigger = React.forwardRef<
 });
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
+// =====================================================
+// TEXT FIELDS IN A MENU
+// A menu takes every letter for its type-ahead and every pointer move for its highlight, and both move the focus to
+// an item: whoever was typing in a field inside the menu lost it. With a field focused, those keys stay the field's
+// and the items of that menu leave the focus alone (CSS still draws the one under the pointer).
+// =====================================================
+
+const MENU = "[data-radix-menu-content]";
+const ITEMS = '[role^="menuitem"]:not([data-disabled])';
+
+const isField = (el: EventTarget | null): el is HTMLElement =>
+    el instanceof HTMLElement && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT"
+        || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test((el as HTMLInputElement).type)));
+
+/**
+ * A menu that has closed gives the focus back to its trigger once it is gone. By then another menu may be open with the
+ * focus in it (two pressed quickly after each other), and taking it from there would close that one.
+ */
+function leaveOtherMenu(event: Event) {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    const other = active?.closest(MENU);
+    if (other && other !== event.target) event.preventDefault();
+}
+
+/** The menu whose text field has the focus. A shadow root has a focus of its own. */
+function typingIn(near: Element) {
+    const active = (near.getRootNode() as Document | ShadowRoot).activeElement;
+    return isField(active) ? active.closest(MENU) : null;
+}
+
+const itemsOf = (menu: Element) => Array.from(menu.querySelectorAll<HTMLElement>(ITEMS)).filter((item) => item.closest(MENU) === menu);
+
+function menuKeys(event: React.KeyboardEvent<HTMLElement>) {
+    const target = event.target;
+    const menu = event.currentTarget;
+    if (!isField(target) || target.closest(MENU) !== menu || event.key === "Escape" || event.key === "Tab") return;
+    if (event.key === "ArrowDown" || (event.key === "ArrowUp" && target.tagName !== "TEXTAREA")) {
+        if (event.defaultPrevented || target.tagName === "TEXTAREA") return;
+        const items = itemsOf(menu);
+        event.preventDefault();
+        items[event.key === "ArrowDown" ? 0 : items.length - 1]?.focus();
+        return;
+    }
+    // in an empty field the side arrows still open and shut a submenu
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !(target as HTMLInputElement).value) return;
+    // Radix skips its own handler for an event marked as handled; the browser's default, the typing, goes on.
+    event.defaultPrevented = true;
+}
+
+/** ArrowUp on the first item goes back to the search row, before the menu's own arrows see the key. */
+function backToSearch(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key !== "ArrowUp") return;
+    const menu = event.currentTarget;
+    const field = menu.querySelector<HTMLInputElement>("[data-yunui-menu-search] input");
+    if (!field || field.closest(MENU) !== menu || itemsOf(menu)[0] !== event.target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    field.focus();
+}
+
+/** For a row: a mouse over it does not take the focus from a field in the same menu. */
+function keepField(event: React.PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse") return;
+    const menu = typingIn(event.currentTarget);
+    if (menu && menu === event.currentTarget.closest(MENU)) event.preventDefault();
+}
+
 /** Groups related menu items. */
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 /** Portals menu content into the document body. */
@@ -150,18 +219,23 @@ export const DropdownMenuSubTrigger = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
         inset?: boolean;
     }
->(({ className, inset, children, ...props }, ref) => (
+>(({ className, inset, children, onPointerMove, ...props }, ref) => (
     <DropdownMenuPrimitive.SubTrigger
         ref={ref}
         className={cn(
-            "flex cursor-default select-none items-center rounded-xl px-2 py-1.5 text-sm outline-none focus:bg-hover focus:text-foreground data-[state=open]:bg-muted",
+            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[state=open]:bg-hover data-[state=open]:text-foreground [&_svg]:shrink-0",
             inset && "pl-9",
             className
         )}
         {...props}
+        // its own submenu is being typed in: the pointer resting here must not take the focus back
+        onPointerMove={chain(onPointerMove, (event: React.PointerEvent<HTMLDivElement>) => {
+            const menu = typingIn(event.currentTarget);
+            if (menu && menu.id === event.currentTarget.getAttribute("aria-controls")) event.preventDefault();
+        })}
     >
         {children}
-        <ChevronRight className="ml-auto h-4 w-4" />
+        <ChevronRight aria-hidden className="ml-auto size-3.5 text-muted-foreground rtl:-scale-x-100" />
     </DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
@@ -170,7 +244,7 @@ DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayNam
 export const DropdownMenuSubContent = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.SubContent>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
+>(({ className, onKeyDown, onKeyDownCapture, ...props }, ref) => (
     <DropdownMenuPrimitive.SubContent
         ref={ref}
         className={cn(
@@ -179,38 +253,51 @@ export const DropdownMenuSubContent = React.forwardRef<
             className
         )}
         {...props}
+        onKeyDown={chain(onKeyDown, menuKeys)}
+        onKeyDownCapture={chain(onKeyDownCapture, backToSearch)}
     />
 ));
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
 
-/** Portalled, animated dropdown menu panel holding the items. */
+/** Animated dropdown menu panel holding the items, portalled unless `portal` is false. */
 export const DropdownMenuContent = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => {
+    React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
+        /**
+         * `false` draws the panel where it is written instead of on `<body>`: for a menu inside a fullscreen element
+         * or a shadow root. A modal menu then blocks the page the Radix way, without the shield on `<body>`.
+         * @defaultValue true
+         */
+        portal?: boolean;
+    }
+>(({ className, sideOffset = 4, portal = true, onKeyDown, onKeyDownCapture, onCloseAutoFocus, ...props }, ref) => {
     const { context, menu, wanted } = useHost(props.forceMount);
     if (menu && !wanted) return null;
-    const content = (
-        <>
-        {context?.open && context.modal && <PageShield />}
-        <DropdownMenuPrimitive.Portal>
-            <DropdownMenuPrimitive.Content
-                ref={ref}
-                // the trigger is ours, so these two have to say our names
-                id={context?.contentId}
-                aria-labelledby={context?.triggerId}
-                sideOffset={sideOffset}
-                className={cn(
-                    panelClass,
-                    "min-w-40 p-1",
-                    "motion-pop",
-                    className
-                )}
-                {...props}
-            />
-        </DropdownMenuPrimitive.Portal>
-        </>
+    const panel = (
+        <DropdownMenuPrimitive.Content
+            ref={ref}
+            // the trigger is ours, so these two have to say our names
+            id={context?.contentId}
+            aria-labelledby={context?.triggerId}
+            sideOffset={sideOffset}
+            className={cn(
+                panelClass,
+                "min-w-40 p-1",
+                "motion-pop",
+                className
+            )}
+            {...props}
+            onCloseAutoFocus={chain(onCloseAutoFocus, leaveOtherMenu)}
+            onKeyDown={chain(onKeyDown, menuKeys)}
+            onKeyDownCapture={chain(onKeyDownCapture, backToSearch)}
+        />
     );
+    const content = portal ? (
+        <>
+            {context?.open && context.modal && <PageShield />}
+            <DropdownMenuPrimitive.Portal>{panel}</DropdownMenuPrimitive.Portal>
+        </>
+    ) : panel;
     return menu ? <MenuHost menu={menu}>{content}</MenuHost> : content;
 });
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
@@ -222,34 +309,36 @@ export const DropdownMenuItem = React.forwardRef<
         /** Indent to align with checkbox/radio items. */
         inset?: boolean;
     }
->(({ className, inset, ...props }, ref) => (
-    <DropdownMenuItemInternal
+>(({ className, inset, onPointerMove, onPointerLeave, ...props }, ref) => (
+    <DropdownMenuPrimitive.Item
         ref={ref}
         className={cn(
-            "dropdown-item cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:shrink-0",
+            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:shrink-0",
             inset && "pl-9",
             className
         )}
         {...props}
+        onPointerMove={chain(onPointerMove, keepField)}
+        onPointerLeave={chain(onPointerLeave, keepField)}
     />
 ));
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
-
-const DropdownMenuItemInternal = DropdownMenuPrimitive.Item;
 
 /** A toggleable menu item marked by the line at its left when `checked`. */
 export const DropdownMenuCheckboxItem = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.CheckboxItem>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+>(({ className, children, checked, onPointerMove, onPointerLeave, ...props }, ref) => (
     <DropdownMenuPrimitive.CheckboxItem
         ref={ref}
         className={cn(
-            "dropdown-item cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
+            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
             className
         )}
         checked={checked}
         {...props}
+        onPointerMove={chain(onPointerMove, keepField)}
+        onPointerLeave={chain(onPointerLeave, keepField)}
     >
         {children}
     </DropdownMenuPrimitive.CheckboxItem>
@@ -260,14 +349,16 @@ DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displa
 export const DropdownMenuRadioItem = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, onPointerMove, onPointerLeave, ...props }, ref) => (
     <DropdownMenuPrimitive.RadioItem
         ref={ref}
         className={cn(
-            "dropdown-item cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
+            "dropdown-item min-h-8 cursor-default select-none outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
             className
         )}
         {...props}
+        onPointerMove={chain(onPointerMove, keepField)}
+        onPointerLeave={chain(onPointerLeave, keepField)}
     >
         {children}
     </DropdownMenuPrimitive.RadioItem>
@@ -294,14 +385,14 @@ export const DropdownMenuLabel = React.forwardRef<
 ));
 DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 
-/** Thin divider between groups of menu items. */
+/** Space between groups of menu items. */
 export const DropdownMenuSeparator = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.Separator>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
     <DropdownMenuPrimitive.Separator
         ref={ref}
-        className={cn("-mx-1 my-1 h-px bg-hairline", className)}
+        className={cn("h-2", className)}
         {...props}
     />
 ));
@@ -314,9 +405,67 @@ export const DropdownMenuShortcut = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => {
     return (
         <span
-            className={cn("ml-auto pl-6 text-2xs tracking-wide text-muted-foreground", className)}
+            className={cn("ml-auto pl-6 text-2xs tabular-nums text-muted-foreground", className)}
             {...props}
         />
     );
 };
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
+
+export interface DropdownMenuSearchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> {
+    /** The text (controlled). The host filters its items by it. */
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    /** @defaultValue "Search…" and "Clear search" */
+    labels?: { search?: string; clear?: string };
+}
+
+/**
+ * The search row of a searchable menu, first in a `DropdownMenuContent` or `DropdownMenuSubContent`. It takes the
+ * focus when the menu opens (`autoFocus={false}` to leave it), ArrowDown and ArrowUp go to the items and Enter takes
+ * the first one. The items are the host's: filter them by the text.
+ */
+export function DropdownMenuSearch({ value, defaultValue = "", onValueChange, labels, className, autoFocus = true, onKeyDown, ...props }: DropdownMenuSearchProps) {
+    const [own, setOwn] = React.useState(defaultValue);
+    const text = value ?? own;
+    const input = React.useRef<HTMLInputElement>(null);
+    const set = (next: string) => {
+        setOwn(next);
+        onValueChange?.(next);
+    };
+    React.useEffect(() => {
+        if (!autoFocus) return;
+        // after the menu has taken its own focus
+        const timer = setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
+        return () => clearTimeout(timer);
+    }, [autoFocus]);
+    const name = labels?.search ?? "Search…";
+    return (
+        <div data-yunui-menu-search="" className={cn(searchRowClass, "mx-0.5 mb-1 mt-0.5", className)}>
+            <Search size={14} aria-hidden className="shrink-0 text-muted-foreground" />
+            <input
+                ref={input}
+                value={text}
+                onChange={(event) => set(event.target.value)}
+                placeholder={name}
+                aria-label={name}
+                autoComplete="off"
+                spellCheck={false}
+                className={searchFieldClass}
+                onKeyDown={chain(onKeyDown, (event: React.KeyboardEvent<HTMLInputElement>) => {
+                    if (event.key !== "Enter" || isComposingKey(event)) return;
+                    event.preventDefault();
+                    const menu = event.currentTarget.closest(MENU);
+                    if (menu) itemsOf(menu)[0]?.click();
+                })}
+                {...props}
+            />
+            {text && (
+                <IconAction label={labels?.clear ?? "Clear search"} onClick={() => { set(""); input.current?.focus(); }}>
+                    <X size={13} aria-hidden />
+                </IconAction>
+            )}
+        </div>
+    );
+}

@@ -89,7 +89,8 @@ export function NotificationItem({
     const inner = (
         <>
             {icon != null && (
-                <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg [&_svg]:size-3.5", iconClassName ?? "bg-tile")}>{icon}</div>
+                // bare, level with the title; a background from an older host's `iconClassName` is dropped, its ink kept
+                <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center self-start text-muted-foreground [&_svg]:size-4", iconClassName, "bg-transparent")}>{icon}</span>
             )}
             <div className="flex-1 min-w-0">
                 <p className={cn("m-0 truncate text-ui", unread ? "font-medium" : "text-muted-foreground")}>
@@ -207,7 +208,7 @@ export function NotificationPanel({
                 )}
             </div>
 
-            <div className="flex max-h-[min(25rem,60dvh)] flex-col gap-0.5 overflow-y-auto px-2 pb-2">
+            <div className="flex max-h-[min(25rem,60dvh)] flex-col gap-0.5 overflow-y-auto px-1 pb-1">
                 {loading ? (
                     <StateMessage status="loading" size="panel" title={labels?.loading ?? loadingLabel ?? "Loading…"} />
                 ) : empty ? (
@@ -218,7 +219,7 @@ export function NotificationPanel({
             </div>
 
             {footer && (
-                <div className="border-t border-hairline text-center text-xs text-muted-foreground transition-colors hover:text-foreground [&>a]:block [&>a]:py-2">
+                <div className="px-1 pb-1 text-center text-xs text-muted-foreground [&>a]:block [&>a]:rounded-xl [&>a]:py-2 [&>a]:transition-colors [&>a:hover]:bg-hover [&>a:hover]:text-foreground">
                     {footer}
                 </div>
             )}

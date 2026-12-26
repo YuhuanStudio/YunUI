@@ -29,7 +29,7 @@
 
 "use client";
 
-import { useRef, useCallback, useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useRef, useCallback, useEffect, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Badge } from "../badge";
@@ -39,7 +39,7 @@ import { useBodyScrollLock, useFocusTrap } from "../../lib/hooks";
 import { cn } from "../../lib/cn";
 import { dialogClass } from "../parts";
 import { SIZE_CLASSES, Z_INDEX, ANIMATION_DURATION, DEFAULT_MAX_HEIGHT } from "./constants";
-import { bodyTopClass, footerClass, headerClass, headerLineClass, scrimClass, subtitleClass, titleClass, useLayerEscape } from "./anatomy";
+import { bodyTopClass, footerClass, headerClass, scrimClass, subtitleClass, titleClass, underTitleClass, useLayerEscape } from "./anatomy";
 import type { ModalProps } from "./types";
 import { useYunUI } from "../../adapters/context";
 
@@ -55,6 +55,15 @@ export interface ModalShellProps extends ModalProps {
     initialFocusRef?: RefObject<HTMLElement | null>;
     /** Replaces the animated close for Escape, the backdrop and the close button. */
     onRequestClose?: () => void;
+    /** Puts the window on another library's stack of layers, for one that opens over that library's dialog. */
+    layer?: ModalLayer;
+}
+
+export interface ModalLayer {
+    /** `focus` puts the focus where the window wants it, once the layer is up. */
+    window: (content: ReactElement, focus: () => void) => ReactNode;
+    title: (heading: ReactElement) => ReactNode;
+    description: (body: ReactElement) => ReactNode;
 }
 
 export function Modal(props: ModalProps) {
@@ -82,6 +91,7 @@ export function ModalShell({
     mark,
     initialFocusRef,
     onRequestClose,
+    layer,
 }: ModalShellProps) {
     const t = useYunUI().useT('components.modal');
     const modalRef = useRef<HTMLDivElement>(null);
@@ -176,13 +186,15 @@ export function ModalShell({
                 onClick={(e) => e.stopPropagation()}
                 tabIndex={-1}
             >
-                <div className={cn(headerClass, headerLineClass(scrolled))}>
+                <div className={headerClass}>
                     {mark}
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                            <h2 id={`${idBase}-title`} className={titleClass}>
-                                {title}
-                            </h2>
+                            {(layer?.title ?? ((heading: ReactElement) => heading))(
+                                <h2 id={`${idBase}-title`} className={titleClass}>
+                                    {title}
+                                </h2>,
+                            )}
                             {showUnsavedBadge && <Badge variant="warning">{t('unsaved')}</Badge>}
                         </div>
                         {subtitle && <p className={subtitleClass}>{subtitle}</p>}
@@ -195,7 +207,7 @@ export function ModalShell({
                 </div>
 
                 <ScrollFade
-                    className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!subtitle), mark && "pl-11")}
+                    className={cn("min-h-0 flex-1 px-5 pb-5", bodyTopClass(!!subtitle), underTitleClass(scrolled), mark && "pl-11")}
                     onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
                 >
                     {children}
@@ -207,5 +219,5 @@ export function ModalShell({
         </div>
     );
 
-    return createPortal(modalContent, document.body);
+    return createPortal(layer ? layer.window(modalContent, () => initialFocusRef?.current?.focus()) : modalContent, document.body);
 }

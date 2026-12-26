@@ -1,0 +1,49 @@
+标签、必填或选填标记、提示、错误和字数，通过 id 与同一个控件绑定。
+
+## 导入
+
+```tsx
+import { Field, Input } from "@yuhuanowo/yunui";
+```
+
+## 示例
+
+<ComponentPreview title="Field">
+  <FieldDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Field label="密钥名称" required hint="会显示在用量记录中。" error={errors.name} count>
+  <Input value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
+</Field>
+```
+
+里面只放一个控件。`Input`、`Textarea`、`NumberInput`、`PasswordInput`、`SelectTrigger`、`CustomSelect`、`Picker`、`Combobox`、`DatePicker`、`Switch`、`Checkbox` 和 `RadioGroup` 会自己找到外层字段：使用它的 id，由提示和错误描述自己，并随它变为无效状态。不需要再手动写 `htmlFor` 或 `aria-describedby`。
+
+自制控件可以传一个函数并展开收到的属性，或在控件内调用 `useFieldControl`。
+
+```tsx
+<Field label="颜色">{(control) => <input type="color" {...control} />}</Field>
+```
+
+## 错误
+
+字段的 `error` 会取代提示。如果里面的控件也有自己的 `error`，只显示字段的那一条。只有控件有 `error` 时，仍由控件自己显示。
+
+## 字数
+
+`count` 显示当前长度，以及控件的 `maxLength`。这个属性会在达到上限时阻止输入。若想要软性上限，请改在字段上写 `maxLength`：可以继续输入，字数变红，控件变为无效。接近上限最后十分之一时会读出剩余字数。
+
+## 排列
+
+`layout="row"` 把控件放在行尾，适合 `Switch`。`layout="check"` 把控件放在前面，适合 `Checkbox`。
+
+## 文字
+
+用 `labels={{ optional, count, left }}` 替换英文默认值。
+
+## 属性
+
+<PropsTable name="Field" />

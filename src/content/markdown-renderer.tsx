@@ -284,7 +284,7 @@ const ELEMENTS: Components = {
       <table className="min-w-full">{children}</table>
     </div>
   ),
-  thead: ({ children }) => <thead className="bg-muted-soft">{children}</thead>,
+  thead: ({ children }) => <thead>{children}</thead>,
   // `style` carries the column's alignment
   th: ({ children, style }) => (
     <th style={style} className="px-3 py-2 text-left text-ui font-semibold text-foreground">
@@ -292,7 +292,8 @@ const ELEMENTS: Components = {
     </th>
   ),
   td: ({ children, style }) => (
-    <td style={style} className="border-t border-hairline px-3 py-2 text-ui">{children}</td>
+    // the rule between rows starts at the text and ends before the edge: drawn by the cells, not as a border
+    <td style={style} className="bg-[linear-gradient(var(--border-hairline),var(--border-hairline))] bg-no-repeat [background-size:100%_1px] first:[background-position:12px_0] first:[background-size:calc(100%-12px)_1px] last:[background-size:calc(100%-12px)_1px] only:[background-size:calc(100%-24px)_1px] px-3 py-2 text-ui">{children}</td>
   ),
 
   ul: ({ children }) => (
@@ -341,6 +342,7 @@ const ELEMENTS: Components = {
     return <input type={type} {...props} />;
   },
 
+  // design-ok: a rule the author wrote into the prose, not one dividing a surface
   hr: () => <hr className="my-6 border-t border-hairline" />,
 
   kbd: ({ children }) => <Kbd>{children}</Kbd>,
@@ -365,6 +367,7 @@ const ELEMENTS: Components = {
   abbr: ({ children, title }) => (
     <abbr
       title={title}
+      // design-ok: the underline of an abbreviation
       className="border-b border-dotted border-(--text-tertiary) cursor-help"
     >
       {children}

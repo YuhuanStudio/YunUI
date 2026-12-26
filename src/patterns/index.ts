@@ -231,3 +231,24 @@ export { StreamHealth, type StreamHealthProps, type StreamHealthRow, type Stream
 export { RankedList, type RankedListProps, type RankedListItem } from "./ranked-list";
 export { QuotaRow, type QuotaRowProps, type QuotaLimit } from "./quota-row";
 export type { CodeLine } from "./code-block";
+
+// Data table
+export {
+  DataTable,
+  nextSort,
+  sortRows,
+  type DataTableProps,
+  type DataTableColumn,
+  type DataTableFilter,
+  type DataTableSort,
+  type DataTableCellState,
+  type DataTableLabels,
+} from "./data-table";
+export { TagList, type TagListProps } from "../primitives/tag-list";
+export { InsightCards, type InsightCardsProps, type InsightCardsLabels, type Insight } from "./insight-cards";
+
+// Properties to adjust
+export { Inspector, InspectorSection, InspectorRow, type InspectorProps, type InspectorSectionProps, type InspectorRowProps } from "./inspector";
+export { ActionBar, UnsavedBar, type ActionBarProps, type ActionBarTone, type UnsavedBarProps, type UnsavedBarLabels } from "./action-bar";
+export { Waveform, type WaveformProps } from "./waveform";
+export { audioPeaks, peaksOf } from "../lib/audio-peaks";

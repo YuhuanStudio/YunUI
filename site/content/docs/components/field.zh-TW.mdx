@@ -1,0 +1,49 @@
+標籤、必填或選填標記、提示、錯誤與字數，透過 id 與同一個控制項綁定。
+
+## 匯入
+
+```tsx
+import { Field, Input } from "@yuhuanowo/yunui";
+```
+
+## 範例
+
+<ComponentPreview title="Field">
+  <FieldDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Field label="金鑰名稱" required hint="會顯示在用量紀錄中。" error={errors.name} count>
+  <Input value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
+</Field>
+```
+
+裡面只放一個控制項。`Input`、`Textarea`、`NumberInput`、`PasswordInput`、`SelectTrigger`、`CustomSelect`、`Picker`、`Combobox`、`DatePicker`、`Switch`、`Checkbox` 和 `RadioGroup` 會自己找到外層欄位：使用它的 id，由提示與錯誤描述自己，並隨它轉為無效狀態。不需要再手動寫 `htmlFor` 或 `aria-describedby`。
+
+自製控制項可以傳一個函式並展開收到的屬性，或在控制項內呼叫 `useFieldControl`。
+
+```tsx
+<Field label="顏色">{(control) => <input type="color" {...control} />}</Field>
+```
+
+## 錯誤
+
+欄位的 `error` 會取代提示。如果裡面的控制項也有自己的 `error`，只顯示欄位那一則。只有控制項有 `error` 時，仍由控制項自己顯示。
+
+## 字數
+
+`count` 顯示目前長度，以及控制項的 `maxLength`。這個屬性會在達到上限時阻止輸入。若想要軟性上限，請改在欄位上寫 `maxLength`：可以繼續輸入，字數變紅，控制項轉為無效。接近上限最後十分之一時會讀出剩餘字數。
+
+## 排列
+
+`layout="row"` 把控制項放在行尾，適合 `Switch`。`layout="check"` 把控制項放在前面，適合 `Checkbox`。
+
+## 文字
+
+用 `labels={{ optional, count, left }}` 取代英文預設值。
+
+## 屬性
+
+<PropsTable name="Field" />

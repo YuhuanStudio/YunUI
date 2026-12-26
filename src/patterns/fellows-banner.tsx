@@ -1,6 +1,5 @@
 "use client";
 
-import { IconTile } from "../primitives/icon-tile";
 import { GraduationCap, ArrowRight } from "lucide-react";
 import { useYunUI } from "../adapters/context";
 import { Button } from "../primitives/button";
@@ -31,8 +30,8 @@ export function FellowsBanner({
     >
       {/* icon + text stay together; the CTA drops below them on mobile instead of
           squeezing the title into a narrow 3-line column beside it. */}
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <IconTile size={32}><GraduationCap /></IconTile>
+      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+        <GraduationCap aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
           <h3 className="font-semibold text-sm">{title}</h3>
           <p className="text-ui text-muted-foreground">{description}</p>

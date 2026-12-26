@@ -13,6 +13,14 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- **Looks that differ after this update.** Lines that ran across a card from edge to edge are gone (`.card-footer`, `ModelCard`, `ArtifactCard`, `AgentJobCard`), and so is the grey tile behind an icon. `.card-footer` also lost the 16 px above it.
+- `Table`: no lines by default (`lines` draws them, inset), a hover fill set 4 px in with round corners, 4 px of padding round the table, and a footer told by weight. A border class on a `TableRow` no longer draws.
+- A pinned `NavItem` or row is marked by its own line in three weights; the separate rail is gone.
+- `ArtifactCard` changes: a row per file with its counts, `maxFiles`, `tag`, `onOpen`. `AgentJobCard`, `ModelCard` and the model picker are redrawn.
+- A user's name and time in `ChatMessage` stand above the bubble. The assistant's avatar is level with the name.
+- `FileDropzone` checks dropped files against `accept`; it took any file before. `onReject` tells which were refused.
+- In `AgentChat` a user's name shows only when the thread has more than one author, markers that happen together share one line, and the way back to the latest message is a round arrow with a count.
+- `NavTabs` and `Tabs` bring the chosen tab into view and fade where the row is cut.
 - Calendars start the week on the locale's day where Intl gives it (Sunday for `en-US` and `zh-TW`), and write the month heading and weekday initials in the page's language.
 - `SettingRow` decides from its control whether to stack: switches and buttons stay at the right.
 - `AnimatedNumber` groups thousands.
@@ -32,6 +40,22 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `DataTable` and `TagList` (`/patterns`): sorting, choosing rows with a bar of `bulkActions`, filters, columns to resize, pin and hide, pending and failed cells, `activeRow`, and a form for phones (`card`, `cardCell`).
+- `CopyButton`, `CopyField` (long keys cut in the middle, `secret`, `showOnce`), `useCopy`, `copyToClipboard`; `DetailRow` `copyValue`.
+- `await confirm()` with one `<ConfirmHost />`. `ActionBar` and `UnsavedBar` (`/patterns`) with saving and failed states and a leave `guard`.
+- `RelativeTime`, `formatRelativeTime`, `formatDate`, `formatDateTime`, `formatShortDate`, `formatLongDate`, `formatBytes`.
+- `Input`: `prefix`, `unit`, `suffix`, `clearable`. `Textarea`: `autoGrow`, `maxRows`. `NumberInput`: `unit`, `size`, `scrub`, `steppers`. `Picker`: `validate` and `split` for typed tags.
+- `JsonInput`: says the line and the reason of an error, lays the text out, and shows what the host's `validate` finds.
+- `Field` (label, hint, error, count), `SortableList` and `useReorder`, `Inspector`, `DatePicker` `mode="range"`, `presets` and `withTime`. New; details of their look may still change.
+- `FileDropzone`: `maxSize`, `maxFiles`, `paste` and a list of uploads (`items`, `onRetry`, `onRemove`). `Waveform` and `audioPeaks`; `AudioPlayer` `peaks` and `waveform`.
+- `NavTabs` and `TabsTrigger`: `onClose` for tabs that can be closed. `Pager` (steps with dots or autoplay), `InsightCards`.
+- `DropdownMenuSearch`, and `DropdownMenuRadioGroup` with a `defaultValue`. `ListItem` `selected`. `Spinner` `size`. `PageHeader` `mark`. `ConnectedAccountRow` `action`. `SessionItem` `actions`.
+- `MediaGallery`: choosing several, favourites, groups by date, `itemActions`. `ImageLightbox`: `loadSrc`, `preload`, `download`. `Sidebar`: `collapseMode="rail"`.
+- `ConversationList` (`/conversations`): search, groups by day, pin, rename, archive, delete with undo.
+- `ChatComposer`: `queue` (messages waiting for the reply to end), `longPaste`, `quote`. `ChatMessageList`: `turnAnchor`, `onReachTop`, `turnNavigation`, `onQuote`, `selectionActions` and a handle; `ChatMessage`: `continued`, `foldLines`.
+- `MessageActions`, `ReplyNotice`, `ChatMarker`, `ChatQuote`, `JumpToLatest` (`/chat`), and in `AgentChat` `actionBar`, `notice`, `followUps`, `groupSpeakers`, `foldUserAfter`. New; details of their look may still change.
+- `AgentPlan`: a plan proposed, edited, run, stopped and approved (`onRun`, `onItemsChange`, `onApprove`, `onSkip`). `AgentTimeline` and `ApprovalQuestion`: requests that lapsed. `AgentAvatar` `color`.
+- `AgentScreen` (`/ai`): what an agent sees on its screen, live or played back. `WorkflowCanvas` (`/workflow`): steps and connections to look at and edit.
 - Optional props, today's behaviour by default: `NavItem` `running`, `runningLabel`, `action`; `SettingsShell` `onClose`, `closeLabel`, `footer`; `MediaGallery` `onRetry`; `FeatureLockedState` `action`; `ScrollFade` `axis`; `AnimatedNumber` `prefix`, `fixed`, `group`; `NumberInput` `defaultValue`; `locale` on the calendars; `QuotaRow` limit `unit`, `resumeText`, `resumeLabel`, `pausedText`; `ConnectedAccountRow` `unlinkText`; `NotificationItem` `unreadLabel`; `DetailRow` `labels`.
 - One design language across the library, documented in the new `design-language` page: one set of names (`text-foreground` / `soft` / `muted-foreground` / `faint`, `bg-hover`, `bg-selected`, `bg-muted-soft`, `border-hairline`, `border-edge`, `surface-*`, `focus-ring`, `field-focus`), sizes `text-2xs` / `text-ui`, `shadow-raised` / `shadow-overlay`, and four control heights (24 / 28 / 36 / 44). `scripts/check-design.mjs` checks new code against it.
 - `Picker`: one control for choosing from a list (one value or several, search, server search and paging, custom values, filters, pins, ghost variant).
@@ -114,6 +138,8 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- `DropdownMenu`: a menu opened right after another one no longer closes when the first gives its focus back.
+- `ChatMessageList`: the thread can be scrolled with the keyboard, also where nothing in it takes the focus.
 - `AgentChat` shows a user's message with the line breaks it was typed with; several lines ran together into one.
 - `AgentChat`: rows far from the screen no longer draw again only because the host wrote new handlers. They take them when they come near, are pressed or focused, or when renders pause. In a thread of 1000 messages (4x slowed), typing while a reply streams drops 4 frames instead of 77.
 - Opening or closing a `DropdownMenu`, `Select` or `Dialog` no longer styles the whole host page again: 27,000 elements twice on a table of 1000 rows, now about 15.

@@ -24,6 +24,14 @@ It is fully controlled: pass `value` (a number) and `onChange`, which receives t
   <NumberInputErrorDemo />
 </ComponentPreview>
 
+## Dragging, units and a compact size
+
+`scrub` puts a grip in the field that is dragged sideways; `scrubLabel="W"` makes a short name inside the field the grip. One step for every 3 px, ten with Shift, Escape puts the value back. With either, the −/+ buttons are left out (`steppers` brings them back). Shift with an arrow key steps by ten. `unit` follows the number and is read with it, and `size="sm"` is 28 px tall.
+
+<ComponentPreview title="Scrubbing">
+  <ScrubDemo />
+</ComponentPreview>
+
 ## Notes
 
 - The input is `text-base` on mobile and `text-sm` from `md` up. That is deliberate: iOS Safari zooms the whole page when a focused input's font is under 16px.

@@ -18,12 +18,12 @@
 
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactElement } from "react";
 import { AlertTriangle, RefreshCw, Trash2, Info, CheckCircle } from "lucide-react";
 import { Button } from "../button";
 import { cn } from "../../lib/cn";
 import { Z_INDEX, ANIMATION_DURATION } from "./constants";
-import { ModalShell } from "./Modal";
+import { ModalShell, type ModalLayer } from "./Modal";
 import type { ConfirmModalProps, ConfirmModalVariant, DeleteConfirmModalProps, RegenerateConfirmModalProps } from "./types";
 import { useYunUI } from "../../adapters/context";
 
@@ -38,7 +38,12 @@ const variantConfig: Record<ConfirmModalVariant, {
     success: { tone: "text-success", buttonVariant: "default", Icon: CheckCircle },
 };
 
-export function ConfirmModal({
+export function ConfirmModal(props: ConfirmModalProps) {
+    return <ConfirmShell {...props} />;
+}
+
+/** `ConfirmModal`, and the way onto another stack of layers that `confirm()` needs. */
+export function ConfirmShell({
     isOpen,
     title,
     subtitle,
@@ -52,7 +57,8 @@ export function ConfirmModal({
     className,
     icon,
     size = "sm",
-}: ConfirmModalProps) {
+    layer,
+}: ConfirmModalProps & { layer?: ModalLayer }) {
     const t = useYunUI().useT('components.confirmModal');
     const confirmButtonRef = useRef<HTMLButtonElement>(null);
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -94,6 +100,7 @@ export function ConfirmModal({
             subtitle={subtitle}
             idBase="confirm-modal"
             described
+            layer={layer}
             size={size}
             className={className}
             zIndex={Z_INDEX.CONFIRM_DIALOG}
@@ -113,9 +120,11 @@ export function ConfirmModal({
                 </>
             }
         >
-            <div id="confirm-modal-description" className="text-ui text-muted-foreground">
-                {message}
-            </div>
+            {(layer?.description ?? ((body: ReactElement) => body))(
+                <div id="confirm-modal-description" className="text-ui text-muted-foreground">
+                    {message}
+                </div>,
+            )}
         </ModalShell>
     );
 }

@@ -1,12 +1,15 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ListFilter, Pin, PinOff, Plus, Search, X } from "lucide-react";
+import { FieldContext, useFieldControl } from "../lib/field-context";
 import { cn } from "../lib/cn";
 import { sameNode } from "../lib/unchanged";
-import { Chevron, IconAction, panelClass, TextAction } from "./parts";
+import { Chevron, IconAction, panelClass, TextAction, searchFieldClass, searchRowClass } from "./parts";
 import { SpinnerGlyph } from "./spinner";
+import { TagChip, TagField, TagReasons } from "./tag-field";
+import { LIST_SPLIT, takeTags, type Refused, type TagCheck } from "../lib/tag-entry";
 import { isComposingKey } from "../lib/composing";
 import { FloatingPanel } from "../lib/floating-panel";
 import { useClientWidth, useDismissOnOutside, useLayerEscape } from "../lib/hooks";
@@ -79,6 +82,8 @@ export interface PickerLabels {
     moreCount?: (count: number) => string;
     /** `allowCustom`: the row that takes the typed text. */
     create?: (text: string) => string;
+    /** `multiple` free values: a value `allowCustom` turns away. */
+    notAllowed?: string;
 }
 
 const LABELS: Required<PickerLabels> = {
@@ -99,6 +104,7 @@ const LABELS: Required<PickerLabels> = {
     removeChip: (label) => `Remove ${label}`,
     moreCount: (n) => `+${n}`,
     create: (text) => `Use “${text}”`,
+    notAllowed: "Not allowed",
 };
 
 interface PickerBaseProps {
@@ -146,6 +152,8 @@ interface PickerBaseProps {
     dataYunui?: string;
     /** @internal Marks the field for a host component's own styles and tests. */
     triggerMark?: string;
+    /** @internal A host component draws the single-value trigger itself (words in a sentence); the list stays ours. */
+    trigger?: (attrs: { ref: (node: HTMLElement | null) => void; open: boolean; disabled: boolean; onClick: () => void; "aria-haspopup": "listbox"; "aria-expanded": boolean; "aria-controls": string | undefined }) => ReactNode;
     /** @internal Keeps the panel inside this element sideways. */
     boundaryRef?: RefObject<HTMLElement | null>;
     /** @internal The side the panel takes while it has the room for it. Below by default. */
@@ -158,6 +166,8 @@ export interface PickerSingleProps extends PickerBaseProps {
     onChange: (value: string) => void;
     max?: undefined;
     maxChips?: undefined;
+    validate?: undefined;
+    split?: undefined;
 }
 
 export interface PickerMultipleProps extends PickerBaseProps {
@@ -169,6 +179,13 @@ export interface PickerMultipleProps extends PickerBaseProps {
     max?: number;
     /** Chips shown before the rest become "+N". @defaultValue 3 */
     maxChips?: number;
+    /** `allowCustom`: why a typed or pasted value is wrong, or nothing when it is fine. */
+    validate?: TagCheck;
+    /**
+     * `allowCustom`: where typed or pasted text is cut into several values; `false` keeps it whole. @defaultValue commas,
+     * semicolons and lines, and spaces too when there are no options
+     */
+    split?: RegExp | false;
 }
 
 export type PickerProps = PickerSingleProps | PickerMultipleProps;
@@ -185,6 +202,26 @@ const pickerPanelClass = cn(panelClass, "flex flex-col motion-pop");
 
 /** One control for choosing from a list. See the props: everything it can do is an option. */
 export function Picker(props: PickerProps) {
+    // Free values and nothing to choose them from: the field is typed in, with no list.
+    if (props.multiple && props.allowCustom && !props.options.length && !props.onSearch && !props.loading) {
+        const { allowCustom, labels, size = "md", disabled = false, clearable = false } = props;
+        const L = mergeLabels(LABELS, labels);
+        return (
+            <TagField
+                {...props}
+                size={size}
+                disabled={disabled}
+                clearable={clearable}
+                allow={typeof allowCustom === "function" ? allowCustom : () => true}
+                labels={L}
+                placeholder={labels?.placeholder ?? "Type and press Enter"}
+            />
+        );
+    }
+    return <ListPicker {...props} />;
+}
+
+function ListPicker(props: PickerProps) {
     const {
         options,
         searchable = "auto",
@@ -217,9 +254,11 @@ export function Picker(props: PickerProps) {
         maxChips = 3,
     } = props;
     const L = mergeLabels(LABELS, labels);
+    // "" is nothing chosen, unless the host offers an option with that value ("All", "Default")
+    const emptyIsOption = !props.multiple && props.value === "" && options.some((o) => o.value === "");
     const values = useMemo<string[]>(
-        () => (props.multiple ? props.value : props.value ? [props.value] : []),
-        [props.multiple, props.value],
+        () => (props.multiple ? props.value : props.value || emptyIsOption ? [props.value] : []),
+        [props.multiple, props.value, emptyIsOption],
     );
     const selected = useMemo(() => new Set(values), [values]);
     const atMax = !!multiple && max != null && values.length >= max;
@@ -238,6 +277,8 @@ export function Picker(props: PickerProps) {
     const [group, setGroup] = useState<string | null>(null);
     const [active, setActive] = useState<string[]>([]);
     const [cursor, setCursor] = useState(-1);
+    /** Values of a pasted list that were turned away. */
+    const [refused, setRefused] = useState<Refused[]>([]);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -330,6 +371,7 @@ export function Picker(props: PickerProps) {
     const custom = isOpen && !!allowCustom && !!typed
         && !options.some((o) => o.value.toLowerCase() === typed.toLowerCase() || o.label.toLowerCase() === typed.toLowerCase())
         && (typeof allowCustom !== "function" || allowCustom(typed));
+    const typedWrong = custom && props.validate ? props.validate(typed) || "" : "";
 
     const emit = (next: string[]) => {
         if (props.multiple) props.onChange(next);
@@ -363,7 +405,7 @@ export function Picker(props: PickerProps) {
             // Without a search box the list takes the focus: only it, not a button, may name the highlighted row.
             (showSearch ? inputRef.current : listboxEl())?.focus({ preventScroll: true });
             // With pinned rows the list opens at its top: they are there to be seen first.
-            if (firstSelected && !sections.top.length) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
+            if (firstSelected !== undefined && !sections.top.length) listRef.current?.querySelector(`[data-model-id="${CSS.escape(firstSelected)}"]`)?.scrollIntoView?.({ block: "nearest" });
         }, 0);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -398,7 +440,7 @@ export function Picker(props: PickerProps) {
                 e.preventDefault();
                 const row = enabled[cursor];
                 if (row) pick(row.value);
-                else if (custom) pick(typed);
+                else if (custom && !typedWrong) pick(typed);
                 else if (enabled[0]) pick(enabled[0].value);
                 return;
             }
@@ -413,6 +455,30 @@ export function Picker(props: PickerProps) {
                 if (onList && !e.defaultPrevented && (panelWidth === "anchor" || !panelRef.current?.querySelector("button:not([disabled]):not([tabindex='-1']),input"))) triggerRef.current?.focus();
                 if (panelWidth === "anchor") setOpen(false);
         }
+    };
+
+    /** A list pasted into the search box becomes several values; the ones turned away stay in it. */
+    const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+        if (!multiple || !allowCustom) return;
+        const split = props.split ?? LIST_SPLIT;
+        const text = e.clipboardData.getData("text");
+        if (!split || !split.test(text.trim())) return;
+        e.preventDefault();
+        // a pasted name of an option is that option's value
+        const named = new Map(options.flatMap((o) => [[o.label.toLowerCase(), o.value], [o.value.toLowerCase(), o.value]] as const));
+        const taken = takeTags(text.split(split).map((part) => named.get(part.trim().toLowerCase()) ?? part).join("\n"), {
+            values,
+            split: /\n/,
+            max,
+            full: L.maxReached,
+            validate: (value) => {
+                if (named.has(value.toLowerCase())) return byValue.get(value)?.disabled ? L.notAllowed : "";
+                return (typeof allowCustom === "function" && !allowCustom(value) && L.notAllowed) || props.validate?.(value);
+            },
+        });
+        if (taken.added.length) emit([...values, ...taken.added]);
+        setQuery(taken.rest);
+        setRefused(taken.refused);
     };
 
     // Pinning moves the row to another section; the keyboard stays on its pin button.
@@ -463,8 +529,23 @@ export function Picker(props: PickerProps) {
     const filterable = (filters?.length ?? 0) > 0 || (groups.size > 1 && options.length > 8);
     const single = multiple ? undefined : byValue.get(values[0]) ?? (values[0] ? { value: values[0], label: values[0] } as PickerOption : undefined);
     const toggle = () => !disabled && setOpen((o) => !o);
+    // clearing gives "": nothing to clear when that is the option already chosen
+    const canClear = clearable && !!single && single.value !== "";
     const highlightedId = activeValue ? rowId(activeValue) : undefined;
+    // inside a `Field`: its label names the control, before what the control shows
+    const control = useFieldControl({ id });
+    const inField = control.field;
+    const fieldAria = inField
+        ? {
+              "aria-labelledby": props["aria-label"] ? undefined : `${inField.labelId} ${control.id}`,
+              "aria-describedby": control.describedBy,
+              "aria-invalid": inField.invalid || undefined,
+              "aria-required": inField.required || undefined,
+          }
+        : undefined;
+    const triggerId = inField ? control.id : id;
     const triggerAria = {
+        ...fieldAria,
         "aria-haspopup": "listbox" as const,
         "aria-expanded": isOpen,
         "aria-controls": isOpen ? listId : undefined,
@@ -474,12 +555,13 @@ export function Picker(props: PickerProps) {
         size === "sm" ? "h-7 rounded-full px-3 text-xs" : "h-9 rounded-full px-3.5 text-sm",
         variant === "field" ? "border border-border bg-card hover:border-edge" : "hover:bg-hover",
         isOpen && (variant === "field" ? "border-edge" : "bg-hover"),
+        inField?.invalid && "border border-(--error) hover:border-(--error)",
         disabled && "pointer-events-none opacity-50",
     );
     const listbox = {
         id: listId,
         role: "listbox",
-        "aria-label": props["aria-label"] ?? L.placeholder,
+        ...(inField && !props["aria-label"] ? { "aria-labelledby": inField.labelId } : { "aria-label": props["aria-label"] ?? L.placeholder }),
         "aria-multiselectable": multiple || undefined,
         "aria-activedescendant": showSearch ? undefined : highlightedId,
         tabIndex: -1,
@@ -505,13 +587,19 @@ export function Picker(props: PickerProps) {
                             const o = byValue.get(value);
                             const label = o?.label ?? value;
                             return (
-                                <span key={value} data-yunui="picker-chip" className={cn("inline-flex min-w-24 shrink items-center justify-between gap-1 rounded-full bg-hover pl-2 text-xs font-medium", size === "sm" ? "h-5" : "h-6")}>
-                                    {o?.icon && <Mark>{o.icon}</Mark>}
-                                    <span className="min-w-0 max-w-36 truncate">{label}</span>
-                                    <IconAction label={L.removeChip(label)} disabled={disabled} onClick={(e) => { e.stopPropagation(); emit(values.filter((v) => v !== value)); }} className={cn("[&_svg]:size-3", size === "sm" && "size-5")}>
-                                        <X size={11} aria-hidden />
-                                    </IconAction>
-                                </span>
+                                <TagChip
+                                    key={value}
+                                    value={value}
+                                    label={label}
+                                    icon={o?.icon && <Mark>{o.icon}</Mark>}
+                                    size={size}
+                                    disabled={disabled}
+                                    wrong={!o && props.validate?.(value)}
+                                    removeLabel={L.removeChip(label)}
+                                    onRemove={() => emit(values.filter((v) => v !== value))}
+                                    // as wide as its words; only a long one gives way and is cut
+                                    className={label.length > 10 ? "min-w-24 shrink" : "shrink-0"}
+                                />
                             );
                         })}
                         {values.length > shownChips && (
@@ -528,7 +616,7 @@ export function Picker(props: PickerProps) {
                     )}
                     <button
                         ref={triggerRef}
-                        id={id}
+                        id={triggerId}
                         type="button"
                         disabled={disabled}
                         onClick={(e) => { e.stopPropagation(); toggle(); }}
@@ -539,14 +627,16 @@ export function Picker(props: PickerProps) {
                         {chevron}
                     </button>
                 </div>
+            ) : props.trigger ? (
+                props.trigger({ ref: (node) => { triggerRef.current = node as HTMLButtonElement | null; }, open: isOpen, disabled, onClick: toggle, "aria-haspopup": "listbox", "aria-expanded": isOpen, "aria-controls": isOpen ? listId : undefined })
             ) : (
                 <>
-                    <button ref={triggerRef} id={id} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${single.label}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, clearable && single && "pr-9")}>
+                    <button ref={triggerRef} id={triggerId} type="button" disabled={disabled} onClick={toggle} aria-label={props["aria-label"] && (single ? `${props["aria-label"]}: ${single.label}` : props["aria-label"])} {...(triggerMark ? { [`data-${triggerMark}`]: "" } : undefined)} {...triggerAria} className={cn(field, focusRing, canClear && "pr-9")}>
                         {single?.icon && <Mark>{single.icon}</Mark>}
                         <span className={cn("min-w-0 flex-1 truncate", single ? "font-medium" : "text-muted-foreground")}>{single?.label ?? L.placeholder}</span>
-                        {!(clearable && single) && chevron}
+                        {!canClear && chevron}
                     </button>
-                    {clearable && single && !disabled && (
+                    {canClear && !disabled && (
                         <IconAction label={L.clear} onClick={() => { emit([]); triggerRef.current?.focus(); }} className="absolute right-1.5 top-1/2 -translate-y-1/2">
                             <X size={13} aria-hidden />
                         </IconAction>
@@ -555,6 +645,7 @@ export function Picker(props: PickerProps) {
             )}
 
             {isOpen && (
+                <FieldContext.Provider value={null}>
                 <FloatingPanel
                     ref={panelRef}
                     anchorRef={rootRef}
@@ -567,14 +658,15 @@ export function Picker(props: PickerProps) {
                     data-yunui={dataYunui}
                     className={cn(pickerPanelClass, panelWidth === "auto" && (grouped ? "w-88 max-w-[calc(100vw-1rem)]" : "w-max min-w-44 max-w-80"))}
                 >
-                    {header != null && <div className="shrink-0 border-b border-hairline p-1.5">{header}</div>}
+                    {header != null && <div className="shrink-0 p-1.5 pb-0">{header}</div>}
                     {showSearch && (
-                        <div className="flex h-10 shrink-0 items-center gap-2 border-b border-hairline pl-3 pr-1.5">
+                        <div className={cn(searchRowClass, "mx-1.5 mt-1.5")}>
                             <Search size={14} aria-hidden className="shrink-0 text-muted-foreground" />
                             <input
                                 ref={inputRef}
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={(e) => { setQuery(e.target.value); if (refused.length) setRefused([]); }}
+                                onPaste={onPaste}
                                 placeholder={L.search}
                                 aria-label={L.search}
                                 role="combobox"
@@ -584,8 +676,7 @@ export function Picker(props: PickerProps) {
                                 aria-activedescendant={highlightedId}
                                 autoComplete="off"
                                 spellCheck={false}
-                                // 16px on a phone: iOS zooms the page into any smaller field that takes focus.
-                                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui"
+                                className={searchFieldClass}
                             />
                             {loading
                                 ? <span className="inline-flex size-6 items-center justify-center text-muted-foreground"><SpinnerGlyph size={14} /></span>
@@ -609,6 +700,7 @@ export function Picker(props: PickerProps) {
                             )}
                         </div>
                     )}
+                    {multiple && allowCustom && <div className="shrink-0 px-3 empty:hidden [&:not(:has(p))]:sr-only"><TagReasons id={`${uid}-reasons`} refused={refused} /></div>}
                     <div
                         ref={listRef}
                         {...(onTogglePin ? undefined : listbox)}
@@ -619,7 +711,7 @@ export function Picker(props: PickerProps) {
                         }}
                         // RowBlock corrects the offset itself; the browser doing it too would correct twice.
                         style={windowed ? { overflowAnchor: "none" } : undefined}
-                        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:thin]"
+                        className="yunui-soft-edges min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-2 outline-none [scrollbar-width:thin]"
                     >
                         {/* A listbox holds options only: with pin buttons in the rows it stands apart and owns them. */}
                         {onTogglePin && <div ref={ownerRef} {...listbox} className="outline-none" />}
@@ -644,9 +736,10 @@ export function Picker(props: PickerProps) {
                             </Section>
                         ))}
                         {custom && (
-                            <button type="button" role="option" aria-selected="false" id={`${uid}-custom`} onClick={() => pick(typed)} className={cn("dropdown-item min-h-8 w-full gap-2 text-left", "focus-ring-inset")}>
+                            <button type="button" role="option" aria-selected="false" aria-disabled={typedWrong ? true : undefined} id={`${uid}-custom`} onClick={() => !typedWrong && pick(typed)} className={cn("dropdown-item min-h-8 w-full gap-2 text-left", "focus-ring-inset")}>
                                 <Mark><Plus size={14} aria-hidden /></Mark>
                                 <span className="min-w-0 flex-1 truncate">{L.create(typed)}</span>
+                                {typedWrong && <span className="max-w-1/2 shrink-0 truncate text-xs text-error">{typedWrong}</span>}
                             </button>
                         )}
                         {visible.length === 0 && !custom && !loading && (
@@ -658,10 +751,10 @@ export function Picker(props: PickerProps) {
                     </div>
                     {/* The foot starts where the rows' text does: their --row-x inside the list's 4px. */}
                     {typeof footer === "function"
-                        ? visible.length > 0 && <div className="shrink-0 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] py-2 text-xs text-muted-foreground">{footer(visible.length)}</div>
-                        : footer != null && <div data-yunui="picker-foot" className="shrink-0 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] py-3">{footer}</div>}
+                        ? visible.length > 0 && <div className="shrink-0 px-[calc(var(--row-x)+0.25rem)] pb-2.5 pt-0.5 text-xs text-muted-foreground">{footer(visible.length)}</div>
+                        : footer != null && <div data-yunui="picker-foot" className="shrink-0 px-[calc(var(--row-x)+0.25rem)] pb-3 pt-1">{footer}</div>}
                     {multiple && (
-                        <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 border-t border-hairline px-[calc(var(--row-x)+0.25rem)] text-xs text-muted-foreground">
+                        <div data-yunui="picker-footer" className="flex h-9 shrink-0 items-center gap-2 px-[calc(var(--row-x)+0.25rem)] text-xs text-muted-foreground">
                             <span role="status" className="tabular-nums">{L.selectedCount(values.length)}</span>
                             {atMax && <span className="truncate">{L.maxReached}</span>}
                             {values.length > 0 && (
@@ -670,6 +763,7 @@ export function Picker(props: PickerProps) {
                         </div>
                     )}
                 </FloatingPanel>
+                </FieldContext.Provider>
             )}
         </div>
     );
@@ -758,13 +852,13 @@ export const PickerRow = memo(function PickerRow({ option, domId, selected, acti
                         <span title={option.label} className={cn("min-w-0 flex-1 truncate text-ui")}>{option.label}</span>
                         {!detail && marks}
                         {option.meta != null && option.meta !== false && (
-                            <span className="max-w-32 shrink-0 truncate text-2xs font-normal tabular-nums text-muted-foreground [&_*]:text-2xs">{option.meta}</span>
+                            <span className="shrink-0 whitespace-nowrap text-xs font-normal tabular-nums text-soft [&_*]:text-xs">{option.meta}</span>
                         )}
                     </span>
                     {/* The glyphs share the second line: beside the name they took the room that tells two models apart. */}
                     {detail && (
                         <span className="flex min-w-0 items-center gap-2">
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:min-w-0 [&>*]:truncate [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]">
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-2xs font-normal text-muted-foreground [&_*]:flex-nowrap [&_*]:whitespace-nowrap [&_*]:bg-transparent [&_*]:p-0 [&_*]:text-2xs [&>*]:m-0 [&>*]:shrink-0 [mask-image:linear-gradient(to_right,#000_calc(100%_-_1rem),transparent)]">
                                 {typeof option.description === "string" ? <span>{option.description}</span> : option.description}
                             </span>
                             {marks}
@@ -822,13 +916,13 @@ function FilterMenu({ menuRef, filters, active, onToggle, groups, group, onGroup
                         {filters.map((f) => item(f.key, active.includes(f.key), () => onToggle(f.key), f.title ?? f.node ?? f.key, f.title ? f.node : undefined))}
                         {groups.size > 1 && (
                             <>
-                                <div className={cn("pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-1 border-t border-hairline")}>{L.groups}</div>
+                                <div className={cn("pb-1 pl-(--row-x) pr-(--row-x) pt-2 text-2xs font-medium text-muted-foreground", filters.length > 0 && "mt-2")}>{L.groups}</div>
                                 {[...groups].map(([key, g]) => item(`group:${key}`, group === key, () => onGroup(key), g.label, g.icon, <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{g.count}</span>))}
                             </>
                         )}
                     </div>
                     {count > 0 && (
-                        <div className="shrink-0 border-t border-hairline p-1">{item("clear", false, onClear, L.clearFilters)}</div>
+                        <div className="shrink-0 p-1 pt-0">{item("clear", false, onClear, L.clearFilters)}</div>
                     )}
                 </PopoverPrimitive.Content>
             </PopoverPrimitive.Portal>

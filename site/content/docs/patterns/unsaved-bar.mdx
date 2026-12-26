@@ -1,0 +1,39 @@
+A bar that stays at the foot of a page or panel while something is unsaved, with Save and Discard.
+
+## Import
+
+```tsx
+import { UnsavedBar, ActionBar } from "@yuhuanowo/yunui/patterns";
+```
+
+## Usage
+
+Put it as the last thing inside the form or panel that scrolls. Give it `count` or `changes` (names are listed after the count), `saving` while the request runs, and `error` when it failed; the save button then offers to try again.
+
+<ComponentPreview title="UnsavedBar">
+  <UnsavedBarDemo />
+</ComponentPreview>
+
+```tsx
+<form>
+  {fields}
+  <UnsavedBar changes={dirtyFieldNames} saving={saving} error={error} guard onSave={save} onDiscard={reset} />
+</form>
+```
+
+## ActionBar
+
+The bar underneath, for other things that wait at the foot, such as actions on a selection: words, a status dot and buttons.
+
+## Behaviour
+
+- Its room is kept while it is away, so the page never jumps when it comes or goes.
+- It stands after the content, so the last field is never under it. A field that takes the focus behind it is scrolled clear.
+- What is unsaved, saving, a failure and "Saved" are read out politely. Every word can be replaced through `labels`.
+- `guard` asks the browser to confirm leaving the page. Leaving within an app is the router's business.
+
+## Props
+
+<PropsTable name="UnsavedBar" />
+
+<PropsTable name="ActionBar" />

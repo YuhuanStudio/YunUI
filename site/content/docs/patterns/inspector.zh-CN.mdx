@@ -1,0 +1,33 @@
+一张用来调整属性的小卡片：两两并排的数字字段、分段选择和带标签的行。所有数值由应用保存。
+
+## 导入
+
+```tsx
+import { Inspector, InspectorSection, InspectorRow } from "@yuhuanowo/yunui/patterns";
+```
+
+## 示例
+
+<ComponentPreview title="Inspector">
+  <InspectorDemo />
+</ComponentPreview>
+
+## 用法
+
+```tsx
+<Inspector title="卡片">
+  <InspectorSection title="尺寸">
+    <NumberInput size="sm" scrubLabel="W" value={width} onChange={setWidth} />
+    <NumberInput size="sm" scrubLabel="H" value={height} onChange={setHeight} />
+    <InspectorRow label="类型">
+      <Picker size="sm" value={type} onChange={setType} options={types} />
+    </InspectorRow>
+  </InspectorSection>
+</Inspector>
+```
+
+分组里的内容两两并排（`columns={1}` 则上下排列）。`InspectorRow` 占一整行，它本身是 `Field`，标签与控件已绑定。字段可以左右拖动，见[数字输入框](/docs/components/number-input)。
+
+## 属性
+
+<PropsTable name="Inspector" />

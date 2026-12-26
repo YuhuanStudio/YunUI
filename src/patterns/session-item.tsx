@@ -4,7 +4,6 @@ import { type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Badge } from "../primitives/badge";
-import { IconTile } from "../primitives/icon-tile";
 import { IconAction, TextAction } from "../primitives/parts";
 import { Spinner } from "../primitives/spinner";
 import { NavStateIndicator } from "./nav-state-indicator";
@@ -69,6 +68,10 @@ export interface SessionItemProps {
     variant?: "card" | "row";
     /** The action button's icon (default: log-out). */
     actionIcon?: ReactNode;
+    /** The host's own buttons (rename, trust), before the sign-out button; shown for the current session too. */
+    actions?: ReactNode;
+    /** Holds the row at least this tall (a number is pixels), its contents in the middle: for lists whose rows carry different numbers of lines. */
+    minHeight?: number | string;
     className?: string;
 }
 
@@ -91,6 +94,8 @@ export function SessionItem({
     revokeLabel,
     variant = "card",
     actionIcon,
+    actions,
+    minHeight,
     className,
 }: SessionItemProps) {
     const inList = useInRowList();
@@ -102,14 +107,16 @@ export function SessionItem({
                 data-selected={selected || undefined}
                 data-running={running || undefined}
                 aria-busy={running || undefined}
+                style={minHeight != null ? { minHeight } : undefined}
                 // the button keeps its own small margin; a line without one keeps the row's
-                className={cn("group/session relative flex min-w-0 items-center gap-2 pl-(--row-x)", onRevoke ? "pr-1" : "pr-(--row-x)", inactive && "text-muted-foreground", className)}
+                className={cn("group/session relative flex min-h-8 min-w-0 items-center gap-2 pl-(--row-x) text-ui", onRevoke || actions != null ? "pr-1" : "pr-(--row-x)", inactive && "text-muted-foreground", className)}
             >
                 {(selected || running) && <NavStateIndicator active={selected} running={running} />}
-                {icon != null && <span className="flex size-4 shrink-0 items-center justify-center text-foreground">{icon}</span>}
+                {icon != null && <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5">{icon}</span>}
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {running && (labels?.running ?? runningLabel) != null && <span className="sr-only">{labels?.running ?? runningLabel}</span>}
                 {time != null && <span className="shrink-0 text-2xs text-muted-foreground">{time}</span>}
+                {actions != null && <span className="flex shrink-0 items-center opacity-0 group-hover/session:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100">{actions}</span>}
                 {/* the current session cannot be signed out here: its place is kept so the times stay in a column */}
                 {current && onRevoke && <span aria-hidden className="size-6 shrink-0" />}
                 {!current && onRevoke && (
@@ -140,38 +147,38 @@ export function SessionItem({
             data-selected={selected || undefined}
             data-running={running || undefined}
             aria-busy={running || undefined}
-            className={cn("@container relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 p-3", !inList && rowBoxClass, className)}
+            style={minHeight != null ? { minHeight } : undefined}
+            className={cn("@container relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-2 p-3", !inList && rowBoxClass, className)}
         >
             {(selected || running) && (
-                <NavStateIndicator
-                    active={selected}
-                    running={running}
-                    data-session-activity-rail
-                    // between the edge and the mark, which starts at 12px
-                    style={{ left: 4 }}
-                />
+                <NavStateIndicator active={selected} running={running} data-session-activity-rail />
             )}
             {running && (labels?.running ?? runningLabel) != null && <span className="sr-only">{labels?.running ?? runningLabel}</span>}
-            {icon != null && <IconTile size="sm" className="col-start-1 row-span-3 row-start-1">{icon}</IconTile>}
-            <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-2", stacks && "@max-[22rem]:col-span-2")}>
+            {/* bare, level with the name */}
+            {icon != null && <span aria-hidden className="col-start-1 row-start-1 flex h-5 w-4 items-center justify-center self-start text-muted-foreground [&_svg]:size-4">{icon}</span>}
+            <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-2", stacks && "@max-[22rem]:col-end-4")}>
                 <span title={typeof name === "string" ? name : undefined} className={cn("min-w-0 flex-1 truncate text-ui font-medium", inactive && "text-muted-foreground")}>{name}</span>
                 {current && <Badge variant="success">{labels?.current ?? currentLabel ?? "Current"}</Badge>}
                 {inactive && time == null && <Badge>{labels?.inactive ?? inactiveLabel ?? "Inactive"}</Badge>}
             </div>
-            {detail && <div title={typeof detail === "string" ? detail : undefined} className="col-start-2 row-start-2 min-w-0 truncate text-2xs text-muted-foreground @max-[22rem]:col-span-2">{detail}</div>}
+            {detail && <div title={typeof detail === "string" ? detail : undefined} className="col-start-2 row-start-2 min-w-0 truncate text-xs text-muted-foreground @max-[22rem]:col-end-4">{detail}</div>}
             {where && (
-                <div title={[ip, current ? null : time].filter((x) => typeof x === "string").join(" · ") || undefined} className="col-start-2 row-start-3 flex h-[1lh] min-w-0 flex-wrap gap-x-2 overflow-hidden text-2xs tabular-nums text-muted-foreground">
+                <div title={[ip, current ? null : time].filter((x) => typeof x === "string").join(" · ") || undefined} className="col-start-2 row-start-3 flex h-[1lh] min-w-0 flex-wrap gap-x-2 overflow-hidden text-xs tabular-nums text-muted-foreground">
                     {/* a time that does not fit beside the address wraps out of sight, whole; the title keeps it */}
                     {ip != null && <span className="max-w-full truncate">{ip}</span>}
                     {time != null && !current && <span className="max-w-full truncate">{time}</span>}
                 </div>
             )}
-            {!current && onRevoke && (
-                <TextAction size="md" tone="danger" onClick={onRevoke} disabled={revoking} aria-busy={revoking || undefined}
-                    className={cn("col-start-3 row-span-3 row-start-1 -mr-1 justify-self-end", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
-                    {revoking && <Spinner size="sm" />}
-                    {revokeName}
-                </TextAction>
+            {(actions != null || (!current && onRevoke)) && (
+                <div className={cn("col-start-3 row-span-3 row-start-1 -mr-1 flex items-center gap-1 justify-self-end", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
+                    {actions}
+                    {!current && onRevoke && (
+                        <TextAction size="md" tone="danger" onClick={onRevoke} disabled={revoking} aria-busy={revoking || undefined}>
+                            {revoking && <Spinner size="sm" />}
+                            {revokeName}
+                        </TextAction>
+                    )}
+                </div>
             )}
         </div>
     );

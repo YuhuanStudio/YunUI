@@ -150,6 +150,16 @@ interface ImageLightboxProps {
     alt?: string;
     /** Words under the picture, in place of the `alt` line. An item's own `caption` wins while it is shown. */
     caption?: React.ReactNode;
+    /**
+     * The address of an item, asked for only when it is needed: the one shown and its two neighbours. For signed or
+     * fetched pictures. Until it answers, `item.src` is shown as a stand-in (a thumbnail, or "" for none).
+     * Answers are kept until the viewer shuts.
+     */
+    loadSrc?: (item: LightboxItem, index: number) => string | Promise<string>;
+    /** Fetch the two neighbours' pictures ahead. @defaultValue true with `loadSrc`, else false */
+    preload?: boolean;
+    /** `false` takes the download button away; a function replaces what it does. @defaultValue true */
+    download?: boolean | ((item: LightboxItem, index: number) => void);
     /** Accessible dialog name; defaults to alt or the host's content translation. */
     label?: string;
     isOpen: boolean;
@@ -165,7 +175,7 @@ interface ImageLightboxProps {
  * (Esc / +/- / R). Views an image (`src`) or any custom `children` (e.g. an
  * inline SVG diagram). Rendered into a portal on `document.body`.
  */
-declare function ImageLightbox({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions }: ImageLightboxProps): React.JSX.Element | null;
+declare function ImageLightbox({ src: ownSrc, alt: ownAlt, caption: ownCaption, label, isOpen, onClose, children, items, index, defaultIndex, onIndexChange, type: ownType, actions, loadSrc, preload, download }: ImageLightboxProps): React.JSX.Element | null;
 
 interface ContentImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     /** Open a zoom/rotate/download lightbox on click or keyboard activation. @defaultValue true */

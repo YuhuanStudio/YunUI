@@ -138,7 +138,7 @@ export function AutomationSentence({ parts, onChange, title, enabled, onEnabledC
                 })}
             </div>
             {onEnabledChange || lastRun != null ? (
-                <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-hairline px-4 py-2">
+                <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 pb-2">
                     {onEnabledChange ? (
                         <span className="flex items-center gap-2 text-xs font-medium text-soft">
                             <Switch checked={enabled ?? false} onCheckedChange={onEnabledChange} disabled={disabled} label={L.toggle} />

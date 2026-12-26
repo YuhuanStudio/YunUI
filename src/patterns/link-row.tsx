@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
-import { rowBoxClass, useInRowList } from "./row-list";
+import { listedRowClass, rowBoxClass, useInRowList } from "./row-list";
 
 // =====================================================
 // LINK ROW
@@ -40,7 +40,7 @@ export function LinkRow({ icon, title, description, href, external, className }:
         </>
     );
 
-    const cls = cn(!listed && rowBoxClass, "flex min-h-11 items-center gap-2 px-3 py-2 transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset", className);
+    const cls = cn("flex min-h-11 items-center gap-2 py-2 transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset", listed ? cn(listedRowClass, "px-2") : cn(rowBoxClass, "px-3"), className);
 
     if (external) {
         return (

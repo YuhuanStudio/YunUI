@@ -48,7 +48,7 @@ const options: PickerOption[] = [
 
 `filters` 收在搜尋框旁的按鈕裡，啟用的條件須全部符合。傳入 `filters` 就會顯示搜尋列，與選項數量無關。分組不只一個且選項超過八個時，分組也列在那裡。
 
-`pinned` 的列排在最前面，歸在自己的標題下，掛在左側線位置的一條細軌上；選取的列處，細軌變成粗實線。`onTogglePin` 在每列末端加釘選按鈕。指標指向該列或按鈕取得焦點時顯示，觸控螢幕上一直顯示。
+`pinned` 的列排在最前面，歸在自己的標題下。左側的線一直都在，平常是細的；指到那一列時變粗，選取時變成實心。`onTogglePin` 在每列末端加釘選按鈕。指標指向該列或按鈕取得焦點時顯示，觸控螢幕上一直顯示。
 
 <ComponentPreview title="篩選與釘選">
   <PickerFilterDemo />
@@ -89,6 +89,16 @@ const options: PickerOption[] = [
 ## 建立在它之上的元件
 
 [CustomSelect](/docs/components/custom-select)、[ModelSelect](/docs/ai/model-select) 和 [ModelMultiSelect](/docs/ai/model-multi-select) 就是換了 prop 名稱的 `Picker`，[Combobox](/docs/components/combobox) 畫的是同樣的列。它們照常可用。內建文字都能用 `labels` 替換。
+
+## 標籤輸入
+
+`multiple` 加 `allowCustom` 且沒有選項時，就是一個直接輸入的欄位，不彈出清單。按 Enter 或輸入分隔符號結束一個值；貼上的清單按逗號、空格和換行切開；在空欄位按 Backspace 刪除最後一個；離開欄位時已輸入的內容會收下。`validate` 回傳值有問題的原因：該值不會加入，留在欄位裡供修改，原因顯示在下方。
+
+有選項時清單照常運作，貼到搜尋框的清單會變成多個值，只按逗號和換行切開，帶空格的名稱保持完整。`split` 可改變切分位置。
+
+<ComponentPreview title="Tags input">
+  <TagsInputDemo lang="zh-TW" />
+</ComponentPreview>
 
 ## 屬性
 

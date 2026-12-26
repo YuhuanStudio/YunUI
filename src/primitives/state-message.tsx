@@ -4,7 +4,6 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "./button";
-import { IconTile } from "./icon-tile";
 import { Spinner } from "./spinner";
 
 export interface StateMessageProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -64,9 +63,9 @@ export function StateMessage({
         : line
             ? (icon ?? (status === "error" ? <AlertCircle size={14} aria-hidden /> : null))
             : (icon != null || status === "error") && (
-                <IconTile size={size === "panel" ? 32 : 40} aria-hidden="true" className={cn("[&_svg]:stroke-[1.75]", status === "error" && "bg-error-soft text-error")}>
+                <span aria-hidden="true" className={cn("flex shrink-0 text-muted-foreground [&_svg]:size-4", size !== "panel" && "[&_svg]:size-5", status === "error" && "text-error")}>
                     {icon ?? <AlertCircle />}
-                </IconTile>
+                </span>
             );
     return (
         <div
@@ -75,7 +74,7 @@ export function StateMessage({
             data-size={size}
             role={status === "error" ? "alert" : undefined}
             aria-busy={status === "loading" || undefined}
-            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-3", size === "screen" && "max-w-none", className)}
+            className={cn("mx-auto flex w-full items-center justify-center text-center", ROOM[size], !line && "max-w-sm gap-2", size === "screen" && "max-w-none", className)}
             {...props}
         >
             {mark}

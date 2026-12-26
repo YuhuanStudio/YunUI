@@ -173,7 +173,15 @@ export function onAnswerKey(event: KeyboardEvent<HTMLElement>) {
 export type AgentAnswer = "allow" | "always" | "deny";
 
 /** Attributes a host hangs on an answer's button, for its own styles, tests and analytics. */
-export type AgentAnswerAttributes = { [key: `data-${string}`]: string | undefined; [key: `aria-${string}`]: string | boolean | undefined };
+export type AgentAnswerAttributes = {
+    [key: `data-${string}`]: string | undefined;
+    [key: `aria-${string}`]: string | boolean | undefined;
+    /** -1 keeps an answer out of the Tab order, where the host gives it a key of its own. */
+    tabIndex?: number;
+};
+
+/** `true` draws each answer's number. A map draws the host's own hint instead, by answer id ("allow", "always", "deny" or its own). */
+export type AgentKeyHints = boolean | Readonly<Record<string, ReactNode>>;
 
 /** An answer of the host's own, beside allow, always and deny. */
 export interface AgentExtraAnswer {
@@ -185,13 +193,15 @@ export interface AgentExtraAnswer {
 }
 
 /** The answers to a request: one solid, the rest quiet. */
-export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, answers: extra = [], onAnswer, attributes, busy, disabled, busyLabel, choice, keyHints }: {
+export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onAlways, onDeny, denyShown = true, answers: extra = [], onAnswer, attributes, busy, disabled, busyLabel, choice, keyHints }: {
     allowLabel: string;
     alwaysLabel?: string;
     denyLabel: string;
     onAllow?: () => void;
     onAlways?: () => void;
     onDeny?: () => void;
+    /** False where there is no way to refuse: nothing is drawn, rather than a dead button. */
+    denyShown?: boolean;
     /** Drawn between the allowing answers and the refusing one. */
     answers?: readonly AgentExtraAnswer[];
     onAnswer?: (answerId: string) => void;
@@ -203,8 +213,8 @@ export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onA
     busyLabel?: string;
     /** The current answer, when the host knows it; otherwise the one last pressed. */
     choice?: AgentAnswer | (string & {});
-    /** Draws each answer's number key. */
-    keyHints?: boolean;
+    /** Draws each answer's number key, or the host's own hint. */
+    keyHints?: AgentKeyHints;
 }) {
     const [pressed, setPressed] = useState<string>();
     const chosen = choice ?? pressed;
@@ -212,13 +222,16 @@ export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onA
         { id: "allow", label: allowLabel, run: onAllow, shown: true, attributes: attributes?.allow },
         { id: "always", label: alwaysLabel, run: onAlways, shown: Boolean(alwaysLabel && onAlways), attributes: attributes?.always },
         ...extra.map((answer) => ({ id: answer.id, label: answer.label, run: onAnswer && (() => onAnswer(answer.id)), shown: true, disabled: answer.disabled, attributes: answer.attributes })),
-        { id: "deny", label: denyLabel, run: onDeny, shown: true, attributes: attributes?.deny },
+        { id: "deny", label: denyLabel, run: onDeny, shown: denyShown, attributes: attributes?.deny },
     ].filter((answer) => answer.shown);
     const off = disabled || busy;
     return (
         <div className="flex flex-wrap items-center gap-1">
-            {answers.map((answer, index) => (
+            {answers.map((answer, index) => {
+                const hint = typeof keyHints === "object" ? keyHints[answer.id] : keyHints ? index + 1 : undefined;
+                return (
                 <Button
+                    aria-keyshortcuts={String(index + 1)}
                     {...answer.attributes}
                     key={answer.id}
                     type="button"
@@ -226,15 +239,15 @@ export function AgentDecision({ allowLabel, alwaysLabel, denyLabel, onAllow, onA
                     variant={answer.id === "allow" ? "primary" : "ghost"}
                     data-agent-answer={answer.id}
                     aria-current={chosen === answer.id ? "true" : undefined}
-                    aria-keyshortcuts={String(index + 1)}
                     disabled={off || answer.disabled || !answer.run}
                     onClick={() => { if (off) return; setPressed(answer.id); answer.run?.(); }}
                 >
                     {chosen === answer.id ? <Check aria-hidden className="size-3.5" /> : null}
                     {answer.label}
-                    {keyHints ? <kbd aria-hidden className="ml-1 font-mono text-2xs font-normal">{index + 1}</kbd> : null}
+                    {hint != null ? <kbd aria-hidden className="ml-1 font-mono text-2xs font-normal">{hint}</kbd> : null}
                 </Button>
-            ))}
+                );
+            })}
             {busy && busyLabel ? <span role="status" className="text-xs text-muted-foreground">{busyLabel}</span> : null}
         </div>
     );

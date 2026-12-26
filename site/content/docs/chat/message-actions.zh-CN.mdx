@@ -1,0 +1,48 @@
+---
+title: 消息操作
+description: 消息下方的复制、重试、评分、朗读与分享。
+---
+
+`MessageActions` 是一条消息可做之事的一排按钮。只有提供了所需内容或回调的控件才会出现，实际工作由你的应用完成：组件不会发送、朗读或分享任何东西。在 `AgentChat` 中给某一行 `actionBar`，或用 `renderActionBar` 给每条回复。
+
+## 导入
+
+```tsx
+import { MessageActions } from "@yuhuanowo/yunui/chat";
+```
+
+## 互动示例
+
+<ComponentPreview compactPadding title="MessageActions">
+  <MessageActionsDemo lang="zh-CN" />
+</ComponentPreview>
+
+## 在对话中
+
+```tsx
+<AgentChat
+  messages={[{
+    id: "a1",
+    role: "assistant",
+    content: answer,
+    actionBar: {
+      copy: { markdown: answer, text: plainAnswer },
+      onRetry: (modelId) => regenerate("a1", modelId),
+      retryModels: [{ id: "opus", label: "Opus" }],
+      onBranch: () => branchFrom("a1"),
+      onRate: (rating, detail) => rate("a1", rating, detail),
+      reasons: ["Not correct", "Too long"],
+    },
+  }]}
+  composer={composer}
+/>
+```
+
+- 最后一条回复的按钮始终可见。较早的回复和你自己的消息在指向或用键盘到达时显示。位置一直保留，内容不会跳动。触屏上总是显示。
+- 回复生成中按钮不显示，但那一行预留着。
+- 窄于 640px 时只保留复制、重试和更多；评分移进菜单。
+- 朗读：应用朗读时把 `speaking` 设为真，按钮栏会显示停止键。
+
+## 属性
+
+<PropsTable name="MessageActions" />

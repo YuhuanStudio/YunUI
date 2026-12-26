@@ -15,8 +15,9 @@
   /* The line at the block's own edge, over its 12px of padding: the code itself does not move. Syntax colours
    * stay above AA on a tint this light (12% put red at 4.17:1 in light mode). */
   display: block;
-  margin-inline: -0.75rem;
-  padding-inline: 0.75rem;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 6px;
   position: relative;
   background: color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
@@ -104,7 +105,20 @@
   min-height: 1.5em;
 }
 
-/* Diff decorations */
+/* Diff decorations: 4px in from the block's edges, a run of them one rounded shape */
+.shiki-wrapper .line.diff {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}
+.shiki-wrapper .line.diff:not(.line.diff + .line.diff) {
+  border-start-start-radius: 6px;
+  border-start-end-radius: 6px;
+}
+.shiki-wrapper .line.diff:not(:has(+ .line.diff)) {
+  border-end-start-radius: 6px;
+  border-end-end-radius: 6px;
+}
+
 .shiki-wrapper .line.diff.add {
   background-color: color-mix(in srgb, var(--success) 12%, transparent);
 }
