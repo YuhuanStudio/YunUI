@@ -101,6 +101,7 @@ const ALLOWED = new Set([
   "[data-accent-source=\"brand\"] ::selection",
   "[data-accent-source=\"brand\"] :is(.dark, .true-black)",
   "[data-yunui-density=\"compact\"] .shiki-wrapper code",
+  "[id^=\"dyunui-mermaid-\"] *", // only under reduced motion, and only in the box Mermaid measures in
   "[data-yunui-density=\"compact\"] .yunui-progress > *",
   "[data-yunui-density=\"compact\"] .yunui-table .yunui-th button",
   "[data-yunui-density=\"compact\"] .yunui-table-responsive td::before",

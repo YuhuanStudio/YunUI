@@ -114,6 +114,12 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- Opening or closing a `DropdownMenu`, `Select` or `Dialog` no longer styles the whole host page again: 27,000 elements twice on a table of 1000 rows, now about 15.
+- On a touch screen, a tap beside an open `DropdownMenu` or `Select` closes it and no longer presses what lies under it.
+- "Select all" over many `Checkbox` rows starts no transitions in boxes nobody touches: 512 to 120 ms at the longest for 1000 rows (4x slowed).
+- Long transcripts: rows away from the view are no longer laid out or painted.
+- Charts: much cheaper updates and hover. `ColumnChart` draws the highest value of each group where there are more columns than pixels to show them; the arrow keys still visit every value.
+- `LiveSparkline`, `HugWidth`, `AgentLoading`, `StepSlider` and `FloatingPanel` do less work at rest and while scrolling.
 - With a brand chosen, a wrapped `Segmented`, a selected `ChoiceCard` and the line beside a highlighted line of code follow it. Brand colour used as text (today in the calendar, the current step, the step slider's name, the accent `Alert`) takes the readable shade on dark pages.
 - `MermaidDiagram` fills its box again when the system asks for less motion: it was drawn small in the corner of a canvas four times too large.
 - Agent and tool rows keep the words of a failed, waiting or warning state on a narrow screen, where only a coloured dot was left; the title is cut instead.

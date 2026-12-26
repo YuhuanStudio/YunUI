@@ -46,11 +46,13 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
                 id={id}
                 onClick={() => !disabled && onCheckedChange?.(checked !== true)}
                 disabled={disabled}
+                // Only the box at hand fades: "select all" over a thousand rows ran some six transitions in every one of
+                // them, most out of sight, and each told React three times.
                 // the box is 18px: the pressable area reaches 24px, and further for a finger
                 className={`
                     relative after:absolute after:-inset-[5px] after:content-[''] [@media(pointer:coarse)]:after:-inset-3
                     size-[18px] shrink-0 rounded-md border-2 flex items-center justify-center
-                    transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-(--dur-fast) ease-(--ease-standard)
+                    [&:is(:hover,:focus,:active)]:transition-[color,background-color,border-color,box-shadow,transform] [&:is(:hover,:focus,:active)]:duration-(--dur-fast) [&:is(:hover,:focus,:active)]:ease-(--ease-standard)
                     focus-ring
                     ${filled
                         ? "bg-primary border-primary text-primary-foreground"

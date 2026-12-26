@@ -6,6 +6,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { chain, ElementProxy, useKeptRef, useLatch, useOpenState } from "../lib/lazy-overlay";
+import { PageShield } from "../lib/page-shield";
 import { panelClass, rowHeadingClass } from "./parts";
 
 type RootProps = React.ComponentProps<typeof DropdownMenuPrimitive.Root>;
@@ -190,6 +191,8 @@ export const DropdownMenuContent = React.forwardRef<
     const { context, menu, wanted } = useHost(props.forceMount);
     if (menu && !wanted) return null;
     const content = (
+        <>
+        {context?.open && context.modal && <PageShield />}
         <DropdownMenuPrimitive.Portal>
             <DropdownMenuPrimitive.Content
                 ref={ref}
@@ -206,6 +209,7 @@ export const DropdownMenuContent = React.forwardRef<
                 {...props}
             />
         </DropdownMenuPrimitive.Portal>
+        </>
     );
     return menu ? <MenuHost menu={menu}>{content}</MenuHost> : content;
 });

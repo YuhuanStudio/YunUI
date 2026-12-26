@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useCalmPage } from "../lib/page-shield";
 import { dialogClass, IconAction } from "./parts";
 import { footerClass, scrimClass, titleClass } from "./modal/anatomy";
 
@@ -23,11 +24,17 @@ export const DialogPortal = DialogPrimitive.Portal;
 /** Element that closes the dialog when activated. */
 export const DialogClose = DialogPrimitive.Close;
 
+/** Inside the overlay: there only while the overlay is, whatever `forceMount` and `open` say. */
+function CalmPage() {
+    useCalmPage();
+    return null;
+}
+
 /** Dimmed backdrop behind the dialog content. */
 export const DialogOverlay = React.forwardRef<
     React.ComponentRef<typeof DialogPrimitive.Overlay>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
     <DialogPrimitive.Overlay
         ref={ref}
         className={cn(
@@ -38,7 +45,10 @@ export const DialogOverlay = React.forwardRef<
             className
         )}
         {...props}
-    />
+    >
+        <CalmPage />
+        {children}
+    </DialogPrimitive.Overlay>
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 

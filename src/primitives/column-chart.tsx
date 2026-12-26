@@ -60,7 +60,22 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
   const left = Math.max(26, Math.ceil(Math.max(...labels.map((l) => l.length)) * 6.4) + 12);
   const plotW = Math.max(40, width - left - M.right);
   const plotH = Math.max(40, height - M.top - M.bottom);
-  const n = Math.max(1, data.length);
+  // No screen shows more columns than it has room for at 3 px each (2 of ink, 1 of gap): past that one column stands
+  // for several samples and is as high as the highest of them, so a peak is never lost. The readout names a sample.
+  const per = Math.max(1, Math.ceil(data.length / Math.max(1, Math.floor(plotW / 3))));
+  const shown = useMemo(() => {
+    if (per === 1) return data;
+    const bins: ((typeof data)[number] & { peak: number })[] = [];
+    for (let start = 0; start < data.length; start += per) {
+      let peak = start;
+      for (let i = start + 1; i < Math.min(start + per, data.length); i++) if (data[i]!.value > data[peak]!.value) peak = i;
+      bins.push({ ...data[start]!, value: data[peak]!.value, peak });
+    }
+    return bins;
+  }, [data, per]);
+  /** The column a sample stands in. */
+  const at = (i: number) => Math.floor(i / per);
+  const n = Math.max(1, shown.length);
   const band = plotW / n;
   const bw = Math.max(2, Math.min(24, band - 3));
   const y = (v: number) => plotH - (v / top) * plotH;
@@ -87,12 +102,13 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
     );
   };
   // the columns are built from the data and the size; a move of the pointer leaves them alone
-  const columns = useMemo(() => data.map(column), [data, top, plotH, band, bw, k, color]); // eslint-disable-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => shown.map(column), [shown, top, plotH, band, bw, k, color]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMove = (e: PointerEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * n)));
-    setActive(data.length ? i : null);
+    const bin = shown[i] as { peak?: number } | undefined;
+    setActive(data.length ? (bin?.peak ?? i) : null);
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!data.length) return;
@@ -110,7 +126,7 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
     e.preventDefault();
   };
   const d = active != null ? data[active] : undefined;
-  const cx = (i: number) => left + band * i + band / 2;
+  const cx = (i: number) => left + band * at(i) + band / 2;
   /** A label over an edge column stays inside the chart. */
   const edge = (i: number) => (cx(i) > width - 40 ? "end" : "middle");
 
@@ -141,9 +157,9 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
           ))}
           {/* dimmed as one: fading each column of a few hundred by itself restyled every one on every frame of the fade */}
           <g className="yunui-column-bar" opacity={active == null ? 1 : 0.55}>{columns}</g>
-          {active != null && data[active] && column(data[active]!, active)}
+          {active != null && data[active] && column(shown[at(active)]!, at(active))}
           {maxIdx >= 0 && max > 0 && !markers?.some((m) => m.id === data[maxIdx]!.id) && (
-            <text {...axisText} x={band * maxIdx + band / 2} y={y(max) - 5} textAnchor={edge(maxIdx)} fontWeight={600} fill="var(--color-foreground)">
+            <text {...axisText} x={band * at(maxIdx) + band / 2} y={y(max) - 5} textAnchor={edge(maxIdx)} fontWeight={600} fill="var(--color-foreground)">
               {formatValue(max)}
             </text>
           )}
@@ -152,8 +168,8 @@ export function ColumnChart({ data, ariaLabel, height = 150, formatValue = (v) =
             if (i < 0) return null;
             return (
               <g key={m.id} data-marker={m.id}>
-                <line x1={band * i + band / 2} x2={band * i + band / 2} y1={-4} y2={plotH} stroke="var(--chart-marker)" shapeRendering="crispEdges" />
-                <text {...axisText} x={band * i + band / 2 + (edge(i) === "end" ? -4 : 4)} y={-3} textAnchor={edge(i) === "end" ? "end" : "start"}>
+                <line x1={band * at(i) + band / 2} x2={band * at(i) + band / 2} y1={-4} y2={plotH} stroke="var(--chart-marker)" shapeRendering="crispEdges" />
+                <text {...axisText} x={band * at(i) + band / 2 + (edge(i) === "end" ? -4 : 4)} y={-3} textAnchor={edge(i) === "end" ? "end" : "start"}>
                   {m.label}
                 </text>
               </g>

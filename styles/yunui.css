@@ -2513,6 +2513,12 @@ select.input option,
   }
 }
 
+/* The scroll lock that Radix uses writes this variable on the body; inherited, it had every element of the page styled again. */
+@property --removed-body-scroll-bar-size {
+  syntax: "*";
+  inherits: false;
+}
+
 /* Reduced-motion reset — when the user asks for less motion, neutralize all
    animations/transitions (skeleton shimmer, marquee, shimmer buttons, pulses,
    typing cursors, particles, framer-motion, Radix data-state animations…).
