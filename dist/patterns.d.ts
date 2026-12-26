@@ -2,8 +2,8 @@ import * as React$1 from 'react';
 import React__default, { ReactNode, ElementType, HTMLAttributes, RefObject, CSSProperties, ButtonHTMLAttributes } from 'react';
 export { a as CodeBlock, C as CodeLine } from './code-block-CPEYKppD.js';
 export { C as ConfidenceBand, f as ConfidenceSummary, F as Footer, a as FooterLink, b as FooterProps, c as FooterSection, d as FooterSocial, N as NavLink, e as Navbar, g as TokenAlternative, h as TokenConfidence, i as TokenConfidenceLabels, T as TokenConfidenceProps, j as TokenProb, k as confidenceBand, p as probability, s as summarizeConfidence } from './footer-eUlRYWdO.js';
-import { W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-BQ9oZ_Zu.js';
-export { I as IconTile, b as IconTileProps } from './pager-BQ9oZ_Zu.js';
+import { W as WeekStart, C as CopyButtonLabels, P as PagerProps, a as PagerLabels, F as FieldProps } from './pager-DNLbDZ01.js';
+export { I as IconTile, b as IconTileProps } from './pager-DNLbDZ01.js';
 import { S as SegmentTone } from './segmented-bar-NNk39y8w.js';
 
 declare function BackgroundEffects(): React$1.JSX.Element;
@@ -682,7 +682,7 @@ type MediaStatus = "pending" | "processing" | "completed" | "failed";
 interface MediaResult {
     /** Stable id (used as React key and passed back to callbacks). */
     id: string;
-    /** Source URL of the finished media (may be a signed URL that can expire). */
+    /** Source URL of the finished media (may be a signed URL that can expire). With `loadSrc` it may be "". */
     url: string;
     /** How to render the media. Defaults to `"image"`. */
     kind?: "image" | "video" | "audio";
@@ -756,6 +756,13 @@ interface MediaGalleryProps {
     onSelectionChange?: (ids: string[]) => void;
     /** The host's buttons for the selection ("Delete", "Download"), in the header while something is selected. */
     selectionActions?: (ids: string[]) => ReactNode;
+    /**
+     * The address of an item, asked for only when its tile nears the view (and by the viewer for the pictures it
+     * shows). Its room is held meanwhile. Pictures with a plain `url` are fetched by the browser as they near it.
+     */
+    loadSrc?: (item: MediaResult) => string | Promise<string>;
+    /** `false` takes the grid and list switch away. @defaultValue true */
+    viewToggle?: boolean;
     /** Headings by the day of `item.date`, in the order the items come. */
     groupByDate?: boolean;
     /** Optional heading rendered above the gallery. */
@@ -771,11 +778,11 @@ interface MediaGalleryProps {
  * status, progress, expiry handling, and download/delete/preview controls.
  * Shared across generation pages so every modality renders results identically.
  */
-declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, itemActions, onToggleFavorite, selectedIds, defaultSelectedIds, onSelectionChange, selectionActions, groupByDate, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
+declare function MediaGallery({ items, viewMode, onViewModeChange, onDownload, onDelete, onRetry, onPreview, itemActions, onToggleFavorite, selectedIds, defaultSelectedIds, onSelectionChange, selectionActions, groupByDate, loadSrc, viewToggle, title, empty, labels, className, }: MediaGalleryProps): React$1.JSX.Element;
 
 type BannerTone = "info" | "warning" | "critical" | "success" | "neutral";
 interface BannerProps {
-    /** Tone — drives the surface, border, title and icon color. */
+    /** Tone — the colour of the glyph; `critical` also tints the ground. */
     tone?: BannerTone;
     /** Leading icon; defaults to a tone-appropriate glyph (pass `null` to omit). */
     icon?: ReactNode;
@@ -792,6 +799,8 @@ interface BannerProps {
     onDismiss?: () => void;
     /** Name of the dismiss button. @defaultValue "Dismiss" */
     dismissLabel?: string;
+    /** The word for the tone, heard by screen readers before the title. */
+    kindLabel?: string;
     /** ARIA live role, for a notice that appears while the user is working (e.g. `status`). */
     role?: "status" | "alert";
     className?: string;
@@ -1468,11 +1477,13 @@ interface ArchiveCalendarProps {
     formatDayLabel?: (date: string) => string;
     /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
     weekStartsOn?: WeekStart;
+    /** The day that wears the ring, as YYYY-MM-DD; `null` for none. @defaultValue the reader's today */
+    today?: string | null;
     /** For the month headings, weekday initials and first column. @defaultValue the page's `lang` */
     locale?: string;
     className?: string;
 }
-declare function ArchiveCalendar({ dates, href, maxMonths, weekdays: weekdaysProp, formatMonth: formatMonthProp, weekStartsOn: weekStartsOnProp, locale: localeProp, formatCount, formatDayLabel, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
+declare function ArchiveCalendar({ dates, href, maxMonths, weekdays: weekdaysProp, formatMonth: formatMonthProp, weekStartsOn: weekStartsOnProp, locale: localeProp, formatCount, formatDayLabel, today: todayProp, className, }: ArchiveCalendarProps): React$1.JSX.Element | null;
 
 type StatusPillTone = "neutral" | "success" | "warning" | "danger" | "info";
 interface StatusPillProps extends HTMLAttributes<HTMLElement> {
@@ -1483,7 +1494,7 @@ interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     tone?: StatusPillTone;
     /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
     valueMinCh?: number;
-    /** Leading status dot in the tone colour. Default true. */
+    /** Leading status dot in the tone colour. Default: shown, except on a `neutral` reading in a row. */
     dot?: boolean;
     /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
     icon?: ReactNode;
@@ -1502,7 +1513,7 @@ interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     asChild?: boolean;
     className?: string;
 }
-declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
+declare function StatusPill({ label, value, valueMinCh, tone, dot, icon, help, flat: flatProp, asChild, className, children, ...rest }: StatusPillProps): React$1.JSX.Element;
 interface StatusPillBarProps {
     /** Accessible name of the band ("Last request"). */
     ariaLabel?: string;
@@ -1599,7 +1610,8 @@ interface DisclosureCardProps {
     /** The section body, rendered while open. */
     children?: ReactNode;
 }
-/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as its header. */
+/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as
+ *  its header. Put side by side (siblings, no gap), several join into one card of rows. */
 declare function DisclosureCard({ title, summary, defaultOpen, open, onOpenChange, className, children, }: DisclosureCardProps): React$1.JSX.Element;
 
 type DetailTone = "neutral" | "success" | "warning" | "error";

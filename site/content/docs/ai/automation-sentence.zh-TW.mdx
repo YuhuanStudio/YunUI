@@ -1,4 +1,4 @@
-寫成一句話的自動化規則，可變的部分是膠囊控制項：從清單挑選、輸入文字或設定時間。底部放開關和上次執行時間。
+寫成一句話的規則。可變的部分是帶淺色底的文字：按它來選擇，或直接在上面輸入。底部是開關與上次執行時間。
 
 ## 匯入
 
@@ -32,6 +32,20 @@ import { AutomationSentence } from "@yuhuanowo/yunui/ai";
 `parts` 依順序排列；空格和標點寫在文字裡。`label` 是各個控制項的名稱，螢幕報讀器會把整句話讀作這一組的名稱。數值由 host 掌握；各語言可以自由調整 parts 的順序。
 
 它適合只有幾個可變部分的簡短規則。欄位很多或需要驗證時，做一個一般表單。
+
+## 書寫這句話
+
+傳入 `rules`（或 `suggest(text)`），這句話就能直接書寫。可能的後續文字以淺色出現在它將要在的位置：按 Tab、右方向鍵或點它即可採用，文字只是變深，位置不動。帶 `prompt`（如「時，就」）的規則輪到它時會自己出現，所以連按 Tab 就能寫完整條規則。多個候選列在文字下方（上下鍵選擇，Enter 確認）。Esc 關閉提示，之後 Tab 照常離開。Enter 或句號結束這句話。中文或日文輸入法組字期間不會補完。
+
+按某個值可以更換，在它的清單裡可以移除，值取得焦點時按 Backspace 或 Delete 也能移除。游標在開頭時按 Backspace 先選中前一個值，再按一次才刪除。
+
+規則還沒說完整時沒有開關，底部寫明缺什麼（第一個缺值的必填規則的 `missing`）。也可用 `complete` 自行決定。
+
+<ComponentPreview title="書寫">
+  <AutomationWritingDemo />
+</ComponentPreview>
+
+一條規則是 `{ id, label, options, prompt?, required?, missing?, after?, minLength? }`：`after` 規定輸入的片語之前必須是什麼。`suggest` 回傳 `{ typed, part, lead? }`，適合由伺服器或模型給出的後續文字；資料更新後重新繪製即可。用 `parts` 加 `onPartsChange` 為受控，`defaultParts` 為非受控。
 
 ## 屬性
 

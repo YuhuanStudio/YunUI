@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "../primitives";
 import { StateMessage } from "../primitives/state-message";
@@ -28,6 +28,11 @@ export interface DiffTableRow {
 export interface DiffTableLabels {
   title?: ReactNode;
   hint?: ReactNode;
+  /** The word before a row that would be taken away. Default "Remove". */
+  remove?: string;
+  /** And before one that would be added. Default "Add". */
+  add?: string;
+  /** Naming any column draws the rows as a table with these heads, in place of the sentences. */
   primaryColumn?: ReactNode;
   categoryColumn?: ReactNode;
   secondaryColumn?: ReactNode;
@@ -108,6 +113,7 @@ export function DiffTable({
   labels,
   className,
 }: DiffTableProps) {
+  const titleId = useId();
   const selected = new Set(selectedIds);
   const changeRows = rows.filter((row) => row.change !== "unchanged");
   // Disabled rows stay visible as context, but cannot be included in an apply request.
@@ -118,6 +124,8 @@ export function DiffTable({
   const additions = validSelected.filter((row) => row.change === "add").length;
   const changeCount = removals + additions;
   const locked = state !== "idle";
+  // A host that names its columns has columns to show; otherwise each row says in words what would happen to it.
+  const columns = Boolean(labels?.primaryColumn || labels?.categoryColumn || labels?.secondaryColumn);
   const requestStatus = stateText(state, labels ?? {}, resultCount ?? changeCount);
 
   const toggleRow = (row: DiffTableRow) => {
@@ -129,6 +137,44 @@ export function DiffTable({
     onSelectionChange(selectableRows.filter((candidate) => next.has(candidate.id)).map((candidate) => candidate.id));
   };
 
+  const rowProps = (row: DiffTableRow, interactive: boolean, included: boolean) => {
+    const changed = row.change !== "unchanged";
+    const accessibleLabel = row.accessibleLabel ?? row.primary;
+    return {
+      tabIndex: interactive ? 0 : undefined,
+      "aria-label": changed ? (labels?.includeRow?.(accessibleLabel) ?? `Include change: ${accessibleLabel}`) : undefined,
+      "aria-selected": changed ? included : undefined,
+      "aria-disabled": changed && !interactive ? true : undefined,
+      onClick: interactive ? () => toggleRow(row) : undefined,
+      onKeyDown: interactive ? (event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleRow(row);
+        }
+      } : undefined,
+    };
+  };
+
+  const renderLine = (row: DiffTableRow) => {
+    const changed = row.change !== "unchanged";
+    const included = changed && !row.disabled && selected.has(row.id);
+    const interactive = changed && !row.disabled && !locked && Boolean(onSelectionChange);
+    const verb = changed ? (row.change === "remove" ? labels?.remove ?? "Remove" : labels?.add ?? "Add") : null;
+    return (
+      <div key={row.id} {...rowProps(row, interactive, included)} role={changed ? "checkbox" : undefined} aria-checked={changed ? included : undefined} aria-selected={undefined} className={cn("flex min-w-0 items-start gap-2 rounded-xl px-2 py-1.5 transition-colors duration-(--dur-fast) focus-ring-inset", interactive && "cursor-pointer hover:bg-hover", changed && row.disabled && "opacity-50")}>
+        <span className="flex h-5 w-4 shrink-0 items-center justify-center">{changed ? <IncludedMark included={included} tone={row.change === "remove" ? "error" : "success"} /> : null}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-ui leading-5 text-foreground">{verb ? `${verb} ` : null}{row.primary}</span>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+            {row.categoryTone ? <span className={cn("size-1.5 shrink-0 rounded-full", CATEGORY_TONE[row.categoryTone])} aria-hidden="true" /> : null}
+            <span className="min-w-0 break-words">{row.category}</span>
+            {row.secondary != null && row.secondary !== "" ? <><span aria-hidden="true">·</span><span className="min-w-0 break-words">{row.secondary}</span></> : null}
+          </span>
+        </span>
+      </div>
+    );
+  };
+
   const renderRow = (row: DiffTableRow) => {
     const changed = row.change !== "unchanged";
     const included = changed && !row.disabled && selected.has(row.id);
@@ -136,22 +182,11 @@ export function DiffTable({
     const interactive = changed && !row.disabled && !locked && Boolean(onSelectionChange);
     // The fill says what kind of change the row is, the box alone whether it is taken: never two marks for one thing.
     const tint = !changed || row.disabled ? "" : removed ? "bg-error-soft" : "bg-success-soft";
-    const accessibleLabel = row.accessibleLabel ?? row.primary;
 
     return (
       <tr
         key={row.id}
-        tabIndex={interactive ? 0 : undefined}
-        aria-label={changed ? (labels?.includeRow?.(accessibleLabel) ?? `Include change: ${accessibleLabel}`) : undefined}
-        aria-selected={changed ? included : undefined}
-        aria-disabled={changed && !interactive ? true : undefined}
-        onClick={interactive ? () => toggleRow(row) : undefined}
-        onKeyDown={interactive ? (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleRow(row);
-          }
-        } : undefined}
+        {...rowProps(row, interactive, included)}
         className={cn(
           "transition-colors duration-(--dur-fast) focus-ring-inset [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl",
           tint,
@@ -170,7 +205,7 @@ export function DiffTable({
         </td>
         <td className="px-2 py-2 text-ui text-soft">
           <span className="flex items-center justify-between gap-2">
-            <span className={cn("min-w-0 break-words", included && removed && "line-through")}>{row.secondary}</span>
+            <span className="min-w-0 break-words">{row.secondary}</span>
             {changed ? <IncludedMark included={included} tone={removed ? "error" : "success"} /> : null}
           </span>
         </td>
@@ -182,12 +217,16 @@ export function DiffTable({
     <div className={cn("@container/diff w-full max-w-[380px]", className)} data-yunui="diff-table" data-diff-state={state}>
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 pb-2 pt-3">
-          <span className="min-w-0 text-ui font-semibold text-foreground">{labels?.title ?? "Proposed changes"}</span>
+          <span id={titleId} className="min-w-0 text-ui font-semibold text-foreground">{labels?.title ?? "Proposed changes"}</span>
           {state === "idle" && changeCount > 0 ? <span className="text-2xs text-muted-foreground">{labels?.hint ?? "Select the changes to apply"}</span> : null}
         </div>
 
         {rows.length === 0 ? (
           <StateMessage size="line" title={labels?.empty ?? "No changes"} />
+        ) : !columns ? (
+          <div role="group" aria-labelledby={titleId} className="flex flex-col px-2">
+            {rows.map(renderLine)}
+          </div>
         ) : (
           <div className="px-1">
           <table className="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1 text-left @max-[376px]/diff:block">

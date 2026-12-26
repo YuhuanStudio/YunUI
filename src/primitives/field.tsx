@@ -32,8 +32,11 @@ export interface FieldProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
     required?: boolean;
     /** The word "Optional" beside the label: for a form where most fields are required. */
     optional?: boolean;
-    /** Count the characters of the text control inside; its `maxLength` is the limit. */
-    count?: boolean;
+    /**
+     * Count the characters of the text control inside; its `maxLength` is the limit. It shows while the field has the
+     * focus and from four fifths of the limit on; `"always"` keeps it in sight.
+     */
+    count?: boolean | "always";
     /** A limit that does not stop the typing: the count turns red past it. */
     maxLength?: number;
     /** `stacked`: label over control. `row`: control at the far end (a Switch). `check`: control first (a Checkbox). @defaultValue "stacked" */
@@ -55,9 +58,10 @@ const tooMany = (left: number) => (left < 0 ? `${-left} ${left === -1 ? "charact
  * Checkbox and RadioGroup; they find the field by themselves.
  */
 export const Field = React.forwardRef<HTMLDivElement, FieldProps>(function Field(
-    { label, hint, error, required = false, optional = false, count = false, maxLength, layout = "stacked", action, id, labels, children, className, onInput, ...props },
+    { label, hint, error, required = false, optional = false, count: counting = false, maxLength, layout = "stacked", action, id, labels, children, className, onInput, ...props },
     ref,
 ) {
+    const count = !!counting;
     const auto = React.useId();
     const [adopted, setAdopted] = React.useState<string>();
     const controlId = adopted ?? id ?? auto;
@@ -77,18 +81,23 @@ export const Field = React.forwardRef<HTMLDivElement, FieldProps>(function Field
 
     const near = count && max !== undefined && max - text.length <= Math.max(1, Math.floor(max / 10));
     const message = error ? <FieldError id={messageId}>{error}</FieldError> : hint != null ? <p id={messageId} className="m-0 mt-1.5 text-xs text-muted-foreground">{hint}</p> : null;
-    const foot = message != null || count ? (
-        <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">{message}</div>
-            {count ? (
-                <p id={`${auto}-count`} data-over={over || undefined} className={cn("m-0 mt-1.5 shrink-0 text-xs tabular-nums", over ? "text-error" : "text-muted-foreground")}>
-                    {labels?.count?.(text.length, max) ?? (max === undefined ? String(text.length) : `${text.length}/${max}`)}
-                </p>
-            ) : null}
-        </div>
+    // out of sight until it matters, its place kept so that nothing moves
+    const calm = counting !== "always" && !(max !== undefined && text.length >= max * 0.8);
+    const tally = count ? (
+        <span id={`${auto}-count`} data-over={over || undefined} className={cn("shrink-0 text-xs leading-4 tabular-nums", over ? "text-error" : "text-muted-foreground", calm && "invisible group-focus-within/field:visible")}>
+            {labels?.count?.(text.length, max) ?? (max === undefined ? String(text.length) : `${text.length}/${max}`)}
+        </span>
     ) : null;
+    // at the end of the message's line; without a message, at the end of the label's
+    const foot = message == null ? null : (
+        <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0 flex-1">{message}</div>
+            {tally}
+        </div>
+    );
+    const end = message == null ? tally : null;
     const name = (
-        <Label id={labelId} htmlFor={controlId} size="sm" className={cn("min-w-0 text-foreground", layout !== "stacked" && "mb-0")}>
+        <Label id={labelId} htmlFor={controlId} size="sm" className={cn("min-w-0 text-foreground", layout !== "stacked" && "mb-0 leading-5")}>
             {label}
             {required ? <span aria-hidden="true" className="ml-0.5 text-error">*</span> : null}
             {optional && !required ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{labels?.optional ?? "Optional"}</span> : null}
@@ -105,7 +114,7 @@ export const Field = React.forwardRef<HTMLDivElement, FieldProps>(function Field
             {...props}
             ref={ref}
             data-yunui="field"
-            className={cn("min-w-0", className)}
+            className={cn("group/field min-w-0", className)}
             onInput={(event) => {
                 onInput?.(event);
                 const target = event.target as HTMLInputElement;
@@ -114,31 +123,39 @@ export const Field = React.forwardRef<HTMLDivElement, FieldProps>(function Field
         >
             {layout === "stacked" ? (
                 <>
-                    {action != null ? (
+                    {action != null || end != null ? (
                         <div className="flex items-baseline justify-between gap-3">
                             {name}
-                            <span className="shrink-0 text-xs">{action}</span>
+                            <span className="flex shrink-0 items-baseline gap-3 text-xs">
+                                {end}
+                                {action}
+                            </span>
                         </div>
                     ) : name}
                     {control}
                     {foot}
                 </>
             ) : layout === "row" ? (
-                <div className="flex min-h-9 items-center justify-between gap-4">
+                // the control is centred on the label's first line, however many lines follow it
+                <div className="flex items-start justify-between gap-4 py-2">
                     <div className="min-w-0 flex-1">
                         {name}
                         {foot}
                     </div>
-                    {action}
-                    {control}
+                    <span className="flex h-5 shrink-0 items-center gap-3">
+                        {end}
+                        {action}
+                        {control}
+                    </span>
                 </div>
             ) : (
                 <div className="flex items-start gap-2.5">
                     <span className="flex h-5 shrink-0 items-center">{control}</span>
-                    <div className="min-w-0 flex-1 [&>label]:leading-5">
+                    <div className="min-w-0 flex-1">
                         {name}
                         {foot}
                     </div>
+                    {end}
                     {action}
                 </div>
             )}

@@ -50,3 +50,13 @@ import { CapabilityIcon } from "@yuhuanowo/yunui/model";
 ```
 
 `hit-area` 是 CSS class（`styles/yunui.css`），不是组件。它给小控件一个不可见的 `::after`，居中于控件，两个方向都至少 24 × 24 px，且不改变版面。控件视觉上小于 24 px 时使用（11 px 关闭图标、小图标按钮）。`IconButton size="xs"` 已经带有它。同一样式表中手机与粗指针的放大只增加高度，是另一条通用规则。
+
+## 减少动效
+
+YunUI 默认跟随系统的“减少动态效果”。如果你的应用有自己的开关，把它传给 Provider：脚本动画（数字、实时图表、滑动）和 CSS 动画都会在整个页面停下。不传或传 `false` 时跟随系统。
+
+```tsx
+<YunUIProvider reducedMotion={settings.lessMotion}>
+  <App />
+</YunUIProvider>
+```

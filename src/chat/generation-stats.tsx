@@ -1,9 +1,9 @@
 "use client";
 
+import { IDBadge } from "../ai/id-badge";
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Badge } from "../primitives";
 import { HoverTip } from "../primitives/hover-tip";
 import { IconAction } from "../primitives/parts";
 import { formatCostUsd, formatTokenCount } from "../lib/format";
@@ -83,7 +83,7 @@ export interface GenerationStatsProps {
   /** The token count is an estimate (no usage from the server): drawn with a leading "~". */
   estimated?: boolean;
   /**
-   * `chips` (default): the model in a Badge and one quiet reading per metric. `inline`: muted text split by "·" on the message's
+   * `chips` (default): the model as a copyable id and one quiet reading per metric. `inline`: muted text split by "·" on the message's
    * header line ("in 28 · out 82 · 154.5 tok/s · TTFT 103 ms · 0.6 s"), the way chat apps show it.
    */
   variant?: "chips" | "inline";
@@ -179,7 +179,7 @@ function LiveReading({ text }: { text: string }) {
 
 /**
  * The readings of an assistant turn — token counts, throughput, latency, and
- * optionally cache, model, first-token time and cost. The model is a `Badge`;
+ * optionally cache, model, first-token time and cost. The model is an `IDBadge` (press to copy);
  * the readings are quiet words beside it. With `compact` it collapses into one info button with a tooltip.
  * Millisecond values are rounded for display (`144.89999…` prints `145 ms`).
  * Presentational and data-driven; pass labels for i18n (defaults are English).
@@ -362,9 +362,9 @@ export function GenerationStats({
   }
 
   return (
-    // one pill, the model's name; the readings are quiet words beside it, not a row of pills
+    // the model is an id one copies, the readings are quiet words beside it: no row of pills
     <div data-yunui="generation-stats" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground", className)}>
-      {model ? <Badge>{model}</Badge> : null}
+      {model ? <IDBadge text={model} /> : null}
       {has(inputTokens) && (
         <span className="whitespace-nowrap">
           {compactNumber(inputTokens)} {labels?.inputTokens ?? "in"}

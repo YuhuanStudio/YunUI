@@ -29,7 +29,8 @@ export interface DisclosureCardProps {
     children?: ReactNode;
 }
 
-/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as its header. */
+/** Collapsible card with a header summary visible only when closed. The card surface, with the house disclosure row as
+ *  its header. Put side by side (siblings, no gap), several join into one card of rows. */
 export function DisclosureCard({
     title,
     summary,

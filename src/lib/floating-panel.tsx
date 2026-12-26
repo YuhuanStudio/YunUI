@@ -286,13 +286,17 @@ function surfaceOf(anchor: HTMLElement | null) {
 // What the browser gives every popover, taken back: in the lowest layer, so any class on the panel wins.
 const POPOVER_RESET = "@layer base{:where([data-yunui-floating][popover]){margin:0;border:0 solid;padding:0;inset:auto;width:auto;height:auto;overflow:visible;background:transparent;color:inherit}}";
 
-/** Inside a surface the panel would inherit the surface's type; this gives it the page's, as on `<body>`. */
+/**
+ * Inside a surface the panel would inherit the surface's type; this gives it the page's size and weight, as on `<body>`.
+ * The typeface and the ink are the surface's: an app may set them on its own root and leave `<body>` with the browser's.
+ */
 function inheritFromPage(layer: HTMLElement | null) {
     if (!layer) return;
     const page = getComputedStyle(document.body);
     const size = parseFloat(page.fontSize);
     const line = parseFloat(page.lineHeight);
-    const { color, fontFamily, fontSize, fontWeight, fontStyle, letterSpacing, wordSpacing, textAlign, textTransform, textIndent, whiteSpace } = page;
+    const { color, fontFamily } = getComputedStyle(layer.parentElement ?? document.body);
+    const { fontSize, fontWeight, fontStyle, letterSpacing, wordSpacing, textAlign, textTransform, textIndent, whiteSpace } = page;
     Object.assign(layer.style, { color, fontFamily, fontSize, fontWeight, fontStyle, letterSpacing, wordSpacing, textAlign, textTransform, textIndent, whiteSpace });
     // a number, as the page's own is: a length would stop following each element's size
     layer.style.lineHeight = line && size ? String(line / size) : "normal";

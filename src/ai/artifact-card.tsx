@@ -8,6 +8,7 @@ import {
 import { cn } from "../lib/cn";
 import { CodeLines, type CodeLine } from "../patterns/code-block";
 import { IconTile } from "../primitives/icon-tile";
+import { MiddleCut } from "../primitives/middle-cut";
 import { Chevron, TextAction } from "../primitives/parts";
 
 /** What an assistant produced or used; picks its default mark. A kind the component does not know gets the document mark. */
@@ -64,6 +65,10 @@ export interface ArtifactChange {
   onOpen?: () => void;
   /** Whether its lines are drawn at first. Default: when it is the only file, or the whole change is short (60 lines). */
   defaultOpen?: boolean;
+  /** Controls of this file's own, at the end of its row (open, undo…). */
+  actions?: React.ReactNode;
+  /** Said when the row is pointed at or focused: the full path, why it changed. */
+  hint?: React.ReactNode;
 }
 
 export interface ArtifactCardProps {
@@ -81,7 +86,7 @@ export interface ArtifactCardProps {
   /** Files shown before "Show more". @defaultValue 5 */
   maxFiles?: number;
   /** What a screen reader hears before a changed line. @defaultValue "Added:" and "Removed:" */
-  changeLabels?: { added?: string; removed?: string; showAll?: (lines: number) => string; moreFiles?: (files: number) => string };
+  changeLabels?: { added?: string; removed?: string; showAll?: (lines: number) => string; moreFiles?: (files: number) => string; fewerFiles?: string };
   /** The leading mark (an icon); a document icon by default. */
   icon?: React.ReactNode;
   /** Host actions (open, export…). */
@@ -90,6 +95,9 @@ export interface ArtifactCardProps {
   openLabel?: string;
   className?: string;
 }
+
+// A file's hint is rare: its tooltip is fetched when a hinted row is first pointed at or focused.
+const RowTip = React.lazy(() => import("../primitives/picker-tip"));
 
 /** Lines of a change drawn before "Show all": a generated file can bring thousands. */
 const LINES_SHOWN = 200;
@@ -127,20 +135,39 @@ function ChangedFile({ file, short, labels }: { file: ArtifactChange; short: boo
   const row = (
     <>
       <span aria-hidden className="flex w-4 shrink-0 justify-center text-muted-foreground">{folds ? <Chevron open={open} /> : <File className="size-3.5" />}</span>
-      <span title={file.name} className="flex min-w-0 flex-1 font-mono text-xs">
-        <span className="min-w-0 truncate text-muted-foreground">{file.name.slice(0, cut)}</span>
-        <span className="max-w-full shrink-0 truncate text-foreground">{file.name.slice(cut)}</span>
-      </span>
+      {/* one string, cut in the folder: the name stays whole and the two meet at the ellipsis */}
+      <MiddleCut text={file.name} tail={cut ? file.name.length - cut + 1 : 6} quietUpTo="/" className="flex-1 font-mono text-xs text-foreground" />
       {file.tag != null && <span className="shrink-0 text-xs text-muted-foreground">{file.tag}</span>}
       <Counts {...counts(file)} />
     </>
   );
   const look = "flex h-8 w-full min-w-0 items-center gap-2 rounded-xl px-3 text-left";
+  const anchor = React.useRef<HTMLElement>(null);
+  const [wanted, setWanted] = React.useState(false);
+  const want = file.hint != null ? () => setWanted(true) : undefined;
+  const said = typeof file.hint === "string" ? file.hint : undefined;
+  const control = folds || file.onOpen ? (
+    <button ref={anchor as React.Ref<HTMLButtonElement>} type="button" onClick={file.onOpen ?? (() => setOpen(!open))} onPointerEnter={want} onFocus={want} aria-description={said} aria-expanded={folds ? open : undefined} aria-controls={shown ? id : undefined} className={cn(look, "transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")}>{row}</button>
+  ) : <div ref={anchor as React.Ref<HTMLDivElement>} className={look} tabIndex={file.hint != null ? 0 : undefined} onPointerEnter={want} onFocus={want} aria-description={said}>{row}</div>;
+  const hinted = (
+    <>
+      {wanted ? (
+        <React.Suspense fallback={null}>
+          <RowTip anchor={anchor as React.RefObject<HTMLButtonElement | null>} content={file.hint} open={false} />
+        </React.Suspense>
+      ) : null}
+      {control}
+    </>
+  );
   return (
     <section aria-label={file.name}>
-      {folds || file.onOpen ? (
-        <button type="button" onClick={file.onOpen ?? (() => setOpen(!open))} aria-expanded={folds ? open : undefined} aria-controls={shown ? id : undefined} className={cn(look, "transition-colors duration-(--dur-fast) hover:bg-hover focus-ring-inset")}>{row}</button>
-      ) : <div className={look}>{row}</div>}
+      {/* a file's own controls stand beside its row, never inside it */}
+      {file.actions != null ? (
+        <div className="flex min-w-0 items-center gap-1">
+          <div className="min-w-0 flex-1">{hinted}</div>
+          <div data-yunui="artifact-file-actions" className="flex shrink-0 items-center gap-1 pr-2">{file.actions}</div>
+        </div>
+      ) : hinted}
       {shown && (
         <div id={id} className="mx-3 mb-2 mt-0.5 overflow-hidden rounded-xl bg-muted-soft">
           <pre tabIndex={0} aria-label={file.name} className="m-0 max-h-72 overflow-auto px-3 py-2 text-xs leading-5 focus-ring-inset">
@@ -187,10 +214,10 @@ export function ArtifactCard({ title, kind, variant = "card", meta, preview, cha
       {files.length > 0 && (
         <div data-yunui="artifact-changes" className="px-1 pb-1">
           {listed.map((file) => <ChangedFile key={file.name} file={file} short={short} labels={changeLabels} />)}
-          {listed.length < files.length && (
+          {files.length > maxFiles + 1 && (
             // design-ok: a row of the list, set in like the files above it
-            <button type="button" onClick={() => setEveryFile(true)} className="flex h-8 w-full items-center rounded-xl pl-9 pr-3 text-left text-xs text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring-inset">
-              {changeLabels?.moreFiles?.(files.length - listed.length) ?? `Show ${files.length - listed.length} more`}
+            <button type="button" onClick={() => setEveryFile(!everyFile)} aria-expanded={everyFile} className="flex h-8 w-full items-center rounded-xl pl-9 pr-3 text-left text-xs text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-hover hover:text-foreground focus-ring-inset">
+              {everyFile ? changeLabels?.fewerFiles ?? "Show less" : changeLabels?.moreFiles?.(files.length - listed.length) ?? `Show ${files.length - listed.length} more`}
             </button>
           )}
         </div>

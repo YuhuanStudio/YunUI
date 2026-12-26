@@ -36,6 +36,8 @@ import { Field, Input } from "@yuhuanowo/yunui";
 
 `count` 显示当前长度，以及控件的 `maxLength`。这个属性会在达到上限时阻止输入。若想要软性上限，请改在字段上写 `maxLength`：可以继续输入，字数变红，控件变为无效。接近上限最后十分之一时会读出剩余字数。
 
+字数在字段获得焦点时，或达到上限的五分之四后显示（`count="always"` 则一直显示）。它排在提示行的末尾，没有提示时排在标签行末尾，不会单独占一行。
+
 ## 排列
 
 `layout="row"` 把控件放在行尾，适合 `Switch`。`layout="check"` 把控件放在前面，适合 `Checkbox`。

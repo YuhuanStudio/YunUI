@@ -10,7 +10,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { cn } from "../lib/cn";
-import { Alert } from "../primitives";
 import { useContentT } from "./use-content-t";
 
 export type CalloutType =
@@ -28,22 +27,14 @@ export interface CalloutBlockProps {
   className?: string;
 }
 
-// Each callout tone maps onto a YunUI Alert variant + a tone-specific icon, so a
-// callout IS an Alert — same soft-tint box, border, icon and title treatment —
-// rather than a look-alike. "important" uses the accent tone.
-const config: Record<
-  CalloutType,
-  {
-    variant: "info" | "success" | "warning" | "error" | "accent";
-    icon: React.ComponentType<{ className?: string }>;
-  }
-> = {
-  note: { variant: "info", icon: Info },
-  tip: { variant: "success", icon: Lightbulb },
-  important: { variant: "accent", icon: AlertCircle },
-  warning: { variant: "warning", icon: AlertTriangle },
-  caution: { variant: "error", icon: XOctagon },
-  success: { variant: "success", icon: CheckCircle2 },
+// The kind is said by the glyph and the word, in its ink; the line at the side has the same colour.
+const config: Record<CalloutType, { ink: string; line: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }> = {
+  note: { ink: "text-info", line: "bg-(--info)", icon: Info },
+  tip: { ink: "text-success", line: "bg-(--success)", icon: Lightbulb },
+  important: { ink: "text-[color:var(--accent-ink,var(--accent))]", line: "bg-(--accent-ink,var(--accent))", icon: AlertCircle },
+  warning: { ink: "text-warning", line: "bg-(--warning)", icon: AlertTriangle },
+  caution: { ink: "text-error", line: "bg-(--error)", icon: XOctagon },
+  success: { ink: "text-success", line: "bg-(--success)", icon: CheckCircle2 },
 };
 
 const defaultTitles: Record<CalloutType, string> = {
@@ -56,10 +47,9 @@ const defaultTitles: Record<CalloutType, string> = {
 };
 
 /**
- * Callout box (note / tip / important / warning / caution / success). Composes
- * YunUI's `Alert` primitive, so it shares the exact soft-tint panel, all-side
- * soft border, leading semantic icon and title of every other Alert in the
- * system — the callout is literally an Alert, not a re-implementation.
+ * An aside in a text (note / tip / important / warning / caution / success): no box. The short line at the left, grown
+ * to the aside's height in the kind's colour and clear of any edge, then a glyph and a word in that ink and the text
+ * in ordinary ink. (A message of an app, not of an article, is an `Alert`.)
  */
 export function CalloutBlock({
   type,
@@ -70,24 +60,27 @@ export function CalloutBlock({
   const t = useContentT();
   const c = config[type] || config.note;
   const Icon = c.icon;
-  const displayTitle = title || t(type, defaultTitles[type] || defaultTitles.note);
+  const kind = t(type, defaultTitles[type] || defaultTitles.note);
 
   return (
-    <Alert
-      variant={c.variant}
-      title={displayTitle}
-      icon={<Icon className="size-4" />}
-      // part of the text, not news: Alert's live roles would announce every callout in an answer
+    <div
+      data-yunui="callout"
+      data-type={type}
+      // part of the text, not news: a live role would announce every aside in an answer
       role="note"
-      // `not-prose` so the host MarkdownRenderer's prose styles don't inject
-      // margins into the Alert's title/body paragraphs (which shoved the title
-      // away from the icon). The callout owns its own spacing.
-      className={cn("my-4 min-w-0 not-prose first:mt-0 last:mb-0 [overflow-wrap:anywhere]", className)}
+      className={cn("not-prose relative my-4 min-w-0 pl-5 first:mt-0 last:mb-0 [overflow-wrap:anywhere]", className)}
     >
-      <div className="[&>p]:my-1 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+      <span aria-hidden="true" data-callout-line="" className={cn("absolute inset-y-0.5 left-(--line-x) w-(--line) rounded-(--line-end)", c.line)} />
+      <p className={cn("m-0 flex items-center gap-1.5 text-sm font-semibold", c.ink)}>
+        <Icon aria-hidden className="size-3.5 shrink-0" />
+        {/* a title of the writer's own does not say what kind of aside this is: the reader still hears it */}
+        {title && title !== kind && <span className="sr-only">{kind}: </span>}
+        <span className="min-w-0">{title || kind}</span>
+      </p>
+      <div className="mt-1 text-sm text-foreground [&>p]:my-1 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
         {children}
       </div>
-    </Alert>
+    </div>
   );
 }
 

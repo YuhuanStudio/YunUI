@@ -13,6 +13,15 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Changed
 
+- `AgentPlan`: "Run plan" and "Edit" stand under the steps while it is proposed. `DiffTable` writes its rows as "Remove …" and "Add …"; name a column to keep the table. `ConnectRequest` says how many more wait in words. In `ApprovalQuestion` the "Other" row is itself the field.
+- `NavTabs` and `TabsTrigger` call `onClose` first and choose the neighbour after it; return `false`, or a promise of `false`, to keep the tab ("save first?").
+- `CalloutBlock` has no box: a line in the kind's colour stands beside it. It is no longer an `Alert`; style it through `data-yunui="callout"`.
+- `Alert` and `Banner` have one quiet ground and no border; only the glyph is coloured, and an error keeps a faint tint. `kindLabel` is what a screen reader hears first.
+- `IDBadge` is plain text that copies when pressed, without a pill. An id over 24 characters is cut in the middle and stands more than once in the DOM: query the button, not the text. `GenerationStats` shows the model that way.
+- Several `StatusPill`s in a `StatusPillBar` are a line of readings; one alone keeps its pill. A neutral one there has a dot only with `dot`.
+- `ArchiveCalendar` rings today only (`today`, or `null` for none). `DisclosureCard`s next to each other join into one card.
+- `MediaGallery` marks a chosen picture by its checkbox only. `ConnectedAccountRow` has muted glyphs, and "Disconnect" level with the name.
+- `DatePicker` writes a range in figures on two lines where the field is narrow. A `Field`'s count shows on focus or near its limit.
 - **Looks that differ after this update.** Lines that ran across a card from edge to edge are gone (`.card-footer`, `ModelCard`, `ArtifactCard`, `AgentJobCard`), and so is the grey tile behind an icon. `.card-footer` also lost the 16 px above it.
 - `Table`: no lines by default (`lines` draws them, inset), a hover fill set 4 px in with round corners, 4 px of padding round the table, and a footer told by weight. A border class on a `TableRow` no longer draws.
 - A pinned `NavItem` or row is marked by its own line in three weights; the separate rail is gone.
@@ -40,6 +49,14 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Added
 
+- `AutomationSentence` can be written: `rules` (each with `prompt`, `missing`) or `suggest` offer the next words in faint ink and Tab takes them where they stand; `complete` decides when it can be switched on. Its values are words on a light ground, a time too. Editing in place needs Firefox 136 or later.
+- `RecommendationCard` (`/ai`): what the agent suggests, why and how sure it is, with the other options under it.
+- `ChatComposer`: a tooltip on the send button, `description` on a tool, `addItems` for the host's own rows in the "+" menu. `ContextMeter` and `ContextBreakdown` without a `limit` show the count alone. `ArtifactCard`: "Show less", and `actions` and `hint` on a file.
+- `MediaGallery`: `loadSrc` (a picture is asked for when its tile comes near) and `viewToggle={false}`. `LanguageSwitcher`: `variant="field"` and `size`, as wide and tall as `Picker`.
+- `IconButton` `size="lg"` and `Button` `size="icon-lg"`: 44 px. `Picker`: `showDescription` and `tooltip`.
+- `Field`: `count="always"`. `SortableList`: `variant="card"` (default) or `plain`.
+- `YunUIProvider` `reducedMotion`: the app's own "less motion" setting stills YunUI's movement, by scripts and by CSS.
+- Icons for Modal, OVHcloud, Neon, Hostinger, Helicone, Requesty and Thinking Machines.
 - `DataTable` and `TagList` (`/patterns`): sorting, choosing rows with a bar of `bulkActions`, filters, columns to resize, pin and hide, pending and failed cells, `activeRow`, and a form for phones (`card`, `cardCell`).
 - `CopyButton`, `CopyField` (long keys cut in the middle, `secret`, `showOnce`), `useCopy`, `copyToClipboard`; `DetailRow` `copyValue`.
 - `await confirm()` with one `<ConfirmHost />`. `ActionBar` and `UnsavedBar` (`/patterns`) with saving and failed states and a leave `guard`.
@@ -138,6 +155,13 @@ patch = fixes, anything may change between 0.x releases).
 
 ### Fixed
 
+- Short centred text (`EmptyState`, `ChatEmptyState`, `StateMessage`) no longer leaves one word on its last line.
+- A submenu with no room beside its menu takes the menu's place, with a way back, instead of being cut off at a phone's edge. Arrow keys work in a menu inside a shadow root.
+- `MediaGallery` leaves selecting mode when the selection props go, and draws label functions whose result changed. Counts in chosen tabs are readable.
+- Sidebar: a row just pressed is no longer lit by its hover fill while the chosen row's fill is still sliding to it, and the chosen row's line keeps its full ink under the pointer.
+- A `Picker` or menu panel opened inside a dialog takes the typeface and ink of the dialog, not of `<body>`, which an app may leave unset.
+- `IDBadge` is easier to read on a chosen row.
+- Model and provider icons: a model's own name counts before the path in front of it (`openai/grok-5` is xAI's). `hy3`, `k3`, `devstral`, `voxtral`, `granite`, `nova`, `pangu`, `wan`, `muse`, `inkling`, `sonar`, `solar`, `o3` and others are known; `palmyra` and `intellect` no longer get PaLM's and Intel's. A provider is found with a plan or region after its name (`tencent-token-plan`).
 - `DropdownMenu`: a menu opened right after another one no longer closes when the first gives its focus back.
 - `ChatMessageList`: the thread can be scrolled with the keyboard, also where nothing in it takes the focus.
 - `AgentChat` shows a user's message with the line breaks it was typed with; several lines ran together into one.

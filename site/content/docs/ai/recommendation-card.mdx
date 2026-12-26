@@ -1,0 +1,30 @@
+A suggestion the agent makes, with its reason; how sure it is comes in words after the reason. The action settles to its done state in place; the other options stand below as lines, and pressing one makes it the suggestion.
+
+## Import
+
+```tsx
+import { RecommendationCard } from "@yuhuanowo/yunui/ai";
+
+<RecommendationCard
+  title="Move the nightly export?"
+  options={[
+    { id: "early", title: "Run it at 02:00.", reason: "It overlaps the backup.", confidence: "high" },
+    { id: "wait", title: "Look again in a week.", confidence: "low" },
+  ]}
+  onAccept={run}
+/>
+```
+
+## Example
+
+<ComponentPreview title="RecommendationCard">
+  <RecommendationCardDemo />
+</ComponentPreview>
+
+## When to use it
+
+Use it for one proposed action the person can accept or swap. `confidence` is `high`, `medium`, `low` or `none`. Control it with `selectedId` and `acceptedId`; `busy` and `error` show an action in flight or refused (keep `acceptedId` controlled then). For a permission to run a tool use an approval in [AgentTimeline](/docs/ai/agent-timeline).
+
+## Props
+
+<PropsTable name="RecommendationCard" />

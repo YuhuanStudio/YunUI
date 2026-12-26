@@ -1,15 +1,16 @@
 "use client";
 
-import { cloneElement, isValidElement, type HTMLAttributes, type ReactNode } from "react";
+import { cloneElement, createContext, isValidElement, useContext, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { HoverTip } from "../primitives/hover-tip";
 
 // =====================================================
 // STATUS PILL / STATUS PILL BAR
 // Ported in spirit from YunDesign's `YunStatusPill` (YunAudio, Pocket3-Controller).
-// A pill is a small capsule: optional dot, a label, an optional mono value. Tone is
+// A pill alone is a small capsule: optional dot, a label, an optional mono value. Several in a bar are a line of
+// readings instead: words and figures with even space, a dot only where there is a state. Tone is
 // carried by the dot alone, never by the text or a saturated fill, so a row of pills
-// does not turn into a traffic light. The bar is a wrapping row of chips — not a
+// does not turn into a traffic light. The bar is a wrapping row — not a
 // second panel — and a pill with nothing to say is simply not rendered by the host.
 // Two words per pill; the full sentence goes in `help` (tooltip + screen readers).
 // =====================================================
@@ -24,6 +25,9 @@ const toneColor: Record<StatusPillTone, string> = {
     info: "var(--info)",
 };
 
+/** Set by `StatusPillBar` when it holds more than one: the pills are then a line of readings, not capsules. */
+const InRow = createContext(false);
+
 export interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     /** The pill's word ("Engine", "TTFT"). Keep it to one or two words. */
     label: ReactNode;
@@ -32,7 +36,7 @@ export interface StatusPillProps extends HTMLAttributes<HTMLElement> {
     tone?: StatusPillTone;
     /** Reserve this many `ch` for the value, left-aligned, so a changing reading never resizes the pill. */
     valueMinCh?: number;
-    /** Leading status dot in the tone colour. Default true. */
+    /** Leading status dot in the tone colour. Default: shown, except on a `neutral` reading in a row. */
     dot?: boolean;
     /** Leading glyph that replaces the dot (a dot and an icon together read as a badge). */
     icon?: ReactNode;
@@ -57,19 +61,24 @@ export function StatusPill({
     value,
     valueMinCh,
     tone = "neutral",
-    dot = true,
+    dot,
     icon,
     help,
-    flat = false,
+    flat: flatProp,
     asChild = false,
     className,
     children,
     ...rest
 }: StatusPillProps) {
     const color = toneColor[tone];
+    const row = useContext(InRow) && flatProp === undefined;
+    const flat = flatProp ?? row;
+    // a dot stands for a state: a figure in a row has none
+    const dotted = dot ?? !(row && tone === "neutral");
     const rootClass = cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap leading-none",
         flat ? "text-xs" : "rounded-full bg-muted px-2.5 py-1 text-2xs yunui-fine-print",
+        row && "h-5",
         className
     );
     const content = (
@@ -78,14 +87,14 @@ export function StatusPill({
                 <span aria-hidden className="inline-flex shrink-0 items-center [&>svg]:size-[11px]" style={{ color }}>
                     {icon}
                 </span>
-            ) : dot ? (
+            ) : dotted ? (
                 <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
             ) : null}
-            <span className="text-soft">{label}</span>
+            <span className={row && value != null ? "text-muted-foreground" : "text-soft"}>{label}</span>
             {value != null && (
                 <span
-                    className={cn(flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
-                    style={{ color: flat ? "var(--text-secondary)" : "var(--text-primary)", minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
+                    className={cn(row ? "font-medium tabular-nums" : flat ? "tabular-nums" : "font-mono font-medium tabular-nums", valueMinCh != null && "inline-block text-left")}
+                    style={{ color: flat && !row ? "var(--text-secondary)" : "var(--text-primary)", minWidth: valueMinCh != null ? `${valueMinCh}ch` : undefined }}
                 >
                     {value}
                 </span>
@@ -101,7 +110,7 @@ export function StatusPill({
             "data-tone": tone,
             "data-flat": flat ? "" : undefined,
             // a pill drawn about 20px tall still needs a 24px target when it is a button
-            className: cn(rootClass, "hit-area", child.props.className),
+            className: cn(rootClass, "hit-area", row && "-mx-1.5 rounded-full px-1.5 hover:bg-hover", child.props.className),
             children: content,
         } as Record<string, unknown>)
     ) : (
@@ -134,13 +143,16 @@ export interface StatusPillBarProps {
 export function StatusPillBar({ ariaLabel, live = false, children, className }: StatusPillBarProps) {
     const items = Array.isArray(children) ? children.flat(Infinity).filter(Boolean) : children;
     if (items == null || items === false || (Array.isArray(items) && items.length === 0)) return null;
+    const row = Array.isArray(items) && items.length > 1;
     return (
-        <ul
+        <InRow.Provider value={row}>
+            <ul
                 aria-label={ariaLabel}
                 role={live ? "status" : undefined}
-                className={cn("m-0 flex list-none flex-wrap items-center gap-2 px-6 pb-3 pt-1", className)}
+                className={cn("m-0 flex list-none flex-wrap items-center px-6 pb-3 pt-1", row ? "gap-x-4 gap-y-1" : "gap-2", className)}
             >
                 {children}
-        </ul>
+            </ul>
+        </InRow.Provider>
     );
 }

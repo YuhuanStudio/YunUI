@@ -17,7 +17,9 @@ import { fieldClass, IconAction } from "./parts";
 import { useCalendarLocale, type WeekStart } from "./calendar-locale";
 import { Calendar, calendarDay, type CalendarDay, type CalendarLabels } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { formatTime, minutesOf, snap, TimeField, timeOf, uses12h } from "./time-field";
+import { formatTime, snap, timeOf, uses12h } from "../lib/time";
+import { useClientWidth } from "../lib/hooks";
+import { useIsomorphicLayoutEffect } from "../lib/motion-env";
 
 export interface DatePickerLabels extends CalendarLabels {
   /** Clears the value (shown when `clearable`). @defaultValue "Clear" */
@@ -100,6 +102,11 @@ export interface DateRangePickerProps extends SharedProps {
   onChange: (value: DateRange) => void;
   presets?: readonly DateRangePreset[];
 }
+
+// presets and typed times arrive when a picker that has them is first reached for
+const loadExtras = () => import("./date-picker-extras");
+const Presets = React.lazy(() => loadExtras().then((m) => ({ default: m.PresetList })));
+const Times = React.lazy(() => loadExtras().then((m) => ({ default: m.TimeRows })));
 
 const NONE: DateRange = { start: "", end: "" };
 const dayOf = (value: string) => value.slice(0, 10);
@@ -193,60 +200,67 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | 
     if (!withTime) setOpen(false);
   };
 
-  const format = (value: string) => {
-    if (formatValue) return formatValue(value);
-    const day = calendarDay.parse(dayOf(value)).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", ...(range || withTime ? null : { weekday: "short" }) });
-    return withTime && value.length > 10 ? `${day} ${formatTime(value.slice(11, 16), locale, twelve)}` : day;
-  };
-  /** The two ends in one. */
-  const formatSpan = ({ start, end }: DateRange) => {
-    if (formatValue) return `${formatValue(start)} – ${formatValue(end)}`;
-    // days alone are joined as the locale joins them ("Dec 20 – 26, 2026")
-    if (!withTime || start.length <= 10 || end.length <= 10) {
+  const thisYear = (value: string) => value.slice(0, 4) === today.slice(0, 4);
+  const dayWords = (value: string, options: Intl.DateTimeFormatOptions) => calendarDay.parse(dayOf(value)).toLocaleDateString(locale, options);
+  const timeWords = (value: string) => (withTime && value.length > 10 ? formatTime(value.slice(11, 16), locale, twelve) : "");
+  /**
+   * The value as the field says it: in words, and in figures for a field too narrow for them. Each is a list of pieces
+   * that are never broken; a field narrower still puts them on two lines. A date is never cut.
+   */
+  const say = (narrow: boolean): string[] => {
+    const spanned = range && !!chosen.end;
+    const ends = spanned ? [chosen.start, chosen.end] : [chosen.start];
+    let pieces: string[];
+    if (formatValue) pieces = ends.map(formatValue);
+    else if (!narrow && spanned && !withTime) {
+      // days alone are joined as the locale joins them ("Dec 20 – 26, 2026")
       const intl = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
       const at = (value: string) => new Date(`${dayOf(value)}T00:00Z`);
-      const span = intl.formatRange ? intl.formatRange(at(start), at(end)) : `${intl.format(at(start))} – ${intl.format(at(end))}`;
+      const span = intl.formatRange ? intl.formatRange(at(chosen.start), at(chosen.end)) : `${intl.format(at(chosen.start))} – ${intl.format(at(chosen.end))}`;
       // which kind of space Intl puts around the dash differs between a server and a browser, and React would see two texts
-      return span.replace(/\s+/g, " ");
+      return [span.replace(/\s+/g, " ")];
+    } else {
+      // a range with times does not say this year
+      const bare = narrow ? ends.every(thisYear) : spanned && ends.every(thisYear);
+      const options: Intl.DateTimeFormatOptions = narrow
+        ? { month: "numeric", day: "numeric", ...(bare ? null : { year: "numeric" }) }
+        : { month: "short", day: "numeric", ...(bare ? null : { year: "numeric" }), ...(range || withTime ? null : { weekday: "short" }) };
+      // the day and the time are put together here: engines disagree on the words between them
+      pieces = ends.map((value) => [dayWords(value, options), timeWords(value)].filter(Boolean).join(" "));
+      if (!spanned && withTime) return [dayWords(chosen.start, options), timeWords(chosen.start)].filter(Boolean);
     }
-    // with times the two are put together here: engines disagree on the words between a day and a time. This year is not said.
-    const thisYear = start.slice(0, 4) === today.slice(0, 4) && end.slice(0, 4) === today.slice(0, 4);
-    const part = (value: string) => `${calendarDay.parse(dayOf(value)).toLocaleDateString(locale, { month: "short", day: "numeric", ...(thisYear ? null : { year: "numeric" }) })} ${formatTime(value.slice(11, 16), locale, twelve)}`;
-    return `${part(start)} – ${part(end)}`;
+    return pieces.length > 1 ? [`${pieces[0]} –`, pieces[1]] : pieces;
   };
-  const shown = !has ? placeholder : range && chosen.end ? formatSpan(chosen) : format(chosen.start);
+  const words = has ? say(false) : [];
+  const box = React.useRef<HTMLSpanElement>(null);
+  const ghost = React.useRef<HTMLSpanElement>(null);
+  const width = useClientWidth(box);
+  const [needed, setNeeded] = React.useState(0);
+  const full = words.join(" ");
+  useIsomorphicLayoutEffect(() => setNeeded(ghost.current?.scrollWidth ?? 0), [full, width]);
+  const narrow = has && width > 0 && needed > width;
+  const pieces = narrow ? say(true) : words;
+  const prefetch = props.mode === "range" && props.presets?.length ? true : withTime;
 
   const start = draft || dayOf(chosen.start);
   const end = draft ? hover ?? "" : dayOf(chosen.end);
   const sm = size === "sm";
 
-  const timeRow = (which: "start" | "end") => {
-    const value = chosen[which];
-    return (
-      <div className="flex items-center justify-between gap-3">
-        <span className="min-w-0 truncate text-xs text-muted-foreground">
-          {range ? (which === "start" ? labels?.start ?? "Start" : labels?.end ?? "End") : labels?.time ?? "Time"}
-          {range && value ? <span className="ml-2 text-foreground tabular-nums">{calendarDay.parse(dayOf(value)).toLocaleDateString(locale, { month: "short", day: "numeric" })}</span> : null}
-        </span>
-        <TimeField
-          value={value.length > 10 ? value.slice(11, 16) : ""}
-          disabled={!value || (range && !!draft)}
-          step={step}
-          locale={locale}
-          twelve={twelve}
-          label={range ? (which === "start" ? labels?.startTime ?? "Start time" : labels?.endTime ?? "End time") : labels?.time ?? "Time"}
-          onChange={(time) => {
-            if (!range) return emit({ start: stamp(dayOf(value), time), end: "" });
-            const times = { start: timeIn(chosen.start, 0), end: timeIn(chosen.end, 1439), [which]: time };
-            const next = withTimes(chosen.start, chosen.end, times.start, times.end);
-            // the end typed before the start: the start gives way
-            emit(which === "end" && next.end === next.start && `${dayOf(chosen.end)}T${time}` < next.start ? { start: stamp(dayOf(chosen.end), time), end: stamp(dayOf(chosen.end), time) } : next);
-          }}
-        />
-      </div>
-    );
+  const setTime = (which: "start" | "end", time: string) => {
+    if (!range) return emit({ start: stamp(dayOf(chosen.start), time), end: "" });
+    const times = { start: timeIn(chosen.start, 0), end: timeIn(chosen.end, 1439), [which]: time };
+    const next = withTimes(chosen.start, chosen.end, times.start, times.end);
+    // the end typed before the start: the start gives way
+    const last = `${dayOf(chosen.end)}T${time}`;
+    emit(which === "end" && next.end === next.start && last < next.start ? { start: stamp(dayOf(chosen.end), time), end: stamp(dayOf(chosen.end), time) } : next);
   };
-
+  const choose = (preset: DateRangePreset) => {
+    const { start, end } = preset.value;
+    setDraft("");
+    emit(withTimes(start, end, start.length > 10 ? start.slice(11, 16) : timeOf(0), end.length > 10 ? end.slice(11, 16) : timeOf(snap(1439, step))));
+    setMonth(dayOf(months === 2 ? calendarDay.addMonths(dayOf(end), -1) : end));
+    if (!withTime) setOpen(false);
+  };
   const presets = props.mode === "range" ? props.presets : undefined;
 
   return (
@@ -280,18 +294,36 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | 
             aria-invalid={inField?.invalid || undefined}
             aria-required={inField?.required || undefined}
             aria-haspopup="dialog"
+            onPointerEnter={prefetch ? () => void loadExtras() : undefined}
+            onFocus={prefetch ? () => void loadExtras() : undefined}
             className={cn(
               fieldClass({ size, invalid: inField?.invalid }),
-              "flex items-center gap-2 text-left data-[state=open]:border-(--color-ring)",
-              clearable && has && "pr-8",
+              // one line is the capsule; a second one makes it taller and turns on the same corner
+              "flex h-auto items-start gap-2 rounded-2xl text-left leading-5 data-[state=open]:border-(--color-ring)",
+              sm ? "min-h-7 py-[3px]" : "min-h-9 py-[7px]",
+              clearable && has && "pr-9",
             )}
           >
-            <CalendarDays aria-hidden className={cn("shrink-0 text-muted-foreground", sm ? "size-3.5" : "size-4")} />
-            <span title={has ? shown : undefined} className={cn("min-w-0 flex-1 truncate tabular-nums", !has && "text-muted-foreground")}>{shown}</span>
+            <CalendarDays aria-hidden className={cn("shrink-0 text-muted-foreground", sm ? "mt-[3px] size-3.5" : "mt-0.5 size-4")} />
+            <span ref={box} className="relative min-w-0 flex-1 tabular-nums">
+              {has ? (
+                <>
+                  <span data-yunui="date-value" className="flex flex-wrap gap-x-1">
+                    {pieces.map((piece, i) => (
+                      <span key={i} className={formatValue ? "min-w-0 break-words" : "whitespace-nowrap"}>{piece}</span>
+                    ))}
+                  </span>
+                  {/* how wide the words would be, to know when to say it in figures */}
+                  <span ref={ghost} aria-hidden="true" className="invisible absolute inset-x-0 top-0 h-0 overflow-hidden whitespace-nowrap">{full}</span>
+                </>
+              ) : (
+                <span className="block truncate text-muted-foreground">{placeholder}</span>
+              )}
+            </span>
           </button>
         </PopoverTrigger>
         {clearable && has && !disabled && (
-          <IconAction label={labels?.clear ?? "Clear"} onClick={() => emit(NONE)} className={cn("absolute top-1/2 -translate-y-1/2", sm ? "right-0.5" : "right-1.5")}>
+          <IconAction label={labels?.clear ?? "Clear"} onClick={() => emit(NONE)} className={cn("absolute", sm ? "top-0.5 right-0.5" : "top-1.5 right-1.5")}>
             <X aria-hidden />
           </IconAction>
         )}
@@ -310,29 +342,11 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | 
         <FieldContext.Provider value={null}>
           <div className="flex flex-col sm:flex-row">
             {presets?.length ? (
-              <div role="group" aria-label={labels?.presets ?? "Quick ranges"} className="flex flex-wrap gap-0.5 p-2 pb-0 max-sm:w-[15.5rem] sm:w-36 sm:flex-col sm:flex-nowrap sm:pb-2 sm:pr-0">
-                {presets.map((preset) => {
-                  const on = dayOf(preset.value.start) === dayOf(chosen.start) && dayOf(preset.value.end) === dayOf(chosen.end) && !draft;
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => {
-                        setDraft("");
-                        emit(withTimes(preset.value.start, preset.value.end, preset.value.start.length > 10 ? preset.value.start.slice(11, 16) : timeOf(0), preset.value.end.length > 10 ? preset.value.end.slice(11, 16) : timeOf(snap(1439, step))));
-                        setMonth(dayOf(months === 2 ? calendarDay.addMonths(dayOf(preset.value.end), -1) : preset.value.end));
-                        if (!withTime) setOpen(false);
-                      }}
-                      className={cn("dropdown-item h-7 min-h-0 py-0 text-left text-xs focus-ring-inset", on && "active")}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <React.Suspense fallback={null}>
+                <Presets presets={presets} current={draft ? NONE : chosen} label={labels?.presets ?? "Quick ranges"} onChoose={choose} />
+              </React.Suspense>
             ) : null}
-            <div className="flex flex-col p-3">
+            <div className={cn("flex flex-col p-3", presets?.length && "sm:pl-2")}>
               <Calendar
                 month={month}
                 onMonthChange={setMonth}
@@ -351,15 +365,9 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps | 
                 className={months === 1 ? "w-56" : undefined}
               />
               {withTime ? (
-                <div className="mt-4 flex flex-col gap-1.5">
-                  <div className={cn("flex flex-col gap-1.5", months === 2 && "flex-row gap-4 [&>div]:w-56")}>
-                    {timeRow("start")}
-                    {range ? timeRow("end") : null}
-                  </div>
-                  <Button type="button" size="sm" variant="secondary" className="mt-1 self-end" onClick={() => setOpen(false)}>
-                    {labels?.done ?? "Done"}
-                  </Button>
-                </div>
+                <React.Suspense fallback={null}>
+                  <Times value={chosen} range={range} wide={months === 2} waiting={!!draft} step={step} locale={locale} twelve={twelve} labels={labels} onTime={setTime} onDone={() => setOpen(false)} />
+                </React.Suspense>
               ) : null}
             </div>
           </div>

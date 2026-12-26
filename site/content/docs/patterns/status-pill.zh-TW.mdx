@@ -1,8 +1,8 @@
 import { StatusPill, StatusPillBar } from "yunui/patterns";
 
-**膠囊狀態列**：在視窗或頁面底部顯示即時讀數的一排小膠囊，對應 YunDesign 在 YunAudio 與 Pocket3-Controller 中的 `YunStatusPill`。色調只由圓點（或 `icon`）承載，不用填色，多個膠囊不會看起來像紅綠燈。
+視窗或頁面底部的即時讀數，對應 YunDesign 在 YunAudio 與 Pocket3-Controller 中的 `YunStatusPill`。單獨一個是膠囊；`StatusPillBar` 裡有多個時則是一行讀數：均勻間距的文字與數字，只有存在狀態時才有圓點。
 
-元件遵循的規則：沒有內容可說的膠囊不顯示（由宿主省略，`StatusPillBar` 為空時什麼都不顯示）；每個膠囊兩個詞，完整句子放在 `help`（提示框與螢幕報讀器文字）；列可換行；它是一排膠囊，不是第二塊面板。
+元件遵循的規則：沒有內容可說的膠囊不顯示（由宿主省略，`StatusPillBar` 為空時什麼都不顯示）；每個膠囊兩個詞，完整句子放在 `help`（提示框與螢幕報讀器文字）；列可換行；它是一行讀數，不是第二塊面板。
 
 ## 匯入
 

@@ -1,4 +1,4 @@
-写成一句话的自动化规则，可变部分是胶囊控件：从列表挑选、输入文字或设定时间。底部放开关和上次运行时间。
+写成一句话的规则。可变的部分是带浅色底的文字：按它来选择，或直接在上面输入。底部是开关与上次运行时间。
 
 ## 导入
 
@@ -32,6 +32,20 @@ import { AutomationSentence } from "@yuhuanowo/yunui/ai";
 `parts` 按顺序排列；空格和标点写在文字里。`label` 是各个控件的名称，屏幕阅读器会把整句话读作这一组的名称。数值由 host 掌握；各语言可以自由调整 parts 的顺序。
 
 它适合只有几个可变部分的简短规则。字段很多或需要校验时，做一个普通表单。
+
+## 书写这句话
+
+传入 `rules`（或 `suggest(text)`），这句话就可以直接书写。可能的后续文字以浅色出现在它将要在的位置：按 Tab、右方向键或点它即可采用，文字只是变深，位置不动。带 `prompt`（如“时，就”）的规则轮到它时会自己出现，所以连按 Tab 就能写完整条规则。多个候选列在文字下方（上下键选择，回车确认）。Esc 关闭提示，之后 Tab 照常离开。回车或句号结束这句话。中文或日文输入法组字期间不会补全。
+
+按某个值可以更换，在它的列表里可以移除，值获得焦点时按 Backspace 或 Delete 也能移除。光标在开头时按 Backspace 先选中前一个值，再按一次才删除。
+
+规则还没说完整时没有开关，底部写明缺什么（第一个缺值的必填规则的 `missing`）。也可用 `complete` 自行决定。
+
+<ComponentPreview title="书写">
+  <AutomationWritingDemo />
+</ComponentPreview>
+
+一条规则是 `{ id, label, options, prompt?, required?, missing?, after?, minLength? }`：`after` 规定输入的短语之前必须是什么。`suggest` 返回 `{ typed, part, lead? }`，适合由服务器或模型给出的后续文字；数据更新后重新渲染即可。用 `parts` 加 `onPartsChange` 为受控，`defaultParts` 为非受控。
 
 ## 属性
 

@@ -81,9 +81,9 @@ export function StateMessage({
             {(title != null || description != null) && (
                 <div className={cn("min-w-0 max-w-sm", line && "flex flex-wrap items-baseline gap-x-2")}>
                     {title != null && (
-                        <Title className={cn("m-0 break-words", line || status === "loading" ? "text-ui text-muted-foreground" : size === "panel" ? "text-ui font-medium text-foreground" : "text-sm font-medium text-foreground", line && status === "error" && "text-error")}>{title}</Title>
+                        <Title className={cn("m-0 break-words", !line && "text-balance", line || status === "loading" ? "text-ui text-muted-foreground" : size === "panel" ? "text-ui font-medium text-foreground" : "text-sm font-medium text-foreground", line && status === "error" && "text-error")}>{title}</Title>
                     )}
-                    {description != null && <p className={cn("m-0 text-muted-foreground", size === "panel" || line ? "text-xs" : "text-ui", !line && title != null && "mt-0.5")}>{description}</p>}
+                    {description != null && <p className={cn("m-0 text-muted-foreground", size === "panel" || line ? "text-xs" : "text-ui", !line && "text-balance", !line && title != null && "mt-0.5")}>{description}</p>}
                 </div>
             )}
             {children}

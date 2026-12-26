@@ -116,3 +116,12 @@ export function Chevron({ open, className }: { open?: boolean; className?: strin
 /** The search row at the top of a list panel (Picker, searchable menu). 16px on a phone: iOS zooms into anything smaller. */
 export const searchRowClass = "flex h-8 shrink-0 items-center gap-2 rounded-full bg-muted pl-3 pr-1";
 export const searchFieldClass = "h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-ui";
+
+/** The closed field of a list: Picker's, and any control that has to stand beside one and look the same. */
+export const fieldTriggerClass = (size: "sm" | "md", variant: "field" | "ghost", open: boolean) =>
+    cn(
+        "flex w-full items-center gap-2 text-left transition-[background-color,border-color,box-shadow] duration-(--dur-fast) ease-(--ease-standard)",
+        size === "sm" ? "h-7 rounded-full px-3 text-xs" : "h-9 rounded-full px-3.5 text-sm",
+        variant === "field" ? "border border-border bg-card hover:border-edge" : "hover:bg-hover",
+        open && (variant === "field" ? "border-edge" : "bg-hover"),
+    );

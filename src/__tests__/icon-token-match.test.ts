@@ -9,7 +9,8 @@ describe("icon lookup matches whole tokens, never the middle of one", () => {
     expect(getDeveloperIconPath("Inkling-2-Mini")).toBeNull();
     expect(getDeveloperIconPath("mlx-community/Inkling-2-Mini-4bit")).toBeNull();
     expect(getIconPath("Inkling-2-Mini")).toBeNull();
-    expect(getModelIconPath("", "mlx-community/Inkling-2-Mini-4bit")).toBeNull();
+    // its maker's
+    expect(getModelIconPath("", "mlx-community/Inkling-2-Mini-4bit")).toBe("/icons/providers/thinkingmachines.webp");
     expect(getProviderName("inkling-2-mini")).toBe("Inkling-2-mini");
   });
 

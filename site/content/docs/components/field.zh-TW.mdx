@@ -36,6 +36,8 @@ import { Field, Input } from "@yuhuanowo/yunui";
 
 `count` 顯示目前長度，以及控制項的 `maxLength`。這個屬性會在達到上限時阻止輸入。若想要軟性上限，請改在欄位上寫 `maxLength`：可以繼續輸入，字數變紅，控制項轉為無效。接近上限最後十分之一時會讀出剩餘字數。
 
+字數在欄位取得焦點時，或達到上限的五分之四後顯示（`count="always"` 則一直顯示）。它排在提示列的末尾，沒有提示時排在標籤列末尾，不會單獨佔一列。
+
 ## 排列
 
 `layout="row"` 把控制項放在行尾，適合 `Switch`。`layout="check"` 把控制項放在前面，適合 `Checkbox`。

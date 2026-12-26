@@ -34,6 +34,7 @@ const NO_OP = new Set([
   // Hooks for JS or for CSS written elsewhere in a scoped block.
   "shiki-wrapper", "yunui-number",
   "yunui-dt-bar", "yunui-dt-frame", // hooks for hosts and tests on DataTable's bar and card
+  "whitespace-[inherit]", // AutomationSentence: takes `whitespace-pre-wrap` away in cn(); what is left is inherited
   "yunui-chat-row", // chat-message-list.tsx finds the rows it may stop drawing by it
   // Tailwind Typography plugin modifiers. None of the three apps installs that
   // plugin — fumadocs ships its own `.prose`, and its `--tw-prose-*` variables

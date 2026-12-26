@@ -34,6 +34,10 @@ import { MediaGallery } from "@yuhuanowo/yunui/patterns";
   <GallerySelectDemo />
 </ComponentPreview>
 
+## Late pictures and the view switch
+
+A picture with a `url` is fetched by the browser as it nears the view. Where the address itself has to be asked for, `loadSrc(item)` is called only when the tile nears the view, and its room is held meanwhile. `viewToggle={false}` removes the grid and list switch.
+
 ## Props
 
 <PropsTable name="MediaGallery" />

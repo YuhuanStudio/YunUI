@@ -11,8 +11,9 @@ const HARNESS = `
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSearch, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, Input, Switch, NavItem, Toaster, toast } from "./dist/index.js";
-import { SettingRow, SettingsShell, Sidebar } from "./dist/patterns.js";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSearch, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, Input, Switch, NavItem, NavTabs, Picker, Tabs, TabsList, TabsTrigger, Toaster, toast } from "./dist/index.js";
+import { MediaGallery, SettingRow, SettingsShell, Sidebar } from "./dist/patterns.js";
+import { LanguageSwitcher } from "./dist/language.js";
 
 const folders = ["Archive", "Drafts", "Invoices"];
 function Menus({ portal }) {
@@ -54,7 +55,57 @@ function Shadowed({ children }) {
     );
 }
 const Btn = ({ name }) => <button type="button" aria-label={name} className="inline-flex size-6 items-center justify-center">+</button>;
+function Narrow({ portal }) {
+    const [done, setDone] = useState("");
+    const [text, setText] = useState("");
+    return (
+        <>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>Document</DropdownMenuTrigger>
+                    <DropdownMenuContent portal={portal} className="w-52">
+                        <DropdownMenuItem>Rename</DropdownMenuItem>
+                        <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>Move to folder</DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent className="w-52">
+                                {folders.map((f) => <DropdownMenuItem key={f} onSelect={() => setDone(f)}>{f}</DropdownMenuItem>)}
+                            </DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                        <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>Find a folder</DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent className="w-52">
+                                <DropdownMenuSearch value={text} onValueChange={setText} />
+                                {folders.filter((f) => f.toLowerCase().includes(text.toLowerCase())).map((f) => <DropdownMenuItem key={f} onSelect={() => setDone(f)}>{f}</DropdownMenuItem>)}
+                            </DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+            <output>{done}</output>
+        </>
+    );
+}
+const count = <span>Files <span className="text-xs text-muted-foreground" data-count="">(12)</span></span>;
+const svg = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>');
+const many = Array.from({ length: 60 }, (_, i) => ({ id: "m" + i, url: "", prompt: "Picture " + i }));
 const surfaces = {
+    counts: <div>{["bg-background", "bg-card", "bg-muted", "bg-popover"].map((ground) => (
+        <div key={ground} className={ground + " flex flex-col items-start gap-2 p-3"}>
+            <NavTabs tabs={[{ key: "a", label: count }]} activeKey="a" onChange={() => {}} />
+            <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">{count}</TabsTrigger></TabsList></Tabs>
+            <Tabs defaultValue="a"><TabsList indicator><TabsTrigger value="a">{count}</TabsTrigger></TabsList></Tabs>
+        </div>
+    ))}</div>,
+    fields: <div className="flex flex-col gap-3" style={{ width: 280 }}>{["md", "sm"].map((size) => (
+        <div key={size} className="flex flex-col gap-2" data-size={size}>
+            <Picker aria-label="Model" size={size} options={[{ value: "a", label: "Model A" }]} value="a" onChange={() => {}} />
+            <LanguageSwitcher variant="field" size={size} locales={[{ value: "en", label: "English" }]} currentLocale="en" onChange={() => {}} />
+        </div>
+    ))}</div>,
+    late: <div style={{ width: 600 }}><MediaGallery items={many} viewToggle={false} loadSrc={(item) => { window.__log.push(item.id); return new Promise((done) => setTimeout(() => done(svg), 100)); }} /></div>,
+    narrow: <Narrow />,
+    narrowShadow: <Shadowed><Narrow portal={false} /></Shadowed>,
     menus: <Menus />,
     shadow: <Shadowed><Menus portal={false} /></Shadowed>,
     rows: (
@@ -115,6 +166,11 @@ async function open(page: Page, surface: string) {
     for (const url of sheets) await page.addStyleTag({ url });
     await page.evaluate(([s, list]) => Object.assign(window, { __surface: s, __sheets: list }), [surface, sheets] as const);
     await page.addScriptTag({ content: bundle });
+    // a shadow root links the sheets itself: nothing is measured before they are there
+    if (/shadow/i.test(surface)) await page.waitForFunction(() => {
+        const links = Array.from(document.querySelectorAll("*")).flatMap((el) => Array.from(el.shadowRoot?.querySelectorAll("link") ?? []));
+        return links.length > 0 && links.every((link) => (link as HTMLLinkElement).sheet);
+    });
 }
 
 test("typing in a field of a submenu stays in the field, under the pointer too", async ({ page }) => {
@@ -265,4 +321,140 @@ test("the rail keeps the icons where they were, and their names", async ({ page 
     await page.getByRole("button", { name: "Expand" }).focus();
     await page.keyboard.press("Enter");
     await expect.poll(async () => (await page.getByRole("navigation").boundingBox())!.width).toBeGreaterThan(250);
+});
+
+for (const width of [320, 390]) for (const surface of ["narrow", "narrowShadow"]) {
+    test.describe(`no room beside the menu, ${width}px, ${surface}`, () => {
+        test.use({ viewport: { width, height: 700 } });
+        const sub = (page: Page) => page.locator("[data-yunui-menu-over]");
+        const inside = (page: Page) => expect(async () => {
+            const box = (await sub(page).boundingBox())!;
+            const menu = (await page.locator("[data-radix-menu-content]").first().boundingBox())!;
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(width);
+            // it lies over its menu, all of it
+            expect(box.x).toBeLessThanOrEqual(menu.x + 1);
+            expect(box.y).toBeLessThanOrEqual(menu.y + 1);
+            expect(box.x + box.width).toBeGreaterThanOrEqual(menu.x + menu.width - 1);
+            expect(box.y + box.height).toBeGreaterThanOrEqual(menu.y + menu.height - 1);
+        }).toPass({ timeout: 3000 });
+
+        test("the submenu takes its menu's place; ArrowLeft, Escape and the row at the top go back", async ({ page }) => {
+            await open(page, surface);
+            await page.getByRole("button", { name: "Document" }).press("Enter");
+            const trigger = page.getByRole("menuitem", { name: "Move to folder" });
+            await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
+            await page.keyboard.press("ArrowDown");
+            await expect(trigger).toBeFocused();
+            for (const way of ["ArrowLeft", "Escape", "Back"]) {
+                await page.keyboard.press("ArrowRight");
+                await expect(page.getByRole("menuitem", { name: "Archive" })).toBeFocused();
+                await expect(page.getByRole("menu", { name: "Move to folder" })).toBeVisible();
+                await page.waitForTimeout(250);
+                await inside(page);
+                if (way === "Back") await page.getByRole("menuitem", { name: "Back" }).click();
+                else await page.keyboard.press(way);
+                await expect(sub(page)).toHaveCount(0);
+                await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
+                // the pointer may have been left over a row: only the keyboard ways promise where the focus is
+                if (way !== "Back") await expect(trigger).toBeFocused();
+                else await trigger.focus();
+            }
+            await page.keyboard.press("ArrowRight");
+            await page.keyboard.press("Enter");
+            await expect(page.locator("output")).toHaveText("Archive");
+            await expect(page.getByRole("menu")).toHaveCount(0);
+        });
+
+        test("with a search row inside, pressed with the pointer", async ({ page }) => {
+            await open(page, surface);
+            await page.getByRole("button", { name: "Document" }).click();
+            await page.getByRole("menuitem", { name: "Find a folder" }).click();
+            const search = page.getByRole("textbox", { name: "Search…" });
+            await expect(search).toBeFocused();
+            await page.waitForTimeout(250);
+            await inside(page);
+            await page.keyboard.type("dra");
+            await page.keyboard.press("ArrowDown");
+            await expect(page.getByRole("menuitem", { name: "Drafts" })).toBeFocused();
+            await page.keyboard.press("ArrowUp");
+            await expect(search).toBeFocused();
+            await page.keyboard.press("Enter");
+            await expect(page.locator("output")).toHaveText("Drafts");
+        });
+    });
+}
+
+test("beside its menu where there is room", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await open(page, "narrow");
+    await page.getByRole("button", { name: "Document" }).click();
+    await page.getByRole("menuitem", { name: "Move to folder" }).click();
+    await expect(page.getByRole("menuitem", { name: "Archive" })).toBeVisible();
+    await expect(page.locator("[data-yunui-menu-over], [data-yunui-menu-back]")).toHaveCount(0);
+});
+
+test("a count in a chosen tab can be read on every ground, theme and brand", async ({ page }) => {
+    await open(page, "counts");
+    const worst: string[] = [];
+    for (const theme of ["light", "dark", "true-black"]) for (const brand of ["", "violet", "rose", "blue"]) {
+        await page.evaluate(([t, b]) => {
+            const html = document.documentElement;
+            html.className = t!;
+            if (b) Object.assign(html.dataset, { brand: b, accentSource: "brand" });
+            else for (const key of ["brand", "accentSource"]) delete html.dataset[key];
+        }, [theme, brand]);
+        await page.waitForTimeout(500);
+        const ratios = await page.locator("[data-count]").evaluateAll((counts) => counts.map((el) => {
+            const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+            const rgba = (value: string) => {
+                paint.clearRect(0, 0, 1, 1);
+                paint.fillStyle = value;
+                paint.fillRect(0, 0, 1, 1);
+                const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+                return [r!, g!, b!, a! / 255];
+            };
+            const over = (top: number[], under: number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!)).concat(1);
+            const tab = el.closest("button")!;
+            const grounds: number[][] = [];
+            for (let node: Element | null = el; node; node = node.parentElement) {
+                grounds.push(rgba(getComputedStyle(node).backgroundColor));
+                // the raised tray under the chosen tab is a sibling of it
+                const pill = node === tab ? tab.parentElement!.querySelector('[data-yunui="tabs-indicator"]') : null;
+                if (pill) grounds.push(rgba(getComputedStyle(pill).backgroundColor));
+            }
+            const ground = grounds.reverse().reduce((under, top) => over(top, under), [255, 255, 255, 1]);
+            const light = (c: number[]) => c.slice(0, 3).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+                .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+            const [a, b] = [light(over(rgba(getComputedStyle(el).color), ground)), light(ground)].sort((m, n) => n - m);
+            return (a! + 0.05) / (b! + 0.05);
+        }));
+        expect(ratios).toHaveLength(12);
+        if (Math.min(...ratios) < 4.5) worst.push(`${theme} ${brand}: ${Math.min(...ratios).toFixed(2)}`);
+    }
+    expect(worst).toEqual([]);
+});
+
+test("the language field is as wide and tall as the Picker beside it", async ({ page }) => {
+    await open(page, "fields");
+    for (const size of ["md", "sm"]) {
+        const picker = (await page.locator(`[data-size="${size}"]`).getByRole("button", { name: /Model/ }).boundingBox())!;
+        const language = (await page.locator(`[data-size="${size}"]`).getByRole("button", { name: /Language/ }).boundingBox())!;
+        expect([language.x, language.width, language.height]).toEqual([picker.x, picker.width, picker.height]);
+    }
+});
+
+test("late pictures are asked for as their tiles near the view, into room that is held", async ({ page }) => {
+    await page.setViewportSize({ width: 700, height: 500 });
+    await open(page, "late");
+    const asked = () => page.evaluate(() => (window as unknown as { __log: string[] }).__log.length);
+    const tile = page.locator('[data-yunui="media-item"]').first();
+    const before = (await tile.boundingBox())!.height;
+    await expect.poll(asked).toBeGreaterThan(0);
+    await page.waitForTimeout(500);
+    const first = await asked();
+    expect(first).toBeLessThan(40);
+    expect((await tile.boundingBox())!.height).toBeCloseTo(before, 1);
+    await page.locator('[data-yunui="media-item"]').last().scrollIntoViewIfNeeded();
+    await expect.poll(asked).toBeGreaterThan(first);
 });

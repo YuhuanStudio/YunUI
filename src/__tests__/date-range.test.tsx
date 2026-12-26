@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DatePicker, type DateRange } from "../primitives/date-picker";
-import { formatTime, parseTime, snap, timeOf } from "../primitives/time-field";
+import { formatTime, parseTime, snap, timeOf } from "../lib/time";
 
 const open = () => fireEvent.click(screen.getByRole("button", { name: "when" }));
 const day = (iso: string) => screen.getByRole("button", { name: new RegExp(`^${iso}`) });
@@ -31,15 +31,15 @@ describe("DatePicker range", () => {
     expect(screen.getByRole("button", { name: "when" })).toHaveTextContent(/5\s?–\s?10 Dec 2026/);
   });
 
-  it("takes a preset", () => {
+  it("takes a preset", async () => {
     const onChange = vi.fn();
     render(<Range onChange={onChange} />);
     open();
-    fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Last 7 days" }));
     expect(onChange).toHaveBeenCalledWith({ start: "2026-11-01", end: "2026-11-07" });
   });
 
-  it("gives whole days their first and last step with a time, and reads typed times", () => {
+  it("gives whole days their first and last step with a time, and reads typed times", async () => {
     const onChange = vi.fn();
     render(<Range withTime onChange={onChange} />);
     open();
@@ -48,7 +48,7 @@ describe("DatePicker range", () => {
     fireEvent.click(first);
     fireEvent.click(first);
     expect(onChange).toHaveBeenLastCalledWith({ start: `${iso}T00:00`, end: `${iso}T23:45` });
-    const start = screen.getByRole("textbox", { name: "Start time" });
+    const start = await screen.findByRole("textbox", { name: "Start time" });
     fireEvent.change(start, { target: { value: "930" } });
     fireEvent.keyDown(start, { key: "Enter" });
     expect(onChange).toHaveBeenLastCalledWith({ start: `${iso}T09:30`, end: `${iso}T23:45` });
@@ -64,7 +64,7 @@ describe("DatePicker range", () => {
 });
 
 describe("DatePicker with a time", () => {
-  it("keeps the datetime-local format and stays open until Done", () => {
+  it("keeps the datetime-local format and stays open until Done", async () => {
     const onChange = vi.fn();
     render(<DatePicker aria-label="when" locale="en-US" withTime value="2026-12-03T14:05" onChange={onChange} max="2026-12-20T12:00" />);
     expect(screen.getByRole("button", { name: "when" })).toHaveTextContent(/Dec 3, 2026 2:05\sPM/);

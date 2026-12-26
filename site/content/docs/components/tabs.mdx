@@ -121,6 +121,10 @@ The list is a 36px capsule and the active tab is a raised capsule inside it. A l
   ]}
 />
 
+## Keeping a tab
+
+A trigger's `onClose` may return `false`, or a promise of `false`, to keep the tab. The neighbour is chosen only after it has answered.
+
 ## Parts
 
 | Part | Role |

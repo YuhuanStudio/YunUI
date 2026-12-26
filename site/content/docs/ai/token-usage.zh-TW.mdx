@@ -56,6 +56,14 @@ import { ContextMeter, ContextBreakdown, UsageDialog } from "@yuhuanowo/yunui/ai
 <ContextMeter used={used} limit={limit} segments={segments} labels={{ context: "Window", freeSpace: "Room left" }} formatTokens={(n) => n.toLocaleString()} />
 ```
 
+## 上下文上限未知時
+
+不傳 `limit`（或傳 0）時，`ContextMeter` 只顯示已用數量，沒有圓環與百分比；`ContextBreakdown` 會說明上限未知。
+
+<ComponentPreview title="上下文上限未知時">
+  <ContextUnknownDemo />
+</ComponentPreview>
+
 ## 屬性
 
 <PropsTable

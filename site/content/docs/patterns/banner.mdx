@@ -1,6 +1,6 @@
 import { Banner } from "yunui/patterns";
 
-A tinted, horizontal **banner row** for dashboard headers and home screens: an icon, a title with an optional description, optional meta (such as a timestamp), an actions slot and an optional dismiss button. It covers announcement, release and verification banners.
+A **banner row**, one quiet ground, for dashboard headers and home screens: an icon, a title with an optional description, optional meta (such as a timestamp), an actions slot and an optional dismiss button. It covers announcement, release and verification banners.
 
 Presentation only: the host owns fetching, remembering a dismissal and the copy. For a message box stacked inside a form or a page, use [`Alert`](/docs/components/alert).
 
@@ -12,7 +12,7 @@ import { Banner } from "@yuhuanowo/yunui/patterns";
 
 ## Example
 
-`tone` drives the surface, border, title and icon colour, and the default icon. `dismissible` adds the dismiss button (name it with `dismissLabel`); `actions` and `meta` are slots.
+`tone` drives the glyph and its colour (`critical` also tints the ground). Pass actions as text (`link` or `ghost`). `dismissible` adds the dismiss button (name it with `dismissLabel`); `actions` and `meta` are slots.
 
 <ComponentPreview
   title="Banner"
@@ -40,7 +40,7 @@ function Example() {
 
 ## Tones
 
-`info` · `warning` · `critical` · `success` · `neutral`. Each sets the tint + a default icon; override the glyph with `icon` (e.g. a `Rocket` for a release), or pass `icon={null}` to omit it.
+`info` · `warning` · `critical` · `success` · `neutral`. Each sets the glyph and its colour; override the glyph with `icon` (e.g. a `Rocket` for a release), or pass `icon={null}` to omit it.
 
 `Banner` is an `Alert` with the title and description on one line. It has no `role` unless you give one.
 

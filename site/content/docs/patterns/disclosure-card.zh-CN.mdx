@@ -1,6 +1,6 @@
 import { DisclosureCard } from "yunui/patterns";
 
-标题即开关的可折叠卡片，对应 YunDesign 的 `YunDisclosure`。**摘要只在收合时显示**，因此收起的区块仍能回答它的问题（「MacBook Pro 麦克风到 YunAudio」），展开时也不重复内文。偶尔才读的区块应默认收合。以 Radix collapsible 为基础，处理键盘、`aria-expanded` 与减少动态偏好。箭头收合时朝下，展开时朝上。
+标题即开关的可折叠卡片，对应 YunDesign 的 `YunDisclosure`。**摘要只在收合时显示**，因此收起的区块仍能回答它的问题（「MacBook Pro 麦克风到 YunAudio」），展开时也不重复内文。偶尔才读的区块应默认收合。以 Radix collapsible 为基础，处理键盘、`aria-expanded` 与减少动态偏好。箭头收合时朝下，展开时朝上。 没有间距的相邻卡片会合成一张分行的卡片；`gap` 会让它们保持分开。
 
 ## 导入
 
@@ -19,6 +19,14 @@ import { DisclosureCard } from "@yuhuanowo/yunui/patterns";
 </DisclosureCard>`}
 >
   <DisclosureCardDemo />
+</ComponentPreview>
+
+## 单独一张
+
+<ComponentPreview title="单独一张">
+  <DisclosureCard className="w-[28rem] max-w-full" title="Noise removal" summary="on">
+    <p className="m-0 text-ui text-muted-foreground">Removes steady background noise.</p>
+  </DisclosureCard>
 </ComponentPreview>
 
 ## 属性

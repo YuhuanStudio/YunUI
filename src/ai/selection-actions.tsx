@@ -235,7 +235,7 @@ export function SelectionActions({
           <div
             ref={barRef}
             className={cn(
-              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-full border border-border bg-card p-1 font-sans text-foreground shadow-raised",
+              "flex w-fit max-w-[calc(100vw-48px)] items-center justify-center gap-0.5 rounded-2xl border border-border bg-card p-1 font-sans text-foreground shadow-raised",
               state === "error" || state === "cancelled" || busy ? "min-h-9" : "h-9 overflow-hidden",
             )}
             style={maxBarWidth > 0 ? { maxWidth: maxBarWidth } : undefined}
@@ -252,8 +252,12 @@ export function SelectionActions({
                   <Check aria-hidden="true" size={14} />{copy.keep}
                 </Button>
                 {onDismiss ? <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled} onClick={onDismiss}><X aria-hidden="true" size={14} />{copy.discard}</Button> : null}
-                <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-                {onRetry ? <IconAction size="md" label={labels?.retry ?? "Regenerate"} disabled={disabled} onClick={onRetry}><RotateCw aria-hidden="true" /></IconAction> : null}
+                {onRetry ? (
+                  <>
+                    <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+                    <IconAction size="md" label={labels?.retry ?? "Regenerate"} disabled={disabled} onClick={onRetry}><RotateCw aria-hidden="true" /></IconAction>
+                  </>
+                ) : null}
               </>
             ) : null}
 

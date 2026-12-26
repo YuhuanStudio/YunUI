@@ -1,17 +1,26 @@
 "use client";
 
-/** Live examples for the proposed plan and the lapsed requests. */
+/** Live examples for the proposed plan, the written automation, the recommendation and the lapsed requests. */
 import { useEffect, useState } from "react";
 import {
   AgentAvatar,
+  ArtifactCard,
+  ContextBreakdown,
+  ContextMeter,
   AgentPlan,
   AgentTimeline,
   ApprovalQuestion,
+  AutomationSentence,
+  RecommendationCard,
   type AgentPlanItem,
   type AgentPlanRunStatus,
   type ApprovalQuestionAnswers,
+  type AutomationPart,
+  type AutomationRule,
 } from "yunui/ai";
 import { Badge, Button, Segmented } from "yunui";
+import { ChatComposer } from "yunui/chat";
+import { AppWindow, Camera, Globe } from "lucide-react";
 
 const column = "flex w-full max-w-lg flex-col gap-3";
 
@@ -62,6 +71,69 @@ export function AgentPlanProposalDemo() {
         onApprove={(id) => { patch(id, { status: "active" }); setStatus("running"); }}
         onSkip={(id) => { patch(id, { status: "skipped" }); setStatus("running"); }}
       />
+    </div>
+  );
+}
+
+const RULES: AutomationRule[] = [
+  { id: "trigger", label: "Trigger", prompt: "When ", missing: "Say when it should happen", after: /\bwhen\s+$/i, options: [{ value: "form", label: "a form is submitted" }, { value: "mail", label: "an email arrives" }, { value: "file", label: "a file is added" }] },
+  { id: "action", label: "Action", prompt: ", then ", missing: "Say what should happen", after: /\bthen\s+$/i, options: [{ value: "summary", label: "write a summary" }, { value: "reply", label: "draft a reply" }, { value: "task", label: "open a task" }] },
+  { id: "schedule", label: "Schedule", prompt: " and send it ", required: false, options: [{ value: "daily", label: "every day at 8 am" }, { value: "week", label: "every Monday at 9 am" }, { value: "now", label: "right away" }] },
+];
+
+const RULES_ZH: AutomationRule[] = [
+  { id: "trigger", label: "触发条件", prompt: "当", missing: "还要说明什么时候执行", after: /当$/, options: [{ value: "form", label: "收到表单" }, { value: "mail", label: "收到邮件" }, { value: "file", label: "有新文件" }] },
+  { id: "action", label: "动作", prompt: "时，就", missing: "还要说明要做什么", after: /就$/, options: [{ value: "summary", label: "整理成摘要" }, { value: "reply", label: "起草回复" }, { value: "task", label: "建立任务" }] },
+  { id: "schedule", label: "时间", prompt: "，", required: false, options: [{ value: "daily", label: "每天早上 8 点发给团队" }, { value: "week", label: "每周一早上发给团队" }, { value: "now", label: "马上发给团队" }] },
+];
+
+const RULES_TW: AutomationRule[] = [
+  { id: "trigger", label: "觸發條件", prompt: "當", missing: "還要說明什麼時候執行", after: /當$/, options: [{ value: "form", label: "收到表單" }, { value: "mail", label: "收到郵件" }, { value: "file", label: "有新檔案" }] },
+  { id: "action", label: "動作", prompt: "時，就", missing: "還要說明要做什麼", after: /就$/, options: [{ value: "summary", label: "整理成摘要" }, { value: "reply", label: "起草回覆" }, { value: "task", label: "建立任務" }] },
+  { id: "schedule", label: "時間", prompt: "，", required: false, options: [{ value: "daily", label: "每天早上 8 點寄給團隊" }, { value: "week", label: "每週一早上寄給團隊" }, { value: "now", label: "馬上寄給團隊" }] },
+];
+
+const WRITING = {
+  en: { rules: RULES, title: "New automation", over: "Start over", labels: undefined },
+  zh: { rules: RULES_ZH, title: "新的自动化", over: "重写", labels: { placeholder: "当发生某件事时，做某件事…", on: "开启", off: "关闭", remove: "移除" } },
+  tw: { rules: RULES_TW, title: "新的自動化", over: "重寫", labels: { placeholder: "當發生某件事時，做某件事…", on: "開啟", off: "關閉", remove: "移除" } },
+};
+
+export function AutomationWritingDemo() {
+  const [language, setLanguage] = useState<keyof typeof WRITING>("en");
+  const [parts, setParts] = useState<AutomationPart[]>([]);
+  const [enabled, setEnabled] = useState(false);
+  const words = WRITING[language];
+  const reset = () => { setParts([]); setEnabled(false); };
+  return (
+    <div className={`${column} min-h-72`}>
+      <Segmented
+        aria-label="Language"
+        className="self-start"
+        value={language}
+        onChange={(next: string) => { setLanguage(next as keyof typeof WRITING); reset(); }}
+        options={[{ value: "en", label: "English" }, { value: "zh", label: "简体" }, { value: "tw", label: "繁體" }]}
+      />
+      <AutomationSentence key={language} title={words.title} rules={words.rules} parts={parts} onPartsChange={setParts} enabled={enabled} onEnabledChange={setEnabled} labels={words.labels} />
+      <Button size="sm" variant="ghost" className="self-start" onClick={reset}>{words.over}</Button>
+    </div>
+  );
+}
+
+export function RecommendationCardDemo() {
+  const [round, setRound] = useState(0);
+  return (
+    <div className={`${column} min-h-80 max-w-md`}>
+      <RecommendationCard
+        key={round}
+        title="Move the nightly export?"
+        options={[
+          { id: "early", title: "Run it at 02:00, before the backup starts.", reason: "It overlapped the backup on 9 of the last 14 nights.", confidence: "high", actionLabel: "Reschedule", doneLabel: "Rescheduled", summary: "Run it at 02:00" },
+          { id: "split", title: "Split it into two smaller exports.", reason: "Each half would finish in about 20 minutes. The reports would need to read both.", confidence: "medium", actionLabel: "Split", doneLabel: "Split", summary: "Split into two exports" },
+          { id: "wait", title: "Leave it and look again in a week.", reason: "Two weeks may be too little to see a pattern.", confidence: "low", actionLabel: "Remind me", doneLabel: "Reminder set", summary: "Look again in a week" },
+        ]}
+      />
+      <Button size="sm" variant="ghost" className="self-start" onClick={() => setRound(round + 1)}>Reset</Button>
     </div>
   );
 }
@@ -140,6 +212,62 @@ export function ApprovalOtherDemo() {
         disabled={sent}
       />
       <Button size="sm" variant="ghost" className="self-start" onClick={() => { setSent(false); setAnswers({}); }}>Reset</Button>
+    </div>
+  );
+}
+
+export function ComposerAddMenuDemo() {
+  const [value, setValue] = useState("");
+  const [web, setWeb] = useState(false);
+  const [note, setNote] = useState("");
+  return (
+    <div className={`${column} min-h-72 justify-end`}>
+      <ChatComposer
+        value={value}
+        onChange={setValue}
+        onSend={() => setValue("")}
+        tools={[{ id: "web", label: "Web search", icon: <Globe />, description: "Looks things up before answering", active: web, onToggle: () => setWeb(!web) }]}
+        addItems={[
+          { id: "shot", label: "Take a screenshot", description: "Of the window in front", icon: <Camera />, onSelect: () => setNote("The host takes a screenshot.") },
+          { id: "window", label: "Share a window", icon: <AppWindow />, onSelect: () => setNote("The host shares a window.") },
+        ]}
+      />
+      <p role="status" className="m-0 text-xs text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+
+const WINDOW = [{ id: "messages", label: "Messages", tokens: 38_200 }, { id: "tools", label: "Tools", tokens: 6_400 }];
+
+export function ContextUnknownDemo() {
+  return (
+    <div className={column}>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <ContextMeter used={44_600} segments={WINDOW} />
+        In a composer
+      </div>
+      <ContextBreakdown used={44_600} segments={WINDOW} />
+    </div>
+  );
+}
+
+export function ArtifactFilesDemo() {
+  const [note, setNote] = useState("");
+  return (
+    <div className={column}>
+      <ArtifactCard
+        title="Nightly export"
+        kind="diff"
+        changes={["run.ts", "schedule.ts", "report.ts", "queue.ts", "notify.ts", "readme.md", "export.test.ts"].map((file, i) => ({
+          name: `src/export/${file}`,
+          added: 12 + i,
+          removed: i,
+          onOpen: () => setNote(`Open ${file}`),
+          hint: i === 0 ? "Changed twice today" : undefined,
+          actions: i === 0 ? <Button size="sm" variant="ghost" onClick={() => setNote(`Undo ${file}`)}>Undo</Button> : undefined,
+        }))}
+      />
+      <p role="status" className="m-0 text-xs text-muted-foreground">{note}</p>
     </div>
   );
 }

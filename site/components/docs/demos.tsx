@@ -1662,7 +1662,7 @@ export function ChatDemo() {
 export function GenerationStatsDemo() {
   return (
     <div className="w-full max-w-xl space-y-4 text-left">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <div className="text-sm font-medium text-foreground">Assistant</div>
         <IDBadge text="zai/glm-5.2" />
         <GenerationStats tokens={2570} latencyMs={51611} />
@@ -1995,6 +1995,8 @@ export function ArchiveCalendarDemo() {
         ]}
         href={(date) => `#${date}`}
         maxMonths={2}
+        // a fixed day, so the ring can be seen beside these months; leave it out for the reader's own
+        today="2026-08-11"
       />
     </div>
   );
@@ -2265,7 +2267,7 @@ export function SegmentedSelectWrapDemo() {
 
 export function DisclosureCardDemo() {
   return (
-    <div className="flex w-[28rem] max-w-full flex-col gap-2">
+    <div className="w-[28rem] max-w-full">
       <DisclosureCard title="Devices" summary="MacBook Pro mic to YunAudio">
         <DetailList>
           <DetailRow label="Input" value="MacBook Pro Microphone" />

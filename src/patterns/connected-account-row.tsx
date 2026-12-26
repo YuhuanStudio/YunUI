@@ -57,8 +57,8 @@ export function ConnectedAccountRow({
     const listed = useInRowList();
     // The same glyph over itself says nothing: a provider mark belongs on a picture or on a different glyph.
     const repeats = !avatarUrl && isValidElement(badge) && isValidElement(icon) && badge.type === icon.type;
-    // Under 22rem the button shares the third line with the time, so the name and the address get the whole width;
-    // under 17rem the time gives way. Decided by the row's own width, in CSS, so nothing moves after load.
+    // Under 22rem the button stands level with the name, and the address and time get the whole width under both;
+    // under 15rem there is no room beside a name and it goes to the third line. Decided by the row's own width, in CSS, so nothing moves after load.
     const stacks = detail != null || time != null;
     const whole = [detail, time].filter((x) => typeof x === "string").join(" · ") || undefined;
     return (
@@ -68,7 +68,7 @@ export function ConnectedAccountRow({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt="" className="size-8 rounded-full object-cover ring-1 ring-border" />
                 ) : (
-                    <span className="flex size-8 items-center justify-center text-foreground [&>svg]:size-5">{icon}</span>
+                    <span className="flex size-8 items-center justify-center text-muted-foreground [&>svg]:size-5">{icon}</span>
                 )}
                 {badge != null && !repeats && (
                     <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border border-border bg-popover [&>svg]:size-2.5">
@@ -76,19 +76,19 @@ export function ConnectedAccountRow({
                     </span>
                 )}
             </div>
-            <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-1.5", stacks && "@max-[22rem]:col-span-2")}>
+            <div className={cn("col-start-2 row-start-1 flex min-w-0 items-center gap-1.5", stacks && "@max-[15rem]:col-end-4")}>
                 <span title={typeof name === "string" ? name : undefined} className="min-w-0 max-w-full shrink-0 truncate text-ui font-medium capitalize text-foreground">{name}</span>
                 {subname != null && <span className="min-w-0 truncate text-xs text-muted-foreground">· {subname}</span>}
             </div>
             {detail != null && (
                 // one line when narrow: an address is cut with an ellipsis, never broken
-                <div title={whole} className="col-start-2 row-start-2 min-w-0 line-clamp-2 break-words text-xs text-muted-foreground @max-[22rem]:col-span-2 @max-[22rem]:block @max-[22rem]:truncate">{detail}</div>
+                <div title={whole} className="col-start-2 row-start-2 min-w-0 line-clamp-2 break-words text-xs text-muted-foreground @max-[22rem]:col-end-4 @max-[22rem]:block @max-[22rem]:truncate">{detail}</div>
             )}
             {time != null && (
-                <div title={typeof time === "string" ? time : undefined} className="col-start-2 row-start-3 min-w-0 truncate text-xs tabular-nums text-muted-foreground @max-[17rem]:invisible @max-[17rem]:h-0">{time}</div>
+                <div title={typeof time === "string" ? time : undefined} className="col-start-2 row-start-3 min-w-0 truncate text-xs tabular-nums text-muted-foreground @max-[22rem]:col-end-4">{time}</div>
             )}
             {(onUnlink || action != null) && (
-                <div className={cn("col-start-3 row-span-3 row-start-1 flex items-center gap-2 justify-self-end", onUnlink && "-mr-1", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:row-start-3 @max-[22rem]:-my-1")}>
+                <div className={cn("col-start-3 row-span-3 row-start-1 flex items-center gap-2 justify-self-end", onUnlink && "-mr-1", stacks && "@max-[22rem]:row-span-1 @max-[22rem]:-my-1 @max-[15rem]:row-start-3")}>
                     {action}
                     {onUnlink && (
                         <TextAction size="md" tone="danger" aria-label={unlinkText ? unlinkLabel : undefined} onClick={onUnlink} disabled={unlinking} aria-busy={unlinking || undefined}>

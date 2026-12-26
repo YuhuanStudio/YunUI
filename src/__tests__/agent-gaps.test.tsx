@@ -5,7 +5,9 @@ import { AgentAvatar } from "../ai/agent-avatar";
 import { AgentPlan, type AgentPlanItem } from "../ai/agent-plan";
 import { AgentTimeline } from "../ai/agent-timeline";
 import { ApprovalQuestion, type ApprovalQuestionAnswers } from "../ai/approval-question";
+import { AutomationSentence, type AutomationPart, type AutomationRule } from "../ai/automation-sentence";
 import { ConnectRequest } from "../ai/connect-request";
+import { RecommendationCard } from "../ai/recommendation-card";
 
 const STEPS: AgentPlanItem[] = [
   { id: "a", label: "Read", status: "pending" },
@@ -89,6 +91,133 @@ describe("AgentPlan, proposed", () => {
     rerender(<AgentPlan status="stopped" items={[{ id: "send", label: "Send", status: "skipped" }]} onRunAgain={again} />);
     fireEvent.click(screen.getByRole("button", { name: "Run again" }));
     expect(again).toHaveBeenCalledOnce();
+  });
+});
+
+const RULES: AutomationRule[] = [
+  { id: "trigger", label: "Trigger", prompt: "When ", missing: "Say when", options: [{ value: "form", label: "a form is sent" }, { value: "file", label: "a file changes" }] },
+  { id: "action", label: "Action", prompt: ", then ", missing: "Say what should happen", options: [{ value: "sum", label: "write a summary" }] },
+];
+const RULES_ZH: AutomationRule[] = [{ id: "zh", label: "动作", required: false, options: [{ value: "sum", label: "整理成摘要" }] }];
+
+function Sentence({ spy, start = [], rules = RULES }: { spy?: (parts: AutomationPart[]) => void; start?: AutomationPart[]; rules?: AutomationRule[] }) {
+  return <AutomationSentence rules={rules} defaultParts={start} onPartsChange={spy} enabled={false} onEnabledChange={() => {}} />;
+}
+const words = () => screen.getByRole<HTMLElement>("combobox", { name: "Automation sentence" });
+const focus = () => act(() => words().focus());
+/** jsdom edits no text of its own: the words are put there and the input event sent. */
+const type = (typed: string) => {
+  focus();
+  words().textContent = typed;
+  const range = document.createRange();
+  range.selectNodeContents(words());
+  range.collapse(false);
+  document.getSelection()!.removeAllRanges();
+  document.getSelection()!.addRange(range);
+  fireEvent.input(words());
+};
+
+describe("AutomationSentence, written", () => {
+  it("leads on, so that Tab by Tab writes the whole rule, and only then offers the switch", () => {
+    const spy = vi.fn();
+    const { container } = render(<Sentence spy={spy} />);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.getByText("Say when")).toBeInTheDocument();
+    focus();
+    expect(container.querySelector("[data-ghost]")).toHaveTextContent("When a form is sent");
+    fireEvent.keyDown(words(), { key: "Tab" });
+    expect(screen.getByText("Say what should happen")).toBeInTheDocument();
+    expect(container.querySelector("[data-ghost]")).toHaveTextContent(", then write a summary", { normalizeWhitespace: false });
+    fireEvent.keyDown(words(), { key: "Tab" });
+    expect(spy).toHaveBeenLastCalledWith(["When ", expect.objectContaining({ id: "trigger" }), ", then ", expect.objectContaining({ id: "action" }), ""]);
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    // nothing left to offer: Tab leaves, Enter sets the full stop and leaves
+    expect(fireEvent.keyDown(words(), { key: "Tab" })).toBe(true);
+    fireEvent.keyDown(words(), { key: "Enter" });
+    expect(spy).toHaveBeenLastCalledWith(["When ", expect.anything(), ", then ", expect.anything(), "."]);
+    expect(words()).not.toHaveFocus();
+  });
+
+  it("completes what was begun, from a list headed by its kind", () => {
+    const spy = vi.fn();
+    render(<Sentence spy={spy} />);
+    type("When a f");
+    expect(screen.getByRole("listbox", { name: "Trigger" })).toBeInTheDocument();
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    fireEvent.keyDown(words(), { key: "ArrowDown" });
+    fireEvent.keyDown(words(), { key: "Enter" });
+    expect(spy).toHaveBeenLastCalledWith(["When ", expect.objectContaining({ value: "file" }), ""]);
+    expect(screen.getByRole("button", { name: "Trigger: a file changes" })).toHaveTextContent("a file changes");
+  });
+
+  it("leaves Tab alone after Escape", () => {
+    render(<Sentence />);
+    type("When a f");
+    fireEvent.keyDown(words(), { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(fireEvent.keyDown(words(), { key: "Tab" })).toBe(true);
+  });
+
+  it("completes nothing while an input method composes, then Chinese without spaces", () => {
+    const spy = vi.fn();
+    render(<Sentence spy={spy} rules={RULES_ZH} />);
+    focus();
+    fireEvent.compositionStart(words());
+    type("然后整理");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(fireEvent.keyDown(words(), { key: "Tab" })).toBe(true);
+    fireEvent.compositionEnd(words());
+    expect(screen.getByRole("option", { name: /整理成摘要/ })).toBeInTheDocument();
+    fireEvent.keyDown(words(), { key: "ArrowRight" });
+    expect(spy).toHaveBeenLastCalledWith(["然后", expect.objectContaining({ value: "sum" }), ""]);
+  });
+
+  it("takes the ghost by a press", () => {
+    const spy = vi.fn();
+    const { container } = render(<Sentence spy={spy} rules={RULES_ZH} />);
+    type("整理");
+    fireEvent.pointerDown(container.querySelector("[data-ghost]")!);
+    expect(spy).toHaveBeenLastCalledWith([expect.objectContaining({ value: "sum" }), ""]);
+  });
+
+  it("picks a value up and removes it with the keyboard", () => {
+    const spy = vi.fn();
+    render(<Sentence spy={spy} start={["When ", { id: "trigger", label: "Trigger", value: "form", options: RULES[0].options }, ""]} />);
+    focus();
+    fireEvent.keyDown(words(), { key: "Backspace" });
+    const value = screen.getByRole("button", { name: /^Trigger:/ });
+    expect(value).toHaveFocus();
+    fireEvent.keyDown(value, { key: "Backspace" });
+    expect(spy).toHaveBeenLastCalledWith(["When "]);
+    expect(words()).toHaveFocus();
+    expect(words()).toHaveTextContent("When ", { normalizeWhitespace: false });
+  });
+
+  it("chooses a time from its words", () => {
+    const change = vi.fn();
+    render(<AutomationSentence parts={["At ", { id: "time", kind: "time", label: "Time", value: "09:00" }]} onChange={change} />);
+    fireEvent.click(screen.getByRole("button", { name: "Time: 09:00" }));
+    fireEvent.click(screen.getByRole("option", { name: "10:30" }));
+    expect(change).toHaveBeenCalledWith("time", "10:30");
+  });
+});
+
+describe("RecommendationCard", () => {
+  const options = [
+    { id: "a", title: "Raise the limit", confidence: "high" as const },
+    { id: "b", title: "Add a second queue", confidence: "low" as const },
+  ];
+  it("says its confidence after the reason, settles to done, and takes another option from its line", () => {
+    const accept = vi.fn();
+    const { container } = render(<RecommendationCard options={options} onAccept={accept} />);
+    expect(container.querySelector("[data-option=a] [data-confidence]")).toHaveTextContent("High confidence.");
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(accept).toHaveBeenCalledWith("a");
+    fireEvent.click(screen.getByRole("button", { name: "Accepted" }));
+    expect(accept).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Add a second queue" }));
+    expect(screen.getByRole("button", { name: "Accept" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Raise the limit" })).toBeInTheDocument();
   });
 });
 

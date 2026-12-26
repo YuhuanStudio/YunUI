@@ -7,6 +7,7 @@ import { useDirection } from "@radix-ui/react-direction";
 import { X } from "lucide-react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/cn";
+import { afterClose } from "../lib/after-close";
 import { useKeptRef } from "../lib/lazy-overlay";
 import { mirrorKey, rovingIndex } from "../lib/roving";
 import { useIsomorphicLayoutEffect } from "../lib/motion-env";
@@ -168,9 +169,10 @@ export const TabsTrigger = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
         /**
          * Makes the tab closable: a cross on it, Delete or Backspace while it is focused, and the middle button of the
-         * mouse. The host removes the tab; its neighbour is chosen first if it was the chosen one. Not with `asChild`.
+         * mouse. The host removes the tab; if it was the chosen one, its neighbour is chosen after `onClose`. Return
+         * `false`, or a promise of `false`, to keep it ("save first?"): then nothing changes. Not with `asChild`.
          */
-        onClose?: () => void;
+        onClose?: () => void | boolean | Promise<boolean | void>;
         /** Name of the button that closes the chosen tab for screen readers. @defaultValue "Close {tab}" */
         closeLabel?: string;
     }
@@ -191,9 +193,12 @@ export const TabsTrigger = React.forwardRef<
             if (next.isConnected && (!document.activeElement || document.activeElement === document.body)) next.focus();
         });
     }, []);
+    const asking = React.useRef(false);
+    const stillOn = React.useRef(on);
+    stillOn.current = on;
     const close = () => {
         const owner = node.current?.closest('[role="tablist"]');
-        if (!owner) return;
+        if (!owner || asking.current) return;
         const items = enabledTabs(owner);
         const at = items.indexOf(node.current!);
         const next = items[at + 1] ?? items[at - 1];
@@ -201,10 +206,20 @@ export const TabsTrigger = React.forwardRef<
         // from the screen reader's button: off it first, so that the neighbour takes the focus and not the button,
         // which is about to name another tab
         const asked = from instanceof HTMLElement && from.hasAttribute("data-tab-closer");
-        if (asked) from.blur();
         heir.current = asked || owner.contains(from) ? next ?? null : null;
-        if (on && next) tabs.choose(next.id.slice(`${tabs.baseId}-trigger-`.length));
-        onClose!();
+        asking.current = true;
+        afterClose(
+            onClose!(),
+            () => {
+                asking.current = false;
+                if (asked && document.activeElement === from) from.blur();
+                if (stillOn.current && next) tabs.choose(next.id.slice(`${tabs.baseId}-trigger-`.length));
+            },
+            () => {
+                asking.current = false;
+                heir.current = null;
+            },
+        );
     };
     const latestClose = React.useRef(close);
     latestClose.current = close;

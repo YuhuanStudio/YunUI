@@ -66,6 +66,10 @@ import { NavTabs } from "@yuhuanowo/yunui";
   <ClosableTabsDemo lang="zh-CN" />
 </ComponentPreview>
 
+## 保留标签
+
+先调用 `onClose`。返回 `false`，或解析为 `false` 的 Promise（例如询问“是否先保存”之后），则什么都不变：标签保留，`onChange` 不会调用。
+
 ## 属性
 
 <PropsTable name="NavTabs" />

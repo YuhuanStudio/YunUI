@@ -56,6 +56,14 @@ Every string is replaceable through `labels`; numbers through `formatTokens`, `f
 <ContextMeter used={used} limit={limit} segments={segments} labels={{ context: "Window", freeSpace: "Room left" }} formatTokens={(n) => n.toLocaleString()} />
 ```
 
+## When the size of the window is not known
+
+Leave `limit` out (or pass 0) and `ContextMeter` shows the count used, with no ring and no percentage; `ContextBreakdown` says the limit is unknown.
+
+<ComponentPreview title="When the size of the window is not known">
+  <ContextUnknownDemo />
+</ComponentPreview>
+
 ## Props
 
 <PropsTable

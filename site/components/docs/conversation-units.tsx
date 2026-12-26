@@ -10,7 +10,7 @@ import { CodeBlock } from "yunui/content";
 const sources = [{ id: "guide", name: "Release guide", domain: "YunUI docs", href: "/docs/chat" }, { id: "api", name: "Public API", domain: "YunUI docs", href: "/docs/ai/agent-timeline" }];
 const content = [{ id: "body", text: "The conversation components now use the public YunUI API. " }, { id: "citation", text: "", sourceId: "guide" }, { id: "end", text: " Review the proposed changes before applying them." }];
 const chunks = [{ id: "guide", title: "Conversation integration", body: "The host supplies messages, retrieval context and execution state. YunUI provides the reusable interaction surfaces.", source: "Release guide.md", badge: "MD", href: "/docs/chat" }];
-const rows = [{ id: "replace", primary: "Replace duplicate controls", category: "Chat", secondary: "Conversation view", change: "remove" as const }, { id: "reuse", primary: "Use public components", category: "Library", secondary: "Public imports", change: "add" as const }];
+const rows = [{ id: "replace", primary: "the old settings panel", category: "Screen", secondary: "Not opened since March", change: "remove" as const }, { id: "reuse", primary: "a shortcuts sheet", category: "Screen", secondary: "Opens with ?", change: "add" as const }];
 
 export function StreamingTextDemo() {
   const [state, setState] = useState<NonNullable<StreamingTextProps["state"]>>("complete");

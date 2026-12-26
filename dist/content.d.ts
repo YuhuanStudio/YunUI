@@ -70,10 +70,9 @@ interface CalloutBlockProps {
     className?: string;
 }
 /**
- * Callout box (note / tip / important / warning / caution / success). Composes
- * YunUI's `Alert` primitive, so it shares the exact soft-tint panel, all-side
- * soft border, leading semantic icon and title of every other Alert in the
- * system — the callout is literally an Alert, not a re-implementation.
+ * An aside in a text (note / tip / important / warning / caution / success): no box. The short line at the left, grown
+ * to the aside's height in the kind's colour and clear of any edge, then a glyph and a word in that ink and the text
+ * in ordinary ink. (A message of an app, not of an article, is an `Alert`.)
  */
 declare function CalloutBlock({ type, title, children, className, }: CalloutBlockProps): React.JSX.Element;
 /**

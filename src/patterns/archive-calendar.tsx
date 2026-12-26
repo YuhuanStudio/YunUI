@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { cn } from "../lib/cn";
 import { useYunUI } from "../adapters/context";
 import { monthHeading, useCalendarLocale, weekdayInitials, weekStart, type WeekStart } from "../primitives/calendar-locale";
@@ -25,6 +26,8 @@ export interface ArchiveCalendarProps {
   formatDayLabel?: (date: string) => string;
   /** First column, 0 is Sunday. @defaultValue the locale's, or 1 (Monday) where Intl does not say */
   weekStartsOn?: WeekStart;
+  /** The day that wears the ring, as YYYY-MM-DD; `null` for none. @defaultValue the reader's today */
+  today?: string | null;
   /** For the month headings, weekday initials and first column. @defaultValue the page's `lang` */
   locale?: string;
   className?: string;
@@ -42,7 +45,8 @@ export interface ArchiveCalendarProps {
  *
  * It also happens to show the one fact this publication is built on. Every day
  * is generated without a person in the loop, so an unbroken run of filled cells
- * is the claim — and a gap is the only honest way to admit a day that failed.
+ * is the claim — and a gap is the only honest way to admit a day that failed. A day with an issue is told by its ink,
+ * not by a ring: a ring round every one makes a page of rings.
  * The list could not show either.
  *
  * Written with no app specifics — dates in, an href builder, semantic tokens
@@ -80,9 +84,17 @@ export function ArchiveCalendar({
   locale: localeProp,
   formatCount,
   formatDayLabel = (date) => date,
+  today: todayProp,
   className = "",
 }: ArchiveCalendarProps) {
   const { Link } = useYunUI();
+  // the reader's own date, known only in the browser: the server draws no ring
+  const [ownToday, setOwnToday] = useState<string | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    setOwnToday(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  }, []);
+  const today = todayProp === undefined ? ownToday : todayProp;
   const locale = useCalendarLocale(localeProp);
   const start = weekStartsOnProp ?? weekStart(locale);
   const weekdays = weekdaysProp ?? weekdayInitials(locale);
@@ -145,22 +157,15 @@ export function ArchiveCalendar({
               {cells.map((day, i) => {
                 if (!day) return <div key={`pad-${i}`} aria-hidden />;
                 const date = `${year}-${pad(month)}-${pad(day)}`;
+                const current = date === today ? "date" : undefined;
+                const cell = "grid aspect-square w-full max-w-7 place-items-center rounded-full text-xs tabular-nums";
+                // the one ring on the page is today
+                const ring = current && "border border-edge";
                 if (!have.has(date)) {
                   return (
-                    <div
-                      key={date}
-                      // A day with no issue is not a link and not a target. It
-                      // still occupies its cell, because the shape of the month
-                      // is the information.
-                      //
-                      // `text-muted-foreground`, not an opacity modifier: /40
-                      // composites the colour toward the background and dropped
-                      // it to 1.6:1 — twenty-nine WCAG failures on one calendar,
-                      // caught by npm run a11y. What separates a day with an
-                      // issue from one without is the border and the weight, not
-                      // how faint the number is.
-                      className="grid aspect-square w-full max-w-7 place-items-center text-xs tabular-nums text-muted-foreground"
-                    >
+                    // A day with no issue is not a link and not a target. It still occupies its cell, because the shape
+                    // of the month is the information. Muted ink, not an opacity step: /40 measured 1.6:1.
+                    <div key={date} aria-current={current} className={cn(cell, "text-muted-foreground", ring)}>
                       {day}
                     </div>
                   );
@@ -169,8 +174,9 @@ export function ArchiveCalendar({
                   <Link
                     key={date}
                     href={href(date)}
-                    // The day of `Calendar`, never wider than its column so two rings cannot cross.
-                    className="grid aspect-square w-full max-w-7 place-items-center rounded-full border border-border text-xs font-medium tabular-nums text-foreground transition-colors hover:border-edge hover:bg-hover focus-ring"
+                    aria-current={current}
+                    // a day with an issue is in full ink and fills under the pointer
+                    className={cn(cell, "font-semibold text-foreground transition-colors hover:bg-selected focus-ring", ring)}
                     aria-label={formatDayLabel(date)}
                   >
                     {day}

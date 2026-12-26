@@ -119,6 +119,14 @@ const modelItems: ChatComposerModel[] = [
 - `quote={{ text, onRemove }}`：正在回应的段落。
 - `modelAnchorRef`：指向模型按钮，方便把你自己的面板放在它上面。
 
+## “+” 菜单与发送按钮
+
+工具可带 `description`；`addItems` 在菜单末尾加入你自己的行（`{ id, label, icon, description, onSelect }`，或 `{ id, node }`）。发送与停止按钮带有提示和快捷键：`labels.sendShortcut`（默认 ↵）与 `labels.stopShortcut`。
+
+<ComponentPreview title="“+” 菜单与发送按钮">
+  <ComposerAddMenuDemo />
+</ComponentPreview>
+
 ## 属性
 
 <PropsTable name="ChatComposer" />

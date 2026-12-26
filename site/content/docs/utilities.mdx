@@ -64,3 +64,13 @@ control an invisible `::after` that is at least 24 × 24 px on both axes, centre
 the control, and it changes nothing in the layout. Use it when a control is
 visually smaller than 24 px (an 11 px close glyph, a small glyph button). `IconButton size="xs"` already carries it. The phone and coarse-pointer enlargement in the same
 stylesheet only grows height and is a separate, generic rule.
+
+## Less motion
+
+YunUI follows the reader's system setting for less motion. If your app has a switch of its own, hand it to the provider: it stills what scripts move (numbers, live charts, sliding) and what CSS moves, on the whole page. Leave it out, or pass `false`, to follow the system.
+
+```tsx
+<YunUIProvider reducedMotion={settings.lessMotion}>
+  <App />
+</YunUIProvider>
+```

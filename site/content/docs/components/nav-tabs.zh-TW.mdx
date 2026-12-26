@@ -66,6 +66,10 @@ import { NavTabs } from "@yuhuanowo/yunui";
   <ClosableTabsDemo lang="zh-TW" />
 </ComponentPreview>
 
+## 保留分頁
+
+先呼叫 `onClose`。回傳 `false`，或解析為 `false` 的 Promise（例如詢問「是否先儲存」之後），則什麼都不變：分頁保留，`onChange` 不會被呼叫。
+
 ## 屬性
 
 <PropsTable name="NavTabs" />

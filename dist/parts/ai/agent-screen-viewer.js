@@ -1,11 +1,11 @@
 "use client";
-import { Dialog, DialogContent, DialogTitle } from '../../chunk-5TEZBJIM.js';
-import '../../chunk-24N2QTQZ.js';
+import { Dialog, DialogContent, DialogTitle } from '../../chunk-H6KEVOR6.js';
+import '../../chunk-KZNG4BXM.js';
 import '../../chunk-BZFTAX2U.js';
 import '../../chunk-YDO5NCZ7.js';
-import '../../chunk-7Q3SMPFW.js';
-import '../../chunk-BOTAN3QO.js';
+import '../../chunk-MNURJOQA.js';
 import '../../chunk-B6TUHL4I.js';
+import '../../chunk-DTKNU54Y.js';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
 function AgentScreenViewer({ open, onOpenChange, opener, screen, ratio, title, closeLabel, heading, status, slot, children }) {

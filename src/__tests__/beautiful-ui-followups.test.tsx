@@ -16,7 +16,7 @@ describe("ConnectRequest", () => {
     it("asks with the service's name, brings a waiting one forward and folds", () => {
         const onConnect = vi.fn();
         render(<ConnectRequest requests={items} onConnect={onConnect} onDismiss={() => {}} />);
-        fireEvent.click(screen.getByRole("button", { name: "Show: Check payouts" }));
+        fireEvent.click(screen.getByRole("button", { name: /Show: Check payouts/ }));
         fireEvent.click(screen.getByRole("button", { name: "Connect Stripe" }));
         expect(onConnect).toHaveBeenCalledWith("b");
         fireEvent.keyDown(screen.getByRole("button", { name: "Not now" }), { key: "Escape" });
@@ -68,7 +68,10 @@ describe("AutomationSentence", () => {
         }
         render(<Host />);
         expect(screen.getByRole("group", { name: "At 09:00, find invoice." })).toBeInTheDocument();
-        fireEvent.change(screen.getByRole("textbox", { name: "Keyword" }), { target: { value: "receipt" } });
+        // a typed value is words edited where they stand
+        const keyword = screen.getByRole("textbox", { name: "Keyword" });
+        keyword.textContent = "receipt";
+        fireEvent.input(keyword);
         expect(onChange).toHaveBeenCalledWith("word", "receipt");
         expect(screen.getByRole("switch", { name: "Run this automation" })).toBeInTheDocument();
     });

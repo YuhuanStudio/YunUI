@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot } from "@radix-ui/react-slot";
-import { ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { isComposingKey } from "../lib/composing";
 import { chain, ElementProxy, useKeptRef, useLatch, useOpenState } from "../lib/lazy-overlay";
@@ -162,7 +162,8 @@ function typingIn(near: Element) {
     return isField(active) ? active.closest(MENU) : null;
 }
 
-const itemsOf = (menu: Element) => Array.from(menu.querySelectorAll<HTMLElement>(ITEMS)).filter((item) => item.closest(MENU) === menu);
+/** The menu's own items, without the way back of a submenu that stands in its menu's place. */
+const itemsOf = (menu: Element) => Array.from(menu.querySelectorAll<HTMLElement>(ITEMS)).filter((item) => item.closest(MENU) === menu && !item.hasAttribute("data-yunui-menu-back"));
 
 function menuKeys(event: React.KeyboardEvent<HTMLElement>) {
     const target = event.target;
@@ -192,6 +193,35 @@ function backToSearch(event: React.KeyboardEvent<HTMLElement>) {
     field.focus();
 }
 
+// Radix moves through a menu by watching `document.activeElement`, which in a shadow root is the host whatever item
+// has the focus: every move ran on to the last item. There the arrows and the first focus are done here.
+const inShadow = (el: Node) => typeof ShadowRoot !== "undefined" && el.getRootNode() instanceof ShadowRoot;
+
+function shadowArrows(event: React.KeyboardEvent<HTMLElement>) {
+    const menu = event.currentTarget;
+    if (!inShadow(menu) || isField(event.target)) return;
+    const target = event.target as HTMLElement;
+    if (target.closest(MENU) !== menu) return;
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    const end = event.key === "Home" || event.key === "PageUp" ? 0 : event.key === "End" || event.key === "PageDown" ? -1 : null;
+    if (!step && end === null) return;
+    // the way back of a submenu in its menu's place is walked to like any row
+    const items = Array.from(menu.querySelectorAll<HTMLElement>(ITEMS)).filter((item) => item.closest(MENU) === menu);
+    const at = items.indexOf(target);
+    const next = end !== null ? items.at(end) : at < 0 ? items.at(step > 0 ? 0 : -1) : items[Math.max(0, Math.min(items.length - 1, at + step))];
+    event.preventDefault();
+    event.stopPropagation();
+    next?.focus();
+}
+
+/** Radix's own first focus, done here inside a shadow root. `keyed`: the menu was opened by a key. */
+const shadowEntry = (keyed: boolean | undefined) => (event: Event) => {
+    const menu = event.currentTarget as HTMLElement;
+    if (!inShadow(menu)) return;
+    event.preventDefault();
+    if (keyed) itemsOf(menu)[0]?.focus({ preventScroll: true });
+};
+
 /** For a row: a mouse over it does not take the focus from a field in the same menu. */
 function keepField(event: React.PointerEvent<HTMLElement>) {
     if (event.pointerType !== "mouse") return;
@@ -208,8 +238,59 @@ export function DropdownMenuPortal(props: React.ComponentProps<typeof DropdownMe
     const portal = <DropdownMenuPrimitive.Portal {...props} />;
     return menu ? <MenuHost menu={menu}>{portal}</MenuHost> : portal;
 }
+const SubContext = React.createContext<((open: boolean) => void) | null>(null);
 /** Wraps a nested submenu (use with DropdownMenuSubTrigger/SubContent). */
-export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
+export function DropdownMenuSub({ open: openProp, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
+    const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+    return (
+        <SubContext.Provider value={setOpen}>
+            <DropdownMenuPrimitive.Sub {...props} open={open} onOpenChange={setOpen} />
+        </SubContext.Provider>
+    );
+}
+
+// =====================================================
+// A SUBMENU WITH NO ROOM BESIDE ITS MENU
+// On a phone there is room at neither side and the submenu was cut off at the screen's edge. It then lies over its
+// menu instead, at least as large, with a row at the top that goes back.
+// =====================================================
+
+const EDGE = 8;
+
+interface InPlace {
+    title: string;
+    sideOffset: number;
+    alignOffset: number;
+    width: number;
+    height: number;
+}
+
+/** Where the submenu `panel` goes when it cannot stand beside its menu; null when it can. */
+function placeOver(panel: HTMLElement): InPlace | null {
+    const root = panel.getRootNode() as Document | ShadowRoot;
+    const trigger = root.getElementById(panel.getAttribute("aria-labelledby") ?? "");
+    const menu = trigger?.closest<HTMLElement>(MENU);
+    if (!trigger || !menu) return null;
+    const screen = document.documentElement.clientWidth;
+    const at = menu.getBoundingClientRect();
+    const row = trigger.getBoundingClientRect();
+    if (at.right + panel.offsetWidth + EDGE <= screen || at.left - panel.offsetWidth - EDGE >= 0) return null;
+    // the menu may still be growing into place: distances are read back to its full size
+    const grown = at.width / menu.offsetWidth || 1;
+    const settled = at.left - (menu.offsetWidth - at.width) / 2;
+    const width = Math.min(Math.max(menu.offsetWidth, panel.offsetWidth), screen - 2 * EDGE);
+    const move = Math.max(EDGE, Math.min(settled, screen - EDGE - width)) - settled;
+    const rtl = getComputedStyle(panel).direction === "rtl";
+    const before = (row.left - at.left) / grown;
+    return {
+        title: trigger.textContent ?? "",
+        // the side the panel is given is kept: these move it from beside the row to over the menu
+        sideOffset: rtl ? before - width - move : move - before - trigger.offsetWidth,
+        alignOffset: (at.top - row.top) / grown,
+        width,
+        height: menu.offsetHeight,
+    };
+}
 /** Groups DropdownMenuRadioItems into a single-choice set. */
 export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
@@ -219,7 +300,9 @@ export const DropdownMenuSubTrigger = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
         inset?: boolean;
     }
->(({ className, inset, children, onPointerMove, ...props }, ref) => (
+>(({ className, inset, children, onPointerMove, onPointerDown, onKeyDown, ...props }, ref) => {
+    const keyed = React.useContext(MenuContext)?.keyed;
+    return (
     <DropdownMenuPrimitive.SubTrigger
         ref={ref}
         className={cn(
@@ -228,6 +311,8 @@ export const DropdownMenuSubTrigger = React.forwardRef<
             className
         )}
         {...props}
+        onKeyDown={chain(onKeyDown, () => { if (keyed) keyed.current = true; })}
+        onPointerDown={chain(onPointerDown, () => { if (keyed) keyed.current = false; })}
         // its own submenu is being typed in: the pointer resting here must not take the focus back
         onPointerMove={chain(onPointerMove, (event: React.PointerEvent<HTMLDivElement>) => {
             const menu = typingIn(event.currentTarget);
@@ -237,26 +322,85 @@ export const DropdownMenuSubTrigger = React.forwardRef<
         {children}
         <ChevronRight aria-hidden className="ml-auto size-3.5 text-muted-foreground rtl:-scale-x-100" />
     </DropdownMenuPrimitive.SubTrigger>
-));
+    );
+});
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
 
-/** The panel for a nested submenu. */
+/** The panel for a nested submenu. Where there is no room beside its menu it takes the menu's place. */
 export const DropdownMenuSubContent = React.forwardRef<
     React.ComponentRef<typeof DropdownMenuPrimitive.SubContent>,
-    React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, onKeyDown, onKeyDownCapture, ...props }, ref) => (
-    <DropdownMenuPrimitive.SubContent
-        ref={ref}
-        className={cn(
-            panelClass,
-            "min-w-40 p-1 motion-pop",
-            className
-        )}
-        {...props}
-        onKeyDown={chain(onKeyDown, menuKeys)}
-        onKeyDownCapture={chain(onKeyDownCapture, backToSearch)}
-    />
-));
+    React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent> & {
+        /** Name of the row that goes back, when the submenu stands in its menu's place. @defaultValue "Back" */
+        backLabel?: string;
+    }
+>(({ className, children, style, backLabel = "Back", sideOffset, alignOffset, onKeyDown, onKeyDownCapture, onEscapeKeyDown, ...props }, ref) => {
+    const setOpen = React.useContext(SubContext);
+    const keyed = React.useContext(MenuContext)?.keyed;
+    const [panel, setPanel] = React.useState<HTMLDivElement | null>(null);
+    const [over, setOver] = React.useState<InPlace | null>(null);
+    const take = React.useCallback((node: HTMLDivElement | null) => {
+        setPanel(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+    }, [ref]);
+    React.useLayoutEffect(() => {
+        setOver(panel ? placeOver(panel) : null);
+    }, [panel]);
+    // in the menu's place the focus starts on the first item, so that it is read out; a search row takes it itself
+    React.useEffect(() => {
+        if (!over || !panel || panel.querySelector("[data-yunui-menu-search]")) return;
+        const timer = setTimeout(() => itemsOf(panel)[0]?.focus({ preventScroll: true }), 0);
+        return () => clearTimeout(timer);
+    }, [over, panel]);
+    const back = () => {
+        const id = panel?.getAttribute("aria-labelledby");
+        const trigger = id ? (panel!.getRootNode() as Document | ShadowRoot).getElementById(id) : null;
+        trigger?.focus({ preventScroll: true });
+        setOpen?.(false);
+    };
+    return (
+        <DropdownMenuPrimitive.SubContent
+            ref={take}
+            className={cn(
+                panelClass,
+                "min-w-40 p-1 motion-pop",
+                className,
+                over && "overflow-y-auto"
+            )}
+            data-yunui-menu-over={over ? "" : undefined}
+            sideOffset={over ? over.sideOffset : sideOffset}
+            alignOffset={over ? over.alignOffset : alignOffset}
+            style={over ? { ...style, width: over.width, minWidth: over.width, maxWidth: over.width, minHeight: over.height, maxHeight: "var(--radix-dropdown-menu-content-available-height)" } : style}
+            {...{ onEntryFocus: (event: Event) => shadowEntry(keyed?.current)(event) }}
+            {...props}
+            onKeyDown={chain(onKeyDown, menuKeys)}
+            onKeyDownCapture={chain(onKeyDownCapture, chain(backToSearch, shadowArrows))}
+            // Escape goes back one menu here; beside its menu it shuts them all, as ever
+            onEscapeKeyDown={chain(onEscapeKeyDown, (event: KeyboardEvent) => {
+                if (!over || !setOpen) return;
+                event.preventDefault();
+                back();
+            })}
+        >
+            {over && (
+                <DropdownMenuPrimitive.Item
+                    data-yunui-menu-back=""
+                    aria-label={backLabel}
+                    textValue={backLabel}
+                    className="dropdown-item mb-1 min-h-8 cursor-default select-none text-muted-foreground outline-none"
+                    onSelect={(event) => {
+                        event.preventDefault();
+                        back();
+                    }}
+                >
+                    <ChevronLeft aria-hidden className="size-3.5 shrink-0 rtl:-scale-x-100" />
+                    <span className="min-w-0 truncate">{over.title}</span>
+                </DropdownMenuPrimitive.Item>
+            )}
+            {children}
+        </DropdownMenuPrimitive.SubContent>
+    );
+});
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
 
 /** Animated dropdown menu panel holding the items, portalled unless `portal` is false. */
@@ -286,10 +430,11 @@ export const DropdownMenuContent = React.forwardRef<
                 "motion-pop",
                 className
             )}
+            {...{ onEntryFocus: (event: Event) => shadowEntry(context?.keyed.current)(event) }}
             {...props}
             onCloseAutoFocus={chain(onCloseAutoFocus, leaveOtherMenu)}
             onKeyDown={chain(onKeyDown, menuKeys)}
-            onKeyDownCapture={chain(onKeyDownCapture, backToSearch)}
+            onKeyDownCapture={chain(onKeyDownCapture, chain(backToSearch, shadowArrows))}
         />
     );
     const content = portal ? (

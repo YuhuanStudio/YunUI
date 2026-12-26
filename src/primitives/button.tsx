@@ -21,8 +21,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         | "amber"
         | /** @deprecated alias of `destructive` */ "red"
         | "destructive";
-    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, or `icon` (square 36×36). */
-    size?: "xs" | "sm" | "md" | "lg" | "icon";
+    /** Size: `xs` (11px text, compact line box), `sm`, `md` (default), `lg`, `icon` (square 36×36) or `icon-lg` (44×44, for a finger). */
+    size?: "xs" | "sm" | "md" | "lg" | "icon" | "icon-lg";
     /** Show a spinner before the children and disable the button while busy. */
     loading?: boolean;
     /** Render the single child element with the button styling instead of a <button> (e.g. wrap a <Link>). */
@@ -55,6 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             md: "",
             lg: "btn-lg",
             icon: "w-9 h-9 p-0",
+            "icon-lg": "w-11 h-11 p-0",
         };
 
         const classes = cn("btn", variantClass, sizes[size], className);

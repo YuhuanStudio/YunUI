@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
-export { M as ModelAvatar, a as ModelIcon, g as getDeveloperIdFromBaseModel, b as getModelDeveloperId, c as getModelIconPath, d as getProviderName } from './provider-icons-bgBTnami.js';
+export { M as ModelAvatar, a as ModelIcon, g as getDeveloperIdFromBaseModel, b as getModelDeveloperId, c as getModelIconPath, d as getProviderName } from './provider-icons-BBElRhs-.js';
 
-/** Click-to-copy mono ID badge (faithful port of Yunxin's IDBadge).
- *  Defaults to subtitle scale (`sm`: 11px, muted, tighter); pass `size="default"`
- *  for the larger 12px variant. */
+/** An id as what it is, text one copies: quiet mono words, pressable as a whole; the copy glyph comes with the
+ *  pointer or the keyboard, in room kept for it. A long id is cut in the middle, so that its end stays.
+ *  `size` is `sm` (11px, default) or `default` (12px). */
 declare function IDBadge({ text, truncate, size, }: {
     text: string;
     truncate?: boolean;
