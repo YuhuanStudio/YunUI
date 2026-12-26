@@ -215,7 +215,7 @@ var RowBody = /* @__PURE__ */ React.memo(function RowBody2({ id, role, name, ava
       }
     ) : /* @__PURE__ */ jsxs(Fragment, { children: [
       attachments,
-      content
+      typeof content === "string" ? /* @__PURE__ */ jsx("div", { className: "whitespace-pre-wrap break-words", children: content }) : content
     ] }) });
   }
   return /* @__PURE__ */ jsx(
@@ -438,5 +438,5 @@ function AgentChat({
 }
 
 export { AgentChat, AgentReply };
-//# sourceMappingURL=chunk-ZPA4JSQC.js.map
-//# sourceMappingURL=chunk-ZPA4JSQC.js.map
+//# sourceMappingURL=chunk-CGPJZ2OO.js.map
+//# sourceMappingURL=chunk-CGPJZ2OO.js.map

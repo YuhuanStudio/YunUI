@@ -131,3 +131,8 @@ test("rows far from the screen wait for new handlers, and have them before anyth
     vi.useRealTimers();
   }
 });
+
+test("a prompt of several lines is shown as it was typed", () => {
+  const view = render(<AgentChat messages={[{ id: "a", role: "user", content: "first line\nsecond line" }]} composer={composer} />);
+  expect(view.getByText(/second line/)).toHaveClass("whitespace-pre-wrap");
+});

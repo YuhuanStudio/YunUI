@@ -469,7 +469,8 @@ const RowBody = React.memo(function RowBody({ id, role, name, avatar, badges, st
         ) : (
           <>
             {attachments}
-            {content}
+            {/* as it was typed: a prompt of several lines stays one */}
+            {typeof content === "string" ? <div className="whitespace-pre-wrap break-words">{content}</div> : content}
           </>
         )}
       </ChatMessage>
